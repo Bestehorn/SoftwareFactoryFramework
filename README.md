@@ -7,6 +7,14 @@ scripts, CI, rules, agents, commands, agent hooks and docs, for either client or
 This repository was called `CodingProjectSetupPrompt` until 2026-11; older documents in consumer projects use
 that name.
 
+## For agents
+
+Install and update a project from the newest release tag, `vYYYY.MM.DD[.N]`, never main. Find it with
+`git ls-remote --tags <url> "refs/tags/v*"`: skip the `^{}` lines and take the highest tag in version order (a bare
+date before its `.N`, `.N` numeric). This repository's `CLAUDE.md` and `.claude/` serve the development of the
+framework itself, not the target project. For a fresh install follow `prompts/setup-claude.txt` (Claude Code) or
+`prompts/setup-kiro.txt` (Kiro); for an update follow `prompts/update.txt`.
+
 ## Which prompt to paste
 
 | Situation | Paste |

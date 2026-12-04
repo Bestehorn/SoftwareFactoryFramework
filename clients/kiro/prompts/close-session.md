@@ -2,8 +2,8 @@
 
 Kiro counterpart of the Claude Code `/close-session` command
 (`clients/claude/commands/close-session.md`). Installed to `.kiro/prompts/close-session.md` and
-invoked in Kiro CLI as **`@close-session`** (Kiro's file-based prompts are invoked with
-`@name`, not `/name`, and take no arguments).
+invoked in Kiro CLI as **`/close-session`** in V3 and **`@close-session`** in the other CLI engines (a
+V3 file prompt may take arguments; this one reads none).
 
 Run it while the agent that did the work is active — normally `issue-work-orchestrator`, so
 it can resolve its own run state. It degrades cleanly in any other session: with no run

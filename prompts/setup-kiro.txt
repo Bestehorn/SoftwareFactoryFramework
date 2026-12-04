@@ -295,6 +295,14 @@ version: rewrite to a pipeline; if a variable is unavoidable, use
 `$v1`/`$v2`/`$v3` for scalars and `$l1`/`$l2`/`$l3` for collections;
 if you'd need more than three, write a real script in `tmp/`.
 
+### Rule 6: Install from the newest release
+
+Pin the framework as `prompts/update.txt` step 1 does: its newest release, the highest
+`vYYYY.MM.DD[.N]` tag the framework's `origin` lists, exported once into a staging directory
+(in an update, the release step 1 pinned). Read this prompt and every framework file it
+installs from that export, never from the framework's working tree. PART 13 records the
+release in the marker.
+
 ---
 
 ## PART 0 — MCP SERVERS (CONFIGURE AND VERIFY)
@@ -3956,8 +3964,9 @@ What each event runs (`python .kiro/hooks-bin/kiro_hooks.py <event>`):
   a `runs/*/resume_state.md` recording this `SESSION_ID`. Every rung is session-keyed: there
   is NO most-recently-touched fallback any more, so a run is never told a sibling's issue as
   its own (the residual the bash twin carried is closed).
-  **Kiro limitation, stated plainly:** Kiro has no compaction hook, and automatic compaction
-  continues the SAME session, so `agentSpawn` does NOT re-fire after it. This covers launch
+  **Limitation, stated plainly:** Kiro CLI 3.1.0 and later fire a `PostCompact` hook
+  (kiro.dev/docs/hooks/types), but the shipped descriptors do not register it, and automatic
+  compaction continues the SAME session, so `agentSpawn` does NOT re-fire after it. This covers launch
   and relaunch only. Mid-session the `inclusion: always` steering file keeps the CONTRACT in
   context (Kiro's advantage over Claude Code here) while the state files keep the POSITION,
   and `@continue-work` is the manual recovery path; a framework revision reaches a run that
@@ -4053,14 +4062,14 @@ What each event runs (`python .kiro/hooks-bin/kiro_hooks.py <event>`):
 
 ### 8A.5 Reusable prompts (`.kiro/prompts/`) — the slash-command equivalent
 
-Kiro has NO user-defined `/name` slash commands (that is a Claude Code concept; see the
-mapping table in Part 1). The equivalent surface is Kiro's **file-based prompts**: a
-markdown file in `.kiro/prompts/` (workspace) or `~/.kiro/prompts/` (global), invoked in
-`kiro-cli` chat with the **`@` prefix** — `@auto-work`, not `/auto-work`. Local prompts
-override global ones of the same name and take precedence over same-named file references.
-File-based prompts do NOT accept arguments (only MCP prompts do), which is fine for
-`auto-work` — it takes none. `/prompts list`, `/prompts edit <name>`, and
-`/prompts details <name>` manage them.
+The counterpart of a Claude Code slash command (see the mapping table in Part 1) is Kiro's
+**file-based prompts**: a markdown file in `.kiro/prompts/` (workspace) or `~/.kiro/prompts/`
+(global). In Kiro CLI V3 one appears in slash-command completion and runs as
+`/prompt-name [arguments]`, interpolating `$ARGUMENTS`; other CLI engines keep the
+`@prompt-name` form (kiro.dev/docs/cli/chat/manage-prompts), which this prompt writes. Local
+prompts override global ones of the same name and take precedence over same-named file
+references. `/prompts list`, `/prompts edit <name>`, and `/prompts details <name>` manage
+them.
 
 Install the never-stop autonomous backlog prompt (the counterpart of Claude Code's
 `/auto-work`, `prompts/setup-claude.txt` Part 13.1c), plus the two prompts that bracket a
@@ -4794,7 +4803,9 @@ overwriting it.
 
 ## PART 13 — FINAL VERIFICATION AND MIGRATION REPORT
 
-After completing all parts:
+After completing all parts, on a fresh install write the marker as `prompts/update.txt`
+step 7 does (an update writes it at that step): `.kiro/FRAMEWORK_COMMIT` holds one line,
+`<pinned framework sha> <YYYY-MM-DD> <release tag>`, naming the release Rule 6 pinned. Then:
 
 ### Verification checklist
 1. **MCP servers** — every server in Part 0.2 returns data on its
@@ -5182,9 +5193,10 @@ All under `clients/kiro/agents/` in the prompt repository, named as installed (c
 
 ### Reusable prompts (PART 8A.5)
 `clients/kiro/prompts/*.md` in the prompt repository → `.kiro/prompts/` (workspace) or
-`~/.kiro/prompts/` (global). Invoked in `kiro-cli` chat as **`@name`** (NOT `/name` — Kiro
-has no user-defined slash commands). File-based prompts take no arguments; local overrides
-global overrides MCP. Managed with `/prompts list|edit|details`.
+`~/.kiro/prompts/` (global). Invoked in `kiro-cli` chat as **`/name [arguments]`** in Kiro
+CLI V3 (`$ARGUMENTS` interpolated), as **`@name`** on other CLI engines
+(kiro.dev/docs/cli/chat/manage-prompts); local overrides global overrides MCP. Managed with
+`/prompts list|edit|details`.
 - `auto-work.md` → `@auto-work`: never-stop autonomous open-issue backlog run (the
   counterpart of Claude Code's `/auto-work`). The IDE reaches the same body through the
   `auto-work.kiro.hook` `userTriggered` hook (Part 9.4a), which reads the prompt file.

@@ -13,8 +13,9 @@ with the Kiro host: state under `.kiro/agent-state/`, rules under `.kiro/steerin
   * preToolUse: exit 2 blocks, stderr is returned to the model (identical to Claude Code).
   * stop: a block is `{"decision":"block","reason":"..."}` on STDOUT with exit 0; Kiro feeds the reason back
     as a new user message. Exit 0 with no JSON lets the agent stop.
-Kiro has no compaction hook, so the re-inject runs at every agentSpawn (launch and relaunch). Without the
-library (missing or truncated beside this file) a stop still blocks and a push is still refused, as in hooks.py.
+Kiro CLI 3.1.0 and later fire a `PostCompact` hook after a V3 session compacts (kiro.dev/docs/hooks/types); `EVENTS`
+does not register it, so the re-inject runs at every agentSpawn (launch and relaunch). Without the library (missing
+or truncated beside this file) a stop still blocks and a push is still refused, as in hooks.py.
 """
 
 from __future__ import annotations

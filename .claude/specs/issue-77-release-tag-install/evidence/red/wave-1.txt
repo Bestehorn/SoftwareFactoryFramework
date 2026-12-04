@@ -1,0 +1,386 @@
+# tasks: T1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_release_install_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-77
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [44 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                             [100%]
+================================== FAILURES ===================================
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/README.md first section: File-based prompts take no arguments] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/README.md (first section) still says 'File-based prompts take no arguments': ...list`, `/prompts edit <name>`, `/prompts details <name>`. **File-based prompts take no arguments** (only MCP prompts do). A Claude command that reads `$ARGU...
+E   assert <re.Match object; span=(708, 744), match='File-based prompts take no arguments'> is None
+_ test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Task step 1: rev-parse HEAD] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) still says 'rev-parse HEAD': ...1. Pin the framework. Record `git -C <framework> rev-parse HEAD` as THE framework commit of this update and export that com...
+E   assert <re.Match object; span=(49, 63), match='rev-parse HEAD'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/README.md first section: no direct Kiro prompt equivalent] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/README.md (first section) still says 'no direct Kiro prompt equivalent': ...do). A Claude command that reads `$ARGUMENTS` therefore has no direct Kiro prompt equivalent — either drop the argument (as `auto-work` does) or have th...
+E   assert <re.Match object; span=(825, 857), match='no direct Kiro prompt equivalent'> is None
+_ test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Task step 1: later HEAD] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) still says 'later HEAD': ...ou work (five commits landed during one measured update); a later HEAD is reported in the PR as the next update's target, never ch...
+E   assert <re.Match object; span=(407, 417), match='later HEAD'> is None
+_ test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Deliverable: newer HEAD] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-1: prompts/update.txt (Deliverable) still says 'newer HEAD': ...rmat, the delta table, the pinned framework commit (and the newer HEAD, if the framework moved), the delivery mode and the PR 2 st...
+E   assert <re.Match object; span=(206, 216), match='newer HEAD'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 src/hooks/kiro_hooks.py module docstring: no compaction hook] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: src/hooks/kiro_hooks.py (module docstring) still says 'no compaction hook': ... message. Exit 0 with no JSON lets the agent stop. Kiro has no compaction hook, so the re-inject runs at every agentSpawn (launch and rela...
+E   assert <re.Match object; span=(1099, 1117), match='no compaction hook'> is None
+_ test_a_site_drops_the_stale_phrase[AC-2 prompts/update.txt Task step 7: `<pinned framework sha> <YYYY-MM-DD>`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-2: prompts/update.txt (Task step 7) still says '`<pinned framework sha> <YYYY-MM-DD>`': ...RAMEWORK_COMMIT` on a Kiro or dual project) holds one line, `<pinned framework sha> <YYYY-MM-DD>`. A project that keeps a toolchain manifest regenerates it i...
+E   assert <re.Match object; span=(121, 158), match='`<pinned framework sha> <YYYY-MM-DD>`'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.2: no compaction hook] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (8A.2) still says 'no compaction hook': ...d is closed). **Kiro limitation, stated plainly:** Kiro has no compaction hook, and automatic compaction continues the SAME session, so `a...
+E   assert <re.Match object; span=(4715, 4733), match='no compaction hook'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/README.md first section: no user-defined `/name` slash commands] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/README.md (first section) still says 'no user-defined `/name` slash commands': ...clients/claude/commands/`](../claude/commands/). Kiro has **no user-defined `/name` slash commands** — that is a Claude Code concept. The equivalent surface i...
+E   assert <re.Match object; span=(175, 213), match='no user-defined `/name` slash commands'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.5: NO user-defined `/name` slash commands] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (8A.5) still says 'NO user-defined `/name` slash commands': ... (`.kiro/prompts/`) — the slash-command equivalent Kiro has NO user-defined `/name` slash commands (that is a Claude Code concept; see the mapping table in Pa...
+E   assert <re.Match object; span=(85, 123), match='NO user-defined `/name` slash commands'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/auto-work.md opening paragraphs: not `/name`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/prompts/auto-work.md (opening paragraphs) still says 'not `/name`': ...ork`** (Kiro's file-based prompts are invoked with `@name`, not `/name`, and take no arguments). The Kiro IDE reaches the same body...
+E   assert <re.Match object; span=(293, 304), match='not `/name`'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/auto-work.md opening paragraphs: take no arguments] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/prompts/auto-work.md (opening paragraphs) still says 'take no arguments': ...le-based prompts are invoked with `@name`, not `/name`, and take no arguments). The Kiro IDE reaches the same body through the `auto-work...
+E   assert <re.Match object; span=(310, 327), match='take no arguments'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.5: `@auto-work`, not `/auto-work`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (8A.5) still says '`@auto-work`, not `/auto-work`': ...obal), invoked in `kiro-cli` chat with the **`@` prefix** — `@auto-work`, not `/auto-work`. Local prompts override global ones of the same name and ta...
+E   assert <re.Match object; span=(380, 410), match='`@auto-work`, not `/auto-work`'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/close-session.md opening paragraphs: not `/name`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/prompts/close-session.md (opening paragraphs) still says 'not `/name`': ...ion`** (Kiro's file-based prompts are invoked with `@name`, not `/name`, and take no arguments). Run it while the agent that did th...
+E   assert <re.Match object; span=(304, 315), match='not `/name`'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.5: do NOT accept arguments] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (8A.5) still says 'do NOT accept arguments': ...cedence over same-named file references. File-based prompts do NOT accept arguments (only MCP prompts do), which is fine for `auto-work` — it t...
+E   assert <re.Match object; span=(536, 559), match='do NOT accept arguments'> is None
+_ test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/close-session.md opening paragraphs: take no arguments] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: clients/kiro/prompts/close-session.md (opening paragraphs) still says 'take no arguments': ...le-based prompts are invoked with `@name`, not `/name`, and take no arguments). Run it while the agent that did the work is active — norm...
+E   assert <re.Match object; span=(321, 338), match='take no arguments'> is None
+_ test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: ls-remote --tags origin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) does not name 'ls-remote --tags origin'
+E   assert None is not None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): no user-defined slash commands] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (appendix Reusable prompts (PART 8A.5)) still says 'no user-defined slash commands': ...d in `kiro-cli` chat as **`@name`** (NOT `/name` — Kiro has no user-defined slash commands). File-based prompts take no arguments; local overrides glo...
+E   assert <re.Match object; span=(215, 245), match='no user-defined slash commands'> is None
+_ test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: fetch origin tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) does not name 'fetch origin tag'
+E   assert None is not None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): (NOT `/name`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (appendix Reusable prompts (PART 8A.5)) still says '(NOT `/name`': ...ompts/` (global). Invoked in `kiro-cli` chat as **`@name`** (NOT `/name` — Kiro has no user-defined slash commands). File-based prom...
+E   assert <re.Match object; span=(191, 203), match='(NOT `/name`'> is None
+_ test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: rev-parse "<tag>^{commit}"] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) does not name 'rev-parse "<tag>^{commit}"'
+E   assert None is not None
+_ test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): take no arguments] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:237: in test_a_site_drops_the_stale_phrase
+    assert match is None, f"{criterion}: {section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: AC-5: prompts/setup-kiro.txt (appendix Reusable prompts (PART 8A.5)) still says 'take no arguments': ...iro has no user-defined slash commands). File-based prompts take no arguments; local overrides global overrides MCP. Managed with `/promp...
+E   assert <re.Match object; span=(267, 284), match='take no arguments'> is None
+_ test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: archive <tag>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) does not name 'archive <tag>'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: no `v*` tag] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) does not name 'no `v*` tag'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: no `origin`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: prompts/update.txt (Task step 1) does not name 'no `origin`'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-2 prompts/update.txt Task step 2: <release tag>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: prompts/update.txt (Task step 2) does not name '<release tag>'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-2 prompts/update.txt Task step 7: <release tag>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: prompts/update.txt (Task step 7) does not name '<release tag>'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-3 prompts/setup-claude.txt GLOBAL EXECUTION RULES: `prompts/update.txt` step 1] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-3: prompts/setup-claude.txt (GLOBAL EXECUTION RULES) does not name '`prompts/update.txt` step 1'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-3 prompts/setup-kiro.txt GLOBAL EXECUTION RULES: `prompts/update.txt` step 1] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-3: prompts/setup-kiro.txt (GLOBAL EXECUTION RULES) does not name '`prompts/update.txt` step 1'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-2 prompts/update.txt Task step 2: first field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: prompts/update.txt (Task step 2) does not name 'first field'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-3 prompts/setup-claude.txt PART 11 before its Verification checklist: FRAMEWORK_COMMIT] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-3: prompts/setup-claude.txt (PART 11 before its Verification checklist) does not name 'FRAMEWORK_COMMIT'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-3 prompts/setup-claude.txt PART 11 before its Verification checklist: `prompts/update.txt` step 7] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-3: prompts/setup-claude.txt (PART 11 before its Verification checklist) does not name '`prompts/update.txt` step 7'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-3 prompts/setup-kiro.txt PART 13 before its Verification checklist: `prompts/update.txt` step 7] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-3: prompts/setup-kiro.txt (PART 13 before its Verification checklist) does not name '`prompts/update.txt` step 7'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-3 prompts/setup-kiro.txt PART 13 before its Verification checklist: FRAMEWORK_COMMIT] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-3: prompts/setup-kiro.txt (PART 13 before its Verification checklist) does not name 'FRAMEWORK_COMMIT'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-4 README.md For agents: ls-remote --tags] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x000001109C744FB0>('## For agents')
+E    +    where <built-in method count of str object at 0x000001109C744FB0> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+____ test_a_site_names_the_release[AC-4 README.md For agents: never main] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x0000015D8ADC80D0>('## For agents')
+E    +    where <built-in method count of str object at 0x0000015D8ADC80D0> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+_____ test_a_site_names_the_release[AC-4 README.md For agents: CLAUDE.md] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x000001109C7464F0>('## For agents')
+E    +    where <built-in method count of str object at 0x000001109C7464F0> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+_____ test_a_site_names_the_release[AC-4 README.md For agents: .claude/] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x0000015D8ADC9610>('## For agents')
+E    +    where <built-in method count of str object at 0x0000015D8ADC9610> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+_ test_a_site_names_the_release[AC-4 README.md For agents: prompts/setup-claude.txt] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x000001109B90A020>('## For agents')
+E    +    where <built-in method count of str object at 0x000001109B90A020> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+_ test_a_site_names_the_release[AC-4 README.md For agents: prompts/setup-kiro.txt] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x0000015D8BDCB380>('## For agents')
+E    +    where <built-in method count of str object at 0x0000015D8BDCB380> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+_ test_a_site_names_the_release[AC-5 clients/kiro/README.md whole file: .kiro/skills/] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-5: clients/kiro/README.md (whole file) does not name '.kiro/skills/'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-4 README.md For agents: prompts/update.txt] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:242: in test_a_site_names_the_release
+    found = _phrase_re(phrase=phrase).search(string=section.text())
+                                                    ^^^^^^^^^^^^^^
+test\test_release_install_instructions.py:107: in text
+    return _collapsed(text=self._span())
+                           ^^^^^^^^^^^^
+test\test_release_install_instructions.py:95: in _span
+    assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
+E   AssertionError: README.md: `## For agents` does not occur exactly once
+E   assert 0 == 1
+E    +  where 0 = <built-in method count of str object at 0x0000015D8BDCC8C0>('## For agents')
+E    +    where <built-in method count of str object at 0x0000015D8BDCC8C0> = '# SoftwareFactoryFramework\n\nAn engineering framework for AI-assisted software projects. Pasting one of its prompts ...ed `.githooks/`\n(enable them once per clone with `git config core.hooksPath .githooks`). Tests never gate a commit.\n'.count
+E    +    and   '## For agents' = Section(path='README.md', label='For agents', start='## For agents', end=re.compile('^#{1,2} ', re.MULTILINE)).start
+_ test_a_site_names_the_release[AC-5 src/hooks/kiro_hooks.py module docstring: PostCompact] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-5: src/hooks/kiro_hooks.py (module docstring) does not name 'PostCompact'
+E   assert None is not None
+_ test_a_site_names_the_release[AC-5 clients/kiro/README.md whole file: kiro.dev/docs/skills] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_install_instructions.py:243: in test_a_site_names_the_release
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-5: clients/kiro/README.md (whole file) does not name 'kiro.dev/docs/skills'
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/README.md first section: File-based prompts take no arguments]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Task step 1: rev-parse HEAD]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/README.md first section: no direct Kiro prompt equivalent]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Task step 1: later HEAD]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Deliverable: newer HEAD]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 src/hooks/kiro_hooks.py module docstring: no compaction hook]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-2 prompts/update.txt Task step 7: `<pinned framework sha> <YYYY-MM-DD>`]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.2: no compaction hook]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/README.md first section: no user-defined `/name` slash commands]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.5: NO user-defined `/name` slash commands]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/auto-work.md opening paragraphs: not `/name`]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/auto-work.md opening paragraphs: take no arguments]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.5: `@auto-work`, not `/auto-work`]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/close-session.md opening paragraphs: not `/name`]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt 8A.5: do NOT accept arguments]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 clients/kiro/prompts/close-session.md opening paragraphs: take no arguments]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: ls-remote --tags origin]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): no user-defined slash commands]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: fetch origin tag]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): (NOT `/name`]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: rev-parse "<tag>^{commit}"]
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-5 prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): take no arguments]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: archive <tag>]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: no `v*` tag]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: no `origin`]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-2 prompts/update.txt Task step 2: <release tag>]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-2 prompts/update.txt Task step 7: <release tag>]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-3 prompts/setup-claude.txt GLOBAL EXECUTION RULES: `prompts/update.txt` step 1]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-3 prompts/setup-kiro.txt GLOBAL EXECUTION RULES: `prompts/update.txt` step 1]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-2 prompts/update.txt Task step 2: first field]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-3 prompts/setup-claude.txt PART 11 before its Verification checklist: FRAMEWORK_COMMIT]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-3 prompts/setup-claude.txt PART 11 before its Verification checklist: `prompts/update.txt` step 7]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-3 prompts/setup-kiro.txt PART 13 before its Verification checklist: `prompts/update.txt` step 7]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-3 prompts/setup-kiro.txt PART 13 before its Verification checklist: FRAMEWORK_COMMIT]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: ls-remote --tags]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: never main]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: CLAUDE.md]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: .claude/]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: prompts/setup-claude.txt]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: prompts/setup-kiro.txt]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-5 clients/kiro/README.md whole file: .kiro/skills/]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-4 README.md For agents: prompts/update.txt]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-5 src/hooks/kiro_hooks.py module docstring: PostCompact]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-5 clients/kiro/README.md whole file: kiro.dev/docs/skills]
+============================= 44 failed in 3.71s ==============================
+exit=1

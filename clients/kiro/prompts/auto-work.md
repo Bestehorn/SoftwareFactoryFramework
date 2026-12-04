@@ -2,8 +2,8 @@
 
 Kiro counterpart of the Claude Code `/auto-work` command
 (`clients/claude/commands/auto-work.md`). Installed to `.kiro/prompts/auto-work.md` and invoked in
-Kiro CLI as **`@auto-work`** (Kiro's file-based prompts are invoked with `@name`, not
-`/name`, and take no arguments). The Kiro IDE reaches the same body through the
+Kiro CLI as **`/auto-work`** in V3 and **`@auto-work`** in the other CLI engines (a V3 file prompt
+may take arguments; this one reads none). The Kiro IDE reaches the same body through the
 `auto-work.kiro.hook` `userTriggered` hook, which tells the agent to read this file.
 
 Run it while the `issue-work-orchestrator` agent is active (`/agents` picker in

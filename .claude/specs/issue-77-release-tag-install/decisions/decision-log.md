@@ -1,0 +1,40 @@
+# Decision Log
+
+## DL-001 — 2026-12-04T21:40Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier S; the tag is the marker's third field (`<sha> <YYYY-MM-DD> <tag>`), and the newest release is the highest `v*` tag the framework's remote lists (`git ls-remote --tags origin "refs/tags/v*"`), not a local tag.
+**Driver:** issue #77 "Open questions"; target projects have no `config/toolchain.json`; local tags may be stale or unpushed.
+**Alternatives considered:** keep the tag only in `config/toolchain.json` `release_tag` (exists in this repository only); newest local tag (may name an unpushed tag).
+**Evidence:** `test/test_toolchain_integrity.py` `pinned_commit` (reads `split()` field 0); `docs/reports/framework-self-update-2026-11-29.md` §5.1 step 2; `git ls-remote --tags origin "refs/tags/v*"` (2026-12-04: five annotated tags, newest v2026.11.26.1).
+**Artifacts touched:** prompt.md, qa_log.md
+
+## DL-002 — 2026-12-04T21:40Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The Kiro corrections cite kiro.dev: skills run as `/` plus the skill name and take `$ARGUMENTS` in the CLI only; Kiro CLI 3.1.0 and later fire a PostCompact (and PreCompact) hook.
+**Driver:** issue #77 AC-5.
+**Evidence:** kiro.dev/docs/skills ("Type `/` followed by the skill name"; "`$ARGUMENTS` and `${N}` placeholder substitution into the skill body is currently CLI-only"); kiro.dev/docs/cli/hooks (events Pre Compaction, Post Compaction; "In Kiro CLI 3.1.0 or later, the PostCompact trigger fires after a CLI V3 session compacts its conversation"), both fetched 2026-12-04.
+**Artifacts touched:** none yet
+
+## DL-003 — 2026-12-04T22:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** AC-5 covers the six sites carrying the two false Kiro claims (the issue's two plus `prompts/setup-kiro.txt` 8A.2 and its PART 8A.5 appendix entry, and the opening paragraphs of `clients/kiro/prompts/auto-work.md` and `close-session.md`); file-based prompts are corrected too: in Kiro CLI V3 they run as `/prompt-name [arguments]` and interpolate `$ARGUMENTS`.
+**Driver:** spec-author report: the same sentences are copied there; fixing two of six copies leaves the contradiction the ask removes (#78 iteration-01 B1 precedent: second copies are in scope).
+**Alternatives considered:** the issue's two sites only, the four copies as a ledger row — leaves shipped prose false.
+**Evidence:** kiro.dev/docs/cli/chat/manage-prompts ("In V3, workspace, global, and MCP prompts appear in slash-command completion ... `/prompt-name [arguments]`"; "V3 file prompts can interpolate positional arguments with `${1}` through `${10}`, all arguments with `$ARGUMENTS`"; "Other CLI engines continue to support the `@prompt-name` form"), fetched 2026-12-04.
+**Artifacts touched:** change.md
+
+## DL-004 — 2026-12-04T22:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** An update against a framework clone with no `origin`, or whose `origin` lists no `v*` tag, stops and reports it, installing nothing.
+**Driver:** AC-1 ("the framework's newest release tag"); a local tag may be unpushed (DL-001), so a fallback to it would install an unreleased state.
+**Alternatives considered:** fall back to the newest local tag and say so in the PR.
+**Evidence:** DL-001; `git ls-remote --tags origin "refs/tags/v*"` lists each annotated tag twice (the tag object, then `^{}` with the commit), so the spec skips `^{}` lines and pins with `rev-parse <tag>^{commit}`.
+**Artifacts touched:** change.md
+
+## DL-005 — 2026-12-04T22:30Z — issue-work-orchestrator — phase:SPEC-REVIEW
+
+**Decision:** Apply iteration-01 B1, B2, C1-C4, D1: AC-5 adds `prompts/setup-kiro.txt` `### 8A.5` (seven sites in all); the tag fetch carries `--no-auto-gc`; the compaction-hook citation is kiro.dev/docs/hooks/types; the docstring names PostCompact as a hook `EVENTS` does not register.
+**Driver:** review/spec-review-agent/iteration-01.md B1, B2, D1 (kiro.dev/docs/cli/hooks redirects to a page without the compaction hooks).
+**Evidence:** kiro.dev/docs/hooks/types ("In Kiro CLI 3.1.0 or later, the `PostCompact` trigger fires after a CLI V3 session compacts its conversation"); `.claude/rules/keep-git-clean.md` "Pass `--no-auto-gc` on every fetch"; `src/hooks/kiro_hooks.py` `EVENTS`.
+**Supersedes:** DL-002 (its kiro.dev/docs/cli/hooks citation only)
+**Artifacts touched:** change.md, test/test_release_install_instructions.py
