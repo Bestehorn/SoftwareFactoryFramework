@@ -2,14 +2,16 @@
 fork's ``FIELD_*`` names that more than one command module reads.
 
 ``add_body_arguments`` and ``resolve_body`` are the fork's ``--body``/``--body-file`` pair and its ``_resolve_body``:
-the body comes from ``--body`` or from the UTF-8 file ``--body-file`` names (read with ``pathlib``, so what is on disk
-is exactly what is posted, past any shell quoting), and supplying both is a ``GitHubAPIError`` rather than a silent
-precedence rule. The printers write a command's result to standard output as the fork's ``print`` calls write it:
-``print_json`` as ``json.dumps(value, indent=2)`` (how the fork echoes a response), ``print_compact_json`` as
-``json.dumps(value)`` (its one-line verdicts), ``print_line`` one line of text. ``print_bytes`` writes a body that is
-not a JSON document as its bytes unchanged, with no line end added (issue #28 design D3): ``sys.stdout`` is flushed
-first, so the text already written comes before the bytes, which go to ``sys.stdout.buffer``. Diagnostics go to
-``logging``, never through these. ``EXIT_REFUSED`` is the exit code of a refusal decided before any request is sent.
+the body comes from ``--body`` or from the UTF-8 file ``--body-file`` names (its bytes read with ``pathlib`` and
+decoded as UTF-8, so what is on disk is exactly what is posted, past any shell quoting and with its line ends unchanged:
+a CRLF stays CRLF, where the fork's text-mode read turns it into LF), and supplying both is a ``GitHubAPIError``
+rather than a silent precedence rule. The printers write a command's result to standard output as the fork's
+``print`` calls write it: ``print_json`` as ``json.dumps(value, indent=2)`` (how the fork echoes a response),
+``print_compact_json`` as ``json.dumps(value)`` (its one-line verdicts), ``print_line`` one line of text.
+``print_bytes`` writes a body that is not a JSON document as its bytes unchanged, with no line end added (issue #28
+design D3): ``sys.stdout`` is flushed first, so the text already written comes before the bytes, which go to
+``sys.stdout.buffer``. Diagnostics go to ``logging``, never through these. ``EXIT_REFUSED`` is the exit code of a
+refusal decided before any request is sent.
 
 Not a command module: the entry script skips every ``_``-prefixed module of ``github_api.commands`` (D6).
 """
@@ -60,14 +62,15 @@ def add_body_arguments(*, parser: argparse.ArgumentParser) -> None:
 
 
 def resolve_body(*, args: argparse.Namespace) -> Optional[str]:
-    """The body from ``--body`` or from the file ``--body-file`` names; ``None`` when neither was given, so a command
+    """The body from ``--body`` or from the file ``--body-file`` names, its bytes decoded as UTF-8 so its line ends
+    are kept (``read_text`` has no ``newline=`` before Python 3.13); ``None`` when neither was given, so a command
     whose body is optional keeps it optional; ``GitHubAPIError`` when both were."""
     body_file = getattr(args, ARG_BODY_FILE, None)
     body = getattr(args, ARG_BODY, None)
     if body_file is not None and body is not None:
         raise GitHubAPIError(message=BOTH_BODIES_REFUSAL)
     if body_file is not None:
-        return Path(body_file).read_text(encoding=BODY_FILE_ENCODING)
+        return Path(body_file).read_bytes().decode(encoding=BODY_FILE_ENCODING)
     return body
 
 

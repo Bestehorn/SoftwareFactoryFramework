@@ -1,0 +1,11 @@
+# CI run 47416556498 on c1cab137f838862cc8ac48ea433bbaf24908ade3 (PR #80): get-run verdict, then get-jobs
+47416556498 c1cab137f838862cc8ac48ea433bbaf24908ade3 pull_request completed success https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/47416556498
+145333711310   completed    success      verify (tests)  [wall=142s billed=3min]
+145333711562   completed    success      forge-gitlab  [wall=62s billed=2min]
+145333711607   completed    success      verify (types)  [wall=33s billed=1min]
+145333711746   completed    success      verify (security)  [wall=197s billed=4min]
+145333711798   completed    success      forge  [wall=54s billed=1min]
+145333711945   completed    success      verify (lint)  [wall=18s billed=1min]
+145335734506   completed    success      report  [wall=20s billed=1min]
+                                         TOTAL billed minutes (sum of per-job rounded-up): 13
+exit=0

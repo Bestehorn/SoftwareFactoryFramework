@@ -34,8 +34,9 @@ verbatim. "CI won't go green" is never the evidence.
 
 Check, do not assume, in this order — cheapest first:
 
-1. Does a mode variable exist? Read it through the wrapper (`get-variable`). Its presence, and its
-   `updated_at`, are evidence.
+1. Does a mode variable exist? Read it through the wrapper (GitHub `call actions/get-repo-variable
+   --path name=<NAME>`, GitLab `call verify#retrieve-a-single-variable --path key=<KEY>`). Its
+   presence, and its `updated_at`, are evidence.
 2. Do the workflow files resolve `runs-on` through that variable? Parse them; a `runs-on` expression
    naming the variable is the mechanism.
 3. Has the fallback ever DISPATCHED? One job, in any run, carrying a fallback-prefixed label AND a

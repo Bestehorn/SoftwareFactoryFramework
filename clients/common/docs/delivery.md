@@ -64,9 +64,9 @@ No `config/delivery.json` = `direct` + `session`. Read the file at the PR step; 
    watcher verifies the issue. The issue-loop brake releases HANDED_OFF only when `check-handoff` exits 0.
 6. Close out at once — a single-issue run runs the close-out checks as its last step, a loop run its HAND_OFF
    clean-up: worktree, local branch, per-worktree venv, local lock and temp residue go; the PR landed, so its
-   remote branch goes too (the host's delete-on-merge setting, or `delete-remote-branch`). `CronDelete` the run
-   watchdog (a loop: at DONE). Then the SESSION verdict (§7) with the issue as a `landed — deploy check
-   pending` row.
+   remote branch goes too (the host's delete-on-merge setting, or `delete-remote-branch` / `delete-branch`).
+   `CronDelete` the run watchdog (a loop: at DONE). Then the SESSION verdict (§7) with the issue as a
+   `landed — deploy check pending` row.
 
 `HANDED_OFF` releases a single-issue run (`MODE: SINGLE_ISSUE`) and NOTHING else. A loop (`/issues-work`,
 `/auto-work`) does not wait at step 4: it APPENDS `QUEUED_PRS: #<a> #<b>` (the whole list; the last value

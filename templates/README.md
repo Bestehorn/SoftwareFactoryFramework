@@ -39,7 +39,7 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `scripts/memory_compile.py` | Always (report budgets; archive aged ledger rows and lessons; drop the exact duplicate rows a `union` merge can carry; move incident text out of rules — run by `/compile-memory`) |
 | `scripts/reap_agent_temp.py` | Always (bounded removal of the session-scoped temp and of known agent-tooling residue in the shared OS temp; `/close-session` runs it) |
 | `test/test_reap_agent_temp.py` | With the reaper |
-| `scripts/merge_steward.py` | With `delivery.json` (the merge queue, the train builder and the post-deploy verdict; run by CI, never by an agent session except `enqueue` / `dequeue` / `status` / `check-pr`) |
+| `scripts/merge_steward.py` | With `delivery.json` (the merge queue, the train builder and the post-deploy verdict; run by CI; an agent session runs `enqueue` / `dequeue` / `status` / `wait-landed` / `check-handoff` / `check-landed` through the wrapper's delivery verbs, and `check-pr` only as `python scripts/merge_steward.py check-pr <pr>`) |
 | `test/test_merge_steward.py` | With the steward (drives it against a real bare git origin and a fake host) |
 | `test/test_wrapper_delivery.py` | With the steward (pins the wrapper's delivery verbs: the token on stdin, the exit code passed through, an archive host refusing) |
 

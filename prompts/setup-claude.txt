@@ -758,11 +758,10 @@ solid `gh` support; if the constraints do not apply, you MAY instead allow
 Required wrapper subcommands. The GitHub wrapper implements the subcommands the
 framework's agents and hooks invoke, and a further subcommand is added
 as a module of `scripts/github_api/commands/`. The GitLab wrapper implements the
-GitLab half of the set below except the issue metadata (dates, time spent,
-parent link) and the checklist toggle, which arrive in a later framework
-release, and a further subcommand — one of those, if a project needs it sooner —
-is added as a module of `scripts/gitlab_api/commands/` defining
-`register(subparsers)`. The minimum set:
+GitLab half of the set below; it has no subcommand for the issue metadata (dates,
+time spent, parent link) or the checklist, whose records `call` sends, and a
+further subcommand is added as a module of `scripts/gitlab_api/commands/`
+defining `register(subparsers)`. The minimum set:
 
 - Issues/CI (used by issue-intake, issue-housekeeping, ci-workflow-agent):
   GitHub — `list-workflows`, `list-runs`, `get-run`, `get-jobs`, `get-logs`
@@ -770,7 +769,8 @@ is added as a module of `scripts/gitlab_api/commands/` defining
   Storage), `rerun`, `cancel`, `list-issues`, `get-issue`, `get-issue-comments`,
   `comment-issue`, `update-issue`, `create-issue`, `reopen-issue`. GitLab —
   `pipeline status`, `pipeline log`, `issue list/show/create/comment/close/reopen`,
-  `label list/create`.
+  `label list/create`, the issue-notes read `call plan#list-all-issue-notes`, and
+  the checklist route `call plan#update-an-issue` (the edited description).
 - Blocking wait (REQUIRED): GitHub `wait-run <run_id> --timeout-seconds N`, GitLab
   `pipeline wait <id> --timeout-seconds N` — poll internally and exit 0 success, 10 not
   success, 11 timeout (distinct from the wrapper's own 1/2/3). Agents run it in the
@@ -804,17 +804,18 @@ is added as a module of `scripts/gitlab_api/commands/` defining
   its operation records and the docstring of its `commands/mr.py` — for the
   exact REST endpoints and the "can't approve your own PR/MR" caveat the
   orchestrator handles by polling.)
-- Issue metadata + checklist (per `issue-tracking.md`): assign an issue, set
-  start/end dates, record time-spent, set a parent/epic link, and toggle a
-  checklist item. GitLab supports these natively (assignee, `/spend`, due date,
-  epics, task-list lines); GitHub mostly via the issue body/comments (no native
-  time-tracking or start-date on classic issues). Most are best-effort — the
-  wrapper implements what the host supports and returns a clear "unsupported"
-  result otherwise so agents degrade gracefully — but the **checklist toggle is
-  required**, on both hosts, because ticking an item is how the task-item gate is
-  satisfied and both hosts model it the same way (flip the `- [ ]` line in the
-  body and write the body back). (See `src/payload/scripts/github_api/` for
-  GitHub and the wrapper docstrings for GitLab.)
+- Issue metadata + checklist (per `issue-tracking.md`): assign an issue
+  (`assign` / `issue assign`), set start/end dates, record time-spent, set a
+  parent/epic link, and tick a checklist item. GitLab supports these natively
+  (assignee, `/spend`, due date, epics, task-list lines); GitHub mostly via the
+  issue body/comments (no native time-tracking or start-date on classic issues).
+  Dates, time spent and the parent link are best-effort: no wrapper has a
+  subcommand for them, and agents skip them where the host lacks them. Ticking an
+  item is how the task-item gate is satisfied: GitHub `checklist <n> --tick
+  <text>`; GitLab has no checklist subcommand, so flip the `- [ ]` line in the
+  description and write it back with `call plan#update-an-issue`. (See
+  `src/payload/scripts/github_api/` for GitHub and the wrapper docstrings for
+  GitLab.)
 - Delivery (REQUIRED where `config/delivery.json` says `"merge": "steward"`, Part 7.1):
   `enqueue-pr <n>`, `dequeue-pr <n> --reason "..."`, `queue-status [--json]`, `wait-landed <n>
   --timeout-seconds 540` (the session's bounded wait for its PR to LAND: 0 landed, 10 returned with the
@@ -2268,7 +2269,8 @@ this prompt (leave any existing one alone).
 10. Git wrapper — for the detected host, the wrapper + credential stub exist, and the
     subcommands `/close-session`'s task-item gate depends on are IMPLEMENTED, not just
     documented: `reopen-issue` / `issue reopen` (undo a close made over unfinished
-    checklist items) and the checklist toggle (mark one done). A `NotImplementedError`
+    checklist items) and the tick (GitHub `checklist <n> --tick`; GitLab
+    `call plan#update-an-issue` with the edited description). A `NotImplementedError`
     from either means the gate can count unticked items but cannot fix them. Where
     `config/delivery.json` says `steward`, `enqueue-pr`, `dequeue-pr`, `queue-status`, `wait-landed`,
     `check-handoff` and `check-landed` are implemented too (Part 5.3) — without them a worker cannot queue a PR or
@@ -3759,9 +3761,10 @@ expected outcome, not a sign that something was missed.
   because a prompt merely mentioned an issue number.
 - New wrapper subcommands required (Part 5.3): GitHub get-pr, get-pr-checks, wait-run,
   approve-pr, merge-pr (direct merge only), delete-remote-branch, list-issues
-  --state/--assignee/--label, reopen-issue, plus the checklist toggle and best-effort issue
+  --state/--assignee/--label, reopen-issue, plus checklist (the tick) and best-effort issue
   metadata ops; GitLab mr get/checks/approve/merge, pipeline wait, delete-branch, issue reopen,
-  plus assign/spend/due-date/epic-link/checklist-toggle; on both hosts enqueue-pr, dequeue-pr,
+  plus issue assign, the tick through `call plan#update-an-issue`, and spend, due date and epic
+  link best-effort; on both hosts enqueue-pr, dequeue-pr,
   queue-status, wait-landed and check-handoff where the merge steward lands the trunk (Part 7.1).
 - Per-issue worktrees under .claude/worktrees/ (gitignore them).
 

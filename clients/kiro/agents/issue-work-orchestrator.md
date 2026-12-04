@@ -190,20 +190,26 @@ go through the project's wrapper script (`scripts/github_wrapper.py` or
 `scripts/gitlab_wrapper.py`) — never `gh`/`glab`/raw curl unless the project explicitly
 allows it (binding: `use-git-wrapper-scripts`); local-only git is run directly.
 
-Subcommands you rely on (the setup prompt mandates these; if a subcommand is missing,
-STOP and report it as a required wrapper extension rather than falling back to `gh`):
-list-issues (with state/assignee/label filters), get-issue, get-issue-comments,
-comment-issue, update-issue (title/description only for the claim — see below),
+Subcommands you rely on (the setup prompt mandates these; if a listed subcommand is missing,
+STOP and report it as a required wrapper extension rather than falling back to `gh`/`glab`),
+the GitHub verb first and the GitLab spelling after the slash: list-issues / `issue list` (with
+state/assignee/label filters), get-issue / `issue show`, get-issue-comments /
+`call plan#list-all-issue-notes`, comment-issue / `issue comment`, update-issue /
+`call plan#update-an-issue` (title/description only for the claim — see below), create-issue /
+`issue create`,
 **the in-progress claim commands: `issue start` (idempotent, fail-closed claim),
 `issue release`, `issue claim-check`, and the additive `issue label-add`/`issue
 label-remove`/`issue assign`** (GitHub `start-issue`/`release-issue`/`claim-check`),
-plus best-effort start/end date, time-spent, parent/epic link, and checklist-item
-toggle, create-pr, get-pr / get-pr-checks, the blocking `wait-run` (GitLab `pipeline wait <id> --timeout-seconds 540`), and —
-by the delivery mode — `enqueue-pr` / `dequeue-pr` / `queue-status` (merge steward) or approve-pr /
-merge-pr / delete-remote-branch (direct merge), plus list-runs/get-run/get-logs. NEVER set the in-progress label via a whole-set
+the checklist tick `checklist <n> --tick` / `call plan#update-an-issue` with the edited description,
+create-pr / `mr create` (then `call ai-coding#update-a-merge-request` for the description), get-pr /
+`mr get`, get-pr-checks / `mr checks`, the blocking `wait-run` / `pipeline wait <id> --timeout-seconds 540`,
+and — by the delivery mode — `enqueue-pr` / `dequeue-pr` / `queue-status` (merge steward, both hosts) or
+approve-pr / `mr approve`, merge-pr / `mr merge` and delete-remote-branch / `delete-branch` (direct merge),
+plus list-runs / `pipeline status`, get-run / `call verify#retrieve-a-single-pipeline` and get-logs /
+`pipeline log`. NEVER set the in-progress label via a whole-set
 `update-issue --labels` replace (it drops other labels) — always claim via `issue start`
-and change labels via the additive primitives. Per the issue-tracking rule, use whatever
-metadata/checklist subcommands the host supports and skip cleanly what it does not.
+and change labels via the additive primitives. Only the start/end date, time spent and the parent/epic link
+are skipped where the host lacks them (`issue-tracking`).
 
 # Merging (mandatory delegation to code-merge-reviewer)
 
@@ -599,12 +605,15 @@ descriptive message.
    suite if CI-OUTAGE MODE is declared.
 4. **Open the PR** via `create-pr` (base = main, head = branch, body naming the issue with `Refs #X` —
    never `Closes`/`Fixes` when `verification` is `watcher`, or the host closes it at landing, before the
-   deploy check — and linking the fix doc/evidence). Record `PR` (that field name). The PR title and body describe the
+   deploy check — and linking the fix doc/evidence). GitLab `mr create` takes no description: open it with
+   `mr create --source <branch> --target main --title "..."`, then write that body with
+   `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> -f description=...`. Record `PR` (that
+   field name). The PR title and body describe the
    change, root cause, fix, and evidence ONLY (`no-ai-attribution.md` — strip any
    auto-added trailer).
 5. **`merge: direct` only — approve + merge per authority.** (`merge: steward`: skip to step 6, then
    HAND_OFF; the `merge-steward` `preToolUse` gate refuses `merge-pr` and any push to the trunk.) Try
-   `approve-pr` then `merge-pr`. If branch
+   `approve-pr` then `merge-pr` (GitLab `mr approve` then `mr merge`). If branch
    protection forbids self-approval, poll `get-pr` for an external approval (re-check on
    an interval; checkpoint between polls so a restart resumes the wait), then merge once
    approved and CI is green. While genuinely waiting on a human approval that cannot be
@@ -618,7 +627,8 @@ descriptive message.
    (`ci-owns-the-test-suite.md`, `parallel-by-default.md`). The DOCUMENT note and the docs are already
    written, so run the wrapper's blocking wait (`wait-run <id> --timeout-seconds 540` / `pipeline wait <id>
    --timeout-seconds 540`), re-issued while it exits 11 — never a `sleep` in a tool call, never a
-   background task you then wait for. Then read the verdict via `get-pr-checks` / `get-logs`.
+   background task you then wait for. Then read the verdict via `get-pr-checks` / `get-logs` (GitLab
+   `mr checks` / `pipeline log`).
    A red run is the COMPLETE list of what is wrong:
    retrieve the COMPLETE logs of EVERY non-successful job and enumerate every failure
    BEFORE changing anything; group by root cause and record `N failures across M jobs →
@@ -657,7 +667,7 @@ descriptive message.
    show. Append `Phase: DONE` + `Status: COMPLETED` to `workflow_state.md`.
 4. Clean up as MERGE_CLEANUP step 2 (nothing unpushed — asserted with `git log origin/<branch>..<branch>`
    empty; venv first; worktree; local branch); the PR landed, so its remote branch goes (`delete-remote-branch`
-   unless the host's delete-on-merge removed it). KEEP the tracker claim until the watcher verifies the
+   / `delete-branch` unless the host's delete-on-merge removed it). KEEP the tracker claim until the watcher verifies the
    issue. Release the local lock ("Run registry & locks") and refresh the registry heartbeat.
 5. Single issue: APPEND `Phase: HANDED_OFF`, run `@close-session`'s checks, then the SESSION verdict with the
    issue as a `landed — deploy check pending` row. Loop: mark it `handed off` in `issue_queue.md`, append a
@@ -665,8 +675,8 @@ descriptive message.
    the session alive to watch the deploy: a `reverify` or a note on the issue is the whole of a follow-up.
 
 ## MERGE_CLEANUP
-After the PR is merged and the remote branch is deleted (`delete-remote-branch` if the
-host didn't auto-delete):
+After the PR is merged and the remote branch is deleted (`delete-remote-branch` / `delete-branch` if
+the host didn't auto-delete):
 1. **Confirm the merge landed WITHOUT touching the local `main`** (main-checkout-free).
    `git fetch origin --prune --no-auto-gc`, then assert the merge is on the remote
    trunk: `git merge-base --is-ancestor <merge-sha> origin/<main>`. Do NOT

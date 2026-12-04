@@ -257,20 +257,21 @@ Requirement. Record in `environment.md` with the exact invocation pattern.
 
 Detect the repository issue-access mechanism. Try in order:
 
-  3.1 `gh` CLI: run `gh --version` to check availability. If present,
-      verify authentication with `gh auth status`. If authenticated,
-      set `ISSUE_MECHANISM = GH_CLI`.
+  3.1 Git remote inspection: `git remote -v` to identify the hosting
+      platform. Record it for context.
 
-  3.2 `glab` CLI: run `glab --version`. If present and authenticated,
-      set `ISSUE_MECHANISM = GLAB_CLI`.
+  3.2 Wrapper script: the origin host's wrapper,
+      `scripts/github_wrapper.py` (GitHub) or `scripts/gitlab_wrapper.py`
+      (GitLab). If present, read its `--help` for its interface, set
+      `ISSUE_MECHANISM = WRAPPER_SCRIPT` and record the script path and
+      usage.
 
-  3.3 Wrapper scripts: search `scripts/` for patterns matching
-      `*issue*`, `*ticket*`, `*bug*`. If found, inspect the script to
-      determine its interface. Set `ISSUE_MECHANISM = WRAPPER_SCRIPT`
-      and record the script path and usage.
+  3.3 `gh` CLI, only where the project allows it: run `gh --version`. If
+      present, verify authentication with `gh auth status`. If
+      authenticated, set `ISSUE_MECHANISM = GH_CLI`.
 
-  3.4 Git remote inspection: `git remote -v` to identify the hosting
-      platform. Record for context even if CLI tools are unavailable.
+  3.4 `glab` CLI, only where the project allows it: run `glab --version`.
+      If present and authenticated, set `ISSUE_MECHANISM = GLAB_CLI`.
 
   3.5 If none available: set `ISSUE_MECHANISM = UNAVAILABLE`. This is a
       fatal error — the agent cannot operate without issue access.

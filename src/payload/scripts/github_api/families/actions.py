@@ -12,26 +12,31 @@ next page, by page number or, for the two concurrency-group lists, by cursor. Th
 with a ``Link`` header and have no ``Paging:`` line, ``actions/get-actions-cache-usage-for-org`` and
 ``actions/get-hosted-runner-for-org``, send one request (``Paging.NONE``).
 
-The ``ci`` commands use nine records (design D5, issue #72):
+The ``ci`` commands use ten records (design D5, issues #72 and #78):
 
 - ``actions/list-repo-workflows`` (``list-workflows``), ``actions/list-workflow-runs-for-repo`` and
   ``actions/list-workflow-runs`` (``list-runs`` without and with ``--workflow``) are page-based lists that answer
   with an object, so their items sit under an item key, ``workflows`` or ``workflow_runs`` (``conventions.md``
   "Lists wrapped in an object"), and the ``link`` header carries the next page (``Paging.LINK``).
-- ``actions/list-jobs-for-workflow-run`` (``get-jobs``) is a page-based list too, items in ``jobs``; ``get-jobs``
-  sends it once, ``per_page=100`` and ``filter`` ``latest`` or ``all``, and reads no next page, as the fork did.
-- ``actions/get-workflow-run`` (``get-run``, ``wait-run``) returns one run.
+- ``actions/list-jobs-for-workflow-run`` (``get-jobs``, ``get-logs --failed-only``) is a page-based list too, items in
+  ``jobs``; each command sends it once, ``per_page=100`` and ``filter`` ``latest`` (``get-jobs`` ``all`` with
+  ``--all-attempts``), and reads no next page, as the fork's ``get-jobs`` did.
+- ``actions/get-workflow-run`` (``get-run``, ``wait-run``, and ``get-logs --failed-only`` when no job failed) returns
+  one run.
 - ``actions/re-run-workflow`` (``rerun``), ``actions/re-run-workflow-failed-jobs`` (``rerun --failed-only``) and
   ``actions/cancel-workflow-run`` (``cancel``) act on the run as soon as they are sent; each command sends its record
   with no body.
 - ``actions/download-workflow-run-logs`` (``get-logs``) answers ``302`` to a pre-signed storage URL that lives for a
   minute (``conventions.md`` "Downloads and redirects"); ``get-logs`` sends its expanded path with
   ``Transport.download``, which follows the redirect without the credential and returns the archive's bytes.
+- ``actions/download-job-logs-for-workflow-run`` (``get-logs --failed-only``, issue #78) answers ``302`` to a
+  pre-signed storage URL of one job's log; ``get-logs`` sends its path, expanded with a failed job's ``job_id``, with
+  ``Transport.download`` in the same way and prints the log's text.
 
 Every record is also sent by ``call <operation-id>`` (#28); none is gated. The other ``302`` downloads,
-``actions/download-artifact``, ``actions/download-job-logs-for-workflow-run``,
-``actions/download-step-logs-for-workflow-run-job`` and ``actions/download-workflow-run-attempt-logs``, are plain
-records: the transport follows the redirect without the credential and ``call`` prints the archive's bytes (#28 D3).
+``actions/download-artifact``, ``actions/download-step-logs-for-workflow-run-job`` and
+``actions/download-workflow-run-attempt-logs``, are plain records: the transport follows the redirect without the
+credential and ``call`` prints the archive's bytes (#28 D3).
 A secret write (``actions/create-or-update-org-secret``, ``-repo-secret``, ``-environment-secret``) sends
 ``encrypted_value`` and ``key_id`` as the caller gives them; the wrapper encrypts nothing (#31 DL-002).
 ``actions/create-workflow-dispatch`` starts a workflow and ``actions/review-pending-deployments-for-run`` approves or

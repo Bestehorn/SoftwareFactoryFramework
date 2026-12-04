@@ -85,8 +85,9 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    checklist is genuinely done. **Reporting an issue as closed while task items remain
    unfinished is a MEASURED habit and the reason this step exists** — so it is checked
    MECHANICALLY, per issue, never from recall.
-   - Re-read each issue this session worked through the wrapper (`get-issue <N>`; plus
-     `get-issue-comments` for items added after filing) and COUNT the task-list lines in
+   - Re-read each issue this session worked through the wrapper (`get-issue <N>` / `issue show <iid>`;
+     plus `get-issue-comments` / `call plan#list-all-issue-notes --path issue_iid=<iid>` for items added
+     after filing) and COUNT the task-list lines in
      the body: `- [ ]` vs `- [x]`. The arithmetic (`#<N>: 7/9 ticked`) is what row 2 of the
      report carries, and any unticked item is named to YOURSELF here as the worklist — it
      reaches the reply only if it legitimately survives, on that issue's Issues-block line.
@@ -107,8 +108,10 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
      never going to be done. The closing comment must NAME that reason; with no such reason
      on the issue it was a DONE close and the gate applies.
    - **Issue still OPEN with unfinished items → exactly Step 1's remedy: FINISH IT NOW**,
-     ticking each item through the wrapper's checklist toggle as it genuinely completes,
-     then re-enter Step 1. Do not ask; do not report the gap and stop.
+     ticking each item as it genuinely completes (`checklist <N> --tick <text>`; GitLab has no
+     checklist verb: edit the description with
+     `call plan#update-an-issue --path issue_iid=<iid> -f description=<body>`), then re-enter
+     Step 1. Do not ask; do not report the gap and stop.
    - **Issue already CLOSED with unfinished items → REOPEN it, before anything else in this
      close-out.** It is stated, not glossed: the issue was closed while `<n>` task item(s)
      were unfinished, and that closure was WRONG. That sentence goes on the ISSUE (sub-step
@@ -209,9 +212,9 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
 **Step 6 — Your worktree, branch, lock AND claim markers are gone**
    Confirm the worktree and branch this session created were removed after the landing —
    asserting first that nothing is unpushed: `git log origin/<branch>..<branch>` empty. A LANDED
-   PR's remote branch goes too (the host's delete-on-merge setting, else `delete-remote-branch`); a
-   PR that has not landed keeps it (deleting a PR's head branch closes the GitHub PR and leaves a
-   GitLab MR without its source). A handed-off issue keeps its tracker claim until the watcher
+   PR's remote branch goes too (the host's delete-on-merge setting, else `delete-remote-branch` /
+   `delete-branch`); a PR that has not landed keeps it (deleting a PR's head branch closes the GitHub
+   PR and closes the GitLab MR). A handed-off issue keeps its tracker claim until the watcher
    verifies it; release only this run's local lock. `CronDelete` this session's run watchdog (the
    `[run-watchdog]` entry of `CronList`), so a finished session is not woken again, and remove any
    other cron this session created to watch an issue or a deploy. Tear down a
@@ -223,9 +226,10 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    from topical adjacency** (an issue split out of yours, or one whose title resembles yours,
    is not yours to unclaim). For each issue in that set, remove the claim per the convention
    in `environment.md` (unassign and/or remove the in-progress label through the ADDITIVE
-   `remove-label` primitive with this run's `--run-id`, never a whole-set `labels` write),
-   and remove the marker BEFORE removing that issue's local lock — the lock is the ownership
-   evidence the removal guard reads. Then release your lock under
+   primitive, `label-remove <N> --label in-progress` /
+   `issue label-remove <iid> --labels in-progress`, never a whole-set `labels` write), and remove
+   the marker BEFORE removing that issue's local lock — the lock is the evidence that the claim
+   is this run's. Then release your lock under
    `.claude/agent-state/issue-work-orchestrator/.locks/` — read its owner record and, only when it
    names this run, `rm -r` the directory with the record (`rmdir` refuses a non-empty one) — and
    update the registry entry.

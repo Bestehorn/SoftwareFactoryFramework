@@ -108,7 +108,8 @@ the deciding number).
      never going to be done. The closing comment must NAME that reason; with no such reason
      on the issue it was a DONE close and the gate applies.
    - **Issue still OPEN with unfinished items → exactly Step 1's remedy: FINISH IT NOW**,
-     ticking each item through the wrapper's checklist toggle as it genuinely completes, then
+     ticking each item as it genuinely completes (GitHub `checklist <N> --tick <text>`; GitLab
+     has no checklist verb: write the edited description with `call plan#update-an-issue`), then
      re-enter Step 1. Do not ask; do not report the gap and stop.
    - **Issue already CLOSED with unfinished items → REOPEN it, before anything else in this
      close-out.** It is stated, not glossed: the issue was closed while `<n>` task item(s)
@@ -212,9 +213,9 @@ the deciding number).
 **Step 6 — Your worktree, branch, lock AND claim markers are gone**
    Confirm the worktree and branch this session created were removed after the landing —
    asserting first that nothing is unpushed: `git log origin/<branch>..<branch>` empty. A LANDED
-   PR's remote branch goes too (the host's delete-on-merge setting, else `delete-remote-branch`); a
-   PR that has not landed keeps it (deleting a PR's head branch closes the GitHub PR and leaves a
-   GitLab MR without its source). A handed-off issue keeps its tracker claim until the watcher
+   PR's remote branch goes too (the host's delete-on-merge setting, else `delete-remote-branch` /
+   `delete-branch`); a PR that has not landed keeps it (deleting its head branch closes the GitHub
+   PR and closes the GitLab MR). A handed-off issue keeps its tracker claim until the watcher
    verifies it; release only this run's local lock. Never leave anything running to watch an issue
    or a deploy. Tear down a
    per-worktree venv FIRST if one exists (locked DLLs otherwise block removal on Windows);
@@ -227,8 +228,8 @@ the deciding number).
    is not yours to unclaim). For each issue in that set, remove the claim per the convention
    in this run's `environment.md`, through the ADDITIVE primitives only — `issue label-remove`
    and `issue assign --unassign`, never a whole-set `labels` write — and remove the marker
-   BEFORE removing that issue's local lock — the lock is the ownership evidence the removal
-   guard reads. Then release your lock under
+   BEFORE removing that issue's local lock — the lock is the evidence that the claim is this
+   run's. Then release your lock under
    `.kiro/agent-state/issue-work-orchestrator/.locks/` — read its owner record and, only when it
    names this run, `rm -r` the directory with the record (`rmdir` refuses a non-empty one) — and
    update the registry entry.

@@ -1072,12 +1072,11 @@ The GitHub wrapper implements the subcommands the framework's agents
 and hooks invoke, and a further subcommand
 is added as a module of `scripts/github_api/commands/` (see the
 docstring of `scripts/github_wrapper.py`). The GitLab wrapper
-implements the GitLab subcommands this part requires except the issue
-metadata (dates, time spent, parent link) and the checklist toggle,
-which arrive in a later framework release, and a further subcommand —
-one of those, if a project needs it sooner — is added as a module of
-`scripts/gitlab_api/commands/` defining `register(subparsers)` (see the
-docstring of `scripts/gitlab_wrapper.py`).
+implements the GitLab subcommands this part requires; it has no
+subcommand for the issue metadata (dates, time spent, parent link) or
+the checklist, whose records `call` sends, and a further subcommand is
+added as a module of `scripts/gitlab_api/commands/` defining
+`register(subparsers)` (see the docstring of `scripts/gitlab_wrapper.py`).
 Required minimum subcommands:
 
 GitHub: `list-workflows`, `list-runs`, `get-run`, `get-jobs`,
@@ -1088,18 +1087,22 @@ GitHub: `list-workflows`, `list-runs`, `get-run`, `get-jobs`,
 
 GitLab: `pipeline status`, `pipeline log`, `issue create`,
 `issue list`, `issue show`, `issue close`, `issue reopen`,
-`label list`, `label create`.
+`label list`, `label create`, the issue-notes read
+`call plan#list-all-issue-notes`, and the checklist route
+`call plan#update-an-issue` (the edited description).
 
-Reopen and the checklist toggle are NOT optional. Reopen is one call
+Reopen and ticking a checklist item are NOT optional. Reopen is one call
 (GitLab `PUT /issues/{iid}` `{"state_event":"reopen"}`, GitHub
 `PATCH /issues/{n}` `{"state":"open"}`), idempotent, and is how a close
 made over unfinished checklist items is undone — the task-item gate in
 `@close-session` (Part 8A.5) and the Closing rule in steering 8.30 both
 depend on it, and without it the only way to correct that record is to
-leave it wrong. The checklist toggle (flip the `- [ ]` line in the
-description and write it back) is how an item is marked done in the
-first place; consider a `--count` mode that reports ticked/total and
-lists the unticked items, so the gate needs no parsing of its own.
+leave it wrong. Ticking is how an item is marked done in the first
+place: GitHub `checklist <n> --tick <text>` (without `--tick` it reports
+ticked/total and lists the unticked items, so the gate needs no parsing
+of its own); GitLab has no checklist subcommand, so flip the `- [ ]`
+line in the description and write it back with
+`call plan#update-an-issue`.
 
 In-progress claim (REQUIRED for the issue-work-orchestrator; the fix
 for dropped in-progress labels). Additive, non-destructive label ops
@@ -2726,8 +2729,10 @@ never the evidence.
 
 Check, do not assume, in this order — cheapest first:
 
-1. Does a mode variable exist? Read it through the wrapper
-   (`get-variable`). Its presence, and its `updated_at`, are evidence.
+1. Does a mode variable exist? Read it through the wrapper (GitHub
+   `call actions/get-repo-variable --path name=<NAME>`, GitLab
+   `call verify#retrieve-a-single-variable --path key=<KEY>`). Its
+   presence, and its `updated_at`, are evidence.
 2. Do the workflow files resolve `runs-on` through that variable? Parse
    them; a `runs-on` expression naming the variable is the mechanism.
 3. Has the fallback ever DISPATCHED? One job, in any run, carrying a
@@ -3277,8 +3282,8 @@ existing issue instead of opening a sibling. **One observation → at most one i
 "companion" issues for discarded candidates.
 
 **Route every filing through the `issue-intake-agent`** rather than calling the tracker
-yourself; call the wrapper's `create-issue` directly only when intake is unavailable, and
-then produce the same body.
+yourself; call the wrapper's `create-issue` / `issue create` directly only when intake is
+unavailable, and then produce the same body.
 
 **Mandatory provenance lines in every filed body** (the `preToolUse` gate
 `.kiro/hooks-bin/kiro-issue-filing-gate` blocks a create call without them):
@@ -4113,7 +4118,7 @@ wedging legitimate triage: an issue closed ADMINISTRATIVELY (duplicate, obsolete
 resolved elsewhere, won't-do) is outside it, provided the closing comment NAMES that reason.
 The gate sits BEFORE
 the CI check deliberately: finishing a missed item produces commits CI must then see. It
-needs the wrapper's `issue reopen` / `reopen-issue` subcommand and its checklist toggle
+needs the wrapper's `issue reopen` / `reopen-issue` subcommand and the checklist tick
 (Part 6.2) — the same invariant is stated for every agent in the `issue-tracking` steering
 rule (8.30), so the orchestrator should never leave `@close-session` anything to reopen.
 
@@ -4989,8 +4994,9 @@ replaced with awslabs.aws-iac-mcp-server (CDK MCP is deprecated).
   [exit 2 / exit 0 as expected]
 - Reusable prompts in `.kiro/prompts/` (PART 8A.5): [list — e.g. auto-work,
   continue-work, close-session, invoked as `@auto-work` etc.]
-- Wrapper implements `issue reopen`/`reopen-issue` and the checklist toggle,
-  which `@close-session`'s task-item gate needs (PART 6.2): [yes / no]
+- Wrapper implements `issue reopen`/`reopen-issue` and the tick (GitHub
+  `checklist <n> --tick`, GitLab `call plan#update-an-issue`), which
+  `@close-session`'s task-item gate needs (PART 6.2): [yes / no]
 - Delegation rosters resolve (no orchestrator/conductor `availableAgents`
   entry points at an uninstalled agent): [yes / no — list gaps]
 
@@ -5200,7 +5206,7 @@ global overrides MCP. Managed with `/prompts list|edit|details`.
   task-item gate: the
   issue's checklist is counted from a fresh wrapper read, and an issue CLOSED while items
   were unfinished is REOPENED, finished and re-closed rather than reported — so it needs the
-  wrapper's `issue reopen`/`reopen-issue` and checklist toggle (Part 6.2). Unlike the Claude
+  wrapper's `issue reopen`/`reopen-issue` and the checklist tick (Part 6.2). Unlike the Claude
   command it cannot archive the session (no such tool in Kiro); it recommends `/quit`.
 
 ### Custom-agent hook trigger types (PART 8A, Kiro CLI agent JSON `hooks`)
