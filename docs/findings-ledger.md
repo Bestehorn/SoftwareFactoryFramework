@@ -122,3 +122,7 @@ deleted from git; what changes is what a session loads.
 | 2026-11-22 | run_tests --cov | run_tests.py reads --cov=<path> as its own --coverage flag and exits 2, so pytest-cov cannot be scoped to one path | issue-11 evidence/verify/refutation-report.md | outside issue 11's diff | open |
 | 2026-11-22 | ci.yml action pins | checkout@v4 and setup-python@v5 target deprecated Node.js 20; runners force Node.js 24 with a warning | issue-11 best-practice verify-01 C2 | every job shares the pins | open |
 | 2026-11-22 | named-parameter rule scope | merged suites call re/ast positionally though coding-standards rule 4 says named parameters at all call sites | issue-11 standards verify-01 C1 | codebase-wide practice | open |
+| 2026-12-04 | gitlab_api issue claim | issue start/assign replace the assignee set; issue release unassigns all | issue-78 change.md Residuals | not one of #78's four GitHub defects | open |
+| 2026-12-04 | clients intake, product-mgmt agents | Discovery globs scripts/*issue*,*ticket*,*bug*, missing both wrappers (both clients) | issue-78 change.md Residuals | same defect as #78 item 9; not its work item | open |
+| 2026-12-04 | merge_steward docstring | omits wait-landed, check-handoff, check-landed, record-landing | issue-78 spec-author report | outside #78 AC-1.3 (check-pr only) | open |
+| 2026-12-04 | github_api forge suite | no sff-test-* case for get-logs --failed-only, release-issue, --body-file | issue-78 change.md Residuals | get-logs needs a red workflow run there | open |

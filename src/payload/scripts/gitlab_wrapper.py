@@ -289,8 +289,8 @@ def _refuse_unless_ephemeral(*, project_id: Any) -> None:
     )
 
 
-# Issue metadata and checklist subcommands, not served yet (#15 builds them; see the issue-tracking rule,
-# .claude/rules/issue-tracking.md). A project that needs one sooner adds a module to scripts/gitlab_api/commands/
+# Issue metadata and checklist: no subcommand serves them; `call` sends their records (the issue-tracking rule,
+# .claude/rules/issue-tracking.md). A project that needs a subcommand adds a module to scripts/gitlab_api/commands/
 # defining register(subparsers). All paths are under /projects/{project_id} (URL-encode the id if it is a
 # namespace/path rather than a numeric id); GitLab supports most of these natively:
 #   - set_due_date / start: PUT /issues/{iid} {"due_date": "<YYYY-MM-DD>"}
@@ -305,13 +305,11 @@ def _refuse_unless_ephemeral(*, project_id: Any) -> None:
 #     issue link use POST /issues/{iid}/links. If neither applies, record the
 #     link as a note and report the limitation.
 #   - checklist items live in the issue DESCRIPTION as "- [ ]" / "- [x]"
-#     lines: toggle_checklist_item(iid, item_text, checked) by GET-ing the
-#     description, flipping the matching line, and PUT-ing it back. (GitLab
+#     lines: tick one by reading the description (`issue show`), flipping the
+#     matching line, and writing it back (`call plan#update-an-issue`). (GitLab
 #     renders these as "N of M checklist items completed".) NOT best-effort:
 #     this is how a task item is marked done, and the task-item gate in
-#     @close-session is satisfied by the resulting description. Consider a
-#     --count mode that reports ticked/total and lists the unticked items, so
-#     the gate needs no description parsing of its own.
+#     @close-session is satisfied by the resulting description.
 # For every field the host or this issue does not support, return a clear
 # "unsupported" result so the caller can fall back to a note and continue.
 

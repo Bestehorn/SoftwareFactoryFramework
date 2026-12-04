@@ -4,7 +4,8 @@
 Installed from ``src/payload/scripts/merge_steward.py`` to ``scripts/merge_steward.py`` and configured by
 ``config/delivery.json``. The CI host runs ``tick`` and ``verdict`` (``.github/workflows/merge-steward.yml``
 and the deploy workflow's last job, or the GitLab ``merge-steward`` and ``delivery-verdict`` jobs); an
-agent session runs only ``enqueue``, ``dequeue``, ``status`` and ``check-pr``, through the git wrapper.
+agent session runs ``enqueue``, ``dequeue``, ``status``, ``wait-landed``, ``check-handoff`` and ``check-landed``
+through the git wrapper's delivery verbs, and ``check-pr`` only as ``python scripts/merge_steward.py check-pr <pr>``.
 ``.claude/docs/delivery.md`` is the agent-facing contract; this docstring is the mechanism.
 
 WHY IT EXISTS. Measured 2026-10-25 on a project with about 24 merges a day and a 55-minute CI: every merge

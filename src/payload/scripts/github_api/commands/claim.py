@@ -15,8 +15,9 @@ writes the fork handler's indented-JSON standard output:
   identity; with ``--strict``, refusing any existing claim; refusing a claim held by another (another assignee, or the
   ``in-progress`` label with nobody assigned) unless ``--force``; ``issues/add-labels`` and ``issues/add-assignees``,
   each only when not yet satisfied; then a fresh ``issues/get`` that must show both, else exit 1.
-- ``release-issue``: ``issues/get``; ``users/get-authenticated`` only when the issue has assignees; ``issues/update``
-  with the whole label set minus ``in-progress`` (the fork's read-then-write ``PATCH``, not the single-label delete);
+- ``release-issue``: ``issues/get``; ``users/get-authenticated`` only when the issue has assignees;
+  ``issues/remove-label`` of ``in-progress`` alone, as ``label-remove`` sends it (one ``DELETE``, never the fork's
+  whole-set ``PATCH``, so a label added since the read is kept), the verdict listing the labels it answers;
   ``issues/remove-assignees`` for your own login only.
 - ``claim-check``: ``issues/get`` only, writing nothing; exit 3 when the issue is open and has neither the
   ``in-progress`` label nor an assignee, else 0 — a contract the claim-before-worktree gate keys on.
@@ -31,7 +32,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from github_api import registry
 from github_api.commands._common import FIELD_LABELS, FIELD_NAME, FIELD_NUMBER, FIELD_STATE, print_json
@@ -45,7 +46,6 @@ Handler = Callable[..., Optional[int]]
 ArgumentHelper = Callable[..., None]
 
 OP_GET = "issues/get"
-OP_UPDATE = "issues/update"
 OP_ADD_LABELS = "issues/add-labels"
 OP_REMOVE_LABEL = "issues/remove-label"
 OP_ADD_ASSIGNEES = "issues/add-assignees"
@@ -136,9 +136,14 @@ def _fetch_issue(*, transport: Transport, owner: str, repo: str, issue_number: i
     return issue
 
 
+def _names_of(*, labels: Sequence[Mapping[str, Any]]) -> List[str]:
+    """The names of a list of label objects."""
+    return [label[FIELD_NAME] for label in labels]
+
+
 def _label_names(*, issue: Mapping[str, Any]) -> List[str]:
     """The label names of an issue object."""
-    return [label[FIELD_NAME] for label in issue.get(FIELD_LABELS) or []]
+    return _names_of(labels=issue.get(FIELD_LABELS) or [])
 
 
 def _assignee_logins(*, issue: Mapping[str, Any]) -> List[str]:
@@ -189,6 +194,13 @@ def _add_labels(*, transport: Transport, owner: str, repo: str, issue_number: in
         path_params=_issue_params(owner=owner, repo=repo, issue_number=issue_number),
         body={FIELD_LABELS: labels},
     )
+
+
+def _remove_label(*, transport: Transport, owner: str, repo: str, issue_number: int, name: str) -> Any:
+    """REMOVE exactly the label ``name``, leaving every other label untouched (``issues/remove-label``); the response
+    is the list of labels that remain."""
+    path_params = {**_issue_params(owner=owner, repo=repo, issue_number=issue_number), PATH_LABEL_NAME: name}
+    return registry.call(transport=transport, operation_id=OP_REMOVE_LABEL, path_params=path_params)
 
 
 def _issue_is_claimed(*, issue: Mapping[str, Any]) -> bool:
@@ -297,8 +309,9 @@ def cmd_start_issue(*, transport: Transport, owner: str, repo: str, args: argpar
 
 
 def cmd_release_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
-    """Drop the ``in-progress`` label (a whole-set ``issues/update`` of the other labels) and your own assignment, and
-    print the release verdict; an issue with neither to drop is reported and not written."""
+    """Drop the ``in-progress`` label (one ``issues/remove-label``, every other label untouched) and your own
+    assignment, and print the release verdict, its labels those the ``DELETE`` answers; an issue with neither to drop
+    is reported and not written."""
     number = args.issue_number
     issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
     before = _label_names(issue=issue)
@@ -312,13 +325,14 @@ def cmd_release_issue(*, transport: Transport, owner: str, repo: str, args: argp
         return
     after = before
     if LABEL_IN_PROGRESS in before:
-        updated = registry.call(
-            transport=transport,
-            operation_id=OP_UPDATE,
-            path_params=_issue_params(owner=owner, repo=repo, issue_number=number),
-            body={FIELD_LABELS: [name for name in before if name != LABEL_IN_PROGRESS]},
+        remaining = _remove_label(
+            transport=transport, owner=owner, repo=repo, issue_number=number, name=LABEL_IN_PROGRESS
         )
-        after = _label_names(issue=updated)
+        if not isinstance(remaining, list):
+            raise GitHubAPIError(
+                message=f"Unexpected label payload for #{number}: not a JSON array.", details=remaining
+            )
+        after = _names_of(labels=remaining)
     if mine:
         _remove_assignees(transport=transport, owner=owner, repo=repo, issue_number=number, assignees=mine)
     print_json(value={FIELD_NUMBER: number, FIELD_LABELS: after, KEY_CLAIMED: False, KEY_UNASSIGNED: mine})
@@ -335,11 +349,7 @@ def cmd_label_add(*, transport: Transport, owner: str, repo: str, args: argparse
 
 def cmd_label_remove(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
     """REMOVE exactly the ``--label`` name, keeping every other label, and print the labels that remain."""
-    path_params = {
-        **_issue_params(owner=owner, repo=repo, issue_number=args.issue_number),
-        PATH_LABEL_NAME: args.label,
-    }
-    data = registry.call(transport=transport, operation_id=OP_REMOVE_LABEL, path_params=path_params)
+    data = _remove_label(transport=transport, owner=owner, repo=repo, issue_number=args.issue_number, name=args.label)
     print_json(value=data)
 
 

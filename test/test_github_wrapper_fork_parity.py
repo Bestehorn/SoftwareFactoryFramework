@@ -21,7 +21,10 @@ the subparser the fork's ``_build_parser()`` builds and the one the product's en
 ``src/payload/scripts/github_wrapper.py``, builds take the same arguments, option by option and positional by
 positional: the option strings, and each argument's action kind, ``dest``, ``nargs``, ``const``, ``default``, ``type``,
 ``choices``, ``required`` and mutually exclusive group, and the parser's ``allow_abbrev``. The fork's ``--token-stdin``
-is left out of the fork's side only, so the product carrying it would still be a difference (UB-2.1).
+is left out of the fork's side only, so the product carrying it would still be a difference (UB-2.1). One deviation is
+named, in ``PARSER_DEVIATIONS``: issue #78's AC-5 sets ``wait-run``'s ``--timeout-seconds`` default to 540 where the
+fork's is 3600, so for that one attribute the test asserts the product's value is 540 instead of the fork's, and it
+still compares that argument's other attributes and every other argument as before (issue #78's UB-1).
 
 Both the tag and the fixtures exist only in this repository, so this module lives in ``test/`` and is never installed
 into a project. No test opens a connection.
@@ -35,7 +38,7 @@ import argparse
 import importlib.util
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Tuple
@@ -242,6 +245,38 @@ class ParserShape:
     arguments: Mapping[str, ArgumentShape]
 
 
+@dataclass(frozen=True)
+class ParserDeviation:
+    """One attribute of one argument the product's subparser changes on purpose: the spelling, the argument's key as
+    ``_parser_shape`` keys it, the ``ArgumentShape`` attribute, the value the product must carry instead of the fork's,
+    and the issue and acceptance criterion that make the change."""
+
+    spelling: Tuple[str, ...]
+    argument: str
+    attribute: str
+    product_value: Any
+    reason: str
+
+
+WAIT_RUN_SPELLING = ("wait-run",)
+TIMEOUT_SECONDS_OPTION = "--timeout-seconds"
+DEFAULT_ATTRIBUTE = "default"
+#: Issue #78's AC-5: ``wait-run`` waits one bounded foreground call by default, not the fork's hour.
+WAIT_RUN_TIMEOUT_SECONDS_DEFAULT = 540
+WAIT_RUN_TIMEOUT_REASON = "issue #78 AC-5: wait-run's --timeout-seconds defaults to 540"
+#: Every attribute the product carries at its own value; each other attribute of the same argument, and every other
+#: argument, is still compared with the fork's (issue #78's UB-1).
+PARSER_DEVIATIONS: Tuple[ParserDeviation, ...] = (
+    ParserDeviation(
+        spelling=WAIT_RUN_SPELLING,
+        argument=TIMEOUT_SECONDS_OPTION,
+        attribute=DEFAULT_ATTRIBUTE,
+        product_value=WAIT_RUN_TIMEOUT_SECONDS_DEFAULT,
+        reason=WAIT_RUN_TIMEOUT_REASON,
+    ),
+)
+
+
 def _subcommands(*, parser: argparse.ArgumentParser, wrapper: str, reached: str) -> Mapping[str, Any]:
     """The subparsers of ``parser``'s one subcommand set, by name."""
     found = [action for action in parser._actions if isinstance(action, argparse._SubParsersAction)]
@@ -325,20 +360,47 @@ def _differences(*, fork: ParserShape, product: ParserShape) -> List[str]:
     return found
 
 
+def _deviations_of(*, spelling: Tuple[str, ...]) -> Tuple[ParserDeviation, ...]:
+    """The ``PARSER_DEVIATIONS`` of ``spelling``."""
+    return tuple(deviation for deviation in PARSER_DEVIATIONS if deviation.spelling == spelling)
+
+
+def _set_deviations_aside(*, spelling: Tuple[str, ...], fork: ParserShape, product: ParserShape) -> ParserShape:
+    """``product`` with each deviation of ``spelling`` asserted and then set aside: the product's argument carries the
+    deviation's value, and the copy returned carries the fork's value for that one attribute, so the comparison that
+    follows still covers every other attribute of the argument and every other argument (issue #78's UB-1)."""
+    arguments = dict(product.arguments)
+    for deviation in _deviations_of(spelling=spelling):
+        named = SPELLING_SEPARATOR.join((*spelling, deviation.argument, deviation.attribute))
+        theirs, ours = fork.arguments.get(deviation.argument), arguments.get(deviation.argument)
+        assert theirs is not None, f"{named}: the deviation names an argument {FORK_NAME} lacks"
+        assert ours is not None, f"{named}: the deviation names an argument {PRODUCT_NAME} lacks"
+        value = getattr(ours, deviation.attribute)
+        assert value == deviation.product_value, (
+            f"{named}: {PRODUCT_NAME} has {value!r}, not {deviation.product_value!r} ({deviation.reason})"
+        )
+        # positional: replace takes its object positional-only
+        arguments[deviation.argument] = replace(ours, **{deviation.attribute: getattr(theirs, deviation.attribute)})
+    return ParserShape(allow_abbrev=product.allow_abbrev, arguments=arguments)
+
+
 @pytest.mark.parametrize(argnames="spelling", argvalues=PARSER_SPELLINGS, ids=SPELLING_SEPARATOR.join)
 def test_the_parsers_match_option_by_option(
     spelling: Tuple[str, ...], fork_script: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """UB-1.1 (P): the product's subparser for a caller-used subcommand or nested spelling takes the arguments the
-    fork's takes, option by option and positional by positional, the fork's ``--token-stdin`` aside."""
+    fork's takes, option by option and positional by positional, the fork's ``--token-stdin`` aside. Each
+    ``PARSER_DEVIATIONS`` attribute is asserted at the product's own value instead (issue #78's AC-5: ``wait-run``'s
+    ``--timeout-seconds`` default is 540), and the rest of the argument is compared as before (issue #78's UB-1)."""
     fork = fx.load_script(path=fork_script, name=FORK_MODULE, monkeypatch=monkeypatch)
     product = fx.load_script(path=PRODUCT_SCRIPT, name=PRODUCT_MODULE, monkeypatch=monkeypatch)
     fork_parser = _subparser(parser=fork._build_parser(), spelling=spelling, wrapper=FORK_NAME)
     product_parser = _subparser(parser=product._build_parser(), spelling=spelling, wrapper=PRODUCT_NAME)
-    differences = _differences(
-        fork=_parser_shape(parser=fork_parser, excluded=FORK_ONLY_OPTIONS),
-        product=_parser_shape(parser=product_parser, excluded=NO_OPTIONS),
+    fork_shape = _parser_shape(parser=fork_parser, excluded=FORK_ONLY_OPTIONS)
+    product_shape = _set_deviations_aside(
+        spelling=spelling, fork=fork_shape, product=_parser_shape(parser=product_parser, excluded=NO_OPTIONS)
     )
+    differences = _differences(fork=fork_shape, product=product_shape)
     named = SPELLING_SEPARATOR.join(spelling)
     listed = DIFFERENCE_SEPARATOR.join(differences)
     assert not differences, f"{named}: the product's arguments differ from the fork's: {listed}"

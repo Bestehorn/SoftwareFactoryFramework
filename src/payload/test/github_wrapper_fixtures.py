@@ -998,6 +998,12 @@ NOTES_TEXT = "## Evidence\n\n```\n$ python scripts/run_tests.py\n47 passed\n```\
 COMMENT_POSTED = comment_entry(comment_id=9201, issue_number=5, body=COMMENT_TEXT)
 NOTES_POSTED = comment_entry(comment_id=9202, issue_number=5, body=NOTES_TEXT)
 WITH_NOTES = Project(files=((NOTES_FILE, NOTES_TEXT),))
+#: A body file saved with Windows line ends (issue #78 AC-4). ``Project.build`` writes the text's UTF-8 bytes with
+#: ``write_bytes``, so the file holds ``b"line one\r\nline two\r\n"`` exactly; the body sent keeps every ``\r\n``.
+CRLF_NOTES_FILE = "notes-crlf.md"
+CRLF_NOTES_TEXT = "line one\r\nline two\r\n"
+CRLF_NOTES_POSTED = comment_entry(comment_id=9203, issue_number=5, body=CRLF_NOTES_TEXT)
+WITH_CRLF_NOTES = Project(files=((CRLF_NOTES_FILE, CRLF_NOTES_TEXT),))
 
 
 def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
@@ -1029,6 +1035,20 @@ def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
                 ),
             ),
             writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: NOTES_TEXT}),),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/body-file-crlf",
+            argv=(command, "5", "--body-file", CRLF_NOTES_FILE),
+            stdout=printed_json(value=CRLF_NOTES_POSTED),
+            exit_code=EXIT_OK,
+            project=WITH_CRLF_NOTES,
+            routes=(
+                StaticRouteSpec(
+                    method=METHOD_POST, url=comments_of_5, replies=(Reply(status=CREATED, body=CRLF_NOTES_POSTED),)
+                ),
+            ),
+            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: CRLF_NOTES_TEXT}),),
+            c_only=True,  # the fork reads the file in text mode, which turns every "\r\n" into "\n"
         ),
         GoldenCase(
             name=f"{command}/exit-1/not-found",
@@ -1628,12 +1648,18 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
 
 
 def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: Project) -> Tuple[GoldenCase, ...]:
+    """A release that drops ``in-progress`` sends one ``DELETE`` of that label (``issues/remove-label``) and no
+    whole-set ``PATCH`` of the issue, and its verdict lists the labels the ``DELETE`` answers (issue #78 AC-3): both
+    such cases are ``c_only``, as the fork replaces the label set with a ``PATCH``. No route answers a ``PATCH``, so a
+    wrapper that sends one fails the case on an unrouted request."""
     command = _name_of(words=words)
     assignees_path = f"{ISSUE_5_PATH}/assignees"
+    claim_label_path = f"{ISSUE_5_PATH}/labels/{LABEL_IN_PROGRESS}"
     unassign_route = StaticRouteSpec(
         method=METHOD_DELETE, url=assignees_path, replies=(Reply(body=claim_entry(labels=(LABEL_ENHANCEMENT,))),)
     )
     you_unassigned = NonGetRequest(method=METHOD_DELETE, path=assignees_path, body={FIELD_ASSIGNEES: [USER_LOGIN]})
+    claim_label_dropped = NonGetRequest(method=METHOD_DELETE, path=claim_label_path)
     return (
         GoldenCase(
             name=f"{command}/exit-0/label-and-your-assignment-dropped",
@@ -1646,16 +1672,14 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
                 ),
                 USER_READ,
                 StaticRouteSpec(
-                    method=METHOD_PATCH,
-                    url=ISSUE_5_PATH,
-                    replies=(Reply(body=claim_entry(labels=(LABEL_ENHANCEMENT,), assignees=(USER_LOGIN,))),),
+                    method=METHOD_DELETE,
+                    url=claim_label_path,
+                    replies=(Reply(body=label_list(names=(LABEL_ENHANCEMENT,))),),
                 ),
                 unassign_route,
             ),
-            writes=(
-                NonGetRequest(method=METHOD_PATCH, path=ISSUE_5_PATH, body={FIELD_LABELS: [LABEL_ENHANCEMENT]}),
-                you_unassigned,
-            ),
+            writes=(claim_label_dropped, you_unassigned),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-0/not-claimed-writes-nothing",
@@ -1667,18 +1691,21 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
         GoldenCase(
             name=f"{command}/exit-0/another-assignee-kept",
             argv=(*words, "5"),
-            stdout=release_verdict(labels=(), unassigned=()),
+            # The DELETE answers the labels the issue holds now, one of them added since the read: the verdict lists
+            # those, not the read's labels less ``in-progress``.
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT,), unassigned=()),
             exit_code=EXIT_OK,
             routes=(
                 issue_reads(entries=(claim_entry(labels=(LABEL_IN_PROGRESS,), assignees=(OTHER_LOGIN,)),)),
                 USER_READ,
                 StaticRouteSpec(
-                    method=METHOD_PATCH,
-                    url=ISSUE_5_PATH,
-                    replies=(Reply(body=claim_entry(assignees=(OTHER_LOGIN,))),),
+                    method=METHOD_DELETE,
+                    url=claim_label_path,
+                    replies=(Reply(body=label_list(names=(LABEL_ENHANCEMENT,))),),
                 ),
             ),
-            writes=(NonGetRequest(method=METHOD_PATCH, path=ISSUE_5_PATH, body={FIELD_LABELS: []}),),
+            writes=(claim_label_dropped,),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-0/your-assignment-without-the-label",
@@ -2594,13 +2621,7 @@ def _get_logs_cases() -> Tuple[GoldenCase, ...]:
             exit_code=EXIT_OK,
             routes=LOGS_ON_STORAGE,
         ),
-        GoldenCase(
-            name=f"{command}/exit-0/failed-only",
-            argv=(command, str(RUN_ID), "--failed-only"),
-            stdout=printed_logs(entries=(FAILED_STEP_LOG,)),
-            exit_code=EXIT_OK,
-            routes=LOGS_ON_STORAGE,
-        ),
+        *_get_logs_failed_only_cases(command=command),
         GoldenCase(
             name=f"{command}/exit-1/not-found",
             argv=(command, "4243"),
@@ -2954,6 +2975,192 @@ def _get_jobs_cases() -> Tuple[GoldenCase, ...]:
             credential=EMPTY_CREDENTIAL,
             repository=FOREIGN_ORIGIN,
         ),
+    )
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# ``get-logs --failed-only`` (issue #78 AC-2): the failed jobs of the one page ``get-jobs`` reads, each job's own log
+# ---------------------------------------------------------------------------------------------------------------------
+
+CONCLUSION_STARTUP_FAILURE = "startup_failure"
+JOBS_PATH = f"{ACTIONS_PATH}/jobs"
+#: Where a job logs endpoint's ``302`` sends the download: a pre-signed storage URL of that job's log, on another host
+#: than the API, as ``STORAGE_URL`` is for the run's archive.
+JOB_LOG_STORAGE = "https://productionresultssa1.blob.core.windows.net/actions-results/4242/jobs"
+JOB_LOG_SIGNATURE = "sv=2025-01-05&sp=r"
+JOB_LOG_ENCODING = "utf-8"
+#: A byte that starts no UTF-8 sequence, and what ``_entry_text``'s decode (UTF-8, undecodable bytes replaced) prints.
+NOT_UTF_8_BYTE = b"\xff"
+REPLACEMENT_CHARACTER = "\ufffd"
+#: The ``failure`` job's log, a byte order mark first, which the decode keeps.
+TESTS_JOB_LOG = (
+    "\ufeff2026-11-10T10:00:05.0000000Z ##[group]Run python scripts/run_tests.py\n"
+    "2026-11-10T10:04:00.0000000Z 1 failed, 46 passed\n"
+    "2026-11-10T10:04:00.1000000Z ##[error]Process completed with exit code 1."
+)
+#: The ``cancelled`` job's log holds ``NOT_UTF_8_BYTE`` between these two texts: its bytes, and its text as printed.
+E2E_JOB_LOG_HEAD = "2026-11-10T10:00:10.0000000Z captured output: "
+E2E_JOB_LOG_TAIL = "\n2026-11-10T10:04:01.0000000Z ##[error]The operation was canceled."
+E2E_JOB_LOG_BYTES = b"".join(
+    (
+        E2E_JOB_LOG_HEAD.encode(encoding=JOB_LOG_ENCODING),
+        NOT_UTF_8_BYTE,
+        E2E_JOB_LOG_TAIL.encode(encoding=JOB_LOG_ENCODING),
+    )
+)
+E2E_JOB_LOG_PRINTED = f"{E2E_JOB_LOG_HEAD}{REPLACEMENT_CHARACTER}{E2E_JOB_LOG_TAIL}"
+TIMED_OUT_JOB_LOG = "2026-11-10T10:10:00.0000000Z ##[error]The job has exceeded the maximum execution time of 10m0s"
+
+
+def job_log_routes(*, job_id: int, log: bytes) -> Tuple[RouteSpec, ...]:
+    """The job's logs endpoint answering ``302`` to a storage URL of its own, and the storage host serving ``log`` there
+    to a request without the GitHub credential, as ``LOGS_ON_STORAGE`` serves the run's archive."""
+    storage_url = f"{JOB_LOG_STORAGE}/{job_id}/job-logs.txt?{JOB_LOG_SIGNATURE}"
+    return (
+        StaticRouteSpec(
+            method=METHOD_GET, url=f"{JOBS_PATH}/{job_id}/logs", replies=(redirect(status=FOUND, location=storage_url),)
+        ),
+        UncredentialedRouteSpec(method=METHOD_GET, url=storage_url, replies=(Reply(body=log),)),
+    )
+
+
+def printed_job_logs(*, blocks: Sequence[Tuple[Mapping[str, Any], str]]) -> str:
+    """``get-logs --failed-only``'s output: for each job and its log's text, a ``==== <name> (job <id>) ====`` line,
+    then the text and a newline."""
+    return "".join(f"==== {job[FIELD_NAME]} (job {job[FIELD_ID]}) ====\n{text}\n" for job, text in blocks)
+
+
+def no_jobs_page(*, run_path: str) -> StaticRouteSpec:
+    """``GET`` of the run's jobs with the ``get-jobs`` query, answered with no job and no next page: a run that ended
+    before any job started."""
+    return StaticRouteSpec(
+        method=METHOD_GET,
+        url=f"{run_path}/jobs",
+        query=jobs_query(jobs_filter=JOBS_FILTER_LATEST),
+        replies=(Reply(body={FIELD_TOTAL_COUNT: 0, FIELD_JOBS: []}),),
+    )
+
+
+def run_read(*, conclusion: str) -> StaticRouteSpec:
+    """``GET`` of run ``RUN_ID``, answered with the run completed with ``conclusion``."""
+    return StaticRouteSpec(
+        method=METHOD_GET,
+        url=RUN_PATH,
+        replies=(Reply(body=run_entry(run_id=RUN_ID, outcome=(RUN_COMPLETED, conclusion))),),
+    )
+
+
+def _get_logs_failed_jobs_case(*, command: str) -> GoldenCase:
+    """Each failed job of the page, in page order, with its own log; the ``success`` job left out. The page is not in
+    name order, so a wrapper that sorts the jobs misprints."""
+    lint = job_entry(job_id=92568369700, name="verify (lint)", outcome=STEP_DONE, completed_at="2026-11-10T10:01:30Z")
+    tests = job_entry(
+        job_id=92568369701,
+        name="verify (tests)",
+        outcome=(RUN_COMPLETED, CONCLUSION_FAILURE),
+        completed_at="2026-11-10T10:04:00Z",
+    )
+    e2e = job_entry(
+        job_id=92568369702,
+        name="e2e",
+        outcome=(RUN_COMPLETED, CONCLUSION_CANCELLED),
+        completed_at="2026-11-10T10:04:01Z",
+    )
+    return GoldenCase(
+        name=f"{command}/exit-0/failed-only",
+        argv=(command, str(RUN_ID), "--failed-only"),
+        stdout=printed_job_logs(blocks=((tests, TESTS_JOB_LOG), (e2e, E2E_JOB_LOG_PRINTED))),
+        exit_code=EXIT_OK,
+        routes=(
+            jobs_page(run_path=RUN_PATH, jobs_filter=JOBS_FILTER_LATEST, jobs=(lint, tests, e2e)),
+            *job_log_routes(job_id=tests[FIELD_ID], log=TESTS_JOB_LOG.encode(encoding=JOB_LOG_ENCODING)),
+            *job_log_routes(job_id=e2e[FIELD_ID], log=E2E_JOB_LOG_BYTES),
+        ),
+        c_only=True,
+    )
+
+
+def _get_logs_green_run_case(*, command: str) -> GoldenCase:
+    """No failed job on the page: the run is read, and a ``success`` run prints nothing and exits 0."""
+    lint = job_entry(job_id=92568369720, name="verify (lint)", outcome=STEP_DONE, completed_at="2026-11-10T10:01:30Z")
+    tests = job_entry(job_id=92568369721, name="verify (tests)", outcome=STEP_DONE, completed_at="2026-11-10T10:04:00Z")
+    return GoldenCase(
+        name=f"{command}/exit-0/green-run-without-a-failed-job",
+        argv=(command, str(RUN_ID), "--failed-only"),
+        stdout="",
+        exit_code=EXIT_OK,
+        routes=(
+            jobs_page(run_path=RUN_PATH, jobs_filter=JOBS_FILTER_LATEST, jobs=(lint, tests)),
+            run_read(conclusion=CONCLUSION_SUCCESS),
+        ),
+        c_only=True,
+    )
+
+
+def _get_logs_unreadable_job_case(*, command: str) -> GoldenCase:
+    """Two failed jobs, the first one's log not found: the second one's log is printed, then exit 1, a log record
+    naming the first job by its name and its id."""
+    unreadable = job_entry(
+        job_id=92568369710,
+        name="build (windows-latest)",
+        outcome=(RUN_COMPLETED, CONCLUSION_FAILURE),
+        completed_at="2026-11-10T10:02:05Z",
+    )
+    readable = job_entry(
+        job_id=92568369711,
+        name="e2e",
+        outcome=(RUN_COMPLETED, CONCLUSION_TIMED_OUT),
+        completed_at="2026-11-10T10:10:00Z",
+    )
+    return GoldenCase(
+        name=f"{command}/exit-1/failed-job-log-unreadable",
+        argv=(command, str(RUN_ID), "--failed-only"),
+        stdout=printed_job_logs(blocks=((readable, TIMED_OUT_JOB_LOG),)),
+        exit_code=EXIT_API_ERROR,
+        routes=(
+            jobs_page(run_path=RUN_PATH, jobs_filter=JOBS_FILTER_LATEST, jobs=(unreadable, readable)),
+            StaticRouteSpec(method=METHOD_GET, url=f"{JOBS_PATH}/{unreadable[FIELD_ID]}/logs", replies=(NOT_FOUND,)),
+            *job_log_routes(job_id=readable[FIELD_ID], log=TIMED_OUT_JOB_LOG.encode(encoding=JOB_LOG_ENCODING)),
+        ),
+        c_only=True,
+        log=LogExpectation(
+            refusal=(re.escape(unreadable[FIELD_NAME]), re.escape(str(unreadable[FIELD_ID]))),
+            withheld=(),
+        ),
+    )
+
+
+def _get_logs_red_run_case(*, command: str) -> GoldenCase:
+    """No job on the page of a run that ended in ``startup_failure``: the run is read, nothing is printed, and exit 1,
+    a log record naming the run, its conclusion and the ``get-jobs`` command that shows its steps."""
+    return GoldenCase(
+        name=f"{command}/exit-1/red-run-without-a-failed-job",
+        argv=(command, str(RUN_ID), "--failed-only"),
+        stdout="",
+        exit_code=EXIT_API_ERROR,
+        routes=(no_jobs_page(run_path=RUN_PATH), run_read(conclusion=CONCLUSION_STARTUP_FAILURE)),
+        c_only=True,
+        log=LogExpectation(
+            refusal=(
+                rf"\b{RUN_ID}\b",
+                re.escape(CONCLUSION_STARTUP_FAILURE),
+                re.escape(f"get-jobs {RUN_ID} --show-steps"),
+            ),
+            withheld=(),
+        ),
+    )
+
+
+def _get_logs_failed_only_cases(*, command: str) -> Tuple[GoldenCase, ...]:
+    """``get-logs --failed-only``, which ``_get_logs_cases`` calls (it sits here, after the ``get-jobs`` helpers it
+    builds on): the one page of jobs ``get-jobs`` reads (``jobs_page``, whose next page no route answers), then each
+    failed job's own log, and no route for the run's archive. Every case is ``c_only``: the fork downloads the archive
+    and keeps the entries whose name holds ``failed``, while GitHub names the entries after the jobs and steps."""
+    return (
+        _get_logs_failed_jobs_case(command=command),
+        _get_logs_green_run_case(command=command),
+        _get_logs_unreadable_job_case(command=command),
+        _get_logs_red_run_case(command=command),
     )
 
 

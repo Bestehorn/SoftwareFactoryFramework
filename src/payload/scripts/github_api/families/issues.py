@@ -19,7 +19,7 @@ subcommand that sends it. The compatibility commands that send records of the fa
   ``issues/update``;
 - ``reopen-issue``, ``checklist``: ``issues/get``, ``issues/update``;
 - the claim commands, with ``users/get-authenticated``: ``start-issue`` (``issues/get``, ``issues/add-labels``,
-  ``issues/add-assignees``), ``release-issue`` (``issues/get``, ``issues/update``, ``issues/remove-assignees``),
+  ``issues/add-assignees``), ``release-issue`` (``issues/get``, ``issues/remove-label``, ``issues/remove-assignees``),
   ``claim-check`` (``issues/get``), and ``label-add``, ``label-remove``, ``assign`` (``issues/add-labels``,
   ``issues/remove-label``, ``issues/get``, ``issues/add-assignees``, ``issues/remove-assignees``).
 

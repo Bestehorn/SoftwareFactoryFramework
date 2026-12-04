@@ -262,7 +262,9 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
    - **Push ONCE.** The push triggers the pre-push hook (mypy, plus the full suite if
      CI-OUTAGE MODE is declared) and then the CI run that is the authoritative verdict.
    - Open the PR via `create-pr` (base `main`, head `<branch>`, body linking issue X with
-     `Refs #X` — never a closing keyword when `verification` is `watcher` — and the evidence). Title and body
+     `Refs #X` — never a closing keyword when `verification` is `watcher` — and the evidence); GitLab `mr create`
+     takes no description, so write that body after it with
+     `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> -f description=<body>`. Title and body
      describe the change only — strip any AI-attribution line the tool adds. Record `PR` (that field name).
    - Wait for the PR's CI WITHOUT ending the turn: the issue note and the docs are already written, so run
      the wrapper's blocking wait in the FOREGROUND with a bounded timeout (`pipeline wait <id>
@@ -320,8 +322,8 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      otherwise push, never discard); tear down the worktree venv FIRST if one was provisioned (locked DLLs
      otherwise block removal on Windows), `git worktree remove .claude/worktrees/issue-<X>`, `git branch -D
      issue-<X>-<slug>`; the PR has landed, so its REMOTE branch goes too (the host's delete-on-merge setting,
-     else `delete-remote-branch`) — a PR whose landing you could not wait for (NEEDS YOU) keeps it, because
-     deleting a PR's head branch closes the GitHub PR and leaves a GitLab MR without its source; verify with
+     else `delete-remote-branch` / `delete-branch`) — a PR whose landing you could not wait for (NEEDS YOU) keeps
+     it, because deleting a PR's head branch closes the GitHub PR and closes the GitLab MR; verify with
      `git worktree list`; the reaper; under `verification: session` remove the tracker's in-progress marker
      BEFORE releasing the local lock (`.locks/issue-<X>.lock`, as Step 2 says); under hand-off keep the
      tracker claim and release only the lock; `CronDelete` the run watchdog. Never keep this session alive to

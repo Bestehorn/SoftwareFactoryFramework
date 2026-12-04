@@ -1,0 +1,557 @@
+# tasks: T1 T2 T3
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py test/test_github_wrapper_fork_parity.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-78
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [607 items]
+
+....................................................F..........F...F.... [ 11%]
+........F...F........................................................... [ 23%]
+...................................F...F..F.F........................... [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 59%]
+........................................................................ [ 71%]
+........................................................................ [ 83%]
+.................F.......FFFF.FFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFF [ 94%]
+FFFFFFFFFFFFFFFF.FFFFFF......FF                                          [100%]
+================================== FAILURES ===================================
+_ test_a_subcommand_matches_its_golden_case[comment-issue/exit-0/body-file-crlf] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-78\src\payload\test\test_github_wrapper_compat.py:132: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-78\src\payload\test\github_wrapper_fixtures.py:3344: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: comment-issue/exit-0/body-file-crlf: the requests other than GET differ from the golden
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/label-and-your-assignment-dropped] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/another-assignee-kept] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/label-and-your-assignment-dropped] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/another-assignee-kept] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+___ test_a_subcommand_matches_its_golden_case[get-logs/exit-0/failed-only] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/actions/runs/4242/logs
+_ test_a_subcommand_matches_its_golden_case[get-logs/exit-0/green-run-without-a-failed-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/actions/runs/4242/logs
+_ test_a_subcommand_matches_its_golden_case[get-logs/exit-1/failed-job-log-unreadable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/actions/runs/4242/logs
+_ test_a_subcommand_matches_its_golden_case[get-logs/exit-1/red-run-without-a-failed-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/actions/runs/4242/logs
+______________ test_the_parsers_match_option_by_option[wait-run] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_wrapper_fork_parity.py:400: in test_the_parsers_match_option_by_option
+    product_shape = _set_deviations_aside(
+test\test_github_wrapper_fork_parity.py:379: in _set_deviations_aside
+    assert value == deviation.product_value, (
+E   AssertionError: wait-run --timeout-seconds default: the product has 3600, not 540 (issue #78 AC-5: wait-run's --timeout-seconds defaults to 540)
+E   assert 3600 == 540
+E    +  where 540 = ParserDeviation(spelling=('wait-run',), argument='--timeout-seconds', attribute='default', product_value=540, reason="issue #78 AC-5: wait-run's --timeout-seconds defaults to 540").product_value
+_ test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: removal guard] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) still says 'removal guard': ...issue's local lock — the lock is the ownership evidence the removal guard reads. Then release your lock under `.claude/agent-state/is...
+E   assert <re.Match object; span=(1661, 1674), match='removal guard'> is None
+_ test_a_site_names_no_missing_verb[clients/kiro/prompts/close-session.md Step 6: removal guard] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 6) still says 'removal guard': ...issue's local lock — the lock is the ownership evidence the removal guard reads. Then release your lock under `.kiro/agent-state/issu...
+E   assert <re.Match object; span=(1545, 1558), match='removal guard'> is None
+_ test_a_site_names_no_missing_verb[docs/ci-capacity-ladder.md Rung 1: get-variable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: docs/ci-capacity-ladder.md (Rung 1) still says 'get-variable': .... Does a mode variable exist? Read it through the wrapper (`get-variable`). Its presence, and its `updated_at`, are evidence. 2. Do ...
+E   assert <re.Match object; span=(186, 198), match='get-variable'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-kiro.txt Rung 1: get-variable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-kiro.txt (Rung 1) still says 'get-variable': .... Does a mode variable exist? Read it through the wrapper (`get-variable`). Its presence, and its `updated_at`, are evidence. 2. Do ...
+E   assert <re.Match object; span=(186, 198), match='get-variable'> is None
+_ test_a_site_names_no_missing_verb[src/payload/scripts/merge_steward.py module docstring: ``check-pr``, through the git wrapper] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: src/payload/scripts/merge_steward.py (module docstring) still says '``check-pr``, through the git wrapper': ... session runs only ``enqueue``, ``dequeue``, ``status`` and ``check-pr``, through the git wrapper. ``.claude/docs/delivery.md`` is the agent-facing contract;...
+E   assert <re.Match object; span=(482, 519), match='``check-pr``, through the git wrapper'> is None
+_ test_a_site_names_no_missing_verb[templates/README.md whole file: `status` / `check-pr`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: templates/README.md (whole file) still says '`status` / `check-pr`': ...I, never by an agent session except `enqueue` / `dequeue` / `status` / `check-pr`) | | `test/test_merge_steward.py` | With the steward (drive...
+E   assert <re.Match object; span=(5210, 5231), match='`status` / `check-pr`'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-claude.txt Part 5.3: and the checklist toggle, which arrive] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) still says 'and the checklist toggle, which arrive': ... except the issue metadata (dates, time spent, parent link) and the checklist toggle, which arrive in a later framework release, and a further subcommand — on...
+E   assert <re.Match object; span=(1481, 1519), match='and the checklist toggle, which arrive'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-claude.txt Part 5.3: checklist toggle is required] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) still says 'checklist toggle is required': ..." result otherwise so agents degrade gracefully — but the **checklist toggle is required**, on both hosts, because ticking an item is how the task-i...
+E   assert <re.Match object; span=(5167, 5195), match='checklist toggle is required'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-claude.txt Part 5.3: on both hosts, because ticking] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) still says 'on both hosts, because ticking': ...rade gracefully — but the **checklist toggle is required**, on both hosts, because ticking an item is how the task-item gate is satisfied and both hos...
+E   assert <re.Match object; span=(5199, 5229), match='on both hosts, because ticking'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-claude.txt Verification checklist item 10: and the checklist toggle (mark one done)] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-claude.txt (Verification checklist item 10) still says 'and the checklist toggle (mark one done)': ...reopen` (undo a close made over unfinished checklist items) and the checklist toggle (mark one done). A `NotImplementedError` from either means the gate can cou...
+E   assert <re.Match object; span=(265, 305), match='and the checklist toggle (mark one done)'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-claude.txt New wrapper subcommands line: checklist-toggle] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-claude.txt (New wrapper subcommands line) still says 'checklist-toggle': ...-branch, issue reopen, plus assign/spend/due-date/epic-link/checklist-toggle; on both hosts enqueue-pr, dequeue-pr, queue-status, wait-l...
+E   assert <re.Match object; span=(384, 400), match='checklist-toggle'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-kiro.txt Part 6.2: and the checklist toggle, which arrive] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) still says 'and the checklist toggle, which arrive': ... except the issue metadata (dates, time spent, parent link) and the checklist toggle, which arrive in a later framework release, and a further subcommand — on...
+E   assert <re.Match object; span=(1474, 1512), match='and the checklist toggle, which arrive'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-kiro.txt Part 6.2: and the checklist toggle are NOT optional] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) still says 'and the checklist toggle are NOT optional': ...lose`, `issue reopen`, `label list`, `label create`. Reopen and the checklist toggle are NOT optional. Reopen is one call (GitLab `PUT /issues/{iid}` `{"state_ev...
+E   assert <re.Match object; span=(2252, 2293), match='and the checklist toggle are NOT optional'> is None
+_ test_a_site_names_no_missing_verb[prompts/setup-kiro.txt PART 8A report: and the checklist toggle, which] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: prompts/setup-kiro.txt (PART 8A report) still says 'and the checklist toggle, which': ...k` etc.] - Wrapper implements `issue reopen`/`reopen-issue` and the checklist toggle, which `@close-session`'s task-item gate needs (PART 6.2): [yes / ...
+E   assert <re.Match object; span=(881, 912), match='and the checklist toggle, which'> is None
+_ test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 2: through the wrapper's checklist toggle] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) still says "through the wrapper's checklist toggle": ...exactly Step 1's remedy: FINISH IT NOW**, ticking each item through the wrapper's checklist toggle as it genuinely completes, then re-enter Step 1. Do not ask...
+E   assert <re.Match object; span=(2396, 2434), match="through the wrapper's checklist toggle"> is None
+_ test_a_site_names_no_missing_verb[clients/kiro/prompts/close-session.md Step 2: through the wrapper's checklist toggle] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 2) still says "through the wrapper's checklist toggle": ...exactly Step 1's remedy: FINISH IT NOW**, ticking each item through the wrapper's checklist toggle as it genuinely completes, then re-enter Step 1. Do not ask...
+E   assert <re.Match object; span=(2425, 2463), match="through the wrapper's checklist toggle"> is None
+_ test_a_site_names_no_missing_verb[src/payload/scripts/gitlab_wrapper.py whole file: #15 builds them] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: src/payload/scripts/gitlab_wrapper.py (whole file) still says '#15 builds them': ...# Issue metadata and checklist subcommands, not served yet (#15 builds them; see the issue-tracking rule, # .claude/rules/issue-trackin...
+E   assert <re.Match object; span=(17614, 17629), match='#15 builds them'> is None
+_ test_a_site_names_no_missing_verb[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: skip cleanly what it does not] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Subcommands you rely on) still says 'skip cleanly what it does not': ...atever metadata/checklist subcommands the host supports and skip cleanly what it does not. ...
+E   assert <re.Match object; span=(1246, 1275), match='skip cleanly what it does not'> is None
+_ test_a_site_names_no_missing_verb[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: skip cleanly what it does not] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Subcommands you rely on) still says 'skip cleanly what it does not': ...atever metadata/checklist subcommands the host supports and skip cleanly what it does not. ...
+E   assert <re.Match object; span=(1246, 1275), match='skip cleanly what it does not'> is None
+_ test_a_site_names_no_missing_verb[clients/claude/commands/work-issue.md Step 8: without its source] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/commands/work-issue.md (Step 8) still says 'without its source': ...R's head branch closes the GitHub PR and leaves a GitLab MR without its source; verify with `git worktree list`; the reaper; under `verifi...
+E   assert <re.Match object; span=(4453, 4471), match='without its source'> is None
+_ test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: without its source] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) still says 'without its source': ...R's head branch closes the GitHub PR and leaves a GitLab MR without its source). A handed-off issue keeps its tracker claim until the watc...
+E   assert <re.Match object; span=(450, 468), match='without its source'> is None
+_ test_a_site_names_no_missing_verb[clients/kiro/prompts/close-session.md Step 6: without its source] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 6) still says 'without its source': ...R's head branch closes the GitHub PR and leaves a GitLab MR without its source). A handed-off issue keeps its tracker claim until the watc...
+E   assert <re.Match object; span=(450, 468), match='without its source'> is None
+_ test_a_site_names_no_missing_verb[clients/claude/agents/issue-housekeeping-agent.md Discovery Step 3: *issue*] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/agents/issue-housekeeping-agent.md (Discovery Step 3) still says '*issue*': ...3 Wrapper scripts: search `scripts/` for patterns matching `*issue*`, `*ticket*`, `*bug*`. If found, inspect the script to dete...
+E   assert <re.Match object; span=(434, 441), match='*issue*'> is None
+_ test_a_site_names_no_missing_verb[clients/kiro/agents/issue-housekeeping-agent.json Discovery Step 3: *issue*] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/kiro/agents/issue-housekeeping-agent.json (Discovery Step 3) still says '*issue*': ...3 Wrapper scripts: search `scripts/` for patterns matching `*issue*`, `*ticket*`, `*bug*`. If found, inspect the script to dete...
+E   assert <re.Match object; span=(434, 441), match='*issue*'> is None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: issue label-remove] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) does not name 'issue label-remove'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 1: call actions/get-repo-variable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: docs/ci-capacity-ladder.md (Rung 1) does not name 'call actions/get-repo-variable'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 1: call verify#retrieve-a-single-variable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: docs/ci-capacity-ladder.md (Rung 1) does not name 'call verify#retrieve-a-single-variable'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 1: call actions/get-repo-variable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Rung 1) does not name 'call actions/get-repo-variable'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 1: call verify#retrieve-a-single-variable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Rung 1) does not name 'call verify#retrieve-a-single-variable'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[src/payload/scripts/merge_steward.py module docstring: merge_steward.py check-pr] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: src/payload/scripts/merge_steward.py (module docstring) does not name 'merge_steward.py check-pr'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[templates/README.md whole file: merge_steward.py check-pr] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: templates/README.md (whole file) does not name 'merge_steward.py check-pr'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: call plan#update-an-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name 'call plan#update-an-issue'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: call plan#update-an-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name 'call plan#update-an-issue'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: call plan#update-an-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) does not name 'call plan#update-an-issue'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: call plan#update-an-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 2) does not name 'call plan#update-an-issue'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: issue create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name 'issue create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: mr create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name 'mr create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: issue create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name 'issue create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: mr create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Subcommands you rely on) does not name 'mr create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR: mr create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (PR) does not name 'mr create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR: call ai-coding#update-a-merge-request] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (PR) does not name 'call ai-coding#update-a-merge-request'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR: mr create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR) does not name 'mr create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR: call ai-coding#update-a-merge-request] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR) does not name 'call ai-coding#update-a-merge-request'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: mr create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 7) does not name 'mr create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: call ai-coding#update-a-merge-request] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 7) does not name 'call ai-coding#update-a-merge-request'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/rules/issue-filing-discipline.md Filing mechanics: issue create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/rules/issue-filing-discipline.md (Filing mechanics) does not name 'issue create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt steering 8.32: issue create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (steering 8.32) does not name 'issue create'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/common/docs/delivery.md section 3: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 3) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 8) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 6: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 6) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md HAND_OFF: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (HAND_OFF) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md HAND_OFF: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (HAND_OFF) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (MERGE_CLEANUP) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP: delete-branch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (MERGE_CLEANUP) does not name 'delete-branch'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: closes the GitLab MR] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 8) does not name 'closes the GitLab MR'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: closes the GitLab MR] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) does not name 'closes the GitLab MR'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 6: closes the GitLab MR] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 6) does not name 'closes the GitLab MR'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-housekeeping-agent.md Discovery Step 3: scripts/github_wrapper.py] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-housekeeping-agent.md (Discovery Step 3) does not name 'scripts/github_wrapper.py'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-housekeeping-agent.md Discovery Step 3: scripts/gitlab_wrapper.py] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-housekeeping-agent.md (Discovery Step 3) does not name 'scripts/gitlab_wrapper.py'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-housekeeping-agent.json Discovery Step 3: scripts/github_wrapper.py] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-housekeeping-agent.json (Discovery Step 3) does not name 'scripts/github_wrapper.py'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-housekeeping-agent.json Discovery Step 3: scripts/gitlab_wrapper.py] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-housekeeping-agent.json (Discovery Step 3) does not name 'scripts/gitlab_wrapper.py'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: call plan#list-all-issue-notes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-claude.txt (Part 5.3) does not name 'call plan#list-all-issue-notes'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: call plan#list-all-issue-notes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (Part 6.2) does not name 'call plan#list-all-issue-notes'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: call plan#list-all-issue-notes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:302: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) does not name 'call plan#list-all-issue-notes'
+E   assert None is not None
+_ test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: remove-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) still says 'remove-label': ...n and/or remove the in-progress label through the ADDITIVE `remove-label` primitive with this run's `--run-id`, never a whole-set `l...
+E   assert <re.Match object; span=(1471, 1483), match='remove-label'> is None
+_ test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: --run-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:296: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) still says '--run-id': ...ough the ADDITIVE `remove-label` primitive with this run's `--run-id`, never a whole-set `labels` write), and remove the marker ...
+E   assert <re.Match object; span=(1512, 1520), match='--run-id'> is None
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[comment-issue/exit-0/body-file-crlf]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/label-and-your-assignment-dropped]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/another-assignee-kept]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/label-and-your-assignment-dropped]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/another-assignee-kept]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[get-logs/exit-0/failed-only]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[get-logs/exit-0/green-run-without-a-failed-job]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[get-logs/exit-1/failed-job-log-unreadable]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[get-logs/exit-1/red-run-without-a-failed-job]
+FAILED test/test_github_wrapper_fork_parity.py::test_the_parsers_match_option_by_option[wait-run]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: removal guard]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/kiro/prompts/close-session.md Step 6: removal guard]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[docs/ci-capacity-ladder.md Rung 1: get-variable]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-kiro.txt Rung 1: get-variable]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[src/payload/scripts/merge_steward.py module docstring: ``check-pr``, through the git wrapper]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[templates/README.md whole file: `status` / `check-pr`]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-claude.txt Part 5.3: and the checklist toggle, which arrive]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-claude.txt Part 5.3: checklist toggle is required]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-claude.txt Part 5.3: on both hosts, because ticking]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-claude.txt Verification checklist item 10: and the checklist toggle (mark one done)]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-claude.txt New wrapper subcommands line: checklist-toggle]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-kiro.txt Part 6.2: and the checklist toggle, which arrive]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-kiro.txt Part 6.2: and the checklist toggle are NOT optional]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[prompts/setup-kiro.txt PART 8A report: and the checklist toggle, which]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 2: through the wrapper's checklist toggle]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/kiro/prompts/close-session.md Step 2: through the wrapper's checklist toggle]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[src/payload/scripts/gitlab_wrapper.py whole file: #15 builds them]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: skip cleanly what it does not]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: skip cleanly what it does not]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/commands/work-issue.md Step 8: without its source]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: without its source]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/kiro/prompts/close-session.md Step 6: without its source]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/agents/issue-housekeeping-agent.md Discovery Step 3: *issue*]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/kiro/agents/issue-housekeeping-agent.json Discovery Step 3: *issue*]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: issue label-remove]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 1: call actions/get-repo-variable]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[docs/ci-capacity-ladder.md Rung 1: call verify#retrieve-a-single-variable]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 1: call actions/get-repo-variable]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Rung 1: call verify#retrieve-a-single-variable]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[src/payload/scripts/merge_steward.py module docstring: merge_steward.py check-pr]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[templates/README.md whole file: merge_steward.py check-pr]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: call plan#update-an-issue]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: call plan#update-an-issue]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: call plan#update-an-issue]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: call plan#update-an-issue]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: issue create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md Subcommands you rely on: mr create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: issue create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Subcommands you rely on: mr create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR: mr create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR: call ai-coding#update-a-merge-request]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR: mr create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR: call ai-coding#update-a-merge-request]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: mr create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 7: call ai-coding#update-a-merge-request]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/rules/issue-filing-discipline.md Filing mechanics: issue create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt steering 8.32: issue create]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/delivery.md section 3: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 6: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md HAND_OFF: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md HAND_OFF: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md MERGE_CLEANUP: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md MERGE_CLEANUP: delete-branch]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: closes the GitLab MR]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: closes the GitLab MR]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 6: closes the GitLab MR]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-housekeeping-agent.md Discovery Step 3: scripts/github_wrapper.py]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-housekeeping-agent.md Discovery Step 3: scripts/gitlab_wrapper.py]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-housekeeping-agent.json Discovery Step 3: scripts/github_wrapper.py]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-housekeeping-agent.json Discovery Step 3: scripts/gitlab_wrapper.py]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt Part 5.3: call plan#list-all-issue-notes]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Part 6.2: call plan#list-all-issue-notes]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: call plan#list-all-issue-notes]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: remove-label]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/commands/close-session.md Step 6: --run-id]
+================== 79 failed, 528 passed in 67.84s (0:01:07) ==================
+exit=1
