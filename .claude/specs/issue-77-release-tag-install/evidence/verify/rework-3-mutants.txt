@@ -1,0 +1,13 @@
+# tasks: T1 (rework 3: E1, E2 and the step 2 stop clause; conductor's mutant runs, each applied alone to prompts/update.txt and restored)
+=== E1 step 2 marker tag first: pattern matched 1 time(s)
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-2 prompts/update.txt Task step 2: <framework sha> <YYYY-MM-DD> <release tag>]
+======================== 1 failed, 75 passed in 4.69s =========================
+=== E2 step 1 no-tag pins origin/main: pattern matched 1 time(s)
+FAILED test/test_release_install_instructions.py::test_a_site_drops_the_stale_phrase[AC-1 prompts/update.txt Task step 1: origin/main]
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-1 prompts/update.txt Task step 1: no `origin`, or `origin` lists no `v*` tag, stop and report that, installing nothing]
+======================== 2 failed, 74 passed in 5.74s =========================
+=== S step 2 stop clause dropped: pattern matched 1 time(s)
+FAILED test/test_release_install_instructions.py::test_a_site_names_the_release[AC-2 prompts/update.txt Task step 2: no branch, no PR]
+======================== 1 failed, 75 passed in 4.39s =========================
+restored: True
+exit=0

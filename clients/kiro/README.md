@@ -2,19 +2,19 @@
 
 Kiro counterparts of the Claude Code slash commands in [`clients/claude/commands/`](../claude/commands/).
 
-Kiro has **no user-defined `/name` slash commands** — that is a Claude Code concept. The
-equivalent surface is Kiro's *file-based prompts*: a markdown file placed in
+They are Kiro *file-based prompts*: a markdown file placed in
 
 - `.kiro/prompts/` — workspace scope (what the setup prompt installs), or
 - `~/.kiro/prompts/` — global scope,
 
-invoked in `kiro-cli` chat with the **`@` prefix**: `@auto-work`. Local prompts override
-global ones of the same name, and prompts take precedence over same-named file references.
+invoked in Kiro CLI V3 chat as `/prompt-name [arguments]`, with `$ARGUMENTS` interpolated into the body, and in the
+other CLI engines with the **`@` prefix**: `@auto-work` (kiro.dev/docs/cli/chat/manage-prompts). Local prompts
+override global ones of the same name, and prompts take precedence over same-named file references.
 Manage them with `/prompts list`, `/prompts edit <name>`, `/prompts details <name>`.
 
-**File-based prompts take no arguments** (only MCP prompts do). A Claude command that reads
-`$ARGUMENTS` therefore has no direct Kiro prompt equivalent — either drop the argument (as
-`auto-work` does) or have the user state it in the following message.
+A Kiro *skill* (`.kiro/skills/<name>/SKILL.md`) runs as `/name` too and takes `$ARGUMENTS` in the CLI
+(kiro.dev/docs/skills: "`$ARGUMENTS` and `${N}` placeholder substitution into the skill body is currently
+CLI-only"). The prompts here read no argument: `auto-work` drops the issue number its Claude twin accepts.
 
 The Kiro **IDE** has no `@prompt` invocation. For IDE parity, install a `userTriggered`
 `.kiro.hook` whose `askAgent` prompt tells the agent to read the prompt file — that keeps

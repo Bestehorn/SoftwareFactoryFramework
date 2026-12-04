@@ -256,6 +256,14 @@ Before doing anything, run a short discovery and STATE which situation applies:
 
 Record this as "Situation" at the top of the final report.
 
+### Rule 7: Install from the newest release
+
+Pin the framework as `prompts/update.txt` step 1 does: its newest release, the highest
+`vYYYY.MM.DD[.N]` tag the framework's `origin` lists, exported once into a staging directory
+(in an update, the release step 1 pinned). Read this prompt and every framework file it
+installs from that export, never from the framework's working tree. Part 11 records the
+release in the marker.
+
 ---
 
 ## PART 0 — MCP SERVERS (CONFIGURE AND VERIFY)
@@ -2172,6 +2180,10 @@ this prompt (leave any existing one alone).
 ---
 
 ## PART 11 — FINAL VERIFICATION AND REPORT
+
+On a fresh install, write the marker first, as `prompts/update.txt` step 7 does (an update
+writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
+`<pinned framework sha> <YYYY-MM-DD> <release tag>`, naming the release Rule 7 pinned.
 
 ### Verification checklist
 1. MCP servers — every server in `.mcp.json` connects (`/mcp` or
