@@ -127,3 +127,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-04 | merge_steward docstring | its wrapper-verb list omits record-landing | issue-78 evidence/verify/refutation-report.md | outside #78 AC-1.3 (check-pr only) | open |
 | 2026-12-04 | github_api forge suite | no sff-test-* case for get-logs --failed-only, release-issue, --body-file | issue-78 change.md Residuals | get-logs needs a red workflow run there | open |
 | 2026-12-04 | issue-78 verify review | C1-C2, D1-D2 open: ladder updated_at on GitLab, present-rows for 5 sites, get-logs help, item 10 wording | issue-78 review/spec-review-agent/verify-01.md | below A/B; VERIFY opens no round | open |
+| 2026-12-05 | issue-77 phrase tests | a reworded false sentence can pass any finite phrase list; 3 verifier rounds found more | issue-77 refutation-report.md; DL-008 | accepted at the proof cap; prose reviewed | open |
+| 2026-12-05 | kiro @name invocations | clients/kiro/README.md Contents and setup-kiro PART 1 show only the pre-V3 @name form | issue-77 change.md Residuals | outside #77 AC-5 (false claims only) | open |

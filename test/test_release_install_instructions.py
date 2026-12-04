@@ -164,18 +164,33 @@ AC_3 = "AC-3"
 AC_4 = "AC-4"
 AC_5 = "AC-5"
 
+# The marker's three fields in the order step 2 reads them: the sha first, the release tag last. Step 7 and the setup
+# prompts' final parts write the pinned sha; step 2 reads the marker any update wrote.
+MARKER_FIELDS = "<pinned framework sha> <YYYY-MM-DD> <release tag>"
+STEP_2_MARKER_FIELDS = "<framework sha> <YYYY-MM-DD> <release tag>"
+# Step 1's stop: either missing condition stops the update and installs nothing.
+STEP_1_STOP_CLAUSE = "no `origin`, or `origin` lists no `v*` tag, stop and report that, installing nothing"
+
 # Each stale phrase, by the criterion and the site that may no longer carry it.
 ABSENT_ROWS: tuple[tuple[str, Section, str], ...] = (
-    # The framework's HEAD is neither the pin nor the next update's target.
+    # The framework's HEAD is neither the pin nor the next update's target; step 1 names no HEAD at all.
     (AC_1, UPDATE_STEP_1, "rev-parse HEAD"),
     (AC_1, UPDATE_STEP_1, "later HEAD"),
+    (AC_1, UPDATE_STEP_1, "HEAD"),
     (AC_1, UPDATE_DELIVERABLE, "newer HEAD"),
+    # With no release on `origin` the update stops; it never falls back to a local tag (DL-004) or to a branch.
+    (AC_1, UPDATE_STEP_1, "newest local tag"),
+    (AC_1, UPDATE_STEP_1, "origin/main"),
     # The marker has three fields; the two-field form is gone from the step that writes it.
     (AC_2, UPDATE_STEP_7, "`<pinned framework sha> <YYYY-MM-DD>`"),
+    # A Kiro setup writes the Kiro marker, not the Claude one.
+    (AC_3, FINAL_PART_KIRO, ".claude/FRAMEWORK_COMMIT"),
     # Kiro runs a skill as `/name` with `$ARGUMENTS`, a V3 file prompt takes arguments, and PostCompact fires.
     (AC_5, KIRO_README_FIRST, "no user-defined `/name` slash commands"),
     (AC_5, KIRO_README_FIRST, "File-based prompts take no arguments"),
     (AC_5, KIRO_README_FIRST, "no direct Kiro prompt equivalent"),
+    (AC_5, KIRO_README_FIRST, "prefix only"),
+    (AC_5, KIRO_README_FIRST, "accepts no arguments"),
     (AC_5, KIRO_HOOKS_DOCSTRING, "no compaction hook"),
     (AC_5, SETUP_KIRO_8A_2, "no compaction hook"),
     (AC_5, SETUP_KIRO_8A_5, "NO user-defined `/name` slash commands"),
@@ -195,26 +210,42 @@ PRESENT_ROWS: tuple[tuple[str, Section, str], ...] = (
     # Step 1 finds the newest release on `origin`, pins its commit, exports the tag, and stops when there is none.
     (AC_1, UPDATE_STEP_1, "ls-remote --tags origin"),
     (AC_1, UPDATE_STEP_1, "fetch origin tag"),
+    (AC_1, UPDATE_STEP_1, "--no-auto-gc"),
     (AC_1, UPDATE_STEP_1, 'rev-parse "<tag>^{commit}"'),
     (AC_1, UPDATE_STEP_1, "archive <tag>"),
     (AC_1, UPDATE_STEP_1, "no `origin`"),
     (AC_1, UPDATE_STEP_1, "no `v*` tag"),
-    # Steps 2 and 7 give the three-field marker; step 2 reads its first field.
+    (AC_1, UPDATE_STEP_1, "installing nothing"),
+    # Both conditions lead to the stop in one clause, so neither can be given another outcome.
+    (AC_1, UPDATE_STEP_1, STEP_1_STOP_CLAUSE),
+    # Steps 2 and 7 give the three-field marker; step 2 reads its first field and stops with nothing opened.
     (AC_2, UPDATE_STEP_2, "<release tag>"),
+    (AC_2, UPDATE_STEP_2, STEP_2_MARKER_FIELDS),
+    (AC_2, UPDATE_STEP_2, "no branch, no PR"),
     (AC_2, UPDATE_STEP_7, "<release tag>"),
+    (AC_2, UPDATE_STEP_7, MARKER_FIELDS),
     (AC_2, UPDATE_STEP_2, "first field"),
     # A setup pins the release as the update does and writes the marker before its checklist.
     (AC_3, GLOBAL_RULES_CLAUDE, "`prompts/update.txt` step 1"),
+    (AC_3, GLOBAL_RULES_CLAUDE, "from that export"),
     (AC_3, GLOBAL_RULES_KIRO, "`prompts/update.txt` step 1"),
+    (AC_3, GLOBAL_RULES_KIRO, "from that export"),
     (AC_3, FINAL_PART_CLAUDE, "FRAMEWORK_COMMIT"),
+    (AC_3, FINAL_PART_CLAUDE, ".claude/FRAMEWORK_COMMIT"),
+    (AC_3, FINAL_PART_CLAUDE, "<release tag>"),
+    (AC_3, FINAL_PART_CLAUDE, MARKER_FIELDS),
     (AC_3, FINAL_PART_CLAUDE, "`prompts/update.txt` step 7"),
     (AC_3, FINAL_PART_KIRO, "FRAMEWORK_COMMIT"),
+    (AC_3, FINAL_PART_KIRO, ".kiro/FRAMEWORK_COMMIT"),
+    (AC_3, FINAL_PART_KIRO, "<release tag>"),
+    (AC_3, FINAL_PART_KIRO, MARKER_FIELDS),
     (AC_3, FINAL_PART_KIRO, "`prompts/update.txt` step 7"),
     # The README tells an agent where the release is, what not to install, and which prompt to follow.
     (AC_4, FOR_AGENTS, "ls-remote --tags"),
     (AC_4, FOR_AGENTS, "never main"),
     (AC_4, FOR_AGENTS, "CLAUDE.md"),
     (AC_4, FOR_AGENTS, ".claude/"),
+    (AC_4, FOR_AGENTS, "not the target project"),
     (AC_4, FOR_AGENTS, "prompts/setup-claude.txt"),
     (AC_4, FOR_AGENTS, "prompts/setup-kiro.txt"),
     (AC_4, FOR_AGENTS, "prompts/update.txt"),
@@ -222,6 +253,18 @@ PRESENT_ROWS: tuple[tuple[str, Section, str], ...] = (
     (AC_5, KIRO_README_FILE, ".kiro/skills/"),
     (AC_5, KIRO_README_FILE, "kiro.dev/docs/skills"),
     (AC_5, KIRO_HOOKS_DOCSTRING, "PostCompact"),
+    # Each corrected site states the true fact, so a reworded false claim cannot pass for a removed one.
+    (AC_5, KIRO_README_FIRST, "/prompt-name [arguments]"),
+    (AC_5, KIRO_README_FIRST, "runs as `/name`"),
+    (AC_5, KIRO_README_FIRST, "takes `$ARGUMENTS`"),
+    (AC_5, SETUP_KIRO_8A_2, "PostCompact"),
+    (AC_5, SETUP_KIRO_8A_5, "/prompt-name [arguments]"),
+    (AC_5, SETUP_KIRO_8A_5, "$ARGUMENTS"),
+    (AC_5, SETUP_KIRO_APPENDIX_8A_5, "/name [arguments]"),
+    (AC_5, AUTO_WORK_OPENING, "in V3"),
+    (AC_5, AUTO_WORK_OPENING, "may take arguments"),
+    (AC_5, CLOSE_SESSION_OPENING, "in V3"),
+    (AC_5, CLOSE_SESSION_OPENING, "may take arguments"),
 )
 
 

@@ -38,3 +38,27 @@
 **Evidence:** kiro.dev/docs/hooks/types ("In Kiro CLI 3.1.0 or later, the `PostCompact` trigger fires after a CLI V3 session compacts its conversation"); `.claude/rules/keep-git-clean.md` "Pass `--no-auto-gc` on every fetch"; `src/hooks/kiro_hooks.py` `EVENTS`.
 **Supersedes:** DL-002 (its kiro.dev/docs/cli/hooks citation only)
 **Artifacts touched:** change.md, test/test_release_install_instructions.py
+
+## DL-006 — 2026-12-04T23:25Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Proof rejected (cycle 1 of 3) before the push: reopen T1 to add rows that pin each true statement; the prose stays as committed in 74453dc.
+**Driver:** evidence/verify/refutation-report.md REFUTED AC-1, AC-3, AC-4, AC-5 (V1-V10 survive the 44 rows: absent-phrase rows only).
+**Alternatives considered:** push first and rework after CI — costs a second CI run, as issue #78 did.
+**Evidence:** evidence/verify/refutation-report.md (V1-V10); the prose at 74453dc reviewed by the conductor against AC-1..AC-5.
+**Artifacts touched:** test/test_release_install_instructions.py
+
+## DL-007 — 2026-12-05T00:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Proof rejected (cycle 2 of 3): add rows for F1-F3 (step 1 names no `HEAD`; the three-field marker in order in both setup prompts and step 7; the Kiro README's prompt sentence keeps `/prompt-name [arguments]`); the prose stays as committed.
+**Driver:** evidence/verify/refutation-report.md "Delta verification (rework 1)" F1-F3 (65 rows pass on each).
+**Alternatives considered:** accept with F1-F3 as residuals — F2 would let a project never read as current again (AC-2's reader takes field 0).
+**Evidence:** evidence/verify/refutation-report.md; evidence/green/rework-1.txt (65 passed).
+**Artifacts touched:** test/test_release_install_instructions.py
+
+## DL-008 — 2026-12-05T00:50Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Accept the proof at the 3-cycle cap: E1, E2 and step 2's stop clause are pinned by rows the conductor's mutant runs show failing; a reworded false sentence that no finite phrase list excludes is a residual (findings ledger), not a fourth cycle.
+**Driver:** evidence/verify/refutation-report.md "Delta verification (rework 2)" E1, E2; `spec-phase-implement.md` "VERIFY — adversarial, bounded"; reversible (a later row can be added at any time).
+**Alternatives considered:** the five-line question to the operator — its recommended answer is this one, and asking would hold a finished change on a formality.
+**Evidence:** evidence/verify/rework-3-mutants.txt (E1: 1 failed; E2: 2 failed; stop clause: 1 failed; restored: True); evidence/green/rework-3.txt (76 passed).
+**Artifacts touched:** test/test_release_install_instructions.py, evidence/REPORT.md, docs/findings-ledger.md

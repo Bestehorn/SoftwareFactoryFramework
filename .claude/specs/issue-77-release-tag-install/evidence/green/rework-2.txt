@@ -1,0 +1,13 @@
+# tasks: T1 (rework 2 after evidence/verify/refutation-report.md Delta verification (rework 1): F1-F3)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_release_install_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-77
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [72 items]
+
+........................................................................ [100%]
+============================= 72 passed in 8.04s ==============================
+exit=0

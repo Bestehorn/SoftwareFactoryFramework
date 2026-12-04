@@ -62,8 +62,7 @@ The Tasks' `Files:`.
 ## Tests
 
 `test/test_release_install_instructions.py`, in the shape of `test/test_wrapper_verb_instructions.py`: rows of file,
-section and phrase, whitespace runs folded, a phrase with a word character at an end matched as a whole token; every
-row red before the prose change. `prompts/update.txt` steps are numbered items of `## Task`, found by opening words
+section and phrase, whitespace runs folded, a phrase with a word character at an end matched as a whole token; every row red before the prose change, but an absent row guarding a still-wrong edit the base never had (it is falsified by that edit, evidence/verify/refutation-report.md). `prompts/update.txt` steps are numbered items of `## Task`, found by opening words
 the change keeps: `1. Pin the framework`, `2. Already current?`, `7. Write the marker`.
 
 - AC-1: `test_a_site_drops_the_stale_phrase`: step 1 `rev-parse HEAD`, `later HEAD`; `## Deliverable` `newer HEAD`.
