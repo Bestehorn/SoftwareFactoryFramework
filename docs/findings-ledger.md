@@ -124,5 +124,6 @@ deleted from git; what changes is what a session loads.
 | 2026-11-22 | named-parameter rule scope | merged suites call re/ast positionally though coding-standards rule 4 says named parameters at all call sites | issue-11 standards verify-01 C1 | codebase-wide practice | open |
 | 2026-12-04 | gitlab_api issue claim | issue start/assign replace the assignee set; issue release unassigns all | issue-78 change.md Residuals | not one of #78's four GitHub defects | open |
 | 2026-12-04 | clients intake, product-mgmt agents | Discovery globs scripts/*issue*,*ticket*,*bug*, missing both wrappers (both clients) | issue-78 change.md Residuals | same defect as #78 item 9; not its work item | open |
-| 2026-12-04 | merge_steward docstring | omits wait-landed, check-handoff, check-landed, record-landing | issue-78 spec-author report | outside #78 AC-1.3 (check-pr only) | open |
+| 2026-12-04 | merge_steward docstring | its wrapper-verb list omits record-landing | issue-78 evidence/verify/refutation-report.md | outside #78 AC-1.3 (check-pr only) | open |
 | 2026-12-04 | github_api forge suite | no sff-test-* case for get-logs --failed-only, release-issue, --body-file | issue-78 change.md Residuals | get-logs needs a red workflow run there | open |
+| 2026-12-04 | issue-78 verify review | C1-C2, D1-D2 open: ladder updated_at on GitLab, present-rows for 5 sites, get-logs help, item 10 wording | issue-78 review/spec-review-agent/verify-01.md | below A/B; VERIFY opens no round | open |

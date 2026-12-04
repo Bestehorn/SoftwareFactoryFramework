@@ -11,6 +11,11 @@ that the named verb or record is there. Whitespace runs, line breaks included, f
 a phrase that starts or ends with a word character matches only as a whole token, so ``label-remove`` never
 satisfies a row about ``remove-label`` and ``issue created`` never satisfies one about ``issue create``.
 
+The housekeeping agent's Discovery Step 3 (AC-1.9) is a list of numbered steps, so its order is a test too:
+``test_the_housekeeping_agent_tries_the_wrapper_before_a_cli`` asserts the first step naming each wrapper path comes
+before the ``gh`` and the ``glab`` CLI step, ``test_the_housekeeping_agent_allows_a_cli_only_where_the_project_does``
+that each CLI step carries the condition (``glab`` may refer back to the one ``gh`` states).
+
 Run: ``python scripts/run_tests.py test/test_wrapper_verb_instructions.py``.
 """
 
@@ -52,6 +57,8 @@ H3_END_RE = re.compile(r"^#{2,3} ", re.MULTILINE)
 PARAGRAPH_END_RE = re.compile(r"^[ \t]*$", re.MULTILINE)
 NUMBERED_ITEM_END_RE = re.compile(r"^\d+[a-z]?\. ", re.MULTILINE)
 BULLET_END_RE = re.compile(r"^- ", re.MULTILINE)
+# What opens a numbered step of a Discovery step: `3.1 `, `3.2 `, ... at the start of a line, indentation allowed.
+SUB_STEP_RE = re.compile(r"^[ \t]*\d+\.\d+ ", re.MULTILINE)
 
 WHITESPACE_RE = re.compile(r"\s+")
 WORD_CHAR_RE = re.compile(r"\w")
@@ -93,11 +100,11 @@ class Section:
     def _source(self) -> str:
         return _read(path=ROOT / self.path)
 
-    def text(self) -> str:
-        """The section's text, whitespace folded."""
+    def _span(self) -> str:
+        """The section as written, line breaks and indentation kept."""
         source = self._source()
         if not self.start:
-            return _collapsed(text=source)
+            return source
         assert source.count(self.start) == 1, f"{self.path}: `{self.start}` does not occur exactly once"
         begin = source.index(self.start)
         stop = len(source)
@@ -105,7 +112,18 @@ class Section:
             match = self.end.search(source, begin + len(self.start))
             assert match is not None, f"{self.path}: nothing ends the section that opens with `{self.start}`"
             stop = match.start()
-        return _collapsed(text=source[begin:stop])
+        return source[begin:stop]
+
+    def text(self) -> str:
+        """The section's text, whitespace folded."""
+        return _collapsed(text=self._span())
+
+    def sub_steps(self) -> list[str]:
+        """The section's numbered steps (``3.1``, ``3.2``, ...) in order, each whitespace folded and without its number.
+
+        The text before the first numbered step is not a step.
+        """
+        return [_collapsed(text=part).strip() for part in SUB_STEP_RE.split(string=self._span())[1:]]
 
 
 @dataclass(frozen=True)
@@ -300,3 +318,64 @@ def test_a_site_names_no_missing_verb(section: Section, phrase: str) -> None:
 def test_a_site_names_the_forge_spelling(section: Section, phrase: str) -> None:
     found = _phrase_re(phrase=phrase).search(section.text())
     assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+
+
+# 9. Discovery Step 3 tries the origin host's wrapper before either CLI, and a CLI only where the project allows it.
+DISCOVERY_3_SECTIONS = (DISCOVERY_3_CLAUDE, DISCOVERY_3_KIRO)
+WRAPPER_PATHS = ("scripts/github_wrapper.py", "scripts/gitlab_wrapper.py")
+GH_STEP = "`gh` CLI"
+GLAB_STEP = "`glab` CLI"
+CLI_STEPS = (GH_STEP, GLAB_STEP)
+PROJECT_CONDITION = "only where the project"
+SAME_CONDITION = "on the same condition"
+# What makes each CLI step conditional: the `gh` step states the condition, the `glab` step states it or refers to it.
+CLI_CONDITIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    (GH_STEP, (PROJECT_CONDITION,)),
+    (GLAB_STEP, (PROJECT_CONDITION, SAME_CONDITION)),
+)
+
+ORDER_ROWS: tuple[tuple[Section, str, str], ...] = tuple(
+    (section, wrapper, step) for section in DISCOVERY_3_SECTIONS for wrapper in WRAPPER_PATHS for step in CLI_STEPS
+)
+CONDITION_ROWS: tuple[tuple[Section, str, tuple[str, ...]], ...] = tuple(
+    (section, step, conditions) for section in DISCOVERY_3_SECTIONS for step, conditions in CLI_CONDITIONS
+)
+
+
+def _order_ids(rows: tuple[tuple[Section, str, str], ...]) -> list[str]:
+    return [f"{section.path} {section.label}: {wrapper} before {step}" for section, wrapper, step in rows]
+
+
+def _condition_ids(rows: tuple[tuple[Section, str, tuple[str, ...]], ...]) -> list[str]:
+    return [f"{section.path} {section.label}: {step} {PROJECT_CONDITION} allows it" for section, step, _ in rows]
+
+
+def _cli_step_position(section: Section, sub_steps: list[str], step: str) -> int:
+    """The position among ``sub_steps`` of the one step that opens with ``step``."""
+    step_re = _phrase_re(phrase=step)
+    positions = [position for position, text in enumerate(sub_steps) if step_re.match(string=text)]
+    assert len(positions) == 1, f"{section.path} ({section.label}): {len(positions)} numbered steps open with {step!r}"
+    return positions[0]
+
+
+@pytest.mark.parametrize(("section", "wrapper", "step"), ORDER_ROWS, ids=_order_ids(rows=ORDER_ROWS))
+def test_the_housekeeping_agent_tries_the_wrapper_before_a_cli(section: Section, wrapper: str, step: str) -> None:
+    sub_steps = section.sub_steps()
+    wrapper_re = _phrase_re(phrase=wrapper)
+    naming = [position for position, text in enumerate(sub_steps) if wrapper_re.search(string=text)]
+    assert naming, f"{section.path} ({section.label}): no numbered step names {wrapper!r}"
+    cli = _cli_step_position(section=section, sub_steps=sub_steps, step=step)
+    assert naming[0] < cli, (
+        f"{section.path} ({section.label}): the first step naming {wrapper!r} is step {naming[0] + 1}, "
+        f"not before step {cli + 1}, the {step} step"
+    )
+
+
+@pytest.mark.parametrize(("section", "step", "conditions"), CONDITION_ROWS, ids=_condition_ids(rows=CONDITION_ROWS))
+def test_the_housekeeping_agent_allows_a_cli_only_where_the_project_does(
+    section: Section, step: str, conditions: tuple[str, ...]
+) -> None:
+    sub_steps = section.sub_steps()
+    text = sub_steps[_cli_step_position(section=section, sub_steps=sub_steps, step=step)]
+    stated = [condition for condition in conditions if _phrase_re(phrase=condition).search(string=text)]
+    assert stated, f"{section.path} ({section.label}): the {step} step says none of {conditions!r}: {text}"

@@ -31,3 +31,11 @@
 **Driver:** review/spec-review-agent/iteration-01.md#B1 (the bytes for B1's added sites).
 **Evidence:** gitlab-org/gitlab `app/services/merge_requests/refresh_service.rb` `close_upon_missing_source_branch_ref` (runs `MergeRequests::CloseService` on each MR whose source branch no longer exists); gitlab-foss MR !16690.
 **Artifacts touched:** change.md
+
+## DL-005 — 2026-12-04T21:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Proof rejected (cycle 1 of 3): reopen T1 and T3 to add the tests the verifier showed missing; the code stays as it is.
+**Driver:** evidence/verify/refutation-report.md REFUTED AC-1.9, AC-2, AC-3 (mutants survived: `RED_RUN_CONCLUSIONS` cut to `startup_failure`; the non-list DELETE guard removed; the old housekeeping order restored).
+**Alternatives considered:** accept with the gaps recorded as residuals — the ask's AC-2 behaviour would be unpinned.
+**Evidence:** evidence/verify/refutation-report.md; CI run 47416556498 success on c1cab137.
+**Artifacts touched:** src/payload/test/github_wrapper_fixtures.py, test/test_wrapper_verb_instructions.py, docs/findings-ledger.md (steward row restated)

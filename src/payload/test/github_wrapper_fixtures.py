@@ -1649,9 +1649,10 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
 
 def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: Project) -> Tuple[GoldenCase, ...]:
     """A release that drops ``in-progress`` sends one ``DELETE`` of that label (``issues/remove-label``) and no
-    whole-set ``PATCH`` of the issue, and its verdict lists the labels the ``DELETE`` answers (issue #78 AC-3): both
-    such cases are ``c_only``, as the fork replaces the label set with a ``PATCH``. No route answers a ``PATCH``, so a
-    wrapper that sends one fails the case on an unrouted request."""
+    whole-set ``PATCH`` of the issue, and its verdict lists the labels the ``DELETE`` answers (issue #78 AC-3): every
+    such case is ``c_only``, as the fork replaces the label set with a ``PATCH``. No route answers a ``PATCH``, so a
+    wrapper that sends one fails the case on an unrouted request. A ``DELETE`` answered with anything but a list of
+    labels is refused before the assignment is touched: exit 1, the payload named in the log."""
     command = _name_of(words=words)
     assignees_path = f"{ISSUE_5_PATH}/assignees"
     claim_label_path = f"{ISSUE_5_PATH}/labels/{LABEL_IN_PROGRESS}"
@@ -1721,6 +1722,29 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
             stdout="",
             exit_code=EXIT_API_ERROR,
             routes=(StaticRouteSpec(method=METHOD_GET, url=ISSUE_6_PATH, replies=(NOT_FOUND,)),),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/label-delete-not-a-list",
+            argv=(*words, "5"),
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(
+                    entries=(claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,)),)
+                ),
+                USER_READ,
+                # An empty JSON object, not a list of labels: a wrapper that does not refuse it reads it as no labels.
+                StaticRouteSpec(method=METHOD_DELETE, url=claim_label_path, replies=(Reply(body={}),)),
+                # Routed so that such a wrapper goes on to unassign you and exit 0 with a verdict, which the exit code,
+                # the standard output and ``writes`` each refuse.
+                unassign_route,
+            ),
+            writes=(claim_label_dropped,),
+            c_only=True,
+            log=LogExpectation(
+                refusal=(rf"#{CLAIM_NUMBER}\b", r"\blabel payload\b", r"\bnot a JSON array\b"),
+                withheld=(),
+            ),
         ),
         *_refusal_cases(
             command=command,
@@ -3151,6 +3175,53 @@ def _get_logs_red_run_case(*, command: str) -> GoldenCase:
     )
 
 
+def _get_logs_red_conclusion_cases(*, command: str) -> Tuple[GoldenCase, ...]:
+    """No failed job on the page of a run that concluded ``failure``, ``cancelled`` or ``timed_out``, the red
+    conclusions beside ``_get_logs_red_run_case``'s ``startup_failure``: each run is read, nothing is printed, and exit
+    1, a log record naming the run, its conclusion and the ``get-jobs`` command that shows its steps. The ``failure``
+    run's failed job is past the one page read (a ``success`` job, then a link to a next page), the ``cancelled`` run
+    ended before any job started, and the ``timed_out`` run's page holds a ``skipped`` job."""
+    lint = job_entry(job_id=92568369730, name="verify (lint)", outcome=STEP_DONE, completed_at="2026-11-10T10:01:30Z")
+    deploy = job_entry(
+        job_id=92568369731,
+        name="deploy",
+        outcome=(RUN_COMPLETED, CONCLUSION_SKIPPED),
+        completed_at="2026-11-10T10:10:01Z",
+    )
+    runs = (
+        (
+            "failure-run-without-a-failed-job",
+            CONCLUSION_FAILURE,
+            jobs_page(run_path=RUN_PATH, jobs_filter=JOBS_FILTER_LATEST, jobs=(lint,)),
+        ),
+        ("cancelled-run-without-a-failed-job", CONCLUSION_CANCELLED, no_jobs_page(run_path=RUN_PATH)),
+        (
+            "timed-out-run-without-a-failed-job",
+            CONCLUSION_TIMED_OUT,
+            jobs_page(run_path=RUN_PATH, jobs_filter=JOBS_FILTER_LATEST, jobs=(deploy,)),
+        ),
+    )
+    return tuple(
+        GoldenCase(
+            name=f"{command}/exit-1/{slug}",
+            argv=(command, str(RUN_ID), "--failed-only"),
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(page, run_read(conclusion=conclusion)),
+            c_only=True,
+            log=LogExpectation(
+                refusal=(
+                    rf"\b{RUN_ID}\b",
+                    rf"\b{re.escape(conclusion)}\b",
+                    re.escape(f"get-jobs {RUN_ID} --show-steps"),
+                ),
+                withheld=(),
+            ),
+        )
+        for slug, conclusion, page in runs
+    )
+
+
 def _get_logs_failed_only_cases(*, command: str) -> Tuple[GoldenCase, ...]:
     """``get-logs --failed-only``, which ``_get_logs_cases`` calls (it sits here, after the ``get-jobs`` helpers it
     builds on): the one page of jobs ``get-jobs`` reads (``jobs_page``, whose next page no route answers), then each
@@ -3161,6 +3232,7 @@ def _get_logs_failed_only_cases(*, command: str) -> Tuple[GoldenCase, ...]:
         _get_logs_green_run_case(command=command),
         _get_logs_unreadable_job_case(command=command),
         _get_logs_red_run_case(command=command),
+        *_get_logs_red_conclusion_cases(command=command),
     )
 
 
