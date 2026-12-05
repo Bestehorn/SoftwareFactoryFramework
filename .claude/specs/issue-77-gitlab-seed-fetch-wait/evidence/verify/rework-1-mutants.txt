@@ -1,0 +1,9 @@
+# tasks: T1 (rework: AC-2 stderr, UB-1 checkout failure; conductor's mutant runs on test/forge_gitlab/ephemeral.py, each restored)
+=== M4 deadline error without stderr: pattern matched 1 time(s)
+FAILED test/test_forge_gitlab_support.py::test_the_seed_fetch_gives_up_at_its_deadline
+======================== 1 failed, 32 passed in 23.37s ========================
+=== UB-1 _run_git swallows failures: pattern matched 1 time(s)
+FAILED test/test_forge_gitlab_support.py::test_the_seed_fetch_raises_on_a_failed_checkout
+======================== 1 failed, 32 passed in 24.70s ========================
+restored: True
+exit=0

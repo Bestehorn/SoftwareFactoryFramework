@@ -1,0 +1,90 @@
+# tasks: T1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-77-seed-fetch
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+............FF..............FF.F                                         [100%]
+================================== FAILURES ===================================
+_____ test_the_test_credential_is_found_in_the_checkout_or_its_main_tree ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:493: in test_the_test_credential_is_found_in_the_checkout_or_its_main_tree
+    _init_checkout(path=main_tree)
+test\test_forge_gitlab_support.py:313: in _init_checkout
+    _git(arguments=[*COMMIT_IDENTITY, "commit", "--allow-empty", "--quiet", "--message", "seed"], cwd=path)
+test\test_forge_gitlab_support.py:293: in _git
+    result = subprocess.run(
+C:\Program Files\Python314\Lib\subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\subprocess.py:1220: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\subprocess.py:1663: in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+E   subprocess.TimeoutExpired: Command '['git', '-c', 'user.name=Forge GitLab Support Test', '-c', 'user.email=forge-gitlab-support-test@example.invalid', '-c', 'commit.gpgSign=false', 'commit', '--allow-empty', '--quiet', '--message', 'seed']' timed out after 60 seconds
+_____________ test_provisioning_runs_in_order[the-deletion-fails] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:1897: in test_provisioning_runs_in_order
+    setup = _provisioning(forge=forge, tmp_path=tmp_path, seed_tree=case.seed_tree, deletion=case.deletion)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_gitlab_support.py:1703: in _provisioning
+    _init_checkout(path=checkout)
+test\test_forge_gitlab_support.py:313: in _init_checkout
+    _git(arguments=[*COMMIT_IDENTITY, "commit", "--allow-empty", "--quiet", "--message", "seed"], cwd=path)
+test\test_forge_gitlab_support.py:293: in _git
+    result = subprocess.run(
+C:\Program Files\Python314\Lib\subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\subprocess.py:1220: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\subprocess.py:1663: in _communicate
+    raise TimeoutExpired(self.args, orig_timeout)
+E   subprocess.TimeoutExpired: Command '['git', '-c', 'user.name=Forge GitLab Support Test', '-c', 'user.email=forge-gitlab-support-test@example.invalid', '-c', 'commit.gpgSign=false', 'commit', '--allow-empty', '--quiet', '--message', 'seed']' timed out after 60 seconds
+___________ test_the_seed_fetch_waits_for_a_new_projects_repository ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2300: in test_the_seed_fetch_waits_for_a_new_projects_repository
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=READY_ON_THE_THIRD_FETCH)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_gitlab_support.py:2280: in _seed_fetch
+    _require(module=forge, names=SEED_FETCH_SYMBOLS)
+test\test_forge_gitlab_support.py:274: in _require
+    assert not missing, f"{source} defines no {', '.join(missing)}"
+E   AssertionError: test/forge_gitlab/ephemeral.py defines no SEED_FETCH_PAUSE_SECONDS, SEED_FETCH_DEADLINE_SECONDS
+E   assert not ['SEED_FETCH_PAUSE_SECONDS', 'SEED_FETCH_DEADLINE_SECONDS']
+____________ test_the_seed_fetch_raises_at_once_on_another_failure ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2355: in test_the_seed_fetch_raises_at_once_on_another_failure
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=(AUTHENTICATION_FAILURE,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_gitlab_support.py:2280: in _seed_fetch
+    _require(module=forge, names=SEED_FETCH_SYMBOLS)
+test\test_forge_gitlab_support.py:274: in _require
+    assert not missing, f"{source} defines no {', '.join(missing)}"
+E   AssertionError: test/forge_gitlab/ephemeral.py defines no SEED_FETCH_PAUSE_SECONDS, SEED_FETCH_DEADLINE_SECONDS
+E   assert not ['SEED_FETCH_PAUSE_SECONDS', 'SEED_FETCH_DEADLINE_SECONDS']
+________________ test_the_seed_fetch_gives_up_at_its_deadline _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2326: in test_the_seed_fetch_gives_up_at_its_deadline
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=(REPOSITORY_NOT_READY,))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_gitlab_support.py:2280: in _seed_fetch
+    _require(module=forge, names=SEED_FETCH_SYMBOLS)
+test\test_forge_gitlab_support.py:274: in _require
+    assert not missing, f"{source} defines no {', '.join(missing)}"
+E   AssertionError: test/forge_gitlab/ephemeral.py defines no SEED_FETCH_PAUSE_SECONDS, SEED_FETCH_DEADLINE_SECONDS
+E   assert not ['SEED_FETCH_PAUSE_SECONDS', 'SEED_FETCH_DEADLINE_SECONDS']
+=========================== short test summary info ===========================
+FAILED test/test_forge_gitlab_support.py::test_the_test_credential_is_found_in_the_checkout_or_its_main_tree
+FAILED test/test_forge_gitlab_support.py::test_provisioning_runs_in_order[the-deletion-fails]
+FAILED test/test_forge_gitlab_support.py::test_the_seed_fetch_waits_for_a_new_projects_repository
+FAILED test/test_forge_gitlab_support.py::test_the_seed_fetch_raises_at_once_on_another_failure
+FAILED test/test_forge_gitlab_support.py::test_the_seed_fetch_gives_up_at_its_deadline
+================== 5 failed, 27 passed in 198.81s (0:03:18) ===================
+exit=1
