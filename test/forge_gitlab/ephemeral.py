@@ -210,6 +210,13 @@ HEAD = "HEAD"
 HEAD_TREE = "HEAD^{tree}"
 SEED_REVISION_COUNT = 2
 GITLAB_CI_FILE = ".gitlab-ci.yml"
+# D9 step 7, ``fetch_seed``: GitLab creates a new project's repository asynchronously, so a fetch run just after the
+# creation can fail with ``HTTP 404`` in git's standard error; such a fetch is run again, the fetches
+# ``SEED_FETCH_PAUSE_SECONDS`` apart, until ``SEED_FETCH_DEADLINE_SECONDS`` after the first fetch began, measured with
+# ``time.monotonic`` from before the first fetch.
+REPOSITORY_NOT_CREATED_ANSWER = "HTTP 404"
+SEED_FETCH_PAUSE_SECONDS = 2.0
+SEED_FETCH_DEADLINE_SECONDS = 60.0
 
 # D9 steps 5 and 6: the group read (docs.gitlab.com/api/groups/, "Get a single group"; ``with_projects=false`` keeps
 # its answer free of the projects' details on API v4, where GitLab has deprecated the parameter for removal in v5) and
@@ -649,16 +656,21 @@ def _origin_url(*, path: str) -> str:
     return ORIGIN_URL.format(full_path=TEST_GROUP + PROJECT_PATH_SEPARATOR + path)
 
 
+def _git_failure(*, arguments: Sequence[str], invocation: Invocation) -> ForgeCommandError:
+    """The error of a git command run with ``arguments`` that exited other than 0: the command, the exit code and
+    git's standard error."""
+    return ForgeCommandError(
+        message=(
+            f"`{GIT} {' '.join(arguments)}` exited {invocation.returncode} in the clone: {invocation.stderr.strip()}"
+        )
+    )
+
+
 def _run_git(*, git: GitRunner, arguments: Sequence[str], authenticated: bool = False) -> Invocation:
     """``git`` run with ``arguments``; an exit other than 0 raises ``ForgeCommandError`` with git's standard error."""
     invocation = git.run(arguments=arguments, authenticated=authenticated)
     if invocation.returncode != GIT_EXIT_OK:
-        raise ForgeCommandError(
-            message=(
-                f"`{GIT} {' '.join(arguments)}` exited {invocation.returncode} in the clone: "
-                f"{invocation.stderr.strip()}"
-            )
-        )
+        raise _git_failure(arguments=arguments, invocation=invocation)
     return invocation
 
 
@@ -822,16 +834,53 @@ def _kept_record(*, error: ForgeSuiteError) -> Optional[CreatedProject]:
     return kept if isinstance(kept, CreatedProject) else None
 
 
-def fetch_seed(*, git: GitRunner, default_branch: str) -> Tuple[str, str]:
-    """D9 step 7 (D3 "The clone"): an authenticated ``git fetch origin`` and ``git checkout -B <default branch> --track
-    origin/<default branch>``, then the seed's commit and tree (``git rev-parse HEAD HEAD^{tree}``), answered in that
-    order.
+def _fetch_origin(*, git: GitRunner) -> None:
+    """D9 step 7: an authenticated ``git fetch origin``, run until it exits 0.
 
-    A seed whose root, ``git ls-tree --name-only HEAD``, holds ``.gitlab-ci.yml`` raises ``ForgeSetupError``; a git
-    failure, or a ``rev-parse`` answering other than two revisions, raises ``ForgeCommandError``.
+    GitLab creates a new project's repository asynchronously, so a fetch run just after the creation can fail with
+    ``REPOSITORY_NOT_CREATED_ANSWER`` (``HTTP 404``) in git's standard error: the fetch is then run again,
+    ``SEED_FETCH_PAUSE_SECONDS`` later (``time.sleep``), and a fetch still failing so ``SEED_FETCH_DEADLINE_SECONDS``
+    after the first fetch began (``time.monotonic``) raises ``ForgeCommandError`` naming the deadline and git's
+    standard error. A fetch failing otherwise raises ``ForgeCommandError`` at once, as ``_run_git`` does.
+    """
+    arguments = [GIT_FETCH, ORIGIN_REMOTE]
+    deadline = time.monotonic() + SEED_FETCH_DEADLINE_SECONDS
+    while True:
+        invocation = git.run(arguments=arguments, authenticated=True)
+        if invocation.returncode == GIT_EXIT_OK:
+            return
+        if REPOSITORY_NOT_CREATED_ANSWER not in invocation.stderr:
+            raise _git_failure(arguments=arguments, invocation=invocation)
+        if time.monotonic() >= deadline:
+            raise ForgeCommandError(
+                message=(
+                    f"`{GIT} {' '.join(arguments)}` still exited {invocation.returncode} with "
+                    f"{REPOSITORY_NOT_CREATED_ANSWER} {SEED_FETCH_DEADLINE_SECONDS:g} seconds after the first fetch: "
+                    f"GitLab has not created the repository of this run's project: {invocation.stderr.strip()}"
+                )
+            )
+        logger.debug(
+            "`%s %s` answered %s: the project's repository is not created yet; fetching again",
+            GIT,
+            " ".join(arguments),
+            REPOSITORY_NOT_CREATED_ANSWER,
+        )
+        time.sleep(SEED_FETCH_PAUSE_SECONDS)
+
+
+def fetch_seed(*, git: GitRunner, default_branch: str) -> Tuple[str, str]:
+    """D9 step 7 (D3 "The clone"): an authenticated ``git fetch origin`` (``_fetch_origin``) and ``git checkout -B
+    <default branch> --track origin/<default branch>``, then the seed's commit and tree (``git rev-parse HEAD
+    HEAD^{tree}``), answered in that order.
+
+    GitLab creates a new project's repository asynchronously, so the first fetch can answer ``HTTP 404``: the fetch is
+    run again, ``SEED_FETCH_PAUSE_SECONDS`` apart, until it exits 0 or ``SEED_FETCH_DEADLINE_SECONDS`` have passed. A
+    seed whose root, ``git ls-tree --name-only HEAD``, holds ``.gitlab-ci.yml`` raises ``ForgeSetupError``; a git
+    failure, a fetch still answering ``HTTP 404`` at its deadline, or a ``rev-parse`` answering other than two
+    revisions, raises ``ForgeCommandError``.
     """
     tracked = ORIGIN_REMOTE + REMOTE_BRANCH_SEPARATOR + default_branch
-    _run_git(git=git, arguments=[GIT_FETCH, ORIGIN_REMOTE], authenticated=True)
+    _fetch_origin(git=git)
     _run_git(git=git, arguments=[GIT_CHECKOUT, GIT_RESET_BRANCH_OPTION, default_branch, GIT_TRACK_OPTION, tracked])
     revisions = _run_git(git=git, arguments=[GIT_REV_PARSE, HEAD, HEAD_TREE]).stdout.split()
     if len(revisions) != SEED_REVISION_COUNT:

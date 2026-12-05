@@ -16,8 +16,10 @@ credential.helper=`` first, so no helper a configuration file names is asked. Th
 is replaced by a recorder, and the teardown, the sweep and a provision are given ``RecordingWrapperRunner``, a
 ``WrapperRunner`` that records each argv and answers it from the test's script. A provision is also given
 ``ScriptedGitRunner``, a ``GitRunner`` that records each argv, hands ``init`` and ``remote`` to real local git in the
-clone and answers the rest (``fetch``, ``checkout``, the seed's reads) from the script without a process. No test opens
-a connection or needs a test credential file (UB-1).
+clone and answers the rest (``fetch``, ``checkout``, the seed's reads) from the script without a process; so is
+``fetch_seed`` alone, whose wait for a new project's repository (``issue-77-gitlab-seed-fetch-wait`` AC-1 to AC-3) runs
+on a fake clock that replaces the loaded module's ``time.sleep`` and ``time.monotonic``, so nothing waits. No test
+opens a connection or needs a test credential file (UB-1).
 
 ``ephemeral.py`` is loaded by path from inside each test body through ``_ephemeral``, under the ``sys.modules`` key its
 ``conftest.py`` uses, never at import and never in a fixture, and nothing at this module's level names one of its
@@ -2162,3 +2164,201 @@ def test_the_clone_commits_no_credential(tmp_path: Path) -> None:
     _git(arguments=["add", "-A"], cwd=clone)
     listed = _git(arguments=["ls-files"], cwd=clone).stdout.splitlines()
     assert listed == [SEED_FILE], f"after git add -A, git ls-files names {listed}, not {SEED_FILE} alone"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The seed fetch's wait for a new project's repository (``issue-77-gitlab-seed-fetch-wait`` AC-1 to AC-3)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: The symbols the seed-fetch tests need of ``ephemeral.py``: ``fetch_seed`` and the pause and deadline of its wait.
+SEED_FETCH_SYMBOLS = (
+    *GIT_RUNNER_SYMBOLS,
+    "ForgeCommandError",
+    "SEED_FETCH_PAUSE_SECONDS",
+    "SEED_FETCH_DEADLINE_SECONDS",
+    "fetch_seed",
+)
+#: The attributes of the loaded module's ``time`` that the fake clock replaces.
+SLEEP_ATTRIBUTE = "sleep"
+MONOTONIC_ATTRIBUTE = "monotonic"
+#: Where the fake clock starts: not zero, so a deadline taken as an absolute time is seen.
+CLOCK_START = 5000.0
+#: The fetches past a wait's ``deadline // pause`` the scripted git still answers; one more fails the test, so a wait
+#: that never gives up ends.
+FETCH_MARGIN = 2
+GIT_FATAL_EXIT = 128
+HTTP_NOT_FOUND = "HTTP 404"
+#: Trunk run 47447680931: the first authenticated ``git fetch origin`` of a project created a second before, whose
+#: repository GitLab had not created yet.
+REPOSITORY_NOT_READY = _Answer(
+    returncode=GIT_FATAL_EXIT,
+    stderr=(
+        f"error: RPC failed; {HTTP_NOT_FOUND} curl 22 The requested URL returned error: 404"
+        + LINE_END
+        + "fatal: expected flush after ref listing"
+        + LINE_END
+    ),
+)
+#: AC-3: a fetch refused for another reason, GitLab's answer to a bad token; ``HTTP Basic`` is a near miss of ``HTTP
+#: 404``.
+AUTHENTICATION_FAILED = "fatal: Authentication failed"
+AUTHENTICATION_FAILURE = _Answer(
+    returncode=GIT_FATAL_EXIT,
+    stderr=(
+        "remote: HTTP Basic: Access denied"
+        + LINE_END
+        + f"{AUTHENTICATION_FAILED} for '{_origin_url(path=EPHEMERAL_PREFIX + 'seed')}'"
+        + LINE_END
+    ),
+)
+#: AC-1: the fetches of a repository that is there on the third: ``HTTP 404`` twice, then success.
+READY_ON_THE_THIRD_FETCH = (REPOSITORY_NOT_READY, REPOSITORY_NOT_READY, SUCCESS)
+#: An authenticated ``git fetch origin`` as ``ScriptedGitRunner`` records it.
+AUTHENTICATED_FETCH = (list(FETCH_ARGUMENTS), True)
+
+
+@dataclass
+class _FakeClock:
+    """The loaded module's ``time.monotonic`` and ``time.sleep``, replaced: ``monotonic`` answers ``now``, and
+    ``sleep`` notes its seconds in ``pauses`` and moves ``now`` on by them, so nothing waits."""
+
+    now: float = CLOCK_START
+    pauses: List[float] = field(default_factory=list)
+
+    def monotonic(self) -> float:
+        """The fake ``time.monotonic``: ``now``."""
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        """The fake ``time.sleep``: notes ``seconds`` and moves ``now`` on by them."""
+        self.pauses.append(seconds)
+        self.now += seconds
+
+
+class _SeedScript:
+    """The git one ``fetch_seed`` meets, scripted: the n-th ``git fetch origin`` answers ``fetches[n]``, the last of
+    them answering every later one, and a fetch past ``fetch_limit`` fails the test; ``checkout`` answers success,
+    ``rev-parse`` answers from ``SEED_REVISIONS`` and the seed's listing with ``SEED_TREE``, as ``_ProvisionScript``
+    answers them, starting no process. Any other command fails the test."""
+
+    def __init__(self, *, fetches: Sequence[_Answer], fetch_limit: int) -> None:
+        self.fetches = tuple(fetches)
+        self.fetch_limit = fetch_limit
+        self.fetched = 0
+
+    def git(self, *, arguments: List[str], authenticated: bool) -> _Answer:
+        """The script of the seed fetch's ``ScriptedGitRunner``."""
+        subcommand = arguments[0] if arguments else ""
+        if subcommand == GIT_FETCH:
+            assert self.fetched < self.fetch_limit, (
+                f"fetch_seed fetched more than {self.fetch_limit} times, more than a wait to its deadline fetches"
+            )
+            answer = self.fetches[min(self.fetched, len(self.fetches) - 1)]
+            self.fetched += 1
+            return answer
+        if subcommand == GIT_CHECKOUT:
+            return SUCCESS
+        if subcommand == GIT_REV_PARSE:
+            return _revisions(arguments=arguments)
+        if _is_seed_listing(arguments=arguments):
+            return _Answer(returncode=GIT_EXIT_OK, stdout="".join(path + LINE_END for path in SEED_TREE))
+        raise AssertionError(f"fetch_seed ran a git command the test scripted no answer for: {arguments}")
+
+
+@dataclass(frozen=True)
+class _SeedFetch:
+    """A scripted ``fetch_seed``'s doubles: the ``ScriptedGitRunner`` over its ``_SeedScript`` and the fake clock."""
+
+    git: Any
+    clock: _FakeClock
+
+
+def _seed_fetch(*, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, fetches: Sequence[_Answer]) -> _SeedFetch:
+    """``fetch_seed``'s doubles over ``fetches``, the loaded module's ``time.sleep`` and ``time.monotonic`` replaced by
+    a ``_FakeClock`` through ``monkeypatch``; a module without the wait's pause and deadline fails the calling test
+    here, on ``_require``. The scripted git answers at most ``deadline // pause`` fetches and ``FETCH_MARGIN`` more."""
+    _require(module=forge, names=SEED_FETCH_SYMBOLS)
+    pause = forge.SEED_FETCH_PAUSE_SECONDS
+    deadline = forge.SEED_FETCH_DEADLINE_SECONDS
+    assert 0 < pause < deadline, (
+        f"SEED_FETCH_PAUSE_SECONDS {pause!r} is not positive and shorter than SEED_FETCH_DEADLINE_SECONDS {deadline!r}"
+    )
+    clock = _FakeClock()
+    monkeypatch.setattr(target=forge.time, name=SLEEP_ATTRIBUTE, value=clock.sleep)
+    monkeypatch.setattr(target=forge.time, name=MONOTONIC_ATTRIBUTE, value=clock.monotonic)
+    script = _SeedScript(fetches=fetches, fetch_limit=int(deadline // pause) + FETCH_MARGIN)
+    return _SeedFetch(git=_scripted_git_runner(forge=forge, script=script.git), clock=clock)
+
+
+def test_the_seed_fetch_waits_for_a_new_projects_repository(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` answers exit 128 with
+    ``HTTP 404`` twice, as the fetch of a project whose repository GitLab has not created yet answered in trunk run
+    47447680931, and then 0, fetches three times, each authenticated, pauses ``SEED_FETCH_PAUSE_SECONDS``
+    (``time.sleep``) after each failed fetch, then checks the default branch out and answers the seed's commit and
+    tree, as without a wait (UB-1)."""
+    forge = _ephemeral()
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=READY_ON_THE_THIRD_FETCH)
+
+    revisions = forge.fetch_seed(git=seed.git, default_branch=SEED_BRANCH)
+
+    recorded = seed.git.recorded
+    fetches = [entry for entry in recorded if entry[0][:1] == [GIT_FETCH]]
+    expected_fetches = [AUTHENTICATED_FETCH] * len(READY_ON_THE_THIRD_FETCH)
+    assert fetches == expected_fetches, f"fetch_seed ran the fetches {fetches}, not {expected_fetches}"
+    after_the_fetches = [argv for argv, _ in recorded[len(fetches) : len(fetches) + 1]]
+    assert recorded[: len(fetches)] == fetches and after_the_fetches == [list(CHECKOUT_ARGUMENTS)], (
+        f"fetch_seed did not fetch first and then check {SEED_BRANCH} out: {recorded}"
+    )
+    expected_pauses = [forge.SEED_FETCH_PAUSE_SECONDS] * (len(READY_ON_THE_THIRD_FETCH) - 1)
+    assert seed.clock.pauses == expected_pauses, f"fetch_seed paused {seed.clock.pauses}, not {expected_pauses}"
+    assert tuple(revisions) == (SEED_SHA, SEED_TREE_SHA), (
+        f"fetch_seed answered {revisions!r}, not the seed's commit {SEED_SHA} and tree {SEED_TREE_SHA}"
+    )
+
+
+def test_the_seed_fetch_gives_up_at_its_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` answers ``HTTP 404``
+    every time, fetches authenticated, ``SEED_FETCH_PAUSE_SECONDS`` apart, until the fake clock is
+    ``SEED_FETCH_DEADLINE_SECONDS`` past the first fetch, and then raises ``ForgeCommandError`` naming the deadline
+    (``:g`` seconds, as ``wait_until_checked`` names ``CHECK_DEADLINE_SECONDS``) and git's ``HTTP 404``; it checks
+    nothing out."""
+    forge = _ephemeral()
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=(REPOSITORY_NOT_READY,))
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as refused:
+        forge.fetch_seed(git=seed.git, default_branch=SEED_BRANCH)
+
+    message = str(refused.value)
+    deadline = f"{forge.SEED_FETCH_DEADLINE_SECONDS:g}"
+    names_the_deadline = re.search(pattern=rf"(?<![0-9.]){re.escape(deadline)} second", string=message)
+    assert names_the_deadline is not None, f"the error does not name the deadline of {deadline} seconds: {message}"
+    assert HTTP_NOT_FOUND in message, f"the error does not hold git's {HTTP_NOT_FOUND}: {message}"
+    waited = seed.clock.now - CLOCK_START
+    assert waited >= forge.SEED_FETCH_DEADLINE_SECONDS, (
+        f"fetch_seed gave up {waited:g} seconds after the first fetch, before its deadline of {deadline} seconds"
+    )
+    recorded = seed.git.recorded
+    assert len(recorded) > 1 and recorded == [AUTHENTICATED_FETCH] * len(recorded), (
+        f"fetch_seed ran {recorded}, not authenticated fetches alone"
+    )
+    pause = forge.SEED_FETCH_PAUSE_SECONDS
+    assert seed.clock.pauses and all(seconds == pause for seconds in seed.clock.pauses), (
+        f"fetch_seed paused {seed.clock.pauses}, not {pause!r} each time"
+    )
+
+
+def test_the_seed_fetch_raises_at_once_on_another_failure(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-3 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` answers exit 128 with
+    ``fatal: Authentication failed``, no ``HTTP 404``, raises ``ForgeCommandError`` holding git's standard error after
+    that one authenticated fetch, without a pause and without checking anything out, as before the wait."""
+    forge = _ephemeral()
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=(AUTHENTICATION_FAILURE,))
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as refused:
+        forge.fetch_seed(git=seed.git, default_branch=SEED_BRANCH)
+
+    assert seed.git.recorded == [AUTHENTICATED_FETCH], (
+        f"fetch_seed ran {seed.git.recorded}, not the one authenticated fetch"
+    )
+    assert seed.clock.pauses == [], f"fetch_seed paused {seed.clock.pauses} after a failure that is no {HTTP_NOT_FOUND}"
+    assert AUTHENTICATION_FAILED in str(refused.value), f"the error does not hold git's standard error: {refused.value}"
