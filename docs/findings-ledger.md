@@ -130,3 +130,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-05 | issue-77 phrase tests | a reworded false sentence can pass any finite phrase list; 3 verifier rounds found more | issue-77 refutation-report.md; DL-008 | accepted at the proof cap; prose reviewed | open |
 | 2026-12-05 | kiro @name invocations | clients/kiro/README.md Contents and setup-kiro PART 1 show only the pre-V3 @name form | issue-77 change.md Residuals | outside #77 AC-5 (false claims only) | open |
 | 2026-12-05 | test/forge fetch_seed | the GitHub suite's fetch_seed fetches once after creation, as the GitLab one did | issue-77-gitlab-seed-fetch-wait change.md Residuals | no GitHub failure of that kind recorded | open |
+| 2026-12-05 | forge_gitlab support, local | two git-commit steps hit the 60 s bound under host load; green on rerun and in CI | issue-77-gitlab-seed-fetch-wait red/wave-1.txt | load-bound; no CI failure | open |

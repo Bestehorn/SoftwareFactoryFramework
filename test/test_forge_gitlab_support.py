@@ -2188,6 +2188,8 @@ CLOCK_START = 5000.0
 FETCH_MARGIN = 2
 GIT_FATAL_EXIT = 128
 HTTP_NOT_FOUND = "HTTP 404"
+#: AC-2: the line of the 404 answer that only git's standard error carries, never a message's own text.
+REF_LISTING_FAILURE = "fatal: expected flush after ref listing"
 #: Trunk run 47447680931: the first authenticated ``git fetch origin`` of a project created a second before, whose
 #: repository GitLab had not created yet.
 REPOSITORY_NOT_READY = _Answer(
@@ -2195,10 +2197,15 @@ REPOSITORY_NOT_READY = _Answer(
     stderr=(
         f"error: RPC failed; {HTTP_NOT_FOUND} curl 22 The requested URL returned error: 404"
         + LINE_END
-        + "fatal: expected flush after ref listing"
+        + REF_LISTING_FAILURE
         + LINE_END
     ),
 )
+#: UB-1: a checkout of the default branch git refuses after a successful fetch.
+CHECKOUT_REFUSED = (
+    f"fatal: '{ORIGIN_REMOTE}/{SEED_BRANCH}' is not a commit and a branch '{SEED_BRANCH}' cannot be created from it"
+)
+CHECKOUT_FAILURE = _Answer(returncode=GIT_FATAL_EXIT, stderr=CHECKOUT_REFUSED + LINE_END)
 #: AC-3: a fetch refused for another reason, GitLab's answer to a bad token; ``HTTP Basic`` is a near miss of ``HTTP
 #: 404``.
 AUTHENTICATION_FAILED = "fatal: Authentication failed"
@@ -2237,13 +2244,14 @@ class _FakeClock:
 
 class _SeedScript:
     """The git one ``fetch_seed`` meets, scripted: the n-th ``git fetch origin`` answers ``fetches[n]``, the last of
-    them answering every later one, and a fetch past ``fetch_limit`` fails the test; ``checkout`` answers success,
-    ``rev-parse`` answers from ``SEED_REVISIONS`` and the seed's listing with ``SEED_TREE``, as ``_ProvisionScript``
-    answers them, starting no process. Any other command fails the test."""
+    them answering every later one, and a fetch past ``fetch_limit`` fails the test; ``checkout`` answers ``checkout``
+    (success by default), ``rev-parse`` answers from ``SEED_REVISIONS`` and the seed's listing with ``SEED_TREE``, as
+    ``_ProvisionScript`` answers them, starting no process. Any other command fails the test."""
 
-    def __init__(self, *, fetches: Sequence[_Answer], fetch_limit: int) -> None:
+    def __init__(self, *, fetches: Sequence[_Answer], fetch_limit: int, checkout: _Answer = SUCCESS) -> None:
         self.fetches = tuple(fetches)
         self.fetch_limit = fetch_limit
+        self.checkout = checkout
         self.fetched = 0
 
     def git(self, *, arguments: List[str], authenticated: bool) -> _Answer:
@@ -2257,7 +2265,7 @@ class _SeedScript:
             self.fetched += 1
             return answer
         if subcommand == GIT_CHECKOUT:
-            return SUCCESS
+            return self.checkout
         if subcommand == GIT_REV_PARSE:
             return _revisions(arguments=arguments)
         if _is_seed_listing(arguments=arguments):
@@ -2273,10 +2281,13 @@ class _SeedFetch:
     clock: _FakeClock
 
 
-def _seed_fetch(*, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, fetches: Sequence[_Answer]) -> _SeedFetch:
-    """``fetch_seed``'s doubles over ``fetches``, the loaded module's ``time.sleep`` and ``time.monotonic`` replaced by
-    a ``_FakeClock`` through ``monkeypatch``; a module without the wait's pause and deadline fails the calling test
-    here, on ``_require``. The scripted git answers at most ``deadline // pause`` fetches and ``FETCH_MARGIN`` more."""
+def _seed_fetch(
+    *, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, fetches: Sequence[_Answer], checkout: _Answer = SUCCESS
+) -> _SeedFetch:
+    """``fetch_seed``'s doubles over ``fetches`` and ``checkout`` (``_SeedScript``), the loaded module's
+    ``time.sleep`` and ``time.monotonic`` replaced by a ``_FakeClock`` through ``monkeypatch``; a module without the
+    wait's pause and deadline fails the calling test here, on ``_require``. The scripted git answers at most
+    ``deadline // pause`` fetches and ``FETCH_MARGIN`` more."""
     _require(module=forge, names=SEED_FETCH_SYMBOLS)
     pause = forge.SEED_FETCH_PAUSE_SECONDS
     deadline = forge.SEED_FETCH_DEADLINE_SECONDS
@@ -2286,7 +2297,7 @@ def _seed_fetch(*, forge: ModuleType, monkeypatch: pytest.MonkeyPatch, fetches: 
     clock = _FakeClock()
     monkeypatch.setattr(target=forge.time, name=SLEEP_ATTRIBUTE, value=clock.sleep)
     monkeypatch.setattr(target=forge.time, name=MONOTONIC_ATTRIBUTE, value=clock.monotonic)
-    script = _SeedScript(fetches=fetches, fetch_limit=int(deadline // pause) + FETCH_MARGIN)
+    script = _SeedScript(fetches=fetches, fetch_limit=int(deadline // pause) + FETCH_MARGIN, checkout=checkout)
     return _SeedFetch(git=_scripted_git_runner(forge=forge, script=script.git), clock=clock)
 
 
@@ -2320,8 +2331,9 @@ def test_the_seed_fetch_gives_up_at_its_deadline(monkeypatch: pytest.MonkeyPatch
     """AC-2 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` answers ``HTTP 404``
     every time, fetches authenticated, ``SEED_FETCH_PAUSE_SECONDS`` apart, until the fake clock is
     ``SEED_FETCH_DEADLINE_SECONDS`` past the first fetch, and then raises ``ForgeCommandError`` naming the deadline
-    (``:g`` seconds, as ``wait_until_checked`` names ``CHECK_DEADLINE_SECONDS``) and git's ``HTTP 404``; it checks
-    nothing out."""
+    (``:g`` seconds, as ``wait_until_checked`` names ``CHECK_DEADLINE_SECONDS``) and holding git's standard error, its
+    ``HTTP 404`` and the ``expected flush after ref listing`` that only the standard error carries; it checks nothing
+    out."""
     forge = _ephemeral()
     seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=(REPOSITORY_NOT_READY,))
 
@@ -2333,6 +2345,9 @@ def test_the_seed_fetch_gives_up_at_its_deadline(monkeypatch: pytest.MonkeyPatch
     names_the_deadline = re.search(pattern=rf"(?<![0-9.]){re.escape(deadline)} second", string=message)
     assert names_the_deadline is not None, f"the error does not name the deadline of {deadline} seconds: {message}"
     assert HTTP_NOT_FOUND in message, f"the error does not hold git's {HTTP_NOT_FOUND}: {message}"
+    assert REF_LISTING_FAILURE in message, (
+        f"the error does not hold git's standard error {REF_LISTING_FAILURE!r}: {message}"
+    )
     waited = seed.clock.now - CLOCK_START
     assert waited >= forge.SEED_FETCH_DEADLINE_SECONDS, (
         f"fetch_seed gave up {waited:g} seconds after the first fetch, before its deadline of {deadline} seconds"
@@ -2362,3 +2377,23 @@ def test_the_seed_fetch_raises_at_once_on_another_failure(monkeypatch: pytest.Mo
     )
     assert seed.clock.pauses == [], f"fetch_seed paused {seed.clock.pauses} after a failure that is no {HTTP_NOT_FOUND}"
     assert AUTHENTICATION_FAILED in str(refused.value), f"the error does not hold git's standard error: {refused.value}"
+
+
+def test_the_seed_fetch_raises_on_a_failed_checkout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-1 (``issue-77-gitlab-seed-fetch-wait``): ``fetch_seed``, whose ``git fetch origin`` exits 0 and whose ``git
+    checkout -B <default branch> --track origin/<default branch>`` exits 128, raises ``ForgeCommandError`` naming that
+    command and holding git's standard error, after one authenticated fetch and that checkout, without a pause and
+    without reading the seed, as ``_run_git`` raised before the wait."""
+    forge = _ephemeral()
+    seed = _seed_fetch(forge=forge, monkeypatch=monkeypatch, fetches=(SUCCESS,), checkout=CHECKOUT_FAILURE)
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError) as refused:
+        forge.fetch_seed(git=seed.git, default_branch=SEED_BRANCH)
+
+    message = str(refused.value)
+    command = " ".join((GIT, *CHECKOUT_ARGUMENTS))
+    assert command in message, f"the error does not name `{command}`: {message}"
+    assert CHECKOUT_REFUSED in message, f"the error does not hold git's standard error {CHECKOUT_REFUSED!r}: {message}"
+    expected = [AUTHENTICATED_FETCH, (list(CHECKOUT_ARGUMENTS), False)]
+    assert seed.git.recorded == expected, f"fetch_seed ran {seed.git.recorded}, not {expected}"
+    assert seed.clock.pauses == [], f"fetch_seed paused {seed.clock.pauses} around a fetch that exited 0"
