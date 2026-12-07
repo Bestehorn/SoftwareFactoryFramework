@@ -42,7 +42,7 @@ FAMILY = "verify"
 # "Add a merge request to a merge train": it merges, and `commands/call.py`'s `GATED_OPERATIONS` maps it to `None`
 # (issue #15 AC-3).
 OP_ADD_A_MERGE_REQUEST_TO_A_MERGE_TRAIN = "verify#add-a-merge-request-to-a-merge-train"
-# "Delete a Release": `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses it (issue #79 AC-1.1).
+# "Delete a Release": `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses it (issue #79 AC-1.3).
 OP_DELETE_A_RELEASE = "verify#delete-a-release"
 
 OPERATIONS: Tuple[RestOperation, ...] = (

@@ -61,7 +61,7 @@ OP_APPLY_A_SUGGESTION = "create#apply-a-suggestion"
 OP_APPLY_MULTIPLE_SUGGESTIONS = "create#apply-multiple-suggestions"
 OP_START_THE_PULL_MIRRORING_PROCESS_FOR_A_PROJECT = "create#start-the-pull-mirroring-process-for-a-project"
 # The records that delete branches or a tag: `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses each (issue #79
-# AC-1.1).
+# AC-1.1 for the merged branches, AC-1.3 for the tag).
 OP_DELETE_ALL_MERGED_BRANCHES = "create#delete-all-merged-branches"
 OP_DELETE_A_TAG = "create#delete-a-tag"
 

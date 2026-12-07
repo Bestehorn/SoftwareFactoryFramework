@@ -19,8 +19,9 @@ Its name starts with ``_``, so the entry script's discovery (``gitlab_wrapper.co
   ``call``'s class refusal both read: ``TEST_MARKER_OPTION``, the interpreter option ``-X sff_test_marker`` the GitLab
   forge suite starts every wrapper with; ``marker_set()``, whether ``sys._xoptions`` holds it when it is called;
   ``EPHEMERAL_PROJECT_PREFIX`` and ``PROJECT_PATH_SEPARATOR``; and ``is_ephemeral_project(*, project_id)``, whether a
-  project ID is a ``<namespace>/sff-test-*`` path. ``gitlab_wrapper.py`` imports them and binds its
-  ``_test_marker_set`` and ``_is_ephemeral_project`` to the two functions; nothing here imports the entry script.
+  project ID is a ``<namespace>/sff-test-*`` path. ``gitlab_wrapper.py`` imports all of them but
+  ``PROJECT_PATH_SEPARATOR`` and binds its ``_test_marker_set`` and ``_is_ephemeral_project`` to the two functions;
+  nothing here imports the entry script.
 
 The handler contract (the comment above ``gitlab_wrapper.COMMAND_DEST``): ``handler(transport=, project=,
 in_progress_label=, args=)`` returns ``None`` (exit 0) or the exit code; a ``GitLabAPIError`` propagates to ``main``,
@@ -57,8 +58,8 @@ EXIT_REFUSED = 2
 # The test marker (issue #10 design.md D2; issue #79 design.md D3): the interpreter option `-X sff_test_marker`, which
 # CPython maps to `True` in `sys._xoptions`. While it is set, the entry script serves only a configured `project_id`
 # that is a `<namespace>/sff-test-*` path, and `call` sends a record of `DESTRUCTIVE_OPERATIONS` only to such a
-# project. The values are github_wrapper.py's `TEST_MARKER_OPTION` and `EPHEMERAL_REPOSITORY_PREFIX`; nothing is
-# imported from it.
+# project. The values are `github_api/commands/_common.py`'s `TEST_MARKER_OPTION` and `EPHEMERAL_REPOSITORY_PREFIX`;
+# nothing is imported from that package.
 TEST_MARKER_OPTION = "sff_test_marker"
 EPHEMERAL_PROJECT_PREFIX = "sff-test-"
 PROJECT_PATH_SEPARATOR = "/"

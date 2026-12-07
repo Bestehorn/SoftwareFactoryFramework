@@ -22,7 +22,8 @@ What is pinned, each call through the product's ``main(argv=["call", ...])`` aga
   ``call tenant-scale#delete-a-project``, the teardown's ``--path id=bestehorn-sff-test/sff-test-x`` and the sweep's
   ``--path id=bestehorn-sff-test/sff-test-y`` each send their one ``DELETE`` and exit 0; ``--path
   id=bestehorn-sff-test/other``, ``--path id=12345`` and ``tenant-scale#transfer-a-project-to-a-group`` (a record not
-  under ``/projects/:id``) are refused; without the marker the three calls that were sent are refused;
+  under ``/projects/:id``, its ``id`` ``bestehorn-sff-test/sff-test-x``) are refused; without the marker the three
+  calls that were sent are refused;
 - AC-4.1: ``destructive_matches``, D4's pattern, on synthetic records — per arm one match and misses, arm (a) one match
   per branch and a miss with two path parameters after a listed segment; over the base's registry its matches include
   every key of D4's GitLab Match column;
@@ -233,7 +234,6 @@ EPHEMERAL_PROJECT = "bestehorn-sff-test/sff-test-x"
 SWEPT_PROJECT = "bestehorn-sff-test/sff-test-y"
 UNPREFIXED_PROJECT = "bestehorn-sff-test/other"
 NUMERIC_PROJECT = "12345"
-TEST_GROUP_ID = "7"
 # Each project path as ONE path segment, `/` written %2F (conventions.md "URL-encoding path parameters").
 EPHEMERAL_URL = f"{REST_BASE}/projects/bestehorn-sff-test%2Fsff-test-x"
 SWEPT_URL = f"{REST_BASE}/projects/bestehorn-sff-test%2Fsff-test-y"
@@ -527,12 +527,12 @@ EPHEMERAL_CALLS = (
     pytest.param(MarkerCase(argv=(OP_DELETE_A_PROJECT, OPTION_PATH, f"id={SWEPT_PROJECT}"), url=SWEPT_URL), id="sweep"),
 )
 # Calls whose target is not ephemeral: a project path without the prefix, a numeric `id`, and a record not under the
-# root, whose `project_id` names the ephemeral project.
+# root, whose `id` is an `sff-test-*` path, so only the not-under-the-root rule can refuse it.
 NOT_EPHEMERAL_CALLS = (
     pytest.param((OP_DELETE_A_PROJECT, OPTION_PATH, f"id={UNPREFIXED_PROJECT}"), id="unprefixed-project"),
     pytest.param((OP_DELETE_A_PROJECT, OPTION_PATH, f"id={NUMERIC_PROJECT}"), id="numeric-id"),
     pytest.param(
-        (OP_TRANSFER_TO_A_GROUP, OPTION_PATH, f"id={TEST_GROUP_ID}", OPTION_PATH, f"project_id={EPHEMERAL_PROJECT}"),
+        (OP_TRANSFER_TO_A_GROUP, OPTION_PATH, f"id={EPHEMERAL_PROJECT}", OPTION_PATH, f"project_id={PROJECT_ID}"),
         id="record-not-under-the-root",
     ),
 )
@@ -571,8 +571,9 @@ def test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """AC-1.4, AC-3.2: under the marker, ``--path id=bestehorn-sff-test/other``, ``--path id=12345`` and
-    ``tenant-scale#transfer-a-project-to-a-group`` (``/groups/:id/projects/:project_id``, not under the root) are
-    refused with nothing sent, the record AC-2.1's."""
+    ``tenant-scale#transfer-a-project-to-a-group --path id=bestehorn-sff-test/sff-test-x``
+    (``/groups/:id/projects/:project_id``, not under the root, so its ``sff-test-*`` ``id`` is no target) are refused
+    with nothing sent, the record AC-2.1's."""
     set_marker(monkeypatch=monkeypatch, present=True)
     answer_anything(fake=fake_gitlab)
     code = run_call(root=project, argv=argv, project_id=EPHEMERAL_PROJECT)

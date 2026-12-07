@@ -135,3 +135,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-07 | call class, access grants | collaborator, deploy-key, member, share and access-token records stay callable on both forges | issue-79 requirements.md Residuals | grants access, not in #79's class | open |
 | 2026-12-07 | call class, other deletes | label, review/commit comment, issue note/thread, issue and pipeline deletes stay callable | issue-79 requirements.md Residuals | outside #79's Where list and AC-4.1 pattern | open |
 | 2026-12-07 | github_api marker exception | transport re-sends a 307 from a renamed sff-test-* repo's old name (RESENT_METHODS) | issue-79 design.md Security Considerations | residual of the marker exception Q1 accepted | open |
+| 2026-12-07 | call marker exception, renames | a real repo can be renamed into sff-test-* and then deleted under the marker | issue-79 security verify-01.md C1 | two deliberate steps; rename not in #79's class | open |

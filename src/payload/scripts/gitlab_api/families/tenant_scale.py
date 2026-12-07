@@ -36,7 +36,8 @@ from gitlab_api.registry import Kind, Location, Paging, Param, RestOperation
 FAMILY = "tenant-scale"
 
 # The records that delete, move or change who can see a project: `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses
-# each, the update and the avatar upload only when called with `visibility` (issue #79 AC-1.1, AC-1.2).
+# each, the update and the avatar upload only when called with `visibility` (issue #79 AC-1.1 for the delete and the
+# transfers, AC-1.2 for the update, AC-1.3 for the avatar upload with its `visibility` member).
 OP_DELETE_A_PROJECT = "tenant-scale#delete-a-project"
 OP_TRANSFER_A_PROJECT_TO_A_NEW_NAMESPACE = "tenant-scale#transfer-a-project-to-a-new-namespace"
 OP_TRANSFER_A_PROJECT_TO_A_GROUP = "tenant-scale#transfer-a-project-to-a-group"

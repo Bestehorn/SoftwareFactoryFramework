@@ -59,3 +59,10 @@
 **Driver:** `spec-phase-review.md` readiness gate; review/review-latest.md (design iteration 3, tasks iteration 1).
 **Evidence:** review/*/iteration-03.md; review/{spec-review-agent,test-architect}/tasks-iteration-01.md.
 **Artifacts touched:** requirements.md, design.md, tasks.md
+
+## DL-009 — 2026-12-07T16:40Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Proof rejected (cycle 1 of 3) before the push: reopen T1 and T2 for two test gaps (GitLab not-under-the-root case given an ephemeral `id`; a GitHub class call with a second fault refused as the class); the code at 9d184dd stays. The VERIFY panel's wording notes (four `OP_` comments' AC, two GitLab docstrings) are applied; standards C1/C2 and D1 are left as they are (mixed codebase practice; a refactor beyond the ask); security C1 (rename into `sff-test-*`) is a ledger row.
+**Driver:** evidence/verify/refutation-report.md REFUTED AC-3.2, AC-2.1; review/test-architect/verify-01.md B1; review/*/verify-01.md (others CLEAN).
+**Evidence:** the verifier's mutant runs (`takes_project` removed: 107 passed; `refuse_destructive` after `check_call`: 168 passed).
+**Artifacts touched:** src/payload/test/test_{github,gitlab}_api_call_destructive.py, GitLab family/`_common.py` comments, docs/findings-ledger.md

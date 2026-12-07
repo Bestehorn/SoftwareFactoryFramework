@@ -25,6 +25,8 @@ does.
 - AC-2.1: each refusal's record holds the ID as ``json.dumps`` renders it, D1's reason, for a member entry the gated
   members the call gave (sorted, one ``json.dumps`` list, no other member), and ``use the <subcommand> subcommand,
   which sends it`` for ``git/delete-ref`` and ``issues/update``, ``no subcommand sends it`` for every other ID.
+- AC-2.1, design D2's placement before ``check_call``: a class call that also gives an undocumented body, path or
+  query name, or leaves a path parameter without a value, is refused with that record, not ``check_call``'s.
 - AC-1.3, UB-2: ``DESTRUCTIVE_OPERATIONS``'s IDs, each with its members and subcommand, are ``CLASS``'s.
 - AC-1.4, AC-3.2, UB-3: under the marker, with the origin ``bestehorn-sff-test/sff-test-x``, ``call repos/delete``,
   the forge suite's teardown argv and its sweep argv (``test/forge/ephemeral.py`` ``_deletion_arguments``: ``--path
@@ -95,9 +97,11 @@ AC_1_1 = "AC-1.1"
 AC_1_2 = "AC-1.2"
 AC_1_3 = "AC-1.3"
 AC_1_4 = "AC-1.4"
+AC_2_1 = "AC-2.1"
 
 CALL = "call"
 OPTION_PATH = "--path"
+OPTION_QUERY = "--query"
 OPTION_RAW_FIELD = "-f"
 OPTION_FIELD = "-F"
 #: The test id of each body option.
@@ -458,6 +462,85 @@ def _member_cases() -> Tuple[Any, ...]:
 WHOLE_RECORD_CASES = _whole_record_cases()
 MEMBER_CASES = _member_cases()
 
+#: A name no record of the class documents as a path, query or body parameter, and its ``NAME=VALUE``.
+UNDOCUMENTED_NAME = "bogus"
+UNDOCUMENTED_ASSIGNMENT = f"{UNDOCUMENTED_NAME}{ASSIGNMENT_SEPARATOR}1"
+#: The path parameter of ``repos/delete-webhook`` a second-fault call leaves without a value.
+PARAM_HOOK_ID = "hook_id"
+
+
+@dataclass(frozen=True)
+class SecondFault:
+    """An AC-2.1 call of the class that also gets something else wrong, which ``check_call`` alone would refuse:
+    ``call <operation_id>`` with ``arguments``, the gated ``members`` it gives, and the name ``check_call``'s message
+    would hold (``named``), which the class refusal does not."""
+
+    slug: str
+    operation_id: str
+    arguments: Tuple[str, ...]
+    named: str
+    members: Tuple[str, ...] = ()
+
+
+#: Design D2 places the class step before ``check_call``, so a class call "is refused as the class whatever else it
+#: gets wrong": an undocumented body, path or query name, a path parameter left without a value, and a gated member
+#: beside an undocumented body name.
+SECOND_FAULTS: Tuple[SecondFault, ...] = (
+    SecondFault(
+        slug="undocumented-body-name",
+        operation_id=OP_REPOS_DELETE,
+        arguments=(OPTION_RAW_FIELD, UNDOCUMENTED_ASSIGNMENT),
+        named=UNDOCUMENTED_NAME,
+    ),
+    SecondFault(
+        slug="undocumented-path-name",
+        operation_id=OP_REPOS_DELETE,
+        arguments=(OPTION_PATH, UNDOCUMENTED_ASSIGNMENT),
+        named=UNDOCUMENTED_NAME,
+    ),
+    SecondFault(
+        slug="undocumented-query-name",
+        operation_id=OP_REPOS_DELETE,
+        arguments=(OPTION_QUERY, UNDOCUMENTED_ASSIGNMENT),
+        named=UNDOCUMENTED_NAME,
+    ),
+    SecondFault(
+        slug="path-parameter-without-a-value",
+        operation_id=OP_REPOS_DELETE_WEBHOOK,
+        arguments=(),
+        named=PARAM_HOOK_ID,
+    ),
+    SecondFault(
+        slug="gated-member-beside-an-undocumented-body-name",
+        operation_id=OP_REPOS_UPDATE,
+        arguments=(
+            OPTION_RAW_FIELD,
+            f"{MEMBER_VISIBILITY}{ASSIGNMENT_SEPARATOR}{MEMBER_VALUES[OPTION_RAW_FIELD][MEMBER_VISIBILITY]}",
+            OPTION_RAW_FIELD,
+            UNDOCUMENTED_ASSIGNMENT,
+        ),
+        named=UNDOCUMENTED_NAME,
+        members=(MEMBER_VISIBILITY,),
+    ),
+)
+
+
+def second_fault_name(fault: SecondFault) -> str:
+    """The test id of an AC-2.1 second-fault call."""
+    return fault.slug
+
+
+def second_fault_case(*, fault: SecondFault) -> Any:
+    """``fault`` refused with AC-2.1's record for its ID and gated members, a record that names no ``fault.named``."""
+    return refusal_case(
+        name=f"{AC_2_1}/exit-2/{fault.operation_id}/{fault.slug}",
+        argv=(CALL, fault.operation_id, *fault.arguments),
+        patterns=(
+            *refusal_patterns(operation_id=fault.operation_id, members=fault.members),
+            lacking(text=json.dumps(obj=fault.named)),
+        ),
+    )
+
 
 def _call_module() -> ModuleType:
     """``github_api.commands.call`` from the product scripts directory beside this suite; one imported from any other
@@ -522,6 +605,24 @@ def test_a_gated_member_is_refused(
     ``repos/update``."""
     set_marker(monkeypatch=monkeypatch, present=False)
     run_refusal(case=case, tmp_path=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+
+
+@pytest.mark.parametrize(argnames="fault", argvalues=SECOND_FAULTS, ids=second_fault_name)
+def test_a_class_call_with_a_second_fault_is_refused_as_the_class(
+    fault: SecondFault,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-2.1 through design D2's placement (the class step before ``check_call``): without the marker,
+    ``repos/delete`` given an undocumented body, path or query name, ``repos/delete-webhook`` with no ``hook_id``, and
+    ``repos/update`` given ``visibility`` beside an undocumented body name each exit 2 with no request, and one ERROR
+    record is AC-2.1's for the ID and the gated members given, naming none of what ``check_call`` would name."""
+    set_marker(monkeypatch=monkeypatch, present=False)
+    run_refusal(
+        case=second_fault_case(fault=fault), tmp_path=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog
+    )
 
 
 def test_the_table_is_the_class() -> None:
