@@ -1,0 +1,33 @@
+# tasks: T9 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19 (neighbours: UB-1 compat, UB-3 forge support, UB-4 marker and family suites, UB-5 stdlib, map cap, layout)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_marker.py src/payload/test/test_gitlab_wrapper_marker.py src/payload/test/test_github_wrapper_compat.py src/payload/test/test_gitlab_wrapper_compat.py test/test_forge_support.py test/test_forge_gitlab_support.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_github_wrapper_coverage.py test/test_gitlab_wrapper_coverage.py test/test_gitlab_api_properties.py test/test_github_wrapper_fork_parity.py test/test_instruction_corpus_budget.py test/test_layout.py test/test_toolchain_integrity.py src/payload/test/test_github_api_actions.py src/payload/test/test_github_api_agents.py src/payload/test/test_github_api_codespaces.py src/payload/test/test_github_api_dependabot.py src/payload/test/test_github_api_issues.py src/payload/test/test_github_api_repos.py src/payload/test/test_gitlab_api_create.py src/payload/test/test_gitlab_api_plan.py src/payload/test/test_gitlab_api_verify.py src/payload/test/test_gitlab_api_tenant_scale.py src/payload/test/test_gitlab_api_gitlab_dedicated.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1443 items]
+
+........................................................................ [  4%]
+........................................................................ [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 19%]
+........................................................................ [ 24%]
+........................................................................ [ 29%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 49%]
+........................................................................ [ 54%]
+........................................................................ [ 59%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 74%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+...                                                                      [100%]
+====================== 1443 passed in 173.03s (0:02:53) =======================
+exit=0

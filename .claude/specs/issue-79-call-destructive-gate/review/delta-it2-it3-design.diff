@@ -1,0 +1,125 @@
+diff --git a/tmp/design79-it2.md b/.claude/worktrees/issue-79/.claude/specs/issue-79-call-destructive-gate/design.md
+index b0355d4..75e42df 100644
+--- a/tmp/design79-it2.md
++++ b/.claude/worktrees/issue-79/.claude/specs/issue-79-call-destructive-gate/design.md
+@@ -53,7 +53,7 @@ IDs follow each forge's precedent: GitHub writes them as literals, as its `GATED
+ subcommand module's constant where a subcommand sends the record (`branch.OP_DELETE_BRANCH`, `issue.OP_UPDATE_ISSUE`,
+ as `GATED_OPERATIONS` reads `mr.OP_MERGE_MR`), and otherwise an `OP_` constant of the record's family module that the
+ record's `operation_id` reads too (as `create.OP_CREATE_REPOSITORY_BRANCH`). Each reason is a `REASON_*` constant and
+-each member a `MEMBER_*` constant; GitHub's `labels` is `_common.FIELD_LABELS`.
++each member a `MEMBER_*` constant; GitHub's `labels` is `_common.FIELD_LABELS`, GitLab's `issue.FIELD_LABELS`.
+ 
+ GitHub, `src/payload/scripts/github_api/commands/call.py` (D4 marks the entries the pattern adds):
+ 
+@@ -145,7 +145,8 @@ compares both entry scripts' constants):
+   `marker_set`.
+ - `gitlab_api/commands/_common.py` gains `TEST_MARKER_OPTION`, `EPHEMERAL_PROJECT_PREFIX`, `PROJECT_PATH_SEPARATOR`,
+   `marker_set()` and `is_ephemeral_project(*, project_id)`, the body of today's `gitlab_wrapper._is_ephemeral_project`.
+-  `gitlab_wrapper.py` imports them and no longer defines `PROJECT_PATH_SEPARATOR`; its `_test_marker_set` and
++  `gitlab_wrapper.py` imports `TEST_MARKER_OPTION`, `EPHEMERAL_PROJECT_PREFIX`, `marker_set` and
++  `is_ephemeral_project`, and no longer defines or imports `PROJECT_PATH_SEPARATOR`; its `_test_marker_set` and
+   `_is_ephemeral_project` are the package's `marker_set` and `is_ephemeral_project`.
+ 
+ The packages import nothing from their entry scripts: a handler is called with `owner` and `repo` (GitHub) or
+@@ -174,9 +175,10 @@ Each new test module (`src/payload/test/test_github_api_call_destructive.py`,
+ `(operation_id, None)` for arms (a), (b) and (d) and `(operation_id, member)` for arm (c), over every `RestOperation`
+ of every module `registry.discover_families()` yields. A path segment is a path parameter when it matches the
+ registry's pattern (GitHub `registry.PATH_PARAMETER_PATTERN`; GitLab `registry.PLACEHOLDER`, the path read without its
+-`registry.OPTIONAL_GROUP` groups and its `registry.OPTIONAL_SUFFIX` suffix); any other segment is static. Body members are GitHub's `body_params` and GitLab's `Location.BODY` `Param` names. A key is covered
+-when its ID is in `GATED_OPERATIONS`, or in `DESTRUCTIVE_OPERATIONS` with no members, or, for a member key, with that
+-member among its members. `ALLOWED: Mapping[Tuple[str, Optional[str]], str]` maps each allowed key to its reason.
++`registry.OPTIONAL_GROUP` groups and its `registry.OPTIONAL_SUFFIX` suffix); any other segment is static. Body members
++are GitHub's `body_params` and GitLab's `Location.BODY` `Param` names. A key is covered when its ID is in
++`GATED_OPERATIONS`, or in `DESTRUCTIVE_OPERATIONS` with no members, or, for a member key, with that member among its
++members. `ALLOWED: Mapping[Tuple[str, Optional[str]], str]` maps each allowed key to its reason.
+ 
+ The matches on the base and the decision for each; "gate" puts the record in D1's table. A record is gated when it
+ destroys or moves the repository or project, its history, its access, its secrets or an issue's label set, and
+@@ -213,9 +215,10 @@ another segment). `tenant-scale#transfer-a-project-to-a-group` is not under the
+ gated as a Where record (AC-1.1).
+ 
+ Not matched, so not decided — arm (a) judges the resource a path ends at, not a setting of it: branch-protection and
+-ruleset deletes (`repos/delete-branch-protection`, `repos/delete-repo-ruleset`), deploy keys
+-(`repos/delete-deploy-key`), GitLab protected branches and tags (`create#unprotect-repository-branches-1`,
+-`create#unprotect-repository-tags`), a release's assets and links, a webhook's custom headers and URL variables.
++ruleset deletes (`repos/delete-branch-protection`, `repos/delete-repo-ruleset`), deploy keys and collaborators
++(`repos/delete-deploy-key`, `repos/remove-collaborator`), GitLab protected branches and tags
++(`create#unprotect-repository-branches-1`, `create#unprotect-repository-tags`), a release's assets and links, a
++webhook's custom headers and URL variables.
+ 
+ GraphQL: no record of either `graphql_only.py` is in the class. GitHub's declares none of `deleteRef`,
+ `updateRepository`, `deleteIssueComment`, `clearLabelsFromLabelable` or `updateIssue`, and `call` refuses an ID no
+@@ -253,16 +256,16 @@ and subcommands; the creations `repos/create-in-org` (`-F private=true`) and `te
+   exception. Both `_common.py` docstrings name the marker and the predicates they now hold.
+ - `cmd_call`'s and `prepare_call`'s docstrings name `refuse_destructive` at its place; each family module's new `OP_`
+   constants sit under a comment naming `DESTRUCTIVE_OPERATIONS`.
+-- Each GitHub family docstring that says `call` sends every record of the family, or lists the records `call`
+-  refuses (`actions.py`, `agents.py`, `codespaces.py`, `dependabot.py`, `git.py`, `issues.py`), names its records of
++- Each GitHub family docstring that says `call` sends every record of the family, or every record but those it names
++  (`actions.py`, `agents.py`, `codespaces.py`, `dependabot.py`, `git.py`, `issues.py`), names its records of
+   `DESTRUCTIVE_OPERATIONS` as refused.
+ - `docs/forLLMConsumption.md`: the GitHub bullet says `call` refuses, exit 2 and nothing sent, a record that deletes,
+-  moves or changes the visibility of the repository, deletes a branch, tag, release, webhook, issue comment or workflow
+-  run, writes a repository secret, or replaces an issue's label set; the GitLab bullet, a record that deletes, moves or
+-  changes the visibility of the project, deletes a branch, tag, release or project webhook, moves an issue, or replaces
+-  its label set (each `commands/call.py` `DESTRUCTIVE_OPERATIONS`). Each then says that under the forge suites' test
+-  marker an `sff-test-*` target is sent. The GitHub bullet's "Not yet installed here: sessions run the fork, which has
+-  no `call`" is restated: the installed `scripts/github_wrapper.py` is the product wrapper (`CLAUDE.md` "This
++  moves, archives or changes the visibility of the repository, deletes a branch, tag, release, webhook, issue comment or
++  workflow run, writes a repository secret, or replaces an issue's label set; the GitLab bullet, a record that deletes,
++  moves or changes the visibility of the project, deletes a branch, tag, release or project webhook, moves an issue, or
++  replaces its label set (each `commands/call.py` `DESTRUCTIVE_OPERATIONS`). Each then says that under the forge suites'
++  test marker an `sff-test-*` target is sent. The GitHub bullet's "Not yet installed here: sessions run the fork, which
++  has no `call`" is restated: the installed `scripts/github_wrapper.py` is the product wrapper (`CLAUDE.md` "This
+   project": since v2026.11.26).
+ 
+ ### Files
+@@ -308,8 +311,8 @@ and subcommands; the creations `repos/create-in-org` (`-F private=true`) and `te
+   `test/test_gitlab_api_properties.py` `test_standard_library_only` and `test/test_github_wrapper_coverage.py`
+   `test_the_wrapper_imports_only_the_standard_library` (UB-5), and `test/test_instruction_corpus_budget.py` (AC-5.2).
+ - **End to end**: the CI jobs `forge` and `forge-gitlab` (`.github/workflows/ci.yml`), whose teardown sends the class
+-  delete on every run, and whose sweep sends it when a leftover older than a day exists, through the marker exception
+-  to real `sff-test-*` repositories and projects (UB-3).
++  delete whenever the run created one, and whose sweep sends it for each leftover older than `test/forge/ephemeral.py`
++  `LEFTOVER_AGE`, through the marker exception to real `sff-test-*` repositories and projects (UB-3).
+ - Local runs: `python scripts/run_tests.py <the paths above>`; the full suite and the forge jobs are CI's.
+ 
+ ## Correctness Properties
+@@ -317,11 +320,12 @@ and subcommands; the creations `repos/create-in-org` (`-F private=true`) and `te
+ - AC-1.1 — example, parametrized over the issue's Where IDs written as literals: `call <id>` with a value for every path
+   parameter exits 2, the fake host received nothing, one ERROR record names the ID.
+ - AC-1.2 — example, parametrized over each gated member alone and all of a record's together, and over the options
+-  that give a member — GitHub `-f` and `-F`, GitLab `--query`, `-f`, `-F` and `--file`: refused as AC-1.1; the same
+-  record without them is UB-2's case.
++  that give a member — GitHub `-f` and `-F`, GitLab `--query`, `-f`, `-F` and `--file`: refused as AC-1.1, the ERROR
++  record being AC-2.1's (`json.dumps(id)`, the members given, D1's reason as a literal), because on the base GitLab's
++  `check_parameters` already refuses a body member given with `--query`; the same record without them is UB-2's case.
+ - AC-1.3 — example, parametrized over D4's "gate" rows: refused as AC-1.1 or AC-1.2; and the table's IDs, each with
+-  its members and subcommand, equal the union of AC-1.1's list, AC-1.2's list and D4's gate rows, written as literals,
+-  so an entry or member outside the class fails the test (UB-2).
++  its members and subcommand, equal the union of AC-1.1's list, AC-1.2's list and D4's gate rows, the subcommands from
++  AC-2.1's list, written as literals, so an entry or member outside the class fails the test (UB-2).
+ - AC-1.4 — example: under the marker, `call repos/delete` (origin `bestehorn-sff-test/sff-test-x`) and `call
+   tenant-scale#delete-a-project` (configured `bestehorn-sff-test/sff-test-x`) send their one `DELETE` and exit 0; so do
+   the teardown's and the sweep's argv, `call repos/delete --path owner=bestehorn-sff-test --path repo=sff-test-x` and
+@@ -352,7 +356,9 @@ and subcommands; the creations `repos/create-in-org` (`-F private=true`) and `te
+   text names `repos/delete` (GitHub) or `tenant-scale#delete-a-project` (GitLab) in its refused list.
+ - AC-5.2 — example, one per forge in `test/test_github_wrapper_contract.py` and `test/test_gitlab_wrapper_contract.py`,
+   reading the map as `test_the_map_names_the_request_forms` does: that forge's `call` bullet of
+-  `docs/forLLMConsumption.md` names `DESTRUCTIVE_OPERATIONS`; `test_llm_map_within_cap` passes.
++  `docs/forLLMConsumption.md` names `DESTRUCTIVE_OPERATIONS` and D6's wording of its own class: the GitHub bullet
++  `workflow run` and `secret`; the GitLab bullet `moves an issue`, and neither `workflow run` nor `secret`;
++  `test_llm_map_within_cap` passes.
+ - UB-1 — example, existing: the golden cases `update-issue/exit-0/title-body-file-labels` and
+   `delete-remote-branch/exit-0/branch` and `…/branch-with-slashes` (`src/payload/test/github_wrapper_fixtures.py`, run
+   by `test_github_wrapper_compat.py`) and the `delete-branch` case of `test_gitlab_wrapper_compat.py`, unchanged.
+@@ -360,7 +366,8 @@ and subcommands; the creations `repos/create-in-org` (`-F private=true`) and `te
+   `plan#update-an-issue` with `title` and `assignee_ids` (`test_gitlab_api_call.py`) and both contracts' send tests.
+ - UB-3 — example: `test/test_forge_support.py` and `test/test_forge_gitlab_support.py` (the teardown's and the
+   sweep's argv, existing), AC-1.4's teardown and sweep argv run through `main` (the wrapper sends them), and the forge
+-  CI jobs (the teardown's real delete on every run; the sweep's only when a leftover older than a day exists).
++  CI jobs (the teardown's real delete whenever the run created one; the sweep's for each leftover older than
++  `test/forge/ephemeral.py` `LEFTOVER_AGE`).
+ - UB-4 — example, existing: `test_github_wrapper_marker.py`, `test_gitlab_wrapper_marker.py` and the gate tests of
+   each family module pass unedited.
+ - UB-5 — example, existing: the two standard-library tests named under Testing Strategy.

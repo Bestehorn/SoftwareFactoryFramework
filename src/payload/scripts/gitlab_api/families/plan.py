@@ -26,9 +26,12 @@ settings sections have the project endpoint's base record and then the group end
 ``plan#clone-an-issue`` (``OP_CLONE_AN_ISSUE``), which creates an issue, and ``plan#create-a-merge-request-note``
 (``OP_CREATE_A_MERGE_REQUEST_NOTE``), whose ``/merge`` quick action merges, have their records since issue #15: no
 subcommand sends either, so ``commands/call.py``'s ``GATED_OPERATIONS`` maps each to ``None``, and ``call`` refuses it,
-": no subcommand sends it", before any request is sent (issue #15 AC-3). ``plan#promote-an-issue-to-an-epic`` has no
-record of its own: its key is the one ``plan#create-an-issue-note`` declares, sent with ``/promote`` as its ``body``.
-``PENDING`` is empty: every Reference of the page but that one has its record.
+": no subcommand sends it", before any request is sent (issue #15 AC-3). ``call`` also refuses ``plan#move-an-issue``
+(``OP_MOVE_AN_ISSUE``), and ``plan#update-an-issue`` given ``labels``, by ``commands/call.py``'s
+``DESTRUCTIVE_OPERATIONS`` (issue #79 AC-1.1, AC-1.2), unless the test marker is set and the call's ``id`` is a
+``<namespace>/sff-test-*`` path (AC-1.4). ``plan#promote-an-issue-to-an-epic`` has no record of its own: its key is
+the one ``plan#create-an-issue-note`` declares, sent with ``/promote`` as its ``body``. ``PENDING`` is empty: every
+Reference of the page but that one has its record.
 
 Standard library only; Python 3.9.
 """
@@ -45,6 +48,8 @@ FAMILY = "plan"
 # (issue #15 AC-3).
 OP_CLONE_AN_ISSUE = "plan#clone-an-issue"
 OP_CREATE_A_MERGE_REQUEST_NOTE = "plan#create-a-merge-request-note"
+# "Move an issue": `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses it (issue #79 AC-1.1).
+OP_MOVE_AN_ISSUE = "plan#move-an-issue"
 
 OPERATIONS: Tuple[RestOperation, ...] = (
     # "Issues API: List all project issues"; offset paging (keyset is offered as well, so not KEYSET).
@@ -1084,7 +1089,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Issues API: Move an issue".
     RestOperation(
-        operation_id="plan#move-an-issue",
+        operation_id=OP_MOVE_AN_ISSUE,
         method="POST",
         path="/projects/:id/issues/:issue_iid/move",
         params=(Param(name="to_project_id", location=Location.BODY, required=True),),

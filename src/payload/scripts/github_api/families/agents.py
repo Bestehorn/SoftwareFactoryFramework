@@ -10,9 +10,11 @@ The eight sections with a ``Paging:`` line page by ``link``, their items in ``se
 variable's selected repositories document no ``Link`` header: ``registry.pages`` follows a ``rel="next"`` target when
 the response sends one and stops after the first page when it does not. Every other record sends one request.
 
-A secret write sends ``encrypted_value`` and ``key_id`` as the caller gives them (issue #31 DL-002). Every record is
-sent by ``call <operation-id>`` (#28); none writes a branch or creates issues, and no operation of the family is
-pending.
+A secret write sends ``encrypted_value`` and ``key_id`` as the caller gives them (issue #31 DL-002). Every record but
+``agents/create-or-update-repo-secret`` is sent by ``call <operation-id>`` (#28): that one writes a secret of the
+repository, so ``call`` refuses it by ``commands/call.py`` ``DESTRUCTIVE_OPERATIONS`` (issue #79) unless the test
+marker is set and the call's ``repo`` is an ``sff-test-*`` repository. None writes a branch or creates issues, and no
+operation of the family is pending.
 """
 
 from __future__ import annotations

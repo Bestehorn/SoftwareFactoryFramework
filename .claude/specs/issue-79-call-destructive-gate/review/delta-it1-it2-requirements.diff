@@ -1,0 +1,86 @@
+diff --git a/tmp/req79-it1.md b/.claude/worktrees/issue-79/.claude/specs/issue-79-call-destructive-gate/requirements.md
+index 1dcc906..0478798 100644
+--- a/tmp/req79-it1.md
++++ b/.claude/worktrees/issue-79/.claude/specs/issue-79-call-destructive-gate/requirements.md
+@@ -7,16 +7,18 @@ behaviour.
+ 
+ ## User Prompts
+ 
+-1. The backlog run that claimed issue #79 (its prompt is recorded in `prompts.md`). This spec is derived from the
+-   issue's body; there was no interview (`qa_log.md`).
++1. Operator, 2026-11-30, on decision 10 of `docs/reports/forge-convenience-layer-2026-11-29.md` ("Should `call`
++   refuse destructive operations?"): "File the three". Issue #79 was filed from that answer; the backlog run that
++   claimed it derived this spec from the issue's body, with no interview (`qa_log.md`).
+ 2. Operator, 2026-12-07, answering Q1 (issue comment 7478618234): "Refuse outright (Recommended)"
+ 
+ ## Overview
+ 
+ Both forges' `call` (`src/payload/scripts/github_api/commands/call.py`, `src/payload/scripts/gitlab_api/commands/call.py`)
+ refuse only the IDs of their `GATED_OPERATIONS`; every other declared record is sent. Neither map holds the records
+-that delete or move the repository or project, change who can see it, delete its branches, tags, releases, webhooks,
+-comments or runs, write its secrets, or replace an issue's whole label set. A bare `call repos/delete` names this
++that delete or move the repository or project, change who can see it, delete its branches, tags, releases or webhooks
++(on GitHub also its issue comments, workflow runs and secrets; on GitLab also move an issue to another project), or
++replace an issue's whole label set. A bare `call repos/delete` names this
+ repository, because `path_values` defaults `owner` and `repo` to the origin. This change makes `call` refuse that class
+ before any request, with one exception for the forge suites' throwaway repositories and projects.
+ 
+@@ -67,11 +69,12 @@ that no agent deletes or opens a repository or project by naming a record.
+ As an agent whose call is refused, I want the message to say what the record does and where to go instead, so that I
+ use the subcommand meant for it or stop.
+ 
+-- AC-2.1 WHEN `call` refuses a call of the class, THE ERROR log record SHALL name the operation ID rendered with
+-  `json.dumps`; for a gated member, the gated members the call gave; the record's reason, stating what the record does
+-  to the repository, project or issue (design.md D1 lists each); and either the subcommand that sends the record,
+-  saying that it sends it — `delete-remote-branch` for `git/delete-ref`, `update-issue` for `issues/update` with
+-  `labels`, GitLab `delete-branch` for `create#delete-repository-branch` — or that no subcommand sends it.
++- AC-2.1 WHEN `call` refuses a call because it is of the class (the step design.md D2 adds), THE ERROR log record
++  SHALL name the operation ID rendered with `json.dumps`; for a gated member, the gated members the call gave; the
++  record's reason, stating what the record does to the repository, project or issue (design.md D1 lists each); and
++  either the subcommand that sends the record, saying that it sends it — `delete-remote-branch` for `git/delete-ref`,
++  `update-issue` for `issues/update` with `labels`, GitLab `delete-branch` for `create#delete-repository-branch` — or
++  that no subcommand sends it.
+ - AC-2.2 THE refusal message SHALL NOT depend on the values the call gives: two calls of one record that give the same
+   names with different path, query or body values SHALL log the same message.
+ 
+@@ -112,7 +115,7 @@ As an agent calling the wrapper, I want the usage docs to name the refusal, so t
+ - AC-5.1 The module docstrings of both `call.py` SHALL state the class refusal at its place in the refusal order, with
+   the marker exception; the usage text of `src/payload/scripts/github_wrapper.py` and
+   `src/payload/scripts/gitlab_wrapper.py`, where it lists what `call` refuses, SHALL name the class.
+-- AC-5.2 `docs/forLLMConsumption.md`'s two `call` bullets SHALL name the refusal, and
++- AC-5.2 `docs/forLLMConsumption.md`'s two `call` bullets SHALL each name the class of its own forge's `call`, and
+   `test/test_instruction_corpus_budget.py` `test_llm_map_within_cap` SHALL CONTINUE TO pass.
+ 
+ ## Unchanged behaviour
+@@ -133,18 +136,19 @@ As an agent calling the wrapper, I want the usage docs to name the refusal, so t
+ 
+ E2E: the wrapper is a command-line program and nothing is deployed. The CI jobs `forge` and `forge-gitlab`
+ (`.github/workflows/ci.yml`: `python scripts/run_tests.py --workers 1 test/forge` and `… test/forge_gitlab`) run on
+-every pull request against real `sff-test-*` repositories and projects; their teardown sends the class delete through
+-the marker exception and fails the job when the delete exits other than 0. Their success on the change's pull request
+-is the end-to-end evidence.
++every pull request against real `sff-test-*` repositories and projects. Their teardown sends the class delete through
++the marker exception on every run, and their sweep sends it only when a leftover older than a day exists; either fails
++the job when the delete exits other than 0. Their success on the change's pull request is the end-to-end evidence.
+ 
+ ## Residuals
+ 
+-Found during the investigation, outside the issue's Where list and AC-4.1's pattern, left callable (for the findings
+-ledger, `issue-filing-discipline.md` branch 4):
+-
+-- GitLab `tenant-scale#archive-a-project` and `tenant-scale#unarchive-a-project`, the counterpart of GitHub's gated
+-  `archived` member.
+-- GitLab `verify#create-a-variable` and `verify#update-a-variable`: a masked CI/CD variable is GitLab's form of a
+-  repository secret, but no path segment is `secrets`.
+-- Records that remove access or a label definition: GitHub `repos/remove-collaborator`, `repos/delete-deploy-key`,
+-  `issues/delete-label`; GitLab `create#unprotect-repository-branches-1`.
++Left callable, outside the Where list and AC-4.1's pattern (for the findings ledger, `issue-filing-discipline.md`):
++- GitLab archive: `tenant-scale#archive-a-project`, `tenant-scale#unarchive-a-project` (GitHub gates `archived`).
++- GitLab exposure: `pages_access_level=public` on both `PUT /projects/:id` records opens the Pages site to everyone;
++  `verify#create-a-variable`, `verify#update-a-variable` write a masked CI/CD variable (no `secrets` segment).
++- Access grants: GitHub `repos/add-collaborator`, `repos/create-deploy-key`; GitLab `runtime#add-a-member-to-a-project`,
++  `tenant-scale#add-a-member-to-a-group-or-project`, `tenant-scale#share-a-project-with-a-group`,
++  `verify#add-a-deploy-key-for-a-project`, `software-supply-chain-security#create-a-project-access-token`.
++- Deletes: GitHub `issues/delete-label`, `pulls/delete-review-comment`, `repos/delete-commit-comment`; GitLab
++  `plan#delete-an-issue-note`, `create#delete-an-issue-thread-note`, `plan#delete-an-issue`, `verify#delete-a-pipeline`.
++- Marker: GitHub's `307` from a renamed repository's former name is sent again (`transport.py` `RESENT_METHODS`).

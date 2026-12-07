@@ -11,7 +11,10 @@ the selected-repository list in ``repositories``. Every other record sends one r
 
 A secret write's ``encrypted_value`` and ``key_id`` are sent as given: the caller encrypts the value with the key
 ``dependabot/get-org-public-key`` or ``dependabot/get-repo-public-key`` returns, and the wrapper encrypts nothing (#31
-DL-002). Every record is sent by ``call <operation-id>`` (#28); none is gated. No operation of the family is pending.
+DL-002). Every record but ``dependabot/create-or-update-repo-secret`` is sent by ``call <operation-id>`` (#28); none
+is in ``commands/call.py`` ``GATED_OPERATIONS``, and ``call`` refuses that one, which writes a secret of the
+repository, by ``DESTRUCTIVE_OPERATIONS`` (issue #79) unless the test marker is set and the call's ``repo`` is an
+``sff-test-*`` repository. No operation of the family is pending.
 """
 
 from __future__ import annotations

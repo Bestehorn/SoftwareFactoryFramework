@@ -104,8 +104,15 @@ GraphQL record (``registry.lookup``; issue #63, design.md D1); a raw body for an
 ``content_type`` (``refuse_raw_body``), in a message naming the ID and ``--input`` and saying that its body is given
 with ``-f``, ``-F`` or ``--file``; a route prefix that none of the record's values equals, none for a record whose path
 starts with ``/<route-prefix>/``, or one for any other record (``registry.route``; issue #43, design.md D3), in a
-message naming the ID and, for a record whose path starts with ``/<route-prefix>/``, each of its values; a name the
-record does not document, a header the record does not declare included, a path parameter outside an optional group
+message naming the ID and, for a record whose path starts with ``/<route-prefix>/``, each of its values; a record of
+``DESTRUCTIVE_OPERATIONS`` (issue #79, design.md D1 to D3) — one that deletes, moves or changes the visibility of the
+project, deletes a branch, tag, release or project webhook, moves an issue, or replaces its label set — or, for an
+entry that names members, a call that gives one of them with ``--query``, ``-f``, ``-F`` or ``--file``
+(``refuse_destructive``), in a message naming the ID and the members given, each rendered with ``json.dumps``, why,
+and the subcommand that sends it or that none does, unless the test marker is set (``_common.marker_set``) and the
+call's ``id`` on a ``/projects/:id`` path, given or the configured project, is a ``<namespace>/sff-test-*`` path
+(``marker_exception``, ``_common.is_ephemeral_project``); a name the record does not document, a header the record
+does not declare included, a path parameter outside an optional group
 left without a value, a positional name given more values than its places, and a suffix value none of the record's
 ``suffix_values`` equals, in one message naming each such name with its option, each missing path parameter (a
 positional name once for each place left without a value), each such positional name and each such suffix value with
@@ -142,9 +149,26 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Dict, FrozenSet, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 from gitlab_api import graphql_only, registry
-from gitlab_api.commands import issue, mr
-from gitlab_api.commands._common import EXIT_REFUSED, PATH_PROJECT, add_command, print_bytes, print_json
-from gitlab_api.families import agent_foundations, ai_coding, create, gitlab_dedicated, package, plan, verify
+from gitlab_api.commands import branch, issue, mr
+from gitlab_api.commands._common import (
+    EXIT_REFUSED,
+    PATH_PROJECT,
+    add_command,
+    is_ephemeral_project,
+    marker_set,
+    print_bytes,
+    print_json,
+)
+from gitlab_api.families import (
+    agent_foundations,
+    ai_coding,
+    create,
+    gitlab_dedicated,
+    package,
+    plan,
+    tenant_scale,
+    verify,
+)
 from gitlab_api.registry import Endpoint, GraphQLOperation, Kind, Location, Operation, Paging, RestOperation
 
 if TYPE_CHECKING:
@@ -246,6 +270,64 @@ GATED_OPERATIONS: Mapping[str, Optional[str]] = MappingProxyType(
 )
 # The end of the refusal of an ID `GATED_OPERATIONS` maps to `None`.
 NO_SUBCOMMAND_SENDS_IT = ": no subcommand sends it"
+
+
+@dataclass(frozen=True)
+class Destructive:
+    """A record of the class: what it does (issue #79 AC-2.1's reason), the subcommand that sends it (None: none
+    does), and the members that put a call of it into the class (empty: every call)."""
+
+    reason: str
+    subcommand: Optional[str] = None
+    members: FrozenSet[str] = frozenset()
+
+
+# Why `call` refuses each record of `DESTRUCTIVE_OPERATIONS` (issue #79, design.md D1's reason column).
+REASON_DELETES_A_BRANCH = "it deletes a branch"
+REASON_DELETES_EVERY_MERGED_BRANCH = "it deletes every merged branch"
+REASON_DELETES_A_TAG = "it deletes a tag"
+REASON_DELETES_A_RELEASE = "it deletes a release"
+REASON_DELETES_A_WEBHOOK = "it deletes a webhook"
+REASON_MOVES_THE_ISSUE = "it moves the issue to another project"
+REASON_REPLACES_THE_LABEL_SET = "it replaces the issue's whole label set"
+REASON_DELETES_THE_PROJECT = "it deletes the project"
+REASON_MOVES_TO_A_NAMESPACE = "it moves the project to another namespace"
+REASON_MOVES_TO_A_GROUP = "it moves the project to another group"
+REASON_CHANGES_THE_VISIBILITY = "it changes who can see the project"
+# The attributes that put a call of a member entry into the class (design.md D1).
+MEMBER_LABELS = issue.FIELD_LABELS
+MEMBER_VISIBILITY = "visibility"
+
+# The records `call` refuses as destructive (issue #79, design.md D1): a record that deletes, moves or changes the
+# visibility of the project, deletes a branch, a tag, a release or a project webhook, moves an issue, or replaces an
+# issue's whole label set. An entry that names members refuses only a call that gives one of them. Disjoint from
+# `GATED_OPERATIONS`; under the test marker a call whose `id` is an `sff-test-*` project path is sent
+# (`marker_exception`, design.md D3).
+DESTRUCTIVE_OPERATIONS: Mapping[str, Destructive] = MappingProxyType(
+    {
+        branch.OP_DELETE_BRANCH: Destructive(reason=REASON_DELETES_A_BRANCH, subcommand=branch.COMMAND),
+        create.OP_DELETE_ALL_MERGED_BRANCHES: Destructive(reason=REASON_DELETES_EVERY_MERGED_BRANCH),
+        create.OP_DELETE_A_TAG: Destructive(reason=REASON_DELETES_A_TAG),
+        verify.OP_DELETE_A_RELEASE: Destructive(reason=REASON_DELETES_A_RELEASE),
+        gitlab_dedicated.OP_DELETE_PROJECT_WEBHOOK: Destructive(reason=REASON_DELETES_A_WEBHOOK),
+        plan.OP_MOVE_AN_ISSUE: Destructive(reason=REASON_MOVES_THE_ISSUE),
+        issue.OP_UPDATE_ISSUE: Destructive(reason=REASON_REPLACES_THE_LABEL_SET, members=frozenset({MEMBER_LABELS})),
+        tenant_scale.OP_DELETE_A_PROJECT: Destructive(reason=REASON_DELETES_THE_PROJECT),
+        tenant_scale.OP_TRANSFER_A_PROJECT_TO_A_NEW_NAMESPACE: Destructive(reason=REASON_MOVES_TO_A_NAMESPACE),
+        tenant_scale.OP_TRANSFER_A_PROJECT_TO_A_GROUP: Destructive(reason=REASON_MOVES_TO_A_GROUP),
+        tenant_scale.OP_UPDATE_A_PROJECT: Destructive(
+            reason=REASON_CHANGES_THE_VISIBILITY, members=frozenset({MEMBER_VISIBILITY})
+        ),
+        tenant_scale.OP_UPLOAD_A_PROJECT_AVATAR: Destructive(
+            reason=REASON_CHANGES_THE_VISIBILITY, members=frozenset({MEMBER_VISIBILITY})
+        ),
+    }
+)
+# The destinations whose names give a member entry's members (design.md D2): `--query`, `-f` and `-F`, `--file`.
+MEMBER_DESTINATIONS: Tuple[str, ...] = (ARG_QUERY, ARG_FIELDS, ARG_FILES)
+# D2's text of the destructive refusal: the members given, and its end when no subcommand sends the record.
+GIVEN_MEMBERS = " with the attribute "
+DESTRUCTIVE_NO_SUBCOMMAND = f"{MESSAGE_SEPARATOR}no subcommand sends it"
 
 logger = logging.getLogger(__name__)
 
@@ -588,6 +670,51 @@ def refuse_gated(*, operation_id: str) -> None:
     raise ValueError(f"{refused}: use the {subcommand} subcommand, which sends it")
 
 
+def given_members(*, entry: Destructive, args: argparse.Namespace) -> List[str]:
+    """The members of ``entry`` the call gives, sorted: each name given with ``--query``, ``-f``, ``-F`` or ``--file``,
+    read by ``registry.attribute_name`` (issue #79, design.md D2)."""
+    given = {
+        registry.attribute_name(name=each.name) for dest in MEMBER_DESTINATIONS for each in _given(args=args, dest=dest)
+    }
+    return sorted(given & entry.members)
+
+
+def marker_exception(*, operation: Operation, values: Mapping[str, Any]) -> bool:
+    """Issue #79 design.md D3: whether the test marker is set and the call's target is an ``sff-test-*`` project — a
+    REST record whose path is ``/projects/:id`` or under it, whose ``id`` in ``values`` (``call_values``' result, so
+    the configured project when the call gives none) is a ``<namespace>/sff-test-*`` path. A record not under that
+    root has no target, and a numeric ``id`` is no such path."""
+    return (
+        marker_set()
+        and isinstance(operation, RestOperation)
+        and takes_project(path=operation.path)
+        and is_ephemeral_project(project_id=values.get(PATH_PROJECT))
+    )
+
+
+def refuse_destructive(*, operation: Operation, values: Mapping[str, Any], args: argparse.Namespace) -> None:
+    """Issue #79 design.md D2: refuse with ``ValueError`` a record of ``DESTRUCTIVE_OPERATIONS``, or, for an entry that
+    names members, a call that gives one of them, unless ``marker_exception`` holds. The message names the ID and the
+    sorted members given, each rendered with ``json.dumps``, the entry's reason, and the subcommand that sends the
+    record or that none does; it holds no value of the call."""
+    entry = DESTRUCTIVE_OPERATIONS.get(operation.operation_id)
+    if entry is None:
+        return
+    members = given_members(entry=entry, args=args)
+    if entry.members and not members:
+        return
+    if marker_exception(operation=operation, values=values):
+        return
+    refused = f"{COMMAND} refuses the GitLab operation {json.dumps(obj=operation.operation_id)}"
+    if members:
+        refused = f"{refused}{GIVEN_MEMBERS}{json.dumps(obj=members)}"
+    if entry.subcommand is None:
+        raise ValueError(f"{refused}: {entry.reason}{DESTRUCTIVE_NO_SUBCOMMAND}")
+    raise ValueError(
+        f"{refused}: {entry.reason}{MESSAGE_SEPARATOR}use the {entry.subcommand} subcommand, which sends it"
+    )
+
+
 def refuse_both_bodies(*, raw_body: Optional[bytes], args: argparse.Namespace) -> None:
     """Issue #40 design.md D5 step 1: refuse with ``ValueError`` a raw body given together with one or more ``-f`` or
     ``-F`` values, in a message naming ``--input``, ``-f/--raw-field`` and ``-F/--field`` and saying that a raw-body
@@ -617,7 +744,9 @@ def prepare_call(*, transport: Transport, project: str, operation_id: str, args:
     """Steps 1 to 5, each refusal a ``ValueError`` and nothing sent: a raw body beside ``-f`` or ``-F``
     (``refuse_both_bodies``), the gate, ``registry.lookup`` on the ``--endpoint`` given (issue #63, design.md D1), a
     raw body for a record that takes none (``refuse_raw_body``), the route prefix (``registry.route``; issue #43,
-    design.md D3), whose routed record every later step reads, the values, D4's check, and the shape check —
+    design.md D3), whose routed record every later step reads, the values, the destructive class
+    (``refuse_destructive``, after the values so the marker exception judges the resolved ``id``, before D4's check so
+    a class call is refused as the class; issue #79, design.md D2, D3), D4's check, and the shape check —
     ``registry.encode`` for a ``Paging.NONE`` REST record, ``registry.pages`` (its own look-up on the endpoint,
     encoding, ``GET``-only check and ``expand``) for a paged one. The ``PreparedCall`` of a REST record carries the
     endpoint, and that of a ``Paging.NONE`` one the ``--route-prefix`` text, for ``registry.send``."""
@@ -630,6 +759,7 @@ def prepare_call(*, transport: Transport, project: str, operation_id: str, args:
     refuse_raw_body(operation=operation, raw_body=raw_body)
     operation = registry.route(operation=operation, prefix=prefix)
     values = call_values(operation=operation, project=project, args=args)
+    refuse_destructive(operation=operation, values=values, args=args)
     check_parameters(operation=operation, project=project, args=args)
     if isinstance(operation, GraphQLOperation):
         return PreparedCall(operation=operation, values=values)

@@ -1,0 +1,17 @@
+# tasks: T1 T2 T3 T4 T5 T6 T7 T8 T9 T10 T11 T12 T13 T14 T15 T16 T17 T18 T19
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_call_destructive.py src/payload/test/test_gitlab_api_call_destructive.py src/payload/test/test_github_api_call.py src/payload/test/test_github_api_git.py src/payload/test/test_gitlab_api_call.py test/test_github_wrapper_contract.py test/test_gitlab_wrapper_contract.py test/test_github_api_call_properties.py test/test_gitlab_api_call_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [328 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+........................................                                 [100%]
+======================= 328 passed in 167.29s (0:02:47) =======================
+exit=0

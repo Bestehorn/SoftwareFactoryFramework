@@ -1,4 +1,5 @@
-"""The Hypothesis property of the GitLab ``call`` command's ``-F/--field`` attributes (H of issue #41's design, AC-1.3).
+"""The Hypothesis properties of the GitLab ``call`` command: its ``-F/--field`` attributes (H of issue #41's design,
+AC-1.3), and its refusal of a destructive call, which names no value (issue #79 AC-2.2).
 
 ``-F/--field NAME=JSON`` gives an attribute whose value is the JSON text after the first ``=``, parsed by
 ``json.loads``. ``gitlab_api.commands.call.json_member`` is that option's argparse ``type`` and returns
@@ -22,16 +23,33 @@ decision X1); the shipped suite under ``src/payload/test/`` stays pytest-only. I
 function-scoped fixture in the signature of a ``@given`` test. The test imports ``commands/call.py`` itself, after
 asserting its file exists, so while the file is not written it fails on the assertion that names it.
 
+Issue #79's AC-2.2 (``.claude/specs/issue-79-call-destructive-gate/`` design.md "Correctness Properties"): for any
+texts ``st.text()`` draws as the values of a call of the class — the path values ``id`` and ``issue_iid`` and the body
+value of ``plan#update-an-issue -f labels=<text>``, and the query value of
+``tenant-scale#delete-a-project --query full_path=<text>`` — the call exits 2 with no request, an ERROR record holds
+the ID rendered with ``json.dumps``, and the ERROR records are those of the same call given fixed values. Each call
+runs through the product entry script's ``main`` against the fake GitLab host
+(``src/payload/test/gitlab_wrapper_fixtures.py``, loaded by path), which answers the next request whatever it is: a
+wrapper that sends the call exits 0 (1 for a path value that is not one segment) and fails the exit assertion on the
+first example. Hypothesis refuses a function-scoped fixture (``monkeypatch``, ``caplog``) in a ``@given`` signature,
+so each call opens its own ``pytest.MonkeyPatch.context()`` — the working directory a module-scoped project holding
+``config/gitlab.json`` with a numeric ``project_id``, the test marker out of ``sys._xoptions``, the fake host and the
+socket guard installed — and a handler on the root logger collects its records.
+
 Run: ``python scripts/run_tests.py test/test_gitlab_api_call_properties.py``
 """
 
 from __future__ import annotations
 
 import importlib
+import importlib.util
 import json
+import logging
+import sys
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, List, Sequence, Tuple
 
 import pytest
 from hypothesis import given, settings
@@ -78,6 +96,147 @@ KIND_VALUES: dict[str, st.SearchStrategy[Any]] = {
 KINDS_AND_VALUES: st.SearchStrategy[tuple[str, Any]] = st.sampled_from(elements=sorted(KIND_VALUES)).flatmap(
     expand=lambda kind: st.tuples(st.just(value=kind), KIND_VALUES[kind])
 )
+
+# --- Issue #79 AC-2.2: the refusal of a destructive call names no value ------------------------------------------
+
+#: The fake GitLab host the payload suite installs, loaded by path, and the name the entry script is loaded under.
+FIXTURES_FILE = ROOT / "src" / "payload" / "test" / "gitlab_wrapper_fixtures.py"
+FIXTURES_MODULE = "gitlab_wrapper_fixtures"
+WRAPPER_MODULE = "gitlab_wrapper_call_properties_under_test"
+PROJECT_DIR_NAME = "gitlab-call-refusal-property"
+#: The keys of ``config/gitlab.json`` (templates/config/gitlab.json.template) and a numeric configured project.
+FIELD_HOSTNAME = "hostname"
+FIELD_PROJECT_ID = "project_id"
+FIELD_TOKEN = "token"  # a config key name, not a secret
+TOKEN = "glpat-gitlab-call-properties-test"  # pragma: allowlist secret
+CONFIGURED_PROJECT = 4242
+#: The test marker (issue #10 design D2), taken out of ``sys._xoptions`` for each call.
+MARKER_OPTION = "sff_test_marker"
+#: ``commands/_common.py`` ``EXIT_REFUSED``: a ``call`` refused before any request.
+EXIT_REFUSED = 2
+#: The answer to whatever request a wrapper that sends the call sends.
+ANSWER_HEADERS = (("Content-Type", "application/json"),)
+ANSWER_BODY = b"{}"
+#: The two class records (issue #79 AC-1.1, AC-1.2), as literals, and the names their calls give.
+OP_UPDATE_AN_ISSUE = "plan#update-an-issue"
+OP_DELETE_A_PROJECT = "tenant-scale#delete-a-project"
+OPTION_PATH = "--path"
+OPTION_QUERY = "--query"
+OPTION_RAW_FIELD = "-f"
+PATH_ID = "id"
+PATH_ISSUE_IID = "issue_iid"
+MEMBER_LABELS = "labels"
+QUERY_FULL_PATH = "full_path"
+ASSIGNMENT = "="
+#: The fixed values the drawn calls are compared with.
+FIXED_ID = "group/project"
+FIXED_ISSUE_IID = "5"
+FIXED_LABELS = "bug"
+FIXED_FULL_PATH = "group/project"
+
+
+def _load_fixtures() -> ModuleType:
+    """The fake host module, loaded by path once per process, as ``test/test_gitlab_wrapper_contract.py`` loads it."""
+    loaded = sys.modules.get(FIXTURES_MODULE)
+    if loaded is not None:
+        return loaded
+    spec = importlib.util.spec_from_file_location(name=FIXTURES_MODULE, location=FIXTURES_FILE)
+    assert spec is not None and spec.loader is not None, f"cannot load {FIXTURES_FILE}"
+    module = importlib.util.module_from_spec(spec=spec)
+    sys.modules[FIXTURES_MODULE] = module
+    spec.loader.exec_module(module=module)
+    return module
+
+
+class _ErrorRecords(logging.Handler):
+    """Collects every record at ERROR or above that reaches the root logger while it is attached."""
+
+    def __init__(self) -> None:
+        super().__init__(level=logging.ERROR)
+        self.records: List[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        self.records.append(record)
+
+
+@dataclass(frozen=True)
+class _Outcome:
+    """One call through the entry script's ``main``: its exit code, the requests the fake host received and the
+    messages of its ERROR records."""
+
+    code: Any
+    sent: Tuple[Tuple[str, str], ...]
+    messages: Tuple[str, ...]
+
+
+@pytest.fixture(scope="module")
+def call_project(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A project holding ``config/gitlab.json`` (the fake host's hostname, a numeric ``project_id``), shared by every
+    example of this module's AC-2.2 properties; module-scoped, so Hypothesis takes it in a ``@given`` signature."""
+    fixtures = _load_fixtures()
+    root = tmp_path_factory.mktemp(basename=PROJECT_DIR_NAME)
+    config = {FIELD_HOSTNAME: fixtures.HOST, FIELD_PROJECT_ID: CONFIGURED_PROJECT, FIELD_TOKEN: TOKEN}
+    fixtures.write_config(root=root, config=config)
+    return root
+
+
+def _run_call(*, project: Path, argv: Sequence[str]) -> _Outcome:
+    """``call <argv>`` through a freshly loaded entry script's ``main``, in ``project``, without the test marker,
+    against a fake host that answers the next request with ``{}``; every patch is undone when it returns."""
+    fixtures = _load_fixtures()
+    collector = _ErrorRecords()
+    root_logger = logging.getLogger()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(path=project)
+        patch.delitem(dic=sys._xoptions, name=MARKER_OPTION, raising=False)
+        fixtures.install_socket_guard(monkeypatch=patch)
+        fake = fixtures.FakeGitLab().install(monkeypatch=patch)
+        fake.script_next(headers=ANSWER_HEADERS, body=ANSWER_BODY)
+        root_logger.addHandler(hdlr=collector)
+        try:
+            code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[CALL, *argv])
+        finally:
+            root_logger.removeHandler(hdlr=collector)
+    return _Outcome(
+        code=code,
+        sent=tuple((request.method, request.url) for request in fake.requests),
+        messages=tuple(record.getMessage() for record in collector.records),
+    )
+
+
+def _assert_refused_alike(*, operation_id: str, drawn: _Outcome, fixed: _Outcome) -> None:
+    """Issue #79 AC-2.2: the call given the drawn values and the call given the fixed values each exit 2 with no
+    request, an ERROR record of the drawn call holds the ID rendered with ``json.dumps``, and both log the same
+    messages."""
+    for values, outcome in (("drawn", drawn), ("fixed", fixed)):
+        assert outcome.code == EXIT_REFUSED, (
+            f"call {operation_id} with the {values} values exits {EXIT_REFUSED}, refused as destructive (issue #79 "
+            f"AC-2.2); got {outcome}"
+        )
+        assert outcome.sent == (), f"call {operation_id} with the {values} values sent {outcome.sent}"
+    rendered = json.dumps(obj=operation_id)
+    assert any(rendered in message for message in drawn.messages), f"no ERROR record holds {rendered}: {drawn.messages}"
+    assert drawn.messages == fixed.messages, (
+        f"the refusal depends on the values given (issue #79 AC-2.2): {drawn.messages} != {fixed.messages}"
+    )
+
+
+def _update_issue_argv(*, project_id: str, issue_iid: str, labels: str) -> List[str]:
+    """``plan#update-an-issue --path id=<project_id> --path issue_iid=<issue_iid> -f labels=<labels>``."""
+    return [
+        OP_UPDATE_AN_ISSUE,
+        OPTION_PATH,
+        f"{PATH_ID}{ASSIGNMENT}{project_id}",
+        OPTION_PATH,
+        f"{PATH_ISSUE_IID}{ASSIGNMENT}{issue_iid}",
+        OPTION_RAW_FIELD,
+        f"{MEMBER_LABELS}{ASSIGNMENT}{labels}",
+    ]
+
+
+def _delete_project_argv(*, full_path: str) -> List[str]:
+    """``tenant-scale#delete-a-project --query full_path=<full_path>``."""
+    return [OP_DELETE_A_PROJECT, OPTION_QUERY, f"{QUERY_FULL_PATH}{ASSIGNMENT}{full_path}"]
 
 
 @pytest.fixture
@@ -131,3 +290,29 @@ def test_any_json_value_becomes_the_attribute_value(name: str, kind_and_value: t
     expected = {name: value}
     assert encoded.json_body == expected
     assert json.dumps(obj=encoded.json_body) == json.dumps(obj=expected)
+
+
+# Each example runs the entry script twice; a deadline would time those runs, which is not what the property states.
+@settings(deadline=None)
+@given(project_id=st.text(), issue_iid=st.text(), labels=st.text())
+def test_a_label_set_refusal_names_no_value(call_project: Path, project_id: str, issue_iid: str, labels: str) -> None:
+    """Issue #79 AC-2.2: ``plan#update-an-issue`` with ``labels``, any texts as its path values and as the value of
+    ``labels``, is refused as the same call with fixed values is, in the same messages."""
+    drawn = _run_call(
+        project=call_project, argv=_update_issue_argv(project_id=project_id, issue_iid=issue_iid, labels=labels)
+    )
+    fixed = _run_call(
+        project=call_project,
+        argv=_update_issue_argv(project_id=FIXED_ID, issue_iid=FIXED_ISSUE_IID, labels=FIXED_LABELS),
+    )
+    _assert_refused_alike(operation_id=OP_UPDATE_AN_ISSUE, drawn=drawn, fixed=fixed)
+
+
+@settings(deadline=None)
+@given(full_path=st.text())
+def test_a_project_deletion_refusal_names_no_value(call_project: Path, full_path: str) -> None:
+    """Issue #79 AC-2.2: ``tenant-scale#delete-a-project --query full_path=<text>``, any text as the query value, is
+    refused as the same call with a fixed value is, in the same messages."""
+    drawn = _run_call(project=call_project, argv=_delete_project_argv(full_path=full_path))
+    fixed = _run_call(project=call_project, argv=_delete_project_argv(full_path=FIXED_FULL_PATH))
+    _assert_refused_alike(operation_id=OP_DELETE_A_PROJECT, drawn=drawn, fixed=fixed)

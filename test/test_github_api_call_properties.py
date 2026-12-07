@@ -1,5 +1,6 @@
 """The Hypothesis properties of the ``call`` command's request bodies: its body members (issue #28 design D2, AC-1.3)
-and its raw body (issue #46 design D1 and D2, AC-1.2).
+and its raw body (issue #46 design D1 and D2, AC-1.2); and of the message of its class refusal (issue #79 design D2,
+AC-2.2).
 
 ``-F/--field NAME=JSON`` gives a body member whose value is the JSON text after the first ``=``, parsed by
 ``json.loads``. ``github_api.commands.call.json_member`` is that option's argparse ``type``; ``body_of`` joins the
@@ -17,6 +18,18 @@ as ``test_github_wrapper_contract.py`` loads it, and installed for each example 
 ``pytest.MonkeyPatch.context()``, with every socket connection refused, since Hypothesis refuses a function-scoped
 fixture such as ``monkeypatch`` in the signature of a ``@given`` test.
 
+``call actions/create-or-update-repo-secret`` writes a repository's secret, a record of the class issue #79 makes
+``call`` refuse before any request, with a message that names the ID and fixed text only (design D2). The property:
+for any texts drawn as its path values (``owner``, ``repo``, ``secret_name``) and its body values (``encrypted_value``,
+``key_id``, each given with ``-f``), the call run through the product entry script's ``main`` without the test marker,
+and the same call with fixed values (run once per process, since it depends on no drawn value), each exit 2 with no
+request and an ERROR record holding the ID as ``json.dumps`` renders it, and the two calls log the same ERROR
+messages. Each run builds its own temporary project
+(``github_wrapper_fixtures.enter_project``, origin ``o/r``) in a ``tempfile.TemporaryDirectory`` under its own
+``pytest.MonkeyPatch.context()``, against a fake host that answers the write's ``PUT`` with ``204``, so a wrapper
+without the refusal sends it and exits 0. Its log records are collected by a handler on the root logger, since
+Hypothesis refuses ``caplog`` in the signature of a ``@given`` test as it refuses ``monkeypatch``.
+
 Hypothesis is a dev dependency, so this module lives in ``test/`` and is never installed into a project (cross-wrapper
 decision X1); the shipped suite under ``src/payload/test/`` stays pytest-only. It loads ``github_api`` from
 ``src/payload/scripts/``, put on ``sys.path`` by the ``scripts_on_path`` fixture as ``test_github_wrapper_coverage.py``
@@ -29,14 +42,18 @@ Run: ``python scripts/run_tests.py test/test_github_api_call_properties.py``
 
 from __future__ import annotations
 
+import functools
 import importlib
 import importlib.util
 import json
+import logging
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, Dict, List, Mapping, Tuple
+from urllib.parse import quote
 
 import pytest
 from hypothesis import given, settings
@@ -179,3 +196,150 @@ def test_any_bytes_are_sent_as_given(media_type: str, body: bytes) -> None:
     assert sent.url == f"{API_ROOT}{MARKDOWN_RAW_PATH}"
     assert sent.body == body, "the request's body is not the bytes given"
     assert sent.header(name=fx.HEADER_CONTENT_TYPE) == media_type
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #79 AC-2.2 — the class refusal logs the same message whatever values the call gives
+# ---------------------------------------------------------------------------------------------------------------------
+
+ENTRY_SCRIPT = SCRIPTS_DIR / "github_wrapper.py"
+ENTRY_MODULE = "github_wrapper_call_properties"
+ATTRIBUTE_MAIN = "main"
+CMD_CALL = "call"
+OPTION_PATH = "--path"
+OPTION_RAW_FIELD = "-f"
+ASSIGNMENT_SEPARATOR = "="
+#: The test marker (issue #10 design D2), removed for every run: its exception must not let the call through.
+MARKER_OPTION = "sff_test_marker"
+#: ``EXIT_REFUSED``: a refusal decided before any request is sent.
+EXIT_REFUSED = 2
+#: The record the property calls, a whole record of the class (issue #79 AC-1.1), written as a literal.
+OP_ACTIONS_REPO_WRITE = "actions/create-or-update-repo-secret"
+#: Its path template, path parameters and body members, as ``rest/actions.md`` documents them, in argv order.
+WRITE_PATH_TEMPLATE = "/repos/{owner}/{repo}/actions/secrets/{secret_name}"
+WRITE_PATH_NAMES: Tuple[str, ...] = ("owner", "repo", "secret_name")
+WRITE_BODY_NAMES: Tuple[str, ...] = ("encrypted_value", "key_id")
+#: The values of the call each drawn call is compared with: the fixture origin's ``o/r``, and a value for the rest.
+FIXED_WRITE_VALUES: Mapping[str, str] = dict(
+    zip(WRITE_PATH_NAMES + WRITE_BODY_NAMES, ("o", "r", "DEPLOY_TOKEN", "c2VhbGVk", "568250167242549743"))
+)
+#: ``registry.expand`` percent-encodes a path value with nothing safe.
+PATH_SAFE = ""
+
+
+@dataclass(frozen=True)
+class WriteRun:
+    """One run of the write through the entry script's ``main``: its exit code, each request the fake host received
+    (method and URL), and the message of each ERROR record."""
+
+    exit_code: int
+    requests: Tuple[str, ...]
+    errors: Tuple[str, ...]
+
+
+class RecordCollector(logging.Handler):
+    """A handler that keeps every record it is handed, at every level."""
+
+    def __init__(self) -> None:
+        super().__init__(level=logging.DEBUG)
+        self.records: List[logging.LogRecord] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        """Keep ``record``."""
+        self.records.append(record)
+
+
+def _write_argv(*, values: Mapping[str, str]) -> List[str]:
+    """``call actions/create-or-update-repo-secret`` with ``--path`` for each path parameter and ``-f`` for each body
+    member, each given its value of ``values``."""
+    path = [
+        argument
+        for name in WRITE_PATH_NAMES
+        for argument in (OPTION_PATH, f"{name}{ASSIGNMENT_SEPARATOR}{values[name]}")
+    ]
+    body = [
+        argument
+        for name in WRITE_BODY_NAMES
+        for argument in (OPTION_RAW_FIELD, f"{name}{ASSIGNMENT_SEPARATOR}{values[name]}")
+    ]
+    return [CMD_CALL, OP_ACTIONS_REPO_WRITE, *path, *body]
+
+
+def _write_path(*, values: Mapping[str, str]) -> str:
+    """The path the write is sent to when nothing refuses it: the template with each path value percent-encoded."""
+    encoded: Dict[str, str] = {name: quote(string=values[name], safe=PATH_SAFE) for name in WRITE_PATH_NAMES}
+    return WRITE_PATH_TEMPLATE.format(**encoded)
+
+
+def _exit_code(*, wrapper: ModuleType, argv: List[str]) -> int:
+    """The exit code of ``wrapper.main(argv=argv)``: its return value, or the code of the ``SystemExit`` it raises."""
+    main = getattr(wrapper, ATTRIBUTE_MAIN, None)
+    assert callable(main), f"{ENTRY_SCRIPT} defines no {ATTRIBUTE_MAIN}"
+    try:
+        result = main(argv=argv)
+    except SystemExit as exc:
+        return int(fx.exit_code_of(exc=exc))
+    assert isinstance(result, int), f"main(argv={argv!r}) returned {result!r}, not an exit code"
+    return result
+
+
+def _run_write(*, values: Mapping[str, str]) -> WriteRun:
+    """Run the write with ``values`` through a freshly loaded entry script's ``main``, the test marker removed, in a
+    temporary project holding the fixture credential and the origin ``o/r``, against a fake host that answers its
+    ``PUT`` with ``204``; every socket connection is refused, and the root logger's records are collected."""
+    collector = RecordCollector()
+    root_logger = logging.getLogger()
+    with tempfile.TemporaryDirectory() as directory, pytest.MonkeyPatch.context() as patch:
+        fx.refuse_connections(monkeypatch=patch)
+        patch.delitem(dic=sys._xoptions, name=MARKER_OPTION, raising=False)
+        answer = fx.StaticRouteSpec(
+            method=fx.METHOD_PUT, url=_write_path(values=values), replies=(fx.Reply(status=fx.NO_CONTENT),)
+        )
+        host = fx.enter_project(project=fx.Project(), root=Path(directory), monkeypatch=patch, routes=(answer,))
+        wrapper = fx.load_script(path=ENTRY_SCRIPT, name=ENTRY_MODULE, monkeypatch=patch)
+        root_logger.addHandler(hdlr=collector)
+        try:
+            exit_code = _exit_code(wrapper=wrapper, argv=_write_argv(values=values))
+        finally:
+            root_logger.removeHandler(hdlr=collector)
+    return WriteRun(
+        exit_code=exit_code,
+        requests=tuple(f"{request.method} {request.url}" for request in host.requests),
+        errors=tuple(record.getMessage() for record in collector.records if record.levelno == logging.ERROR),
+    )
+
+
+@functools.lru_cache(maxsize=1)
+def _fixed_write() -> WriteRun:
+    """The write with ``FIXED_WRITE_VALUES``, run once per process: it depends on no drawn value, and each run of the
+    entry script costs a temporary project and a fresh load."""
+    return _run_write(values=FIXED_WRITE_VALUES)
+
+
+@pytest.mark.usefixtures("scripts_on_path")
+# Each example loads the entry script and runs the call; a deadline would time that against the examples.
+@settings(deadline=None)
+@given(owner=st.text(), repo=st.text(), secret_name=st.text(), encrypted_value=st.text(), key_id=st.text())
+def test_the_class_refusal_logs_no_value(
+    owner: str, repo: str, secret_name: str, encrypted_value: str, key_id: str
+) -> None:
+    """Issue #79 AC-2.2: for any path values and body values, ``call actions/create-or-update-repo-secret`` exits 2
+    with no request and an ERROR record holding the ID as ``json.dumps`` renders it, as does the same call with fixed
+    values (``_fixed_write``), and the two calls log the same ERROR messages: the refusal's message depends on no
+    value given."""
+    drawn_values = dict(zip(WRITE_PATH_NAMES + WRITE_BODY_NAMES, (owner, repo, secret_name, encrypted_value, key_id)))
+
+    drawn = _run_write(values=drawn_values)
+    fixed = _fixed_write()
+
+    rendered = json.dumps(obj=OP_ACTIONS_REPO_WRITE)
+    for label, run in (("drawn", drawn), ("fixed", fixed)):
+        outcome = (
+            f"the {label} call exited {run.exit_code}; sent {list(run.requests)}; ERROR records {list(run.errors)}"
+        )
+        assert run.exit_code == EXIT_REFUSED, outcome
+        assert run.requests == (), outcome
+        assert any(rendered in message for message in run.errors), outcome
+    assert drawn.errors == fixed.errors, (
+        f"the refusal's ERROR messages differ: drawn {list(drawn.errors)}, fixed {list(fixed.errors)}"
+    )

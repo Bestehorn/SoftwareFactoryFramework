@@ -1,0 +1,14 @@
+# tasks: T1 T2 (rework: conductor's mutant runs for the refuted AC-3.2 and AC-2.1, each applied alone and restored)
+=== AC-3.2 GitLab marker_exception without takes_project: mutant applied 1 time(s)
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[record-not-under-the-root]
+======================== 1 failed, 56 passed in 6.54s =========================
+restored: True
+=== AC-2.1 GitHub refuse_destructive after check_call: mutant applied 1 time(s)
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_call_with_a_second_fault_is_refused_as_the_class[undocumented-path-name]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_call_with_a_second_fault_is_refused_as_the_class[undocumented-query-name]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_call_with_a_second_fault_is_refused_as_the_class[path-parameter-without-a-value]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_call_with_a_second_fault_is_refused_as_the_class[gated-member-beside-an-undocumented-body-name]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_call_with_a_second_fault_is_refused_as_the_class[undocumented-body-name]
+======================== 5 failed, 59 passed in 7.17s =========================
+restored: True
+exit=0

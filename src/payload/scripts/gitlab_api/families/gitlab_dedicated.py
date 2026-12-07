@@ -50,6 +50,8 @@ OP_IMPORT_FROM_S3 = "gitlab-dedicated#import-a-project-from-an-aws-s3-bucket"
 OP_IMPORT_A_PROJECT_FROM_A_LOCAL_ARCHIVE = "gitlab-dedicated#import-a-project-from-a-local-archive"
 OP_IMPORT_A_PROJECT_FROM_A_REMOTE_ARCHIVE = "gitlab-dedicated#import-a-project-from-a-remote-archive"
 OP_IMPORT_PROJECT_RESOURCES = "gitlab-dedicated#import-project-resources"
+# "Delete project webhook": `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses it (issue #79 AC-1.3).
+OP_DELETE_PROJECT_WEBHOOK = "gitlab-dedicated#delete-project-webhook"
 
 OPERATIONS: Tuple[RestOperation, ...] = (
     # "Data management API: Retrieve model information".
@@ -930,7 +932,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Project webhooks API: Delete project webhook".
     RestOperation(
-        operation_id="gitlab-dedicated#delete-project-webhook",
+        operation_id=OP_DELETE_PROJECT_WEBHOOK,
         method="DELETE",
         path="/projects/:id/hooks/:hook_id",
     ),

@@ -125,7 +125,9 @@ OP_NOT_IN_THE_INDEX = "issues/levitate"  # in no row of ``operations-index.md``
 OP_GET_WORKFLOW_RUN = "actions/get-workflow-run"
 OP_LIST_WORKFLOW_RUNS_FOR_REPO = "actions/list-workflow-runs-for-repo"
 OP_DOWNLOAD_WORKFLOW_RUN_LOGS = "actions/download-workflow-run-logs"
-OP_DELETE_REF = "git/delete-ref"
+#: A ``DELETE`` answered ``204`` on a multi-segment path parameter, outside issue #79's class (``call`` refuses
+#: ``git/delete-ref``, which this row sent before; #79 design D5).
+OP_DELETE_BRANCH_PROTECTION = "repos/delete-branch-protection"
 
 SUBCOMMAND_MERGE_PR = "merge-pr"
 SUBCOMMAND_CREATE_ISSUE = "create-issue"
@@ -179,12 +181,15 @@ COMMENTS_OF_5_PATH = f"{fx.ISSUE_5_PATH}/comments"
 LABEL_WITH_A_SLASH_PATH = f"{fx.ISSUE_5_PATH}/labels/area%2Fui"
 LABEL_WITH_A_SPACE_PATH = f"{fx.ISSUE_5_PATH}/labels/help%20wanted"
 RUN_7_PATH = f"{fx.RUNS_PATH}/7"
-TOPIC_REF_PATH = f"{fx.REPOSITORY_PATH}/git/refs/heads/topic"
+TOPIC_PROTECTION_PATH = f"{fx.REPOSITORY_PATH}/branches/feature/topic/protection"
 QUERY_EXCLUDE_PULL_REQUESTS = "exclude_pull_requests"
 QUERY_ARRAY_STATE = f"{fx.QUERY_STATE}[]"  # ``conventions.md`` "Query strings": an array parameter's spelling
 FIELD_TITLE = "title"
 LABEL_BUG = "bug"
 LABEL_UI = "ui"
+#: The JSON array member AC-1.2's ``string-and-json-body-members`` row gives: ``assignees``, outside the gated members
+#: (``issues/update`` with ``labels`` is of issue #79's class; #79 design D5).
+ASSIGNEE_LOGIN = "octocat"
 UPDATED_TITLE = "T"
 
 # Issue #32 AC-6: a value for each body parameter ``rest/pulls.md`` "Merge a pull request asynchronously" documents,
@@ -375,7 +380,7 @@ def _issue_list(*, name: str, argv: Tuple[str, ...], query: Dict[str, Any], sent
 
 def _sent_calls() -> Tuple[SentCall, ...]:
     """AC-1.2's rows (design § Correctness Properties)."""
-    update_body = {FIELD_TITLE: UPDATED_TITLE, fx.FIELD_LABELS: [LABEL_BUG]}
+    update_body = {FIELD_TITLE: UPDATED_TITLE, fx.FIELD_ASSIGNEES: [ASSIGNEE_LOGIN]}
     return (
         _issue_5_read(name="path-parameter-and-the-origin-repository"),
         SentCall(
@@ -429,7 +434,7 @@ def _sent_calls() -> Tuple[SentCall, ...]:
                     OPTION_RAW_FIELD,
                     f"{FIELD_TITLE}={UPDATED_TITLE}",
                     OPTION_FIELD,
-                    f'{fx.FIELD_LABELS}=["{LABEL_BUG}"]',
+                    f'{fx.FIELD_ASSIGNEES}=["{ASSIGNEE_LOGIN}"]',
                 ),
                 stdout=fx.printed_json(value=UPDATED_ISSUE_5),
                 exit_code=fx.EXIT_OK,
@@ -579,15 +584,15 @@ def _json_or_empty_cases() -> Tuple[Any, ...]:
         ),
         fx.GoldenCase(
             name=f"{AC_1_5}/exit-0/empty-body",
-            argv=(CALL, OP_DELETE_REF, OPTION_PATH, "ref=heads/topic"),
+            argv=(CALL, OP_DELETE_BRANCH_PROTECTION, OPTION_PATH, "branch=feature/topic"),
             stdout="",
             exit_code=fx.EXIT_OK,
             routes=(
                 fx.StaticRouteSpec(
-                    method=fx.METHOD_DELETE, url=TOPIC_REF_PATH, replies=(fx.Reply(status=fx.NO_CONTENT),)
+                    method=fx.METHOD_DELETE, url=TOPIC_PROTECTION_PATH, replies=(fx.Reply(status=fx.NO_CONTENT),)
                 ),
             ),
-            writes=(fx.NonGetRequest(method=fx.METHOD_DELETE, path=TOPIC_REF_PATH),),
+            writes=(fx.NonGetRequest(method=fx.METHOD_DELETE, path=TOPIC_PROTECTION_PATH),),
         ),
     )
 

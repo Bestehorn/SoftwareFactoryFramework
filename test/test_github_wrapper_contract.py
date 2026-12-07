@@ -22,6 +22,12 @@ its project with ``fx.enter_project`` and loads the entry script with ``fx.load_
 ``commands/call.py`` imports it itself after asserting the file exists, so while it is not written the test fails on
 that assertion. No test opens a connection.
 
+Issue #79 (design.md D5, D6): the send test leaves out a record that ``commands/call.py`` ``DESTRUCTIVE_OPERATIONS``
+refuses whole, and calls a record whose entry names members without them, judged against its section less them; the
+table is read with ``getattr`` and an empty default, so the base, which has none, runs the test as before. The map test
+reads the ``src/payload/scripts/github_api/`` bullet of ``docs/forLLMConsumption.md`` as
+``test/test_gitlab_wrapper_contract.py`` reads the GitLab one, and requires the words of AC-5.2.
+
 Run: ``python scripts/run_tests.py test/test_github_wrapper_contract.py`` (no network).
 """
 
@@ -36,7 +42,7 @@ import logging
 import re
 import sys
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import ModuleType
 from typing import AbstractSet, Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple
@@ -73,6 +79,8 @@ PYTHON_SUFFIX = ".py"
 REGISTRY = "registry"
 TRANSPORT = "transport"
 CALL_COMMAND = "commands.call"
+#: Issue #79's table in ``commands/call.py``, read with ``getattr`` and an empty default: the base has none (D5).
+ATTRIBUTE_DESTRUCTIVE_OPERATIONS = "DESTRUCTIVE_OPERATIONS"
 BILLING_FAMILY = "families.billing"
 ATTRIBUTE_OPERATIONS = "OPERATIONS"
 FAMILY_SEPARATOR = "/"
@@ -583,6 +591,20 @@ def _plan_call(*, record: Any, section: ReferenceSection, link: Any) -> PlannedC
     return PlannedCall(operation_id=record.operation_id, argv=tuple(argv), expected=expected, route=route)
 
 
+def is_refused_whole(*, destructive: Mapping[str, Any], operation_id: str) -> bool:
+    """Issue #79 design D5: ``operation_id`` has an entry of ``DESTRUCTIVE_OPERATIONS`` that names no member, so
+    ``call`` refuses every call of it."""
+    entry = destructive.get(operation_id)
+    return entry is not None and not entry.members
+
+
+def gated_members(*, destructive: Mapping[str, Any], operation_id: str) -> FrozenSet[str]:
+    """Issue #79 design D5: the members whose presence makes ``call`` refuse a call of ``operation_id``, its entry's
+    in ``DESTRUCTIVE_OPERATIONS``; none when it has no entry."""
+    entry = destructive.get(operation_id)
+    return frozenset() if entry is None else frozenset(entry.members)
+
+
 def _problems_of_run(
     *,
     wrapper: ModuleType,
@@ -831,14 +853,26 @@ def test_every_record_is_sent_as_its_section_documents(
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """AC-1.1: every record outside ``GATED_OPERATIONS``, called through the product's ``main`` in one project against
-    one fake host with a value for every parameter its section documents, exits 0 and sends one request whose method,
-    path, query names and body names are the section's."""
-    gated = _import_product_module(name=CALL_COMMAND).GATED_OPERATIONS
+    """AC-1.1: every record outside ``GATED_OPERATIONS``, and outside issue #79's ``DESTRUCTIVE_OPERATIONS`` as an
+    entry naming no member, called through the product's ``main`` in one project against one fake host with a value
+    for every parameter its section documents, exits 0 and sends one request whose method, path, query names and body
+    names are the section's. A record whose entry names members is called without them and judged against its section
+    less them (#79 design D5)."""
+    call = _import_product_module(name=CALL_COMMAND)
+    gated = call.GATED_OPERATIONS
+    destructive = getattr(call, ATTRIBUTE_DESTRUCTIVE_OPERATIONS, {})
     registry = _import_product_module(name=REGISTRY)
     sections = reference_sections(rest_dir=REST_DIR)
-    records = [record for record in _declared_records(registry=registry) if record.operation_id not in gated]
-    assert records, f"every record is in GATED_OPERATIONS {sorted(gated)}, so no record is called"
+    records = [
+        record
+        for record in _declared_records(registry=registry)
+        if record.operation_id not in gated
+        and not is_refused_whole(destructive=destructive, operation_id=record.operation_id)
+    ]
+    assert records, (
+        f"every record is in GATED_OPERATIONS {sorted(gated)} or refused whole by "
+        f"{ATTRIBUTE_DESTRUCTIVE_OPERATIONS} {sorted(destructive)}, so no record is called"
+    )
     problems: List[str] = []
     planned: List[PlannedCall] = []
     for record in records:
@@ -846,7 +880,9 @@ def test_every_record_is_sent_as_its_section_documents(
         if section is None:
             problems.append(f"{json.dumps(obj=record.operation_id)}: no section of rest/*.md has this operation ID")
             continue
-        planned.append(_plan_call(record=record, section=section, link=registry.Paging.LINK))
+        withheld = gated_members(destructive=destructive, operation_id=record.operation_id)
+        judged = replace(section, body_names=section.body_names - withheld)
+        planned.append(_plan_call(record=record, section=judged, link=registry.Paging.LINK))
     host = fx.enter_project(
         project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch, routes=[each.route for each in planned]
     )
@@ -943,3 +979,48 @@ def test_the_method_rejects_a_call_that_differs(case: RejectionCase) -> None:
     assert len(problems) == 1, f"{case.name}: the method returned {problems}, one problem expected"
     unnamed = [word for word in case.named if word not in problems[0]]
     assert not unnamed, f"{case.name}: the problem {problems[0]!r} does not name {unnamed}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #79 AC-5.2: the map's GitHub ``call`` bullet names the class ``call`` refuses (design.md D6)
+# ---------------------------------------------------------------------------------------------------------------------
+
+# The map, the first line of its github_api/ bullet (the bullet naming the GitHub `call`), the indent of the bullet's
+# other lines, and the texts AC-5.2 requires of it: the table's name and two of D6's words for the GitHub class,
+# neither of which the GitLab bullet may hold.
+LLM_MAP = ROOT / "docs" / "forLLMConsumption.md"
+MAP_BULLET_START = "- `src/payload/scripts/github_api/`"
+BULLET_CONTINUATION = " "
+BULLET_LINE_SEPARATOR = " "
+MAP_CLASS_TEXTS = ("DESTRUCTIVE_OPERATIONS", "workflow run", "secret")
+
+
+def map_bullet(*, path: Path, start: str) -> str:
+    """The list bullet of ``path`` whose first line starts with ``start``: that line and each line after it that is
+    indented, up to the next bullet, each stripped of its indentation and joined with one space, so a wrapped phrase
+    reads as one (`test/test_gitlab_wrapper_contract.py` `map_bullet`, restated); the calling test fails on this
+    assertion when no line, or more than one, starts the bullet."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    starts = [number for number, line in enumerate(lines) if line.startswith(start)]
+    assert len(starts) == 1, f"{path.name}: {len(starts)} lines start with {start!r}, expected one"
+    bullet = [lines[starts[0]]]
+    for line in lines[starts[0] + 1 :]:
+        if not line.startswith(BULLET_CONTINUATION):
+            break
+        bullet.append(line.strip())
+    return BULLET_LINE_SEPARATOR.join(bullet)
+
+
+def test_the_map_names_the_class_call_refuses() -> None:
+    """Issue #79 AC-5.2 (design.md D6): the ``src/payload/scripts/github_api/`` bullet of the project map,
+    ``docs/forLLMConsumption.md``, which names the GitHub ``call``, holds ``DESTRUCTIVE_OPERATIONS``, ``workflow run``
+    and ``secret``, read as ``test/test_gitlab_wrapper_contract.py`` ``test_the_map_names_the_request_forms`` reads
+    the GitLab bullet."""
+    bullet = map_bullet(path=LLM_MAP, start=MAP_BULLET_START)
+
+    missing = [text for text in MAP_CLASS_TEXTS if text not in bullet]
+
+    assert not missing, (
+        f"the {MAP_BULLET_START!r} bullet of {LLM_MAP.relative_to(ROOT).as_posix()} does not hold {missing}: it does "
+        f"not name the class the GitHub call refuses (issue #79 AC-5.2); the bullet is {bullet!r}"
+    )

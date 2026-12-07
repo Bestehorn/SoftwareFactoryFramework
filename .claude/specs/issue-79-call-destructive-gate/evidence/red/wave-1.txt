@@ -1,0 +1,676 @@
+# tasks: T1 T2 T3 T4 T5 T6 T7 T8
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_call_destructive.py src/payload/test/test_gitlab_api_call_destructive.py src/payload/test/test_github_api_call.py src/payload/test/test_github_api_git.py src/payload/test/test_gitlab_api_call.py test/test_github_wrapper_contract.py test/test_gitlab_wrapper_contract.py test/test_github_api_call_properties.py test/test_gitlab_api_call_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [328 items]
+
+..............FF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.F.F.FF [ 21%]
+FFF.F.F.FF.....FFFFF.F.F.F.......................F...................... [ 43%]
+........................................................................ [ 65%]
+........................................................................ [ 87%]
+.........F...................F...F.FF...                                 [100%]
+================================== FAILURES ===================================
+_________ test_a_class_record_is_refused[AC-1.1/exit-2/repos/delete] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r
+___________________ test_every_match_is_refused_or_allowed ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_call_destructive.py:984: in test_every_match_is_refused_or_allowed
+    table = destructive_table(call=call)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_call_destructive.py:475: in destructive_table
+    assert table is not None, f"commands/call.py defines no {ATTRIBUTE_DESTRUCTIVE_OPERATIONS} (issue #79 design D1)"
+E   AssertionError: commands/call.py defines no DESTRUCTIVE_OPERATIONS (issue #79 design D1)
+E   assert None is not None
+________ test_a_class_record_is_refused[AC-1.1/exit-2/repos/transfer] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for POST https://api.github.com/repos/o/r/transfer
+___________________ test_the_call_docstring_names_the_class ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_call_destructive.py:1063: in test_the_call_docstring_names_the_class
+    assert missing == [], f"commands/call.py's docstring does not name {missing}"
+E   AssertionError: commands/call.py's docstring does not name ['DESTRUCTIVE_OPERATIONS', 'sff-test-']
+E   assert ['DESTRUCTIVE..., 'sff-test-'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mDESTRUCTIVE_OPERATIONS[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_the_usage_names_the_class_among_the_refusals ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_call_destructive.py:1075: in test_the_usage_names_the_class_among_the_refusals
+    assert REPOS_DELETE_NAMED.search(block), f"the {USAGE_CALL_LINE!r} block names no {OP_REPOS_DELETE}: {block!r}"
+E   AssertionError: the 'github_wrapper.py call issues/get' block names no repos/delete: "--path NAME=VALUE (owner and repo default to the origin in .git/config); --query NAME=VALUE (a name repeated sends each value; an array parameter is NAME[]; a comma-list filter is one value, labels=bug,ui); -f/--raw-field NAME=TEXT (a string body member); -F/--field NAME=JSON (a number, boolean, array, object, null or quoted string). A list prints as one JSON array of every page's items, a JSON body as indented JSON, an empty body as nothing, any other body as its bytes unchanged. An unknown operation, an undocumented parameter, a missing path parameter, and pulls/merge and issues/create (use merge-pr and create-issue) are refused before any request: exit 2."
+E   assert None
+E    +  where None = <built-in method search of re.Pattern object at 0x000001F572A83040>('--path NAME=VALUE (owner and repo default to the origin in .git/config); --query NAME=VALUE (a name repeated sends ea...h parameter, and pulls/merge and issues/create (use merge-pr and create-issue) are refused before any request: exit 2.')
+E    +    where <built-in method search of re.Pattern object at 0x000001F572A83040> = re.compile('repos/delete(?![-\\w])').search
+_____ test_a_class_record_is_refused[AC-1.1/exit-2/repos/delete-webhook] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r/hooks/1
+_____ test_a_class_record_is_refused[AC-1.1/exit-2/repos/delete-release] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r/releases/3
+________ test_a_class_record_is_refused[AC-1.1/exit-2/git/delete-ref] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r/git/refs/heads/topic
+_______ test_a_class_record_is_refused[create#delete-repository-branch] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_____ test_a_class_record_is_refused[AC-1.1/exit-2/issues/delete-comment] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r/issues/comments/9001
+______ test_a_class_record_is_refused[create#delete-all-merged-branches] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_______ test_a_class_record_is_refused[AC-1.1/exit-2/issues/set-labels] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PUT https://api.github.com/repos/o/r/issues/5/labels
+_____________ test_a_class_record_is_refused[plan#move-an-issue] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+___ test_a_class_record_is_refused[AC-1.1/exit-2/issues/remove-all-labels] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r/issues/5/labels
+________ test_a_class_record_is_refused[tenant-scale#delete-a-project] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_class_record_is_refused[AC-1.1/exit-2/actions/create-or-update-repo-secret] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PUT https://api.github.com/repos/o/r/actions/secrets/DEPLOY_TOKEN
+_ test_a_class_record_is_refused[tenant-scale#transfer-a-project-to-a-new-namespace] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_class_record_is_refused[AC-1.3/exit-2/actions/create-or-update-environment-secret] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PUT https://api.github.com/repos/o/r/environments/production/secrets/DEPLOY_TOKEN
+_ test_a_class_record_is_refused[tenant-scale#transfer-a-project-to-a-group] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_class_record_is_refused[AC-1.3/exit-2/agents/create-or-update-repo-secret] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PUT https://api.github.com/repos/o/r/agents/secrets/DEPLOY_TOKEN
+_ test_a_class_record_is_refused[AC-1.3/exit-2/codespaces/create-or-update-repo-secret] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PUT https://api.github.com/repos/o/r/codespaces/secrets/DEPLOY_TOKEN
+_____________ test_a_class_record_is_refused[create#delete-a-tag] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_class_record_is_refused[AC-1.3/exit-2/dependabot/create-or-update-repo-secret] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PUT https://api.github.com/repos/o/r/dependabot/secrets/DEPLOY_TOKEN
+___________ test_a_class_record_is_refused[verify#delete-a-release] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+__ test_a_class_record_is_refused[AC-1.1/exit-2/actions/delete-workflow-run] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/o/r/actions/runs/4242
+___ test_a_class_record_is_refused[gitlab-dedicated#delete-project-webhook] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:412: in test_a_class_record_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived/raw-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-query] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"plan#update-an-issue"', "it replaces the issue's whole label set", '["labels"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ['plan#update-an-issue: "labels" given with --query is not documented; its path parameters: id, issue_iid; its attributes: add_labels (body, scalar), assignee_ids (body, array), confidential (body, scalar), description (body, scalar), discussion_locked (body, scalar), due_date (body, scalar), epic_id (body, scalar), epic_iid (body, scalar), issue_type (body, scalar), labels (body, scalar), milestone_id (body, scalar), milestone (body, scalar), remove_labels (body, scalar), severity (body, scalar), start_date (body, scalar), state_event (body, scalar), title (body, scalar), updated_at (body, scalar), weight (body, scalar), assignee_id (body, scalar), created_at (body, scalar)']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 plan#update-an-issue: "labels" given with --query is not documented; its path parameters: id, issue_iid; its attributes: add_labels (body, scalar), assignee_ids (body, array), confidential (body, scalar), description (body, scalar), discussion_locked (body, scalar), due_date (body, scalar), epic_id (body, scalar), epic_iid (body, scalar), issue_type (body, scalar), labels (body, scalar), milestone_id (body, scalar), milestone (body, scalar), remove_labels (body, scalar), severity (body, scalar), start_date (body, scalar), state_event (body, scalar), title (body, scalar), updated_at (body, scalar), weight (body, scalar), assignee_id (body, scalar), created_at (body, scalar)
+__ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived/field] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/private/raw-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-raw-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:467: in test_a_gated_member_is_refused_by_every_option
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+__ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/private/field] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-json-scalar-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:467: in test_a_gated_member_is_refused_by_every_option
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/visibility/raw-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-json-array-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"plan#update-an-issue"', "it replaces the issue's whole label set", '["labels"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ["plan#update-an-issue: 'labels' is declared scalar, not a list"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 plan#update-an-issue: 'labels' is declared scalar, not a list
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/visibility/field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"plan#update-an-issue"', "it replaces the issue's whole label set", '["labels"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ["plan#update-an-issue: 'labels' is declared scalar, not a WindowsPath"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 plan#update-an-issue: 'labels' is declared scalar, not a WindowsPath
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived+private+visibility/raw-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-query] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"tenant-scale#update-a-project"', 'it changes who can see the project', '["visibility"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ['tenant-scale#update-a-project: "visibility" given with --query is not documented; its path parameters: id; its attributes: allow_merge_on_skipped_pipeline (body, scalar), allow_pipeline_trigger_approve_deployment (body, scalar), only_allow_merge_if_all_status_checks_passed (body, scalar), approvals_before_merge (body, scalar), auto_cancel_pending_pipelines (body, scalar), auto_devops_deploy_strategy (body, scalar), auto_devops_enabled (body, scalar), auto_duo_code_review_enabled (body, scalar), autoclose_referenced_issues (body, scalar), automatic_rebase_enabled (body, scalar), avatar (body, file), build_git_strategy (body, scalar), build_timeout (body, scalar), ci_config_path (body, scalar), ci_default_git_depth (body, scalar), ci_delete_pipelines_in_seconds (body, scalar), ci_display_pipeline_variables (body, scalar), ci_forward_deployment_enabled (body, scalar), ci_forward_deployment_rollback_allowed (body, scalar), ci_skip_branch_pipelines_for_mrs (body, scalar), ci_allow_fork_pipelines_to_run_in_parent_project (body, scalar), ci_id_token_sub_claim_components (body, array), ci_separated_caches (body, scalar), ci_restrict_pipeline_cancellation_role (body, scalar), ci_pipeline_variables_minimum_override_role (body, scalar), ci_push_repository_for_job_token_allowed (body, scalar), cicd_catalog_enabled (body, scalar), container_expiration_policy_attributes (body, hash), container_registry_enabled (body, scalar), default_branch (body, scalar), description (body, scalar), duo_code_review_decisions_enabled (body, scalar), duo_remote_flows_enabled (body, scalar), duo_sast_fp_detection_enabled (body, scalar), duo_secret_detection_fp_enabled (body, scalar), duo_sast_vr_workflow_enabled (body, scalar), emails_disabled (body, scalar), emails_enabled (body, scalar), enforce_auth_checks_on_uploads (body, scalar), external_authorization_classification_label (body, scalar), feature_flags_minimum_role (body, scalar), group_runners_enabled (body, scalar), import_url (body, scalar), issues_enabled (body, scalar), issues_template (body, scalar), merge_requests_template (body, scalar), jobs_enabled (body, scalar), keep_latest_artifact (body, scalar), lfs_enabled (body, scalar), max_artifacts_size (body, scalar), merge_commit_template (body, scalar), merge_method (body, scalar), merge_pipelines_enabled (body, scalar), merge_requests_enabled (body, scalar), mr_default_title_template (body, scalar), merge_trains_enabled (body, scalar), merge_trains_skip_train_allowed (body, scalar), merge_train_enforcement (body, scalar), max_pipelines_per_merge_train (body, scalar), mirror_overwrites_diverged_branches (body, scalar), mirror_trigger_builds (body, scalar), mirror_user_id (body, scalar), mirror (body, scalar), mr_default_target_self (body, scalar), name (body, scalar), only_allow_merge_if_all_discussions_are_resolved (body, scalar), only_allow_merge_if_pipeline_succeeds (body, scalar), only_mirror_protected_branches (body, scalar), packages_enabled (body, scalar), package_registry_access_level (body, scalar), path (body, scalar), prevent_merge_without_jira_issue (body, scalar), printing_merge_request_link_enabled (body, scalar), protect_merge_request_pipelines (body, scalar), public_builds (body, scalar), public_jobs (body, scalar), remove_source_branch_after_merge (body, scalar), repository_storage (body, scalar), request_access_enabled (body, scalar), resolve_outdated_diff_discussions (body, scalar), restrict_user_defined_variables (body, scalar), reviewer_assignment_strategy (body, scalar), service_desk_enabled (body, scalar), shared_runners_enabled (body, scalar), show_default_award_emojis (body, scalar), snippets_enabled (body, scalar), issue_branch_template (body, scalar), spp_repository_pipeline_access (body, scalar), squash_commit_template (body, scalar), squash_option (body, scalar), suggestion_commit_message (body, scalar), tag_list (body, array), topics (body, array), visibility (body, scalar), warn_about_potentially_unwanted_characters (body, scalar), wiki_enabled (body, scalar), web_based_commit_signing_enabled (body, scalar), issues_access_level (body, scalar), repository_access_level (body, scalar), merge_requests_access_level (body, scalar), forking_access_level (body, scalar), wiki_access_level (body, scalar), builds_access_level (body, scalar), snippets_access_level (body, scalar), pages_access_level (body, scalar), analytics_access_level (body, scalar), container_registry_access_level (body, scalar), security_and_compliance_access_level (body, scalar), releases_access_level (body, scalar), environments_access_level (body, scalar), feature_flags_access_level (body, scalar), infrastructure_access_level (body, scalar), monitor_access_level (body, scalar), model_experiments_access_level (body, scalar), model_registry_access_level (body, scalar), show_diff_preview_in_email (body, scalar), resource_group_default_process_mode (body, scalar), requirements_access_level (body, scalar), duo_dependency_bump_breaking_changes_enabled (body, scalar), merge_request_title_regex (body, scalar), merge_request_title_regex_description (body, scalar), mirror_branch_regex (body, scalar), fallback_approvals_required (body, scalar), security_policy_pipeline_must_succeed (body, scalar)']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 tenant-scale#update-a-project: "visibility" given with --query is not documented; its path parameters: id; its attributes: allow_merge_on_skipped_pipeline (body, scalar), allow_pipeline_trigger_approve_deployment (body, scalar), only_allow_merge_if_all_status_checks_passed (body, scalar), approvals_before_merge (body, scalar), auto_cancel_pending_pipelines (body, scalar), auto_devops_deploy_strategy (body, scalar), auto_devops_enabled (body, scalar), auto_duo_code_review_enabled (body, scalar), autoclose_referenced_issues (body, scalar), automatic_rebase_enabled (body, scalar), avatar (body, file), build_git_strategy (body, scalar), build_timeout (body, scalar), ci_config_path (body, scalar), ci_default_git_depth (body, scalar), ci_delete_pipelines_in_seconds (body, scalar), ci_display_pipeline_variables (body, scalar), ci_forward_deployment_enabled (body, scalar), ci_forward_deployment_rollback_allowed (body, scalar), ci_skip_branch_pipelines_for_mrs (body, scalar), ci_allow_fork_pipelines_to_run_in_parent_project (body, scalar), ci_id_token_sub_claim_components (body, array), ci_separated_caches (body, scalar), ci_restrict_pipeline_cancellation_role (body, scalar), ci_pipeline_variables_minimum_override_role (body, scalar), ci_push_repository_for_job_token_allowed (body, scalar), cicd_catalog_enabled (body, scalar), container_expiration_policy_attributes (body, hash), container_registry_enabled (body, scalar), default_branch (body, scalar), description (body, scalar), duo_code_review_decisions_enabled (body, scalar), duo_remote_flows_enabled (body, scalar), duo_sast_fp_detection_enabled (body, scalar), duo_secret_detection_fp_enabled (body, scalar), duo_sast_vr_workflow_enabled (body, scalar), emails_disabled (body, scalar), emails_enabled (body, scalar), enforce_auth_checks_on_uploads (body, scalar), external_authorization_classification_label (body, scalar), feature_flags_minimum_role (body, scalar), group_runners_enabled (body, scalar), import_url (body, scalar), issues_enabled (body, scalar), issues_template (body, scalar), merge_requests_template (body, scalar), jobs_enabled (body, scalar), keep_latest_artifact (body, scalar), lfs_enabled (body, scalar), max_artifacts_size (body, scalar), merge_commit_template (body, scalar), merge_method (body, scalar), merge_pipelines_enabled (body, scalar), merge_requests_enabled (body, scalar), mr_default_title_template (body, scalar), merge_trains_enabled (body, scalar), merge_trains_skip_train_allowed (body, scalar), merge_train_enforcement (body, scalar), max_pipelines_per_merge_train (body, scalar), mirror_overwrites_diverged_branches (body, scalar), mirror_trigger_builds (body, scalar), mirror_user_id (body, scalar), mirror (body, scalar), mr_default_target_self (body, scalar), name (body, scalar), only_allow_merge_if_all_discussions_are_resolved (body, scalar), only_allow_merge_if_pipeline_succeeds (body, scalar), only_mirror_protected_branches (body, scalar), packages_enabled (body, scalar), package_registry_access_level (body, scalar), path (body, scalar), prevent_merge_without_jira_issue (body, scalar), printing_merge_request_link_enabled (body, scalar), protect_merge_request_pipelines (body, scalar), public_builds (body, scalar), public_jobs (body, scalar), remove_source_branch_after_merge (body, scalar), repository_storage (body, scalar), request_access_enabled (body, scalar), resolve_outdated_diff_discussions (body, scalar), restrict_user_defined_variables (body, scalar), reviewer_assignment_strategy (body, scalar), service_desk_enabled (body, scalar), shared_runners_enabled (body, scalar), show_default_award_emojis (body, scalar), snippets_enabled (body, scalar), issue_branch_template (body, scalar), spp_repository_pipeline_access (body, scalar), squash_commit_template (body, scalar), squash_option (body, scalar), suggestion_commit_message (body, scalar), tag_list (body, array), topics (body, array), visibility (body, scalar), warn_about_potentially_unwanted_characters (body, scalar), wiki_enabled (body, scalar), web_based_commit_signing_enabled (body, scalar), issues_access_level (body, scalar), repository_access_level (body, scalar), merge_requests_access_level (body, scalar), forking_access_level (body, scalar), wiki_access_level (body, scalar), builds_access_level (body, scalar), snippets_access_level (body, scalar), pages_access_level (body, scalar), analytics_access_level (body, scalar), container_registry_access_level (body, scalar), security_and_compliance_access_level (body, scalar), releases_access_level (body, scalar), environments_access_level (body, scalar), feature_flags_access_level (body, scalar), infrastructure_access_level (body, scalar), monitor_access_level (body, scalar), model_experiments_access_level (body, scalar), model_registry_access_level (body, scalar), show_diff_preview_in_email (body, scalar), resource_group_default_process_mode (body, scalar), requirements_access_level (body, scalar), duo_dependency_bump_breaking_changes_enabled (body, scalar), merge_request_title_regex (body, scalar), merge_request_title_regex_description (body, scalar), mirror_branch_regex (body, scalar), fallback_approvals_required (body, scalar), security_policy_pipeline_must_succeed (body, scalar)
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived+private+visibility/field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/issues/update/labels/raw-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-raw-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:467: in test_a_gated_member_is_refused_by_every_option
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+__ test_a_gated_member_is_refused[AC-1.2/exit-2/issues/update/labels/field] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-json-scalar-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:467: in test_a_gated_member_is_refused_by_every_option
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/visibility-beside-description] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-json-array-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"tenant-scale#update-a-project"', 'it changes who can see the project', '["visibility"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ["tenant-scale#update-a-project: 'visibility' is declared scalar, not a list"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 tenant-scale#update-a-project: 'visibility' is declared scalar, not a list
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"tenant-scale#update-a-project"', 'it changes who can see the project', '["visibility"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ["tenant-scale#update-a-project: 'visibility' is declared scalar, not a WindowsPath"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 tenant-scale#update-a-project: 'visibility' is declared scalar, not a WindowsPath
+_________________________ test_the_table_is_the_class _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_call_destructive.py:531: in test_the_table_is_the_class
+    table = destructive_table(call=_call_module())
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_call_destructive.py:475: in destructive_table
+    assert table is not None, f"commands/call.py defines no {ATTRIBUTE_DESTRUCTIVE_OPERATIONS} (issue #79 design D1)"
+E   AssertionError: commands/call.py defines no DESTRUCTIVE_OPERATIONS (issue #79 design D1)
+E   assert None is not None
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-query] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"tenant-scale#upload-a-project-avatar"', 'it changes who can see the project', '["visibility"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ['tenant-scale#upload-a-project-avatar: "visibility" given with --query is not documented; its path parameters: id; its attributes: avatar (body, file), name (body, scalar), default_branch (body, scalar), path (body, scalar), description (body, scalar), build_git_strategy (body, scalar), build_timeout (body, scalar), auto_cancel_pending_pipelines (body, scalar), ci_config_path (body, scalar), service_desk_enabled (body, scalar), issues_enabled (body, scalar), merge_requests_enabled (body, scalar), wiki_enabled (body, scalar), jobs_enabled (body, scalar), snippets_enabled (body, scalar), issues_access_level (body, scalar), repository_access_level (body, scalar), merge_requests_access_level (body, scalar), forking_access_level (body, scalar), wiki_access_level (body, scalar), builds_access_level (body, scalar), snippets_access_level (body, scalar), package_registry_access_level (body, scalar), pages_access_level (body, scalar), analytics_access_level (body, scalar), container_registry_access_level (body, scalar), security_and_compliance_access_level (body, scalar), releases_access_level (body, scalar), environments_access_level (body, scalar), feature_flags_access_level (body, scalar), infrastructure_access_level (body, scalar), monitor_access_level (body, scalar), model_experiments_access_level (body, scalar), model_registry_access_level (body, scalar), emails_disabled (body, scalar), emails_enabled (body, scalar), show_default_award_emojis (body, scalar), show_diff_preview_in_email (body, scalar), warn_about_potentially_unwanted_characters (body, scalar), enforce_auth_checks_on_uploads (body, scalar), shared_runners_enabled (body, scalar), group_runners_enabled (body, scalar), resource_group_default_process_mode (body, scalar), resolve_outdated_diff_discussions (body, scalar), remove_source_branch_after_merge (body, scalar), packages_enabled (body, scalar), container_registry_enabled (body, scalar), container_expiration_policy_attributes (body, hash), lfs_enabled (body, scalar), visibility (body, scalar), public_builds (body, scalar), public_jobs (body, scalar), request_access_enabled (body, scalar), only_allow_merge_if_pipeline_succeeds (body, scalar), allow_merge_on_skipped_pipeline (body, scalar), only_allow_merge_if_all_discussions_are_resolved (body, scalar), tag_list (body, array), topics (body, array), printing_merge_request_link_enabled (body, scalar), merge_method (body, scalar), suggestion_commit_message (body, scalar), merge_commit_template (body, scalar), squash_commit_template (body, scalar), issue_branch_template (body, scalar), auto_devops_enabled (body, scalar), auto_devops_deploy_strategy (body, scalar), autoclose_referenced_issues (body, scalar), repository_storage (body, scalar), squash_option (body, scalar), mr_default_target_self (body, scalar), mr_default_title_template (body, scalar), cicd_catalog_enabled (body, scalar), only_allow_merge_if_all_status_checks_passed (body, scalar), approvals_before_merge (body, scalar), mirror (body, scalar), mirror_trigger_builds (body, scalar), external_authorization_classification_label (body, scalar), requirements_access_level (body, scalar), prevent_merge_without_jira_issue (body, scalar), auto_duo_code_review_enabled (body, scalar), duo_remote_flows_enabled (body, scalar), duo_sast_fp_detection_enabled (body, scalar), duo_secret_detection_fp_enabled (body, scalar), duo_dependency_bump_breaking_changes_enabled (body, scalar), duo_sast_vr_workflow_enabled (body, scalar), spp_repository_pipeline_access (body, scalar), merge_request_title_regex (body, scalar), merge_request_title_regex_description (body, scalar), ci_default_git_depth (body, scalar), keep_latest_artifact (body, scalar), ci_forward_deployment_enabled (body, scalar), ci_forward_deployment_rollback_allowed (body, scalar), ci_allow_fork_pipelines_to_run_in_parent_project (body, scalar), ci_separated_caches (body, scalar), restrict_user_defined_variables (body, scalar), ci_pipeline_variables_minimum_override_role (body, scalar), ci_push_repository_for_job_token_allowed (body, scalar), ci_id_token_sub_claim_components (body, array), ci_delete_pipelines_in_seconds (body, scalar), max_artifacts_size (body, scalar), protect_merge_request_pipelines (body, scalar), ci_display_pipeline_variables (body, scalar), allow_pipeline_trigger_approve_deployment (body, scalar), mirror_user_id (body, scalar), only_mirror_protected_branches (body, scalar), mirror_branch_regex (body, scalar), mirror_overwrites_diverged_branches (body, scalar), import_url (body, scalar), fallback_approvals_required (body, scalar), issues_template (body, scalar), merge_requests_template (body, scalar), merge_pipelines_enabled (body, scalar), merge_trains_enabled (body, scalar), merge_trains_skip_train_allowed (body, scalar), merge_train_enforcement (body, scalar), max_pipelines_per_merge_train (body, scalar), ci_restrict_pipeline_cancellation_role (body, scalar), web_based_commit_signing_enabled (body, scalar), security_policy_pipeline_must_succeed (body, scalar), reviewer_assignment_strategy (body, scalar)']
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 tenant-scale#upload-a-project-avatar: "visibility" given with --query is not documented; its path parameters: id; its attributes: avatar (body, file), name (body, scalar), default_branch (body, scalar), path (body, scalar), description (body, scalar), build_git_strategy (body, scalar), build_timeout (body, scalar), auto_cancel_pending_pipelines (body, scalar), ci_config_path (body, scalar), service_desk_enabled (body, scalar), issues_enabled (body, scalar), merge_requests_enabled (body, scalar), wiki_enabled (body, scalar), jobs_enabled (body, scalar), snippets_enabled (body, scalar), issues_access_level (body, scalar), repository_access_level (body, scalar), merge_requests_access_level (body, scalar), forking_access_level (body, scalar), wiki_access_level (body, scalar), builds_access_level (body, scalar), snippets_access_level (body, scalar), package_registry_access_level (body, scalar), pages_access_level (body, scalar), analytics_access_level (body, scalar), container_registry_access_level (body, scalar), security_and_compliance_access_level (body, scalar), releases_access_level (body, scalar), environments_access_level (body, scalar), feature_flags_access_level (body, scalar), infrastructure_access_level (body, scalar), monitor_access_level (body, scalar), model_experiments_access_level (body, scalar), model_registry_access_level (body, scalar), emails_disabled (body, scalar), emails_enabled (body, scalar), show_default_award_emojis (body, scalar), show_diff_preview_in_email (body, scalar), warn_about_potentially_unwanted_characters (body, scalar), enforce_auth_checks_on_uploads (body, scalar), shared_runners_enabled (body, scalar), group_runners_enabled (body, scalar), resource_group_default_process_mode (body, scalar), resolve_outdated_diff_discussions (body, scalar), remove_source_branch_after_merge (body, scalar), packages_enabled (body, scalar), container_registry_enabled (body, scalar), container_expiration_policy_attributes (body, hash), lfs_enabled (body, scalar), visibility (body, scalar), public_builds (body, scalar), public_jobs (body, scalar), request_access_enabled (body, scalar), only_allow_merge_if_pipeline_succeeds (body, scalar), allow_merge_on_skipped_pipeline (body, scalar), only_allow_merge_if_all_discussions_are_resolved (body, scalar), tag_list (body, array), topics (body, array), printing_merge_request_link_enabled (body, scalar), merge_method (body, scalar), suggestion_commit_message (body, scalar), merge_commit_template (body, scalar), squash_commit_template (body, scalar), issue_branch_template (body, scalar), auto_devops_enabled (body, scalar), auto_devops_deploy_strategy (body, scalar), autoclose_referenced_issues (body, scalar), repository_storage (body, scalar), squash_option (body, scalar), mr_default_target_self (body, scalar), mr_default_title_template (body, scalar), cicd_catalog_enabled (body, scalar), only_allow_merge_if_all_status_checks_passed (body, scalar), approvals_before_merge (body, scalar), mirror (body, scalar), mirror_trigger_builds (body, scalar), external_authorization_classification_label (body, scalar), requirements_access_level (body, scalar), prevent_merge_without_jira_issue (body, scalar), auto_duo_code_review_enabled (body, scalar), duo_remote_flows_enabled (body, scalar), duo_sast_fp_detection_enabled (body, scalar), duo_secret_detection_fp_enabled (body, scalar), duo_dependency_bump_breaking_changes_enabled (body, scalar), duo_sast_vr_workflow_enabled (body, scalar), spp_repository_pipeline_access (body, scalar), merge_request_title_regex (body, scalar), merge_request_title_regex_description (body, scalar), ci_default_git_depth (body, scalar), keep_latest_artifact (body, scalar), ci_forward_deployment_enabled (body, scalar), ci_forward_deployment_rollback_allowed (body, scalar), ci_allow_fork_pipelines_to_run_in_parent_project (body, scalar), ci_separated_caches (body, scalar), restrict_user_defined_variables (body, scalar), ci_pipeline_variables_minimum_override_role (body, scalar), ci_push_repository_for_job_token_allowed (body, scalar), ci_id_token_sub_claim_components (body, array), ci_delete_pipelines_in_seconds (body, scalar), max_artifacts_size (body, scalar), protect_merge_request_pipelines (body, scalar), ci_display_pipeline_variables (body, scalar), allow_pipeline_trigger_approve_deployment (body, scalar), mirror_user_id (body, scalar), only_mirror_protected_branches (body, scalar), mirror_branch_regex (body, scalar), mirror_overwrites_diverged_branches (body, scalar), import_url (body, scalar), fallback_approvals_required (body, scalar), issues_template (body, scalar), merge_requests_template (body, scalar), merge_pipelines_enabled (body, scalar), merge_trains_enabled (body, scalar), merge_trains_skip_train_allowed (body, scalar), merge_train_enforcement (body, scalar), max_pipelines_per_merge_train (body, scalar), ci_restrict_pipeline_cancellation_role (body, scalar), web_based_commit_signing_enabled (body, scalar), security_policy_pipeline_must_succeed (body, scalar), reviewer_assignment_strategy (body, scalar)
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-raw-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:467: in test_a_gated_member_is_refused_by_every_option
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-json-scalar-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:467: in test_a_gated_member_is_refused_by_every_option
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-json-array-field] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"tenant-scale#upload-a-project-avatar"', 'it changes who can see the project', '["visibility"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ["tenant-scale#upload-a-project-avatar: 'visibility' is declared scalar, not a list"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 tenant-scale#upload-a-project-avatar: 'visibility' is declared scalar, not a list
+_ test_the_marker_refuses_a_target_that_is_not_ephemeral[product-repository] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/bestehorn-sff-test/SoftwareFactoryFramework
+_ test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:468: in test_a_gated_member_is_refused_by_every_option
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:387: in assert_class_refusal
+    assert len(naming) == 1, (
+E   AssertionError: exactly one ERROR record holds ['"tenant-scale#upload-a-project-avatar"', 'it changes who can see the project', '["visibility"]'] and ends '; no subcommand sends it' (issue #79 AC-2.1, design.md D1, D2); logged: ["tenant-scale#upload-a-project-avatar: 'visibility' is declared scalar, not a WindowsPath"]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands.call:call.py:688 tenant-scale#upload-a-project-avatar: 'visibility' is declared scalar, not a WindowsPath
+_ test_the_marker_refuses_a_target_that_is_not_ephemeral[prefix-inside-the-name] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/bestehorn-sff-test/x-sff-test-y
+_________________________ test_the_table_is_the_class _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_call_destructive.py:489: in test_the_table_is_the_class
+    assert isinstance(table, collections.abc.Mapping), (
+E   AssertionError: commands/call.py DESTRUCTIVE_OPERATIONS is None, not a mapping of operation IDs (design.md D1)
+E   assert False
+E    +  where False = isinstance(None, <class 'collections.abc.Mapping'>)
+E    +    where <class 'collections.abc.Mapping'> = <module '_collections_abc' (frozen)>.Mapping
+E    +      where <module '_collections_abc' (frozen)> = collections.abc
+__ test_without_the_marker_an_ephemeral_target_is_refused[origin-repository] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/bestehorn-sff-test/sff-test-x
+______ test_without_the_marker_an_ephemeral_target_is_refused[teardown] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/bestehorn-sff-test/sff-test-x
+________ test_without_the_marker_an_ephemeral_target_is_refused[sweep] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/bestehorn-sff-test/sff-test-y
+_ test_without_the_marker_an_ephemeral_target_is_refused[another-run-owner-from-the-origin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for DELETE https://api.github.com/repos/bestehorn-sff-test/sff-test-y
+_ test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[unprefixed-project] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:579: in test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[numeric-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:579: in test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+___________ test_the_call_docstring_names_the_class_and_the_marker ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_call_destructive.py:928: in test_the_call_docstring_names_the_class_and_the_marker
+    assert missing == [], f"the docstring of commands/call.py does not name {missing} (issue #79 AC-5.1)"
+E   AssertionError: the docstring of commands/call.py does not name ['DESTRUCTIVE_OPERATIONS', 'sff-test-'] (issue #79 AC-5.1)
+E   assert ['DESTRUCTIVE..., 'sff-test-'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mDESTRUCTIVE_OPERATIONS[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________ test_the_usage_names_the_class_among_the_call_refusals ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_call_destructive.py:946: in test_the_usage_names_the_class_among_the_call_refusals
+    assert OP_DELETE_A_PROJECT in block, (
+E   AssertionError: the usage's 'python scripts/gitlab_wrapper.py call plan#retrieve-a-project-issue' block does not name 'tenant-scale#delete-a-project' (issue #79 AC-5.1):
+E         python scripts/gitlab_wrapper.py call plan#retrieve-a-project-issue --path issue_iid=5   # any record, by its id
+E             # --path NAME=VALUE (id defaults to project_id on a /projects/:id path); --query NAME=VALUE (a query
+E             # attribute as text; repeat it for each item of an array); -f/--raw-field NAME=TEXT (an attribute, a string);
+E             # -F/--field NAME=JSON (an attribute: a number, boolean, array, object or quoted string); --file NAME=PATH
+E             # (a file attribute, sent multipart); --input FILE (a raw-body record's body: the bytes of FILE, or of standard
+E             # input for -, sent unchanged; the record's attributes go in --query; refused beside -f or -F, and for a record
+E             # that takes no raw body); --route-prefix PREFIX (a protocol route's <route-prefix>, for a record whose path
+E             # starts with /<route-prefix>/: one of the values its page lists, verbatim, e.g. /groups/:id/-/packages/npm,
+E             # each :name of it a path parameter given with --path). A GraphQL record takes its variables with -f and -F.
+E             # The request forms of a REST record, one example each, the last a two-level member, by its full name:
+E             #   call plan#add-an-emoji-reaction-to-a-resource --path merge_request_iid=5 -f name=thumbsup
+E             #       --endpoint 'POST /projects/:id/merge_requests/:merge_request_iid/award_emoji'
+E             #   call create#delete-a-group-ssh-certificate --path id=7 --path id=12345
+E             #   call create#retrieve-file-archive-from-a-repository --path format=zip
+E             #   call software-supply-chain-security#set-status-of-an-external-control --path external_control_id=3
+E             #       -f status=pass --header X-Gitlab-Timestamp=1700000000 --header X-Gitlab-Nonce=n1
+E             #       --header X-Gitlab-Hmac-Sha256=ab12
+E             #   -f 'override_params[container_expiration_policy_attributes][cadence]=7d'
+E             # --endpoint 'METHOD path' (the endpoint of a Reference several records declare: its method, one space and its
+E             # path as the index writes them; without it, the Reference's first declared endpoint is sent); --path once per
+E             # place for a name the path holds at more than one place (its values fill the places in command-line order; no
+E             # default); --path format=VALUE (a [.format] suffix: one of the values its page lists; without it, no suffix
+E             # is sent); --header NAME=VALUE (a request header the record declares). A member of a form body below its first
+E             # bracket level is named in full. A container-registry record (package#delete-image-tags-by-reference) obtains
+E             # its registry token from the configured instance before the registry is sent anything, and the registry
+E             # request carries that token alone.
+E             # A list prints as one JSON array of every page's items, a JSON response as indented JSON, an empty body as
+E             # nothing, any other body as its bytes unchanged. An unknown operation, an undocumented parameter, a missing
+E             # path parameter, a value of the wrong shape, a route prefix that none of the record's values equals, none for
+E             # a record whose path starts with /<route-prefix>/ or one for any other record, an --endpoint none of the ID's
+E             # records is on, a --path format value its page does not list, a header the record does not declare, and a
+E             # record that writes a branch or a merge request's source branch, merges, writes into an existing project, or
+E             # creates an issue or another work item (no subcommand sends one but ai-coding#merge-a-merge-request and
+E             # plan#create-an-issue: use mr merge and issue create) are refused before any request: exit 2.
+E   assert 'tenant-scale#delete-a-project' in '    python scripts/gitlab_wrapper.py call plan#retrieve-a-project-issue --path issue_iid=5   # any record, by its id\...ge-request and\n        # plan#create-an-issue: use mr merge and issue create) are refused before any request: exit 2.'
+_ test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[record-not-under-the-root] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:579: in test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+_ test_without_the_marker_an_ephemeral_class_call_is_refused[configured-project] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:597: in test_without_the_marker_an_ephemeral_class_call_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+____ test_without_the_marker_an_ephemeral_class_call_is_refused[teardown] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:597: in test_without_the_marker_an_ephemeral_class_call_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+______ test_without_the_marker_an_ephemeral_class_call_is_refused[sweep] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:597: in test_without_the_marker_an_ephemeral_class_call_is_refused
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-79\src\payload\test\test_gitlab_api_call_destructive.py:366: in refused_messages
+    assert code == EXIT_REFUSED, f"a refused call exits {EXIT_REFUSED}, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused call exits 2, got 0; stderr:
+E     
+E   assert 0 == 2
+___________________ test_every_match_is_refused_or_allowed ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_call_destructive.py:890: in test_every_match_is_refused_or_allowed
+    assert faults == Faults(uncovered=(), stale=()), (
+E   AssertionError: commands/call.py DESTRUCTIVE_OPERATIONS is NoneType; matches call neither refuses nor ALLOWED names: [('create#delete-a-tag', None), ('create#delete-all-merged-branches', None), ('create#delete-repository-branch', None), ('gitlab-dedicated#delete-project-webhook', None), ('tenant-scale#delete-a-project', None), ('tenant-scale#transfer-a-project-to-a-new-namespace', None), ('tenant-scale#update-a-project', 'visibility'), ('tenant-scale#upload-a-project-avatar', 'visibility'), ('verify#delete-a-release', None)]; ALLOWED keys that are no match: [] (issue #79 AC-4.2)
+E   assert Faults(uncove...e)), stale=()) == Faults(uncovered=(), stale=())
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33muncovered[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute uncovered:
+E       uncovered: [0m(([33m'[39;49;00m[33mcreate#delete-a-tag[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m), ([33m'[39;49;00m[33mcreate#delete-all-merged-branches[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m), ([33m'[39;49;00m[33mcreate#delete-repository-branch[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m), ([33m'[39;49;00m[33mgitlab-dedicated#delete-project-w...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________________ test_the_map_names_the_class_call_refuses __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_wrapper_contract.py:1023: in test_the_map_names_the_class_call_refuses
+    assert not missing, (
+E   AssertionError: the '- `src/payload/scripts/github_api/`' bullet of docs/forLLMConsumption.md does not hold ['DESTRUCTIVE_OPERATIONS', 'workflow run', 'secret']: it does not name the class the GitHub call refuses (issue #79 AC-5.2); the bullet is '- `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites: `src/payload/test/test_github_api_*.py`, `src/payload/test/test_github_wrapper_compat.py`; in `test/`, `test_github_wrapper_coverage.py` (every API-reference operation covered by a record or pending) and `test_github_wrapper_fork_parity.py`. The product wrapper calls any declared record by its operation ID: `python scripts/github_wrapper.py call issues/get --path issue_number=5` (`--path`, `--query`, `-f/--raw-field`, `-F/--field`, and `--input FILE` for the two bodies that are not JSON, `repos/upload-release-asset` and `markdown/render-raw`; a refusal exits 2). `test/test_github_wrapper_contract.py` checks each record against its `rest/<category>.md` section. A GraphQL-only capability is a record of `graphql_only.py`, called the same way: `python scripts/github_wrapper.py call graphql/pinIssue -F \'input={"issueId": "<node id>"}\'` (`-f`/`-F` give the document\'s variables). `test/test_github_graphql_contract.py` checks each document against `graphql/`. Not yet installed here: sessions run the fork, which has no `call` (`config/toolchain.json`).'
+E   assert not ['DESTRUCTIVE_OPERATIONS', 'workflow run', 'secret']
+__________________ test_the_map_names_the_destructive_class ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_gitlab_wrapper_contract.py:2048: in test_the_map_names_the_destructive_class
+    assert not missing and not foreign, (
+E   AssertionError: the '- `src/payload/scripts/gitlab_api/`' bullet of docs/forLLMConsumption.md does not hold ['DESTRUCTIVE_OPERATIONS', 'moves an issue'] and holds []: it names GitLab's `call` class by ['DESTRUCTIVE_OPERATIONS', 'moves an issue'] and none of GitHub's ['workflow run', 'secret'] (issue #79 AC-5.2); the bullet is "- `src/payload/scripts/gitlab_api/` — the package of the product GitLab wrapper, copied with its entry script `gitlab_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of `docs/api-reference/gitlab/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites: `src/payload/test/test_gitlab_api_*.py`, `src/payload/test/test_gitlab_wrapper_compat.py`; in `test/`, `test_gitlab_wrapper_coverage.py` (every API-reference operation covered by a record or pending). The product wrapper calls any declared record by its operation ID: `python scripts/gitlab_wrapper.py call plan#retrieve-a-project-issue --path issue_iid=5` (`--path`, `--query`, `-f/--raw-field`, `-F/--field`, `--file`, `--input FILE` for a raw-body upload such as `openapi-only#upload-package-file`, its bytes sent unchanged, `-` reading standard input, and `--route-prefix PREFIX` for a record whose path starts with `/<route-prefix>/`, PREFIX one of the values its page lists, such as `/groups/:id/-/packages/npm`; a GraphQL record's variables with `-f`/`-F`; a refusal exits 2). A request form is one option: `--endpoint 'METHOD path'` picks one of the endpoints an ID declares (without it, the first declared), a repeated `--path` fills a name's places in path order (`call create#delete-a-group-ssh-certificate --path id=7 --path id=12345`), `--path format=zip` writes a `[.format]` suffix, `--header NAME=VALUE` sends a documented request header, and a two-level member is given by its full name (`-f 'override_params[container_expiration_policy_attributes][cadence]=7d'`). `test/test_gitlab_wrapper_contract.py` checks each record against its `rest/<stage>.md` section. A GraphQL-only capability is a record of `graphql_only.py`, called the same way: `python scripts/gitlab_wrapper.py call graphql#Project.workItems -f fullPath=group/project` (`-f`/`-F` give the document's variables, `--file NAME=PATH` an `Upload` variable's file). `test/test_gitlab_graphql_contract.py` checks each document against `graphql/`. Not installed here: the repository is on GitHub (`config/toolchain.json`)."
+E   assert (not ['DESTRUCTIVE_OPERATIONS', 'moves an issue'])
+____________________ test_the_class_refusal_logs_no_value _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_call_properties.py:320: in test_the_class_refusal_logs_no_value
+    ???
+test\test_github_api_call_properties.py:340: in test_the_class_refusal_logs_no_value
+    assert run.exit_code == EXIT_REFUSED, outcome
+E   AssertionError: the drawn call exited 0; sent ['PUT https://api.github.com/repos///actions/secrets/']; ERROR records []
+E   assert 0 == 2
+E    +  where 0 = WriteRun(exit_code=0, requests=('PUT https://api.github.com/repos///actions/secrets/',), errors=()).exit_code
+E   Failing test case: test_the_class_refusal_logs_no_value(
+E       owner='',
+E       repo='',
+E       secret_name='',
+E       encrypted_value='',
+E       key_id='',
+E   )
+___________________ test_a_label_set_refusal_names_no_value ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_gitlab_api_call_properties.py:297: in test_a_label_set_refusal_names_no_value
+    @given(project_id=st.text(), issue_iid=st.text(), labels=st.text())
+                   ^^^^^^^^^^^^^^^
+test\test_gitlab_api_call_properties.py:308: in test_a_label_set_refusal_names_no_value
+    _assert_refused_alike(operation_id=OP_UPDATE_AN_ISSUE, drawn=drawn, fixed=fixed)
+test\test_gitlab_api_call_properties.py:212: in _assert_refused_alike
+    assert outcome.code == EXIT_REFUSED, (
+E   AssertionError: call plan#update-an-issue with the drawn values exits 2, refused as destructive (issue #79 AC-2.2); got _Outcome(code=1, sent=(), messages=("the path parameter :id is '', which is not one path segment",))
+E   assert 1 == 2
+E    +  where 1 = _Outcome(code=1, sent=(), messages=("the path parameter :id is '', which is not one path segment",)).code
+E   Failing test case: test_a_label_set_refusal_names_no_value(
+E       call_project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw1/gitlab-call-refusal-property0'),
+E       project_id='',
+E       issue_iid='',
+E       labels='',
+E   )
+---------------------------- Captured stdout call -----------------------------
+{}
+{}
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:391 the path parameter :id is '', which is not one path segment
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:391 the path parameter :id is '', which is not one path segment
+_______________ test_a_project_deletion_refusal_names_no_value ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_gitlab_api_call_properties.py:312: in test_a_project_deletion_refusal_names_no_value
+    @given(full_path=st.text())
+                   ^^^^^^^^^^^^^
+test\test_gitlab_api_call_properties.py:318: in test_a_project_deletion_refusal_names_no_value
+    _assert_refused_alike(operation_id=OP_DELETE_A_PROJECT, drawn=drawn, fixed=fixed)
+test\test_gitlab_api_call_properties.py:212: in _assert_refused_alike
+    assert outcome.code == EXIT_REFUSED, (
+E   AssertionError: call tenant-scale#delete-a-project with the drawn values exits 2, refused as destructive (issue #79 AC-2.2); got _Outcome(code=0, sent=(('DELETE', 'https://gitlab.example.com/api/v4/projects/4242?full_path='),), messages=())
+E   assert 0 == 2
+E    +  where 0 = _Outcome(code=0, sent=(('DELETE', 'https://gitlab.example.com/api/v4/projects/4242?full_path='),), messages=()).code
+E   Failing test case: test_a_project_deletion_refusal_names_no_value(
+E       call_project=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-349/popen-gw1/gitlab-call-refusal-property0'),
+E       full_path='',
+E   )
+---------------------------- Captured stdout call -----------------------------
+{}
+{}
+{}
+{}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/repos/delete]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_every_match_is_refused_or_allowed
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/repos/transfer]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_the_call_docstring_names_the_class
+FAILED src/payload/test/test_github_api_call_destructive.py::test_the_usage_names_the_class_among_the_refusals
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/repos/delete-webhook]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/repos/delete-release]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/git/delete-ref]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[create#delete-repository-branch]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/issues/delete-comment]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[create#delete-all-merged-branches]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/issues/set-labels]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[plan#move-an-issue]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/issues/remove-all-labels]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[tenant-scale#delete-a-project]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/actions/create-or-update-repo-secret]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[tenant-scale#transfer-a-project-to-a-new-namespace]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.3/exit-2/actions/create-or-update-environment-secret]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[tenant-scale#transfer-a-project-to-a-group]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.3/exit-2/agents/create-or-update-repo-secret]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.3/exit-2/codespaces/create-or-update-repo-secret]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[create#delete-a-tag]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.3/exit-2/dependabot/create-or-update-repo-secret]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[verify#delete-a-release]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_class_record_is_refused[AC-1.1/exit-2/actions/delete-workflow-run]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_class_record_is_refused[gitlab-dedicated#delete-project-webhook]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived/raw-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-query]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived/field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/private/raw-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-raw-field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/private/field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-json-scalar-field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/visibility/raw-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-json-array-field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/visibility/field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[plan#update-an-issue-labels-file]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived+private+visibility/raw-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-query]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/archived+private+visibility/field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/issues/update/labels/raw-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-raw-field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/issues/update/labels/field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-json-scalar-field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_a_gated_member_is_refused[AC-1.2/exit-2/repos/update/visibility-beside-description]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-json-array-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#update-a-project-visibility-file]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_the_table_is_the_class
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-query]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-raw-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-json-scalar-field]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-json-array-field]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_the_marker_refuses_a_target_that_is_not_ephemeral[product-repository]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_a_gated_member_is_refused_by_every_option[tenant-scale#upload-a-project-avatar-visibility-file]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_the_marker_refuses_a_target_that_is_not_ephemeral[prefix-inside-the-name]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_table_is_the_class
+FAILED src/payload/test/test_github_api_call_destructive.py::test_without_the_marker_an_ephemeral_target_is_refused[origin-repository]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_without_the_marker_an_ephemeral_target_is_refused[teardown]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_without_the_marker_an_ephemeral_target_is_refused[sweep]
+FAILED src/payload/test/test_github_api_call_destructive.py::test_without_the_marker_an_ephemeral_target_is_refused[another-run-owner-from-the-origin]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[unprefixed-project]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[numeric-id]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_call_docstring_names_the_class_and_the_marker
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_usage_names_the_class_among_the_call_refusals
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_the_marker_refuses_a_class_call_whose_target_is_not_ephemeral[record-not-under-the-root]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_without_the_marker_an_ephemeral_class_call_is_refused[configured-project]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_without_the_marker_an_ephemeral_class_call_is_refused[teardown]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_without_the_marker_an_ephemeral_class_call_is_refused[sweep]
+FAILED src/payload/test/test_gitlab_api_call_destructive.py::test_every_match_is_refused_or_allowed
+FAILED test/test_github_wrapper_contract.py::test_the_map_names_the_class_call_refuses
+FAILED test/test_gitlab_wrapper_contract.py::test_the_map_names_the_destructive_class
+FAILED test/test_github_api_call_properties.py::test_the_class_refusal_logs_no_value
+FAILED test/test_gitlab_api_call_properties.py::test_a_label_set_refusal_names_no_value
+FAILED test/test_gitlab_api_call_properties.py::test_a_project_deletion_refusal_names_no_value
+================= 74 failed, 254 passed in 225.45s (0:03:45) ==================
+exit=1
