@@ -13,6 +13,13 @@ design D3): ``sys.stdout`` is flushed first, so the text already written comes b
 ``sys.stdout.buffer``. Diagnostics go to ``logging``, never through these. ``EXIT_REFUSED`` is the exit code of a
 refusal decided before any request is sent.
 
+The test marker (issue #10 design D2, issue #79 design D3) is the interpreter option ``-X sff_test_marker``
+(``TEST_MARKER_OPTION``), which CPython maps to ``True`` in ``sys._xoptions``; ``marker_set()`` reads it when it is
+called. ``EPHEMERAL_REPOSITORY_PREFIX`` starts the name of every throwaway repository the forge suites create. The
+entry script's origin guard and ``call``'s exception for ``DESTRUCTIVE_OPERATIONS`` both read these one definitions:
+the entry script imports them and binds its ``TEST_MARKER_OPTION``, ``EPHEMERAL_REPOSITORY_PREFIX`` and
+``_test_marker_set`` to them.
+
 Not a command module: the entry script skips every ``_``-prefixed module of ``github_api.commands`` (D6).
 """
 
@@ -52,6 +59,18 @@ LINE_END = "\n"
 #: A refusal before any request is sent: the code of argparse's usage error and of the entry script's credential and
 #: repository refusals.
 EXIT_REFUSED = 2
+
+#: The test marker: the interpreter option ``-X sff_test_marker``, which CPython maps to ``True`` in ``sys._xoptions``.
+#: While it is set, only an origin whose repository name starts with ``EPHEMERAL_REPOSITORY_PREFIX`` is served, and
+#: ``call`` sends a record of ``DESTRUCTIVE_OPERATIONS`` only when its ``repo`` starts with it.
+TEST_MARKER_OPTION = "sff_test_marker"
+EPHEMERAL_REPOSITORY_PREFIX = "sff-test-"
+
+
+def marker_set() -> bool:
+    """Whether this interpreter was started with ``-X sff_test_marker``, read when called; an interpreter without
+    ``sys._xoptions`` has no marker."""
+    return TEST_MARKER_OPTION in getattr(sys, "_xoptions", {})
 
 
 def add_body_arguments(*, parser: argparse.ArgumentParser) -> None:

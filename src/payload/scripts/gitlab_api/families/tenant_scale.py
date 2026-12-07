@@ -35,6 +35,14 @@ from gitlab_api.registry import Kind, Location, Paging, Param, RestOperation
 
 FAMILY = "tenant-scale"
 
+# The records that delete, move or change who can see a project: `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses
+# each, the update and the avatar upload only when called with `visibility` (issue #79 AC-1.1, AC-1.2).
+OP_DELETE_A_PROJECT = "tenant-scale#delete-a-project"
+OP_TRANSFER_A_PROJECT_TO_A_NEW_NAMESPACE = "tenant-scale#transfer-a-project-to-a-new-namespace"
+OP_TRANSFER_A_PROJECT_TO_A_GROUP = "tenant-scale#transfer-a-project-to-a-group"
+OP_UPDATE_A_PROJECT = "tenant-scale#update-a-project"
+OP_UPLOAD_A_PROJECT_AVATAR = "tenant-scale#upload-a-project-avatar"
+
 OPERATIONS: Tuple[RestOperation, ...] = (
     # "Group badges API: List all group badges".
     RestOperation(
@@ -441,7 +449,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Groups API: Transfer a project to a group".
     RestOperation(
-        operation_id="tenant-scale#transfer-a-project-to-a-group",
+        operation_id=OP_TRANSFER_A_PROJECT_TO_A_GROUP,
         method="POST",
         path="/groups/:id/projects/:project_id",
     ),
@@ -1370,7 +1378,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Projects API: Update a project".
     RestOperation(
-        operation_id="tenant-scale#update-a-project",
+        operation_id=OP_UPDATE_A_PROJECT,
         method="PUT",
         path="/projects/:id",
         params=(
@@ -1520,7 +1528,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Projects API: Delete a project".
     RestOperation(
-        operation_id="tenant-scale#delete-a-project",
+        operation_id=OP_DELETE_A_PROJECT,
         method="DELETE",
         path="/projects/:id",
         params=(
@@ -1536,7 +1544,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Projects API: Transfer a project to a new namespace".
     RestOperation(
-        operation_id="tenant-scale#transfer-a-project-to-a-new-namespace",
+        operation_id=OP_TRANSFER_A_PROJECT_TO_A_NEW_NAMESPACE,
         method="PUT",
         path="/projects/:id/transfer",
         params=(Param(name="namespace", location=Location.BODY, required=True),),
@@ -1555,7 +1563,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Projects API: Upload a project avatar".
     RestOperation(
-        operation_id="tenant-scale#upload-a-project-avatar",
+        operation_id=OP_UPLOAD_A_PROJECT_AVATAR,
         method="PUT",
         path="/projects/:id",
         params=(

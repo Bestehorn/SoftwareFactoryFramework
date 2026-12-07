@@ -1,0 +1,37 @@
+diff --git a/tmp/req79-it2.md b/.claude/worktrees/issue-79/.claude/specs/issue-79-call-destructive-gate/requirements.md
+index 0478798..e621bde 100644
+--- a/tmp/req79-it2.md
++++ b/.claude/worktrees/issue-79/.claude/specs/issue-79-call-destructive-gate/requirements.md
+@@ -16,9 +16,9 @@ behaviour.
+ 
+ Both forges' `call` (`src/payload/scripts/github_api/commands/call.py`, `src/payload/scripts/gitlab_api/commands/call.py`)
+ refuse only the IDs of their `GATED_OPERATIONS`; every other declared record is sent. Neither map holds the records
+-that delete or move the repository or project, change who can see it, delete its branches, tags, releases or webhooks
+-(on GitHub also its issue comments, workflow runs and secrets; on GitLab also move an issue to another project), or
+-replace an issue's whole label set. A bare `call repos/delete` names this
++that delete or move the repository or project, change who can see it (on GitHub also archive it), delete its branches,
++tags, releases or webhooks (on GitHub also its issue comments and workflow runs), write its secrets (GitHub), move an
++issue to another project (GitLab), or replace an issue's whole label set. A bare `call repos/delete` names this
+ repository, because `path_values` defaults `owner` and `repo` to the origin. This change makes `call` refuse that class
+ before any request, with one exception for the forge suites' throwaway repositories and projects.
+ 
+@@ -137,8 +137,11 @@ As an agent calling the wrapper, I want the usage docs to name the refusal, so t
+ E2E: the wrapper is a command-line program and nothing is deployed. The CI jobs `forge` and `forge-gitlab`
+ (`.github/workflows/ci.yml`: `python scripts/run_tests.py --workers 1 test/forge` and `… test/forge_gitlab`) run on
+ every pull request against real `sff-test-*` repositories and projects. Their teardown sends the class delete through
+-the marker exception on every run, and their sweep sends it only when a leftover older than a day exists; either fails
+-the job when the delete exits other than 0. Their success on the change's pull request is the end-to-end evidence.
++the marker exception whenever the run created its repository or project, and fails the job on any non-zero exit. Their
++sweep sends it for each leftover older than `test/forge/ephemeral.py` `LEFTOVER_AGE` (on GitLab, one not yet scheduled
++for deletion), counts one already deleted as handled (GitHub exit 1 with `HTTP 404`; GitLab `answered 404`, or
++`answered 400` with "has already been marked for deletion"), and fails the job on any other failure. A refusal (exit 2)
++fails the job on either path. Their success on the change's pull request is the end-to-end evidence.
+ 
+ ## Residuals
+ 
+@@ -151,4 +154,4 @@ Left callable, outside the Where list and AC-4.1's pattern (for the findings led
+   `verify#add-a-deploy-key-for-a-project`, `software-supply-chain-security#create-a-project-access-token`.
+ - Deletes: GitHub `issues/delete-label`, `pulls/delete-review-comment`, `repos/delete-commit-comment`; GitLab
+   `plan#delete-an-issue-note`, `create#delete-an-issue-thread-note`, `plan#delete-an-issue`, `verify#delete-a-pipeline`.
+-- Marker: GitHub's `307` from a renamed repository's former name is sent again (`transport.py` `RESENT_METHODS`).
++- Marker: GitHub's transport follows a `307` from a renamed or transferred repository's old name (`RESENT_METHODS`).

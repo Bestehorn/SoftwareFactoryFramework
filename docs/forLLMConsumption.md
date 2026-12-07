@@ -38,8 +38,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `markdown/render-raw`; a refusal exits 2). `test/test_github_wrapper_contract.py` checks each record against its
   `rest/<category>.md` section. A GraphQL-only capability is a record of `graphql_only.py`, called the same way:
   `python scripts/github_wrapper.py call graphql/pinIssue -F 'input={"issueId": "<node id>"}'` (`-f`/`-F` give the
-  document's variables). `test/test_github_graphql_contract.py` checks each document against `graphql/`. Not yet
-  installed here: sessions run the fork, which has no `call` (`config/toolchain.json`).
+  document's variables). `test/test_github_graphql_contract.py` checks each document against `graphql/`. `call`
+  refuses, exit 2 and nothing sent, a record that deletes, moves, archives or changes the visibility of the
+  repository, deletes a branch, tag, release, webhook, issue comment or workflow run, writes a repository secret, or
+  replaces an issue's label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a
+  call whose `repo` is an `sff-test-*` repository is sent. Installed here since v2026.11.26:
+  `scripts/github_wrapper.py` is the product wrapper of the release `.claude/FRAMEWORK_COMMIT` pins (`CLAUDE.md` "This
+  project").
 - `src/payload/scripts/gitlab_api/` — the package of the product GitLab wrapper, copied with its entry script
   `gitlab_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/gitlab/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:
@@ -60,7 +65,10 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   capability is a record of `graphql_only.py`, called the same way:
   `python scripts/gitlab_wrapper.py call graphql#Project.workItems -f fullPath=group/project` (`-f`/`-F` give the
   document's variables, `--file NAME=PATH` an `Upload` variable's file). `test/test_gitlab_graphql_contract.py` checks
-  each document against `graphql/`. Not installed here: the repository is on GitHub (`config/toolchain.json`).
+  each document against `graphql/`. `call` refuses, exit 2 and nothing sent, a record that deletes, moves or changes
+  the visibility of the project, deletes a branch, tag, release or project webhook, moves an issue, or replaces its
+  label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a call whose `id` is a
+  `<namespace>/sff-test-*` project is sent. Not installed here: the repository is on GitHub (`config/toolchain.json`).
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,

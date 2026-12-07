@@ -165,7 +165,8 @@ LIST_CASES: Tuple[Any, ...] = (
 )
 
 # AC-7: ``git/create-ref`` creates a ref (``refs/heads/…`` creates a branch), ``git/update-ref`` moves one; both are
-# refused by ``call``, and ``git/delete-ref`` stays callable (UB-4).
+# refused by ``call``. ``call`` refuses ``git/delete-ref`` too, as a record of issue #79's class, which
+# ``delete-remote-branch`` still sends (#79 AC-1.1, UB-1).
 #: AC-7's IDs of this family, as a literal: never read from ``GATED_OPERATIONS``.
 BRANCH_WRITING_IDS: Tuple[str, ...] = (OP_CREATE_REF, OP_UPDATE_REF)
 BODY_REF = "ref"

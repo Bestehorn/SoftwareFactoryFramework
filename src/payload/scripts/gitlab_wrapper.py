@@ -67,10 +67,16 @@ Usage:
         # nothing, any other body as its bytes unchanged. An unknown operation, an undocumented parameter, a missing
         # path parameter, a value of the wrong shape, a route prefix that none of the record's values equals, none for
         # a record whose path starts with /<route-prefix>/ or one for any other record, an --endpoint none of the ID's
-        # records is on, a --path format value its page does not list, a header the record does not declare, and a
+        # records is on, a --path format value its page does not list, a header the record does not declare, a
         # record that writes a branch or a merge request's source branch, merges, writes into an existing project, or
         # creates an issue or another work item (no subcommand sends one but ai-coding#merge-a-merge-request and
-        # plan#create-an-issue: use mr merge and issue create) are refused before any request: exit 2.
+        # plan#create-an-issue: use mr merge and issue create), and a record of commands/call.py
+        # DESTRUCTIVE_OPERATIONS, one that deletes, moves or changes the visibility of the project
+        # (tenant-scale#delete-a-project), deletes a branch, tag, release or project webhook, moves an issue, or
+        # replaces its label set (plan#update-an-issue given labels; no subcommand sends one but
+        # create#delete-repository-branch: use delete-branch) are refused before any request: exit 2. Under the test
+        # marker (-X sff_test_marker, Exit codes below), a DESTRUCTIVE_OPERATIONS call of a /projects/:id path whose
+        # id, given with --path or the configured project_id, is a <namespace>/sff-test-* path is sent.
     python scripts/gitlab_wrapper.py call graphql#Project.workItems -f fullPath=group/project   # a GraphQL record
         # -f NAME=TEXT and -F NAME=JSON give the document's variables; a mutation takes its input object as one,
         # input, but graphql#designManagementUpload, graphql#pipelineCreate and graphql#workItemsCsvImport take each
@@ -143,6 +149,12 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import gitlab_api.commands  # noqa: E402
+from gitlab_api.commands._common import (  # noqa: E402
+    EPHEMERAL_PROJECT_PREFIX,
+    TEST_MARKER_OPTION,
+    is_ephemeral_project,
+    marker_set,
+)
 from gitlab_api.errors import GitLabAPIError, GitLabProjectRefusedError  # noqa: E402
 from gitlab_api.transport import (  # noqa: E402
     FIELD_HOSTNAME,
@@ -163,13 +175,10 @@ DEFAULT_IN_PROGRESS_LABEL = "in-progress"
 # is refused at load, named by its key and never echoed.
 PRINTABLE_FIRST = "!"
 PRINTABLE_LAST = "~"
-# The test marker: the interpreter option `-X sff_test_marker`, which CPython maps to `True` in `sys._xoptions`; the
-# GitLab forge suite starts every wrapper it runs with it. While it is set, only a configured `project_id` that is a
-# `<namespace>/sff-test-*` path is served (`_refuse_unless_ephemeral`). The values are github_wrapper.py's
-# `TEST_MARKER_OPTION` and `EPHEMERAL_REPOSITORY_PREFIX`; nothing is imported from it.
-TEST_MARKER_OPTION = "sff_test_marker"
-EPHEMERAL_PROJECT_PREFIX = "sff-test-"
-PROJECT_PATH_SEPARATOR = "/"
+# The test marker, `TEST_MARKER_OPTION` and `EPHEMERAL_PROJECT_PREFIX`, imported above from
+# `gitlab_api/commands/_common.py`, which `call` reads too (issue #79 design.md D3): the interpreter option
+# `-X sff_test_marker`, which the GitLab forge suite starts every wrapper it runs with. While it is set, only a
+# configured `project_id` that is a `<namespace>/sff-test-*` path is served (`_refuse_unless_ephemeral`).
 
 # This wrapper's host as config/delivery.json names it (`steward_delegate`'s `host`).
 DELIVERY_HOST = "gitlab"
@@ -258,20 +267,10 @@ def _load_config() -> Dict[str, Any]:
 # --- The test marker and the project guard ------------------------------------------------------------------------
 
 
-def _test_marker_set() -> bool:
-    """Whether this interpreter was started with `-X sff_test_marker`; an interpreter without `sys._xoptions` has no
-    marker."""
-    return TEST_MARKER_OPTION in getattr(sys, "_xoptions", {})
-
-
-def _is_ephemeral_project(*, project_id: Any) -> bool:
-    """Whether `project_id` is an `sff-test-*` project path: a `str` holding `/` whose part before its last `/` is not
-    empty and whose part after it starts with `EPHEMERAL_PROJECT_PREFIX`. A number, or a text without `/`, is not
-    one."""
-    if not isinstance(project_id, str):
-        return False
-    namespace, separator, name = project_id.rpartition(PROJECT_PATH_SEPARATOR)
-    return bool(separator) and bool(namespace) and name.startswith(EPHEMERAL_PROJECT_PREFIX)
+# Whether the interpreter was started with the marker, and whether a project ID is an `sff-test-*` project path: the
+# package's one definition of each (issue #79 design.md D3), bound to the names the guard and its readers use.
+_test_marker_set = marker_set
+_is_ephemeral_project = is_ephemeral_project
 
 
 def _refuse_unless_ephemeral(*, project_id: Any) -> None:

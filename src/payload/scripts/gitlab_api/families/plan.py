@@ -45,6 +45,8 @@ FAMILY = "plan"
 # (issue #15 AC-3).
 OP_CLONE_AN_ISSUE = "plan#clone-an-issue"
 OP_CREATE_A_MERGE_REQUEST_NOTE = "plan#create-a-merge-request-note"
+# "Move an issue": `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses it (issue #79 AC-1.1).
+OP_MOVE_AN_ISSUE = "plan#move-an-issue"
 
 OPERATIONS: Tuple[RestOperation, ...] = (
     # "Issues API: List all project issues"; offset paging (keyset is offered as well, so not KEYSET).
@@ -1084,7 +1086,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Issues API: Move an issue".
     RestOperation(
-        operation_id="plan#move-an-issue",
+        operation_id=OP_MOVE_AN_ISSUE,
         method="POST",
         path="/projects/:id/issues/:issue_iid/move",
         params=(Param(name="to_project_id", location=Location.BODY, required=True),),

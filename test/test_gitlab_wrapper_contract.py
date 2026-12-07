@@ -205,6 +205,12 @@ TRANSPORT_HEADERS = frozenset(
 # The record field of F2 the base lacks, read with `getattr` and its default (design.md D7).
 FIELD_POSITIONAL_NAMES = "positional_names"
 NO_POSITIONAL_NAMES: Tuple[str, ...] = ()
+# Issue #79's table of `commands/call.py` (its design.md D1, D5), which the base lacks: read with `getattr` and an empty
+# default, so the send test runs on the base as before. An entry's `members` are the attributes that put a call of its
+# ID into the class; an entry with none refuses every call of the ID.
+DESTRUCTIVE_OPERATIONS_NAME = "DESTRUCTIVE_OPERATIONS"
+NO_DESTRUCTIVE_OPERATIONS: Mapping[str, Any] = MappingProxyType({})
+NO_MEMBERS: FrozenSet[str] = frozenset()
 # The fields an F1 record copies from its base record beside its `Param`s (design.md D8 Rules).
 COPIED_FIELDS = ("body", "paging", "fixed")
 
@@ -919,6 +925,36 @@ def own_endpoint_section(*, section: Section, record: Any) -> Section:
     return replace(section, endpoints=((record.method, record.path),))
 
 
+def is_refused_whole(*, destructive: Mapping[str, Any], operation_id: str) -> bool:
+    """Whether issue #79's ``destructive`` table refuses every call of ``operation_id``: it holds an entry for the ID
+    that names no members, so the send test skips the ID as it skips a `GATED_OPERATIONS` one (its design.md D5)."""
+    entry = destructive.get(operation_id)
+    return entry is not None and not entry.members
+
+
+def destructive_members(*, destructive: Mapping[str, Any], operation_id: str) -> FrozenSet[str]:
+    """The members issue #79's entry for ``operation_id`` names, which put a call of the ID into the class; none when
+    the table holds no entry for it (its design.md D1)."""
+    entry = destructive.get(operation_id)
+    return NO_MEMBERS if entry is None else frozenset(entry.members)
+
+
+def without_members(*, record: Any, members: FrozenSet[str]) -> Any:
+    """``record`` without a `Param` of ``members``: the record `record_call` builds the argv of, so a call of an entry
+    that names members gives none of them and stays outside the class (issue #79, design.md D5)."""
+    if not members:
+        return record
+    return replace(record, params=tuple(param for param in record.params if param.name not in members))
+
+
+def section_without(*, section: Section, members: FrozenSet[str]) -> Section:
+    """``section`` without the rows of ``members``: the section a call of an entry that names members is judged
+    against, so a member the call sent is named as undocumented (issue #79, design.md D5)."""
+    if not members:
+        return section
+    return replace(section, rows={name: row for name, row in section.rows.items() if name not in members})
+
+
 # --- Records and calls the tests build ----------------------------------------------------------------------------
 
 
@@ -1580,14 +1616,16 @@ def sent_record_problems(
 def test_every_record_is_sent_as_its_section_documents(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_gitlab: Any, caplog: pytest.LogCaptureFixture
 ) -> None:
-    """Every discovered REST record outside `GATED_OPERATIONS` runs as `call` through the product's `main`, one
-    temporary project and one fake host, every path parameter and `Param` given a typed value (D5's table), answered
-    `[]` (paged) or `{}`; each exits 0 and sends one request the call half finds no difference in. A record of an ID
-    several records declare names its endpoint and is judged against it alone; a container-registry record is first
-    answered D4's steps 1 to 3 and judged on its last request, every other on the configured origin (issue #63,
-    design.md D7)."""
+    """Every discovered REST record outside `GATED_OPERATIONS`, and outside issue #79's `DESTRUCTIVE_OPERATIONS` but
+    for an entry that names members, runs as `call` through the product's `main`, one temporary project and one fake
+    host, every path parameter and `Param` given a typed value (D5's table), answered `[]` (paged) or `{}`; each exits 0
+    and sends one request the call half finds no difference in. A record of an entry that names members is called
+    without them and judged against its section less them (issue #79, design.md D5). A record of an ID several records
+    declare names its endpoint and is judged against it alone; a container-registry record is first answered D4's steps
+    1 to 3 and judged on its last request, every other on the configured origin (issue #63, design.md D7)."""
     call = gitlab_module(name="commands.call")
     registry = gitlab_module(name="registry")
+    destructive = getattr(call, DESTRUCTIVE_OPERATIONS_NAME, NO_DESTRUCTIVE_OPERATIONS)
     sections = reference_sections(rest_dir=REST_DIR)
     contract_project(root=tmp_path, monkeypatch=monkeypatch)
     upload = tmp_path / UPLOAD_NAME
@@ -1596,13 +1634,18 @@ def test_every_record_is_sent_as_its_section_documents(
     fake = fake_gitlab
     several = several_record_ids(registry=registry)
     problems: List[str] = []
-    for record in rest_records(registry=registry):
-        if record.operation_id in call.GATED_OPERATIONS:
+    for declared in rest_records(registry=registry):
+        if declared.operation_id in call.GATED_OPERATIONS:
             continue
-        section = sections.get(record.operation_id)
-        if section is None:
-            problems.append(f"{record.operation_id}: no section of rest/*.md has this id")
+        if is_refused_whole(destructive=destructive, operation_id=declared.operation_id):
             continue
+        documented = sections.get(declared.operation_id)
+        if documented is None:
+            problems.append(f"{declared.operation_id}: no section of rest/*.md has this id")
+            continue
+        members = destructive_members(destructive=destructive, operation_id=declared.operation_id)
+        record = without_members(record=declared, members=members)
+        section = section_without(section=documented, members=members)
         named = record.operation_id in several
         judged = own_endpoint_section(section=section, record=record) if named else section
         prefix = call_prefix(record=record, section=section)
@@ -1953,6 +1996,10 @@ MAP_REQUEST_FORM_TEXTS = (
 )
 MAP_PATH_ID_GIVEN = "--path id="
 MAP_PATH_ID_TIMES = 2
+# test_the_map_names_the_destructive_class (issue #79 AC-5.2, its design.md D6): the texts the bullet holds, naming the
+# table and GitLab's own class, and the texts of GitHub's class alone, which it does not hold.
+MAP_CLASS_TEXTS = ("DESTRUCTIVE_OPERATIONS", "moves an issue")
+MAP_OTHER_CLASS_TEXTS = ("workflow run", "secret")
 
 
 def map_bullet(*, path: Path, start: str) -> str:
@@ -1985,4 +2032,21 @@ def test_the_map_names_the_request_forms() -> None:
         f"the {MAP_BULLET_START!r} bullet of {LLM_MAP.relative_to(ROOT).as_posix()} does not hold {missing} and holds "
         f"{MAP_PATH_ID_GIVEN!r} {given} times, {MAP_PATH_ID_TIMES} expected: it does not name the request forms of "
         f"issue #63 (AC-9.2); the bullet is {bullet!r}"
+    )
+
+
+def test_the_map_names_the_destructive_class() -> None:
+    """Issue #79 AC-5.2 (design.md D6, "Correctness Properties"): the ``src/payload/scripts/gitlab_api/`` bullet of the
+    project map, ``docs/forLLMConsumption.md``, names ``DESTRUCTIVE_OPERATIONS`` and GitLab's own class, ``moves an
+    issue``, and holds neither ``workflow run`` nor ``secret``, which name GitHub's class alone; read as
+    ``test_the_map_names_the_request_forms`` reads the bullet."""
+    bullet = map_bullet(path=LLM_MAP, start=MAP_BULLET_START)
+
+    missing = [text for text in MAP_CLASS_TEXTS if text not in bullet]
+    foreign = [text for text in MAP_OTHER_CLASS_TEXTS if text in bullet]
+
+    assert not missing and not foreign, (
+        f"the {MAP_BULLET_START!r} bullet of {LLM_MAP.relative_to(ROOT).as_posix()} does not hold {missing} and holds "
+        f"{foreign}: it names GitLab's `call` class by {list(MAP_CLASS_TEXTS)} and none of GitHub's "
+        f"{list(MAP_OTHER_CLASS_TEXTS)} (issue #79 AC-5.2); the bullet is {bullet!r}"
     )

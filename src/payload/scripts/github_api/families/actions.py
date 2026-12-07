@@ -33,10 +33,13 @@ The ``ci`` commands use ten records (design D5, issues #72 and #78):
   pre-signed storage URL of one job's log; ``get-logs`` sends its path, expanded with a failed job's ``job_id``, with
   ``Transport.download`` in the same way and prints the log's text.
 
-Every record is also sent by ``call <operation-id>`` (#28); none is gated. The other ``302`` downloads,
-``actions/download-artifact``, ``actions/download-step-logs-for-workflow-run-job`` and
-``actions/download-workflow-run-attempt-logs``, are plain records: the transport follows the redirect without the
-credential and ``call`` prints the archive's bytes (#28 D3).
+Every record but three is also sent by ``call <operation-id>`` (#28); none is in ``commands/call.py``
+``GATED_OPERATIONS``. ``call`` refuses the family's records of ``DESTRUCTIVE_OPERATIONS`` (issue #79):
+``actions/create-or-update-repo-secret`` and ``actions/create-or-update-environment-secret``, which write a secret,
+and ``actions/delete-workflow-run``, which deletes a workflow run and its logs, unless the test marker is set and the
+call's ``repo`` is an ``sff-test-*`` repository. The other ``302`` downloads, ``actions/download-artifact``,
+``actions/download-step-logs-for-workflow-run-job`` and ``actions/download-workflow-run-attempt-logs``, are plain
+records: the transport follows the redirect without the credential and ``call`` prints the archive's bytes (#28 D3).
 A secret write (``actions/create-or-update-org-secret``, ``-repo-secret``, ``-environment-secret``) sends
 ``encrypted_value`` and ``key_id`` as the caller gives them; the wrapper encrypts nothing (#31 DL-002).
 ``actions/create-workflow-dispatch`` starts a workflow and ``actions/review-pending-deployments-for-run`` approves or

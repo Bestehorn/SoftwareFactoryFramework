@@ -13,9 +13,12 @@ The nine sections with a ``Paging:`` line are ``Paging.LINK``, each with the key
 ``codespaces/get-org-secret`` answers one object with a ``Link`` header, which does not page (issue #33 DL-006), so it
 is ``Paging.NONE`` like every other record and sends one request.
 
-Every record is sent by ``call <operation-id>`` (#28), which refuses ``codespaces/export-for-authenticated-user``, the
-record of this family whose call writes a branch (issue #33 AC-6), by ``commands/call.py`` ``GATED_OPERATIONS``. The
-secret writes send ``encrypted_value`` and ``key_id`` as given (#31 DL-002). No operation of the family is pending.
+Every record but two is sent by ``call <operation-id>`` (#28), which refuses
+``codespaces/export-for-authenticated-user``, the record of this family whose call writes a branch (issue #33 AC-6),
+by ``commands/call.py`` ``GATED_OPERATIONS``, and ``codespaces/create-or-update-repo-secret``, which writes a secret
+of the repository, by ``DESTRUCTIVE_OPERATIONS`` (issue #79) unless the test marker is set and the call's ``repo`` is
+an ``sff-test-*`` repository. The secret writes send ``encrypted_value`` and ``key_id`` as given (#31 DL-002). No
+operation of the family is pending.
 """
 
 from __future__ import annotations

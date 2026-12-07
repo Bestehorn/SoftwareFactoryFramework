@@ -42,6 +42,8 @@ FAMILY = "verify"
 # "Add a merge request to a merge train": it merges, and `commands/call.py`'s `GATED_OPERATIONS` maps it to `None`
 # (issue #15 AC-3).
 OP_ADD_A_MERGE_REQUEST_TO_A_MERGE_TRAIN = "verify#add-a-merge-request-to-a-merge-train"
+# "Delete a Release": `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses it (issue #79 AC-1.1).
+OP_DELETE_A_RELEASE = "verify#delete-a-release"
 
 OPERATIONS: Tuple[RestOperation, ...] = (
     # "Pipelines API: List project pipelines".
@@ -1659,7 +1661,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Project release API: Delete a Release".
     RestOperation(
-        operation_id="verify#delete-a-release",
+        operation_id=OP_DELETE_A_RELEASE,
         method="DELETE",
         path="/projects/:id/releases/:tag_name",
     ),

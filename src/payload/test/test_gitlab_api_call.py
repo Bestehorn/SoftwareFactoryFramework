@@ -174,7 +174,9 @@ OP_LIST_ISSUES = "plan#list-all-project-issues"
 OP_LIST_LABELS = "plan#list-all-project-labels"
 OP_CREATE_ISSUE = "plan#create-an-issue"
 OP_MERGE_MR = "ai-coding#merge-a-merge-request"
-OP_DELETE_BRANCH = "create#delete-repository-branch"
+# A `DELETE` of one encoded segment outside issue #79's class (its design.md D4, D5): `call` refuses
+# `create#delete-repository-branch`, so the cases send the protected-branch delete, `:name` one segment.
+OP_UNPROTECT_BRANCH = "create#unprotect-repository-branches-1"
 OP_JOB_TRACE = "verify#retrieve-a-log-file-for-a-job"
 # The verify record of issue #37 (families/verify.py; rest/verify.md "Download job artifacts by job ID").
 OP_DOWNLOAD_ARTIFACTS = "verify#download-job-artifacts-by-job-id"
@@ -231,7 +233,7 @@ def project_url(*, path: str) -> str:
 
 ISSUE_URL = project_url(path=f"/issues/{ISSUE_IID}")
 # BRANCH as ONE path segment, `/` written %2F (conventions.md "URL-encoding path parameters").
-BRANCH_URL = project_url(path="/repository/branches/feature%2Fx")
+BRANCH_URL = project_url(path="/protected_branches/feature%2Fx")
 LABELS_URL = project_url(path="/labels")
 ISSUES_URL = project_url(path="/issues")
 # A keyset page's `Link` rel="next" URL, requested as given (#13 AC-2.6).
@@ -635,7 +637,7 @@ def send_cases() -> List[Any]:
         pytest.param(SendCase(argv=(OP_RETRIEVE_ISSUE, *issue_path), method=METHOD_GET, url=ISSUE_URL), id="get"),
         pytest.param(
             SendCase(
-                argv=(OP_DELETE_BRANCH, OPTION_PATH, f"branch={BRANCH}"),
+                argv=(OP_UNPROTECT_BRANCH, OPTION_PATH, f"name={BRANCH}"),
                 method=METHOD_DELETE,
                 url=BRANCH_URL,
                 answer_status=STATUS_NO_CONTENT,
@@ -1043,7 +1045,7 @@ class PrintCase(NamedTuple):
         ),
         pytest.param(
             PrintCase(
-                argv=(OP_DELETE_BRANCH, OPTION_PATH, f"branch={BRANCH}"),
+                argv=(OP_UNPROTECT_BRANCH, OPTION_PATH, f"name={BRANCH}"),
                 answer=Answer(method=METHOD_DELETE, url=BRANCH_URL, status=STATUS_NO_CONTENT),
                 printed="",
             ),
@@ -1052,7 +1054,7 @@ class PrintCase(NamedTuple):
         # An empty body under a JSON Content-Type: nothing, not print_json of the empty body's None (AC-1.5).
         pytest.param(
             PrintCase(
-                argv=(OP_DELETE_BRANCH, OPTION_PATH, f"branch={BRANCH}"),
+                argv=(OP_UNPROTECT_BRANCH, OPTION_PATH, f"name={BRANCH}"),
                 answer=Answer(method=METHOD_DELETE, url=BRANCH_URL, status=STATUS_NO_CONTENT, headers=JSON_HEADERS),
                 printed="",
             ),

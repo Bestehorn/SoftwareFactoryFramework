@@ -14,7 +14,13 @@ Its name starts with ``_``, so the entry script's discovery (``gitlab_wrapper.co
   entry script reads it) and ``add_iid`` (the ``<iid>`` positional);
 - the ``FIELD_*`` keys more than one command module reads or sends, and ``PATH_PROJECT``, the ``:id`` path value of
   every project record (D6: ``:id`` is always the configured ``project``). A key only one module reads is defined in
-  that module.
+  that module;
+- the test marker and the target predicate (issue #79, design.md D3), which the entry script's project guard and
+  ``call``'s class refusal both read: ``TEST_MARKER_OPTION``, the interpreter option ``-X sff_test_marker`` the GitLab
+  forge suite starts every wrapper with; ``marker_set()``, whether ``sys._xoptions`` holds it when it is called;
+  ``EPHEMERAL_PROJECT_PREFIX`` and ``PROJECT_PATH_SEPARATOR``; and ``is_ephemeral_project(*, project_id)``, whether a
+  project ID is a ``<namespace>/sff-test-*`` path. ``gitlab_wrapper.py`` imports them and binds its
+  ``_test_marker_set`` and ``_is_ephemeral_project`` to the two functions; nothing here imports the entry script.
 
 The handler contract (the comment above ``gitlab_wrapper.COMMAND_DEST``): ``handler(transport=, project=,
 in_progress_label=, args=)`` returns ``None`` (exit 0) or the exit code; a ``GitLabAPIError`` propagates to ``main``,
@@ -48,11 +54,36 @@ LINE_END = "\n"
 # A refusal decided before any request is sent; argparse's usage error exits with the same code.
 EXIT_REFUSED = 2
 
+# The test marker (issue #10 design.md D2; issue #79 design.md D3): the interpreter option `-X sff_test_marker`, which
+# CPython maps to `True` in `sys._xoptions`. While it is set, the entry script serves only a configured `project_id`
+# that is a `<namespace>/sff-test-*` path, and `call` sends a record of `DESTRUCTIVE_OPERATIONS` only to such a
+# project. The values are github_wrapper.py's `TEST_MARKER_OPTION` and `EPHEMERAL_REPOSITORY_PREFIX`; nothing is
+# imported from it.
+TEST_MARKER_OPTION = "sff_test_marker"
+EPHEMERAL_PROJECT_PREFIX = "sff-test-"
+PROJECT_PATH_SEPARATOR = "/"
+
 # A handler as the entry script calls it (design.md D6).
 Handler = Callable[..., Optional[int]]
 
 if TYPE_CHECKING:
     SubParsers = argparse._SubParsersAction[argparse.ArgumentParser]
+
+
+def marker_set() -> bool:
+    """Whether this interpreter was started with `-X sff_test_marker`, read from ``sys._xoptions`` when it is called;
+    an interpreter without ``sys._xoptions`` has no marker."""
+    return TEST_MARKER_OPTION in getattr(sys, "_xoptions", {})
+
+
+def is_ephemeral_project(*, project_id: Any) -> bool:
+    """Whether ``project_id`` is an ``sff-test-*`` project path: a ``str`` holding ``/`` whose part before its last
+    ``/`` is not empty and whose part after it starts with ``EPHEMERAL_PROJECT_PREFIX``. A number, or a text without
+    ``/``, is not one."""
+    if not isinstance(project_id, str):
+        return False
+    namespace, separator, name = project_id.rpartition(PROJECT_PATH_SEPARATOR)
+    return bool(separator) and bool(namespace) and name.startswith(EPHEMERAL_PROJECT_PREFIX)
 
 
 def print_json(*, value: Any) -> None:

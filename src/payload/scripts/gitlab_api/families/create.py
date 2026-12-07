@@ -60,6 +60,10 @@ OP_UPDATE_A_SUBMODULE_REFERENCE = "create#update-a-submodule-reference"
 OP_APPLY_A_SUGGESTION = "create#apply-a-suggestion"
 OP_APPLY_MULTIPLE_SUGGESTIONS = "create#apply-multiple-suggestions"
 OP_START_THE_PULL_MIRRORING_PROCESS_FOR_A_PROJECT = "create#start-the-pull-mirroring-process-for-a-project"
+# The records that delete branches or a tag: `commands/call.py`'s `DESTRUCTIVE_OPERATIONS` refuses each (issue #79
+# AC-1.1).
+OP_DELETE_ALL_MERGED_BRANCHES = "create#delete-all-merged-branches"
+OP_DELETE_A_TAG = "create#delete-a-tag"
 
 OPERATIONS: Tuple[RestOperation, ...] = (
     # ".gitignore API: List all `.gitignore` templates".
@@ -114,7 +118,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Branches API: Delete all merged branches".
     RestOperation(
-        operation_id="create#delete-all-merged-branches",
+        operation_id=OP_DELETE_ALL_MERGED_BRANCHES,
         method="DELETE",
         path="/projects/:id/repository/merged_branches",
     ),
@@ -1660,7 +1664,7 @@ OPERATIONS: Tuple[RestOperation, ...] = (
     ),
     # "Tags API: Delete a tag".
     RestOperation(
-        operation_id="create#delete-a-tag",
+        operation_id=OP_DELETE_A_TAG,
         method="DELETE",
         path="/projects/:id/repository/tags/:tag_name",
     ),
