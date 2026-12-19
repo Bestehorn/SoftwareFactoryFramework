@@ -1,0 +1,47 @@
+# Decision Log
+
+## DL-001 — 2026-12-19T14:24:21Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M, as filed: one new search verb on two wrappers with one contract, and design choices on its name,
+JSON shape and comment hits.
+**Driver:** `proportionality.md` (a feature across components with a design choice); issue #84 `## Ask`.
+**Alternatives considered:** S (rejected: a new interface on two wrappers).
+**Evidence:** issue #84 body; `src/payload/scripts/github_api/commands/issues.py` `cmd_list_issues`.
+**Artifacts touched:** prompt.md
+
+## DL-002 — 2026-12-19T14:24:21Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Decide the issue's first open question per the convenience-layer report's recommendations, narrowed to the
+new verb: `<noun> <verb>` names on both wrappers (decision 5), the report's exit-code table for the new verb only
+(decision 4), this issue as its own spec (decision 11); the other two open questions are research for REQUIREMENTS.
+**Driver:** issue #84 `## Open questions`; `continuous-work.md` (reversible decisions are decided, not asked); issue #85
+DL-002 decided the same three for the CI verbs.
+**Alternatives considered:** asking the operator (the /auto-work run is unattended); a `--search` option on
+`list-issues` (rejected: `test/test_github_wrapper_fork_parity.py` pins the flat names' parsers to the fork).
+**Evidence:** `docs/reports/forge-convenience-layer-2026-11-29.md` §3.2, §5 principles 2 and 4, §6 decisions 4, 5, 11.
+**Artifacts touched:** prompt.md
+
+## DL-003 — 2026-12-19T15:05:00Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** Accept requirements.md: one hit per matching item and per matching comment; "where it matched" is title
+or body, comment, or commit message; the filters apply to a hit's item (GitHub qualifiers, GitLab the item's record);
+only kinds and filters both forges express, so no exit 5; a query under two characters is exit 2; exit 10 is no hit.
+**Driver:** issue #84 AC-1 to AC-5 ("where both forges support them"); the research on both forges' search APIs.
+**Alternatives considered:** one hit per item listing its comments (rejected: a comment-only hit would hide inside an
+item hit); GitLab filters as server-side parameters (rejected: Premium and Ultimate only, no date parameter).
+**Evidence:** requirements.md AC-1.3, AC-1.4, AC-2.2, AC-2.5, AC-2.7; `docs/api-reference/gitlab/rest/analytics.md`
+"Search a project"; docs.github.com/en/rest/search/search.
+**Artifacts touched:** requirements.md
+
+## DL-004 — 2026-12-19T15:21:22Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Take design.md to review as drafted: one verb `issue search` with `--kind issue|pr|commit` on both
+wrappers, two identical `_search_contract.py` copies plus one `_issue_search.py` adapter per forge, and GitHub's
+whole search page read through a new `Transport.page_responses` so the pinned search records keep `ACCEPT_JSON`.
+**Driver:** report §5 principle 2 (`<noun> <verb>`); UB-2 (the records and `call` unchanged); AC-2.7 (the cut needs
+`total_count` and `incomplete_results`, which `Transport.pages` drops).
+**Alternatives considered:** a `search` noun group or separate `commit search` verb (D1); per-record accept override
+(rejected: `registry.lookup` refuses a duplicate id and every search record is pinned).
+**Evidence:** design.md D1, D2, D4; `src/payload/scripts/github_api/commands/claim.py` `register`;
+`src/payload/scripts/github_api/families/search.py`.
+**Artifacts touched:** design.md
