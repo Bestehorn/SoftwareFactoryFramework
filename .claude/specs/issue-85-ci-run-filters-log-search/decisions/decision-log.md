@@ -45,3 +45,11 @@ one shared module outside both packages (new install step); GitHub `##[group]` m
 several groups inside one step).
 **Evidence:** design.md D1, D2, D3, D7; `.claude/specs/issue-11-gitlab-forge-tests/evidence/regress/ci-45362306563-4273cbb.txt`.
 **Artifacts touched:** design.md
+
+## DL-005 — 2026-12-19T13:30:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW_LOOP
+
+**Decision:** Approve the design after iteration 3 (of the tier's 4): A+B == 0 on 72e0667 in all six lanes and
+test-architect TEST-READY; the remaining C/D are applied in one author pass with no further round.
+**Driver:** `spec-phase-review.md` readiness gate; iterations 1 → 3 went 1 A + 8 B → 1 B → 0.
+**Evidence:** review/review-latest.md § Iteration 3; review/*/iteration-03.md.
+**Artifacts touched:** design.md, review/review-latest.md

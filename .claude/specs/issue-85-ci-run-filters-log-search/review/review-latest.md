@@ -64,3 +64,12 @@ B1; standards C1, best-practice C2, security C2, devops C3 name the same point):
 C/D to apply in the same pass: spec C1 (which bounds `cut` names); test-architect C1 (exclude `-h`/`--help`), C2
 (`ci runs --sha` rows), D1, D2; best-practice C1 (section options grammar); devops C1 (the ledger row covers both
 files), C2 (`runner=(none)`, `labels=-`).
+
+## Iteration 3 (delta 916368a..72e0667) — combined 0 A, 0 B; TEST-READY (32 COVERED, 0 GAP)
+
+All six lanes CLEAN; every iteration-2 finding resolved at its fix site. The readiness gate holds (A+B == 0 against
+the current artefacts; `test-architect` TEST-READY). The remaining C/D are applied in ONE author pass with no further
+round: D6 step 5's "`"--max-hits"` alone" wording (spec D1, test-architect C1, standards C1, devops D1 — one edit);
+D7's options fragment with literal brackets `\[\w+=\w+(, ?\w+=\w+)*\]` (spec C1) and `\w` read as Ruby's ASCII
+`[A-Za-z0-9_]` (best-practice C1, security C3); the AC-3.4 GitLab property's generated markers with options both with
+and without the space after a comma (test-architect C2). Design approved after that pass (DL-005).

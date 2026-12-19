@@ -218,9 +218,9 @@ registries' `ValueError` for an undeclared name, which only `call` catches, cann
    requests sent, unretrievable ones included, equal `--max-jobs` (`"--max-jobs"`), bytes read at least `--max-bytes`
    (`"--max-bytes"`). Inside a log, when the hits held equal `--max-hits` and a further line of that log matches, the
    search stops with `"--max-hits"`. So a cut is stated exactly when a bound stopped work that remained, the request
-   is never sent, and the hits so far are printed (AC-4.2). `cut` names every bound that stopped the search:
-   `"--max-runs"` from step 1, then the bounds met at the stopping check in the order checked, or `"--max-hits"` alone
-   when the stop is inside a log.
+   is never sent, and the hits so far are printed (AC-4.2). `cut` names every bound that stopped the search, in this
+   order: `"--max-runs"` when step 1 met it; then the bounds met at the stopping check, in the order checked, or
+   `"--max-hits"` when the stop is inside a log.
 6. Exit: 1 when `unretrievable` is not empty, else 0 when a hit was printed, else 10; the cut never changes it
    (AC-4.3 to AC-4.6). A failure of any other request (runs, workflows, jobs) propagates as in D5: exit 1, no document.
 
@@ -263,10 +263,10 @@ it directly follows a CR inside the line, as GitLab's `Ansi2json` converter cons
 `lib/gitlab/ci/ansi2json/converter.rb` `get_timestamp`). A continuation line (`+`) stays a line of its own. Then the
 section markers as GitLab's `build_trace_section_regex` reads them (gitlab-org/gitlab `lib/gitlab/regex.rb`;
 docs.gitlab.com "Job logs", custom collapsible sections) — `section_start` or `section_end`, `:` digits, `:` a name of
-letters, digits, `_`, `.` or `-`, optionally `[\w+=\w+(, ?\w+=\w+)*]` (`logs_section_options_regex`, the space
-optional), then `\r\e[0K` — are removed, each with an `\e[0K` directly before it when one is there, and applied in
-order to a stack of open sections: a start pushes its name; an end pops back to and including the open section it
-names, and an end naming none is ignored. A line belongs to the outermost section open after its markers are applied;
+letters, digits, `_`, `.` or `-`, optionally `\[\w+=\w+(, ?\w+=\w+)*\]` (`logs_section_options_regex`, the space
+optional; `\w` as Ruby reads it, the ASCII `[A-Za-z0-9_]`), then `\r\e[0K` — are removed, each with an `\e[0K`
+directly before it when one is there, and applied in order to a stack of open sections: a start pushes its name; an
+end pops back to and including the open section it names, and an end naming none is ignored. A line belongs to the outermost section open after its markers are applied;
 a line whose markers close every open section belongs to the outermost one it closed; else to none. The outermost
 section is the runner's own (the job's whole `script` is `step_script`), which is GitHub's step; a section nested in it
 is what GitHub's groups are.
@@ -392,7 +392,8 @@ Each entry: the test kind, then its oracle. "Both" means one case per forge thro
   `started_at` whose times do not decrease in `number` order, GitHub attribution equals a reference that gives a
   timestamped line of second t the first of those steps, in `number` order, whose `completed_at` is null or at least t
   when its `started_at` is at most t, else none, and a line without a timestamp the previous line's step (none for the
-  first line); for generated nested markers, GitLab attribution equals a reference stack. Example, both: run id, job
+  first line); for generated nested markers, some carrying options with and some without a space after a comma, GitLab
+  attribution equals a reference stack. Example, both: run id, job
   id and name, step and null step.
 - AC-3.5 — property: hits within one log come in line order. Example, both: two runs of two jobs give hits by run as
   selected, job as listed, line; run ids given out of numeric order, jobs listed in neither id nor name order.
