@@ -7,8 +7,10 @@ so they can never accept different flags or behave differently, as the fork's ``
 nested verb onto its flat handler. ``register`` adds each flat subcommand and the ``issue`` group with the fork's
 arguments (``_add_start_issue_arguments``, ``_add_label_add_arguments``, ``_add_label_remove_arguments``,
 ``_add_assign_arguments`` and the bare ``issue_number``), without ``--token-stdin`` (UB-1.1). Each subparser carries
-its handler as ``handler``, called as ``handler(transport=..., owner=..., repo=..., args=...)`` (D6). A handler sends
-the fork handler's requests on the ``issues`` and ``users`` families' records through ``github_api.registry`` and
+its handler as ``handler``, called as ``handler(transport=..., owner=..., repo=..., args=...)`` (D6). After the claim
+spellings, ``register`` adds the backlog search ``issue search`` to the same nested group with
+``_issue_search.add_search_verb`` (issue #84 design D1), which holds that verb's arguments and handler. A claim handler
+sends the fork handler's requests on the ``issues`` and ``users`` families' records through ``github_api.registry`` and
 writes the fork handler's indented-JSON standard output:
 
 - ``start-issue``: ``issues/get``, refusing an issue that is not open; ``users/get-authenticated`` for the working
@@ -36,6 +38,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from github_api import registry
 from github_api.commands._common import FIELD_LABELS, FIELD_NAME, FIELD_NUMBER, FIELD_STATE, print_json
+from github_api.commands._issue_search import add_search_verb
 from github_api.errors import GitHubAPIError
 from github_api.transport import Transport
 
@@ -115,7 +118,10 @@ LABEL_ADD_HELP = (
 )
 LABEL_REMOVE_HELP = "REMOVE exactly one label, leaving every other label intact (DELETE .../labels/{name})"
 ASSIGN_HELP = "Set or clear the assignee via the additive assignees endpoints (--me / --user LOGIN / --unassign)"
-ISSUE_GROUP_HELP = "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>'"
+ISSUE_GROUP_HELP = (
+    "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>', and the backlog search "
+    "'issue search QUERY'"
+)
 
 
 def _issue_params(*, owner: str, repo: str, issue_number: int) -> Dict[str, Any]:
@@ -490,7 +496,8 @@ def _add_spelling(
 
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
-    """Add each claim verb's flat spelling and the nested ``issue`` group to the entry script's ``subparsers``."""
+    """Add each claim verb's flat spelling and the nested ``issue`` group to the entry script's ``subparsers``, the
+    group holding the claim verbs and then ``issue search``."""
     for subcommand in CLAIM_SUBCOMMANDS:
         _add_spelling(
             subparsers=subparsers, name=subcommand.flat_name, help_text=subcommand.flat_help, subcommand=subcommand
@@ -501,3 +508,4 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         _add_spelling(
             subparsers=nested, name=subcommand.nested_name, help_text=subcommand.nested_help, subcommand=subcommand
         )
+    add_search_verb(subparsers=nested)

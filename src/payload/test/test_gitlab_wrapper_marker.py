@@ -1,5 +1,5 @@
 """Tests of the product GitLab wrapper's project guard under the test marker (issue #11 design D2; AC-4.1, AC-4.2,
-AC-4.3, UB-1, UB-3; issue #85 UB-4, the ``ci`` verbs).
+AC-4.3, UB-1, UB-3; issue #85 UB-4, the ``ci`` verbs; issue #84 UB-3).
 
 The test marker is issue #10's interpreter option ``-X sff_test_marker`` (``github_wrapper.py`` ``TEST_MARKER_OPTION``),
 which CPython maps to ``True`` in ``sys._xoptions``. While it is set, the entry script ``scripts/gitlab_wrapper.py``
@@ -11,11 +11,12 @@ Four tests run the entry script's ``main(argv=...)`` in-process, as ``test_gitla
 project whose ``config/gitlab.json`` ``gitlab_wrapper_fixtures.write_config`` writes is the working directory, a fresh
 ``FakeGitLab`` answers, ``install_socket_guard`` refuses every connection, the marker is set with
 ``monkeypatch.setitem`` on ``sys._xoptions`` or removed from it, and ``steward_delegate`` is replaced by a recorder.
-The fake host answers every request a wrapper without the guard sends for these argvs, so such a wrapper is judged by
-its exit code and its requests. One test runs the script by path in a child interpreter started with the option, in a
-temporary project that is not this repository, with ``call plan#create-an-issue``, which ``call`` itself refuses before
-any request: the child sends nothing whichever refusal comes first, and only the message tells the guard's refusal
-from ``call``'s.
+The fake host answers every request a wrapper without the guard sends for these argvs but ``issue search xx``, so such
+a wrapper is judged by its exit code and its requests. No search request is scripted, because the guard refuses that
+row before any request (issue #84 UB-3): a wrapper without the guard meets an unscripted request there. One test runs
+the script by path in a child interpreter started with the option, in a temporary project that is not this
+repository, with ``call plan#create-an-issue``, which ``call`` itself refuses before any request: the child sends
+nothing whichever refusal comes first, and only the message tells the guard's refusal from ``call``'s.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_marker.py`` (no network).
 """
@@ -117,8 +118,12 @@ CHILD_PROJECT = "1234"
 #: The ``project_id`` of no ``config/gitlab.json``: the file is not written.
 NO_CONFIG: Optional[Any] = None
 
-#: AC-4.1's subcommands: a record sent through ``call``, two compatibility subcommands and two delivery verbs; and issue
-#: #85's two ``ci`` verbs, which the guard refuses as it refuses every other subcommand (issue #85 UB-4).
+#: A searchable query (two characters or more, issue #84 AC-2.5), so ``issue search`` parses and reaches the guard.
+SEARCH_QUERY = "xx"
+
+#: AC-4.1's subcommands: a record sent through ``call``, two compatibility subcommands and two delivery verbs; issue
+#: #85's two ``ci`` verbs, which the guard refuses as it refuses every other subcommand (issue #85 UB-4); and issue
+#: #84's search verb (UB-3), whose searches ``script_served_answers`` does not script.
 REFUSED_ARGV = (
     pytest.param(CALL_RETRIEVE_PROJECT, id="call-retrieve-a-project"),
     pytest.param(("issue", "show", str(ISSUE_IID)), id="issue-show"),
@@ -127,6 +132,7 @@ REFUSED_ARGV = (
     pytest.param(("wait-landed", "1"), id="wait-landed"),
     pytest.param(("ci", "runs"), id="ci-runs"),
     pytest.param(("ci", "grep", "x"), id="ci-grep"),
+    pytest.param(("issue", "search", SEARCH_QUERY), id="issue-search"),
 )
 #: AC-4.1's ``project_id`` values that are not an ``sff-test-*`` project path (design D2 ``_is_ephemeral_project``): a
 #: number, a numeric text, a text without ``/``, a path whose last segment lacks the prefix, holds it only after its
@@ -188,8 +194,9 @@ def project_record(*, project_id: Any) -> Dict[str, Any]:
 
 
 def script_served_answers(*, fake: Any, project_id: Any) -> None:
-    """Answers to every request the subcommands of ``REFUSED_ARGV`` send for ``project_id`` when nothing refuses them,
-    so a wrapper without the guard is served and exits 0 rather than meeting an unscripted request."""
+    """Answers to every request the subcommands of ``REFUSED_ARGV`` but ``issue search`` send for ``project_id`` when
+    nothing refuses them, so a wrapper without the guard is served and exits 0 rather than meeting an unscripted
+    request. No search request is scripted: the guard refuses that row before any request (issue #84 UB-3)."""
     fake.script(method=METHOD_GET, url=project_url(project_id=project_id), body=project_record(project_id=project_id))
     fake.script(
         method=METHOD_GET,
@@ -266,10 +273,10 @@ def test_the_marker_refuses_a_project_without_the_prefix(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """AC-4.1 (design D2): while the marker is set and ``project_id`` is not an ``sff-test-*`` project path, ``call``,
-    a compatibility subcommand and a delivery verb alike exit 2, send no request, run no steward and print nothing;
-    exactly one log record names the marker and the configured project, and no record and nothing on standard error
-    holds the configured token. With the marker and no ``config/gitlab.json``, each exits 1 with nothing sent, as it
-    does without the marker: ``_load_config`` refuses before the guard."""
+    a compatibility subcommand, a delivery verb and the search verb (issue #84 UB-3) alike exit 2, send no request, run
+    no steward and print nothing; exactly one log record names the marker and the configured project, and no record and
+    nothing on standard error holds the configured token. With the marker and no ``config/gitlab.json``, each exits 1
+    with nothing sent, as it does without the marker: ``_load_config`` refuses before the guard."""
     caplog.set_level(level=logging.DEBUG)
     set_marker(monkeypatch=monkeypatch, present=True)
     steward = StewardRecorder()

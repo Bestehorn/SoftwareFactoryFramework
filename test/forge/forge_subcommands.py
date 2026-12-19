@@ -9,23 +9,30 @@ organization; no invocation names a repository. Each step's effect is read back 
   ``get-issue-comments``, ``label-add``, ``get-issue``, ``update-issue --state closed`` and ``get-issue`` again;
 - the pull-request round trip: in the clone, the branch ``forge-pull-request`` from the seed commit with one file
   committed, pushed with an authenticated ``git push``, and the default branch checked out again, so the clone is back
-  on the seed for every other test; then ``create-pr``, ``get-pr``, ``merge-pr`` and ``get-pr`` again.
+  on the seed for every other test (the support module's ``push_branch``); then ``create-pr``, ``get-pr``,
+  ``merge-pr`` and ``get-pr`` again.
 
 Each invocation's exit code and printed JSON are asserted against what the test knows in advance: the label, the
 titles, bodies and comment of this run (each naming the run id), the branches and the pushed commit. Everything is
 created inside the run's repository, which the session's teardown deletes. The token needs the repository permissions
-Issues (write), Pull requests (write) and Contents (write) of D6's table.
+Issues (write), Pull requests (write) and Contents (write) of D6's table. ``push_branch`` is the support module's,
+``sys.modules["forge_ephemeral"]``, which ``conftest.py`` registers when it loads ``ephemeral.py`` by path; it is read
+inside the test body (DL-005; issue #84 D10).
 
 Run: ``python scripts/run_tests.py --workers 1 test/forge``.
 """
 
 from __future__ import annotations
 
+import sys
+from types import ModuleType
 from typing import Any, Dict, List, Mapping, Sequence
+
+#: The ``sys.modules`` key of the by-path load of ``ephemeral.py`` that ``conftest.py`` registers (DL-005).
+SUPPORT_MODULE = "forge_ephemeral"
 
 WRAPPER_EXIT_OK = 0
 GIT_EXIT_OK = 0
-TEXT_ENCODING = "utf-8"
 ARGUMENT_SEPARATOR = " "
 
 # The product wrapper's subcommands and their options (src/payload/scripts/github_api/commands/).
@@ -73,23 +80,20 @@ ISSUE_TITLE = "Forge issue round trip of run {run_id}"
 ISSUE_BODY = "The issue body of the forge run {run_id}."
 ISSUE_COMMENT = "The issue comment of the forge run {run_id}."
 
-# What the pull-request round trip creates and runs in the clone (D3 "The clone"; D6).
+# What the pull-request round trip creates, and the git command that reads the clone back (D3 "The clone"; D6). The
+# branch's file and commit are the support module's ``push_branch``'s (issue #84 D10).
 BRANCH = "forge-pull-request"
-BRANCH_FILE = "forge-pull-request.md"
-BRANCH_FILE_TEXT = "The pull-request round trip of the forge run {run_id}.\n"
-COMMIT_MESSAGE = "Add the pull-request file of the forge run {run_id}"
 PULL_REQUEST_TITLE = "Forge pull-request round trip of run {run_id}"
 PULL_REQUEST_BODY = "The pull-request body of the forge run {run_id}."
-ORIGIN_REMOTE = "origin"
-GIT_CHECKOUT = "checkout"
-GIT_NEW_BRANCH_OPTION = "-b"
-GIT_ADD = "add"
-GIT_PATHSPEC_SEPARATOR = "--"
-GIT_COMMIT = "commit"
-GIT_MESSAGE_OPTION = "-m"
-GIT_PUSH = "push"
 GIT_REV_PARSE = "rev-parse"
 HEAD = "HEAD"
+
+
+def _support() -> ModuleType:
+    """The forge suite's support module ``ephemeral.py``, as ``conftest.py`` registered its by-path load (DL-005)."""
+    module = sys.modules.get(SUPPORT_MODULE)
+    assert module is not None, f"no {SUPPORT_MODULE} in sys.modules: conftest.py did not load ephemeral.py"
+    return module
 
 
 def _answer(*, repository: Any, arguments: Sequence[str]) -> Any:
@@ -119,10 +123,10 @@ def _records(*, repository: Any, arguments: Sequence[str]) -> List[Mapping[str, 
     return answer
 
 
-def _git(*, repository: Any, arguments: Sequence[str], authenticated: bool = False) -> str:
-    """The standard output, stripped, of git run in the clone with ``arguments``; an exit other than 0 fails the test
-    with git's standard error."""
-    invocation = repository.git.run(arguments=list(arguments), authenticated=authenticated)
+def _git(*, repository: Any, arguments: Sequence[str]) -> str:
+    """The standard output, stripped, of git run in the clone with ``arguments``, unauthenticated; an exit other than 0
+    fails the test with git's standard error."""
+    invocation = repository.git.run(arguments=list(arguments))
     command = ARGUMENT_SEPARATOR.join(arguments)
     assert invocation.returncode == GIT_EXIT_OK, (
         f"`git {command}` exited {invocation.returncode}, not {GIT_EXIT_OK}: {invocation.stderr.strip()}"
@@ -137,19 +141,10 @@ def _label_names(*, labels: Sequence[Mapping[str, Any]]) -> List[str]:
 
 def _push_branch(*, repository: Any) -> str:
     """D6: the branch ``forge-pull-request`` from the seed commit, one file committed (not under ``credentials/``),
-    pushed to ``origin``, and the default branch checked out again, even when a step failed; answers the pushed
-    commit."""
-    run_id = repository.run_id
-    _git(repository=repository, arguments=[GIT_CHECKOUT, GIT_NEW_BRANCH_OPTION, BRANCH, repository.seed_sha])
-    try:
-        text = BRANCH_FILE_TEXT.format(run_id=run_id)
-        (repository.clone / BRANCH_FILE).write_bytes(data=text.encode(encoding=TEXT_ENCODING))
-        _git(repository=repository, arguments=[GIT_ADD, GIT_PATHSPEC_SEPARATOR, BRANCH_FILE])
-        _git(repository=repository, arguments=[GIT_COMMIT, GIT_MESSAGE_OPTION, COMMIT_MESSAGE.format(run_id=run_id)])
-        pushed = _git(repository=repository, arguments=[GIT_REV_PARSE, HEAD])
-        _git(repository=repository, arguments=[GIT_PUSH, ORIGIN_REMOTE, BRANCH], authenticated=True)
-    finally:
-        _git(repository=repository, arguments=[GIT_CHECKOUT, repository.default_branch])
+    pushed to ``origin``, and the default branch checked out again, even when a step failed, all by the support
+    module's ``push_branch`` (issue #84 D10); answers the pushed commit, after asserting the clone is back on the seed
+    and the pushed commit is not the seed."""
+    pushed = _support().push_branch(git=repository.git, default_branch=repository.default_branch, branch=BRANCH)
     restored = _git(repository=repository, arguments=[GIT_REV_PARSE, HEAD])
     assert restored == repository.seed_sha, (
         f"the clone's {repository.default_branch} is at {restored} after the push, not at the seed "

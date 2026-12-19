@@ -1,0 +1,9 @@
+# Whole-suite verdict for ac41a1c891fd06d93c6edcd2deb6520df2285677 (issue-84-backlog-search-verb)
+# Verdict: NO CI RUN EXISTS. The branch has never been pushed, so CI has no run for this SHA; the dispatch forbids a
+# local full-suite run (ci-owns-the-test-suite.md). The whole-suite verdict is outstanding until the one push.
+$ git status -sb && git rev-parse HEAD && git branch -r --list "origin/issue-84*" && git for-each-ref --format="%(upstream)" refs/heads/issue-84-backlog-search-verb
+## issue-84-backlog-search-verb...origin/main [ahead 13]
+?? .claude/specs/issue-84-backlog-search-verb/evidence/REPORT.md
+ac41a1c891fd06d93c6edcd2deb6520df2285677
+(no origin/issue-84* branch listed)
+refs/remotes/origin/main

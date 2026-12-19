@@ -21,6 +21,12 @@ The housekeeping agent's Discovery Step 3 (AC-1.9) is a list of numbered steps, 
 before the ``gh`` and the ``glab`` CLI step, ``test_the_housekeeping_agent_allows_a_cli_only_where_the_project_does``
 that each CLI step carries the condition (``glab`` may refer back to the one ``gh`` states).
 
+Issue #84 adds rows of the same two kinds for its search verb (AC-7.4). The intake agents' G.4 duplicate check and
+the Kiro setup prompt's copy of the capacity ladder's Rung 2 search open AND closed issues with ``issue search``, the
+one spelling on both wrappers, instead of a listing (AC-7.1), and keep their open-match, closed-match and no-match
+branches (UB-4). Each host's list in the setup prompts' wrapper parts and in the orchestrators' "Subcommands you rely
+on" names the verb (AC-7.2).
+
 Run: ``python scripts/run_tests.py test/test_wrapper_verb_instructions.py``.
 """
 
@@ -43,6 +49,8 @@ ORCHESTRATOR_CLAUDE = "clients/claude/agents/issue-work-orchestrator.md"
 ORCHESTRATOR_KIRO = "clients/kiro/agents/issue-work-orchestrator.md"
 HOUSEKEEPING_CLAUDE = "clients/claude/agents/issue-housekeeping-agent.md"
 HOUSEKEEPING_KIRO = "clients/kiro/agents/issue-housekeeping-agent.json"
+INTAKE_CLAUDE = "clients/claude/agents/issue-intake-agent.md"
+INTAKE_KIRO = "clients/kiro/agents/issue-intake-agent.json"
 FILING_RULE = "clients/claude/rules/issue-filing-discipline.md"
 DELIVERY_DOC = "clients/common/docs/delivery.md"
 LADDER_DOC = "docs/ci-capacity-ladder.md"
@@ -205,6 +213,15 @@ PUSH_BULLET_SETUP_CLAUDE = Section(
     end=PARAGRAPH_END_RE,
 )
 
+# The intake agent (both): G.4, the duplicate and adjacency check, which ends at its paragraph's blank line.
+G4_HEAD = "G.4 DUPLICATE AND ADJACENCY CHECK"
+G4_INTAKE_CLAUDE = Section(path=INTAKE_CLAUDE, label="G.4", start=G4_HEAD, end=PARAGRAPH_END_RE)
+G4_INTAKE_KIRO = KiroAgentPromptSection(path=INTAKE_KIRO, label="G.4", start=G4_HEAD, end=PARAGRAPH_END_RE)
+
+# The capacity ladder's Rung 2, as the Kiro setup prompt's steering 8.25 copies it: the check for an existing issue.
+RUNG_2_HEAD = "## Rung 2 —"
+RUNG_2_SETUP_KIRO = Section(path=SETUP_KIRO, label="Rung 2", start=RUNG_2_HEAD, end=H2_END_RE)
+
 # The setup prompts: the wrapper parts, the verification and report lines about the wrapper, the filing rule.
 PART_5_3 = Section(path=SETUP_CLAUDE, label="Part 5.3", start="### Part 5.3 —", end=H3_END_RE)
 CHECK_10 = Section(
@@ -266,6 +283,11 @@ ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
     # Issue #85, AC-7.1: `get-jobs` prints no `runner_name=` line; both Rung 0 copies quote the suffixes it prints.
     (RUNG_0_LADDER, "runner_name=… labels=… steps=N"),
     (RUNG_0_SETUP_KIRO, "runner_name=… labels=… steps=N"),
+    # Issue #84, AC-7.1: a duplicate check searches with `issue search`, not a listing and a search of its own.
+    (G4_INTAKE_CLAUDE, "`list-issues`, including a closed-state query"),
+    (G4_INTAKE_KIRO, "`list-issues`, including a closed-state query"),
+    (RUNG_2_SETUP_KIRO, "`list-issues`, including a closed-state query"),
+    (RUNG_2_SETUP_KIRO, "plus a title/body search on the mechanism's terms"),
 )
 
 # Each verb or `call` record AC-1 names, by the site that must name it.
@@ -354,6 +376,34 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (PUSH_BULLET_SETUP_CLAUDE, "the search never replaces the read"),
     (PR_CLAUDE, "beside that read, never instead of it"),
     (PR_KIRO, "beside that read, never instead of it"),
+    # Issue #84, AC-7.1: each duplicate check names `issue search`, its one spelling on both hosts, over open AND
+    # closed issues.
+    (G4_INTAKE_CLAUDE, "issue search"),
+    (G4_INTAKE_CLAUDE, "the same spelling on"),
+    (G4_INTAKE_CLAUDE, "open AND closed"),
+    (G4_INTAKE_KIRO, "issue search"),
+    (G4_INTAKE_KIRO, "the same spelling on"),
+    (G4_INTAKE_KIRO, "open AND closed"),
+    (RUNG_2_SETUP_KIRO, "issue search"),
+    (RUNG_2_SETUP_KIRO, "the same spelling on"),
+    (RUNG_2_SETUP_KIRO, "open AND closed"),
+    # Issue #84, AC-7.2: each host's list or entry names `issue search` beside that host's listing verb.
+    (PART_5_3, "`list-issues`, `issue search`"),
+    (PART_5_3, "`issue list/show/create/comment/close/reopen`, `issue search`"),
+    (PART_6_2, "`list-issues`, `issue search`"),
+    (PART_6_2, "`issue list`, `issue search`"),
+    (SUBCOMMANDS_CLAUDE, "issue search (`issue search`)"),
+    (SUBCOMMANDS_KIRO, "issue search / `issue search`"),
+    # Issue #84, UB-4: each duplicate check keeps its open-match, closed-match and no-match branches.
+    (G4_INTAKE_CLAUDE, "An open issue already covers it"),
+    (G4_INTAKE_CLAUDE, "A recently closed issue covers it"),
+    (G4_INTAKE_CLAUDE, "Nothing covers it"),
+    (G4_INTAKE_KIRO, "An open issue already covers it"),
+    (G4_INTAKE_KIRO, "A recently closed issue covers it"),
+    (G4_INTAKE_KIRO, "Nothing covers it"),
+    (RUNG_2_SETUP_KIRO, "closed-as-done"),
+    (RUNG_2_SETUP_KIRO, "closed-as-rejected"),
+    (RUNG_2_SETUP_KIRO, "If an open issue exists"),
 )
 
 

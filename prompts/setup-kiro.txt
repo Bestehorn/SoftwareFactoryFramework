@@ -1090,12 +1090,13 @@ Required minimum subcommands:
 GitHub: `list-workflows`, `list-runs`, `get-run`, `get-jobs`,
 `get-logs` (must strip `Authorization` header before following the
 302 redirect to Azure Blob Storage), `rerun`, `cancel`, `ci runs`,
-`ci grep`, `create-pr`, `list-issues`, `get-issue`,
+`ci grep`, `create-pr`, `list-issues`, `issue search`, `get-issue`,
 `get-issue-comments`, `comment-issue`, `update-issue`, `create-issue`,
 `reopen-issue`.
 
 GitLab: `pipeline status`, `pipeline log`, `ci runs`, `ci grep`,
-`issue create`, `issue list`, `issue show`, `issue close`,
+`issue create`, `issue list`, `issue search`, `issue show`,
+`issue close`,
 `issue reopen`, `label list`, `label create`, the issue-notes read
 `call plan#list-all-issue-notes`, and the checklist route
 `call plan#update-an-issue` (the edited description).
@@ -2797,8 +2798,10 @@ makes a decision rather than assuming the build.
 
 **Check for an existing issue FIRST — this filing happens at most once
 per project.** Search open AND closed issues through the wrapper
-(`list-issues`, including a closed-state query, plus a title/body search
-on the mechanism's terms). A closed one is decisive too: closed-as-done
+(`issue search "<the mechanism's terms>" --kind issue`, the same
+spelling on both wrappers, which matches titles, bodies and comments
+of open and closed issues; exit 10 is no match). A closed one is
+decisive too: closed-as-done
 means Rung 1's checks were wrong — re-run them; closed-as-rejected means
 the project has DECIDED against it, so go to Rung 3 and do not re-file.
 If an open issue exists, do NOT file a second one — add a comment noting

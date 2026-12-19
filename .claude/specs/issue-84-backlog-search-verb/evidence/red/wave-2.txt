@@ -1,0 +1,1091 @@
+# tasks: 2.1, 2.2, 2.3, 2.4, 2.5
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_api_issue_search.py src/payload/test/test_github_wrapper_marker.py src/payload/test/test_gitlab_wrapper_marker.py src/payload/test/test_github_api_search_contract.py test/test_github_api_issue_search_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [356 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...F...F........FFFFFFF [ 20%]
+FFFFFFF..F..F..F....F.FFFFFFFFF.............F.FFFFF.F.FFF..F...F..F..... [ 40%]
+........................F....F....F....F..F............F..........F..... [ 60%]
+...F.................................................................... [ 80%]
+.....................................FFF..........................F.     [100%]
+================================== FAILURES ===================================
+_ test_the_item_searches_sent_for_each_kind[AC-1.1/exit-0/both-item-searches-one-hit-each] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1477: in test_the_item_searches_sent_for_each_kind
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.1/exit-0/both-item-searches-one-hit-each: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B44EA50>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.1/exit-0/both-item-searches-one-hit-each', criteria=('AC-1.1', 'AC-2.3'), argv=('issue', 'search...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_every_kind_and_filter_exits_0[AC-1.4/exit-0/label-in-another-case-admitted] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/label-in-another-case-admitted: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207285AEA50>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/label-in-another-case-admitted', criteria=('AC-1.4', 'AC-2.7'), argv=('issue', 'search'...el:"help wanted"'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_kind_and_filter_exits_0[AC-1.4/exit-0/author-in-another-case-admitted] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/author-in-another-case-admitted: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207287CEFD0>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/author-in-another-case-admitted', criteria=('AC-1.4', 'AC-2.7'), argv=('issue', 'search...e author:octocat'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_item_searches_sent_for_each_kind[AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1477: in test_the_item_searches_sent_for_each_kind
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B6C2FD0>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more', criteria=('AC-1.1', 'AC-3.2'), ar...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_every_kind_and_filter_exits_0[AC-1.4/exit-0/created-from-an-offset-its-instant-included] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/created-from-an-offset-its-instant-included: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207287CFD90>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/created-from-an-offset-its-instant-included', criteria=('AC-1.4', 'AC-2.7'), argv=('iss...1T00:00:00+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_item_searches_sent_for_each_kind[AC-1.2/exit-0/kind-issue-sends-the-issue-search-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1477: in test_the_item_searches_sent_for_each_kind
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.2/exit-0/kind-issue-sends-the-issue-search-only: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B6C3C50>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.2/exit-0/kind-issue-sends-the-issue-search-only', criteria=('AC-1.2', 'AC-2.7'), argv=('issue', ...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_item_searches_sent_for_each_kind[AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1477: in test_the_item_searches_sent_for_each_kind
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B771F30>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only', criteria=('AC-1.2', 'AC-2.7'), argv=('issu... is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_kind_and_filter_exits_0[AC-1.4/exit-0/created-to-a-date-its-last-second-included] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/created-to-a-date-its-last-second-included: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728981CD0>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/created-to-a-date-its-last-second-included', criteria=('AC-1.4', 'AC-2.7'), argv=('issu...9T23:59:59+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_kind_and_filter_exits_0[AC-1.4/exit-0/every-filter-on-both-item-searches] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/every-filter-on-both-item-searches: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728919810>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/every-filter-on-both-item-searches', criteria=('AC-1.4', 'AC-2.7'), argv=('issue', 'sea...19T23:59:59+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/a-comment-only-match-prints-its-comment-hit-alone] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1488: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/a-comment-only-match-prints-its-comment-hit-alone: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B7BD940>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/a-comment-only-match-prints-its-comment-hit-alone', criteria=('AC-1.3',), argv=('issue'...43, path='/repos/o/r/issues/comments/901'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_every_kind_and_filter_exits_0[AC-4.1/exit-0/kind-commit-sends-the-commit-search] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-4.1/exit-0/kind-commit-sends-the-commit-search: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207287C6E70>).exit_code
+E    +  and   0 = SearchCase(name='AC-4.1/exit-0/kind-commit-sends-the-commit-search', criteria=('AC-4.1', 'AC-2.7', 'AC-2.2'), argv=('i...ery={'q': ['needle repo:o/r'], 'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'),)).exit_code
+_ test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1488: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B656E70>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id', criteria=('AC-1.3', 'AC-2.2'), argv...43, path='/repos/o/r/issues/comments/902'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_the_searches_are_read_up_to_the_extra_hit[AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1562: in test_the_searches_are_read_up_to_the_extra_hit
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002072770AE00>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read', criteria=('AC-1.3', 'AC-3.1'), argv=('issue'...43, path='/repos/o/r/issues/comments/905'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/an-item-with-no-text-match-prints-its-item-hit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1488: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/an-item-with-no-text-match-prints-its-item-hit: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2969AE00>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/an-item-with-no-text-match-prints-its-item-hit', criteria=('AC-1.3',), argv=('issue', '...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_searches_are_read_up_to_the_extra_hit[AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1562: in test_the_searches_are_read_up_to_the_extra_hit
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002072884D370>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search', criteria=('AC-3.1', 'AC-3.2'), a...ue'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/comment-hits-of-both-kinds-in-round-order] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1488: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/comment-hits-of-both-kinds-in-round-order: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B679370>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/comment-hits-of-both-kinds-in-round-order', criteria=('AC-1.3',), argv=('issue', 'searc...43, path='/repos/o/r/issues/comments/904'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_the_searches_are_read_up_to_the_extra_hit[AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-second-search] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1562: in test_the_searches_are_read_up_to_the_extra_hit
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-second-search: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728952B50>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-second-search', criteria=('AC-3.1',), argv=('is...st'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1488: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B7F7250>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read', criteria=('AC-1.3', 'AC-3.1'), argv=('issue'...43, path='/repos/o/r/issues/comments/905'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_the_searches_are_read_up_to_the_extra_hit[AC-3.1/exit-0/the-limit-met-part-way-through-a-later-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1562: in test_the_searches_are_read_up_to_the_extra_hit
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.1/exit-0/the-limit-met-part-way-through-a-later-page: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728950D50>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.1/exit-0/the-limit-met-part-way-through-a-later-page', criteria=('AC-3.1',), argv=('issue', 'sea...ue'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/label-in-another-case-admitted] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/label-in-another-case-admitted: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B7F5350>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/label-in-another-case-admitted', criteria=('AC-1.4', 'AC-2.7'), argv=('issue', 'search'...el:"help wanted"'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207286D7200>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more', criteria=('AC-1.1', 'AC-3.2'), ar...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/author-in-another-case-admitted] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/author-in-another-case-admitted: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B3BF200>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/author-in-another-case-admitted', criteria=('AC-1.4', 'AC-2.7'), argv=('issue', 'search...e author:octocat'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002072890DD60>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search', criteria=('AC-3.1', 'AC-3.2'), a...ue'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/created-from-an-offset-its-instant-included] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/created-from-an-offset-its-instant-included: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B7ADB80>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/created-from-an-offset-its-instant-included', criteria=('AC-1.4', 'AC-2.7'), argv=('iss...1T00:00:00+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/more-hits-than-the-limit] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/more-hits-than-the-limit: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728880AD0>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/more-hits-than-the-limit', criteria=('AC-3.2', 'AC-3.3'), argv=('issue', 'search', 'nee...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/created-to-a-date-its-last-second-included] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/created-to-a-date-its-last-second-included: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B6D3150>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/created-to-a-date-its-last-second-included', criteria=('AC-1.4', 'AC-2.7'), argv=('issu...9T23:59:59+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/every-filter-on-both-item-searches] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-0/every-filter-on-both-item-searches: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B719390>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.4/exit-0/every-filter-on-both-item-searches', criteria=('AC-1.4', 'AC-2.7'), argv=('issue', 'sea...19T23:59:59+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/exactly-the-limit-and-no-further-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/exactly-the-limit-and-no-further-page: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207288810F0>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/exactly-the-limit-and-no-further-page', criteria=('AC-3.2',), argv=('issue', 'search', ...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-10/an-author-holding-a-space-prints-no-other-author] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-10/an-author-holding-a-space-prints-no-other-author: exit 2, not 10; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 10
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B52A8F0>).exit_code
+E    +  and   10 = SearchCase(name='AC-1.4/exit-10/an-author-holding-a-space-prints-no-other-author', criteria=('AC-1.4',), argv=('issue'... author:octo cat'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/result-cap-of-the-second-search-alone] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/result-cap-of-the-second-search-alone: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728688EF0>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/result-cap-of-the-second-search-alone', criteria=('AC-3.2',), argv=('issue', 'search', ...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-10/a-label-holding-a-quote-prints-no-other-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1499: in test_the_filters_narrow_the_query_and_every_answered_item
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.4/exit-10/a-label-holding-a-quote-prints-no-other-label: exit 2, not 10; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 10
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B9BC710>).exit_code
+E    +  and   10 = SearchCase(name='AC-1.4/exit-10/a-label-holding-a-quote-prints-no-other-label', criteria=('AC-1.4',), argv=('issue', '... label:"wontfix"'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/result-cap-at-the-cap-page-no-further-page-asked] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/result-cap-at-the-cap-page-no-further-page-asked: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728B847D0>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/result-cap-at-the-cap-page-no-further-page-asked', criteria=('AC-3.2',), argv=('issue',...e'], 'per_page': ['100'], 'page': ['10']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B97AF90>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id', criteria=('AC-1.3', 'AC-2.2'), argv...43, path='/repos/o/r/issues/comments/902'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/a-page-answering-incomplete-results] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/a-page-answering-incomplete-results: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728ABB1D0>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/a-page-answering-incomplete-results', criteria=('AC-3.2',), argv=('issue', 'search', 'n...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/an-open-issue-is-open] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.2/exit-0/an-open-issue-is-open: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B961180>).exit_code
+E    +  and   0 = SearchCase(name='AC-2.2/exit-0/an-open-issue-is-open', criteria=('AC-2.2',), argv=('issue', 'search', 'needle', '--kin...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/the-limit-and-incomplete-results] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1573: in test_the_cut_names_why_the_forge_holds_more
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/the-limit-and-incomplete-results: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728B70F70>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/the-limit-and-incomplete-results', criteria=('AC-3.2',), argv=('issue', 'search', 'need...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/a-closed-issue-is-closed] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.2/exit-0/a-closed-issue-is-closed: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B99F280>).exit_code
+E    +  and   0 = SearchCase(name='AC-2.2/exit-0/a-closed-issue-is-closed', criteria=('AC-2.2',), argv=('issue', 'search', 'needle', '--...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+___ test_a_cut_leaves_the_exit_code[AC-3.2/exit-0/more-hits-than-the-limit] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1582: in test_a_cut_leaves_the_exit_code
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.2/exit-0/more-hits-than-the-limit: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728B8F750>).exit_code
+E    +  and   0 = SearchCase(name='AC-3.2/exit-0/more-hits-than-the-limit', criteria=('AC-3.2', 'AC-3.3'), argv=('issue', 'search', 'nee...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/an-open-pull-request-is-open] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.2/exit-0/an-open-pull-request-is-open: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B867C50>).exit_code
+E    +  and   0 = SearchCase(name='AC-2.2/exit-0/an-open-pull-request-is-open', criteria=('AC-2.2',), argv=('issue', 'search', 'needle',... is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_a_cut_leaves_the_exit_code[AC-3.3/exit-10/no-hit-with-incomplete-results] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1582: in test_a_cut_leaves_the_exit_code
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.3/exit-10/no-hit-with-incomplete-results: exit 2, not 10; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 10
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728B0BC50>).exit_code
+E    +  and   10 = SearchCase(name='AC-3.3/exit-10/no-hit-with-incomplete-results', criteria=('AC-3.3',), argv=('issue', 'search', 'needl...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/a-closed-unmerged-pull-request-is-closed] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.2/exit-0/a-closed-unmerged-pull-request-is-closed: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2BB24550>).exit_code
+E    +  and   0 = SearchCase(name='AC-2.2/exit-0/a-closed-unmerged-pull-request-is-closed', criteria=('AC-2.2',), argv=('issue', 'search... is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_a_cut_leaves_the_exit_code[AC-3.3/exit-1/an-error-after-the-page-that-set-a-cut] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1582: in test_a_cut_leaves_the_exit_code
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-3.3/exit-1/an-error-after-the-page-that-set-a-cut: exit 2, not 1; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 1
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207289BC5F0>).exit_code
+E    +  and   1 = SearchCase(name='AC-3.3/exit-1/an-error-after-the-page-that-set-a-cut', criteria=('AC-3.3',), argv=('issue', 'search',...ue'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/a-merged-pull-request-is-merged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.2/exit-0/a-merged-pull-request-is-merged: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC293ADBE0>).exit_code
+E    +  and   0 = SearchCase(name='AC-2.2/exit-0/a-merged-pull-request-is-merged', criteria=('AC-2.2',), argv=('issue', 'search', 'needl... is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+__ test_the_commit_search[AC-4.1/exit-0/kind-commit-sends-the-commit-search] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1592: in test_the_commit_search
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-4.1/exit-0/kind-commit-sends-the-commit-search: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x00000207263DDBE0>).exit_code
+E    +  and   0 = SearchCase(name='AC-4.1/exit-0/kind-commit-sends-the-commit-search', criteria=('AC-4.1', 'AC-2.7', 'AC-2.2'), argv=('i...ery={'q': ['needle repo:o/r'], 'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'),)).exit_code
+_ test_every_hit_holds_d8s_keys_and_d7s_state[AC-4.1/exit-0/kind-commit-sends-the-commit-search] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1509: in test_every_hit_holds_d8s_keys_and_d7s_state
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-4.1/exit-0/kind-commit-sends-the-commit-search: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B8B0C50>).exit_code
+E    +  and   0 = SearchCase(name='AC-4.1/exit-0/kind-commit-sends-the-commit-search', criteria=('AC-4.1', 'AC-2.7', 'AC-2.2'), argv=('i...ery={'q': ['needle repo:o/r'], 'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'),)).exit_code
+__ test_the_commit_search[AC-4.2/exit-0/commits-over-two-pages-one-hit-each] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1592: in test_the_commit_search
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-4.2/exit-0/commits-over-two-pages-one-hit-each: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728C64FD0>).exit_code
+E    +  and   0 = SearchCase(name='AC-4.2/exit-0/commits-over-two-pages-one-hit-each', criteria=('AC-4.2',), argv=('issue', 'search', 'n...edle repo:o/r'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_a_hit_exits_0_and_no_hit_exits_10[AC-1.1/exit-0/both-item-searches-one-hit-each] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1522: in test_a_hit_exits_0_and_no_hit_exits_10
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.1/exit-0/both-item-searches-one-hit-each: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B89BA50>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.1/exit-0/both-item-searches-one-hit-each', criteria=('AC-1.1', 'AC-2.3'), argv=('issue', 'search...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_commit_search[AC-4.2/exit-0/the-limit-met-on-the-second-commit-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1592: in test_the_commit_search
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-4.2/exit-0/the-limit-met-on-the-second-commit-page: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002072894BCD0>).exit_code
+E    +  and   0 = SearchCase(name='AC-4.2/exit-0/the-limit-met-on-the-second-commit-page', criteria=('AC-4.2',), argv=('issue', 'search'...edle repo:o/r'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_a_hit_exits_0_and_no_hit_exits_10[AC-2.4/exit-10/no-hit-in-either-search] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1522: in test_a_hit_exits_0_and_no_hit_exits_10
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.4/exit-10/no-hit-in-either-search: exit 2, not 10; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 10
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2BA38210>).exit_code
+E    +  and   10 = SearchCase(name='AC-2.4/exit-10/no-hit-in-either-search', criteria=('AC-2.4',), argv=('issue', 'search', 'needle'), ex...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+_ test_the_commit_search[AC-4.2/exit-0/a-commit-page-answering-incomplete-results] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1592: in test_the_commit_search
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-4.2/exit-0/a-commit-page-answering-incomplete-results: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000020728B28130>).exit_code
+E    +  and   0 = SearchCase(name='AC-4.2/exit-0/a-commit-page-answering-incomplete-results', criteria=('AC-4.2',), argv=('issue', 'sear...ery={'q': ['needle repo:o/r'], 'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'),)).exit_code
+__ test_the_usage_entry_names_the_options_the_exit_codes_and_the_forge_rules __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_issue_search.py:1681: in test_the_usage_entry_names_the_options_the_exit_codes_and_the_forge_rules
+    assert verb is not None, f"the `{ISSUE}` group of {fx.PRODUCT_SCRIPT} has no `{VERB_SEARCH}` verb"
+E   AssertionError: the `issue` group of D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\github_wrapper.py has no `search` verb
+E   assert None is not None
+____________ test_no_kind_searches_issues_merge_requests_and_notes ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:531: in test_no_kind_searches_issues_merge_requests_and_notes
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/the-first-page-of-the-first-search-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1542: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.6/exit-1/the-first-page-of-the-first-search-fails: exit 2, not 1; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 1
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC297E9FD0>).exit_code
+E    +  and   1 = SearchCase(name='AC-2.6/exit-1/the-first-page-of-the-first-search-fails', criteria=('AC-2.6',), argv=('issue', 'search...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+___ test_every_scope_is_sent_even_when_the_first_holds_more_than_the_limit ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:553: in test_every_scope_is_sent_even_when_the_first_holds_more_than_the_limit
+    assert_search(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-later-page-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1542: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.6/exit-1/a-later-page-fails: exit 2, not 1; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 1
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B839310>).exit_code
+E    +  and   1 = SearchCase(name='AC-2.6/exit-1/a-later-page-fails', criteria=('AC-2.6',), argv=('issue', 'search', 'needle'), exit_cod...ue'], 'per_page': ['100'], 'page': ['2']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+__________ test_a_kind_searches_its_scope_and_the_notes_on_it[issue] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:627: in test_a_kind_searches_its_scope_and_the_notes_on_it
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in case.answers], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+___________ test_a_kind_searches_its_scope_and_the_notes_on_it[pr] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:627: in test_a_kind_searches_its_scope_and_the_notes_on_it
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in case.answers], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-issues-get-comment-read-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1542: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.6/exit-1/an-issues-get-comment-read-fails: exit 2, not 1; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 1
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B862C30>).exit_code
+E    +  and   1 = SearchCase(name='AC-2.6/exit-1/an-issues-get-comment-read-fails', criteria=('AC-2.6',), argv=('issue', 'search', 'need...43, path='/repos/o/r/issues/comments/905'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_______ test_a_note_that_is_no_comment_or_has_no_parent_prints_nothing ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:659: in test_a_note_that_is_no_comment_or_has_no_parent_prints_nothing
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/the-first-page-of-the-commit-search-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1542: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-2.6/exit-1/the-first-page-of-the-commit-search-fails: exit 2, not 1; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 1
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2B863A10>).exit_code
+E    +  and   1 = SearchCase(name='AC-2.6/exit-1/the-first-page-of-the-commit-search-fails', criteria=('AC-2.6',), argv=('issue', 'searc...ery={'q': ['needle repo:o/r'], 'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'),)).exit_code
+_ test_each_filter_admits_only_the_items_and_note_parents_it_matches[label-exactly] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:757: in test_each_filter_admits_only_the_items_and_note_parents_it_matches
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in FILTER_ANSWERS], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_every_kind_and_filter_exits_0[AC-1.2/exit-0/kind-issue-sends-the-issue-search-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.2/exit-0/kind-issue-sends-the-issue-search-only: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2BB2C1D0>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.2/exit-0/kind-issue-sends-the-issue-search-only', criteria=('AC-1.2', 'AC-2.7'), argv=('issue', ...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_each_filter_admits_only_the_items_and_note_parents_it_matches[author-casefolded] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:757: in test_each_filter_admits_only_the_items_and_note_parents_it_matches
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in FILTER_ANSWERS], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_every_kind_and_filter_exits_0[AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1551: in test_every_kind_and_filter_exits_0
+    ran = judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1451: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r..., release, label-add, label-remove, assign)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x000002DC2BB2CE90>).exit_code
+E    +  and   0 = SearchCase(name='AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only', criteria=('AC-1.2', 'AC-2.7'), argv=('issu... is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+_ test_each_filter_admits_only_the_items_and_note_parents_it_matches[created-from-inclusive] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:757: in test_each_filter_admits_only_the_items_and_note_parents_it_matches
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in FILTER_ANSWERS], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_each_filter_admits_only_the_items_and_note_parents_it_matches[created-to-inclusive] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:757: in test_each_filter_admits_only_the_items_and_note_parents_it_matches
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in FILTER_ANSWERS], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_each_filter_admits_only_the_items_and_note_parents_it_matches[all-four] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:757: in test_each_filter_admits_only_the_items_and_note_parents_it_matches
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in FILTER_ANSWERS], hits=case.hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+______ test_each_gitlab_state_prints_its_vocabulary_state[issue-opened] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:819: in test_each_gitlab_state_prints_its_vocabulary_state
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+______ test_each_gitlab_state_prints_its_vocabulary_state[issue-closed] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:819: in test_each_gitlab_state_prints_its_vocabulary_state
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_the_marker_refuses_an_origin_without_the_prefix[issue-search-product-origin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_wrapper_marker.py:295: in test_the_marker_refuses_an_origin_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and {origin.shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and Bestehorn/SoftwareFactoryFramework: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+__ test_each_gitlab_state_prints_its_vocabulary_state[merge-request-opened] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:819: in test_each_gitlab_state_prints_its_vocabulary_state
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_the_marker_refuses_an_origin_without_the_prefix[issue-search-userinfo-origin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_wrapper_marker.py:295: in test_the_marker_refuses_an_origin_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and {origin.shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and example.com/repo: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+__ test_each_gitlab_state_prints_its_vocabulary_state[merge-request-closed] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:819: in test_each_gitlab_state_prints_its_vocabulary_state
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_the_marker_refuses_an_origin_without_the_prefix[issue-search-inner-prefix-origin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_wrapper_marker.py:295: in test_the_marker_refuses_an_origin_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and {origin.shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and Bestehorn/x-sff-test-y: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_an_origin_without_the_prefix[issue-search-trailing-prefix-origin] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_wrapper_marker.py:295: in test_the_marker_refuses_an_origin_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and {origin.shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and o/repo-sff-test-: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+__ test_each_gitlab_state_prints_its_vocabulary_state[merge-request-merged] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:819: in test_each_gitlab_state_prints_its_vocabulary_state
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+__ test_each_gitlab_state_prints_its_vocabulary_state[merge-request-locked] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:819: in test_each_gitlab_state_prints_its_vocabulary_state
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_________________ test_no_hit_exits_10_with_an_empty_document _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:838: in test_no_hit_exits_10_with_an_empty_document
+    assert_search(run=run, code=EXIT_NO_HIT, urls=[answer.url for answer in answers], hits=(), cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 10: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 10
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+____ test_a_failed_request_exits_1_with_nothing_printed[first-search-page] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:958: in test_a_failed_request_exits_1_with_nothing_printed
+    assert run.code == EXIT_HOST_FAILURE, f"a failed request exits {EXIT_HOST_FAILURE}: {run.described()}"
+E   AssertionError: a failed request exits 1: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 1
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+____ test_a_failed_request_exits_1_with_nothing_printed[later-search-page] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:958: in test_a_failed_request_exits_1_with_nothing_printed
+    assert run.code == EXIT_HOST_FAILURE, f"a failed request exits {EXIT_HOST_FAILURE}: {run.described()}"
+E   AssertionError: a failed request exits 1: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 1
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_______ test_a_failed_request_exits_1_with_nothing_printed[parent-list] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:958: in test_a_failed_request_exits_1_with_nothing_printed
+    assert run.code == EXIT_HOST_FAILURE, f"a failed request exits {EXIT_HOST_FAILURE}: {run.described()}"
+E   AssertionError: a failed request exits 1: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 1
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_a_failed_request_exits_1_with_nothing_printed[retrieve-a-commit-after-the-limits-cut] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:958: in test_a_failed_request_exits_1_with_nothing_printed
+    assert run.code == EXIT_HOST_FAILURE, f"a failed request exits {EXIT_HOST_FAILURE}: {run.described()}"
+E   AssertionError: a failed request exits 1: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 1
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_________ test_every_page_is_read_up_to_the_extra_hit_and_no_further __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1016: in test_every_page_is_read_up_to_the_extra_hit_and_no_further
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=(CUT_LIMIT,))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+______ test_a_full_page_of_system_notes_ends_the_read_at_three_requests _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1046: in test_a_full_page_of_system_notes_ends_the_read_at_three_requests
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=(CUT_LIMIT,))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_the_cut_names_the_limit_only_when_more_hits_are_held[more-hits-than-the-limit] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1075: in test_the_cut_names_the_limit_only_when_more_hits_are_held
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=cut)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_the_cut_names_the_limit_only_when_more_hits_are_held[exactly-the-limit-and-no-further-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1075: in test_the_cut_names_the_limit_only_when_more_hits_are_held
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=cut)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+______________ test_a_commit_search_sends_the_commits_scope_only ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1097: in test_a_commit_search_sends_the_commits_scope_only
+    assert_search(run=run, code=EXIT_OK, urls=[answer.url for answer in answers], hits=hits, cut=())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+__________ test_commits_over_two_pages_give_one_hit_each[limit-two] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1131: in test_commits_over_two_pages_give_one_hit_each
+    assert_search(run=run, code=EXIT_OK, urls=urls, hits=hits, cut=cut)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+________ test_commits_over_two_pages_give_one_hit_each[default-limit] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1131: in test_commits_over_two_pages_give_one_hit_each
+    assert_search(run=run, code=EXIT_OK, urls=urls, hits=hits, cut=cut)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:469: in assert_search
+    assert run.code == code, f"`issue search` exits {code}: {run.described()}"
+E   AssertionError: `issue search` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument acti... list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", sent=()).code
+_ test_the_usage_entry_names_the_options_the_exit_codes_and_each_forges_rules _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_issue_search.py:1218: in test_the_usage_entry_names_the_options_the_exit_codes_and_each_forges_rules
+    assert verb is not None, f"the `{GROUP_NAME}` group of {fixtures.WRAPPER_FILE.name} has no `{VERB_NAME}` (D1)"
+E   AssertionError: the `issue` group of gitlab_wrapper.py has no `search` (D1)
+E   assert None is not None
+___________ test_the_exit_codes_paragraph_names_10_for_issue_search ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_issue_search.py:1247: in test_the_exit_codes_paragraph_names_10_for_issue_search
+    assert TEN_NAMES_SEARCH.search(string=paragraph) is not None, (
+E   AssertionError: no clause of the Exit codes paragraph of gitlab_wrapper.py names 10 for `issue search` (design.md D9): Exit codes: 0 done; 1 a GitLab API error, a refused claim or a refused config/gitlab.json (the reason on standard error); 2 a usage error, a refused `call`, or a project the test marker refuses: while the interpreter runs with `-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with it), a config/gitlab.json whose project_id is not a <namespace>/sff-test-* path is refused before any request or steward, the reason on standard error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The delivery verbs (`enqueue-pr` to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit code (0 accepted, 4 refused with the reason printed); on a host that is not the queue's (config/delivery.json `host`) they refuse with 2. Results go to standard output (JSON, or the job traces of `pipeline log`); diagnostics go to standard error.
+E   assert None is not None
+E    +  where None = <built-in method search of re.Pattern object at 0x00000207281A8490>(string='Exit codes: 0 done; 1 a GitLab API error, a refused claim or a refused config/gitlab.json (the reason on standard err...e with 2. Results go to standard output (JSON, or the job traces of `pipeline log`); diagnostics go to standard error.')
+E    +    where <built-in method search of re.Pattern object at 0x00000207281A8490> = re.compile('(?<![0-9])10(?![0-9])[^;]*issue search').search
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-numeric-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project 1234: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-numeric-text] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project 1234: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-product-project] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project Bestehorn/SoftwareFactoryFramework: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-test-group-unprefixed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project bestehorn-sff-test/other: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-prefix-without-namespace] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project sff-test-x: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-inner-prefix] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project Bestehorn/x-sff-test-y: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-under-an-ephemeral-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:286: in test_the_marker_refuses_a_project_without_the_prefix
+    assert len(naming) == 1, f"no single log record names {MARKER_OPTION} and the project {shown}: {messages}"
+E   AssertionError: no single log record names sff_test_marker and the project bestehorn-sff-test/sff-test-x/other: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_the_marker_refuses_a_project_without_the_prefix[issue-search-no-config] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_wrapper_marker.py:278: in test_the_marker_refuses_a_project_without_the_prefix
+    assert run.exit_code == expected_exit, outcome_of(run=run)
+E   AssertionError: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n"; requests []
+E   assert 2 == 1
+E    +  where 2 = Run(exit_code=2, stdout='', stderr="usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: ar...t, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", requests=()).exit_code
+____________ test_both_entry_scripts_build_one_issue_search_parser ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:716: in test_both_entry_scripts_build_one_issue_search_parser
+    github_verb = _search_verb(
+src\payload\test\test_github_api_search_contract.py:674: in _search_verb
+    assert verb is not None, f"{entry}'s `{ISSUE_GROUP}` group holds no `{SEARCH_VERB}` verb (D1)"
+E   AssertionError: github_wrapper.py's `issue` group holds no `search` verb (D1)
+E   assert None is not None
+______ test_equivalent_fakes_print_one_document_on_both_forges[no-kind] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:1221: in test_equivalent_fakes_print_one_document_on_both_forges
+    assert github.exit_code == EXIT_OK, (
+E   AssertionError: both exit 2, not 0: github_wrapper.py: exit 2, stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n", log []; gitlab_wrapper.py: exit 2, stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", log []
+E   assert 2 == 0
+E    +  where 2 = WrapperRun(entry='github_wrapper.py', exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-che...ommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n", log=()).exit_code
+____ test_equivalent_fakes_print_one_document_on_both_forges[kind-commit] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:1221: in test_equivalent_fakes_print_one_document_on_both_forges
+    assert github.exit_code == EXIT_OK, (
+E   AssertionError: both exit 2, not 0: github_wrapper.py: exit 2, stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n", log []; gitlab_wrapper.py: exit 2, stderr "usage: gitlab_wrapper.py issue [-h] action ...\ngitlab_wrapper.py issue: error: argument action: invalid choice: 'search' (choose from list, show, create, comment, start, claim-check, release, label-add, label-remove, assign, close, reopen)\n", log []
+E   assert 2 == 0
+E    +  where 2 = WrapperRun(entry='github_wrapper.py', exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-che...ommand: invalid choice: 'search' (choose from claim-check, start, release, label-add, label-remove, assign)\n", log=()).exit_code
+_ test_an_item_gives_its_item_hit_unless_only_comments_matched_and_one_hit_per_matched_comment _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:1102: in test_an_item_gives_its_item_hit_unless_only_comments_matched_and_one_hit_per_matched_comment
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:1153: in test_an_item_gives_its_item_hit_unless_only_comments_matched_and_one_hit_per_matched_comment
+    github_item_hits = _named(contract=_issue_search(), name=GITHUB_ITEM_HITS)
+                                       ^^^^^^^^^^^^^^^
+test\test_github_api_issue_search_properties.py:1065: in _issue_search
+    assert ISSUE_SEARCH_FILE.is_file(), f"{ISSUE_SEARCH_FILE.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: src/payload/scripts/github_api/commands/_issue_search.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-84/src/payload/scripts/github_api/commands/_issue_search.py').is_file
+E   (note: 7 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_an_item_gives_its_item_hit_unless_only_comments_matched_and_one_hit_per_matched_comment(
+E       case=ItemCase(number=132,
+E        pull_request=False,
+E        state='open',
+E        merged=False,
+E        title='The loop files a duplicate defect',
+E        matches=()),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_item_searches_sent_for_each_kind[AC-1.1/exit-0/both-item-searches-one-hit-each]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.4/exit-0/label-in-another-case-admitted]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.4/exit-0/author-in-another-case-admitted]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_item_searches_sent_for_each_kind[AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.4/exit-0/created-from-an-offset-its-instant-included]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_item_searches_sent_for_each_kind[AC-1.2/exit-0/kind-issue-sends-the-issue-search-only]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_item_searches_sent_for_each_kind[AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.4/exit-0/created-to-a-date-its-last-second-included]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.4/exit-0/every-filter-on-both-item-searches]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/a-comment-only-match-prints-its-comment-hit-alone]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-4.1/exit-0/kind-commit-sends-the-commit-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_searches_are_read_up_to_the_extra_hit[AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/an-item-with-no-text-match-prints-its-item-hit]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_searches_are_read_up_to_the_extra_hit[AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/comment-hits-of-both-kinds-in-round-order]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_searches_are_read_up_to_the_extra_hit[AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-second-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/a-comment-hit-past-the-limit-is-not-read]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_searches_are_read_up_to_the_extra_hit[AC-3.1/exit-0/the-limit-met-part-way-through-a-later-page]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/label-in-another-case-admitted]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-1.1/exit-0/both-sent-with-limit-one-while-the-first-holds-more]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/author-in-another-case-admitted]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.1/exit-0/the-extra-hit-on-the-second-page-of-the-first-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/created-from-an-offset-its-instant-included]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/more-hits-than-the-limit]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/created-to-a-date-its-last-second-included]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-0/every-filter-on-both-item-searches]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/exactly-the-limit-and-no-further-page]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-10/an-author-holding-a-space-prints-no-other-author]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/result-cap-of-the-second-search-alone]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-10/a-label-holding-a-quote-prints-no-other-label]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/result-cap-at-the-cap-page-no-further-page-asked]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-1.3/exit-0/the-item-hit-then-one-comment-hit-per-distinct-id]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/a-page-answering-incomplete-results]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/an-open-issue-is-open]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_cut_names_why_the_forge_holds_more[AC-3.2/exit-0/the-limit-and-incomplete-results]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/a-closed-issue-is-closed]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_cut_leaves_the_exit_code[AC-3.2/exit-0/more-hits-than-the-limit]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/an-open-pull-request-is-open]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_cut_leaves_the_exit_code[AC-3.3/exit-10/no-hit-with-incomplete-results]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/a-closed-unmerged-pull-request-is-closed]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_cut_leaves_the_exit_code[AC-3.3/exit-1/an-error-after-the-page-that-set-a-cut]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-2.2/exit-0/a-merged-pull-request-is-merged]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_commit_search[AC-4.1/exit-0/kind-commit-sends-the-commit-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_hit_holds_d8s_keys_and_d7s_state[AC-4.1/exit-0/kind-commit-sends-the-commit-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_commit_search[AC-4.2/exit-0/commits-over-two-pages-one-hit-each]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_hit_exits_0_and_no_hit_exits_10[AC-1.1/exit-0/both-item-searches-one-hit-each]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_commit_search[AC-4.2/exit-0/the-limit-met-on-the-second-commit-page]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_hit_exits_0_and_no_hit_exits_10[AC-2.4/exit-10/no-hit-in-either-search]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_commit_search[AC-4.2/exit-0/a-commit-page-answering-incomplete-results]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_usage_entry_names_the_options_the_exit_codes_and_the_forge_rules
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_no_kind_searches_issues_merge_requests_and_notes
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/the-first-page-of-the-first-search-fails]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_every_scope_is_sent_even_when_the_first_holds_more_than_the_limit
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-later-page-fails]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_kind_searches_its_scope_and_the_notes_on_it[issue]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_kind_searches_its_scope_and_the_notes_on_it[pr]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-issues-get-comment-read-fails]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_note_that_is_no_comment_or_has_no_parent_prints_nothing
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/the-first-page-of-the-commit-search-fails]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_filter_admits_only_the_items_and_note_parents_it_matches[label-exactly]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.2/exit-0/kind-issue-sends-the-issue-search-only]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_filter_admits_only_the_items_and_note_parents_it_matches[author-casefolded]
+FAILED src/payload/test/test_github_api_issue_search.py::test_every_kind_and_filter_exits_0[AC-1.2/exit-0/kind-pr-sends-the-pull-request-search-only]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_filter_admits_only_the_items_and_note_parents_it_matches[created-from-inclusive]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_filter_admits_only_the_items_and_note_parents_it_matches[created-to-inclusive]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_filter_admits_only_the_items_and_note_parents_it_matches[all-four]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_gitlab_state_prints_its_vocabulary_state[issue-opened]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_gitlab_state_prints_its_vocabulary_state[issue-closed]
+FAILED src/payload/test/test_github_wrapper_marker.py::test_the_marker_refuses_an_origin_without_the_prefix[issue-search-product-origin]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_gitlab_state_prints_its_vocabulary_state[merge-request-opened]
+FAILED src/payload/test/test_github_wrapper_marker.py::test_the_marker_refuses_an_origin_without_the_prefix[issue-search-userinfo-origin]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_gitlab_state_prints_its_vocabulary_state[merge-request-closed]
+FAILED src/payload/test/test_github_wrapper_marker.py::test_the_marker_refuses_an_origin_without_the_prefix[issue-search-inner-prefix-origin]
+FAILED src/payload/test/test_github_wrapper_marker.py::test_the_marker_refuses_an_origin_without_the_prefix[issue-search-trailing-prefix-origin]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_gitlab_state_prints_its_vocabulary_state[merge-request-merged]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_each_gitlab_state_prints_its_vocabulary_state[merge-request-locked]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_no_hit_exits_10_with_an_empty_document
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_failed_request_exits_1_with_nothing_printed[first-search-page]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_failed_request_exits_1_with_nothing_printed[later-search-page]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_failed_request_exits_1_with_nothing_printed[parent-list]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_failed_request_exits_1_with_nothing_printed[retrieve-a-commit-after-the-limits-cut]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_every_page_is_read_up_to_the_extra_hit_and_no_further
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_full_page_of_system_notes_ends_the_read_at_three_requests
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_the_cut_names_the_limit_only_when_more_hits_are_held[more-hits-than-the-limit]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_the_cut_names_the_limit_only_when_more_hits_are_held[exactly-the-limit-and-no-further-page]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_commit_search_sends_the_commits_scope_only
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_commits_over_two_pages_give_one_hit_each[limit-two]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_commits_over_two_pages_give_one_hit_each[default-limit]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_the_usage_entry_names_the_options_the_exit_codes_and_each_forges_rules
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_the_exit_codes_paragraph_names_10_for_issue_search
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-numeric-id]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-numeric-text]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-product-project]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-test-group-unprefixed]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-prefix-without-namespace]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-inner-prefix]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-under-an-ephemeral-path]
+FAILED src/payload/test/test_gitlab_wrapper_marker.py::test_the_marker_refuses_a_project_without_the_prefix[issue-search-no-config]
+FAILED src/payload/test/test_github_api_search_contract.py::test_both_entry_scripts_build_one_issue_search_parser
+FAILED src/payload/test/test_github_api_search_contract.py::test_equivalent_fakes_print_one_document_on_both_forges[no-kind]
+FAILED src/payload/test/test_github_api_search_contract.py::test_equivalent_fakes_print_one_document_on_both_forges[kind-commit]
+FAILED test/test_github_api_issue_search_properties.py::test_an_item_gives_its_item_hit_unless_only_comments_matched_and_one_hit_per_matched_comment
+====================== 103 failed, 253 passed in 15.96s =======================
+exit=1

@@ -384,6 +384,158 @@ def test_link_pages_send_the_given_accept(fake: Any, sleep: RecordingSleep) -> N
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# #84 AC-3.1 — page_responses: each page's whole response, each rel=next target as given, one page at a time
+# ---------------------------------------------------------------------------------------------------------------------
+
+ACCEPT_TEXT_MATCH = "application/vnd.github.text-match+json"
+FIELD_INCOMPLETE_RESULTS = "incomplete_results"
+FIELD_ITEMS = "items"
+#: A response header the host sends in mixed case; ``Response.headers`` names it lower-cased, as ``HEADER_RESOURCE``.
+HEADER_RESOURCE_SENT = "X-RateLimit-Resource"
+RESOURCE_SEARCH = "search"
+SEARCH_PATH = "/search/issues"
+SEARCH_URL = f"{API}{SEARCH_PATH}"
+SEARCH_TERMS = "flaky repo:o/r is:issue"
+#: ``q`` (``SEARCH_TERMS``) and ``per_page`` as ``urlencode`` writes them in the first page's URL.
+SEARCH_QUERY_TEXT = "q=flaky+repo%3Ao%2Fr+is%3Aissue&per_page=2"
+
+
+def _search_page_url(*, page: int) -> str:
+    return f"{SEARCH_URL}?{SEARCH_QUERY_TEXT}&page={page}"
+
+
+SEARCH_CASE = LinkCase(
+    name="search-pages",
+    path=SEARCH_PATH,
+    query=(("q", SEARCH_TERMS), ("per_page", 2)),
+    pages=(
+        Page(
+            url=f"{SEARCH_URL}?{SEARCH_QUERY_TEXT}",
+            items=numbered(1, 2),
+            link=f'<{_search_page_url(page=2)}>; rel="next"',
+        ),
+        Page(
+            url=_search_page_url(page=2),
+            items=numbered(3, 4),
+            link=f'<{_search_page_url(page=1)}>; rel="prev", <{_search_page_url(page=3)}>; rel="next"',
+        ),
+        Page(url=_search_page_url(page=3), items=numbered(5), link=f'<{_search_page_url(page=2)}>; rel="prev"'),
+    ),
+)
+
+
+def page_reader(*, transport: Any) -> Any:
+    """``transport.page_responses``; while the method is not written, the calling test fails on this assertion."""
+    assert callable(getattr(transport, "page_responses", None)), "Transport.page_responses is not written"
+    return transport.page_responses
+
+
+def _route_search_pages(*, fake: Any, case: LinkCase) -> List[Any]:
+    """Route each page of ``case`` as a search page and return the replies in page order: the page's items under
+    ``items`` beside the ``total_count`` and ``incomplete_results`` that ``Transport.pages`` drops (the last page's
+    ``incomplete_results`` true), and a header sent in mixed case beside the page's ``link``."""
+    last = len(case.pages) - 1
+    replies = [
+        fx.Reply(
+            body={
+                FIELD_TOTAL_COUNT: len(case.items()),
+                FIELD_INCOMPLETE_RESULTS: index == last,
+                FIELD_ITEMS: list(page.items),
+            },
+            headers={**page.headers(), HEADER_RESOURCE_SENT: RESOURCE_SEARCH},
+        )
+        for index, page in enumerate(case.pages)
+    ]
+    for page, reply in zip(case.pages, replies):
+        fake.route(method=METHOD_GET, url=page.url, replies=[reply])
+    return replies
+
+
+@pytest.mark.parametrize("case", LINK_CASES + (SEARCH_CASE,) + REFUSED_CASES, ids=lambda case: case.name)
+def test_page_responses_yield_each_whole_page_following_next_as_given(
+    case: LinkCase, fake: Any, sleep: RecordingSleep
+) -> None:
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    read = page_reader(transport=transport)
+    replies = _route_search_pages(fake=fake, case=case)
+
+    responses = read(path=case.path, query=dict(case.query), api_version=VERSION_NEXT, accept=ACCEPT_TEXT_MATCH)
+    received: List[Any] = []
+    if case.refused:
+        with pytest.raises(api.errors.GitHubAPIError):
+            for response in responses:
+                received.append(response)
+    else:
+        received.extend(responses)
+    assert all(isinstance(response, api.transport.Response) for response in received), "a Response per page"
+    seen = [
+        (
+            response.status,
+            response.url,
+            response.body,
+            response.json(),
+            response.headers.get(HEADER_LINK),
+            response.headers.get(HEADER_RESOURCE),
+        )
+        for response in received
+    ]
+    assert seen == [
+        (200, page.url, reply.encoded(), reply.body, page.link, RESOURCE_SEARCH)
+        for page, reply in zip(case.pages, replies)
+    ], "every page whole: its status, the URL sent, its bytes and every body field, its headers by lower-cased name"
+    assert fake.urls() == [page.url for page in case.pages], "the first URL, then each rel=next target byte for byte"
+    sent = [
+        (
+            request.header(name=HEADER_ACCEPT),
+            request.header(name=HEADER_API_VERSION),
+            request.header(name=HEADER_AUTHORIZATION),
+        )
+        for request in fake.requests
+    ]
+    assert sent == [(ACCEPT_TEXT_MATCH, VERSION_NEXT, BEARER)] * len(case.pages), "the given Accept and API version"
+
+
+def test_page_responses_send_a_page_only_when_the_previous_one_is_used_up(fake: Any, sleep: RecordingSleep) -> None:
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    read = page_reader(transport=transport)
+    replies = _route_search_pages(fake=fake, case=SEARCH_CASE)
+    urls = [page.url for page in SEARCH_CASE.pages]
+
+    responses = iter(
+        read(path=SEARCH_PATH, query=dict(SEARCH_CASE.query), api_version=VERSION_DEFAULT, accept=ACCEPT_TEXT_MATCH)
+    )
+    assert fake.requests == [], "nothing is sent before the first page is asked for"
+    for asked, reply in enumerate(replies, start=1):
+        response = next(responses)
+        assert fake.urls() == urls[:asked], "each page asked for sends one request, its own, and no page beyond it"
+        assert response.json() == reply.body, "the page that request answered"
+    with pytest.raises(StopIteration):
+        next(responses)
+    assert fake.urls() == urls, "the last page links no next page, so nothing more is sent"
+    assert [request.header(name=HEADER_API_VERSION) for request in fake.requests] == [VERSION_DEFAULT] * len(urls)
+
+
+def test_page_responses_refuse_an_unsupported_api_version_before_sending(fake: Any, sleep: RecordingSleep) -> None:
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    read = page_reader(transport=transport)
+    _route_search_pages(fake=fake, case=SEARCH_CASE)
+
+    with pytest.raises(ValueError):
+        list(
+            read(
+                path=SEARCH_PATH,
+                query=dict(SEARCH_CASE.query),
+                api_version=VERSION_UNSUPPORTED,
+                accept=ACCEPT_TEXT_MATCH,
+            )
+        )
+    assert fake.requests == [], "an API version outside API_VERSIONS is refused before anything is sent"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # AC-2.4 — release assets go to the upload URL
 # ---------------------------------------------------------------------------------------------------------------------
 

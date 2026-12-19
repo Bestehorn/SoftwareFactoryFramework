@@ -1,0 +1,35 @@
+# tasks: 2.6, 2.7, 2.8
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_api_issue_search.py src/payload/test/test_github_api_search_contract.py test/test_github_api_issue_search_properties.py src/payload/test/test_github_wrapper_marker.py src/payload/test/test_gitlab_wrapper_marker.py test/test_wrapper_verb_instructions.py test/test_github_wrapper_fork_parity.py src/payload/test/test_github_wrapper_compat.py src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_github_api_call.py src/payload/test/test_gitlab_api_call.py src/payload/test/test_github_api_transport.py src/payload/test/test_github_api_search.py test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py src/payload/test/test_github_api_call_destructive.py src/payload/test/test_github_api_graphql_only.py src/payload/test/test_gitlab_api_call_destructive.py src/payload/test/test_gitlab_api_graphql_only.py test/test_gitlab_wrapper_coverage.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitlab_wrapper.py test/test_agent_rule_references.py test/test_mypy_baseline.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1630 items]
+
+........................................................................ [  4%]
+........................................................................ [  8%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 83%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 97%]
+..............................................                           [100%]
+====================== 1630 passed in 137.12s (0:02:17) =======================
+exit=0

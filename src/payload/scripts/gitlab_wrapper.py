@@ -35,6 +35,14 @@ Usage:
     python scripts/gitlab_wrapper.py issue list
     python scripts/gitlab_wrapper.py issue list --state opened --assignee "*" --labels in-progress
         # --state opened|closed|all; --assignee <username>, "*" (any assignee) or none (no assignee)
+    python scripts/gitlab_wrapper.py issue search "<terms>" [--kind issue|pr|commit] [--label NAME] [--author LOGIN]
+        # [--created-from TIME] [--created-to TIME] [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage,
+        # 10 no hit. Matches the titles, bodies and comments of open and closed issues and merge requests (--kind
+        # commit: the default branch's commit messages) and prints {"hits": [...], "cut": [...]}; a non-empty cut
+        # means narrow the terms or raise --limit. Each forge matches by its own rules: GitHub's query syntax applies,
+        # so a qualifier in the query text applies; GitLab looks up the iid that a query ending in `#<digits>` names;
+        # GitLab ignores a query of only a stop word; GitLab's commit search also answers the commit that a SHA in
+        # the query names.
     python scripts/gitlab_wrapper.py issue show <iid>
     python scripts/gitlab_wrapper.py issue create --title "..." [--description "..."] [--labels "bug"]
     python scripts/gitlab_wrapper.py issue comment <iid> --body "..."
@@ -130,6 +138,7 @@ accepted, 4 refused with the reason printed); on a host that is not the queue's 
 refuse with 2. Results go to standard output (JSON, or the job traces of `pipeline log`); diagnostics go to standard
 error.
 The `ci` verbs (above) add 5 (`ci runs` and `ci grep`: a value GitLab cannot express) and 10 (`ci grep`: no match).
+Exit code 10 is also `issue search` with no hit (above).
 
 Credentials: config/gitlab.json (gitignored; copy config/gitlab.json.template and fill in real values), and nothing
 else: no environment variable is read. Its keys:
@@ -215,6 +224,8 @@ EXIT_API_ERROR = 1
 # (`_common` is a helper) defines `register(subparsers)`: it adds its argv group to `subparsers`, the top-level
 # parser's `add_subparsers` action, and gives each subcommand's parser `set_defaults(handler=<function>)`. `main` calls
 # `handler(transport=…, project=…, in_progress_label=…, args=…)`; it returns None (exit 0) or the exit code.
+# A verb of an existing group is added by that group's module, as `commands/issue.py` adds `issue search` from
+# `commands/_issue_search.py`.
 COMMAND_DEST = "subcommand"
 HANDLER = "handler"
 PRIVATE_MODULE_PREFIX = "_"

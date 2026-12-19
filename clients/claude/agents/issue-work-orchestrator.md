@@ -176,7 +176,8 @@ allows it (binding: `use-git-wrapper-scripts`); local-only git is run directly.
 Subcommands you rely on (the setup prompt mandates these; if a listed subcommand is missing,
 STOP and report it as a required wrapper extension rather than falling back to `gh`), each
 GitHub verb with its GitLab spelling or `call` record in parentheses:
-list-issues with state/assignee/label filters (`issue list`), get-issue (`issue show`),
+list-issues with state/assignee/label filters (`issue list`), issue search (`issue search`),
+get-issue (`issue show`),
 get-issue-comments (`call plan#list-all-issue-notes`), comment-issue (`issue comment`),
 update-issue (`call plan#update-an-issue`; title/description only for the claim — see below),
 create-issue (`issue create`), reopen-issue (`issue reopen`), checklist (`call plan#update-an-issue`

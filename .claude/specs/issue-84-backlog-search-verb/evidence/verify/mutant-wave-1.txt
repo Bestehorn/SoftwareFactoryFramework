@@ -1,0 +1,363 @@
+# mutant M1a (wave 1): _RoundMerge.run concatenates the searches instead of merging them in rounds (both _search_contract.py copies, identical edit)
+ src/payload/scripts/github_api/commands/_search_contract.py | 7 ++-----
+ src/payload/scripts/gitlab_api/commands/_search_contract.py | 7 ++-----
+ 2 files changed, 4 insertions(+), 10 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_transport.py test/test_github_api_issue_search_properties.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [336 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+.......F..........................................................F..... [ 64%]
+..F..................................................................... [ 85%]
+................................................                         [100%]
+================================== FAILURES ===================================
+______ test_equivalent_fakes_print_one_document_on_both_forges[no-kind] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:1231: in test_equivalent_fakes_print_one_document_on_both_forges
+    assert github_vocabulary == gitlab_vocabulary, (
+E   AssertionError: the hits' ['kind', 'state', 'matched'] differ: github_wrapper.py [('issue', 'open', 'title_or_body'), ('issue', 'closed', 'comment'), ('pr', 'open', 'title_or_body')], gitlab_wrapper.py [('issue', 'open', 'title_or_body'), ('pr', 'open', 'title_or_body'), ('issue', 'closed', 'comment')]
+E   assert [('issue', 'o...tle_or_body')] == [('issue', 'o...', 'comment')]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mclosed[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcomment[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mpr[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mopen[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mtitle_or_body[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:345: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    @ON_EACH_COPY
+                  
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:380: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    assert json.loads(s=json.dumps(obj=document)) == {
+E   AssertionError: searches of page sizes [[1, 1, 1], [1, 1]], limit 2: pages asked for [(0, 0), (1, 0), (0, 1), (0, 2)]
+E   assert {'hits': [{'k...: ['--limit']} == {'hits': [{'k...: ['--limit']}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mhits[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mkind[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m1[39;49;00m, [33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mopen[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33msha[39;49;00m[33m'[39;49;00m: [94mNone[39;49;00m, ...}, {[33m'[39;49;00m[33mkind[39;49;00m[33m'[39;49;00m: [33m'[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+E   (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit(
+E       contract_copy=ContractCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-84/src/payload/scripts/github_api/commands/_search_contract.py'),
+E        module='github_search_contract_properties'),
+E       page_sizes=[[1, 1, 1], [1, 1]],
+E       limit=2,
+E   )
+_ test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:345: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    @ON_EACH_COPY
+                  
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:380: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    assert json.loads(s=json.dumps(obj=document)) == {
+E   AssertionError: searches of page sizes [[1, 1, 1], [1, 1]], limit 2: pages asked for [(0, 0), (1, 0), (0, 1), (0, 2)]
+E   assert {'hits': [{'k...: ['--limit']} == {'hits': [{'k...: ['--limit']}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mhits[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mkind[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m1[39;49;00m, [33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mopen[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33msha[39;49;00m[33m'[39;49;00m: [94mNone[39;49;00m, ...}, {[33m'[39;49;00m[33mkind[39;49;00m[33m'[39;49;00m: [33m'[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+E   (note: 1 other explicit example also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit(
+E       contract_copy=ContractCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-84/src/payload/scripts/gitlab_api/commands/_search_contract.py'),
+E        module='gitlab_search_contract_properties'),
+E       page_sizes=[[1, 1, 1], [1, 1]],
+E       limit=2,
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_search_contract.py::test_equivalent_fakes_print_one_document_on_both_forges[no-kind]
+FAILED test/test_github_api_issue_search_properties.py::test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[github_api]
+FAILED test/test_github_api_issue_search_properties.py::test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[gitlab_api]
+======================= 3 failed, 333 passed in 13.26s ========================
+exit=1
+# mutant M1b (wave 1): search_document completes every held hit, the one past the limit included, then slices (both copies, identical edit)
+ src/payload/scripts/github_api/commands/_search_contract.py | 2 +-
+ src/payload/scripts/gitlab_api/commands/_search_contract.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_transport.py test/test_github_api_issue_search_properties.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [336 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+.................................................................F.F.... [ 64%]
+........................................................................ [ 85%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_ test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:345: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    @ON_EACH_COPY
+                  
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:384: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    assert [hit.title for hit in forge.completed] == [hit[KEY_TITLE] for hit in printed], outcome
+E   AssertionError: searches of page sizes [[0, 1], [1], [1]], limit 1: pages asked for [(0, 0), (0, 1), (1, 0), (2, 0)]
+E   assert ['search 0 pa...page 0 hit 0'] == ['search 0 page 1 hit 0']
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33msearch 1 page 0 hit 0[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit(
+E       contract_copy=ContractCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-84/src/payload/scripts/github_api/commands/_search_contract.py'),
+E        module='github_search_contract_properties'),
+E       page_sizes=[[0, 1], [1], [1]],
+E       limit=1,
+E   )
+_ test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:345: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    @ON_EACH_COPY
+                  
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:384: in test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit
+    assert [hit.title for hit in forge.completed] == [hit[KEY_TITLE] for hit in printed], outcome
+E   AssertionError: searches of page sizes [[0, 1], [1], [1]], limit 1: pages asked for [(0, 0), (0, 1), (1, 0), (2, 0)]
+E   assert ['search 0 pa...page 0 hit 0'] == ['search 0 page 1 hit 0']
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33msearch 1 page 0 hit 0[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit(
+E       contract_copy=ContractCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-84/src/payload/scripts/gitlab_api/commands/_search_contract.py'),
+E        module='gitlab_search_contract_properties'),
+E       page_sizes=[[0, 1], [1], [1]],
+E       limit=1,
+E   )
+=========================== short test summary info ===========================
+FAILED test/test_github_api_issue_search_properties.py::test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[github_api]
+FAILED test/test_github_api_issue_search_properties.py::test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit[gitlab_api]
+======================= 2 failed, 334 passed in 13.83s ========================
+exit=1
+# mutant M1c (wave 1): Transport.page_responses reads every page eagerly before the first is used (transport.py)
+ src/payload/scripts/github_api/transport.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_transport.py test/test_github_api_issue_search_properties.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [336 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................F..F.F.......F.. [ 64%]
+........................................................................ [ 85%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_ test_page_responses_yield_each_whole_page_following_next_as_given[next-on-another-host] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:463: in test_page_responses_yield_each_whole_page_following_next_as_given
+    responses = read(path=case.path, query=dict(case.query), api_version=VERSION_NEXT, accept=ACCEPT_TEXT_MATCH)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\transport.py:490: in page_responses
+    return iter(list(self._page_responses(url=_api_url(path=path, query=query), api_version=api_version, accept=accept)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\transport.py:560: in _page_responses
+    response = self._send(
+src\payload\scripts\github_api\transport.py:604: in _send
+    raise GitHubAPIError(
+E   github_api.errors.GitHubAPIError: Refusing to send the GitHub credential to "https://api.github.com.example.net/repositories/42/issues?per_page=2&page=2": not on https://api.github.com
+_ test_page_responses_yield_each_whole_page_following_next_as_given[next-over-http] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:463: in test_page_responses_yield_each_whole_page_following_next_as_given
+    responses = read(path=case.path, query=dict(case.query), api_version=VERSION_NEXT, accept=ACCEPT_TEXT_MATCH)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\transport.py:490: in page_responses
+    return iter(list(self._page_responses(url=_api_url(path=path, query=query), api_version=api_version, accept=accept)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\transport.py:560: in _page_responses
+    response = self._send(
+src\payload\scripts\github_api\transport.py:604: in _send
+    raise GitHubAPIError(
+E   github_api.errors.GitHubAPIError: Refusing to send the GitHub credential to "http://api.github.com/repositories/42/issues?per_page=2&page=2": not on https://api.github.com
+_ test_page_responses_yield_each_whole_page_following_next_as_given[next-on-another-port] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:463: in test_page_responses_yield_each_whole_page_following_next_as_given
+    responses = read(path=case.path, query=dict(case.query), api_version=VERSION_NEXT, accept=ACCEPT_TEXT_MATCH)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\transport.py:490: in page_responses
+    return iter(list(self._page_responses(url=_api_url(path=path, query=query), api_version=api_version, accept=accept)))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\transport.py:560: in _page_responses
+    response = self._send(
+src\payload\scripts\github_api\transport.py:604: in _send
+    raise GitHubAPIError(
+E   github_api.errors.GitHubAPIError: Refusing to send the GitHub credential to "https://api.github.com:8443/repositories/42/issues?per_page=2&page=2": not on https://api.github.com
+____ test_page_responses_send_a_page_only_when_the_previous_one_is_used_up ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:509: in test_page_responses_send_a_page_only_when_the_previous_one_is_used_up
+    assert fake.requests == [], "nothing is sent before the first page is asked for"
+E   AssertionError: nothing is sent before the first page is asked for
+E   assert [RecordedRequ...2022-11-28'})] == []
+E     
+E     Left contains 3 more items, first extra item: [0mRecordedRequest(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://api.github.com/search/issues?q=flaky+repo[39;49;00m[33m%[39;49;00m[33m3Ao[39;49;00m[33m%2F[39;49;00m[33mr+is[39;49;00m[33m%[39;49;00m[33m3Aissue&per_page=2[39;49;00m[33m'[39;49;00m, b...arer transport-test-token[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00muser-agent[33m'[39;49;00m[33m: [39;49;00m[33m'[39;49;00msoftware-factory-github-wrapper/[94m1.0[39;49;00m[33m'[39;49;00m[33m, [39;49;00m[33m'[39;49;00...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_transport.py::test_page_responses_yield_each_whole_page_following_next_as_given[next-on-another-host]
+FAILED src/payload/test/test_github_api_transport.py::test_page_responses_yield_each_whole_page_following_next_as_given[next-over-http]
+FAILED src/payload/test/test_github_api_transport.py::test_page_responses_yield_each_whole_page_following_next_as_given[next-on-another-port]
+FAILED src/payload/test/test_github_api_transport.py::test_page_responses_send_a_page_only_when_the_previous_one_is_used_up
+======================= 4 failed, 332 passed in 13.97s ========================
+exit=1
+# mutant M1d (wave 1): the Claude intake agent's G.4 sentence reverted to the base listing text (clients/claude/agents/issue-intake-agent.md)
+ clients/claude/agents/issue-intake-agent.md | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_transport.py test/test_github_api_issue_search_properties.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [336 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 64%]
+......................F................................................F [ 85%]
+FF..............................................                         [100%]
+================================== FAILURES ===================================
+_ test_a_site_names_no_missing_verb[clients/claude/agents/issue-intake-agent.md G.4: `list-issues`, including a closed-state query] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:364: in test_a_site_names_no_missing_verb
+    assert match is None, f"{section.path} ({section.label}) still says {phrase!r}: ...{context}..."
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (G.4) still says '`list-issues`, including a closed-state query': ...ND recently closed issues via the detected ISSUE_MECHANISM (`list-issues`, including a closed-state query) and search them for the same defect or an adjacent one. - ...
+E   assert <re.Match object; span=(110, 155), match='`list-issues`, including a closed-state query'> is None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: issue search] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:370: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (G.4) does not name 'issue search'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: the same spelling on] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:370: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (G.4) does not name 'the same spelling on'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: open AND closed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:370: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-intake-agent.md (G.4) does not name 'open AND closed'
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_no_missing_verb[clients/claude/agents/issue-intake-agent.md G.4: `list-issues`, including a closed-state query]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: issue search]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: the same spelling on]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-intake-agent.md G.4: open AND closed]
+======================= 4 failed, 332 passed in 13.33s ========================
+exit=1
+# mutant M1e (wave 1): refuse_usage never refuses a filter with --kind commit (both copies, identical edit)
+ src/payload/scripts/github_api/commands/_search_contract.py | 2 +-
+ src/payload/scripts/gitlab_api/commands/_search_contract.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_transport.py test/test_github_api_issue_search_properties.py test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [336 items]
+
+........................................................................ [ 21%]
+..................................................FF.FF.FF.F.FF.F....... [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+................................................                         [100%]
+================================== FAILURES ===================================
+_______ test_a_filter_with_the_commit_kind_is_refused[label-github_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+_______ test_a_filter_with_the_commit_kind_is_refused[label-gitlab_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+______ test_a_filter_with_the_commit_kind_is_refused[author-github_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+______ test_a_filter_with_the_commit_kind_is_refused[author-gitlab_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___ test_a_filter_with_the_commit_kind_is_refused[created-from-github_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___ test_a_filter_with_the_commit_kind_is_refused[created-from-gitlab_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____ test_a_filter_with_the_commit_kind_is_refused[created-to-github_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+____ test_a_filter_with_the_commit_kind_is_refused[created-to-gitlab_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___ test_a_filter_with_the_commit_kind_is_refused[every-filter-github_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+___ test_a_filter_with_the_commit_kind_is_refused[every-filter-gitlab_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:579: in test_a_filter_with_the_commit_kind_is_refused
+    with pytest.raises(ValueError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[label-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[label-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[author-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[author-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[created-from-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[created-from-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[created-to-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[created-to-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[every-filter-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_a_filter_with_the_commit_kind_is_refused[every-filter-gitlab_api]
+======================= 10 failed, 326 passed in 13.94s =======================
+exit=1
