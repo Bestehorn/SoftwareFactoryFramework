@@ -53,8 +53,8 @@ test/test_wrapper_verb_instructions.py`
   Part 6.2's minimum list) and in `docs/ci-capacity-ladder.md` (Rung 0: the suffixes only, design § Residuals); every
   UB-6 sentence kept. — Files: prompts/setup-kiro.txt, docs/ci-capacity-ladder.md — Validates: AC-7.1, UB-6
 - [ ] 1.5 IMPL: D9 in `prompts/setup-claude.txt`: the "One CI run per fix batch" bullet of the `git-push.md`
-  instructions and Part 5.3's minimum list; every UB-6 sentence kept. — Files: prompts/setup-claude.txt — Validates:
-  AC-7.1, UB-6
+  instructions and Part 5.3's minimum list; every UB-6 sentence kept. — Files: prompts/setup-claude.txt —
+  Validates: AC-7.1, UB-6
 - [ ] 1.6 IMPL: D9 in both orchestrators: "Subcommands you rely on", "## PR" step 6, "## MERGE_CLEANUP" step 4; every
   UB-6 sentence kept. — Files: clients/claude/agents/issue-work-orchestrator.md,
   clients/kiro/agents/issue-work-orchestrator.md — Validates: AC-7.1, UB-6
@@ -134,12 +134,13 @@ collected, nothing skipped, the ephemeral repository or project only); the cases
   `test/test_github_wrapper_fork_parity.py`, `src/payload/test/test_github_wrapper_compat.py`,
   `src/payload/test/test_gitlab_wrapper_compat.py`; UB-2 the `wait-run` golden cases and
   `test_gitlab_wrapper_compat.py` `test_pipeline_wait_exit_codes`; UB-3 `src/payload/test/test_github_api_call.py`,
-  `test_github_api_call_destructive.py`, `test_gitlab_api_call.py`, `test_gitlab_api_call_destructive.py`; UB-5 `test/test_forge_support.py` and
-  `test/test_forge_gitlab_support.py` (the `fetch_seed` refusals), `forge_ci_security.py` `test_no_workflow_has_run`
-  and `forge_subcommands.py` `test_no_pipeline_has_run` in F.1's jobs; UB-7 `test/test_github_wrapper_coverage.py`
-  `test_the_wrapper_imports_only_the_standard_library`, `test/test_gitlab_api_properties.py`
-  `test_standard_library_only`. `git diff --name-only origin/main...HEAD` names neither `github_api/commands/ci.py` nor
-  `gitlab_api/commands/pipeline.py`. — Files: none (read-only) — Validates: UB-1, UB-2, UB-3, UB-5, UB-7
+  `test_github_api_call_destructive.py`, `test_gitlab_api_call.py`, `test_gitlab_api_call_destructive.py`; UB-5
+  `test/test_forge_support.py` and `test/test_forge_gitlab_support.py` (the `fetch_seed` refusals),
+  `forge_ci_security.py` `test_no_workflow_has_run` and `forge_subcommands.py` `test_no_pipeline_has_run` in F.1's
+  jobs; UB-7 `test/test_github_wrapper_coverage.py` `test_the_wrapper_imports_only_the_standard_library`,
+  `test/test_gitlab_api_properties.py` `test_standard_library_only`. `git diff --name-only origin/main...HEAD` names
+  neither `github_api/commands/ci.py` nor `gitlab_api/commands/pipeline.py`. — Files: none (read-only) — Validates:
+  UB-1, UB-2, UB-3, UB-5, UB-7
 
 ## Coverage
 

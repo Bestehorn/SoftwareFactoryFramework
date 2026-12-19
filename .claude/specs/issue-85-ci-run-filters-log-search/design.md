@@ -266,10 +266,10 @@ docs.gitlab.com "Job logs", custom collapsible sections) — `section_start` or 
 letters, digits, `_`, `.` or `-`, optionally `\[\w+=\w+(, ?\w+=\w+)*\]` (`logs_section_options_regex`, the space
 optional; `\w` as Ruby reads it, the ASCII `[A-Za-z0-9_]`), then `\r\e[0K` — are removed, each with an `\e[0K`
 directly before it when one is there, and applied in order to a stack of open sections: a start pushes its name; an
-end pops back to and including the open section it names, and an end naming none is ignored. A line belongs to the outermost section open after its markers are applied;
-a line whose markers close every open section belongs to the outermost one it closed; else to none. The outermost
-section is the runner's own (the job's whole `script` is `step_script`), which is GitHub's step; a section nested in it
-is what GitHub's groups are.
+end pops back to and including the open section it names, and an end naming none is ignored. A line belongs to the
+outermost section open after its markers are applied; a line whose markers close every open section belongs to the
+outermost one it closed; else to none. The outermost section is the runner's own (the job's whole `script` is
+`step_script`), which is GitHub's step; a section nested in it is what GitHub's groups are.
 
 ### D8 — The documents
 
