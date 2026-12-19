@@ -279,7 +279,8 @@ within each:
 
 `gitlab_note_chunk_hits` reads each chunk's parents:
 - one `plan#list-all-project-issues` and/or one `ai-coding#list-project-merge-requests`, with `iids` set to the
-  chunk's distinct `noteable_iid` values of that kind;
+  distinct `noteable_iid` values of that kind among the chunk's notes the drops above keep, and no list for a kind
+  with none;
 - every page, with the default `state` and `scope` of `all` (`docs/api-reference/gitlab/rest/plan.md` "List all
   project issues"; `ai-coding.md` "List project merge requests").
 
@@ -585,10 +586,11 @@ Each entry gives the test kind, then its oracle. "Both" means one case per forge
 - AC-3.1 — property, on both contract copies: for any searches (each a list of pages of hits) and any limit,
   `search_document` prints the first `limit` hits of a reference round merge. It sends every search, and asks for no
   page beyond a search's first once it holds `limit + 1` hits.
-  - Example, both: hits spread over pages, with the limit met on a later page. The recorded requests hold each
-    search's first page and no page after the one holding the extra hit. On GitLab with no `--kind` and `--limit 1`,
-    `issues` and `merge_requests` answer one hit each, and the `notes` first page is full (`MAX_PER_PAGE` notes),
-    names a next page and holds only system notes. The recorded requests are exactly those three pages.
+  - Example, both: hits spread over pages, with the limit met on a later page (on GitLab, every notes page but the
+    last holds `MAX_PER_PAGE` notes, the chunk D5 counts). The recorded requests hold each search's first page and no
+    page after the one holding the extra hit. On GitLab with no `--kind` and `--limit 1`, `issues` and
+    `merge_requests` answer one hit each, and the `notes` first page is full (`MAX_PER_PAGE` notes), names a next
+    page and holds only system notes. The recorded requests are exactly those three pages.
 - AC-3.2 — example, both:
   - more hits than the limit gives `["--limit"]`;
   - exactly the limit and no further page gives `[]`.
