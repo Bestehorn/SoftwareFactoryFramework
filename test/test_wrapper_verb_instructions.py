@@ -11,6 +11,11 @@ that the named verb or record is there. Whitespace runs, line breaks included, f
 a phrase that starts or ends with a word character matches only as a whole token, so ``label-remove`` never
 satisfies a row about ``remove-label`` and ``issue created`` never satisfies one about ``issue create``.
 
+Issue #85 adds rows of the same two kinds (AC-7.1): each caller that picks a run by head SHA names ``ci runs --sha``,
+each that reads a run's logs for a failure names ``ci grep``, and both Rung 0 copies quote the suffixes ``get-jobs``
+prints instead of a ``runner_name=`` line it never prints; and (UB-6) each of those sites still reads the complete
+logs of every non-successful job and enumerates every failure before changing anything.
+
 The housekeeping agent's Discovery Step 3 (AC-1.9) is a list of numbered steps, so its order is a test too:
 ``test_the_housekeeping_agent_tries_the_wrapper_before_a_cli`` asserts the first step naming each wrapper path comes
 before the ``gh`` and the ``glab`` CLI step, ``test_the_housekeeping_agent_allows_a_cli_only_where_the_project_does``
@@ -65,6 +70,8 @@ H3_END_RE = re.compile(r"^#{2,3} ", re.MULTILINE)
 PARAGRAPH_END_RE = re.compile(r"^[ \t]*$", re.MULTILINE)
 NUMBERED_ITEM_END_RE = re.compile(r"^\d+[a-z]?\. ", re.MULTILINE)
 BULLET_END_RE = re.compile(r"^- ", re.MULTILINE)
+# A level-2 part of a file a setup prompt embeds in a fence ends at the next level-1 or level-2 heading or the fence.
+FENCED_H2_END_RE = re.compile(r"^(?:#{1,2} |```)", re.MULTILINE)
 # What opens a numbered step of a Discovery step: `3.1 `, `3.2 `, ... at the start of a line, indentation allowed.
 SUB_STEP_RE = re.compile(r"^[ \t]*\d+\.\d+ ", re.MULTILINE)
 
@@ -191,6 +198,20 @@ DISCOVERY_3_KIRO = KiroAgentPromptSection(
 RUNG_1_HEAD = "## Rung 1 —"
 RUNG_1_LADDER = Section(path=LADDER_DOC, label="Rung 1", start=RUNG_1_HEAD, end=H2_END_RE)
 RUNG_1_SETUP_KIRO = Section(path=SETUP_KIRO, label="Rung 1", start=RUNG_1_HEAD, end=H2_END_RE)
+# Its Rung 0, the same twins.
+RUNG_0_HEAD = "## Rung 0 —"
+RUNG_0_LADDER = Section(path=LADDER_DOC, label="Rung 0", start=RUNG_0_HEAD, end=H2_END_RE)
+RUNG_0_SETUP_KIRO = Section(path=SETUP_KIRO, label="Rung 0", start=RUNG_0_HEAD, end=H2_END_RE)
+
+# The git-push workflow's CI monitoring: the Kiro setup prompt's Step F and the Claude setup prompt's `git-push.md`
+# bullet that specifies it.
+STEP_F_SETUP_KIRO = Section(path=SETUP_KIRO, label="Step F", start="## Step F: Monitor CI", end=FENCED_H2_END_RE)
+PUSH_BULLET_SETUP_CLAUDE = Section(
+    path=SETUP_CLAUDE,
+    label="git-push.md bullet",
+    start="- **One CI run per fix batch.**",
+    end=PARAGRAPH_END_RE,
+)
 
 # The intake agent (both): G.4, the duplicate and adjacency check, which ends at its paragraph's blank line.
 G4_HEAD = "G.4 DUPLICATE AND ADJACENCY CHECK"
@@ -259,6 +280,9 @@ ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
     # 9. The glob matches neither wrapper.
     (DISCOVERY_3_CLAUDE, "*issue*"),
     (DISCOVERY_3_KIRO, "*issue*"),
+    # Issue #85, AC-7.1: `get-jobs` prints no `runner_name=` line; both Rung 0 copies quote the suffixes it prints.
+    (RUNG_0_LADDER, "runner_name=… labels=… steps=N"),
+    (RUNG_0_SETUP_KIRO, "runner_name=… labels=… steps=N"),
     # Issue #84, AC-7.1: a duplicate check searches with `issue search`, not a listing and a search of its own.
     (G4_INTAKE_CLAUDE, "`list-issues`, including a closed-state query"),
     (G4_INTAKE_KIRO, "`list-issues`, including a closed-state query"),
@@ -321,6 +345,37 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (PART_5_3, "call plan#list-all-issue-notes"),
     (PART_6_2, "call plan#list-all-issue-notes"),
     (STEP_2_CLAUDE, "call plan#list-all-issue-notes"),
+    # Issue #85, AC-7.1: the run of a head SHA is `ci runs --sha`, a failing line is found with `ci grep`.
+    (STEP_F_SETUP_KIRO, "ci runs --sha"),
+    (STEP_F_SETUP_KIRO, "ci grep"),
+    (PUSH_BULLET_SETUP_CLAUDE, "ci runs --sha"),
+    (PUSH_BULLET_SETUP_CLAUDE, "ci grep"),
+    (PR_CLAUDE, "ci runs --sha"),
+    (PR_CLAUDE, "ci grep"),
+    (PR_KIRO, "ci runs --sha"),
+    (PR_KIRO, "ci grep"),
+    (MERGE_CLEANUP_CLAUDE, "ci runs --sha"),
+    (MERGE_CLEANUP_KIRO, "ci runs --sha"),
+    (RUNG_0_SETUP_KIRO, "ci runs --sha"),
+    (SUBCOMMANDS_CLAUDE, "ci runs"),
+    (SUBCOMMANDS_CLAUDE, "ci grep"),
+    (SUBCOMMANDS_KIRO, "ci runs"),
+    (SUBCOMMANDS_KIRO, "ci grep"),
+    # Issue #85, UB-6: each site that now names the verbs still reads the complete logs of every non-successful job
+    # and enumerates every failure before any fix.
+    (STEP_F_SETUP_KIRO, "logs of EVERY non-successful job"),
+    (STEP_F_SETUP_KIRO, "before changing anything"),
+    (PUSH_BULLET_SETUP_CLAUDE, "enumerate EVERY non-successful job"),
+    (PUSH_BULLET_SETUP_CLAUDE, "BEFORE changing anything"),
+    (PR_CLAUDE, "COMPLETE logs of EVERY non-successful job"),
+    (PR_CLAUDE, "BEFORE changing anything"),
+    (PR_KIRO, "COMPLETE logs of EVERY non-successful job"),
+    (PR_KIRO, "BEFORE changing anything"),
+    # ... and the search sits beside that read, never in place of it.
+    (STEP_F_SETUP_KIRO, "Beside those complete logs"),
+    (PUSH_BULLET_SETUP_CLAUDE, "the search never replaces the read"),
+    (PR_CLAUDE, "beside that read, never instead of it"),
+    (PR_KIRO, "beside that read, never instead of it"),
     # Issue #84, AC-7.1: each duplicate check names `issue search`, its one spelling on both hosts, over open AND
     # closed issues.
     (G4_INTAKE_CLAUDE, "issue search"),

@@ -17,6 +17,29 @@ Usage:
     python scripts/github_wrapper.py get-logs <run_id> --failed-only
     python scripts/github_wrapper.py rerun <run_id> --failed-only
     python scripts/github_wrapper.py cancel <run_id>
+    python scripts/github_wrapper.py ci runs --sha <sha> --branch main --limit 5   # the runs the run filters select
+        # Run filters, each optional, the same on both wrappers: --workflow W (a workflow's id or file name; one no
+        # workflow has lists nothing), --branch B, --sha SHA (the head commit), --event NAME and --status NAME
+        # (vocabulary names, --help lists them), --actor LOGIN, --created-from TIME and --created-to TIME (ISO 8601;
+        # a trailing Z or no offset is UTC, a date its midnight). --limit N: the most runs printed (default 10).
+        # Prints {"runs": [{"id", "workflow", "branch", "head_sha", "event", "status", "created_at", "url"}],
+        # "cut": null | "--limit"}, the cut "--limit" when more runs match. Exit 0, also when no run matches
+        # ({"runs": [], "cut": null}); 1 an API error, nothing printed; 2 a usage error, nothing sent; 5 an --event
+        # or --status name GitHub has no value for, nothing sent.
+    python scripts/github_wrapper.py ci grep PATTERN [RUN_ID ...] --failed-only --context 2   # search the job logs
+        # PATTERN: a Python regular expression searched in each log line, its timestamp and colour codes removed.
+        # RUN_ID ...: the runs searched, in the order given, never with a run filter; none given, the runs the run
+        # filters of ci runs select (--workflow, --branch, --sha, --event, --status, --actor, --created-from,
+        # --created-to), and with none of those, the newest run. Scopes: --job REGEX (the jobs whose name it
+        # searches), --step REGEX (the lines of the steps whose name it searches), --failed-only (the failed jobs).
+        # --context N: the lines printed before and after each hit (default 0). Bounds, integers from 1:
+        # --max-runs N (runs searched, default 1), --max-jobs N (job logs requested, default 50), --max-hits N
+        # (hits printed, default 100), --max-bytes N (log bytes read, default 50000000). Prints {"hits":
+        # [{"run_id", "job_id", "job", "step", "line", "text", "before", "after"}], "unretrievable": [{"run_id",
+        # "job_id", "job", "http_status", "message"}], "cut": [the bounds that stopped the search]}. Exit 1 when a
+        # job log could not be read (it is listed in unretrievable and the search goes on) or another request
+        # failed; else 0 when a hit is printed, 10 when none is; 2 a usage error, nothing sent; 5 as ci runs. A cut
+        # never changes the exit code.
     python scripts/github_wrapper.py list-issues
     python scripts/github_wrapper.py list-issues --state open --assignee "*" --label in-progress
     python scripts/github_wrapper.py issue search "<terms>" [--kind issue|pr|commit] [--label NAME] [--author LOGIN]

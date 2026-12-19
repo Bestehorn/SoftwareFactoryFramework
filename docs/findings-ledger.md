@@ -138,3 +138,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-07 | call marker exception, renames | a real repo can be renamed into sff-test-* and then deleted under the marker | issue-79 security verify-01.md C1 | two deliberate steps; rename not in #79's class | open |
 | 2026-12-19 | ci-capacity-ladder.md | Rung 2 verb list gains issue search at promotion | #84 design.md Residuals | the doc is read against the installed wrapper | open |
 | 2026-12-19 | wrapper commands/ | after #85, two contract modules per package share count and instant readers | #84 review/standards-reviewer/iteration-01.md C7 | copies may drift; fold after both land | open |
+| 2026-12-19 | git-push.md, ladder Rung 0 | pick a run via call ...runs-for-repo --query head_sha= until ci runs is promoted | issue-85 design.md Residuals | then name ci runs --sha in both | open |
+| 2026-12-19 | forge suites, ci grep | no sff-test-* red-run case: needs Workflows write on the token, GitLab runner verification | issue-85 DL-003, issue comment | operator-only grants | open |

@@ -190,7 +190,8 @@ get-pr-checks (`mr get` / `mr checks`), the blocking `wait-run` (`pipeline wait 
 and — by the delivery mode — `enqueue-pr` / `dequeue-pr` / `queue-status` (merge steward, both hosts) or
 approve-pr / merge-pr / delete-remote-branch (`mr approve` / `mr merge` / `delete-branch`; direct merge),
 plus list-runs/get-run/get-logs (`pipeline status` / `call verify#retrieve-a-single-pipeline` /
-`pipeline log`). NEVER set the in-progress label via a whole-set
+`pipeline log`), and `ci runs` and `ci grep` (one spelling on both hosts: the runs filtered by head SHA,
+branch or workflow; a pattern searched in the job logs of a run). NEVER set the in-progress label via a whole-set
 `update-issue --labels` replace (it drops other labels) — always claim via `issue start`
 and change labels via the additive primitives. Only the start/end dates, the time spent and the
 parent/epic link are skipped where the host lacks them (the issue-tracking rule).
@@ -607,12 +608,14 @@ descriptive message.
    the approval.
 6. **Wait for the PR's CI in the FOREGROUND, bounded, and fix a red run in ONE pass**
    (`ci-owns-the-test-suite.md`, `parallel-by-default.md`). The DOCUMENT note and the docs are already
-   written, so run the wrapper's blocking wait (`wait-run <id> --timeout-seconds 540` / `pipeline wait <id>
+   written, so run the wrapper's blocking wait on the run of the head, whose id `ci runs --sha <head sha>`
+   prints (`wait-run <id> --timeout-seconds 540` / `pipeline wait <id>
    --timeout-seconds 540`, Bash timeout 600000), re-issued while it exits 11 — never a `sleep` in a tool
    call, never a background task you then wait for. Then read the verdict via `get-pr-checks` /
    `get-logs`. A red run is the COMPLETE list of what is wrong:
    retrieve the COMPLETE logs of EVERY non-successful job and enumerate every failure
-   BEFORE changing anything; group by root cause and record `N failures across M jobs →
+   BEFORE changing anything — `ci grep <pattern> <run_id> --failed-only` finds each failing line with its job
+   and step beside that read, never instead of it; group by root cause and record `N failures across M jobs →
    K root causes` as a `DL-NNN` entry; fix EVERY group at root cause in the worktree
    (researched, no workarounds), committing as you go; then push ONCE and re-monitor —
    fixing one failure per push is forbidden. Loop until CI is green and record how many runs it took;
@@ -681,7 +684,8 @@ if the host didn't auto-delete):
    `current_issue` key — `run-identity.md` §1).
 4. **Post-merge CI on the trunk (`verification: session` only) — this is where the end-to-end check
    runs.** Wait for the trunk pipeline in the FOREGROUND, bounded and re-issued, via the wrapper's blocking
-   wait (under `verification: watcher` the run is HANDED_OFF instead and never waits for this). Its deploy and
+   wait (under `verification: watcher` the run is HANDED_OFF instead and never waits for this); the trunk
+   run is the one `ci runs --sha <merge-sha> --branch <main>` prints. Its deploy and
    post-deploy stage execute the committed end-to-end script (`always-test-e2e.md`); the
    verdict on the merged SHA is the E2E evidence — record the run id in the RESOLVE note.
    You never deploy a branch to the shared environment yourself, never hold a deploy lock
