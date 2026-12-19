@@ -79,7 +79,8 @@ text. It holds:
 
 `SearchForge` is the Strategy each forge implements. It declares:
 - `searches(request=)`: the forge's searches in merge order, each a lazy iterator over its pages, one list of hits per
-  page (empty when every answer on the page drops). Each fetches a page only when the previous one is used up.
+  page (empty when every answer on the page drops; D5 gives GitLab's lists). Each fetches a page only when the previous
+  one is used up.
 - `complete(hits=)`: the printed hits with the URLs that only a further read gives (D4, D5), read for printed hits
   only.
 - `forge_cuts()`: the forge-side cut names seen during the read (D6).
@@ -133,7 +134,7 @@ issue search QUERY [--kind {issue,pr,commit}] [--label NAME] [--author LOGIN]
 | `QUERY` | the query text, outer white space removed, sent as written | required |
 | `--kind` | `issue`, `pr` (GitHub pull request, GitLab merge request) or `commit` | none: issues and PRs/MRs |
 | `--label` | one label name the item carries | none |
-| `--author` | the item's author: a GitHub login as `user.login` spells it (`<slug>[bot]` for an app), a GitLab username | none |
+| `--author` | the item's author: a GitHub login as `user.login` spells it, a GitLab username | none |
 | `--created-from`, `--created-to` | the ends of the item's created range, both inclusive | none |
 | `--limit` | the most hits printed | 30, `list-issues`' default (`issues.py` `LIST_LIMIT_DEFAULT`) |
 
@@ -234,7 +235,9 @@ Each search is one `registry.pages` of `analytics#search-a-project` with four va
 passes it), `scope`, `search` = `QUERY`, and `search_type` = `basic` (`docs/api-reference/gitlab/rest/analytics.md`
 "Search a project"; docs.gitlab.com/user/search "Specify a search type"). Nothing else is sent: no `state` (all
 states), no `ref` (the default branch, AC-4.1), no `order_by` or `sort` (GitLab's order). `Transport.pages` adds the
-largest `per_page` (`MAX_PER_PAGE`). On gitlab.com Free, project-level basic search answers all four scopes (GitLab
+largest `per_page` (`MAX_PER_PAGE`). `registry.pages` yields items, not pages (`gitlab_api/transport.py`
+`Transport.pages`), so each GitLab search yields one list per answered item, and a notes list is one chunk (Notes,
+below). On gitlab.com Free, project-level basic search answers all four scopes (GitLab
 source `lib/search/scopes.rb`), and D10's GitLab case proves it on the forge.
 
 | `--kind` | scopes, in merge order |
@@ -253,7 +256,7 @@ Item scopes: each answered item that `Filters.admits` accepts gives an item hit 
 `Filters.admits` is one check on both forges, given an item's label names, its author and its `created_at`:
 - the label equals one of the label names: casefolded on GitHub, whose `label:` qualifier is not case sensitive;
   exactly on GitLab, whose label titles are case-sensitive (GitLab source `app/models/label.rb` `with_title`), as
-  `issue.py` compares labels;
+  `issue.py` `_verify_claim` compares labels;
 - the author equals the item's author, both casefolded (as `issue.py` `_named_user_id` compares usernames);
 - `created_at`, read by `start_instant`'s rules, lies within the given ends.
 
@@ -267,8 +270,8 @@ forge's answer, and `Filters.admits` then runs on every answered item as well, a
 docs.github.com/en/rest/search/search). So an item outside a filter is dropped even when GitHub read the filter's
 value as further terms, as on GitLab.
 
-Notes. Each page's answered notes, up to `MAX_PER_PAGE` in answer order, are one chunk, and these drops apply within
-it:
+Notes. The answered notes, taken `MAX_PER_PAGE` at a time in answer order, are the chunks, and these drops apply
+within each:
 - a note whose `noteable_type` is neither `Issue` nor `MergeRequest` (the glossary's Comment; commit and snippet
   comments are a requirements residual);
 - a note on an item kind not searched;
@@ -552,8 +555,8 @@ Each entry gives the test kind, then its oracle. "Both" means one case per forge
     and a `--label` holding `"`, for each of which the fake answers an item whose `user.login` or `labels[].name` is
     not that value, print no hit, as on GitLab.
   - GitLab: no filter is sent. Items and note parents outside a filter print no hit.
-  - Property: `Filters.admits` equals a reference that takes both label rules, over generated label lists, usernames
-    and instants.
+  - Property: `Filters.admits` equals a reference, for both `fold_labels` values, over generated label lists,
+    usernames and instants.
 - AC-2.1 — example: both parsers are built through the entry scripts. For `issue search`, the option strings,
   positionals, dests, defaults, `nargs`, choices and required flags are equal. The two `_search_contract.py` files are
   byte-identical.
@@ -583,7 +586,9 @@ Each entry gives the test kind, then its oracle. "Both" means one case per forge
   `search_document` prints the first `limit` hits of a reference round merge. It sends every search, and asks for no
   page beyond a search's first once it holds `limit + 1` hits.
   - Example, both: hits spread over pages, with the limit met on a later page. The recorded requests hold each
-    search's first page and no page after the one holding the extra hit.
+    search's first page and no page after the one holding the extra hit. On GitLab with no `--kind` and `--limit 1`,
+    `issues` and `merge_requests` answer one hit each, and the `notes` first page is full (`MAX_PER_PAGE` notes),
+    names a next page and holds only system notes. The recorded requests are exactly those three pages.
 - AC-3.2 — example, both:
   - more hits than the limit gives `["--limit"]`;
   - exactly the limit and no further page gives `[]`.
@@ -681,3 +686,4 @@ scripts' existing `logging` lines on standard error, and the verb reaches a proj
 - A GitLab token without read access to a scope gets an empty answer for it, not an error: that kind exits 10, not 1.
 - A qualifier in `QUERY`, a `repo:` one included, applies as GitHub reads it (AC-7.3), so it can widen the search past the repository. Such a hit's `number` and `comment_id` belong to the other repository, which no hit key names, and `complete` reads that comment under this repository's path.
 - GitLab's basic-search matching (word-prefix for issues, substring for notes and merge requests) decides a GitLab hit; one query can answer differently on the two forges.
+- An item opened by a GitHub App: GitHub documents `author:app/<slug>` (docs.github.com "Searching issues and pull requests", "Search by author"), which `Filters.admits` drops against `user.login` `<slug>[bot]` (`dependabot[bot]` in docs.github.com "Automating Dependabot with GitHub Actions"), and `author:<slug>[bot]` is undocumented.
