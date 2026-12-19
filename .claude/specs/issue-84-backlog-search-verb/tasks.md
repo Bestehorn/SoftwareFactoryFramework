@@ -9,7 +9,8 @@ are `_search_contract.py` in `src/payload/scripts/github_api/commands/` and `src
 Rules for every task:
 
 - A TEST task writes the cases design § Correctness Properties gives its criteria, with their oracles. Names, forge
-  values, option strings and expected documents are the test's own literals, never read from the module under test.
+  values, option strings and expected documents are the test's own literals, never read from the module under test —
+  except D9's docstring test, which reads the verb's option strings from its parser.
 - Red is an assertion, never a collection or import error. A module this change adds is reached only inside a test
   body: a contract copy by path (`assert path.is_file()`, then `importlib.util.spec_from_file_location`, registered in
   `sys.modules` before `exec_module`, as `test/test_forge_gitlab_layout.py` `_load_by_path` does), `_issue_search` by
@@ -49,7 +50,8 @@ suites reading the edited texts (`test/test_setup_prompts_github_wrapper.py`, `t
   Files: src/payload/test/test_github_api_transport.py — Validates: AC-3.1, UB-1
 - [ ] 1.4 TEST: VI — the two intake path constants; the Sections `G4_INTAKE_CLAUDE`, `G4_INTAKE_KIRO`
   (`KiroAgentPromptSection`) and `RUNG_2_SETUP_KIRO`; D9's `PRESENT_ROWS` and `ABSENT_ROWS`. Red: no site names
-  `issue search` and the old phrases are present; the UB-4 rows are green on the base by design. — Files:
+  `issue search` and the old phrases are present; the UB-4 rows and the "open AND closed" row at `RUNG_2_SETUP_KIRO`
+  are green on the base by design. — Files:
   test/test_wrapper_verb_instructions.py — Validates: AC-7.1, AC-7.2, AC-7.4, UB-4
 - [ ] 1.5 IMPL: both contract copies, one text, per D2, D3 and D6 to D8: every name D2 lists for them, the driver
   `search_document` included; D3's created-end grammar matched by the module itself; no import of its own package. —
@@ -71,7 +73,8 @@ suites reading the edited texts (`test/test_setup_prompts_github_wrapper.py`, `t
 
 ## Wave 2 — both adapters, their registration and the usage text, through `main`
 
-Red: `python scripts/run_tests.py` on GH, GL, CC, PR and both marker modules. Green: the same, plus F.2's suites, the
+Red: `python scripts/run_tests.py` on GH, GL, CC, PR and both marker modules. Green: the same, plus VI (it reads
+`gitlab_wrapper.py` whole, which 2.8 edits), F.2's suites, the
 suites reading the entry docstrings (`src/payload/test/test_github_api_call_destructive.py`,
 `test_github_api_graphql_only.py`, `test_gitlab_api_call_destructive.py`, `test_gitlab_api_graphql_only.py`),
 `test/test_gitlab_wrapper_coverage.py` and `test/test_mypy_baseline.py`.
@@ -79,13 +82,15 @@ suites reading the entry docstrings (`src/payload/test/test_github_api_call_dest
 - [ ] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `route`, `list_failure`), the
   URLs and `RecordedRequest.header(name=)` asserted exactly, `assert_every_request_routed`: the GitHub half of each
   "both" entry and each "GitHub" entry of design § Correctness Properties from AC-1.1 to AC-4.2; D9's docstring test
-  (the `issue search` entry names every option string of the verb's parser but `-h` and `--help`, the exit-code text
+  (first asserting that the parser holds the verb and a usage line names `issue search`; then the entry names every
+  option string of the verb's parser but `-h` and `--help`, the exit-code text
   and the four statements, each a constant of the test). — Files: src/payload/test/test_github_api_issue_search.py —
   Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-3.1, AC-3.2, AC-3.3,
   AC-4.1, AC-4.2, AC-5.1, AC-7.3, AC-7.4
 - [ ] 2.2 TEST: GL — the same with `FakeGitLab.script` (exact URLs in order; an unscripted request fails),
   `write_config` and `run_main`: the GitLab half and each "GitLab" entry, AC-3.1's all-system full `notes` page
-  (exactly three requests) included; D9's docstring test. — Files: src/payload/test/test_gitlab_api_issue_search.py —
+  (exactly three requests) included; D9's docstring test, with 2.1's first assertions. — Files:
+  src/payload/test/test_gitlab_api_issue_search.py —
   Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-3.1, AC-3.2, AC-3.3,
   AC-4.1, AC-4.2, AC-5.1, AC-7.3, AC-7.4
 - [ ] 2.3 TEST: PR — AC-1.3's property: for any item with any list of text matches, `github_item_hits` equals the
@@ -97,7 +102,7 @@ suites reading the entry docstrings (`src/payload/test/test_github_api_call_dest
   src/payload/test/test_github_api_search_contract.py — Validates: AC-2.1, AC-2.2, AC-2.7, AC-5.2
 - [ ] 2.5 TEST: the `REFUSED_ARGV` row `issue search xx` in both marker modules. Red: each wrapper parses before its
   guard, so the base exits 2 from argparse with no log record naming the marker (GitLab's no-config case: 2, not 1).
-  — Files: src/payload/test/test_github_wrapper_marker.py, src/payload/test/test_gitlab_wrapper_marker.py —
+  Each module's sentence that its fake answers every `REFUSED_ARGV` request is restated to except this row. — Files: src/payload/test/test_github_wrapper_marker.py, src/payload/test/test_gitlab_wrapper_marker.py —
   Validates: UB-3
 - [ ] 2.6 IMPL: GitHub `_issue_search.py` per D2, D4, D7 and D8 (`GitHubSearchForge`, `github_item_hits`,
   `cmd_issue_search`, `add_search_verb`, `ACCEPT_TEXT_MATCH`, `SEARCH_RESULT_CAP`; `Filters.admits` with `fold_labels`
@@ -118,8 +123,9 @@ suites reading the entry docstrings (`src/payload/test/test_github_api_call_dest
 
 Run: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
 test/test_forge_support.py test/test_forge_gitlab_support.py` (each forge module collected, nothing skipped, the
-ephemeral repository or project only). No red capture: the cases run only in F.1's jobs, which are their verdict (on
-the base each fails at once on the verb's argparse exit 2, an assertion); one green capture declares 3.1 to 3.4.
+ephemeral repository or project only). No red capture: the verb lands in wave 2, so 3.2 cannot be red, and 3.1 stops
+in its fixture on the missing `push_branch` until 3.3. F.1's jobs are the cases' verdict; a local run against the
+forges is possible with the test credentials `docs/forge-suite.md` names. One green capture declares 3.1 to 3.4.
 
 - [ ] 3.1 TEST: `test/forge/forge_issue_search.py` on `ephemeral_repository`, everything through the wrapper but the
   branch push: D10's module-scoped fixture (the PR from `forge-search-pull-request`, pushed with the support module's
@@ -137,7 +143,8 @@ the base each fails at once on the verb's argparse exit 2, an assertion); one gr
   tool's row cap and committed with wave 3: `docs/ci-capacity-ladder.md` Rung 2 gains `issue search` when the release
   holding the verb is promoted (design § Residuals); once #85 lands, each package's `commands/` holds two contract
   modules that both define a positive count and an ISO-instant reader (`review/standards-reviewer/iteration-01.md`
-  C7). — Files: docs/findings-ledger.md — Validates: none by criterion (design § Residuals)
+  C7). — Files: docs/findings-ledger.md — Validates: none by criterion (`issue-filing-discipline.md` § The findings
+  ledger; design § Residuals)
 
 ## Final
 

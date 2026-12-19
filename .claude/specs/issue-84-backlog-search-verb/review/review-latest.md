@@ -123,3 +123,12 @@ the current artefacts; `test-architect` TEST-READY). The remaining C are applied
 round: D5's parent lists read only for the `noteable_iid` values of the notes the drops keep, and no list for a kind
 with none (test-architect C1 = spec C2, one edit); the general AC-3.1 example's GitLab notes pages full except the
 last (spec C1). Design approved after that pass (DL-007).
+
+## Tasks review
+
+- Iteration 1 (spec-review-agent, test-architect, on eb66ed0): both CLEAN (0 A, 0 B); test-architect TEST-READY
+  (29 COVERED, 0 GAP). Their C/D are wording only and the conductor applied them in one pass: the rules' option-string
+  exception for D9's docstring test (spec C3); 1.4's red names the "open AND closed" row (test-architect C3); wave 2's
+  green list adds VI (spec C4); 2.1/2.2's docstring test first asserts the verb and its usage line (test-architect
+  C2); 2.5 restates each marker module's every-row sentence (test-architect D1); wave 3's no-red reason and the local
+  forge run (test-architect C1, spec C2); 3.4 cites `issue-filing-discipline.md` (spec C1). Tasks approved (DL-008).

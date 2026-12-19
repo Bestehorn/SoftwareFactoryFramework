@@ -78,3 +78,12 @@ one author pass with no further round; proceed to tasks.md.
 **Alternatives considered:** a fifth round for the two C (rejected: C never gates, and M allows four iterations).
 **Evidence:** review/review-latest.md "Iteration 4"; review/test-architect/iteration-04.md coverage table.
 **Artifacts touched:** design.md, review/review-latest.md
+
+## DL-008 — 2026-12-19T16:49:46Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** Approve tasks.md at tasks iteration 1 (both lanes CLEAN, TEST-READY 29/0); the conductor applies the
+lanes' wording-only C/D itself instead of a second round, and implementation starts with wave 1.
+**Driver:** the tasks readiness gate (A+B == 0, TEST-READY) met at iteration 1 of 2.
+**Alternatives considered:** sending the C/D back to spec-author (rejected: wording only, no task or file changes).
+**Evidence:** review/test-architect/tasks-01.md; review/spec-review-agent/tasks-01.md.
+**Artifacts touched:** tasks.md, review/review-latest.md
