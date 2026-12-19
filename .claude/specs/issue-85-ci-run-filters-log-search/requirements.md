@@ -113,8 +113,9 @@ match and an unread log apart by exit code, so that I act on the verdict without
 
 - AC-4.1 THE log-search verb SHALL bound the runs it searches, the jobs it searches, the hits it prints and the log
   bytes it reads.
-- AC-4.2 WHEN a bound is reached, THE log-search verb SHALL send no further request, print the hits found so far, and
-  state the cut.
+- AC-4.2 WHEN the runs bound is reached, THE log-search verb SHALL send no request for a run beyond it; WHEN another
+  bound is reached, it SHALL send no further request; either way it SHALL print the hits found so far and state the
+  cut.
 - AC-4.3 WHEN at least one hit was printed and every searched job's log was read, THE log-search verb SHALL exit 0.
 - AC-4.4 WHEN no hit was printed and every searched job's log was read, THE log-search verb SHALL exit 10.
 - AC-4.5 IF a searched job's log cannot be retrieved, THEN THE log-search verb SHALL go on with the other jobs, print

@@ -199,7 +199,8 @@ registries' `ValueError` for an undeclared name, which only `call` catches, cann
 
 1. Runs. Run ids given: the first `--max-runs` of them, in the order given; more given, `--max-runs` is met. Else
    D5's listing with the run filters given and `--max-runs` as the limit, its extra row meeting `--max-runs`; no
-   filter given, that is the newest run (the default `--max-runs` 1).
+   filter given, that is the newest run (the default `--max-runs` 1). Either way no request is sent for a run past the
+   bound, and the selected runs are searched under the other bounds.
 2. Per run, in that order: `CiForge.jobs` reads every page of the run's jobs. GitHub: `actions/list-jobs-for-workflow-run`
    with `filter=latest` and `per_page=100`, `--failed-only` keeping a job whose conclusion is in `FAILED_JOB_CONCLUSIONS`.
    GitLab: `verify#list-all-jobs-by-pipeline` without `include_retried`, `--failed-only` sending `scope[]=failed`.
@@ -213,12 +214,13 @@ registries' `ValueError` for an undeclared name, which only `call` catches, cann
 4. Lines: `log_lines` (D7), each searched with the pattern; with `--step`, only lines whose step name it searches (a
    line of no step never). Each match is a hit; its context lines come from the whole log, whatever the step scope.
 5. Bounds. Before each request after the run selection (a run's jobs listing or a job's log), the search stops with a
-   cut when a bound is met, checked in this order: hits held equal `--max-hits` (`"--max-hits"`), log requests sent,
-   unretrievable ones included, equal `--max-jobs` (`"--max-jobs"`), bytes read at least `--max-bytes`
+   cut when one of these three bounds is met, checked in this order: hits held equal `--max-hits` (`"--max-hits"`), log
+   requests sent, unretrievable ones included, equal `--max-jobs` (`"--max-jobs"`), bytes read at least `--max-bytes`
    (`"--max-bytes"`). Inside a log, when the hits held equal `--max-hits` and a further line of that log matches, the
    search stops with `"--max-hits"`. So a cut is stated exactly when a bound stopped work that remained, the request
-   is never sent, and the hits so far are printed (AC-4.2). `cut` names every bound met, in the order met and, at one
-   check, in the order checked.
+   is never sent, and the hits so far are printed (AC-4.2). `cut` names every bound that stopped the search:
+   `"--max-runs"` from step 1, then the bounds met at the stopping check in the order checked, or `"--max-hits"` alone
+   when the stop is inside a log.
 6. Exit: 1 when `unretrievable` is not empty, else 0 when a hit was printed, else 10; the cut never changes it
    (AC-4.3 to AC-4.6). A failure of any other request (runs, workflows, jobs) propagates as in D5: exit 1, no document.
 
@@ -261,12 +263,13 @@ it directly follows a CR inside the line, as GitLab's `Ansi2json` converter cons
 `lib/gitlab/ci/ansi2json/converter.rb` `get_timestamp`). A continuation line (`+`) stays a line of its own. Then the
 section markers as GitLab's `build_trace_section_regex` reads them (gitlab-org/gitlab `lib/gitlab/regex.rb`;
 docs.gitlab.com "Job logs", custom collapsible sections) — `section_start` or `section_end`, `:` digits, `:` a name of
-letters, digits, `_`, `.` or `-`, optionally `[key=value(, key=value)*]`, then `\r\e[0K` — are removed, each with an
-`\e[0K` directly before it when one is there, and applied in order to a stack of open sections:
-a start pushes its name; an end pops back to and including the open section it names, and an end naming none is
-ignored. A line belongs to the outermost section open after its markers are applied; a line whose markers close every
-open section belongs to the outermost one it closed; else to none. The outermost section is the runner's own (the
-job's whole `script` is `step_script`), which is GitHub's step; a section nested in it is what GitHub's groups are.
+letters, digits, `_`, `.` or `-`, optionally `[\w+=\w+(, ?\w+=\w+)*]` (`logs_section_options_regex`, the space
+optional), then `\r\e[0K` — are removed, each with an `\e[0K` directly before it when one is there, and applied in
+order to a stack of open sections: a start pushes its name; an end pops back to and including the open section it
+names, and an end naming none is ignored. A line belongs to the outermost section open after its markers are applied;
+a line whose markers close every open section belongs to the outermost one it closed; else to none. The outermost
+section is the runner's own (the job's whole `script` is `step_script`), which is GitHub's step; a section nested in it
+is what GitHub's groups are.
 
 ### D8 — The documents
 
@@ -285,8 +288,8 @@ ci grep: {"hits": [{"run_id", "job_id", "job", "step", "line", "text", "before",
 vocabulary names; `created_at` as the forge writes it; `step` a name or null; `text` the normalised line; `before` and
 `after` the normalised neighbours, in log order, as many as `--context` and the log's ends allow; `http_status` the
 failed response's status, null when no response came (GitHub `status_code` `None`, GitLab `0`); `message` the error's
-message. `ci runs`' cut names `--limit` when it is reached; `ci grep`'s lists the option of every bound met (D6 step
-5), `[]` when none. Diagnostics go to standard error through `logging`.
+message. `ci runs`' cut names `--limit` when it is reached; `ci grep`'s lists the bounds D6 step 5 names, `[]` when
+none. Diagnostics go to standard error through `logging`.
 
 ### D9 — Callers and usage text
 
@@ -305,8 +308,9 @@ message. `ci runs`' cut names `--limit` when it is reached; `ci grep`'s lists th
 - `prompts/setup-kiro.txt`'s copy of Rung 0 (the twin of `docs/ci-capacity-ladder.md` the Rung 1 rows of
   `test/test_wrapper_verb_instructions.py` already pin): the run of the head SHA is `ci runs --sha <sha>`. In both Rung
   0 copies, "Quote the `runner_name=… labels=… steps=N` lines" is restated as the suffixes `get-jobs` prints,
-  `[runner=<name> labels=<labels>]` and `[steps=<n>]` (`ci.py` `_runner_suffix`, `_job_line`): an observed wording
-  defect fixed in passing (`issue-filing-discipline.md` branch 2).
+  `[runner=<name> labels=<labels>]` (`runner=(none)` for an empty name, `labels=-` for none) and `[steps=<n>]`
+  (`ci.py` `_runner_suffix`, `_job_line`): an observed wording defect fixed in passing (`issue-filing-discipline.md`
+  branch 2).
 - Usage: each entry script's docstring gains a `ci runs` and a `ci grep` line naming every option of D4 and the exit
   codes 0, 1, 2, 5 and 10; every existing line stays (`USAGE_CI_LINES`).
 
@@ -387,15 +391,16 @@ Each entry: the test kind, then its oracle. "Both" means one case per forge thro
   `--context`. Property: over line seconds that do not decrease (a job log's order) and steps with a readable
   `started_at` whose times do not decrease in `number` order, GitHub attribution equals a reference that gives a
   timestamped line of second t the first of those steps, in `number` order, whose `completed_at` is null or at least t
-  when its `started_at` is at most t, else none, and a line without a timestamp the previous line's step; for generated
-  nested markers, GitLab attribution equals a reference stack. Example, both: run id, job id and name, step and null
-  step.
+  when its `started_at` is at most t, else none, and a line without a timestamp the previous line's step (none for the
+  first line); for generated nested markers, GitLab attribution equals a reference stack. Example, both: run id, job
+  id and name, step and null step.
 - AC-3.5 — property: hits within one log come in line order. Example, both: two runs of two jobs give hits by run as
   selected, job as listed, line; run ids given out of numeric order, jobs listed in neither id nor name order.
 - AC-4.1 — example: AC-2.1's parser comparison holds the four bounds and their defaults.
-- AC-4.2 — example, both, one case per bound: the recorded requests end where D6 step 5 stops, later routes go
-  unrequested, the hits so far are printed, the cut lists the bound; and a case where `--max-runs` and `--max-hits`
-  are both met, the cut `["--max-runs", "--max-hits"]`.
+- AC-4.2 — example, both, one case per bound: the recorded requests end where D6 step 5 stops, and for `--max-runs` no
+  jobs request is sent for a run past the bound (D6 step 1), later routes go unrequested, the hits so far are
+  printed, the cut lists the bound; and a case where `--max-runs` and `--max-hits` are both met, the cut
+  `["--max-runs", "--max-hits"]`.
 - AC-4.3 — example, both: one hit, every log read, exit 0.
 - AC-4.4 — example, both: no hit, exit 10, `"hits": []`.
 - AC-4.5 — example, both: one job's log answering 404 between two readable ones; the others' hits printed, the entry
@@ -408,13 +413,14 @@ Each entry: the test kind, then its oracle. "Both" means one case per forge thro
   equal at every level, and so are the status and event values; `hits` and `unretrievable` hold one entry each on
   both forges, and the exit codes are equal.
 - AC-6.1 — integration, both forges: the forge cases above.
-- AC-7.1 — example: `PRESENT_ROWS` rows as D9 names them: both verbs at Step F, the `git-push.md` bullet and both PR
-  sections; `ci runs --sha` at both MERGE_CLEANUP sections and the `prompts/setup-kiro.txt` Rung 0 copy; `ci runs`
-  and `ci grep` in both Subcommands paragraphs; an `ABSENT_ROWS` row for `runner_name=… labels=… steps=N` at both
-  Rung 0 copies.
+- AC-7.1 — example: `PRESENT_ROWS` rows as D9 names them: `ci runs --sha` and `ci grep` at Step F, the `git-push.md`
+  bullet and both PR sections; `ci runs --sha` at both MERGE_CLEANUP sections and the `prompts/setup-kiro.txt` Rung 0
+  copy; `ci runs` and `ci grep` in both Subcommands paragraphs; an `ABSENT_ROWS` row for
+  `runner_name=… labels=… steps=N` at both Rung 0 copies.
 - AC-7.2 — example, both: the docstring holds a `ci runs` and a `ci grep` usage entry (from the line naming the verb
-  to the next usage line); each names every option string its parser holds (walked from the parser), and the two name
-  the exit codes 0, 1, 2, 5 and 10; neither entry is in the base docstring, so the test fails on the base usage.
+  to the next usage line); each names every option string its parser holds but `-h` and `--help` (walked from the
+  parser), and the two name the exit codes 0, 1, 2, 5 and 10; neither entry is in the base docstring, so the test fails
+  on the base usage.
 - UB-1 — regression: `test/test_github_wrapper_fork_parity.py`, `test_github_wrapper_compat.py` and
   `test_gitlab_wrapper_compat.py` pass unedited; `ci.py` and `pipeline.py` carry no diff.
 - UB-2 — regression: the existing `wait-run` cases and `test_pipeline_wait_exit_codes` pass unedited.
@@ -482,7 +488,7 @@ existing `logging` lines on standard error, and the verbs reach a project only t
 ## Residuals
 
 - The red-run forge case (DL-003), existing verbs onto the exit table, `merge_steward.py` `ci_state`, backlog search, the installed toolchain copies: `requirements.md` `## Residuals`.
-- Until the release holding the verbs is promoted, `.claude/commands/git-push.md` (outside `config/toolchain.json`) keeps `list-runs --limit 5` and `docs/ci-capacity-ladder.md` Rung 0, read here on the installed wrapper, keeps today's verbs; git-push.md's interim route `call actions/list-workflow-runs-for-repo --query head_sha=<sha>` is a findings-ledger row.
+- Until the release holding the verbs is promoted, `.claude/commands/git-push.md` (outside `config/toolchain.json`) keeps `list-runs --limit 5` and `docs/ci-capacity-ladder.md` Rung 0, read here on the installed wrapper, keeps today's verbs; one findings-ledger row records git-push.md's interim route `call actions/list-workflow-runs-for-repo --query head_sha=<sha>` and, after the promotion, `ci runs --sha` in both files.
 - GitHub's run list documents no order (AC-1.2's newest-first rests on it) and ends a filtered list at its result cap (`conventions.md` "Result caps"): past it no cut is stated where runs remain.
 - A status or event a forge adds after D3's tables is printed as the forge spells it, outside the vocabulary.
 - Whether a forge answers a never-started job's log request with an error (then unretrievable, exit 1) is not established.

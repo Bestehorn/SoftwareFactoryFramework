@@ -32,3 +32,35 @@ best-practice C1–C5 (C2 and C5 as Residuals lines where joining/per-step logs 
 ledger row; no edit of that file here).
 
 Rejected or downgraded: none.
+
+## Iteration 1 dispositions (the author's revision, committed as 916368a)
+
+Every A/B applied as proposed: A1 (property restricted to non-decreasing line seconds, readable `started_at`, step
+times non-decreasing; "else none" added to the reference); B1 (`ci runs --sha` only in `prompts/setup-kiro.txt`'s
+Rung 0 copy; wording fix in both copies; AC-7.1 restated; Residuals line merged with git-push.md's); B2 (`cut` is a
+list, in the order met and at one check in the order checked; AC-4.6 "the cut not empty"; a two-bound case); B3; B4
+(passing, failing and 404 jobs); B5; B6; B7 (`test_github_api_ci_contract.py`, `test_github_api_ci_group.py`,
+`test_gitlab_api_ci.py`; match the `not_installed` patterns); B8 (`print_document` dropped).
+Every C/D applied as proposed, these as Residuals lines: best-practice C2, C5; devops C3 (git-push.md interim route →
+ledger row). devops C2: the setup prompts' minimum wrapper subcommand lists added as D9 sites (no PRESENT row: a
+minimum list does not pick a run). Author-flagged, unraised: AC-4.2 "send no further request" read beside a
+`--max-runs` cut while the selected runs are still searched.
+
+## Iteration 2 (delta of 916368a) — combined 0 A, 1 B
+
+| Lane | Verdict |
+|---|---|
+| spec-review-agent | NOT-CLEAN (0 A, 1 B) |
+| test-architect | NOT-CLEAN (0 A, 1 B), NOT-TEST-READY (GAP: AC-4.2) |
+| standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer | CLEAN |
+
+All iteration-1 findings resolved at their fix sites (every lane). Surviving B (deduplicated: spec B1 = test-architect
+B1; standards C1, best-practice C2, security C2, devops C3 name the same point):
+
+| Id | Finding | Source |
+|---|---|---|
+| B1 | AC-4.2 "send no further request" contradicts D6 step 1's `--max-runs` path and AC-4.2's own two-bound case; its oracle has no stop for `--max-runs` | spec B1 (its proposed edit chosen), test-architect B1 |
+
+C/D to apply in the same pass: spec C1 (which bounds `cut` names); test-architect C1 (exclude `-h`/`--help`), C2
+(`ci runs --sha` rows), D1, D2; best-practice C1 (section options grammar); devops C1 (the ledger row covers both
+files), C2 (`runner=(none)`, `labels=-`).
