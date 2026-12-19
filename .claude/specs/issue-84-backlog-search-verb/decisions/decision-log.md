@@ -57,3 +57,15 @@ token); keeping the ladder doc edit (rejected: read here on the installed wrappe
 **Evidence:** review/devops-iac-reviewer/iteration-01.md#A1; review/spec-review-agent/iteration-01.md#B1;
 docs.github.com/en/rest/search/search "Search issues and pull requests" Note.
 **Artifacts touched:** requirements.md, design.md, review/review-latest.md
+
+## DL-006 — 2026-12-19T16:01:06Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Send `is:pull-request` (not `is:pr`) for the PR search, and compare labels casefolded on GitHub but
+exactly on GitLab; accept iteration 2's five B as proposed.
+**Driver:** AC-1.1/AC-1.2 (the 422 for fine-grained tokens); AC-1.4 on GitLab (case-distinct label titles).
+**Alternatives considered:** `is:pr` (devops cited Homebrew/brew#14584; rejected: the documented Note and GitHub's
+error text name `is:pull-request`); one casefolded label rule on both forges (rejected: GitLab keeps "Bug" and "bug").
+**Evidence:** review/best-practice-reviewer/iteration-02.md#B1; review/spec-review-agent/iteration-02.md#B1;
+`src/payload/scripts/gitlab_api/commands/issue.py` label check.
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md, review/review-latest.md

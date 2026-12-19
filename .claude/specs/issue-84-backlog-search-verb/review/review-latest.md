@@ -39,3 +39,42 @@ local GitLab filters, in D5 and AC-1.4's wording); security C1 (Residuals text),
 followed page); devops C2 (the no-workflow claim restated through the seed check).
 
 Rejected or downgraded: none.
+
+## Iteration 1 dispositions (the author's revision, committed as dd945b8)
+
+Every A/B applied as proposed: A1 (D4 two searches `is:issue` then `is:pr`, `result_cap` per search, D6 step 1, D10's
+pause, the AC-1.1/1.2/3.1/3.2 entries; the App-token Residuals line deleted); B1 (AC-7.1 keeps the
+`prompts/setup-kiro.txt` Rung 2 copy only; `RUNG_2_LADDER` dropped; one Residuals line); B2; B3; B4 (`test/forge/ephemeral.py`
+`push_branch` with the default branch restored in a `finally`); B5 (`search_type=basic`); B6 (one `Filters.admits` on
+both forges, label and author casefolded per GitHub's "Search is not case sensitive"; the `"` Residuals line deleted).
+Every C/D applied as listed. Owed by the change, not the spec: two findings-ledger rows (the ladder doc's Rung 2 after
+promotion; standards C7's two contract modules per package once #85 lands). Author-flagged: an added week-date
+example under AC-2.5; GitHub's 422 Note names `is:pull-request` while D4 sends `is:pr`.
+
+## Iteration 2 (delta 24483c7..dd945b8) — combined 0 A, 5 B
+
+| Lane | Verdict |
+|---|---|
+| spec-review-agent | NOT-CLEAN (0 A, 1 B) |
+| test-architect | NOT-CLEAN (0 A, 2 B), NOT-TEST-READY (27 COVERED, 2 GAP: AC-1.4, AC-3.2) |
+| standards-reviewer | NOT-CLEAN (0 A, 1 B) |
+| best-practice-reviewer | NOT-CLEAN (0 A, 1 B) |
+| security-reviewer, devops-iac-reviewer | CLEAN |
+
+All iteration-1 findings resolved at their fix sites (every lane). Surviving B:
+
+| Id | Finding | Source |
+|---|---|---|
+| B1 | no case shows `result_cap` judged per search: with no `--kind`, `is:issue` answered in full and `is:pr`'s `total_count` above its own items but not above both searches' items, no next page, gives `["result_cap"]` | test-architect B1 |
+| B2 | the GitHub re-check is never forced to drop: for the `--author` with a space and the `--label` with `"`, the fake answers an item whose `user.login` / `labels[].name` is not that value | test-architect B2 |
+| B3 | send `is:pull-request`, the spelling GitHub's 422 Note and its error text name (spec C on the same point concurs; devops' Homebrew evidence for `is:pr` is a single project's fix, the Note is the documentation) — D4 two sites, AC-1.2's parenthesis, the AC-1.1/AC-1.2 entries; `--kind pr` and the `pr` hit kind unchanged | best-practice B1 |
+| B4 | D2 declares each search a lazy iterator of hits, so a first page whose answers are all dropped reads page 2 past AC-3.1's stop: restate each search as an iterator over pages, one (possibly empty) list of hits per page, as the AC-3.1 property already models | standards B1 |
+| B5 | GitLab label titles are case-distinct (`app/models/label.rb`; `issue.py` compares `label in labels`): labels casefolded on GitHub, exact on GitLab, via `Filters.admits(fold_labels=)`; the AC-1.4 case restated per forge | spec B1 |
+
+C/D to apply in the same pass: devops C (D4's 422 sentence cites the source for the spelling it now sends:
+symfony/flex commit f96b8bf); best-practice C1 (`--author` is the login as `user.login` spells it; D5's "drops no
+item" sentence narrowed to `author:<login>`); standards C1 (the GitHub `push_branch` names its file and message from
+the branch, as GitLab's helper does), C2 (the Testing Strategy forge row lists `test/forge/ephemeral.py` and
+`forge_subcommands.py`); spec D (AC-2.5 names the date and date-time forms D3 accepts instead of "not ISO 8601").
+
+Rejected or downgraded: devops C's `is:pr` citation (superseded by B3).
