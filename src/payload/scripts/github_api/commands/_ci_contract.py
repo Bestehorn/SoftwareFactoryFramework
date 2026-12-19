@@ -1,4 +1,4 @@
-"""The forge-neutral half of the ``ci`` group (issue #85, design.md D2 to D4 and D7): one text, shipped byte for byte as
+"""The forge-neutral half of the ``ci`` group (issue #85, design.md D2 to D8): one text, shipped byte for byte as
 ``github_api/commands/_ci_contract.py`` and ``gitlab_api/commands/_ci_contract.py``.
 
 A project installs only its host's package, so neither package can import the other: this module imports the standard
@@ -19,7 +19,9 @@ own ``commands`` package. It holds:
   ``LogRead`` and ``LogLine``;
 - D7's shared normalisation, ``decode_log``, ``split_log`` and ``strip_ansi``, and the matcher ``search_lines``, whose
   hits hold D8's ``step``, ``line``, ``text``, ``before`` and ``after``, in that order;
-- the ``KEY_*`` names of D8's two documents.
+- the ``KEY_*`` names of D8's two documents;
+- the drivers both adapters' handlers call, D5's ``runs_document`` and D6's ``search_document``, each returning D8's
+  document and the verb's exit code.
 
 Not a command module: both entry scripts skip every ``_``-prefixed module of their ``commands`` package.
 
@@ -31,10 +33,13 @@ from __future__ import annotations
 import abc
 import argparse
 import enum
+import logging
 import re
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from datetime import datetime, timezone
 from typing import Any, ClassVar, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Tuple
+
+logger = logging.getLogger(name=__name__)
 
 # The exit table of the `ci` verbs (requirements.md glossary): ok, host failure, usage, unsupported on this forge, and
 # not success (`ci grep` found no hit).
@@ -596,3 +601,145 @@ def search_lines(
             KEY_BEFORE: [neighbour.text for neighbour in lines[max(0, index - context) : index]],
             KEY_AFTER: [neighbour.text for neighbour in lines[index + 1 : index + 1 + context]],
         }
+
+
+# --- D5 and D6: the drivers ---------------------------------------------------------------------------------------
+
+#: Both forges' largest page (``docs/api-reference/github/conventions.md`` "Pagination", ``gitlab_api/transport.py``
+#: ``MAX_PER_PAGE``): D5 asks for pages of the limit plus one runs, at most this many.
+MAX_PER_PAGE = 100
+
+
+def _listed_runs(*, forge: CiForge, filters: RunFilters, limit: int) -> Tuple[List[Dict[str, Any]], bool]:
+    """D5's listing: the first ``limit`` runs ``filters`` select, in the forge's order, and whether the forge holds one
+    more. ``forge.runs`` is asked for pages of ``limit`` plus one runs, at most ``MAX_PER_PAGE``, and read only until it
+    gives that extra run or ends, so no page past the one that holds the extra run is requested."""
+    rows: List[Dict[str, Any]] = []
+    for row in forge.runs(filters=filters, per_page=min(limit + 1, MAX_PER_PAGE)):
+        rows.append(row)
+        if len(rows) > limit:
+            break
+    return rows[:limit], len(rows) > limit
+
+
+def runs_document(*, forge: CiForge, args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
+    """``ci runs`` (D5): D8's document of the runs the run filters of ``args`` select, at most ``--limit`` of them,
+    its ``cut`` ``"--limit"`` when the forge holds one run more (never printed), else ``None``; and ``EXIT_OK``. A
+    failed request propagates as ``forge.runs`` raises it."""
+    rows, more = _listed_runs(forge=forge, filters=RunFilters.from_args(args=args), limit=args.limit)
+    return {KEY_RUNS: rows, KEY_CUT: OPTION_LIMIT if more else None}, EXIT_OK
+
+
+def _selected_runs(*, forge: CiForge, args: argparse.Namespace) -> Tuple[List[int], bool]:
+    """D6 step 1: the ids of the runs ``ci grep`` searches, in order, and whether ``--max-runs`` was met. Run ids
+    given: the first ``--max-runs`` of them, in the order given, met when more are given. Else the runs D5's listing
+    selects with the run filters of ``args`` and ``--max-runs`` as its limit, met by its extra run; with no run filter
+    given, that is the newest run. No request is sent for a run past the bound."""
+    run_ids = list(args.run_ids or ())
+    if run_ids:
+        return run_ids[: args.max_runs], len(run_ids) > args.max_runs
+    rows, more = _listed_runs(forge=forge, filters=RunFilters.from_args(args=args), limit=args.max_runs)
+    return [int(row[KEY_ID]) for row in rows], more
+
+
+@dataclass
+class _LogSearch:
+    """One ``ci grep`` search past its run selection (D6 steps 2 to 5): the hits and the ``unretrievable`` entries held,
+    the log requests sent (an unretrievable one included) and the log bytes read, over all runs and jobs, and ``cut``,
+    every bound that stopped the search, in D8's order (``"--max-runs"``, when step 1 met it, given first)."""
+
+    forge: CiForge
+    args: argparse.Namespace
+    cut: List[str]
+    hits: List[Dict[str, Any]] = field(default_factory=list)
+    unretrievable: List[Dict[str, Any]] = field(default_factory=list)
+    log_requests: int = 0
+    bytes_read: int = 0
+
+    def _bounds_met(self) -> List[str]:
+        """The bounds D6 step 5 finds met, in the order it checks them: the hits held equal ``--max-hits``, the log
+        requests sent equal ``--max-jobs``, the bytes read at least ``--max-bytes``."""
+        checks = (
+            (OPTION_MAX_HITS, len(self.hits) >= self.args.max_hits),
+            (OPTION_MAX_JOBS, self.log_requests >= self.args.max_jobs),
+            (OPTION_MAX_BYTES, self.bytes_read >= self.args.max_bytes),
+        )
+        return [option for option, met in checks if met]
+
+    def _stops_before_a_request(self) -> bool:
+        """D6 step 5's check before a request (a run's jobs listing or a job's log): whether a bound is met, each one
+        that is added to ``cut``. Only a request that remains is checked for, so a bound met with no work left adds
+        nothing."""
+        met = self._bounds_met()
+        self.cut.extend(met)
+        return bool(met)
+
+    def _scoped_jobs(self, *, run_id: int) -> List[Job]:
+        """D6 step 2: every job of the run, every page (``forge.jobs``, ``--failed-only`` passed on), then those whose
+        name ``--job`` searches, in listed order."""
+        jobs = self.forge.jobs(run_id=run_id, failed_only=self.args.failed_only)
+        scope: Optional[re.Pattern[str]] = self.args.job
+        return [job for job in jobs if scope is None or scope.search(string=job.name) is not None]
+
+    def _hold_unretrievable(self, *, run_id: int, job: Job, read: LogRead) -> None:
+        """D6 step 3's failed read: D8's ``unretrievable`` entry for the job, and one error line on standard error."""
+        self.unretrievable.append(
+            {
+                KEY_RUN_ID: run_id,
+                KEY_JOB_ID: job.id,
+                KEY_JOB: job.name,
+                KEY_HTTP_STATUS: read.http_status,
+                KEY_MESSAGE: read.message,
+            }
+        )
+        logger.error("The log of job %s (%s) of run %s could not be read: %s", job.name, job.id, run_id, read.message)
+
+    def _stops_inside_the_log(self, *, run_id: int, job: Job) -> bool:
+        """D6 steps 3 and 4 for one job: its log read whole (``forge.read_log``) and counted, its bytes added to the
+        bytes read, and its lines (``forge.log_lines`` of ``decode_log``) searched (``search_lines``) for the pattern
+        within ``--step``, with ``--context``. Whether the search stopped inside the log: when the hits held equal
+        ``--max-hits`` and a further line matches, ``"--max-hits"`` is added to ``cut``. A failed read is held as
+        unretrievable and the search goes on."""
+        read = self.forge.read_log(job=job)
+        self.log_requests += 1
+        if read.body is None:
+            self._hold_unretrievable(run_id=run_id, job=job, read=read)
+            return False
+        self.bytes_read += len(read.body)
+        lines = self.forge.log_lines(text=decode_log(data=read.body), job=job)
+        found = search_lines(lines=lines, pattern=self.args.pattern, step=self.args.step, context=self.args.context)
+        for hit in found:
+            if len(self.hits) >= self.args.max_hits:
+                self.cut.append(OPTION_MAX_HITS)
+                return True
+            self.hits.append({KEY_RUN_ID: run_id, KEY_JOB_ID: job.id, KEY_JOB: job.name, **hit})
+        return False
+
+    def search(self, *, run_ids: Sequence[int]) -> None:
+        """D6 steps 2 to 5 over ``run_ids``, in order: per run its jobs, then per job its log, each request preceded by
+        step 5's check; the search ends when a check or a log stops it, or when no request remains."""
+        for run_id in run_ids:
+            if self._stops_before_a_request():
+                return
+            for job in self._scoped_jobs(run_id=run_id):
+                if self._stops_before_a_request() or self._stops_inside_the_log(run_id=run_id, job=job):
+                    return
+
+    @property
+    def exit_code(self) -> int:
+        """D6 step 6, whatever ``cut`` holds: ``EXIT_HOST_FAILURE`` when a log was unretrievable, else ``EXIT_OK`` when
+        a hit is held, else ``EXIT_NO_HIT``."""
+        if self.unretrievable:
+            return EXIT_HOST_FAILURE
+        return EXIT_OK if self.hits else EXIT_NO_HIT
+
+
+def search_document(*, forge: CiForge, args: argparse.Namespace) -> Tuple[Dict[str, Any], int]:
+    """``ci grep`` (D6): the runs selected (step 1), then their jobs and logs searched under the bounds (steps 2 to
+    5); D8's document of the hits, the ``unretrievable`` entries and the cut, and the exit code of step 6. A failed
+    runs, workflows or jobs request propagates as ``forge`` raises it."""
+    run_ids, max_runs_met = _selected_runs(forge=forge, args=args)
+    search = _LogSearch(forge=forge, args=args, cut=[OPTION_MAX_RUNS] if max_runs_met else [])
+    search.search(run_ids=run_ids)
+    document: Dict[str, Any] = {KEY_HITS: search.hits, KEY_UNRETRIEVABLE: search.unretrievable, KEY_CUT: search.cut}
+    return document, search.exit_code

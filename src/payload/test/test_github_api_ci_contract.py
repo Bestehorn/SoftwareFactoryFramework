@@ -1,5 +1,6 @@
 """The forge-neutral half of the ``ci`` group, ``commands/_ci_contract.py``, shipped as one text in both wrapper
-packages (issue #85, design.md D2 to D4 and D7; AC-2.1, AC-2.4, AC-3.4, AC-4.1).
+packages, and the ``ci`` verbs both entry scripts build on it (issue #85, design.md D2 to D4, D7 and D8; AC-2.1,
+AC-2.2, AC-2.4, AC-3.4, AC-4.1, AC-5.2).
 
 What is pinned, on each copy:
 
@@ -22,12 +23,28 @@ What is pinned, on each copy:
 - D7's shared normalisation, by examples (AC-3.4): ``split_log(text=...)`` gives the lines of a log split at each LF,
   a final LF opening no line, one trailing CR removed from each line and then a byte-order mark from the start of the
   first, a CR inside a line kept; ``strip_ansi(text=...)`` removes each ``ESC [ parameters intermediates final``
-  sequence and keeps text that holds no escape.
+  sequence and keeps text that holds no escape;
+- AC-5.2's parser test (AC-2.1, AC-4.1): the ``ci runs`` and ``ci grep`` parsers of both entry scripts,
+  ``src/payload/scripts/github_wrapper.py`` (``_build_parser``) and ``src/payload/scripts/gitlab_wrapper.py``
+  (``build_parser``), take the same option strings and the same positionals in the same order, each argument with the
+  same dest, default, ``nargs``, choices and required flag; and on each, every argument, the four bounds included,
+  reads as D4's default;
+- AC-5.2's cross-forge case (AC-2.2): the same argv through each entry script's ``main`` on equivalent fakes,
+  ``FakeGitHub`` and ``FakeGitLab``, each forge inside its own ``monkeypatch.context()`` since both fakes patch urllib:
+  one run, its three jobs a passing one, a failing one whose step (GitLab: section) ``run_tests`` holds one failing
+  line, and one whose log answers 404. For ``ci runs`` and ``ci grep`` the two documents' keys are equal at every
+  level (in D8's order), the runs' status and event values are equal and vocabulary names, ``hits`` and
+  ``unretrievable`` hold one entry each on both forges, and the exit codes are equal. GitLab's answers are queued in
+  D5's and D6's request order (``FakeGitLab.script_next``), each recorded request's path checked against the answer it
+  was meant for, since the order of a query's pairs is the adapter's own.
 
 A copy is loaded by path from inside each test body (``_load_by_path``), registered in ``sys.modules`` under its own
 key before it runs, as ``test/test_forge_gitlab_layout.py`` loads its layout module, so while a copy is not written
-every test fails on the assertion naming it, never the collection. Every name, option string, default, vocabulary name
-and expected value is this module's own literal, never read from the module under test. Like every suite under
+every test fails on the assertion naming it, never the collection. The fake hosts (``github_wrapper_fixtures.py``,
+``gitlab_wrapper_fixtures.py``) and the entry scripts are loaded by path inside the test bodies too, so while an entry
+script has no ``ci`` group its tests fail on the assertion naming the missing subcommand or document. Every name,
+option string, default, vocabulary name and expected value is this module's own literal, never read from the module
+under test. Like every suite under
 ``src/payload/test/``, this module is pytest-only (cross-wrapper decision X1): the Hypothesis properties of
 ``split_log``, ``strip_ansi`` and the matcher ``search_lines`` on both copies (AC-3.1, AC-3.4, AC-3.5) are
 ``test/test_github_api_ci_properties.py``'s, a module of this repository's own suite that no project installs.
@@ -40,6 +57,7 @@ from __future__ import annotations
 import argparse
 import ast
 import importlib.util
+import json
 import re
 import sys
 from dataclasses import dataclass
@@ -47,6 +65,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -726,3 +745,559 @@ def test_strip_ansi_removes_the_control_sequences(contract_copy: ContractCopy, e
     """AC-3.4 (D7): ``strip_ansi`` removes each ``ESC [ parameters intermediates final`` sequence."""
     strip_ansi = _named(contract=_contract(contract_copy=contract_copy), name=STRIP_ANSI)
     assert strip_ansi(text=example.text) == example.stripped
+
+
+# --- AC-5.2 on both entry scripts: their parsers (AC-2.1, AC-4.1) and their documents (AC-2.2) -----------------------
+
+TEST_DIR = Path(__file__).resolve().parent
+GITHUB_FIXTURES_FILE = TEST_DIR / "github_wrapper_fixtures.py"
+GITHUB_FIXTURES_MODULE = "github_wrapper_fixtures"
+GITLAB_FIXTURES_FILE = TEST_DIR / "gitlab_wrapper_fixtures.py"
+GITLAB_FIXTURES_MODULE = "gitlab_wrapper_fixtures"
+GITHUB_ENTRY_SCRIPT = SCRIPTS_DIR / "github_wrapper.py"
+GITLAB_ENTRY_SCRIPT = SCRIPTS_DIR / "gitlab_wrapper.py"
+GITHUB_WRAPPER_MODULE = "github_wrapper_ci_contract_under_test"
+GITLAB_WRAPPER_MODULE = "gitlab_wrapper_ci_contract_under_test"
+#: What each entry script builds its whole parser with.
+GITHUB_BUILD_PARSER = "_build_parser"
+GITLAB_BUILD_PARSER = "build_parser"
+ENTRY_MAIN = "main"
+#: How a failure message names each forge.
+GITHUB = "GitHub"
+GITLAB = "GitLab"
+#: The group both entry scripts add the two verbs to (D1).
+CI_GROUP = "ci"
+SPELLING_SEPARATOR = " "
+DIFFERENCE_SEPARATOR = "; "
+
+# D8's keys the cross-forge oracle reads.
+KEY_RUNS = "runs"
+KEY_STATUS = "status"
+KEY_EVENT = "event"
+KEY_HITS = "hits"
+KEY_UNRETRIEVABLE = "unretrievable"
+
+# The fields of the forge items the fakes serve, as D5 and D7 read them (docs.github.com "List workflow runs for a
+# repository" and "List jobs for a workflow run"; GitLab rest/verify.md "List project pipelines" and "List all jobs by
+# pipeline"), and of GitLab's error body.
+FIELD_ID = "id"
+FIELD_NAME = "name"
+FIELD_STATUS = "status"
+FIELD_CONCLUSION = "conclusion"
+FIELD_NUMBER = "number"
+FIELD_STARTED_AT = "started_at"
+FIELD_COMPLETED_AT = "completed_at"
+FIELD_STEPS = "steps"
+FIELD_HEAD_BRANCH = "head_branch"
+FIELD_HEAD_SHA = "head_sha"
+FIELD_EVENT = "event"
+FIELD_CREATED_AT = "created_at"
+FIELD_HTML_URL = "html_url"
+FIELD_REF = "ref"
+FIELD_SHA = "sha"
+FIELD_SOURCE = "source"
+FIELD_WEB_URL = "web_url"
+FIELD_STAGE = "stage"
+FIELD_MESSAGE = "message"
+# The keys of config/gitlab.json the GitLab entry script reads (gitlab_wrapper.py "Credentials").
+CONFIG_HOSTNAME = "hostname"
+CONFIG_PROJECT_ID = "project_id"
+CONFIG_TOKEN = "token"  # a config key name, not a secret
+GITLAB_TOKEN = "glpat-ci-contract-test"  # pragma: allowlist secret
+
+# AC-5.2's equivalent fakes: on each forge one run of the `CI` workflow on `main`, pushed, that failed; its three jobs
+# alike on both forges, with the same ids and names.
+RUN_ID = 5150
+WORKFLOW_NAME = "CI"
+BRANCH = "main"
+HEAD_SHA = "4273cbbd" * 5  # a full commit SHA: 40 hex characters
+EVENT_PUSH = "push"  # the push event's value on both forges (D3)
+GITHUB_COMPLETED = "completed"
+GITHUB_SUCCESS = "success"
+GITHUB_FAILURE = "failure"
+GITLAB_SUCCESS = "success"
+GITLAB_FAILED = "failed"
+GITLAB_STAGE = "test"
+JOB_STARTED_AT = "2026-12-19T10:00:00Z"
+JOB_COMPLETED_AT = "2026-12-19T10:00:08Z"
+#: The step (GitLab: the outermost section) that holds the failing line.
+STEP_RUN_TESTS = "run_tests"
+FAILING_LINE = "FAILED test/test_parser.py::test_empty_file - AssertionError"
+#: What `ci grep` searches for: the failing line only, on both forges (the pattern is case-sensitive).
+CROSS_FORGE_PATTERN = "FAILED"
+LOG_ENCODING = "utf-8"
+# The jobs' logs: GitHub's, each line after its UTC timestamp, the first one after a byte-order mark; GitLab's, the
+# failing one's lines inside a `run_tests` section (D7).
+GITHUB_PASSING_LOG = "2026-12-19T10:00:01.0000000Z $ ruff check .\n2026-12-19T10:00:02.0000000Z All checks passed!\n"
+GITHUB_FAILING_LOG = (
+    "\ufeff2026-12-19T10:00:05.0000000Z ##[group]Run python scripts/run_tests.py\n"
+    f"2026-12-19T10:00:06.0000000Z {FAILING_LINE}\n"
+    "2026-12-19T10:00:07.0000000Z ##[error]Process completed with exit code 1.\n"
+)
+GITLAB_PASSING_LOG = "$ ruff check .\nAll checks passed!\n"
+GITLAB_FAILING_LOG = (
+    f"\x1b[0Ksection_start:1766138405:{STEP_RUN_TESTS}\r\x1b[0K$ python scripts/run_tests.py\n"
+    f"{FAILING_LINE}\n"
+    f"\x1b[0Ksection_end:1766138407:{STEP_RUN_TESTS}\r\x1b[0K\n"
+    "ERROR: Job failed: exit code 1\n"
+)
+
+#: The same argv on both forges, one per verb.
+RUNS_ARGV = (CI_GROUP, VERB_RUNS.name)
+GREP_ARGV = (CI_GROUP, VERB_GREP.name, CROSS_FORGE_PATTERN)
+
+
+def _github_step(*, number: int, name: str, conclusion: str, started_at: str, completed_at: str) -> Dict[str, Any]:
+    """A step of a GitHub job as the jobs listing gives it, with the times D7's attribution reads."""
+    return {
+        FIELD_NUMBER: number,
+        FIELD_NAME: name,
+        FIELD_STATUS: GITHUB_COMPLETED,
+        FIELD_CONCLUSION: conclusion,
+        FIELD_STARTED_AT: started_at,
+        FIELD_COMPLETED_AT: completed_at,
+    }
+
+
+@dataclass(frozen=True)
+class FakeJob:
+    """One job of AC-5.2's run, alike on both forges: its id and name, its GitHub conclusion and GitLab status, its
+    GitHub steps in ``number`` order, and its log on each forge, ``None`` for a log whose request answers 404."""
+
+    job_id: int
+    name: str
+    github_conclusion: str
+    gitlab_status: str
+    github_steps: Tuple[Mapping[str, Any], ...]
+    github_log: Optional[str]
+    gitlab_log: Optional[str]
+
+
+PASSING_JOB = FakeJob(
+    job_id=7001,
+    name="lint",
+    github_conclusion=GITHUB_SUCCESS,
+    gitlab_status=GITLAB_SUCCESS,
+    github_steps=(
+        _github_step(
+            number=1,
+            name="ruff",
+            conclusion=GITHUB_SUCCESS,
+            started_at="2026-12-19T10:00:01Z",
+            completed_at="2026-12-19T10:00:02Z",
+        ),
+    ),
+    github_log=GITHUB_PASSING_LOG,
+    gitlab_log=GITLAB_PASSING_LOG,
+)
+FAILING_JOB = FakeJob(
+    job_id=7002,
+    name="tests",
+    github_conclusion=GITHUB_FAILURE,
+    gitlab_status=GITLAB_FAILED,
+    github_steps=(
+        _github_step(
+            number=1,
+            name="Set up job",
+            conclusion=GITHUB_SUCCESS,
+            started_at="2026-12-19T10:00:00Z",
+            completed_at="2026-12-19T10:00:04Z",
+        ),
+        _github_step(
+            number=2,
+            name=STEP_RUN_TESTS,
+            conclusion=GITHUB_FAILURE,
+            started_at="2026-12-19T10:00:05Z",
+            completed_at="2026-12-19T10:00:07Z",
+        ),
+    ),
+    github_log=GITHUB_FAILING_LOG,
+    gitlab_log=GITLAB_FAILING_LOG,
+)
+UNREADABLE_JOB = FakeJob(
+    job_id=7003,
+    name="e2e",
+    github_conclusion=GITHUB_FAILURE,
+    gitlab_status=GITLAB_FAILED,
+    github_steps=(),
+    github_log=None,
+    gitlab_log=None,
+)
+FAKE_JOBS = (PASSING_JOB, FAILING_JOB, UNREADABLE_JOB)
+
+GITHUB_RUN: Mapping[str, Any] = {
+    FIELD_ID: RUN_ID,
+    FIELD_NAME: WORKFLOW_NAME,
+    FIELD_HEAD_BRANCH: BRANCH,
+    FIELD_HEAD_SHA: HEAD_SHA,
+    FIELD_EVENT: EVENT_PUSH,
+    FIELD_STATUS: GITHUB_COMPLETED,
+    FIELD_CONCLUSION: GITHUB_FAILURE,
+    FIELD_CREATED_AT: "2026-12-19T10:00:00Z",
+    FIELD_HTML_URL: f"https://github.com/o/r/actions/runs/{RUN_ID}",
+}
+GITLAB_PIPELINE: Mapping[str, Any] = {
+    FIELD_ID: RUN_ID,
+    FIELD_NAME: WORKFLOW_NAME,
+    FIELD_REF: BRANCH,
+    FIELD_SHA: HEAD_SHA,
+    FIELD_SOURCE: EVENT_PUSH,
+    FIELD_STATUS: GITLAB_FAILED,
+    FIELD_CREATED_AT: "2026-12-19T10:00:00.000Z",
+    FIELD_WEB_URL: f"https://gitlab.example.com/group/project/-/pipelines/{RUN_ID}",
+}
+
+
+@dataclass(frozen=True)
+class GitLabAnswer:
+    """One answer of the GitLab fake, queued with ``FakeGitLab.script_next`` for the next request, and the path of the
+    request it answers (D5, D6): the run listing, the run's jobs listing or a job's trace."""
+
+    path: str
+    body: Any
+    status: int = 200
+    headers: Tuple[Tuple[str, str], ...] = ()
+
+
+GITLAB_PROJECT_ID = 1
+GITLAB_PROJECT_PATH = f"/api/v4/projects/{GITLAB_PROJECT_ID}"
+GITLAB_TEXT_HEADERS = (("Content-Type", "text/plain; charset=utf-8"),)
+HTTP_NOT_FOUND = 404
+GITLAB_NOT_FOUND: Mapping[str, Any] = {FIELD_MESSAGE: "404 Not Found"}
+METHOD_GET = "GET"
+
+
+def _gitlab_job_item(*, job: FakeJob) -> Dict[str, Any]:
+    """``job`` as GitLab's jobs listing gives it."""
+    return {FIELD_ID: job.job_id, FIELD_NAME: job.name, FIELD_STATUS: job.gitlab_status, FIELD_STAGE: GITLAB_STAGE}
+
+
+def _gitlab_trace_answer(*, job: FakeJob) -> GitLabAnswer:
+    """The answer to ``job``'s trace request: its log as text, or 404 with GitLab's error body."""
+    path = f"{GITLAB_PROJECT_PATH}/jobs/{job.job_id}/trace"
+    if job.gitlab_log is None:
+        return GitLabAnswer(path=path, body=GITLAB_NOT_FOUND, status=HTTP_NOT_FOUND)
+    return GitLabAnswer(path=path, body=job.gitlab_log, headers=GITLAB_TEXT_HEADERS)
+
+
+GITLAB_RUNS_ANSWERS = (GitLabAnswer(path=f"{GITLAB_PROJECT_PATH}/pipelines", body=[dict(GITLAB_PIPELINE)]),)
+GITLAB_GREP_ANSWERS = (
+    *GITLAB_RUNS_ANSWERS,
+    GitLabAnswer(
+        path=f"{GITLAB_PROJECT_PATH}/pipelines/{RUN_ID}/jobs", body=[_gitlab_job_item(job=job) for job in FAKE_JOBS]
+    ),
+    *(_gitlab_trace_answer(job=job) for job in FAKE_JOBS),
+)
+
+
+@dataclass(frozen=True)
+class ArgumentShape:
+    """What AC-2.1 compares of one argument of a verb's parser: where it stores, how many values it takes, its default,
+    its choices, whether it is required, and the metavar usage names it by."""
+
+    dest: str
+    nargs: Any
+    default: Any
+    choices: Optional[Tuple[Any, ...]]
+    required: bool
+    metavar: Any
+
+
+@dataclass(frozen=True)
+class VerbShape:
+    """A verb's parser as AC-2.1 compares it: its options by their option strings, its positionals in order."""
+
+    options: Mapping[str, ArgumentShape]
+    positionals: Tuple[Tuple[str, ArgumentShape], ...]
+
+
+@dataclass(frozen=True)
+class ForgeRun:
+    """One verb run through one entry script's ``main`` on its forge's fake: the forge, the exit code, and the JSON
+    document standard output holds."""
+
+    forge: str
+    exit_code: Any
+    document: Dict[str, Any]
+
+
+def _fixtures_module(*, path: Path, name: str) -> ModuleType:
+    """The fake host module at ``path``, loaded by path as ``name`` (``_load_by_path``), as the wrapper suites load
+    it."""
+    assert path.is_file(), f"the fake host module {path.relative_to(PAYLOAD_DIR).as_posix()} does not exist"
+    return _load_by_path(path=path, name=name)
+
+
+def _github_fixtures() -> ModuleType:
+    """``github_wrapper_fixtures.py``: ``FakeGitHub`` and the helpers that run the GitHub entry script on it."""
+    return _fixtures_module(path=GITHUB_FIXTURES_FILE, name=GITHUB_FIXTURES_MODULE)
+
+
+def _gitlab_fixtures() -> ModuleType:
+    """``gitlab_wrapper_fixtures.py``: ``FakeGitLab`` and the helpers that run the GitLab entry script on it."""
+    return _fixtures_module(path=GITLAB_FIXTURES_FILE, name=GITLAB_FIXTURES_MODULE)
+
+
+def _whole_parser(*, wrapper: ModuleType, builder: str, forge: str) -> argparse.ArgumentParser:
+    """The parser the entry script ``wrapper`` builds with its function ``builder``."""
+    build = getattr(wrapper, builder, None)
+    assert callable(build), f"the {forge} entry script defines no {builder}"
+    parser = build()
+    assert isinstance(parser, argparse.ArgumentParser), f"the {forge} entry script's {builder} built {parser!r}"
+    return parser
+
+
+def _github_entry_parser(*, monkeypatch: pytest.MonkeyPatch) -> argparse.ArgumentParser:
+    """The GitHub entry script's parser, the script loaded by path (``load_script``)."""
+    wrapper = _github_fixtures().load_script(
+        path=GITHUB_ENTRY_SCRIPT, name=GITHUB_WRAPPER_MODULE, monkeypatch=monkeypatch
+    )
+    return _whole_parser(wrapper=wrapper, builder=GITHUB_BUILD_PARSER, forge=GITHUB)
+
+
+def _gitlab_entry_parser() -> argparse.ArgumentParser:
+    """The GitLab entry script's parser, the script loaded by path (``load_wrapper``)."""
+    wrapper = _gitlab_fixtures().load_wrapper(module_name=GITLAB_WRAPPER_MODULE)
+    return _whole_parser(wrapper=wrapper, builder=GITLAB_BUILD_PARSER, forge=GITLAB)
+
+
+def _verb_subparser(*, parser: argparse.ArgumentParser, verb: Verb, forge: str) -> argparse.ArgumentParser:
+    """The subparser of ``ci <verb>``, reached one subcommand set at a time from ``parser``, as
+    ``test/test_github_wrapper_fork_parity.py`` ``_subparser`` reaches a nested spelling."""
+    spelling = (CI_GROUP, verb.name)
+    current = parser
+    for depth, name in enumerate(spelling):
+        sets = [action for action in current._actions if isinstance(action, argparse._SubParsersAction)]
+        reached = SPELLING_SEPARATOR.join(spelling[:depth]) or current.prog
+        assert len(sets) == 1, f"the {forge} parser of {reached!r} has {len(sets)} subcommand sets, not one"
+        named = SPELLING_SEPARATOR.join(spelling[: depth + 1])
+        assert name in sets[0].choices, f"the {forge} entry script's parser has no subcommand {named!r}"
+        current = sets[0].choices[name]
+    return current
+
+
+def _verb_shape(*, parser: argparse.ArgumentParser) -> VerbShape:
+    """What AC-2.1 compares of ``parser``: each option by its option strings, each positional in order by its name
+    (``_argument_name``)."""
+    options: Dict[str, ArgumentShape] = {}
+    positionals: List[Tuple[str, ArgumentShape]] = []
+    for action in parser._actions:
+        shape = ArgumentShape(
+            dest=action.dest,
+            nargs=action.nargs,
+            default=action.default,
+            choices=None if action.choices is None else tuple(action.choices),
+            required=action.required,
+            metavar=action.metavar,
+        )
+        if action.option_strings:
+            options[_argument_name(action=action)] = shape
+        else:
+            positionals.append((_argument_name(action=action), shape))
+    return VerbShape(options=options, positionals=tuple(positionals))
+
+
+def _shape_differences(*, github: VerbShape, gitlab: VerbShape) -> List[str]:
+    """One line per way the GitLab verb's parser differs from the GitHub one's: the positionals, then each option, in
+    GitHub's order and then GitLab's extra ones."""
+    found = []
+    if github.positionals != gitlab.positionals:
+        found.append(f"positionals: {GITHUB} {github.positionals!r}, {GITLAB} {gitlab.positionals!r}")
+    keys = [*github.options, *(key for key in gitlab.options if key not in github.options)]
+    for key in keys:
+        theirs, ours = github.options.get(key), gitlab.options.get(key)
+        if theirs != ours:
+            found.append(f"{key}: {GITHUB} {theirs!r}, {GITLAB} {ours!r}")
+    return found
+
+
+def _main_exit_code(*, wrapper: ModuleType, argv: Sequence[str]) -> Any:
+    """``wrapper.main(argv=argv)``'s exit code: its return value, or the code of the ``SystemExit`` it raised (argparse
+    exits 2 on a usage error, such as a subcommand the parser does not have)."""
+    main = getattr(wrapper, ENTRY_MAIN, None)
+    assert callable(main), f"{wrapper.__file__} defines no {ENTRY_MAIN}"
+    try:
+        return main(argv=list(argv))
+    except SystemExit as exc:
+        return exc.code
+
+
+def _document(*, forge: str, argv: Sequence[str], exit_code: Any, stdout: str) -> Dict[str, Any]:
+    """The one JSON object ``stdout`` holds (D8); anything else fails the calling test on this assertion."""
+    try:
+        document = json.loads(s=stdout)
+    except json.JSONDecodeError:
+        raise AssertionError(
+            f"{forge}: `{SPELLING_SEPARATOR.join(argv)}` printed no JSON document (exit {exit_code}): {stdout!r}"
+        ) from None
+    assert isinstance(document, dict), f"{forge}: `{SPELLING_SEPARATOR.join(argv)}` printed {document!r}, not an object"
+    return document
+
+
+def _github_routes(*, fx: ModuleType) -> List[Any]:
+    """``FakeGitHub``'s routes for AC-5.2's run: the run listing, the run's jobs (``filter=latest``, D6 step 2), and
+    each job's log, its ``302`` to the storage host and the log there, or ``404``."""
+    jobs = tuple(
+        {
+            FIELD_ID: job.job_id,
+            FIELD_NAME: job.name,
+            FIELD_STATUS: GITHUB_COMPLETED,
+            FIELD_CONCLUSION: job.github_conclusion,
+            FIELD_STARTED_AT: JOB_STARTED_AT,
+            FIELD_COMPLETED_AT: JOB_COMPLETED_AT,
+            FIELD_STEPS: [dict(step) for step in job.github_steps],
+        }
+        for job in FAKE_JOBS
+    )
+    routes: List[Any] = [
+        fx.ListRouteSpec(url=fx.RUNS_PATH, items=(dict(GITHUB_RUN),), item_key=fx.FIELD_WORKFLOW_RUNS),
+        fx.ListRouteSpec(
+            url=f"{fx.RUNS_PATH}/{RUN_ID}/jobs",
+            items=jobs,
+            query={fx.QUERY_FILTER: fx.JOBS_FILTER_LATEST},
+            item_key=fx.FIELD_JOBS,
+        ),
+    ]
+    for job in FAKE_JOBS:
+        if job.github_log is None:
+            logs = f"{fx.JOBS_PATH}/{job.job_id}/logs"
+            routes.append(fx.StaticRouteSpec(method=METHOD_GET, url=logs, replies=(fx.NOT_FOUND,)))
+        else:
+            routes.extend(fx.job_log_routes(job_id=job.job_id, log=job.github_log.encode(encoding=LOG_ENCODING)))
+    return routes
+
+
+def _run_on_github(
+    *, argv: Sequence[str], root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> ForgeRun:
+    """``argv`` through the GitHub entry script's ``main`` on ``FakeGitHub`` holding ``_github_routes``, in a project
+    under ``root``, inside a ``monkeypatch.context()`` of its own; every request it sent was routed."""
+    fx = _github_fixtures()
+    with monkeypatch.context() as patch:
+        fx.refuse_connections(monkeypatch=patch)
+        host = fx.enter_project(project=fx.PROJECT, root=root, monkeypatch=patch, routes=_github_routes(fx=fx))
+        wrapper = fx.load_script(path=GITHUB_ENTRY_SCRIPT, name=GITHUB_WRAPPER_MODULE, monkeypatch=patch)
+        exit_code = _main_exit_code(wrapper=wrapper, argv=argv)
+        stdout = capsys.readouterr().out
+        host.assert_every_request_routed()
+    document = _document(forge=GITHUB, argv=argv, exit_code=exit_code, stdout=stdout)
+    return ForgeRun(forge=GITHUB, exit_code=exit_code, document=document)
+
+
+def _run_on_gitlab(
+    *,
+    argv: Sequence[str],
+    answers: Sequence[GitLabAnswer],
+    root: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> ForgeRun:
+    """``argv`` through the GitLab entry script's ``main`` on ``FakeGitLab``, ``answers`` queued in order, in a project
+    under ``root`` holding ``config/gitlab.json``, inside a ``monkeypatch.context()`` of its own; the requests sent are
+    ``GET`` the answers' paths, in order, so each answer reached the request it was meant for."""
+    gl = _gitlab_fixtures()
+    with monkeypatch.context() as patch:
+        gl.install_socket_guard(monkeypatch=patch)
+        fake = gl.FakeGitLab().install(monkeypatch=patch)
+        for answer in answers:
+            fake.script_next(status=answer.status, headers=answer.headers, body=answer.body)
+        config = {CONFIG_HOSTNAME: gl.HOST, CONFIG_PROJECT_ID: GITLAB_PROJECT_ID, CONFIG_TOKEN: GITLAB_TOKEN}
+        gl.write_config(root=root, config=config)
+        patch.chdir(root)
+        exit_code = _main_exit_code(wrapper=gl.load_wrapper(module_name=GITLAB_WRAPPER_MODULE), argv=argv)
+        stdout = capsys.readouterr().out
+    document = _document(forge=GITLAB, argv=argv, exit_code=exit_code, stdout=stdout)
+    sent = [(request.method, urlsplit(request.url).path) for request in fake.requests]
+    expected = [(METHOD_GET, answer.path) for answer in answers]
+    assert sent == expected, f"{GITLAB}: `{SPELLING_SEPARATOR.join(argv)}` sent {sent}, not D5's and D6's {expected}"
+    return ForgeRun(forge=GITLAB, exit_code=exit_code, document=document)
+
+
+def _key_skeleton(*, value: Any) -> Any:
+    """The keys of ``value`` at every level: an object as its keys in order, each with its value's skeleton; an array
+    as its items' skeletons; any other value as ``None``."""
+    if isinstance(value, dict):
+        return [(key, _key_skeleton(value=item)) for key, item in value.items()]
+    if isinstance(value, list):
+        return [_key_skeleton(value=item) for item in value]
+    return None
+
+
+def _entries(*, run: ForgeRun, key: str) -> List[Any]:
+    """The array under ``key`` in ``run``'s document; another value fails the calling test on this assertion."""
+    entries = run.document.get(key)
+    assert isinstance(entries, list), f"{run.forge}: the document holds no {key!r} array: {run.document!r}"
+    return entries
+
+
+@ON_EACH_VERB
+def test_both_entry_scripts_build_the_same_verb_parser(verb: Verb, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.1, AC-4.1 (AC-5.2's parser test; D4): both entry scripts' ``ci <verb>`` parsers take the same option strings
+    and positionals, each argument with the same dest, default, ``nargs``, choices and required flag; on each, the
+    positionals are D4's in order and every argument, the four bounds of ``ci grep`` included, reads as D4's
+    default."""
+    github = _verb_subparser(parser=_github_entry_parser(monkeypatch=monkeypatch), verb=verb, forge=GITHUB)
+    gitlab = _verb_subparser(parser=_gitlab_entry_parser(), verb=verb, forge=GITLAB)
+    differences = _shape_differences(github=_verb_shape(parser=github), gitlab=_verb_shape(parser=gitlab))
+    assert not differences, (
+        f"`ci {verb.name}` differs between the entry scripts: {DIFFERENCE_SEPARATOR.join(differences)}"
+    )
+    for forge, parser in ((GITHUB, github), (GITLAB, gitlab)):
+        positionals = [
+            _argument_name(action=action) for action in _arguments(parser=parser) if not action.option_strings
+        ]
+        assert positionals == list(verb.positionals), f"{forge}: `ci {verb.name}` takes the positionals {positionals}"
+        assert _parsed(parser=parser, argv=verb.shortest_argv) == dict(verb.defaults), (
+            f"{forge}: `ci {verb.name}` does not read every argument as D4's default"
+        )
+
+
+def test_ci_runs_prints_one_document_on_both_forges(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.2, AC-5.2: ``ci runs`` on the equivalent fakes prints, on each forge, one row for the one run; the two
+    documents' keys are equal at every level, the rows' status and event values are equal and vocabulary names (D3),
+    and the exit codes are equal."""
+    github = _run_on_github(argv=RUNS_ARGV, root=tmp_path / GITHUB, monkeypatch=monkeypatch, capsys=capsys)
+    gitlab = _run_on_gitlab(
+        argv=RUNS_ARGV, answers=GITLAB_RUNS_ANSWERS, root=tmp_path / GITLAB, monkeypatch=monkeypatch, capsys=capsys
+    )
+    values: Dict[str, List[Tuple[Any, Any]]] = {}
+    for run in (github, gitlab):
+        rows = _entries(run=run, key=KEY_RUNS)
+        assert len(rows) == 1, f"{run.forge}: `ci runs` printed {len(rows)} rows of the one run the fake holds"
+        assert all(isinstance(row, dict) for row in rows), f"{run.forge}: a row is not an object: {rows!r}"
+        values[run.forge] = [(row.get(KEY_STATUS), row.get(KEY_EVENT)) for row in rows]
+    assert _key_skeleton(value=github.document) == _key_skeleton(value=gitlab.document), (
+        f"the `ci runs` documents' keys differ: {GITHUB} {github.document!r}, {GITLAB} {gitlab.document!r}"
+    )
+    assert values[GITHUB] == values[GITLAB], f"the status and event values differ between the forges: {values}"
+    for status, event in values[GITHUB]:
+        assert status in STATUS_NAMES, f"the printed status {status!r} is not a vocabulary name"
+        assert event in EVENT_NAMES, f"the printed event {event!r} is not a vocabulary name"
+    assert github.exit_code == gitlab.exit_code, (
+        f"`ci runs` exits {github.exit_code} on {GITHUB}, {gitlab.exit_code} on {GITLAB}"
+    )
+
+
+def test_ci_grep_prints_one_document_on_both_forges(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.2, AC-5.2: ``ci grep`` with the same pattern on the equivalent fakes (the newest run; its passing job, its
+    failing job whose ``run_tests`` step holds the one failing line, and its job whose log answers 404) prints, on each
+    forge, one hit and one unretrievable entry; the two documents' keys are equal at every level, and the exit codes
+    are equal."""
+    github = _run_on_github(argv=GREP_ARGV, root=tmp_path / GITHUB, monkeypatch=monkeypatch, capsys=capsys)
+    gitlab = _run_on_gitlab(
+        argv=GREP_ARGV, answers=GITLAB_GREP_ANSWERS, root=tmp_path / GITLAB, monkeypatch=monkeypatch, capsys=capsys
+    )
+    for run in (github, gitlab):
+        for key in (KEY_HITS, KEY_UNRETRIEVABLE):
+            entries = _entries(run=run, key=key)
+            assert len(entries) == 1, f"{run.forge}: `ci grep` {key} holds {entries!r}, not the fake's one entry"
+    assert _key_skeleton(value=github.document) == _key_skeleton(value=gitlab.document), (
+        f"the `ci grep` documents' keys differ: {GITHUB} {github.document!r}, {GITLAB} {gitlab.document!r}"
+    )
+    assert github.exit_code == gitlab.exit_code, (
+        f"`ci grep` exits {github.exit_code} on {GITHUB}, {gitlab.exit_code} on {GITLAB}"
+    )

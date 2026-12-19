@@ -1,5 +1,5 @@
 """Tests of the product GitLab wrapper's project guard under the test marker (issue #11 design D2; AC-4.1, AC-4.2,
-AC-4.3, UB-1, UB-3).
+AC-4.3, UB-1, UB-3; issue #85 UB-4, the ``ci`` verbs).
 
 The test marker is issue #10's interpreter option ``-X sff_test_marker`` (``github_wrapper.py`` ``TEST_MARKER_OPTION``),
 which CPython maps to ``True`` in ``sys._xoptions``. While it is set, the entry script ``scripts/gitlab_wrapper.py``
@@ -99,6 +99,11 @@ ISSUE_TITLE = "Guarded issue"
 #: ``pipeline status``'s query: the newest pipeline first, one per page (``commands/pipeline.py``
 #: ``_newest_pipelines``).
 NEWEST_PIPELINE_QUERY = "order_by=id&sort=desc&per_page=1"
+#: The pipeline listing of ``ci runs`` and of ``ci grep x`` (no run id, no filter), newest first as ``pipeline status``
+#: lists them: a page of the default ``--limit`` 10 plus one, and of the default ``--max-runs`` 1 plus one (issue #85
+#: design D5, D6 step 1).
+CI_RUNS_QUERY = "order_by=id&sort=desc&per_page=11"
+CI_GREP_RUNS_QUERY = "order_by=id&sort=desc&per_page=2"
 
 CALL_RETRIEVE_PROJECT = ("call", "tenant-scale#retrieve-a-project")
 #: A record ``call`` itself refuses before any request (``GATED_OPERATIONS``): a child interpreter running it sends
@@ -112,13 +117,16 @@ CHILD_PROJECT = "1234"
 #: The ``project_id`` of no ``config/gitlab.json``: the file is not written.
 NO_CONFIG: Optional[Any] = None
 
-#: AC-4.1's subcommands: a record sent through ``call``, two compatibility subcommands and two delivery verbs.
+#: AC-4.1's subcommands: a record sent through ``call``, two compatibility subcommands and two delivery verbs; and issue
+#: #85's two ``ci`` verbs, which the guard refuses as it refuses every other subcommand (issue #85 UB-4).
 REFUSED_ARGV = (
     pytest.param(CALL_RETRIEVE_PROJECT, id="call-retrieve-a-project"),
     pytest.param(("issue", "show", str(ISSUE_IID)), id="issue-show"),
     pytest.param(("pipeline", "status"), id="pipeline-status"),
     pytest.param(ENQUEUE, id="enqueue-pr"),
     pytest.param(("wait-landed", "1"), id="wait-landed"),
+    pytest.param(("ci", "runs"), id="ci-runs"),
+    pytest.param(("ci", "grep", "x"), id="ci-grep"),
 )
 #: AC-4.1's ``project_id`` values that are not an ``sff-test-*`` project path (design D2 ``_is_ephemeral_project``): a
 #: number, a numeric text, a text without ``/``, a path whose last segment lacks the prefix, holds it only after its
@@ -191,6 +199,9 @@ def script_served_answers(*, fake: Any, project_id: Any) -> None:
     fake.script(
         method=METHOD_GET, url=project_url(project_id=project_id, suffix=f"/pipelines?{NEWEST_PIPELINE_QUERY}"), body=[]
     )
+    # No pipeline, so ``ci grep x`` lists no job and reads no log.
+    for query in (CI_RUNS_QUERY, CI_GREP_RUNS_QUERY):
+        fake.script(method=METHOD_GET, url=project_url(project_id=project_id, suffix=f"/pipelines?{query}"), body=[])
 
 
 def set_marker(*, monkeypatch: pytest.MonkeyPatch, present: bool) -> None:

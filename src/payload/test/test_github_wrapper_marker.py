@@ -1,5 +1,5 @@
 """Tests of the product GitHub wrapper's origin guard under the test marker (issue #10 design D2; AC-4.1, AC-4.2,
-AC-4.3, UB-1, UB-3).
+AC-4.3, UB-1, UB-3; issue #85 UB-4, the ``ci`` verbs).
 
 The test marker is the interpreter option ``-X sff_test_marker``, which CPython maps to ``True`` in ``sys._xoptions``.
 While it is set, the entry script ``scripts/github_wrapper.py`` refuses an ``origin`` whose repository name does not
@@ -126,13 +126,16 @@ TRAILING_PREFIX_ORIGIN = Origin(
 )
 
 #: AC-4.1's subcommands: a record sent through ``call``, two compatibility subcommands and two delivery verbs, one
-#: parsed (``enqueue-pr``) and one handed to the steward unparsed (``wait-landed``).
+#: parsed (``enqueue-pr``) and one handed to the steward unparsed (``wait-landed``); and issue #85's two ``ci`` verbs,
+#: which the guard refuses as it refuses every other subcommand (issue #85 UB-4).
 REFUSED_ARGV = (
     pytest.param(CALL_REPOS_GET, id="call-repos-get"),
     pytest.param(("get-issue", str(ISSUE_NUMBER)), id="get-issue"),
     pytest.param(("list-runs",), id="list-runs"),
     pytest.param(("enqueue-pr", "1"), id="enqueue-pr"),
     pytest.param(("wait-landed", "1"), id="wait-landed"),
+    pytest.param(("ci", "runs"), id="ci-runs"),
+    pytest.param(("ci", "grep", "x"), id="ci-grep"),
 )
 REFUSED_ORIGINS = (
     pytest.param(PRODUCT_ORIGIN, id="product-origin"),
@@ -195,6 +198,8 @@ def served_routes(*, origin: Origin) -> Tuple[Any, ...]:
             replies=(fx.Reply(body=repository_record(owner=origin.owner, repo=origin.repo)),),
         ),
         fx.StaticRouteSpec(method=fx.METHOD_GET, url=f"{path}/issues/{ISSUE_NUMBER}", replies=(fx.Reply(body=issue),)),
+        # ``list-runs``, and the run listing of ``ci runs`` and of ``ci grep x`` (no run id, no filter): whatever page
+        # size each asks for, no run, so ``ci grep x`` lists no job and reads no log.
         fx.ListRouteSpec(url=f"{path}/actions/runs", items=(), item_key=fx.FIELD_WORKFLOW_RUNS),
     )
 

@@ -79,45 +79,45 @@ test/test_gitlab_api_ci_properties.py`. Green: the same, plus F.2's suites, `tes
 `test/test_instruction_corpus_budget.py` and the two wrapper contract tests (`test/test_github_wrapper_contract.py`,
 `test/test_gitlab_wrapper_contract.py`, whose `test_the_map_names_*` read the map 2.8 edits).
 
-- [ ] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `list_route`, `list_failure`,
+- [x] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `list_route`, `list_failure`,
   `job_log_routes`, `uncredentialed_route`, `redirect`), the recorded `GET` URLs asserted exactly and
   `assert_every_request_routed`: the GitHub half of every "both" entry of design § Correctness Properties from AC-1.1
   to AC-4.6; the AC-7.2 usage test (each `ci` usage entry names every option string its parser holds but `-h` and
   `--help`, walked from the parser, and the two name exits 0, 1, 2, 5 and 10). — Files:
   src/payload/test/test_github_api_ci_group.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-2.2, AC-2.3,
   AC-2.4, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6, AC-5.1, AC-7.2
-- [ ] 2.1b TEST: GHP — the AC-3.4 step-attribution property on `github_log_lines` against its reference. — Files:
+- [x] 2.1b TEST: GHP — the AC-3.4 step-attribution property on `github_log_lines` against its reference. — Files:
   test/test_github_api_ci_properties.py — Validates: AC-3.4
-- [ ] 2.2 TEST: GL — the same through `main` with `FakeGitLab.script` (exact URLs, an unscripted request fails),
+- [x] 2.2 TEST: GL — the same through `main` with `FakeGitLab.script` (exact URLs, an unscripted request fails),
   `write_config`, `run_main` and the exact request list; the AC-7.2 usage test. — Files:
   src/payload/test/test_gitlab_api_ci.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-2.2, AC-2.3, AC-2.4,
   AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6, AC-5.1, AC-7.2
-- [ ] 2.2b TEST: GLP — the AC-3.4 section property on `gitlab_log_lines` (generated nested markers, some carrying
+- [x] 2.2b TEST: GLP — the AC-3.4 section property on `gitlab_log_lines` (generated nested markers, some carrying
   options with and some without a space after a comma) against a reference stack. — Files:
   test/test_gitlab_api_ci_properties.py — Validates: AC-3.4
-- [ ] 2.3 TEST: CC — AC-2.1's parser comparison of both entry scripts for `ci runs` and `ci grep` (option strings,
+- [x] 2.3 TEST: CC — AC-2.1's parser comparison of both entry scripts for `ci runs` and `ci grep` (option strings,
   positionals, dests, defaults, `nargs`, choices, required flags), holding AC-4.1's bounds; AC-5.2's equivalent fakes
   and argv, each forge inside its own `monkeypatch.context()`, with the oracle design § Correctness Properties gives
   AC-5.2. Red: neither parser has `ci`. — Files: src/payload/test/test_github_api_ci_contract.py — Validates: AC-2.1,
   AC-2.2, AC-4.1, AC-5.2
-- [ ] 2.4 TEST: the `REFUSED_ARGV` rows `ci runs` and `ci grep x` in both marker modules, with answers in each file's
+- [x] 2.4 TEST: the `REFUSED_ARGV` rows `ci runs` and `ci grep x` in both marker modules, with answers in each file's
   served routes where it scripts them. Red: each wrapper parses before its guard, so the base exits 2 from argparse
   with no log record naming the marker (GitLab's no-config case: 2, not 1). — Files:
   src/payload/test/test_github_wrapper_marker.py, src/payload/test/test_gitlab_wrapper_marker.py — Validates: UB-4
-- [ ] 2.5 IMPL: both contract copies, one text: `runs_document(*, forge, args)` per D5's first paragraph and
+- [x] 2.5 IMPL: both contract copies, one text: `runs_document(*, forge, args)` per D5's first paragraph and
   `search_document(*, forge, args)` per D6, each returning D8's document and the exit code. — Files:
   src/payload/scripts/github_api/commands/_ci_contract.py, src/payload/scripts/gitlab_api/commands/_ci_contract.py —
   Validates: AC-1.2, AC-1.3, AC-1.5, AC-3.1, AC-3.2, AC-3.5, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6
-- [ ] 2.6 IMPL: `ci_group.py` per D2, D3 and D5 to D7: `register` (the `ci` group, as `claim.py` `register`),
+- [x] 2.6 IMPL: `ci_group.py` per D2, D3 and D5 to D7: `register` (the `ci` group, as `claim.py` `register`),
   `GitHubCiForge` (the workflow resolution, `runs`, `jobs`, `read_log`, `log_lines`), `github_log_lines`,
   `cmd_ci_runs` and `cmd_ci_grep` with D4's handler checks; D2's imports from `ci.py` and `_common.py`, nothing
   redefined. — Files: src/payload/scripts/github_api/commands/ci_group.py — Validates: AC-1.1, AC-1.4, AC-1.5, AC-2.2,
   AC-2.3, AC-2.4, AC-3.2, AC-3.3, AC-3.4, AC-4.5, AC-5.2
-- [ ] 2.7 IMPL: GitLab `ci.py` per D2, D3 and D5 to D7: `GROUP`, `register` (`_common.add_group`, `add_command`),
+- [x] 2.7 IMPL: GitLab `ci.py` per D2, D3 and D5 to D7: `GROUP`, `register` (`_common.add_group`, `add_command`),
   `GitLabCiForge`, `gitlab_log_lines`, `ci_runs` and `ci_grep` with D4's handler checks; D2's imports from
   `pipeline.py` and `_common.py`, nothing redefined. — Files: src/payload/scripts/gitlab_api/commands/ci.py —
   Validates: AC-1.1, AC-1.4, AC-1.5, AC-2.2, AC-2.3, AC-2.4, AC-3.2, AC-3.3, AC-3.4, AC-4.5, AC-5.2
-- [ ] 2.8 IMPL: D9's usage lines in both entry scripts' docstrings, every existing line kept (`USAGE_CI_LINES`); the
+- [x] 2.8 IMPL: D9's usage lines in both entry scripts' docstrings, every existing line kept (`USAGE_CI_LINES`); the
   map's two wrapper-package bullets name the `ci` group, its verbs and the two contract copies (no criterion of its
   own; `test_llm_map_within_cap` holds the cap). — Files: src/payload/scripts/github_wrapper.py,
   src/payload/scripts/gitlab_wrapper.py, docs/forLLMConsumption.md — Validates: AC-7.2
