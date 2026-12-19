@@ -129,11 +129,11 @@ collected, nothing skipped, the ephemeral repository or project only); the cases
 verdict. No red capture: 3.1 and 3.2 are green by design after wave 2 and no IMPL of this wave pairs with them; one
 green capture declares 3.1, 3.2 and 3.3.
 
-- [ ] 3.1 TEST: `test/forge/forge_ci_search.py` on `ephemeral_repository`, wrapper runs only: the GitHub forge cases of
+- [x] 3.1 TEST: `test/forge/forge_ci_search.py` on `ephemeral_repository`, wrapper runs only: the GitHub forge cases of
   design § Testing Strategy; nothing pushed. — Files: test/forge/forge_ci_search.py — Validates: AC-6.1, UB-5
-- [ ] 3.2 TEST: the same on `ephemeral_project`, the GitLab values of design § Testing Strategy. — Files:
+- [x] 3.2 TEST: the same on `ephemeral_project`, the GitLab values of design § Testing Strategy. — Files:
   test/forge_gitlab/forge_ci_search.py — Validates: AC-6.1, UB-5
-- [ ] 3.3 IMPL (the conductor's step, never a hand edit): the one findings-ledger row design § Residuals names
+- [x] 3.3 IMPL (the conductor's step, never a hand edit): the one findings-ledger row design § Residuals names
   (git-push.md's interim route), written in this worktree with `python scripts/memory_compile.py ledger add` and
   committed with wave 3, before the push. — Files: docs/findings-ledger.md — Validates: none by criterion (design §
   Residuals)
