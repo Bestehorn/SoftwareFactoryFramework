@@ -1,0 +1,332 @@
+# Rework 1 mutants (DL-007)
+
+## M15 Kiro PR step: the search in place of the complete logs: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider test/test_wrapper_verb_instructions.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 65%]
+....................F.................                                   [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR) does not name 'beside that read, never instead of it'
+    assert None is not None
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\test\test_wrapper_verb_instructions.py:375: AssertionError: clients/kiro/agents/issue-work-orchestrator.md (PR) does not name 'beside that read, never instead of it'
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md PR: beside that read, never instead of it]
+1 failed, 109 passed in 3.99s
+
+
+## M15b Claude PR step: the search in place of the complete logs: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider test/test_wrapper_verb_instructions.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 65%]
+...................F..................                                   [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (PR) does not name 'beside that read, never instead of it'
+    assert None is not None
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\test\test_wrapper_verb_instructions.py:375: AssertionError: clients/claude/agents/issue-work-orchestrator.md (PR) does not name 'beside that read, never instead of it'
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md PR: beside that read, never instead of it]
+1 failed, 109 passed in 3.39s
+
+
+## M15c setup-claude push bullet: the search replaces the read: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider test/test_wrapper_verb_instructions.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 65%]
+..................F...................                                   [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: prompts/setup-claude.txt (git-push.md bullet) does not name 'the search never replaces the read'
+    assert None is not None
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\test\test_wrapper_verb_instructions.py:375: AssertionError: prompts/setup-claude.txt (git-push.md bullet) does not name 'the search never replaces the read'
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-claude.txt git-push.md bullet: the search never replaces the read]
+1 failed, 109 passed in 5.72s
+
+
+## M15d setup-kiro Step F: instead of the complete logs: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider test/test_wrapper_verb_instructions.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 65%]
+.................F....................                                   [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: prompts/setup-kiro.txt (Step F) does not name 'Beside those complete logs'
+    assert None is not None
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\test\test_wrapper_verb_instructions.py:375: AssertionError: prompts/setup-kiro.txt (Step F) does not name 'Beside those complete logs'
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt Step F: Beside those complete logs]
+1 failed, 109 passed in 3.06s
+
+
+## G17 _timed_steps keeps a non-object step: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_ci_group.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+..............................F.........................                 [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'NoneType' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\scripts\github_api\commands\ci_group.py:258: AttributeError: 'NoneType' object has no attribute 'get'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_ci_group.py::test_a_hit_names_where_it_came_from[AC-3.4/exit-0/non-object-steps-beside-a-timed-step]
+1 failed, 199 passed in 12.20s
+
+
+## D5b the byte bound met only above --max-bytes: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_ci_group.py src/payload/test/test_gitlab_api_ci.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 18%]
+........................................................................ [ 36%]
+..........................................F............................. [ 54%]
+........................................................................ [ 72%]
+........................................................................ [ 91%]
+......................F............                                      [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-4.2/exit-0/max-bytes-met-by-a-log-of-exactly-that-many-bytes: the standard output is not the expected document
+    assert '{\n  "hits":...cut": []\n}\n' == '{\n  "hits":...es"\n  ]\n}\n'
+      
+      Skipping 211 identical leading characters in diff, use -v to show
+      [0m[90m [39;49;00m : [][90m[39;49;00m
+      [91m-     }[39;49;00m[90m[39;49;00m
+      [92m+     },[39;49;00m[90m[39;49;00m
+      ?      +[90m[39;49;00m
+      [91m-   ],[39;49;00m[90m[39;49;00m...
+      
+      ...Full output truncated, use '-vv' to show
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_github_api_ci_group.py:1995: AssertionError: AC-4.2/exit-0/max-bytes-met-by-a-log-of-exactly-that-many-bytes: the standard output is not the expected document
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: the recorded requests: method, URL with its query, body (design.md D5, D6)
+    assert [('GET', 'htt...trace', None)] == [('GET', 'htt...trace', None)]
+      
+      Left contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/jobs/3003/trace[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+      Use -v to get more diff
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_gitlab_api_ci.py:790: AssertionError: the recorded requests: method, URL with its query, body (design.md D5, D6)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_ci_group.py::test_a_bound_stops_the_search_and_states_the_cut[AC-4.2/exit-0/max-bytes-met-by-a-log-of-exactly-that-many-bytes]
+FAILED src/payload/test/test_gitlab_api_ci.py::test_ci_grep_bounds_and_verdicts[grep-max-bytes-met-exactly]
+2 failed, 393 passed in 24.83s
+
+
+## G10 GitHub read_log re-raises a no-response error: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_ci_group.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 36%]
+........................................................................ [ 72%]
+.................................................FF.....                 [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   ConnectionResetError: [Errno 104] Connection reset by peer
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_github_api_ci_group.py:739: ConnectionResetError: [Errno 104] Connection reset by peer
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   http.client.IncompleteRead: IncompleteRead(0 bytes read, 4096 more expected)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_github_api_ci_group.py:739: http.client.IncompleteRead: IncompleteRead(0 bytes read, 4096 more expected)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_ci_group.py::test_the_verdict_is_the_exit_code[AC-4.5/exit-1/the-first-log-raises-an-os-error-with-no-response]
+FAILED src/payload/test/test_github_api_ci_group.py::test_the_verdict_is_the_exit_code[AC-4.5/exit-1/the-first-log-raises-an-http-exception-with-no-response]
+2 failed, 198 passed in 17.82s
+
+
+## L4 GitLab read_log prints the no-response status as given: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_gitlab_api_ci.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 36%]
+........................................................................ [ 73%]
+...............................................FF.F                      [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: standard output:
+      {
+        "hits": [
+          {
+            "run_id": 1201,
+            "job_id": 3002,
+            "job": "unit-tests",
+            "step": "step_script",
+            "line": 6,
+            "text": "FAILED test/test_parser.py::test_empty_file - AssertionError",
+            "before": [],
+            "after": []
+          },
+          {
+            "run_id": 1201,
+            "job_id": 3002,
+            "job": "unit-tests",
+            "step": "step_script",
+            "line": 7,
+            "text": "FAILED test/test_parser.py::test_unicode_file - AssertionError",
+            "before": [],
+            "after": []
+          }
+        ],
+        "unretrievable": [
+          {
+            "run_id": 1201,
+            "job_id": 3004,
+            "job": "e2e",
+            "http_status": 0,
+            "message": "GET https://gitlab.example.com/api/v4/projects/1/jobs/3004/trace got no response: <urlopen error timed out>"
+          }
+        ],
+        "cut": []
+      }
+      
+    assert {'hits': [{'r...}], 'cut': []} == {'hits': [{'r...}], 'cut': []}
+      
+      Omitting 2 identical items, use -vv to show
+      Differing items:
+      [0m{[33m'[39;49;00m[33munretrievable[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mrun_id[39;49;00m[33m'[39;49;00m: [94m1201[39;49;00m, [33m'[39;49;00m[33mjob_id[39;49;00m[33m'[39;49;00m: [94m3004[39;49;00m, [33m'[39;49;00m[33mjob[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33me2e[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttp_status[39;49;00m[33m'[39;49;00m: [94m0[39;49;00m, ...}]}[90m[39;49;00m != [0m{[33m'[39;49;00m[33munretrievable[39;49;00m[33m'[39;49;00...
+      
+      ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_api.commands._ci_contract:_ci_contract.py:690 The log of job e2e (3004) of run 1201 could not be read: GET https://gitlab.example.com/api/v4/projects/1/jobs/3004/trace got no response: <urlopen error timed out>
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_gitlab_api_ci.py:795: AssertionError: standard output:
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: standard output:
+      {
+        "hits": [
+          {
+            "run_id": 1201,
+            "job_id": 3002,
+            "job": "unit-tests",
+            "step": "step_script",
+            "line": 6,
+            "text": "FAILED test/test_parser.py::test_empty_file - AssertionError",
+            "before": [],
+            "after": []
+          },
+          {
+            "run_id": 1201,
+            "job_id": 3002,
+            "job": "unit-tests",
+            "step": "step_script",
+            "line": 7,
+            "text": "FAILED test/test_parser.py::test_unicode_file - AssertionError",
+            "before": [],
+            "after": []
+          }
+        ],
+        "unretrievable": [
+          {
+            "run_id": 1201,
+            "job_id": 3004,
+            "job": "e2e",
+            "http_status": 0,
+            "message": "GET https://gitlab.example.com/api/v4/projects/1/jobs/3004/trace got no response: Remote end closed connection without response"
+          }
+        ],
+        "cut": []
+      }
+      
+    assert {'hits': [{'r...}], 'cut': []} == {'hits': [{'r...}], 'cut': []}
+      
+      Omitting 2 identical items, use -vv to show
+      Differing items:
+      [0m{[33m'[39;49;00m[33munretrievable[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mrun_id[39;49;00m[33m'[39;49;00m: [94m1201[39;49;00m, [33m'[39;49;00m[33mjob_id[39;49;00m[33m'[39;49;00m: [94m3004[39;49;00m, [33m'[39;49;00m[33mjob[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33me2e[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttp_status[39;49;00m[33m'[39;49;00m: [94m0[39;49;00m, ...}]}[90m[39;49;00m != [0m{[33m'[39;49;00m[33munretrievable[39;49;00m[33m'[39;49;00...
+      
+      ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_api.commands._ci_contract:_ci_contract.py:690 The log of job e2e (3004) of run 1201 could not be read: GET https://gitlab.example.com/api/v4/projects/1/jobs/3004/trace got no response: Remote end closed connection without response
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_gitlab_api_ci.py:795: AssertionError: standard output:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: standard output:
+      {
+        "hits": [
+          {
+            "run_id": 1201,
+            "job_id": 3002,
+            "job": "unit-tests",
+            "step": "step_script",
+            "line": 6,
+            "text": "FAILED test/test_parser.py::test_empty_file - AssertionError",
+            "before": [],
+            "after": []
+          },
+          {
+            "run_id": 1201,
+            "job_id": 3002,
+            "job": "unit-tests",
+            "step": "step_script",
+            "line": 7,
+            "text": "FAILED test/test_parser.py::test_unicode_file - AssertionError",
+            "before": [],
+            "after": []
+          }
+        ],
+        "unretrievable": [
+          {
+            "run_id": 1201,
+            "job_id": 3004,
+            "job": "e2e",
+            "http_status": 0,
+            "message": "GET https://gitlab.example.com/api/v4/projects/1/jobs/3004/trace got no response: SSH-2.0-OpenSSH_9.6"
+          }
+        ],
+        "cut": []
+      }
+      
+    assert {'hits': [{'r...}], 'cut': []} == {'hits': [{'r...}], 'cut': []}
+      
+      Omitting 2 identical items, use -vv to show
+      Differing items:
+      [0m{[33m'[39;49;00m[33munretrievable[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mrun_id[39;49;00m[33m'[39;49;00m: [94m1201[39;49;00m, [33m'[39;49;00m[33mjob_id[39;49;00m[33m'[39;49;00m: [94m3004[39;49;00m, [33m'[39;49;00m[33mjob[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33me2e[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttp_status[39;49;00m[33m'[39;49;00m: [94m0[39;49;00m, ...}]}[90m[39;49;00m != [0m{[33m'[39;49;00m[33munretrievable[39;49;00m[33m'[39;49;00...
+      
+      ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m gitlab_api.commands._ci_contract:_ci_contract.py:690 The log of job e2e (3004) of run 1201 could not be read: GET https://gitlab.example.com/api/v4/projects/1/jobs/3004/trace got no response: SSH-2.0-OpenSSH_9.6
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_gitlab_api_ci.py:795: AssertionError: standard output:
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_ci.py::test_a_log_getting_no_response_is_unretrievable_with_a_null_status[send-timed-out]
+FAILED src/payload/test/test_gitlab_api_ci.py::test_a_log_getting_no_response_is_unretrievable_with_a_null_status[remote-disconnected]
+FAILED src/payload/test/test_gitlab_api_ci.py::test_a_log_getting_no_response_is_unretrievable_with_a_null_status[bad-status-line]
+3 failed, 192 passed in 16.81s
+
+
+## C147 forge_value returns a name outside the vocabulary: killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_ci_contract.py
+bringing up nodes...
+bringing up nodes...
+
+......F.F............................................................... [ 49%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   Failed: DID NOT RAISE CiUsageError
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_github_api_ci_contract.py:709: Failed: DID NOT RAISE CiUsageError
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   Failed: DID NOT RAISE CiUsageError
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-85\src\payload\test\test_github_api_ci_contract.py:709: Failed: DID NOT RAISE CiUsageError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_name_outside_the_vocabulary_is_a_usage_error[github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_name_outside_the_vocabulary_is_a_usage_error[gitlab_api]
+2 failed, 143 passed in 7.37s
+

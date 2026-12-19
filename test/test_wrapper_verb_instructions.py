@@ -349,6 +349,11 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (PR_CLAUDE, "BEFORE changing anything"),
     (PR_KIRO, "COMPLETE logs of EVERY non-successful job"),
     (PR_KIRO, "BEFORE changing anything"),
+    # ... and the search sits beside that read, never in place of it.
+    (STEP_F_SETUP_KIRO, "Beside those complete logs"),
+    (PUSH_BULLET_SETUP_CLAUDE, "the search never replaces the read"),
+    (PR_CLAUDE, "beside that read, never instead of it"),
+    (PR_KIRO, "beside that read, never instead of it"),
 )
 
 

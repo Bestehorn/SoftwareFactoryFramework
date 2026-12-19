@@ -124,11 +124,12 @@ Exit codes: 0 done; 1 a GitLab API error, a refused claim or a refused config/gi
 error); 2 a usage error, a refused `call`, or a project the test marker refuses: while the interpreter runs with
 `-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with it), a config/gitlab.json whose
 project_id is not a <namespace>/sff-test-* path is refused before any request or steward, the reason on standard
-error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above); 5 `ci runs` and
-`ci grep`, 10 `ci grep` (above). The delivery verbs (`enqueue-pr` to `check-landed`) run the merge steward,
-scripts/merge_steward.py, and return its exit code (0 accepted, 4 refused with the reason printed); on a host that is
-not the queue's (config/delivery.json `host`) they refuse with 2. Results go to standard output (JSON, or the job
-traces of `pipeline log`); diagnostics go to standard error.
+error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The delivery verbs
+(`enqueue-pr` to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit code (0
+accepted, 4 refused with the reason printed); on a host that is not the queue's (config/delivery.json `host`) they
+refuse with 2. Results go to standard output (JSON, or the job traces of `pipeline log`); diagnostics go to standard
+error.
+The `ci` verbs (above) add 5 (`ci runs` and `ci grep`: a value GitLab cannot express) and 10 (`ci grep`: no match).
 
 Credentials: config/gitlab.json (gitignored; copy config/gitlab.json.template and fill in real values), and nothing
 else: no environment variable is read. Its keys:

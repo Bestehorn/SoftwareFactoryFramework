@@ -34,10 +34,12 @@ document compared by value and by key order at every level, or nothing at all. W
   as selected, job as listed, line (AC-3.1 to AC-3.5);
 - the bounds and the verdicts (D6 steps 5 and 6): one case per bound, the requests ending where the bound stops the
   search, the later routes scripted and never requested, the hits so far printed, ``cut`` naming the bounds in D6's
-  order, ``--max-runs`` with ``--max-hits`` and three bounds met at one check included, and no cut when the bound left
-  nothing undone; exit 0 with a hit, 10 without, 1 with a log answering 404, whose ``unretrievable`` entry names the
-  run, the job's id and name, ``http_status`` 404 and the transport error's message; a cut changes none of them
-  (AC-4.2 to AC-4.6);
+  order, ``--max-runs`` with ``--max-hits``, three bounds met at one check and ``--max-bytes`` met by a log of exactly
+  as many bytes included, and no cut when the bound left nothing undone; exit 0 with a hit, 10 without, 1 with a log
+  answering 404, whose ``unretrievable`` entry names the run, the job's id and name, ``http_status`` 404 and the
+  transport error's message, and 1 with a log request that gets no response (urllib raising an ``OSError`` or an
+  ``http.client.HTTPException`` from ``HTTPSHandler.https_open``, which no scripted exchange can do), whose entry has
+  ``http_status`` null, the next job's log still read; a cut changes none of them (AC-4.2 to AC-4.6);
 - the usage (D9, AC-7.2): the entry script's docstring holds a ``ci runs`` and a ``ci grep`` usage entry (from the usage
   line naming the verb to the next usage line), each naming every option string its verb's parser holds but
   ``-h``/``--help``, walked from ``build_parser``, and the two entries name the exit codes 0, 1, 2, 5 and 10.
@@ -54,11 +56,15 @@ Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_api_ci.py`` (no 
 from __future__ import annotations
 
 import argparse
+import http.client
 import importlib.util
 import json
 import logging
 import re
+import socket
 import sys
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -596,6 +602,20 @@ def unretrievable(*, run_id: int, job: Mapping[str, Any]) -> Dict[str, Any]:
         FIELD_JOB: job[FIELD_NAME],
         FIELD_HTTP_STATUS: NOT_FOUND,
         FIELD_MESSAGE: f"{METHOD_GET} {url} answered {NOT_FOUND}: {NOT_FOUND_MESSAGE}",
+    }
+
+
+def unanswered(*, run_id: int, job: Mapping[str, Any], failure_text: str) -> Dict[str, Any]:
+    """The ``unretrievable`` entry of a job whose log request got no response (D8): ``http_status`` null, and
+    ``message`` the transport's error for a failure without a response, ``<method> <url> got no response: <the
+    failure's text>``."""
+    url = trace_url(job_id=job[FIELD_ID])
+    return {
+        FIELD_RUN_ID: run_id,
+        FIELD_JOB_ID: job[FIELD_ID],
+        FIELD_JOB: job[FIELD_NAME],
+        FIELD_HTTP_STATUS: None,
+        FIELD_MESSAGE: f"{METHOD_GET} {url} got no response: {failure_text}",
     }
 
 
@@ -1403,8 +1423,8 @@ def grep_job_bound_cases() -> List[CiCase]:
 
 
 def grep_hit_and_byte_bound_cases() -> List[CiCase]:
-    """AC-4.2: ``--max-hits`` inside a log and before a request, ``--max-bytes`` after a log read whole, three bounds
-    met at one check; no cut when nothing remained."""
+    """AC-4.2: ``--max-hits`` inside a log and before a request, ``--max-bytes`` after a log read whole, by more bytes
+    than the bound and by exactly as many, three bounds met at one check; no cut when nothing remained."""
     newest = str(NEWEST_PIPELINE)
     job_failed = [hit(run_id=NEWEST_PIPELINE, job=UNIT, log=TESTS_LOG, line=TESTS_JOB_FAILED_LINE)]
     return [
@@ -1442,6 +1462,18 @@ def grep_hit_and_byte_bound_cases() -> List[CiCase]:
         CiCase(
             label="grep-max-bytes",
             argv=(CI, GREP, "FAILED", newest, OPTION_MAX_BYTES, "10"),
+            exchanges=(
+                jobs_page(pipeline_id=NEWEST_PIPELINE, jobs=(UNIT, INTEGRATION)),
+                log_answer(job=UNIT, log=TESTS_LOG),
+            ),
+            printed=grep_document(hits=failed_hits(run_id=NEWEST_PIPELINE, job=UNIT), cut=(OPTION_MAX_BYTES,)),
+            unrequested=(log_answer(job=INTEGRATION, log=TESTS_LOG),),
+        ),
+        # The first log holds exactly `--max-bytes` bytes: the bytes read are at least the bound (D6 step 5), so it
+        # stops the next read all the same.
+        CiCase(
+            label="grep-max-bytes-met-exactly",
+            argv=(CI, GREP, "FAILED", newest, OPTION_MAX_BYTES, str(len(TESTS_LOG.body))),
             exchanges=(
                 jobs_page(pipeline_id=NEWEST_PIPELINE, jobs=(UNIT, INTEGRATION)),
                 log_answer(job=UNIT, log=TESTS_LOG),
@@ -1562,6 +1594,77 @@ def test_ci_grep_bounds_and_verdicts(
 ) -> None:
     """AC-4.2 to AC-4.6 (D6 steps 5 and 6): the requests end where a bound stops the search, the cut names the bounds,
     and the exit code is the verdict whatever the cut."""
+    run_case(case=case, project=project, fake=fake_gitlab, capsys=capsys)
+
+
+def no_response_params() -> List[Any]:
+    """What urllib raises when a request gets no response, with its text: sending it timed out (``do_open`` wraps the
+    socket's ``OSError`` in a ``URLError``), the host closed the connection before the status line
+    (``HTTPConnection.getresponse``, an ``OSError`` and an ``http.client.HTTPException``), and a status line that is not
+    HTTP's (an ``http.client.HTTPException`` alone)."""
+    return [
+        pytest.param(
+            urllib.error.URLError(reason=socket.timeout("timed out")), "<urlopen error timed out>", id="send-timed-out"
+        ),
+        pytest.param(
+            http.client.RemoteDisconnected("Remote end closed connection without response"),
+            "Remote end closed connection without response",
+            id="remote-disconnected",
+        ),
+        pytest.param(
+            http.client.BadStatusLine(line="SSH-2.0-OpenSSH_9.6"), "SSH-2.0-OpenSSH_9.6", id="bad-status-line"
+        ),
+    ]
+
+
+def drop_the_answer(*, monkeypatch: pytest.MonkeyPatch, fake: Any, url: str, failure: Exception) -> None:
+    """Let the request for ``url`` reach the fake host, which records it and takes its scripted answer from the queue,
+    and then get no response: ``failure`` is raised in place of that answer, which is closed unread.
+
+    ``FakeGitLab.script`` takes a status, headers and a body only, and ``FakeGitLab.serve`` either answers or raises
+    ``AssertionError`` (an unscripted request), so no scripted exchange can end without a response. The failure is
+    therefore raised from ``urllib.request.HTTPSHandler.https_open``: the one call that ``Transport._attempt``'s
+    ``opener.open`` makes for an ``https`` URL, where urllib's own handler sends the request and reads the status line
+    (``AbstractHTTPHandler.do_open``) and where the fake already answers. Every other request goes to the fake as
+    before."""
+
+    def open_or_drop(handler: urllib.request.BaseHandler, req: urllib.request.Request) -> Any:
+        answer = fake.serve(request=req)
+        if req.full_url != url:
+            return answer
+        answer.close()
+        raise failure
+
+    monkeypatch.setattr(target=urllib.request.HTTPSHandler, name="https_open", value=open_or_drop)
+
+
+@pytest.mark.parametrize(("failure", "failure_text"), no_response_params())
+def test_a_log_getting_no_response_is_unretrievable_with_a_null_status(
+    failure: Exception,
+    failure_text: str,
+    project: Path,
+    fake_gitlab: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-4.5 (D6 step 3, D8): the first job's log request gets no response, which the transport raises as a
+    ``GitLabAPIError`` of status 0: the job is named in ``unretrievable`` with ``http_status`` null and the transport's
+    message, the second job's log is still requested and its hits are printed, and the verb exits 1."""
+    drop_the_answer(monkeypatch=monkeypatch, fake=fake_gitlab, url=trace_url(job_id=E2E[FIELD_ID]), failure=failure)
+    case = CiCase(
+        label="grep-a-log-getting-no-response-exits-1",
+        argv=(CI, GREP, "FAILED", str(NEWEST_PIPELINE)),
+        exchanges=(
+            jobs_page(pipeline_id=NEWEST_PIPELINE, jobs=(E2E, UNIT)),
+            log_answer(job=E2E, log=TESTS_LOG),
+            log_answer(job=UNIT, log=TESTS_LOG),
+        ),
+        printed=grep_document(
+            hits=failed_hits(run_id=NEWEST_PIPELINE, job=UNIT),
+            missing=[unanswered(run_id=NEWEST_PIPELINE, job=E2E, failure_text=failure_text)],
+        ),
+        exit_code=EXIT_HOST_FAILURE,
+    )
     run_case(case=case, project=project, fake=fake_gitlab, capsys=capsys)
 
 

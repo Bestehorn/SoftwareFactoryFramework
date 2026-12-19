@@ -690,6 +690,28 @@ def test_status_and_event_take_exactly_the_vocabulary_names(contract_copy: Contr
         )
 
 
+#: The contract's members the next test reads, by their D2/D3 names.
+VOCABULARY_MEMBERS = ((OPTION_STATUS, "STATUS_VOCABULARY"), (OPTION_EVENT, "EVENT_VOCABULARY"))
+FORGE_MEMBER = "Forge"
+USAGE_ERROR_MEMBER = "CiUsageError"
+NOT_A_NAME = "not-a-vocabulary-name"
+
+
+@ON_EACH_COPY
+def test_a_name_outside_the_vocabulary_is_a_usage_error(contract_copy: ContractCopy) -> None:
+    """AC-2.4 (D3): ``Vocabulary.forge_value`` of a name outside its table raises ``CiUsageError`` (exit 2) on either
+    forge, its message naming the option and the name, as a caller that bypasses argparse's ``choices`` meets it."""
+    contract = _contract(contract_copy=contract_copy)
+    usage_error = _named(contract=contract, name=USAGE_ERROR_MEMBER)
+    for option, member in VOCABULARY_MEMBERS:
+        vocabulary = _named(contract=contract, name=member)
+        for forge in _named(contract=contract, name=FORGE_MEMBER):
+            with pytest.raises(usage_error) as raised:
+                vocabulary.forge_value(name=NOT_A_NAME, forge=forge)
+            assert raised.value.exit_code == EXIT_USAGE
+            assert option in str(raised.value) and NOT_A_NAME in str(raised.value), str(raised.value)
+
+
 @ON_EACH_COPY
 @pytest.mark.parametrize(argnames="refusal", argvalues=REFUSALS, ids=[refusal.label for refusal in REFUSALS])
 def test_a_malformed_argument_exits_2(

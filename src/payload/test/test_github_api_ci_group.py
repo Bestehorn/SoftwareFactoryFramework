@@ -18,9 +18,11 @@ is judged on:
 The forge's answers are the fake's routes: ``list_route`` pages (a ``link`` ``rel="next"`` while items remain, so a
 page past the one that holds the extra run is never asked for when the verb stops), ``list_failure`` for a listing
 that answers 404, ``job_log_routes`` for a job's log (the logs record's ``302`` to a storage host that answers only a
-request without the credential, ``uncredentialed_route``, which follows ``redirect``), and a static 404 for a log that
-cannot be read. Every vocabulary name, option string, query value and expected document is this module's own
-literal, never read from the module under test (tasks.md rules).
+request without the credential, ``uncredentialed_route``, which follows ``redirect``), a static 404 for a log that
+cannot be read, and for a log whose storage answer never comes a storage route answered by ``NoResponse``, which raises
+the transport's error (a connection reset, a short body) before any HTTP status is read. Every vocabulary name, option
+string, query value and expected document is this module's own literal, never read from the module under test
+(tasks.md rules).
 
 Rows by criterion: AC-1.1 one per run filter and one with all; AC-1.2 and AC-1.3 the pages up to the extra run and
 the cut; AC-1.4 D5's row map; AC-1.5 no match (GitHub: a workflow none of ``actions/list-repo-workflows`` names sends
@@ -43,6 +45,7 @@ Run: ``python scripts/run_tests.py test/test_github_api_ci_group.py`` (no networ
 from __future__ import annotations
 
 import argparse
+import http.client
 import importlib.util
 import logging
 import re
@@ -378,6 +381,13 @@ FEW_BYTES = "10"
 #: renders it (D8: ``message`` the error's message).
 NOT_FOUND_MESSAGE = 'GitHub API GET "{url}" failed: HTTP 404'
 HTTP_NOT_FOUND = 404
+#: AC-4.5: what the storage host's download raises when no response comes, each with its text as D8's ``message``: a
+#: connection reset (an ``OSError``) and a body cut short (an ``http.client.HTTPException`` that is no ``OSError``).
+CONNECTION_RESET_ERRNO = 104
+CONNECTION_RESET_REASON = "Connection reset by peer"
+CONNECTION_RESET_MESSAGE = "[Errno 104] Connection reset by peer"
+SHORT_BODY_EXPECTED_BYTES = 4096
+SHORT_BODY_MESSAGE = "IncompleteRead(0 bytes read, 4096 more expected)"
 
 # AC-7.2: the usage entries of the entry script's docstring.
 USAGE_LINE = re.compile(pattern=r"^\s*python scripts/github_wrapper\.py\s+(?P<words>.*)$")
@@ -715,6 +725,52 @@ class UnreadableJobLog(JobLog):
         }
 
 
+@dataclass(frozen=True)
+class NoResponse:
+    """A storage host's answer that never comes: a route's reply (``Route.reply_to`` hands it back and the fake calls
+    its ``response``) that raises ``error`` instead, as ``http.client`` raises a connection reset or a short body
+    while urllib reads the answer, before any HTTP status is read."""
+
+    error: Exception
+
+    def response(self, *, url: str) -> Any:
+        """Raise ``error``: the request for ``url`` was recorded and routed, and no response exists."""
+        del url  # no response is built for it
+        raise self.error
+
+
+@dataclass(frozen=True)
+class DroppedJobLog(JobLog):
+    """A job whose logs record answers ``302`` to the storage host, where the download raises ``error``
+    (``NoResponse``), so the read has no HTTP status; ``message`` is the error's text, the test's own literal."""
+
+    error: Exception
+    message: str
+
+    def routes(self) -> Tuple[Any, ...]:
+        """The logs record's redirect (``job_log_routes``), then the storage URL it names, answered by raising."""
+        record, storage = fx.job_log_routes(job_id=self.job_id, log=b"")
+        dropped = fx.UncredentialedRouteSpec(
+            method=fx.METHOD_GET, url=storage.url, replies=(NoResponse(error=self.error),)
+        )
+        return record, dropped
+
+    def gets(self) -> Tuple[Get, ...]:
+        """The logs record, then the storage URL its ``302`` names, whose request fails."""
+        storage = self.routes()[STORAGE_ROUTE]
+        return self.logs_get(), get_of(url=storage.url)
+
+    def entry(self, *, run_id: int) -> Dict[str, Any]:
+        """The job's ``unretrievable`` entry (D8): ``http_status`` null, since no response came."""
+        return {
+            KEY_RUN_ID: run_id,
+            KEY_JOB_ID: self.job_id,
+            KEY_JOB: self.job[fx.FIELD_NAME],
+            KEY_HTTP_STATUS: None,
+            KEY_MESSAGE: self.message,
+        }
+
+
 def jobs_routes(*, run_id: int, logs: Sequence[JobLog]) -> Tuple[Any, ...]:
     """The run's jobs on one page, in ``logs``' order, and each job's log routes."""
     listing = fx.ListRouteSpec(
@@ -789,6 +845,17 @@ TWICE = ReadableJobLog(
     log=timed_log(texts=TWICE_TEXTS),
 )
 GONE = UnreadableJobLog(job=completed_job(job_id=92568369807, name="build (windows-latest)", conclusion=STATUS_FAILURE))
+#: AC-4.5: a job whose storage download raises an ``OSError``, and one whose download raises an ``HTTPException``.
+RESET = DroppedJobLog(
+    job=completed_job(job_id=92568369814, name="build (macos-latest)", conclusion=STATUS_FAILURE),
+    error=ConnectionResetError(CONNECTION_RESET_ERRNO, CONNECTION_RESET_REASON),  # positional: OSError has no keywords
+    message=CONNECTION_RESET_MESSAGE,
+)
+SHORT_BODY = DroppedJobLog(
+    job=completed_job(job_id=92568369815, name="build (ubuntu-latest)", conclusion=STATUS_FAILURE),
+    error=http.client.IncompleteRead(partial=b"", expected=SHORT_BODY_EXPECTED_BYTES),
+    message=SHORT_BODY_MESSAGE,
+)
 CANCELLED = ReadableJobLog(
     job=completed_job(job_id=92568369808, name="e2e", conclusion="cancelled"), log=timed_log(texts=CANCELLED_TEXTS)
 )
@@ -861,6 +928,27 @@ STEPPED_TEXTS = (
 STEPPED = ReadableJobLog(
     job=completed_job(job_id=92568369805, name="verify (tests)", conclusion=STATUS_FAILURE, steps=TIMED_STEPS),
     log="".join(f"{line}{CRLF}" for line in STEPPED_RAW_LINES),
+)
+
+# AC-3.4: a job whose ``steps`` hold entries that are not objects (a ``null`` before and a string after) beside one
+# timed step: D7 reads the timed step alone, so each line inside its window is that step's.
+MIXED_STEPS_TEXTS = ("python scripts/run_tests.py", "FAILED test/test_x.py::test_y - error: boom")
+MIXED_STEPS = ReadableJobLog(
+    job={
+        **completed_job(job_id=92568369813, name="verify (tests, py3.9)", conclusion=STATUS_FAILURE),
+        fx.FIELD_STEPS: [
+            None,
+            timed_step(
+                number=1,
+                name=STEP_RUN_TESTS,
+                conclusion=STATUS_FAILURE,
+                started_at="2026-11-10T10:00:00Z",
+                completed_at="2026-11-10T10:04:00Z",
+            ),
+            STEP_SET_UP,
+        ],
+    },
+    log=timed_log(texts=MIXED_STEPS_TEXTS),
 )
 
 # AC-3.3: a log whose match is on its last line, which no LF ends.
@@ -1544,6 +1632,20 @@ HIT_FIELDS = ci_case(
     gets=(jobs_get(run_id=RUN_OLDER), *STEPPED.gets()),
 )
 
+#: AC-3.4: a ``steps`` list holding a ``null`` and a string beside one timed step: the entries that are not objects are
+#: passed over, the line is attributed to the timed step and the hit prints its name.
+HIT_OF_MIXED_STEPS = ci_case(
+    criterion=AC_3_4,
+    slug="non-object-steps-beside-a-timed-step",
+    argv=(*GREP, PATTERN_ERROR, str(RUN_OLDER)),
+    exit_code=EXIT_OK,
+    document=grep_document(
+        hits=(hit(run_id=RUN_OLDER, log=MIXED_STEPS, step=STEP_RUN_TESTS, line=2, text=MIXED_STEPS_TEXTS[1]),)
+    ),
+    routes=jobs_routes(run_id=RUN_OLDER, logs=(MIXED_STEPS,)),
+    gets=(jobs_get(run_id=RUN_OLDER), *MIXED_STEPS.gets()),
+)
+
 #: AC-3.5: two runs given out of numeric order, each of two jobs listed in neither id nor name order (both
 #: descending): the hits by run as given, by job as listed, by line.
 HITS_IN_ORDER = ci_case(
@@ -1583,7 +1685,9 @@ HITS_IN_ORDER = ci_case(
 def _bound_cases() -> Tuple[CiCase, ...]:
     """AC-4.2: each bound stops the search where D6 step 5 says, later routes unrequested, the hits so far printed,
     the cut naming the bound; ``--max-runs`` sends no jobs request for a run past it; a bound met with no work left
-    states no cut; ``--max-runs`` and ``--max-hits`` both met give both, in that order."""
+    states no cut; bytes read equal to ``--max-bytes`` meet it; ``--max-runs`` and ``--max-hits`` both met give both,
+    in that order."""
+    lint_log_size = str(len(LINT.log.encode(encoding=LOG_ENCODING)))
     return (
         ci_case(
             criterion=AC_4_2,
@@ -1688,6 +1792,17 @@ def _bound_cases() -> Tuple[CiCase, ...]:
         ),
         ci_case(
             criterion=AC_4_2,
+            slug="max-bytes-met-by-a-log-of-exactly-that-many-bytes",
+            argv=(*GREP, PATTERN_NEEDLE, str(RUN_OLDER), OPTION_MAX_BYTES, lint_log_size),
+            exit_code=EXIT_OK,
+            document=grep_document(
+                hits=(hit(run_id=RUN_OLDER, log=LINT, line=2, text=LINT_TEXTS[1]),), cut=(CUT_MAX_BYTES,)
+            ),
+            routes=jobs_routes(run_id=RUN_OLDER, logs=(LINT, TESTS)),
+            gets=(jobs_get(run_id=RUN_OLDER), *LINT.gets()),
+        ),
+        ci_case(
+            criterion=AC_4_2,
             slug="max-runs-and-max-hits",
             argv=(*GREP, PATTERN_NEEDLE, str(RUN_NEWEST), str(RUN_OLDER), OPTION_MAX_HITS, "1"),
             exit_code=EXIT_OK,
@@ -1706,7 +1821,9 @@ def _bound_cases() -> Tuple[CiCase, ...]:
 
 def _verdict_cases() -> Tuple[CiCase, ...]:
     """AC-4.3 to AC-4.6: exit 0 for a hit with every log read, 10 for no hit, 1 when a log cannot be read (the other
-    jobs searched, the job named in ``unretrievable``) whether or not a hit was printed; a cut keeps each of them."""
+    jobs searched, the job named in ``unretrievable``: its 404, or ``http_status`` null and the error's text when the
+    download raised an ``OSError`` or an ``http.client.HTTPException`` with no response) whether or not a hit was
+    printed; a cut keeps each of them."""
     with_a_gone_log = (LINT, GONE, TESTS)
     lint_and_build = (LINT, BUILD)
     return (
@@ -1751,6 +1868,21 @@ def _verdict_cases() -> Tuple[CiCase, ...]:
             document=grep_document(unretrievable=(GONE.entry(run_id=RUN_OLDER),)),
             routes=jobs_routes(run_id=RUN_OLDER, logs=with_a_gone_log),
             gets=(jobs_get(run_id=RUN_OLDER), *LINT.gets(), *GONE.gets(), *TESTS.gets()),
+        ),
+        *(
+            ci_case(
+                criterion=AC_4_5,
+                slug=f"the-first-log-raises-{slug}-with-no-response",
+                argv=(*GREP, PATTERN_NEEDLE, str(RUN_OLDER)),
+                exit_code=EXIT_HOST_FAILURE,
+                document=grep_document(
+                    hits=(hit(run_id=RUN_OLDER, log=TESTS, line=2, text=TESTS_TEXTS[1]),),
+                    unretrievable=(dropped.entry(run_id=RUN_OLDER),),
+                ),
+                routes=jobs_routes(run_id=RUN_OLDER, logs=(dropped, TESTS)),
+                gets=(jobs_get(run_id=RUN_OLDER), *dropped.gets(), *TESTS.gets()),
+            )
+            for slug, dropped in (("an-os-error", RESET), ("an-http-exception", SHORT_BODY))
         ),
         ci_case(
             criterion=AC_4_6,
@@ -1804,6 +1936,7 @@ CI_CASES: Tuple[CiCase, ...] = (
     *_scope_cases(),
     LAST_LINE_FROM_STORAGE,
     HIT_FIELDS,
+    HIT_OF_MIXED_STEPS,
     HITS_IN_ORDER,
     *_bound_cases(),
     *_verdict_cases(),
@@ -2004,8 +2137,9 @@ def test_a_hit_names_where_it_came_from(
     case: CiCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """AC-3.4 (D7, D8): each hit carries the run id, the job id and name, the step of the line (``null`` for a line
-    between two steps' windows; a line without a timestamp in the previous line's step), the line number from one
-    over the LF-split log, the normalised text, and up to ``--context`` normalised lines before and after."""
+    between two steps' windows; a line without a timestamp in the previous line's step; a ``steps`` entry that is not
+    an object passed over), the line number from one over the LF-split log, the normalised text, and up to
+    ``--context`` normalised lines before and after."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -2032,9 +2166,10 @@ def test_a_bound_stops_the_search_and_states_the_cut(
 def test_the_verdict_is_the_exit_code(
     case: CiCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """AC-4.3 to AC-4.6 (D6 step 6, D8): exit 0 when a hit was printed and every log read, 10 when no hit was, 1 when
-    a log answered 404 (the other jobs searched, the job named by run, job id, job name, ``http_status`` and the
-    error's message) whether or not a hit was printed; a cut does not change the code."""
+    """AC-4.3 to AC-4.6 (D2, D6 step 6, D8): exit 0 when a hit was printed and every log read, 10 when no hit was, 1
+    when a log answered 404 or its download raised with no response (the other jobs searched, the job named by run,
+    job id, job name, ``http_status``, null when no response came, and the error's message) whether or not a hit was
+    printed; a cut does not change the code."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 

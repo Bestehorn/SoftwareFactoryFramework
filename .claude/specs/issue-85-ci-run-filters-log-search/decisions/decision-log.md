@@ -66,3 +66,26 @@ in #28's review (X3) — the design review missed it; task 1.1's implementer rai
 **Evidence:** `.claude/specs/issue-17-github-wrapper-foundation/review/review-latest.md` X1;
 `.claude/specs/issue-28-generic-operation-command/review/review-latest.md` X3; `test/test_github_api_call_properties.py`.
 **Artifacts touched:** design.md § Testing Strategy, § Correctness Properties, § Acceptance Criteria Mapping; tasks.md
+
+## DL-007 — 2026-12-19T14:03:15Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Proof rejected (cycle 1 of 3): close the verifier's five surviving mutants with test cases only, before the
+push — GitHub and GitLab no-response log reads, a non-object GitHub step, a log of exactly `--max-bytes` bytes on both
+forges, and the UB-6 phrase that the search never replaces the read; plus a contract case for a name outside the
+vocabulary and the removal of the uncalled `LogRead.retrieved`.
+**Driver:** evidence/verify/refutation-report.md `REFUTED UB-6 AC-3.4 AC-4.2 AC-4.5` (M15, G17, D5b, G10, L4; C1).
+**Alternatives considered:** push first and rework after CI (two CI runs where one does).
+**Evidence:** evidence/verify/refutation-report.md § Mutants, wave 1 and wave 2.
+**Artifacts touched:** src/payload/test/test_github_api_ci_group.py, test_gitlab_api_ci.py, test_github_api_ci_contract.py,
+test/test_wrapper_verb_instructions.py, both `_ci_contract.py` copies, src/payload/scripts/gitlab_wrapper.py
+
+## DL-008 — 2026-12-19T14:03:15Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Keep `ci_group.py` `_workflow_is_listed` reading workflow pages only until one matches, where D5 says every
+page is read; restore the GitLab entry script's "Exit codes:" lines as they were and add the `ci` codes on a line of
+their own, as D9's "every existing line stays" says.
+**Driver:** the verifier's deviations list: the first is output-equivalent with fewer requests and breaks no criterion;
+the second changed existing lines.
+**Alternatives considered:** read every workflow page (more requests for the same answer).
+**Evidence:** evidence/verify/refutation-report.md § Wave 3 and deviations; `ci_group.py` `GitHubCiForge._workflow_is_listed`.
+**Artifacts touched:** src/payload/scripts/gitlab_wrapper.py

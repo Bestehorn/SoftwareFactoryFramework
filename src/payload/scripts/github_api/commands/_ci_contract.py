@@ -496,11 +496,6 @@ class LogRead:
     http_status: Optional[int] = None
     message: str = ""
 
-    @property
-    def retrieved(self) -> bool:
-        """Whether the log was read."""
-        return self.body is not None
-
 
 @dataclass(frozen=True)
 class LogLine:
