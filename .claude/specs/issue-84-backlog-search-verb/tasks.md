@@ -127,18 +127,18 @@ ephemeral repository or project only). No red capture: the verb lands in wave 2,
 in its fixture on the missing `push_branch` until 3.3. F.1's jobs are the cases' verdict; a local run against the
 forges is possible with the test credentials `docs/forge-suite.md` names. One green capture declares 3.1 to 3.4.
 
-- [ ] 3.1 TEST: `test/forge/forge_issue_search.py` on `ephemeral_repository`, everything through the wrapper but the
+- [x] 3.1 TEST: `test/forge/forge_issue_search.py` on `ephemeral_repository`, everything through the wrapper but the
   branch push: D10's module-scoped fixture (the PR from `forge-search-pull-request`, pushed with the support module's
   `push_branch`, not merged) and D10's cases, each through its bounded wait, the absent-word case last with no wait. —
   Files: test/forge/forge_issue_search.py — Validates: AC-6.1, AC-6.2
-- [ ] 3.2 TEST: the same on `ephemeral_project` with D10's GitLab values, GitLab's `push_branch` as it is. — Files:
+- [x] 3.2 TEST: the same on `ephemeral_project` with D10's GitLab values, GitLab's `push_branch` as it is. — Files:
   test/forge_gitlab/forge_issue_search.py — Validates: AC-6.1, AC-6.2
-- [ ] 3.3 IMPL: D10's GitHub helper: `test/forge/ephemeral.py` `push_branch(*, git=, default_branch=, branch=)` takes
+- [x] 3.3 IMPL: D10's GitHub helper: `test/forge/ephemeral.py` `push_branch(*, git=, default_branch=, branch=)` takes
   `forge_subcommands.py` `_push_branch`'s steps, the file and the commit message named from the branch as GitLab's
   `_branch_file` and `BRANCH_COMMIT_MESSAGE` name them, `git checkout <default branch>` in a `finally`; `_push_branch`
   calls it with `forge-pull-request`, its assertions kept. — Files: test/forge/ephemeral.py,
   test/forge/forge_subcommands.py — Validates: AC-6.2
-- [ ] 3.4 IMPL (through the tool, never a hand edit): the two findings-ledger rows the change owes, each run from this
+- [x] 3.4 IMPL (through the tool, never a hand edit): the two findings-ledger rows the change owes, each run from this
   worktree as `python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W` within the
   tool's row cap and committed with wave 3: `docs/ci-capacity-ladder.md` Rung 2 gains `issue search` when the release
   holding the verb is promoted (design § Residuals); once #85 lands, each package's `commands/` holds two contract

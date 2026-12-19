@@ -136,3 +136,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-07 | call class, other deletes | label, review/commit comment, issue note/thread, issue and pipeline deletes stay callable | issue-79 requirements.md Residuals | outside #79's Where list and AC-4.1 pattern | open |
 | 2026-12-07 | github_api marker exception | transport re-sends a 307 from a renamed sff-test-* repo's old name (RESENT_METHODS) | issue-79 design.md Security Considerations | residual of the marker exception Q1 accepted | open |
 | 2026-12-07 | call marker exception, renames | a real repo can be renamed into sff-test-* and then deleted under the marker | issue-79 security verify-01.md C1 | two deliberate steps; rename not in #79's class | open |
+| 2026-12-19 | ci-capacity-ladder.md | Rung 2 verb list gains issue search at promotion | #84 design.md Residuals | the doc is read against the installed wrapper | open |
+| 2026-12-19 | wrapper commands/ | after #85, two contract modules per package share count and instant readers | #84 review/standards-reviewer/iteration-01.md C7 | copies may drift; fold after both land | open |

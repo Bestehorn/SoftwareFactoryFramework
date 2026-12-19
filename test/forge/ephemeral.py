@@ -9,7 +9,8 @@ and the leftover sweep (D9), and ``provision``, the context manager around one r
 token, prepares the clone, sweeps, creates and seeds the repository, and afterwards deletes it and removes the
 workspace (D3 "The clone", D9). The runners are its one way out to a process (D10): ``SubprocessWrapperRunner`` starts
 the product wrapper with the test marker, ``SubprocessGitRunner`` starts git, and the logic above takes a
-``WrapperRunner`` or ``GitRunner``, so a test gives it a double.
+``WrapperRunner`` or ``GitRunner``, so a test gives it a double. ``push_branch`` pushes one branch of the clone with one
+new file for the pull-request tests, ``forge_subcommands.py`` and ``forge_issue_search.py`` (issue #84 D10).
 
 Loaded by path, never imported by name and never collected: its name matches neither the default ``python_files`` nor
 the suite's ``forge_*.py``, and under ``--import-mode=importlib`` a test directory's utility module is not importable.
@@ -170,6 +171,22 @@ SEED_REVISION_COUNT = 2
 WORKFLOW_DIRECTORY = ".github/workflows/"
 #: ``git ls-tree`` quotes a path holding an unusual character (``core.quotePath``); the directory part stays literal.
 GIT_PATH_QUOTE = '"'
+
+# Issue #84 D10 ``push_branch``: the git commands that make, commit, push and leave one branch of the clone, and its one
+# new file, ``forge/<branch>.txt``: a name no other branch gives, outside ``credentials/``, ``.git/`` and
+# ``.github/workflows/``, holding a line of text that names the branch and no token; the file and the commit message are
+# named from the branch as ``test/forge_gitlab/ephemeral.py`` names them.
+GIT_NEW_BRANCH_OPTION = "-b"
+GIT_ADD = "add"
+GIT_PATHSPEC_SEPARATOR = "--"
+GIT_COMMIT = "commit"
+GIT_MESSAGE_OPTION = "-m"
+GIT_PUSH = "push"
+GIT_SHOW_TOPLEVEL_OPTION = "--show-toplevel"
+BRANCH_FILE_DIRECTORY = Path("forge")
+BRANCH_FILE_SUFFIX = ".txt"
+BRANCH_FILE_TEXT = "The forge suite's file of the branch {branch}." + LINE_END
+BRANCH_COMMIT_MESSAGE = "Add the forge suite's file of the branch {branch}"
 
 # D9 step 7: ``remove_tree``'s retries, for the read-only attribute git gives its object files on Windows and a brief
 # "in use by another process" lock there.
@@ -913,3 +930,48 @@ def provision(
             delete_ephemeral(wrapper=wrapper, created=created, run_id=run_id)
         finally:
             remove_tree(path=workspace)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The pushed branch of the pull-request tests (issue #84 D10)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _branch_file(*, branch: str) -> Path:
+    """Issue #84 D10: the one new file of ``branch``, relative to the clone: ``forge/<branch>.txt``."""
+    return BRANCH_FILE_DIRECTORY / (branch + BRANCH_FILE_SUFFIX)
+
+
+def _working_tree(*, git: GitRunner) -> Path:
+    """The working tree ``git`` is bound to, as ``git rev-parse --show-toplevel`` answers it; a git failure, or an
+    empty answer, raises ``ForgeCommandError``."""
+    answer = _run_git(git=git, arguments=[GIT_REV_PARSE, GIT_SHOW_TOPLEVEL_OPTION]).stdout.strip()
+    if not answer:
+        raise ForgeCommandError(message=f"`{GIT} {GIT_REV_PARSE} {GIT_SHOW_TOPLEVEL_OPTION}` answered no working tree")
+    return Path(answer)
+
+
+def push_branch(*, git: GitRunner, default_branch: str, branch: str) -> str:
+    """Issue #84 D10: pushes ``branch``, made from ``default_branch`` with one new file, and answers its commit's SHA.
+
+    ``git checkout -b <branch> <default branch>``; the file ``forge/<branch>.txt`` (``_branch_file``) written in the
+    working tree and added by name, never with ``git add -A``; ``git commit -m`` with ``BRANCH_COMMIT_MESSAGE`` of
+    ``branch``; the commit's SHA, ``git rev-parse HEAD``; an authenticated ``git push origin <branch>``; then, in a
+    ``finally``, ``git checkout <default branch>``, so the clone is back on the default branch even when a step failed.
+    Every git command runs through ``git``, bound to the clone; an exit other than 0 raises ``ForgeCommandError`` naming
+    the command, which never holds the token.
+    """
+    _run_git(git=git, arguments=[GIT_CHECKOUT, GIT_NEW_BRANCH_OPTION, branch, default_branch])
+    try:
+        relative = _branch_file(branch=branch)
+        target = _working_tree(git=git) / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data=BRANCH_FILE_TEXT.format(branch=branch).encode(encoding=TEXT_ENCODING))
+        _run_git(git=git, arguments=[GIT_ADD, GIT_PATHSPEC_SEPARATOR, relative.as_posix()])
+        _run_git(git=git, arguments=[GIT_COMMIT, GIT_MESSAGE_OPTION, BRANCH_COMMIT_MESSAGE.format(branch=branch)])
+        pushed = _run_git(git=git, arguments=[GIT_REV_PARSE, HEAD]).stdout.strip()
+        _run_git(git=git, arguments=[GIT_PUSH, ORIGIN_REMOTE, branch], authenticated=True)
+    finally:
+        _run_git(git=git, arguments=[GIT_CHECKOUT, default_branch])
+    logger.info("Pushed the branch %s at %s", branch, pushed)
+    return pushed
