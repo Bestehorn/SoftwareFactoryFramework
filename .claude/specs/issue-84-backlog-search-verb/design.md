@@ -70,15 +70,16 @@ text. It holds:
 - the exit codes `EXIT_OK` 0, `EXIT_HOST_FAILURE` 1, `EXIT_USAGE` 2 and `EXIT_NO_HIT` 10. There is no exit-5 constant
   (AC-2.7).
 - the dataclasses `SearchRequest` (query, kind, filters, limit), `Filters` with `admits(labels=, author=,
-  created_at=)` (D5), and `Hit` (D8's keys);
+  created_at=, fold_labels=)` (D5), which the GitHub adapter calls with true and the GitLab adapter with false, and
+  `Hit` (D8's keys);
 - `refuse_usage(request=)`, which raises `ValueError` naming a filter given with `--kind commit` (D3), as `call.py`'s
   `refuse_*` checks do;
 - the abstract `SearchForge`;
 - the driver `search_document(forge=, request=)`, which returns D8's document and the exit code (D6).
 
 `SearchForge` is the Strategy each forge implements. It declares:
-- `searches(request=)`: the forge's searches as lazy hit iterators in merge order. Each fetches a page only when the
-  previous one is used up.
+- `searches(request=)`: the forge's searches in merge order, each a lazy iterator over its pages, one list of hits per
+  page (empty when every answer on the page drops). Each fetches a page only when the previous one is used up.
 - `complete(hits=)`: the printed hits with the URLs that only a further read gives (D4, D5), read for printed hits
   only.
 - `forge_cuts()`: the forge-side cut names seen during the read (D6).
@@ -132,7 +133,7 @@ issue search QUERY [--kind {issue,pr,commit}] [--label NAME] [--author LOGIN]
 | `QUERY` | the query text, outer white space removed, sent as written | required |
 | `--kind` | `issue`, `pr` (GitHub pull request, GitLab merge request) or `commit` | none: issues and PRs/MRs |
 | `--label` | one label name the item carries | none |
-| `--author` | the item's author: a GitHub login, a GitLab username | none |
+| `--author` | the item's author: a GitHub login as `user.login` spells it (`<slug>[bot]` for an app), a GitLab username | none |
 | `--created-from`, `--created-to` | the ends of the item's created range, both inclusive | none |
 | `--limit` | the most hits printed | 30, `list-issues`' default (`issues.py` `LIST_LIMIT_DEFAULT`) |
 
@@ -157,22 +158,23 @@ No option name contains "token" (`test_github_wrapper_compat.py` `test_the_crede
 
 ### D4 — GitHub
 
-The item search is one search per kind searched: `is:issue`, then `is:pr`, when no `--kind` is given, and the one
-search of that kind with `--kind issue|pr`. GitHub answers 422 to a query that names neither kind, for a GitHub App
-user access token (docs.github.com/en/rest/search/search, "Search issues and pull requests", Note) and for a
-fine-grained personal access token (github.com/symfony/flex/issues/974), the forge suite's kind
-(`docs/forge-suite.md`). Each search sends `search/issues-and-pull-requests` once per page. The record comes from
-`registry.lookup`, the path from `registry.expand`, and the request goes through `Transport.page_responses` with the
-record's API version and `Accept: application/vnd.github.text-match+json` (`ACCEPT_TEXT_MATCH`). Sources:
-`conventions.md` "Headers, media types and API versions": "Adds text_matches to search results";
-docs.github.com/en/rest/search/search "Text match metadata": "you can get text match metadata for the issue title,
+The item search is one search per kind searched: `is:issue`, then `is:pull-request` (the two spellings GitHub's Note
+names), when no `--kind` is given, and the one search of that kind with `--kind issue|pr`. GitHub answers 422 to a
+query that names neither, for a GitHub App user access token (docs.github.com/en/rest/search/search, "Search issues
+and pull requests", Note) and for a fine-grained personal access token (github.com/symfony/flex/issues/974, cleared by
+appending `is:pull-request`: symfony/flex commit f96b8bf), the forge suite's kind (`docs/forge-suite.md`). Each
+search sends `search/issues-and-pull-requests` once per page. The record comes from `registry.lookup`, the path from
+`registry.expand`, and the request goes through `Transport.page_responses` with the record's API version and
+`Accept: application/vnd.github.text-match+json` (`ACCEPT_TEXT_MATCH`). Sources: `conventions.md` "Headers, media
+types and API versions": "Adds text_matches to search results"; docs.github.com/en/rest/search/search "Text match
+metadata": "you can get text match metadata for the issue title,
 issue body, and issue comment body fields". The record is unchanged, and `call` still sends `ACCEPT_JSON` (UB-2).
 
 The query has two names, both in the record's `query_params`:
 - `per_page` at the documented largest page (`conventions.md` "Pagination"). This gives the fewest search requests
   under GitHub's search rate limit (`conventions.md` "Rate limits").
-- `q`: `<QUERY> repo:<owner>/<repo> is:<kind>`, `<kind>` being the search's `issue` or `pr`, then whichever of these
-  are given:
+- `q`: `<QUERY> repo:<owner>/<repo> is:<kind>`, `<kind>` being the search's `issue` or `pull-request`, then
+  whichever of these are given:
   - `label:"<NAME>"`;
   - `author:<LOGIN>`;
   - one `created:` value: `<from>..<to>` for both ends, `>=<from>` for the start only, `<=<to>` for the end only. Each
@@ -249,11 +251,13 @@ Item scopes: each answered item that `Filters.admits` accepts gives an item hit 
 - `url`: its `web_url`.
 
 `Filters.admits` is one check on both forges, given an item's label names, its author and its `created_at`:
-- the label equals one of the label names, both casefolded;
+- the label equals one of the label names: casefolded on GitHub, whose `label:` qualifier is not case sensitive;
+  exactly on GitLab, whose label titles are case-sensitive (GitLab source `app/models/label.rb` `with_title`), as
+  `issue.py` compares labels;
 - the author equals the item's author, both casefolded (as `issue.py` `_named_user_id` compares usernames);
 - `created_at`, read by `start_instant`'s rules, lies within the given ends.
 
-Casefolding agrees with GitHub's qualifiers, so the check drops no item GitHub's `label:` or `author:` answered:
+Casefolding agrees with GitHub's qualifiers, so the check drops no item GitHub's `label:` or `author:<login>` answered:
 "Search is not case sensitive", and `label:"in progress"` finds the label "In progress" (docs.github.com "Searching
 issues and pull requests"). GitLab gives the check `labels`, `author.username` and `created_at`. Basic search takes
 no date, label or author filter (`label_name` and `author_username` are advanced-search filters, Premium and
@@ -438,7 +442,8 @@ A module-scoped fixture creates, as `forge_subcommands.py` does:
 - a PR/MR titled with the PR word, from a branch `forge-search-pull-request` (distinct from `forge-pull-request`) with
   one commit off the seed. Each suite pushes it with its `ephemeral.py` `push_branch(*, git=, default_branch=,
   branch=)`: GitLab's as it is; on GitHub, the steps of `forge_subcommands.py` `_push_branch` move into
-  `test/forge/ephemeral.py` `push_branch`, with the branch as a parameter and `git checkout <default branch>` in a
+  `test/forge/ephemeral.py` `push_branch`, with the branch as a parameter, the file and the commit message named from
+  the branch as GitLab's `_branch_file` and `BRANCH_COMMIT_MESSAGE` name them, and `git checkout <default branch>` in a
   `finally`, and `_push_branch` calls it with `forge-pull-request`. It is not merged.
 
 Each role has a fixed letter-only word that is absent from the seed. The search is confined to the run's repository
@@ -505,7 +510,7 @@ Deviations, flagged:
 | properties | `test/test_github_api_issue_search_properties.py` | Hypothesis: the driver on both contract copies, `searchable_query`, `start_instant`/`end_instant`, `Filters.admits`, `github_item_hits` |
 | marker | `src/payload/test/test_github_wrapper_marker.py`, `src/payload/test/test_gitlab_wrapper_marker.py` | an `issue search xx` row in `REFUSED_ARGV` |
 | instructions | `test/test_wrapper_verb_instructions.py` | D9's Sections and rows |
-| forge | `test/forge/forge_issue_search.py`, `test/forge_gitlab/forge_issue_search.py` | D10 |
+| forge | `test/forge/forge_issue_search.py`, `test/forge_gitlab/forge_issue_search.py`; `test/forge/ephemeral.py` `push_branch` and `test/forge/forge_subcommands.py` `_push_branch` (D10) | D10 |
 | regressions | the existing suites, unedited | UB-1, UB-2, UB-5 |
 
 - The new `src/payload/test/` module names match the `config/toolchain.json` `not_installed` patterns
@@ -526,12 +531,12 @@ the change's pull request, and their success is the end-to-end evidence.
 Each entry gives the test kind, then its oracle. "Both" means one case per forge, through `main` on its fake.
 
 - AC-1.1 — example, both, with no `--kind`.
-  - GitHub: two searches, with `q` `QUERY repo:o/r is:issue` and `QUERY repo:o/r is:pr`. Both are sent even with
-    `--limit 1` while the first holds more hits. Each sends the text-match `Accept` and `per_page`.
+  - GitHub: two searches, with `q` `QUERY repo:o/r is:issue` and `QUERY repo:o/r is:pull-request`. Both are sent
+    even with `--limit 1` while the first holds more hits. Each sends the text-match `Accept` and `per_page`.
   - GitLab: searches with `scope` `issues`, `merge_requests` and `notes`, each with `search` = `QUERY`, `search_type`
     = `basic` and no `state`. All three are sent even with `--limit 1` while the first scope holds more hits.
 - AC-1.2 — example, both, per kind.
-  - GitHub: only the kind's search, `is:issue` or `is:pr` in `q`.
+  - GitHub: only the kind's search, `is:issue` or `is:pull-request` in `q`.
   - GitLab: the scopes of D5's table. A note on the other kind in the notes answer prints no hit, and no parent list
     is sent for it.
 - AC-1.3 — property: for any item with any list of text matches (comment matches with ids, other matches, none),
@@ -541,12 +546,14 @@ Each entry gives the test kind, then its oracle. "Both" means one case per forge
   - Example, GitLab: a system note, a commit note and a snippet note print nothing; a note whose parent no list
     answers prints nothing and logs a warning.
   - Example, both: every printed number is an answered item of a searched kind.
-- AC-1.4 — example, both: each filter alone, then all four together. On both, a label and an author in another case
-  are admitted.
+- AC-1.4 — example, both: each filter alone, then all four together. On both, an author in another case is admitted;
+  a label in another case is admitted on GitHub and prints no hit on GitLab.
   - GitHub: `q` holds `label:"x"`, `author:y`, and each of the three `created:` forms. An `--author` holding a space
-    and a `--label` holding `"` print no hit, as on GitLab.
+    and a `--label` holding `"`, for each of which the fake answers an item whose `user.login` or `labels[].name` is
+    not that value, print no hit, as on GitLab.
   - GitLab: no filter is sent. Items and note parents outside a filter print no hit.
-  - Property: `Filters.admits` equals a reference over generated label lists, usernames and instants.
+  - Property: `Filters.admits` equals a reference that takes both label rules, over generated label lists, usernames
+    and instants.
 - AC-2.1 — example: both parsers are built through the entry scripts. For `issue search`, the option strings,
   positionals, dests, defaults, `nargs`, choices and required flags are equal. The two `_search_contract.py` files are
   byte-identical.
@@ -582,7 +589,8 @@ Each entry gives the test kind, then its oracle. "Both" means one case per forge
   - exactly the limit and no further page gives `[]`.
 
   GitHub only:
-  - a search whose `total_count` is above the items it answered, with no next page, gives `["result_cap"]`;
+  - with no `--kind`, the `is:issue` search answered in full, and the `is:pull-request` search's `total_count` above
+    the items it answered but not above the items both searches answered, with no next page, gives `["result_cap"]`;
   - a read up to the cap page, which links a next page and whose `total_count` names more items than were answered,
     requests no further page and gives `["result_cap"]`;
   - a page answering `incomplete_results` true gives `["incomplete_results"]`;

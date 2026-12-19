@@ -16,7 +16,8 @@ own spec); not CI run and log search (#85), the convenience layer or the install
    decisions are posted on the issue.
 
 Design review iteration 1 (DL-005) removed the `docs/ci-capacity-ladder.md` site from AC-7.1 and restated AC-1.3 and
-AC-1.4's GitLab reason; it brought no new user prompt.
+AC-1.4's GitLab reason; it brought no new user prompt. Design review iteration 2 (DL-006) restated AC-1.2's GitHub
+qualifier and AC-2.5's created-time form; it brought no new user prompt.
 
 ## Overview
 
@@ -67,8 +68,8 @@ comments of open and closed issues and PRs/MRs, so that a match outside a title 
   all searched": docs.github.com "Searching issues and pull requests"); GitLab `analytics#search-a-project` with the
   scopes `issues`, `merge_requests` and `notes`.
 - AC-1.2 WHEN the kind option names issues or PRs/MRs, THE search verb SHALL search only the items of that kind and
-  their comments (GitHub `is:issue` or `is:pr`; GitLab the scope `issues` or `merge_requests`, and the notes on that
-  kind); WHEN it is not given, both.
+  their comments (GitHub `is:issue` or `is:pull-request`; GitLab the scope `issues` or `merge_requests`, and the notes
+  on that kind); WHEN it is not given, both.
 - AC-1.3 THE search verb SHALL print one hit per item whose title or body matched and one comment hit per comment the
   forge search names as matched (GitHub: a text match on the comment; GitLab: a note of the `notes` scope), a comment
   whose item's title and body do not match included. Every hit SHALL belong to an item of a searched kind that the
@@ -91,9 +92,9 @@ one instruction serves GitHub and GitLab.
   it is a comment hit.
 - AC-2.3 WHEN at least one hit is printed and every request was answered, THE search verb SHALL exit 0.
 - AC-2.4 WHEN no hit is printed and every request was answered, THE search verb SHALL exit 10.
-- AC-2.5 IF an argument is malformed (an unknown option or kind, a query that is not searchable, a created time that is
-  not ISO 8601, a limit below one, a filter given with a commit search), THEN THE search verb SHALL send no request and
-  exit 2.
+- AC-2.5 IF an argument is malformed (an unknown option or kind, a query that is not searchable, a created time
+  outside the ISO 8601 calendar date or date-time form that design.md D3 fixes, a limit below one, a filter given with a
+  commit search), THEN THE search verb SHALL send no request and exit 2.
 - AC-2.6 IF a request fails, THEN THE search verb SHALL stop and exit 1.
 - AC-2.7 THE search verb SHALL exit with no code outside the exit table. It SHALL offer only kinds and filters both
   forges express (issue AC-1), so no kind or filter leads it to exit 5 on either forge.
