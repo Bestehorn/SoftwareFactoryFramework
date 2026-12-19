@@ -108,3 +108,18 @@ for an app)" from D3; one Residuals line for GitHub App authors); standards D1 (
 compares labels").
 
 Iteration 4 is the cap for tier M: the full panel reviews the delta once more.
+
+## Iteration 3 dispositions (the author's revision, committed as a597891)
+
+B1 (the AC-3.1 GitLab all-system-notes full page), test-architect D1, spec C1 (first option; D5 cites
+`gitlab_api/transport.py` `Transport.pages`, notes taken `MAX_PER_PAGE` at a time in answer order, D2's bullet names
+D5 as giving GitLab's lists), spec C2 (the parenthesis deleted; one Residuals line citing GitHub's "Search by author"
+and the Dependabot `user.login` example), standards D1 applied. Residuals at ten lines.
+
+## Iteration 4 (delta cdc3c73..a597891) — combined 0 A, 0 B; TEST-READY (29 COVERED, 0 GAP)
+
+All six lanes CLEAN; every iteration-3 finding resolved at its fix site. The readiness gate holds (A+B == 0 against
+the current artefacts; `test-architect` TEST-READY). The remaining C are applied in ONE author pass with no further
+round: D5's parent lists read only for the `noteable_iid` values of the notes the drops keep, and no list for a kind
+with none (test-architect C1 = spec C2, one edit); the general AC-3.1 example's GitLab notes pages full except the
+last (spec C1). Design approved after that pass (DL-007).

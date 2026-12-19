@@ -69,3 +69,12 @@ error text name `is:pull-request`); one casefolded label rule on both forges (re
 `src/payload/scripts/gitlab_api/commands/issue.py` label check.
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md, review/review-latest.md
+
+## DL-007 — 2026-12-19T16:19:36Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Approve the design at iteration 4 (all six lanes CLEAN, TEST-READY 29/0), its two remaining C applied in
+one author pass with no further round; proceed to tasks.md.
+**Driver:** the readiness gate (A+B == 0, test-architect TEST-READY) met at the tier-M cap of four iterations.
+**Alternatives considered:** a fifth round for the two C (rejected: C never gates, and M allows four iterations).
+**Evidence:** review/review-latest.md "Iteration 4"; review/test-architect/iteration-04.md coverage table.
+**Artifacts touched:** design.md, review/review-latest.md
