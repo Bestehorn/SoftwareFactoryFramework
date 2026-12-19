@@ -1,0 +1,728 @@
+"""The forge-neutral half of the ``ci`` group, ``commands/_ci_contract.py``, shipped as one text in both wrapper
+packages (issue #85, design.md D2 to D4 and D7; AC-2.1, AC-2.4, AC-3.4, AC-4.1).
+
+What is pinned, on each copy:
+
+- the two copies, ``github_api/commands/_ci_contract.py`` and ``gitlab_api/commands/_ci_contract.py``, are
+  byte-identical, and neither imports either wrapper package or anything relative (D2; AC-2.1's identity half);
+- the exit codes D2 names are the exit table: ``EXIT_OK`` 0, ``EXIT_HOST_FAILURE`` 1, ``EXIT_USAGE`` 2,
+  ``EXIT_UNSUPPORTED`` 5, ``EXIT_NO_HIT`` 10 (AC-2.4);
+- on a fresh parser per verb (D4; AC-2.1, AC-4.1): ``add_run_filter_arguments(parser=...)`` adds the eight run
+  filters, ``add_runs_arguments(parser=...)`` them and ``--limit``, and ``add_grep_arguments(parser=...)`` the
+  positionals ``PATTERN`` and ``RUN_ID ...``, the run filters, ``--job``, ``--step``, ``--failed-only``, ``--context``
+  and the four bounds ``--max-runs``, ``--max-jobs``, ``--max-hits`` and ``--max-bytes``; no other option but ``-h``;
+  each read as D4's default when not given and as given when given; ``--status`` and ``--event`` take exactly D3's
+  vocabulary names;
+- the refusals while parsing, exit 2 with standard error naming the argument (D4; AC-2.4): a limit or bound of 0, a
+  ``--context`` below 0, a created time ``datetime.fromisoformat`` rejects, an uncompilable ``PATTERN``, ``--job`` or
+  ``--step``, a run id that is not an integer, no ``PATTERN`` and an unknown option; and D4's type functions
+  ``positive_count``, ``context_count``, ``regex`` and ``instant``, each the ``type`` of an option of a parser of this
+  module's own: integers from one, integers from zero, a compiled ``re`` pattern, and an aware instant, ``Z`` read as
+  ``+00:00``, a time without an offset as UTC and a date as its midnight;
+- D7's shared normalisation, by examples (AC-3.4): ``split_log(text=...)`` gives the lines of a log split at each LF,
+  a final LF opening no line, one trailing CR removed from each line and then a byte-order mark from the start of the
+  first, a CR inside a line kept; ``strip_ansi(text=...)`` removes each ``ESC [ parameters intermediates final``
+  sequence and keeps text that holds no escape.
+
+A copy is loaded by path from inside each test body (``_load_by_path``), registered in ``sys.modules`` under its own
+key before it runs, as ``test/test_forge_gitlab_layout.py`` loads its layout module, so while a copy is not written
+every test fails on the assertion naming it, never the collection. Every name, option string, default, vocabulary name
+and expected value is this module's own literal, never read from the module under test. Like every suite under
+``src/payload/test/``, this module is pytest-only (cross-wrapper decision X1): the Hypothesis properties of
+``split_log``, ``strip_ansi`` and the matcher ``search_lines`` on both copies (AC-3.1, AC-3.4, AC-3.5) are
+``test/test_github_api_ci_properties.py``'s, a module of this repository's own suite that no project installs.
+
+Run: ``python scripts/run_tests.py src/payload/test/test_github_api_ci_contract.py`` (no network).
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import importlib.util
+import re
+import sys
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from types import ModuleType
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
+
+import pytest
+
+PAYLOAD_DIR = Path(__file__).resolve().parents[1]
+SCRIPTS_DIR = PAYLOAD_DIR / "scripts"
+COMMANDS = "commands"
+CONTRACT_FILE = "_ci_contract.py"
+GITHUB_PACKAGE = "github_api"
+GITLAB_PACKAGE = "gitlab_api"
+#: The two wrapper packages, neither of which the contract may import (D2): each project installs only one.
+OWN_PACKAGES = (GITHUB_PACKAGE, GITLAB_PACKAGE)
+MODULE_SEPARATOR = "."
+SOURCE_ENCODING = "utf-8"
+
+
+@dataclass(frozen=True)
+class ContractCopy:
+    """One copy of the contract: its file and the fixed ``sys.modules`` key it is loaded under by path."""
+
+    path: Path
+    module: str
+
+
+GITHUB_COPY = ContractCopy(
+    path=SCRIPTS_DIR / GITHUB_PACKAGE / COMMANDS / CONTRACT_FILE, module="github_ci_contract_under_test"
+)
+GITLAB_COPY = ContractCopy(
+    path=SCRIPTS_DIR / GITLAB_PACKAGE / COMMANDS / CONTRACT_FILE, module="gitlab_ci_contract_under_test"
+)
+CONTRACT_COPIES = (GITHUB_COPY, GITLAB_COPY)
+ON_EACH_COPY = pytest.mark.parametrize(argnames="contract_copy", argvalues=CONTRACT_COPIES, ids=OWN_PACKAGES)
+
+# The names D2 and D4 give the contract's members.
+ADD_RUN_FILTER_ARGUMENTS = "add_run_filter_arguments"
+ADD_RUNS_ARGUMENTS = "add_runs_arguments"
+ADD_GREP_ARGUMENTS = "add_grep_arguments"
+POSITIVE_COUNT = "positive_count"
+CONTEXT_COUNT = "context_count"
+REGEX = "regex"
+INSTANT = "instant"
+SPLIT_LOG = "split_log"
+STRIP_ANSI = "strip_ansi"
+#: The exit table (requirements.md glossary; D2's names): 0 ok, 1 host failure, 2 usage, 5 unsupported, 10 no hit.
+EXIT_TABLE: Mapping[str, int] = {
+    "EXIT_OK": 0,
+    "EXIT_HOST_FAILURE": 1,
+    "EXIT_USAGE": 2,
+    "EXIT_UNSUPPORTED": 5,
+    "EXIT_NO_HIT": 10,
+}
+EXIT_USAGE = 2
+
+# D4's option strings and positionals.
+OPTION_WORKFLOW = "--workflow"
+OPTION_BRANCH = "--branch"
+OPTION_SHA = "--sha"
+OPTION_EVENT = "--event"
+OPTION_STATUS = "--status"
+OPTION_ACTOR = "--actor"
+OPTION_CREATED_FROM = "--created-from"
+OPTION_CREATED_TO = "--created-to"
+OPTION_LIMIT = "--limit"
+OPTION_JOB = "--job"
+OPTION_STEP = "--step"
+OPTION_FAILED_ONLY = "--failed-only"
+OPTION_CONTEXT = "--context"
+OPTION_MAX_RUNS = "--max-runs"
+OPTION_MAX_JOBS = "--max-jobs"
+OPTION_MAX_HITS = "--max-hits"
+OPTION_MAX_BYTES = "--max-bytes"
+POSITIONAL_PATTERN = "PATTERN"
+POSITIONAL_RUN_ID = "RUN_ID"
+#: argparse's own help option, on every parser, which D4 does not list.
+HELP_OPTIONS = ["-h", "--help"]
+#: How an argument with more than one option string is named here, so such an argument matches no D4 option.
+OPTION_JOINER = ", "
+RUN_FILTER_OPTIONS = (
+    OPTION_WORKFLOW,
+    OPTION_BRANCH,
+    OPTION_SHA,
+    OPTION_EVENT,
+    OPTION_STATUS,
+    OPTION_ACTOR,
+    OPTION_CREATED_FROM,
+    OPTION_CREATED_TO,
+)
+
+# D4's defaults.
+LIMIT_DEFAULT = 10
+CONTEXT_DEFAULT = 0
+MAX_RUNS_DEFAULT = 1
+MAX_JOBS_DEFAULT = 50
+MAX_HITS_DEFAULT = 100
+MAX_BYTES_DEFAULT = 50000000
+RUN_FILTER_DEFAULTS: Mapping[str, Any] = {option: None for option in RUN_FILTER_OPTIONS}
+RUNS_DEFAULTS: Mapping[str, Any] = {**RUN_FILTER_DEFAULTS, OPTION_LIMIT: LIMIT_DEFAULT}
+#: The one argument ``ci grep`` requires.
+GREP_PATTERN = "needle"
+GREP_DEFAULTS: Mapping[str, Any] = {
+    POSITIONAL_PATTERN: re.compile(pattern=GREP_PATTERN),
+    POSITIONAL_RUN_ID: [],
+    **RUN_FILTER_DEFAULTS,
+    OPTION_JOB: None,
+    OPTION_STEP: None,
+    OPTION_FAILED_ONLY: False,
+    OPTION_CONTEXT: CONTEXT_DEFAULT,
+    OPTION_MAX_RUNS: MAX_RUNS_DEFAULT,
+    OPTION_MAX_JOBS: MAX_JOBS_DEFAULT,
+    OPTION_MAX_HITS: MAX_HITS_DEFAULT,
+    OPTION_MAX_BYTES: MAX_BYTES_DEFAULT,
+}
+
+# D3's vocabulary names, both tables' rows: the shared names, then each forge's own.
+STATUS_NAMES = (
+    "queued",
+    "in_progress",
+    "success",
+    "failure",
+    "cancelled",
+    "skipped",
+    "completed",
+    "timed_out",
+    "action_required",
+    "neutral",
+    "stale",
+    "requested",
+    "waiting",
+    "pending",
+    "startup_failure",
+    "created",
+    "waiting_for_resource",
+    "preparing",
+    "waiting_for_callback",
+    "canceling",
+    "manual",
+    "scheduled",
+)
+EVENT_NAMES = (
+    "push",
+    "pull_request",
+    "schedule",
+    "branch_protection_rule",
+    "check_run",
+    "check_suite",
+    "create",
+    "delete",
+    "deployment",
+    "deployment_status",
+    "discussion",
+    "discussion_comment",
+    "fork",
+    "gollum",
+    "image_version",
+    "issue_comment",
+    "issues",
+    "label",
+    "merge_group",
+    "milestone",
+    "page_build",
+    "public",
+    "pull_request_review",
+    "pull_request_review_comment",
+    "pull_request_target",
+    "registry_package",
+    "release",
+    "repository_dispatch",
+    "status",
+    "watch",
+    "workflow_call",
+    "workflow_dispatch",
+    "workflow_run",
+    "unknown",
+    "web",
+    "trigger",
+    "api",
+    "external",
+    "pipeline",
+    "chat",
+    "webide",
+    "external_pull_request_event",
+    "parent_pipeline",
+    "ondemand_dast_scan",
+    "ondemand_dast_validation",
+    "security_orchestration_policy",
+    "container_registry_push",
+    "duo_workflow",
+    "pipeline_execution_policy_schedule",
+    "dependency_management_security_update",
+)
+
+# Instants as D4 reads them: `Z` as `+00:00`, a time without an offset as UTC, a date as its midnight.
+UTC = timezone.utc
+INSTANT_AT = datetime(year=2026, month=12, day=19, hour=10, minute=20, second=30, tzinfo=UTC)
+MIDNIGHT = datetime(year=2026, month=12, day=19, tzinfo=UTC)
+CREATED_FROM_AT = datetime(year=2026, month=12, day=1, hour=8, minute=30, tzinfo=UTC)
+
+#: An ANSI control sequence, removed from argparse's standard error before it is searched (Python 3.14 may colour it).
+ANSI_SEQUENCE = re.compile(pattern=r"\x1b\[[0-?]*[ -/]*[@-~]")
+
+# A type function under test is the `type` of this option of a parser of this module's own; `--value=<text>` hands it
+# any text, one starting with `-` included.
+TYPE_PROG = "type-under-test"
+TYPE_OPTION = "--value"
+
+
+@dataclass(frozen=True)
+class Verb:
+    """A verb of the ``ci`` group as D4 writes it: the contract helper that adds its arguments, the shortest argv it
+    takes, its positionals in order, and what that argv reads each argument as."""
+
+    name: str
+    adder: str
+    shortest_argv: Tuple[str, ...]
+    positionals: Tuple[str, ...]
+    defaults: Mapping[str, Any]
+
+
+VERB_RUNS = Verb(name="runs", adder=ADD_RUNS_ARGUMENTS, shortest_argv=(), positionals=(), defaults=RUNS_DEFAULTS)
+VERB_GREP = Verb(
+    name="grep",
+    adder=ADD_GREP_ARGUMENTS,
+    shortest_argv=(GREP_PATTERN,),
+    positionals=(POSITIONAL_PATTERN, POSITIONAL_RUN_ID),
+    defaults=GREP_DEFAULTS,
+)
+VERBS = (VERB_RUNS, VERB_GREP)
+ON_EACH_VERB = pytest.mark.parametrize(argnames="verb", argvalues=VERBS, ids=[verb.name for verb in VERBS])
+
+
+@dataclass(frozen=True)
+class Reading:
+    """An argv of ``verb`` that parses, and what it reads each argument as."""
+
+    label: str
+    verb: Verb
+    argv: Tuple[str, ...]
+    expected: Mapping[str, Any]
+
+
+READINGS = (
+    Reading(
+        label="runs-every-option",
+        verb=VERB_RUNS,
+        argv=(
+            *(OPTION_WORKFLOW, "ci.yml", OPTION_BRANCH, "main", OPTION_SHA, "4273cbb", OPTION_EVENT, "pull_request"),
+            *(OPTION_STATUS, "failure", OPTION_ACTOR, "octocat", OPTION_CREATED_FROM, "2026-12-01T08:30:00Z"),
+            *(OPTION_CREATED_TO, "2026-12-19", OPTION_LIMIT, "3"),
+        ),
+        expected={
+            OPTION_WORKFLOW: "ci.yml",
+            OPTION_BRANCH: "main",
+            OPTION_SHA: "4273cbb",
+            OPTION_EVENT: "pull_request",
+            OPTION_STATUS: "failure",
+            OPTION_ACTOR: "octocat",
+            OPTION_CREATED_FROM: CREATED_FROM_AT,
+            OPTION_CREATED_TO: MIDNIGHT,
+            OPTION_LIMIT: 3,
+        },
+    ),
+    Reading(
+        label="grep-run-ids-and-scopes",
+        verb=VERB_GREP,
+        argv=(
+            *("Error: .*", "45362306563", "45362306564", OPTION_JOB, "tests", OPTION_STEP, "^run_tests$"),
+            *(OPTION_FAILED_ONLY, OPTION_CONTEXT, "2", OPTION_MAX_RUNS, "2", OPTION_MAX_JOBS, "5"),
+            *(OPTION_MAX_HITS, "7", OPTION_MAX_BYTES, "1000"),
+        ),
+        expected={
+            **GREP_DEFAULTS,
+            POSITIONAL_PATTERN: re.compile(pattern="Error: .*"),
+            POSITIONAL_RUN_ID: [45362306563, 45362306564],
+            OPTION_JOB: re.compile(pattern="tests"),
+            OPTION_STEP: re.compile(pattern="^run_tests$"),
+            OPTION_FAILED_ONLY: True,
+            OPTION_CONTEXT: 2,
+            OPTION_MAX_RUNS: 2,
+            OPTION_MAX_JOBS: 5,
+            OPTION_MAX_HITS: 7,
+            OPTION_MAX_BYTES: 1000,
+        },
+    ),
+    Reading(
+        label="grep-run-filters",
+        verb=VERB_GREP,
+        argv=(
+            *(GREP_PATTERN, OPTION_WORKFLOW, "CI", OPTION_BRANCH, "main", OPTION_SHA, "4273cbb", OPTION_EVENT, "push"),
+            *(OPTION_STATUS, "success", OPTION_ACTOR, "octocat", OPTION_CREATED_FROM, "2026-12-19T12:20:30+02:00"),
+            *(OPTION_CREATED_TO, "2026-12-19T10:20:30"),
+        ),
+        expected={
+            **GREP_DEFAULTS,
+            OPTION_WORKFLOW: "CI",
+            OPTION_BRANCH: "main",
+            OPTION_SHA: "4273cbb",
+            OPTION_EVENT: "push",
+            OPTION_STATUS: "success",
+            OPTION_ACTOR: "octocat",
+            OPTION_CREATED_FROM: INSTANT_AT,
+            OPTION_CREATED_TO: INSTANT_AT,
+        },
+    ),
+)
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """An argv of ``verb`` that parsing refuses with exit 2, and the argument argparse's message names."""
+
+    label: str
+    verb: Verb
+    argv: Tuple[str, ...]
+    named: str
+
+
+REFUSALS = (
+    Refusal(label="limit-zero", verb=VERB_RUNS, argv=(OPTION_LIMIT, "0"), named=OPTION_LIMIT),
+    Refusal(label="limit-negative", verb=VERB_RUNS, argv=(OPTION_LIMIT, "-1"), named=OPTION_LIMIT),
+    Refusal(label="limit-not-an-integer", verb=VERB_RUNS, argv=(OPTION_LIMIT, "ten"), named=OPTION_LIMIT),
+    Refusal(
+        label="created-from-a-word", verb=VERB_RUNS, argv=(OPTION_CREATED_FROM, "yesterday"), named=OPTION_CREATED_FROM
+    ),
+    Refusal(
+        label="created-to-month-13", verb=VERB_RUNS, argv=(OPTION_CREATED_TO, "2026-13-01"), named=OPTION_CREATED_TO
+    ),
+    Refusal(label="runs-unknown-option", verb=VERB_RUNS, argv=("--bogus",), named="--bogus"),
+    Refusal(label="max-runs-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_MAX_RUNS, "0"), named=OPTION_MAX_RUNS),
+    Refusal(label="max-jobs-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_MAX_JOBS, "0"), named=OPTION_MAX_JOBS),
+    Refusal(label="max-hits-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_MAX_HITS, "0"), named=OPTION_MAX_HITS),
+    Refusal(label="max-bytes-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_MAX_BYTES, "0"), named=OPTION_MAX_BYTES),
+    Refusal(
+        label="context-below-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_CONTEXT, "-1"), named=OPTION_CONTEXT
+    ),
+    Refusal(label="pattern-uncompilable", verb=VERB_GREP, argv=("(",), named=POSITIONAL_PATTERN),
+    Refusal(label="job-uncompilable", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_JOB, "["), named=OPTION_JOB),
+    Refusal(label="step-uncompilable", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_STEP, "*"), named=OPTION_STEP),
+    Refusal(label="run-id-not-an-integer", verb=VERB_GREP, argv=(GREP_PATTERN, "abc"), named=POSITIONAL_RUN_ID),
+    Refusal(
+        label="created-from-hour-25",
+        verb=VERB_GREP,
+        argv=(GREP_PATTERN, OPTION_CREATED_FROM, "2026-12-19T25:00:00"),
+        named=OPTION_CREATED_FROM,
+    ),
+    Refusal(label="no-pattern", verb=VERB_GREP, argv=(), named=POSITIONAL_PATTERN),
+    Refusal(label="grep-unknown-option", verb=VERB_GREP, argv=(GREP_PATTERN, "--bogus"), named="--bogus"),
+)
+
+
+@dataclass(frozen=True)
+class TypedValue:
+    """A text a D4 type function reads, and the value it reads it as."""
+
+    label: str
+    function: str
+    text: str
+    expected: Any
+
+
+TYPED_VALUES = (
+    TypedValue(label="positive-count-one", function=POSITIVE_COUNT, text="1", expected=1),
+    TypedValue(label="positive-count-large", function=POSITIVE_COUNT, text="50000000", expected=50000000),
+    TypedValue(label="context-count-zero", function=CONTEXT_COUNT, text="0", expected=0),
+    TypedValue(label="context-count-three", function=CONTEXT_COUNT, text="3", expected=3),
+    TypedValue(label="regex-compiled", function=REGEX, text="fail(ed)?", expected=re.compile(pattern="fail(ed)?")),
+    TypedValue(label="instant-z-designator", function=INSTANT, text="2026-12-19T10:20:30Z", expected=INSTANT_AT),
+    TypedValue(label="instant-utc-offset", function=INSTANT, text="2026-12-19T10:20:30+00:00", expected=INSTANT_AT),
+    TypedValue(label="instant-other-offset", function=INSTANT, text="2026-12-19T12:20:30+02:00", expected=INSTANT_AT),
+    TypedValue(label="instant-no-offset-is-utc", function=INSTANT, text="2026-12-19T10:20:30", expected=INSTANT_AT),
+    TypedValue(label="instant-date-is-midnight", function=INSTANT, text="2026-12-19", expected=MIDNIGHT),
+)
+
+
+@dataclass(frozen=True)
+class TypedRefusal:
+    """A text a D4 type function refuses, so a parser using it exits 2."""
+
+    label: str
+    function: str
+    text: str
+
+
+TYPED_REFUSALS = (
+    TypedRefusal(label="positive-count-zero", function=POSITIVE_COUNT, text="0"),
+    TypedRefusal(label="positive-count-negative", function=POSITIVE_COUNT, text="-1"),
+    TypedRefusal(label="positive-count-word", function=POSITIVE_COUNT, text="one"),
+    TypedRefusal(label="positive-count-fraction", function=POSITIVE_COUNT, text="1.5"),
+    TypedRefusal(label="context-count-negative", function=CONTEXT_COUNT, text="-1"),
+    TypedRefusal(label="context-count-word", function=CONTEXT_COUNT, text="none"),
+    TypedRefusal(label="regex-open-group", function=REGEX, text="("),
+    TypedRefusal(label="regex-open-set", function=REGEX, text="["),
+    TypedRefusal(label="regex-nothing-to-repeat", function=REGEX, text="*"),
+    TypedRefusal(label="regex-bad-repeat", function=REGEX, text="a{2,1}"),
+    TypedRefusal(label="instant-word", function=INSTANT, text="yesterday"),
+    TypedRefusal(label="instant-month-13", function=INSTANT, text="2026-13-01"),
+    TypedRefusal(label="instant-hour-25", function=INSTANT, text="2026-12-19T25:00:00"),
+    TypedRefusal(label="instant-day-first", function=INSTANT, text="19.12.2026"),
+    TypedRefusal(label="instant-empty", function=INSTANT, text=""),
+)
+
+
+@dataclass(frozen=True)
+class SplitExample:
+    """A log's text and the lines ``split_log`` gives of it (D7)."""
+
+    label: str
+    text: str
+    lines: Tuple[str, ...]
+
+
+SPLIT_EXAMPLES = (
+    SplitExample(label="final-lf-opens-no-line", text="a\nb\n", lines=("a", "b")),
+    SplitExample(label="no-final-lf", text="a\nb", lines=("a", "b")),
+    SplitExample(label="crlf", text="a\r\nb\r\n", lines=("a", "b")),
+    SplitExample(label="one-trailing-cr-only", text="a\r\r\n", lines=("a\r",)),
+    SplitExample(label="cr-inside-a-line-stays", text="a\rb\n", lines=("a\rb",)),
+    SplitExample(label="first-line-bom-only", text="\ufeffa\n\ufeffb\n", lines=("a", "\ufeffb")),
+    SplitExample(label="bom-then-cr", text="\ufeff\r\n", lines=("",)),
+    SplitExample(label="one-empty-line", text="\n", lines=("",)),
+    SplitExample(label="empty-last-line", text="a\n\n", lines=("a", "")),
+    SplitExample(
+        label="github-log-head",
+        text="\ufeff2026-11-24T09:08:15.1697433Z Current runner version: '2.329.0'\r\n2026-11-24T09:08:15.1Z x\r\n",
+        lines=("2026-11-24T09:08:15.1697433Z Current runner version: '2.329.0'", "2026-11-24T09:08:15.1Z x"),
+    ),
+)
+
+
+@dataclass(frozen=True)
+class AnsiExample:
+    """A text and what ``strip_ansi`` leaves of it (D7)."""
+
+    label: str
+    text: str
+    stripped: str
+
+
+ANSI_EXAMPLES = (
+    AnsiExample(label="colour-and-reset", text="\x1b[31mred\x1b[0m", stripped="red"),
+    AnsiExample(label="two-parameters-and-bare-reset", text="\x1b[1;32mok\x1b[m", stripped="ok"),
+    AnsiExample(label="erase-in-line", text="\x1b[0K", stripped=""),
+    AnsiExample(label="private-parameter", text="a\x1b[?25lb", stripped="ab"),
+    AnsiExample(label="intermediate-byte", text="x\x1b[ q", stripped="x"),
+    AnsiExample(label="no-escape-kept", text="[31m kept", stripped="[31m kept"),
+)
+
+
+def _load_by_path(*, path: Path, name: str) -> ModuleType:
+    """The file ``path``, loaded by path as the module ``name`` once per process and reused while ``sys.modules`` holds
+    it; it is registered there before it runs, so its dataclasses resolve their module.
+
+    Called from inside a test body, so a missing file fails that test with this assertion, never the collection.
+    """
+    loaded = sys.modules.get(name)
+    if loaded is not None and Path(str(loaded.__file__)).resolve() == path:
+        return loaded
+    assert path.is_file(), f"the contract copy {path.relative_to(PAYLOAD_DIR).as_posix()} does not exist"
+    spec = importlib.util.spec_from_file_location(name=name, location=path)
+    assert spec is not None and spec.loader is not None, f"cannot load {path}"
+    module = importlib.util.module_from_spec(spec=spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module=module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
+
+
+def _contract(*, contract_copy: ContractCopy) -> ModuleType:
+    """The contract copy ``contract_copy``, loaded by path (``_load_by_path``)."""
+    return _load_by_path(path=contract_copy.path, name=contract_copy.module)
+
+
+def _named(*, contract: ModuleType, name: str) -> Any:
+    """The member ``name`` of ``contract``; one it does not define fails the calling test on this assertion."""
+    member = getattr(contract, name, None)
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+    return member
+
+
+def _verb_parser(*, contract: ModuleType, verb: Verb) -> argparse.ArgumentParser:
+    """A fresh parser holding what ``verb``'s contract helper adds to it."""
+    parser = argparse.ArgumentParser(prog=f"ci {verb.name}")
+    _named(contract=contract, name=verb.adder)(parser=parser)
+    return parser
+
+
+def _arguments(*, parser: argparse.ArgumentParser) -> List[argparse.Action]:
+    """The arguments of ``parser`` but argparse's own ``-h``/``--help``."""
+    return [action for action in parser._actions if action.option_strings != HELP_OPTIONS]
+
+
+def _argument_name(*, action: argparse.Action) -> str:
+    """How D4 writes an argument: an option by its option strings, a positional by its metavar (its dest when it has
+    none), as argparse's usage line names it."""
+    if action.option_strings:
+        return OPTION_JOINER.join(action.option_strings)
+    return str(action.metavar if action.metavar is not None else action.dest)
+
+
+def _parsed(*, parser: argparse.ArgumentParser, argv: Sequence[str]) -> Dict[str, Any]:
+    """What parsing ``argv`` reads each argument of ``parser`` as, by the argument's name (``_argument_name``)."""
+    try:
+        namespace = parser.parse_args(args=list(argv))
+    except SystemExit as exc:
+        raise AssertionError(f"`{parser.prog} {' '.join(argv)}` is refused with exit {exc.code}") from exc
+    return {_argument_name(action=action): getattr(namespace, action.dest) for action in _arguments(parser=parser)}
+
+
+def _refusal_code(*, parser: argparse.ArgumentParser, argv: Sequence[str]) -> Optional[object]:
+    """The code of the ``SystemExit`` parsing ``argv`` raises; ``None`` when ``argv`` parses."""
+    try:
+        parser.parse_args(args=list(argv))
+    except SystemExit as exc:
+        return exc.code
+    return None
+
+
+def _typed_parser(*, convert: Callable[[str], Any]) -> argparse.ArgumentParser:
+    """A parser of this module's own whose one option ``--value`` has ``convert`` as its ``type``."""
+    parser = argparse.ArgumentParser(prog=TYPE_PROG)
+    parser.add_argument(TYPE_OPTION, type=convert)
+    return parser
+
+
+def _own_package_imports(*, tree: ast.Module) -> List[str]:
+    """Each import in ``tree`` of ``github_api`` or ``gitlab_api`` (as the first dotted part), and each relative
+    import, by its line."""
+    found = []
+    for node in ast.walk(node=tree):
+        if isinstance(node, ast.ImportFrom) and node.level:
+            found.append(f"line {node.lineno}: a relative import")
+            continue
+        if isinstance(node, ast.Import):
+            modules = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            modules = [node.module or ""]
+        else:
+            continue
+        found += [
+            f"line {node.lineno}: {module}"
+            for module in modules
+            if module.split(sep=MODULE_SEPARATOR)[0] in OWN_PACKAGES
+        ]
+    return found
+
+
+def test_the_two_contract_copies_are_one_text() -> None:
+    """AC-2.1's identity half (D2): both packages ship the contract, byte for byte the same file."""
+    for contract_copy in CONTRACT_COPIES:
+        assert contract_copy.path.is_file(), (
+            f"the contract copy {contract_copy.path.relative_to(PAYLOAD_DIR).as_posix()} does not exist"
+        )
+    assert GITHUB_COPY.path.read_bytes() == GITLAB_COPY.path.read_bytes(), (
+        f"{GITHUB_COPY.path.relative_to(PAYLOAD_DIR).as_posix()} and "
+        f"{GITLAB_COPY.path.relative_to(PAYLOAD_DIR).as_posix()} differ; they are one text"
+    )
+
+
+@ON_EACH_COPY
+def test_a_contract_copy_imports_neither_package(contract_copy: ContractCopy) -> None:
+    """D2: the contract imports only the standard library and nothing of its own package, so one text serves both
+    packages, of which a project installs only one."""
+    assert contract_copy.path.is_file(), (
+        f"the contract copy {contract_copy.path.relative_to(PAYLOAD_DIR).as_posix()} does not exist"
+    )
+    tree = ast.parse(source=contract_copy.path.read_text(encoding=SOURCE_ENCODING), filename=str(contract_copy.path))
+    found = _own_package_imports(tree=tree)
+    assert not found, f"{contract_copy.path.relative_to(PAYLOAD_DIR).as_posix()} imports a wrapper package: {found}"
+
+
+@ON_EACH_COPY
+def test_the_exit_codes_are_the_exit_table(contract_copy: ContractCopy) -> None:
+    """AC-2.4 (D2): the five exit codes the verbs exit with, by D2's names."""
+    contract = _contract(contract_copy=contract_copy)
+    codes = {name: getattr(contract, name, None) for name in EXIT_TABLE}
+    assert codes == dict(EXIT_TABLE)
+
+
+@ON_EACH_COPY
+def test_the_run_filters_are_d4s_eight_options(contract_copy: ContractCopy) -> None:
+    """AC-2.1 (D4): ``add_run_filter_arguments`` adds exactly the eight run filters, none of them given by default."""
+    contract = _contract(contract_copy=contract_copy)
+    parser = argparse.ArgumentParser(prog="ci run-filters")
+    _named(contract=contract, name=ADD_RUN_FILTER_ARGUMENTS)(parser=parser)
+    assert _parsed(parser=parser, argv=()) == dict(RUN_FILTER_DEFAULTS)
+
+
+@ON_EACH_COPY
+@ON_EACH_VERB
+def test_a_verb_parser_holds_d4s_arguments_and_defaults(contract_copy: ContractCopy, verb: Verb) -> None:
+    """AC-2.1, AC-4.1 (D4): a fresh parser of the verb holds D4's option strings and positionals, the four bounds
+    included, and nothing else but ``-h``; each argument not given reads as D4's default."""
+    parser = _verb_parser(contract=_contract(contract_copy=contract_copy), verb=verb)
+    positionals = [_argument_name(action=action) for action in _arguments(parser=parser) if not action.option_strings]
+    assert positionals == list(verb.positionals), f"`ci {verb.name}` takes the positionals {positionals}"
+    assert _parsed(parser=parser, argv=verb.shortest_argv) == dict(verb.defaults)
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="reading", argvalues=READINGS, ids=[reading.label for reading in READINGS])
+def test_every_option_is_read_as_given(contract_copy: ContractCopy, reading: Reading) -> None:
+    """AC-2.1 (D4): every option given is read as given: names and texts as written, the counts as integers, run ids
+    as integers in the order given, the regular expressions compiled, the created ends as instants."""
+    parser = _verb_parser(contract=_contract(contract_copy=contract_copy), verb=reading.verb)
+    assert _parsed(parser=parser, argv=reading.argv) == dict(reading.expected)
+
+
+@ON_EACH_COPY
+@ON_EACH_VERB
+def test_status_and_event_take_exactly_the_vocabulary_names(contract_copy: ContractCopy, verb: Verb) -> None:
+    """AC-2.1 (D3, D4): ``--status`` and ``--event`` take exactly D3's vocabulary names as their choices."""
+    parser = _verb_parser(contract=_contract(contract_copy=contract_copy), verb=verb)
+    choices = {_argument_name(action=action): action.choices for action in _arguments(parser=parser)}
+    for option, names in ((OPTION_STATUS, STATUS_NAMES), (OPTION_EVENT, EVENT_NAMES)):
+        offered = choices.get(option)
+        assert offered is not None, f"`ci {verb.name}` {option} takes any value, not D3's names"
+        offered_names = sorted(offered)
+        assert offered_names == sorted(names), (
+            f"`ci {verb.name}` {option} offers {sorted(set(offered_names) - set(names))} beyond D3's names and "
+            f"misses {sorted(set(names) - set(offered_names))}"
+        )
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="refusal", argvalues=REFUSALS, ids=[refusal.label for refusal in REFUSALS])
+def test_a_malformed_argument_exits_2(
+    contract_copy: ContractCopy, refusal: Refusal, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.4 (D4): a malformed argument is refused while parsing, before any credential is read or request sent:
+    exit 2, argparse's message naming the argument."""
+    parser = _verb_parser(contract=_contract(contract_copy=contract_copy), verb=refusal.verb)
+    code = _refusal_code(parser=parser, argv=refusal.argv)
+    stderr = ANSI_SEQUENCE.sub(repl="", string=capsys.readouterr().err)
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+    assert refusal.named in stderr, f"the refusal does not name {refusal.named}:\n{stderr}"
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="typed", argvalues=TYPED_VALUES, ids=[typed.label for typed in TYPED_VALUES])
+def test_a_type_function_reads_its_value(contract_copy: ContractCopy, typed: TypedValue) -> None:
+    """AC-2.4 (D4): ``positive_count`` and ``context_count`` read integers, ``regex`` a compiled pattern, ``instant``
+    an aware instant: ``Z`` as ``+00:00``, a time without an offset as UTC, a date as its midnight."""
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+    parser = _typed_parser(convert=convert)
+    value = _parsed(parser=parser, argv=(f"{TYPE_OPTION}={typed.text}",))[TYPE_OPTION]
+    assert value == typed.expected, f"{typed.function} reads {typed.text!r} as {value!r}, not {typed.expected!r}"
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="typed", argvalues=TYPED_REFUSALS, ids=[typed.label for typed in TYPED_REFUSALS])
+def test_a_type_function_refuses_a_malformed_value(
+    contract_copy: ContractCopy, typed: TypedRefusal, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.4 (D4): a count below its floor or not an integer, an uncompilable pattern and a time
+    ``datetime.fromisoformat`` rejects are usage errors: the parser using the function exits 2."""
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+    code = _refusal_code(parser=_typed_parser(convert=convert), argv=(f"{TYPE_OPTION}={typed.text}",))
+    capsys.readouterr()
+    assert code == EXIT_USAGE, f"a parser with {typed.function} reads {typed.text!r} (exit {code}), not exit 2"
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(
+    argnames="example", argvalues=SPLIT_EXAMPLES, ids=[example.label for example in SPLIT_EXAMPLES]
+)
+def test_split_log_gives_the_normalised_lf_lines(contract_copy: ContractCopy, example: SplitExample) -> None:
+    """AC-3.4 (D7): the log split at each LF, a final LF opening no line, each line's one trailing CR and then the
+    first line's byte-order mark removed; a CR inside a line stays."""
+    split_log = _named(contract=_contract(contract_copy=contract_copy), name=SPLIT_LOG)
+    assert list(split_log(text=example.text)) == list(example.lines)
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="example", argvalues=ANSI_EXAMPLES, ids=[example.label for example in ANSI_EXAMPLES])
+def test_strip_ansi_removes_the_control_sequences(contract_copy: ContractCopy, example: AnsiExample) -> None:
+    """AC-3.4 (D7): ``strip_ansi`` removes each ``ESC [ parameters intermediates final`` sequence."""
+    strip_ansi = _named(contract=_contract(contract_copy=contract_copy), name=STRIP_ANSI)
+    assert strip_ansi(text=example.text) == example.stripped

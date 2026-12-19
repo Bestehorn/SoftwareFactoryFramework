@@ -38,35 +38,35 @@ test/test_post_activity_prompts.py test/test_session_title.py test/test_release_
 test/test_no_ai_attribution_rule.py`, the two standard-library scans (`test/test_github_wrapper_coverage.py`,
 `test/test_gitlab_api_properties.py`) and `test/test_mypy_baseline.py`.
 
-- [ ] 1.1 TEST: CC — the two contract copies are byte-identical; the exit codes are the exit table; on a fresh parser
+- [x] 1.1 TEST: CC — the two contract copies are byte-identical; the exit codes are the exit table; on a fresh parser
   per verb, `add_runs_arguments` and `add_grep_arguments` hold D4's option strings, positionals and defaults (the four
   bounds included) and `--status` / `--event` choices equal to D3's names; a limit or bound of 0, a `--context` below
   0, a time `fromisoformat` rejects and an uncompilable `PATTERN`, `--job` or `--step` exit 2, and `instant` reads `Z`,
   no offset and a bare date as D4 states; `split_log` and `strip_ansi` examples. — Files:
   src/payload/test/test_github_api_ci_contract.py — Validates: AC-2.1, AC-2.4, AC-3.4, AC-4.1
-- [ ] 1.1b TEST: GHP — on both contract copies, the properties of AC-3.1 (a literal pattern, `re.escape`), AC-3.4 (line
+- [x] 1.1b TEST: GHP — on both contract copies, the properties of AC-3.1 (a literal pattern, `re.escape`), AC-3.4 (line
   numbers from one over `split_log`, a final LF opening no line, one trailing CR and the first line's byte-order mark
   removed, `strip_ansi`; `before` / `after` up to `--context`) and AC-3.5 (hits in line order) on `search_lines`. —
   Files: test/test_github_api_ci_properties.py — Validates: AC-3.1, AC-3.4, AC-3.5
-- [ ] 1.2 TEST: VI — `Section`s for `prompts/setup-kiro.txt` "## Step F: Monitor CI" and its Rung 0, the Rung 0 of
+- [x] 1.2 TEST: VI — `Section`s for `prompts/setup-kiro.txt` "## Step F: Monitor CI" and its Rung 0, the Rung 0 of
   `docs/ci-capacity-ladder.md`, and the "One CI run per fix batch" bullet of `prompts/setup-claude.txt`; the
   `PRESENT_ROWS` and `ABSENT_ROWS` design § Correctness Properties gives AC-7.1 and UB-6, on those and the existing
   `SUBCOMMANDS_*`, `PR_*` and `MERGE_CLEANUP_*` sections. Red: no site names `ci runs` or `ci grep`, and both Rung 0
   copies say `runner_name=… labels=… steps=N`; the UB-6 rows are green on the base by design. — Files:
   test/test_wrapper_verb_instructions.py — Validates: AC-7.1, UB-6
-- [ ] 1.3 IMPL: both contract copies, one text, per D2 to D4 and D7's shared half: the option strings, defaults and help
+- [x] 1.3 IMPL: both contract copies, one text, per D2 to D4 and D7's shared half: the option strings, defaults and help
   texts, `add_run_filter_arguments`, `add_runs_arguments`, `add_grep_arguments`; D4's type functions; D3's tables and
   `Forge`; the five exit codes; the abstract `CiForge`; `Job`, `LogRead`, `LogLine`; `split_log`, `strip_ansi`,
   `search_lines`; the `FIELD_*` / `KEY_*` constants. No import of its own package. The drivers are 2.5's. — Files:
   src/payload/scripts/github_api/commands/_ci_contract.py, src/payload/scripts/gitlab_api/commands/_ci_contract.py —
   Validates: AC-2.1, AC-2.4, AC-3.1, AC-3.4, AC-3.5, AC-4.1
-- [ ] 1.4 IMPL: D9 in `prompts/setup-kiro.txt` (Step F; its Rung 0: `ci runs --sha <sha>` and the `get-jobs` suffixes;
+- [x] 1.4 IMPL: D9 in `prompts/setup-kiro.txt` (Step F; its Rung 0: `ci runs --sha <sha>` and the `get-jobs` suffixes;
   Part 6.2's minimum list) and in `docs/ci-capacity-ladder.md` (Rung 0: the suffixes only, design § Residuals); every
   UB-6 sentence kept. — Files: prompts/setup-kiro.txt, docs/ci-capacity-ladder.md — Validates: AC-7.1, UB-6
-- [ ] 1.5 IMPL: D9 in `prompts/setup-claude.txt`: the "One CI run per fix batch" bullet of the `git-push.md`
+- [x] 1.5 IMPL: D9 in `prompts/setup-claude.txt`: the "One CI run per fix batch" bullet of the `git-push.md`
   instructions and Part 5.3's minimum list; every UB-6 sentence kept. — Files: prompts/setup-claude.txt —
   Validates: AC-7.1, UB-6
-- [ ] 1.6 IMPL: D9 in both orchestrators: "Subcommands you rely on", "## PR" step 6, "## MERGE_CLEANUP" step 4; every
+- [x] 1.6 IMPL: D9 in both orchestrators: "Subcommands you rely on", "## PR" step 6, "## MERGE_CLEANUP" step 4; every
   UB-6 sentence kept. — Files: clients/claude/agents/issue-work-orchestrator.md,
   clients/kiro/agents/issue-work-orchestrator.md — Validates: AC-7.1, UB-6
 
