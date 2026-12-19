@@ -2,9 +2,9 @@
 
 Tier: M. Derived from `requirements.md` (frozen) and `design.md` (approved, DL-005); nothing is added. Shorthand in
 prose: CC = `src/payload/test/test_github_api_ci_contract.py`, GH = `src/payload/test/test_github_api_ci_group.py`,
-GL = `src/payload/test/test_gitlab_api_ci.py`, VI = `test/test_wrapper_verb_instructions.py`; the two contract copies
-are `src/payload/scripts/github_api/commands/_ci_contract.py` and
-`src/payload/scripts/gitlab_api/commands/_ci_contract.py`.
+GL = `src/payload/test/test_gitlab_api_ci.py`, VI = `test/test_wrapper_verb_instructions.py`, GHP =
+`test/test_github_api_ci_properties.py`, GLP = `test/test_gitlab_api_ci_properties.py`; the two contract copies are
+`src/payload/scripts/github_api/commands/_ci_contract.py` and `src/payload/scripts/gitlab_api/commands/_ci_contract.py`.
 
 Rules for every task:
 
@@ -19,6 +19,9 @@ Rules for every task:
   `parametrize` argument. A case through `main` needs nothing more: the base parser has no `ci`, so argparse exits 2
   and the case's exit-code and request assertions fail. The cases whose oracle is exit 2 with no request (AC-2.3's
   value outside the vocabulary, AC-2.4's usage refusals) pass on the base by design.
+- The Hypothesis properties are in GHP and GLP, the `src/payload/test/` modules pytest-only (cross-wrapper decision
+  X1); each of their tests takes a `scripts_on_path` fixture through `usefixtures` and imports or loads its module
+  inside its body (the bullet above), as `test/test_github_api_call_properties.py` does.
 - No task edits `github_wrapper_fixtures.py` or `gitlab_wrapper_fixtures.py` (their `CASES` included),
   `github_api/commands/ci.py`, `gitlab_api/commands/pipeline.py`, or an existing assertion (UB-1 to UB-3); GH's cases
   stay outside `CASES`.
@@ -29,20 +32,22 @@ Rules for every task:
 ## Wave 1 — the forge-neutral contract and the caller texts
 
 Red: `python scripts/run_tests.py src/payload/test/test_github_api_ci_contract.py
-test/test_wrapper_verb_instructions.py`. Green: the same, plus `test/test_setup_prompts_github_wrapper.py
-test/test_setup_prompts_gitlab_wrapper.py test/test_agent_rule_references.py test/test_post_activity_prompts.py
-test/test_session_title.py test/test_release_install_instructions.py test/test_no_ai_attribution_rule.py`, the two
-standard-library scans (`test/test_github_wrapper_coverage.py`, `test/test_gitlab_api_properties.py`) and
-`test/test_mypy_baseline.py`.
+test/test_github_api_ci_properties.py test/test_wrapper_verb_instructions.py`. Green: the same, plus
+`test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitlab_wrapper.py test/test_agent_rule_references.py
+test/test_post_activity_prompts.py test/test_session_title.py test/test_release_install_instructions.py
+test/test_no_ai_attribution_rule.py`, the two standard-library scans (`test/test_github_wrapper_coverage.py`,
+`test/test_gitlab_api_properties.py`) and `test/test_mypy_baseline.py`.
 
-- [ ] 1.1 TEST: CC — the two contract copies are byte-identical; on a fresh parser per verb, `add_runs_arguments` and
-  `add_grep_arguments` hold D4's option strings, positionals and defaults (the four bounds included) and `--status` /
-  `--event` choices equal to D3's names; a limit or bound of 0, a `--context` below 0, a time `fromisoformat` rejects
-  and an uncompilable `PATTERN`, `--job` or `--step` exit 2, and `instant` reads `Z`, no offset and a bare date as D4
-  states; the Hypothesis properties of AC-3.1 (a literal pattern, `re.escape`), AC-3.4 (line numbers from one over
-  `split_log`, a final LF opening no line, one trailing CR and the first line's byte-order mark removed, `strip_ansi`;
-  `before` / `after` up to `--context`) and AC-3.5 (hits in line order) on `search_lines`. — Files:
-  src/payload/test/test_github_api_ci_contract.py — Validates: AC-2.1, AC-2.4, AC-3.1, AC-3.4, AC-3.5, AC-4.1
+- [ ] 1.1 TEST: CC — the two contract copies are byte-identical; the exit codes are the exit table; on a fresh parser
+  per verb, `add_runs_arguments` and `add_grep_arguments` hold D4's option strings, positionals and defaults (the four
+  bounds included) and `--status` / `--event` choices equal to D3's names; a limit or bound of 0, a `--context` below
+  0, a time `fromisoformat` rejects and an uncompilable `PATTERN`, `--job` or `--step` exit 2, and `instant` reads `Z`,
+  no offset and a bare date as D4 states; `split_log` and `strip_ansi` examples. — Files:
+  src/payload/test/test_github_api_ci_contract.py — Validates: AC-2.1, AC-2.4, AC-3.4, AC-4.1
+- [ ] 1.1b TEST: GHP — on both contract copies, the properties of AC-3.1 (a literal pattern, `re.escape`), AC-3.4 (line
+  numbers from one over `split_log`, a final LF opening no line, one trailing CR and the first line's byte-order mark
+  removed, `strip_ansi`; `before` / `after` up to `--context`) and AC-3.5 (hits in line order) on `search_lines`. —
+  Files: test/test_github_api_ci_properties.py — Validates: AC-3.1, AC-3.4, AC-3.5
 - [ ] 1.2 TEST: VI — `Section`s for `prompts/setup-kiro.txt` "## Step F: Monitor CI" and its Rung 0, the Rung 0 of
   `docs/ci-capacity-ladder.md`, and the "One CI run per fix batch" bullet of `prompts/setup-claude.txt`; the
   `PRESENT_ROWS` and `ABSENT_ROWS` design § Correctness Properties gives AC-7.1 and UB-6, on those and the existing
@@ -69,24 +74,27 @@ standard-library scans (`test/test_github_wrapper_coverage.py`, `test/test_gitla
 
 Red: `python scripts/run_tests.py src/payload/test/test_github_api_ci_group.py src/payload/test/test_gitlab_api_ci.py
 src/payload/test/test_github_api_ci_contract.py src/payload/test/test_github_wrapper_marker.py
-src/payload/test/test_gitlab_wrapper_marker.py`. Green: the same, plus F.2's suites, `test/test_mypy_baseline.py`,
+src/payload/test/test_gitlab_wrapper_marker.py test/test_github_api_ci_properties.py
+test/test_gitlab_api_ci_properties.py`. Green: the same, plus F.2's suites, `test/test_mypy_baseline.py`,
 `test/test_instruction_corpus_budget.py` and the two wrapper contract tests (`test/test_github_wrapper_contract.py`,
 `test/test_gitlab_wrapper_contract.py`, whose `test_the_map_names_*` read the map 2.8 edits).
 
 - [ ] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `list_route`, `list_failure`,
   `job_log_routes`, `uncredentialed_route`, `redirect`), the recorded `GET` URLs asserted exactly and
   `assert_every_request_routed`: the GitHub half of every "both" entry of design § Correctness Properties from AC-1.1
-  to AC-4.6; the AC-3.4 step-attribution property on `github_log_lines` against its reference; the AC-7.2 usage test
-  (each `ci` usage entry names every option string its parser holds but `-h` and `--help`, walked from the parser, and
-  the two name exits 0, 1, 2, 5 and 10). — Files: src/payload/test/test_github_api_ci_group.py — Validates: AC-1.1,
-  AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-2.2, AC-2.3, AC-2.4, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.2, AC-4.3,
-  AC-4.4, AC-4.5, AC-4.6, AC-5.1, AC-7.2
+  to AC-4.6; the AC-7.2 usage test (each `ci` usage entry names every option string its parser holds but `-h` and
+  `--help`, walked from the parser, and the two name exits 0, 1, 2, 5 and 10). — Files:
+  src/payload/test/test_github_api_ci_group.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-2.2, AC-2.3,
+  AC-2.4, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6, AC-5.1, AC-7.2
+- [ ] 2.1b TEST: GHP — the AC-3.4 step-attribution property on `github_log_lines` against its reference. — Files:
+  test/test_github_api_ci_properties.py — Validates: AC-3.4
 - [ ] 2.2 TEST: GL — the same through `main` with `FakeGitLab.script` (exact URLs, an unscripted request fails),
-  `write_config`, `run_main` and the exact request list; the AC-3.4 section property on `gitlab_log_lines` (generated
-  nested markers, some carrying options with and some without a space after a comma) against a reference stack; the
-  AC-7.2 usage test. — Files: src/payload/test/test_gitlab_api_ci.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4,
-  AC-1.5, AC-2.2, AC-2.3, AC-2.4, AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6,
-  AC-5.1, AC-7.2
+  `write_config`, `run_main` and the exact request list; the AC-7.2 usage test. — Files:
+  src/payload/test/test_gitlab_api_ci.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-2.2, AC-2.3, AC-2.4,
+  AC-3.1, AC-3.2, AC-3.3, AC-3.4, AC-3.5, AC-4.2, AC-4.3, AC-4.4, AC-4.5, AC-4.6, AC-5.1, AC-7.2
+- [ ] 2.2b TEST: GLP — the AC-3.4 section property on `gitlab_log_lines` (generated nested markers, some carrying
+  options with and some without a space after a comma) against a reference stack. — Files:
+  test/test_gitlab_api_ci_properties.py — Validates: AC-3.4
 - [ ] 2.3 TEST: CC — AC-2.1's parser comparison of both entry scripts for `ci runs` and `ci grep` (option strings,
   positionals, dests, defaults, `nargs`, choices, required flags), holding AC-4.1's bounds; AC-5.2's equivalent fakes
   and argv, each forge inside its own `monkeypatch.context()`, with the oracle design § Correctness Properties gives
@@ -117,20 +125,18 @@ src/payload/test/test_gitlab_wrapper_marker.py`. Green: the same, plus F.2's sui
 ## Wave 3 — the forge cases and the ledger row
 
 Run: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py` (each forge module
-collected, nothing skipped, the ephemeral repository or project only); the cases themselves run in F.1's jobs. No red
-capture: 3.1 and 3.2 are green by design (their verdict is F.1) and no IMPL of this wave pairs with them; one green
-capture declares 3.1, 3.2 and 3.3.
+collected, nothing skipped, the ephemeral repository or project only); the cases themselves run in F.1's jobs, their
+verdict. No red capture: 3.1 and 3.2 are green by design after wave 2 and no IMPL of this wave pairs with them; one
+green capture declares 3.1, 3.2 and 3.3.
 
 - [ ] 3.1 TEST: `test/forge/forge_ci_search.py` on `ephemeral_repository`, wrapper runs only: the GitHub forge cases of
-  design § Testing Strategy; nothing pushed. Green by design after wave 2; its verdict is F.1. — Files:
-  test/forge/forge_ci_search.py — Validates: AC-6.1, UB-5
+  design § Testing Strategy; nothing pushed. — Files: test/forge/forge_ci_search.py — Validates: AC-6.1, UB-5
 - [ ] 3.2 TEST: the same on `ephemeral_project`, the GitLab values of design § Testing Strategy. — Files:
   test/forge_gitlab/forge_ci_search.py — Validates: AC-6.1, UB-5
 - [ ] 3.3 IMPL (the conductor's step, never a hand edit): the one findings-ledger row design § Residuals names
-  (`.claude/commands/git-push.md`'s interim route `call actions/list-workflow-runs-for-repo --query head_sha=<sha>`;
-  after the promotion, `ci runs --sha` there and in `docs/ci-capacity-ladder.md` Rung 0), written in this worktree
-  with its `python scripts/memory_compile.py ledger add --subject … --finding … --evidence … --why …` and committed
-  with wave 3, before the push. — Files: docs/findings-ledger.md — Validates: none by criterion (design § Residuals)
+  (git-push.md's interim route), written in this worktree with `python scripts/memory_compile.py ledger add` and
+  committed with wave 3, before the push. — Files: docs/findings-ledger.md — Validates: none by criterion (design §
+  Residuals)
 
 ## Final
 
@@ -158,7 +164,9 @@ capture declares 3.1, 3.2 and 3.3.
 | AC-1.1 to AC-1.5, AC-2.3, AC-3.2, AC-3.3, AC-4.2 to AC-4.6, AC-5.1, AC-7.2 | 2.1, 2.2 |
 | AC-2.1, AC-4.1 | 1.1, 2.3 |
 | AC-2.2 | 2.1, 2.2, 2.3 |
-| AC-2.4, AC-3.1, AC-3.4, AC-3.5 | 1.1, 2.1, 2.2 |
+| AC-2.4 | 1.1, 2.1, 2.2 |
+| AC-3.1, AC-3.5 | 1.1b, 2.1, 2.2 |
+| AC-3.4 | 1.1, 1.1b, 2.1, 2.1b, 2.2, 2.2b |
 | AC-5.2 | 2.3 |
 | AC-6.1 | 3.1, 3.2 (F.1 runs them) |
 | AC-7.1, UB-6 | 1.2 |

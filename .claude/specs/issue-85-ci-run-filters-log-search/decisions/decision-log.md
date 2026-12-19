@@ -53,3 +53,16 @@ test-architect TEST-READY; the remaining C/D are applied in one author pass with
 **Driver:** `spec-phase-review.md` readiness gate; iterations 1 → 3 went 1 A + 8 B → 1 B → 0.
 **Evidence:** review/review-latest.md § Iteration 3; review/*/iteration-03.md.
 **Artifacts touched:** design.md, review/review-latest.md
+
+## DL-006 — 2026-12-19T14:10:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Move every Hypothesis property of this change out of `src/payload/test/` into two framework-only modules,
+`test/test_github_api_ci_properties.py` (the contract's `split_log`, `strip_ansi`, `search_lines` properties and the
+GitHub step attribution) and `test/test_gitlab_api_ci_properties.py` (the GitLab section attribution); the
+`src/payload/test/` suites stay pytest-only. A restatement of where tests live: no criterion changes.
+**Driver:** cross-wrapper decision X1 (#17: "Shipped suites under `src/payload/test/` stay pytest-only"), applied as a B
+in #28's review (X3) — the design review missed it; task 1.1's implementer raised it.
+**Alternatives considered:** keep the properties in `src/payload/test/` (contradicts X1 and #28's precedent).
+**Evidence:** `.claude/specs/issue-17-github-wrapper-foundation/review/review-latest.md` X1;
+`.claude/specs/issue-28-generic-operation-command/review/review-latest.md` X3; `test/test_github_api_call_properties.py`.
+**Artifacts touched:** design.md § Testing Strategy, § Correctness Properties, § Acceptance Criteria Mapping; tasks.md

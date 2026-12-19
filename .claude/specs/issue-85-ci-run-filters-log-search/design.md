@@ -327,20 +327,25 @@ GitHub's workflow resolution read (D5); the extra run D5 holds.
 
 | Layer | Where | What |
 |---|---|---|
-| contract | `src/payload/test/test_github_api_ci_contract.py` | the two copies are one text; Hypothesis properties of the matcher and normalisation; the parsers of AC-2.1; AC-5.2 on both fakes |
-| GitHub through `main` | `src/payload/test/test_github_api_ci_group.py` | `FakeGitHub` from `github_wrapper_fixtures.py` (`enter_project`, `load_script`, `list_route`, `list_failure`, `job_log_routes`, `uncredentialed_route`, `redirect`), the recorded `GET` URLs asserted exactly, `assert_every_request_routed`; the step-attribution property |
-| GitLab through `main` | `src/payload/test/test_gitlab_api_ci.py` | `FakeGitLab.script` (exact URLs, an unscripted request fails), `write_config`, `run_main`, exact request list, stdout JSON, exit code; the section property |
+| contract | `src/payload/test/test_github_api_ci_contract.py` | the two copies are one text; examples of the normalisation; the parsers of AC-2.1; AC-5.2 on both fakes |
+| GitHub through `main` | `src/payload/test/test_github_api_ci_group.py` | `FakeGitHub` from `github_wrapper_fixtures.py` (`enter_project`, `load_script`, `list_route`, `list_failure`, `job_log_routes`, `uncredentialed_route`, `redirect`), the recorded `GET` URLs asserted exactly, `assert_every_request_routed` |
+| GitLab through `main` | `src/payload/test/test_gitlab_api_ci.py` | `FakeGitLab.script` (exact URLs, an unscripted request fails), `write_config`, `run_main`, exact request list, stdout JSON, exit code |
+| properties | `test/test_github_api_ci_properties.py`, `test/test_gitlab_api_ci_properties.py` | the first: Hypothesis properties of the matcher and normalisation on both contract copies, and of GitHub's step attribution; the second: GitLab's section attribution |
 | marker | `src/payload/test/test_github_wrapper_marker.py`, `src/payload/test/test_gitlab_wrapper_marker.py` | `ci runs` and `ci grep x` rows in `REFUSED_ARGV`, with their answers where the files script them |
 | instructions | `test/test_wrapper_verb_instructions.py` | `PRESENT_ROWS` and `ABSENT_ROWS` for the D9 sites, with `Section`s for Step F, the bullet and Rung 0 |
 | forge | `test/forge/forge_ci_search.py`, `test/forge_gitlab/forge_ci_search.py` | AC-6.1 on the session's `ephemeral_repository` / `ephemeral_project`, wrapper runs only |
 | regressions | the existing suites, unedited | UB-1 to UB-3, UB-5, UB-7 |
 
-The three new module names match `config/toolchain.json` `not_installed` patterns (`test_github_api_*.py`,
-`test_gitlab_api_*.py`), so a promotion's manifest regeneration keeps them in the product suite. The new GitHub cases
-live outside `github_wrapper_fixtures.CASES`, so `test/test_github_wrapper_fork_parity.py` runs none of them against
-the fork, and its `CI_SUBCOMMANDS` comparison never reaches the `ci` group. `test_github_api_ci_contract.py` runs each
-forge inside its own `monkeypatch.context()`, since both fakes patch urllib. Property tests call the pure
-functions (`search_lines`, `split_log`, `github_log_lines`, `gitlab_log_lines`) without fixtures.
+The three new `src/payload/test/` module names match `config/toolchain.json` `not_installed` patterns
+(`test_github_api_*.py`, `test_gitlab_api_*.py`), so a promotion's manifest regeneration keeps them in the product
+suite. The new GitHub cases live outside `github_wrapper_fixtures.CASES`, so `test/test_github_wrapper_fork_parity.py`
+runs none of them against the fork, and its `CI_SUBCOMMANDS` comparison never reaches the `ci` group.
+`test_github_api_ci_contract.py` runs each forge inside its own `monkeypatch.context()`, since both fakes patch
+urllib. The Hypothesis properties are in `test/` and the `src/payload/test/` suites are pytest-only (cross-wrapper
+decision X1, as `test/test_github_api_call_properties.py`): they call the pure functions (`search_lines`,
+`split_log`, `strip_ansi`, `github_log_lines`, `gitlab_log_lines`), each test taking a `scripts_on_path` fixture
+through `usefixtures`, which puts `src/payload/scripts/` on `sys.path`, and loading or importing its module inside its
+body.
 
 The forge cases: `ci runs` once per run filter — `--workflow ci.yml` (GitHub) or `CI` (GitLab), `--branch` the
 default branch, `--sha` the seed SHA, `--event push`, `--status success`, `--actor` the token's own login (`call
@@ -379,23 +384,25 @@ Each entry: the test kind, then its oracle. "Both" means one case per forge thro
   each bound of 0, an uncompilable pattern, `--job` and `--step`, and run ids with a filter: no request, exit 2; a
   runs, workflows or jobs listing answering an error: exit 1 and nothing on standard output. Every case's exit code is
   in the exit table.
-- AC-3.1 — property: for any lines and any literal pattern (`re.escape`), the hits of `search_lines` are exactly the
-  lines whose normalised text contains it. Example, both: run ids searched as given; with filters, the listing's
-  selection; with neither, the newest run (`per_page=2`).
+- AC-3.1 — property (`test/test_github_api_ci_properties.py`, both contract copies): for any lines and any literal
+  pattern (`re.escape`), the hits of `search_lines` are exactly the lines whose normalised text contains it. Example,
+  both: run ids searched as given; with filters, the listing's selection; with neither, the newest run (`per_page=2`).
 - AC-3.2 — example, both: jobs over two pages all searched; `--job` keeps the matching names; `--failed-only` keeps
   `FAILED_JOB_CONCLUSIONS` (GitHub) and sends `scope[]=failed` (GitLab); `--step` keeps only lines of a matching step;
   `--job` and `--step` values matching only part of a name.
 - AC-3.3 — example, both: GitHub reads the logs record and the storage host without the credential
   (`uncredentialed_route`); GitLab `/jobs/<id>/trace`; a match on the log's last line is found.
-- AC-3.4 — property: line numbers count from one over the LF-split log, `before`/`after` are the neighbours up to
-  `--context`. Property: over line seconds that do not decrease (a job log's order) and steps with a readable
-  `started_at` whose times do not decrease in `number` order, GitHub attribution equals a reference that gives a
-  timestamped line of second t the first of those steps, in `number` order, whose `completed_at` is null or at least t
-  when its `started_at` is at most t, else none, and a line without a timestamp the previous line's step (none for the
-  first line); for generated nested markers, some carrying options with and some without a space after a comma, GitLab
-  attribution equals a reference stack. Example, both: run id, job
-  id and name, step and null step.
-- AC-3.5 — property: hits within one log come in line order. Example, both: two runs of two jobs give hits by run as
+- AC-3.4 — property (`test/test_github_api_ci_properties.py`, both contract copies): line numbers count from one over
+  the LF-split log, `before`/`after` are the neighbours up to `--context`. Property
+  (`test/test_github_api_ci_properties.py`): over line seconds that do not decrease (a job log's order) and steps with
+  a readable `started_at` whose times do not decrease in `number` order, GitHub attribution equals a reference that
+  gives a timestamped line of second t the first of those steps, in `number` order, whose `completed_at` is null or at
+  least t when its `started_at` is at most t, else none, and a line without a timestamp the previous line's step (none
+  for the first line). Property (`test/test_gitlab_api_ci_properties.py`): for generated nested markers, some carrying
+  options with and some without a space after a comma, GitLab attribution equals a reference stack. Example, both: run
+  id, job id and name, step and null step.
+- AC-3.5 — property (`test/test_github_api_ci_properties.py`, both contract copies): hits within one log come in line
+  order. Example, both: two runs of two jobs give hits by run as
   selected, job as listed, line; run ids given out of numeric order, jobs listed in neither id nor name order.
 - AC-4.1 — example: AC-2.1's parser comparison holds the four bounds and their defaults.
 - AC-4.2 — example, both, one case per bound: the recorded requests end where D6 step 5 stops, and for `--max-runs` no
@@ -468,11 +475,11 @@ existing `logging` lines on standard error, and the verbs reach a project only t
 | AC-2.2 | D8 documents | `test_github_api_ci_contract.py` cross-forge test; both modules' vocabulary print cases |
 | AC-2.3 | D3 tables, handlers | both modules' vocabulary cases |
 | AC-2.4 | D4 types, handlers | both modules' refusal and host-failure cases |
-| AC-3.1 | `search_document`, `search_lines` | `test_github_api_ci_contract.py` property; both modules' run-selection cases |
+| AC-3.1 | `search_document`, `search_lines` | `test/test_github_api_ci_properties.py` property; both modules' run-selection cases |
 | AC-3.2 | `CiForge.jobs`, `search_document` | both modules' scope cases |
 | AC-3.3 | `read_log` | both modules' fetch cases |
-| AC-3.4 | `search_lines`, `github_log_lines`, `gitlab_log_lines` | properties in all three modules; both modules' hit cases |
-| AC-3.5 | `search_document` | property; both modules' order cases |
+| AC-3.4 | `search_lines`, `github_log_lines`, `gitlab_log_lines` | `test/test_github_api_ci_properties.py` and `test/test_gitlab_api_ci_properties.py` properties; `test_github_api_ci_contract.py` normalisation examples; both modules' hit cases |
+| AC-3.5 | `search_document` | `test/test_github_api_ci_properties.py` property; both modules' order cases |
 | AC-4.1, AC-4.2 | D6 step 5 | `test_github_api_ci_contract.py` parser test; both modules' bound cases |
 | AC-4.3 to AC-4.6 | D6 step 6 | both modules' exit cases |
 | AC-5.1 | the cases above | both modules |
