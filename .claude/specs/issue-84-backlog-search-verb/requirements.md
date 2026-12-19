@@ -15,6 +15,9 @@ own spec); not CI run and log search (#85), the convenience layer or the install
    intake agent." The backlog run derived this spec from the issue body with no interview (`qa_log.md`); the CLASSIFY
    decisions are posted on the issue.
 
+Design review iteration 1 (DL-005) removed the `docs/ci-capacity-ladder.md` site from AC-7.1 and restated AC-1.3 and
+AC-1.4's GitLab reason; it brought no new user prompt.
+
 ## Overview
 
 GitHub `list-issues` (`src/payload/scripts/github_api/commands/issues.py` `cmd_list_issues`) filters by state, labels
@@ -66,13 +69,14 @@ comments of open and closed issues and PRs/MRs, so that a match outside a title 
 - AC-1.2 WHEN the kind option names issues or PRs/MRs, THE search verb SHALL search only the items of that kind and
   their comments (GitHub `is:issue` or `is:pr`; GitLab the scope `issues` or `merge_requests`, and the notes on that
   kind); WHEN it is not given, both.
-- AC-1.3 THE search verb SHALL print one hit per item whose title or body matched and one comment hit per comment that
-  matched, a comment whose item's title and body do not match included. Every hit SHALL belong to an item of a searched
-  kind that the forge search answered.
+- AC-1.3 THE search verb SHALL print one hit per item whose title or body matched and one comment hit per comment the
+  forge search names as matched (GitHub: a text match on the comment; GitLab: a note of the `notes` scope), a comment
+  whose item's title and body do not match included. Every hit SHALL belong to an item of a searched kind that the
+  forge search answered.
 - AC-1.4 WHEN filters are given, THE search verb SHALL print only the hits whose item matches every given filter, on
   both forges: GitHub as the `label:`, `author:` and `created:` qualifiers; GitLab against the item's record, as basic
-  search takes no date and takes `label_name` and `author_username` on Premium and Ultimate only
-  (`docs/api-reference/gitlab/rest/analytics.md` "Search a project").
+  search takes no date, label or author filter (`label_name` and `author_username` are advanced-search filters,
+  Premium and Ultimate only: docs.gitlab.com/api/search "Search a project").
 
 ### Requirement 2 — One contract on both forges (issue AC-2)
 
@@ -152,7 +156,7 @@ check rests on reading titles.
 - AC-7.1 WHERE one of these callers checks for an existing issue before filing, it SHALL name the search verb, with its
   spelling on each host, and search open and closed issues with it: G.4 "DUPLICATE AND ADJACENCY CHECK" in
   `clients/claude/agents/issue-intake-agent.md` and in the `prompt` of `clients/kiro/agents/issue-intake-agent.json`;
-  `docs/ci-capacity-ladder.md` "## Rung 2" and its copy in `prompts/setup-kiro.txt`.
+  the copy of `docs/ci-capacity-ladder.md` "## Rung 2" in `prompts/setup-kiro.txt`.
 - AC-7.2 "Subcommands you rely on" in `clients/claude/agents/issue-work-orchestrator.md` and
   `clients/kiro/agents/issue-work-orchestrator.md`, and the minimum sets of `prompts/setup-claude.txt` "### Part 5.3"
   and `prompts/setup-kiro.txt` "### Part 6.2", SHALL list the search verb with its spelling on each host.
