@@ -45,3 +45,15 @@ whole search page read through a new `Transport.page_responses` so the pinned se
 **Evidence:** design.md D1, D2, D4; `src/payload/scripts/github_api/commands/claim.py` `register`;
 `src/payload/scripts/github_api/families/search.py`.
 **Artifacts touched:** design.md
+
+## DL-005 — 2026-12-19T15:38:12Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Accept all of iteration 1's A1 and B1–B6 as proposed (none rejected): GitHub sends `is:issue` and `is:pr`
+as two searches; AC-7.1 drops the `docs/ci-capacity-ladder.md` site; AC-1.3 and AC-1.4's GitLab reason are restated.
+**Driver:** review/review-latest.md iteration 1 (devops A1, spec B1, best-practice B1, security B1); scope freeze
+allows restating or removing a criterion's text, which these three edits do.
+**Alternatives considered:** keeping one GitHub search with no `is:` (rejected: 422 for the forge suite's fine-grained
+token); keeping the ladder doc edit (rejected: read here on the installed wrapper before promotion).
+**Evidence:** review/devops-iac-reviewer/iteration-01.md#A1; review/spec-review-agent/iteration-01.md#B1;
+docs.github.com/en/rest/search/search "Search issues and pull requests" Note.
+**Artifacts touched:** requirements.md, design.md, review/review-latest.md
