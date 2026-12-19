@@ -73,3 +73,11 @@ round: D6 step 5's "`"--max-hits"` alone" wording (spec D1, test-architect C1, s
 D7's options fragment with literal brackets `\[\w+=\w+(, ?\w+=\w+)*\]` (spec C1) and `\w` read as Ruby's ASCII
 `[A-Za-z0-9_]` (best-practice C1, security C3); the AC-3.4 GitLab property's generated markers with options both with
 and without the space after a comma (test-architect C2). Design approved after that pass (DL-005).
+
+## Tasks review
+
+- Iteration 1 (spec-review-agent, test-architect): 0 A, 1 B each — the same B (task 3.3's ledger row written outside
+  the branch); coverage 32 COVERED, 0 GAP. Applied with every C in 0dd9da9.
+- Iteration 2 (delta dd43c84..0dd9da9): both CLEAN, TEST-READY. Its one C (test-architect: wave 2's green run also
+  runs `test/test_github_graphql_contract.py` and `test/test_gitlab_graphql_contract.py`, which read the map 2.8 edits)
+  is applied in the conductor's wave-2 green capture. Tasks approved.
