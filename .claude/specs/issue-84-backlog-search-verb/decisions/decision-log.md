@@ -97,3 +97,13 @@ sibling guard mutants; keep W3b (`push_branch`'s `finally`) outstanding until F.
 no wrong output); a local forge run for W3b (not possible: no local forge credentials in this session).
 **Evidence:** evidence/verify/mutant-wave-2.txt (M2e, 356 passed); evidence/verify/green-confirm.txt (coverage).
 **Artifacts touched:** src/payload/test/test_github_api_issue_search.py, src/payload/test/test_gitlab_api_issue_search.py
+
+## DL-010 — 2026-12-19T19:05:00Z — issue-work-orchestrator — phase:PR
+
+**Decision:** Integrate #85's merge (ee4517a) by merging origin/main into the pushed branch (1e8a78b), keeping both
+sides of all six conflicts, #85's additions first; no rebase, so the PR branch needs no force-push.
+**Driver:** `git merge-tree` showed six content conflicts after PR #86 merged; both sides only add verbs and rows.
+**Alternatives considered:** rebase and force-push (rejected: rewrites a pushed, reviewed branch when a merge suffices).
+**Evidence:** code-merge-reviewer report: 1953 passed over the 24 affected test files, mypy and ruff clean.
+**Artifacts touched:** prompts/setup-claude.txt, prompts/setup-kiro.txt, src/payload/scripts/gitlab_wrapper.py, both
+marker modules, test/test_wrapper_verb_instructions.py
