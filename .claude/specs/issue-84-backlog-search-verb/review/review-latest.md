@@ -132,3 +132,9 @@ last (spec C1). Design approved after that pass (DL-007).
   green list adds VI (spec C4); 2.1/2.2's docstring test first asserts the verb and its usage line (test-architect
   C2); 2.5 restates each marker module's every-row sentence (test-architect D1); wave 3's no-red reason and the local
   forge run (test-architect C1, spec C2); 3.4 cites `issue-filing-discipline.md` (spec C1). Tasks approved (DL-008).
+
+## Verify
+
+- verify-01 (adversarial-verifier, on ac41a1c): REFUTED V1 V2 V3, test gaps with no wrong output (an unusable answer
+  exiting 1, a null `user`, no `text_matches`); W3b outstanding until the forge jobs. Rework 1 added test cases only
+  (DL-009); evidence/verify/rework-1-mutants.txt kills M2e's four parts and ten sibling guard mutants.

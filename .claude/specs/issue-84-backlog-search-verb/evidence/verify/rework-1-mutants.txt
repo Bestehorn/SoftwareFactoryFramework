@@ -1,0 +1,459 @@
+# Rework 1 mutants (DL-009)
+
+## M2e-i GitHub _SearchPage.of answers an empty complete page for a malformed page (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+..........................................F..FF.FFFF.F.................. [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/the-first-search-answers-a-page-that-is-not-an-object: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 7,\n      "state": "open",\n      "sha": null,\n      "title": "Thread the needle through the parser",\n      "url": "https://github.com/o/r/pull/7",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 7,\n      "state": "open",\n     ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000188555FDD30>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/the-first-search-answers-a-page-that-is-not-an-object', criteria=('AC-2.6',), argv=('is...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/the-first-search-answers-a-page-that-is-not-an-object: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 7,\n      "state": "open",\n      "sha": null,\n      "title": "Thread the needle through the parser",\n      "url": "https://github.com/o/r/pull/7",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/the-second-search-answers-a-page-without-total-count: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 21,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 21",\n      "url": "https://github.com/o/r/issues/21",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    },\n    {\n      "kind": "issue",\n      "number": 22,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 22",\n      "url": "https://github.com/o/r/issues/22",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 21,\n      "state": "open",\n ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000018855E78D70>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/the-second-search-answers-a-page-without-total-count', criteria=('AC-2.6',), argv=('iss...r is:pull-request'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'))).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/the-second-search-answers-a-page-without-total-count: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 21,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 21",\n      "url": "https://github.com/o/r/issues/21",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    },\n    {\n      "kind": "issue",\n      "number": 22,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 22",\n      "url": "https://github.com/o/r/issues/22",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-search-page-without-items: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+    assert 10 == 1
+     +  where 10 = Ran(exit_code=10, stdout='{\n  "hits": [],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000018855E7B570>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-search-page-without-items', criteria=('AC-2.6',), argv=('issue', 'search', 'needle', ...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-search-page-without-items: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-search-page-without-total-count: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+    assert 10 == 1
+     +  where 10 = Ran(exit_code=10, stdout='{\n  "hits": [],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000026BC38B1310>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-search-page-without-total-count', criteria=('AC-2.6',), argv=('issue', 'search', 'nee...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-search-page-without-total-count: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-search-page-whose-items-are-an-object: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+    assert 10 == 1
+     +  where 10 = Ran(exit_code=10, stdout='{\n  "hits": [],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000188556FF020>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-search-page-whose-items-are-an-object', criteria=('AC-2.6',), argv=('issue', 'search'...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-search-page-whose-items-are-an-object: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-search-page-whose-items-hold-a-text: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+    assert 10 == 1
+     +  where 10 = Ran(exit_code=10, stdout='{\n  "hits": [],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000018855F6BF50>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-search-page-whose-items-hold-a-text', criteria=('AC-2.6',), argv=('issue', 'search', ...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-search-page-whose-items-hold-a-text: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-search-page-whose-total-count-is-a-boolean: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+    assert 10 == 1
+     +  where 10 = Ran(exit_code=10, stdout='{\n  "hits": [],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000026BC38B1FD0>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-search-page-whose-total-count-is-a-boolean', criteria=('AC-2.6',), argv=('issue', 'se...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-search-page-whose-total-count-is-a-boolean: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-search-page-without-incomplete-results: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+    assert 10 == 1
+     +  where 10 = Ran(exit_code=10, stdout='{\n  "hits": [],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000026BC38B2D50>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-search-page-without-incomplete-results', criteria=('AC-2.6',), argv=('issue', 'search...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-search-page-without-incomplete-results: exit 10, not 1; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/the-first-search-answers-a-page-that-is-not-an-object]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/the-second-search-answers-a-page-without-total-count]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-search-page-without-items]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-search-page-without-total-count]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-search-page-whose-items-are-an-object]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-search-page-whose-items-hold-a-text]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-search-page-whose-total-count-is-a-boolean]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-search-page-without-incomplete-results]
+8 failed, 85 passed in 12.48s
+
+
+## M2e-ii GitHub _author_login raises on a null user (V2): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+..............F....F.................................................... [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-1.4/exit-10/an-item-with-a-null-user-matches-no-author: exit 1, not 10; stdout ''; stderr ''
+    assert 1 == 10
+     +  where 1 = Ran(exit_code=1, stdout='', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001A867BCB240>).exit_code
+     +  and   10 = SearchCase(name='AC-1.4/exit-10/an-item-with-a-null-user-matches-no-author', criteria=('AC-1.4',), argv=('issue', 'sea...e author:octocat'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:382 mutant: a null user
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-1.4/exit-10/an-item-with-a-null-user-matches-no-author: exit 1, not 10; stdout ''; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-1.3/exit-0/an-item-with-a-null-user-prints-its-hits: exit 1, not 0; stdout ''; stderr ''
+    assert 1 == 0
+     +  where 1 = Ran(exit_code=1, stdout='', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000282158FD750>).exit_code
+     +  and   0 = SearchCase(name='AC-1.3/exit-0/an-item-with-a-null-user-prints-its-hits', criteria=('AC-1.3',), argv=('issue', 'search...43, path='/repos/o/r/issues/comments/907'), query={}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:382 mutant: a null user
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-1.3/exit-0/an-item-with-a-null-user-prints-its-hits: exit 1, not 0; stdout ''; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_filters_narrow_the_query_and_every_answered_item[AC-1.4/exit-10/an-item-with-a-null-user-matches-no-author]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/an-item-with-a-null-user-prints-its-hits]
+2 failed, 91 passed in 11.54s
+
+
+## M2e-iii GitHub _text_matches raises on an item without text_matches (V3): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+.....................F.................................................. [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-1.3/exit-0/an-item-answered-without-text-matches-prints-its-item-hit: exit 1, not 0; stdout ''; stderr ''
+    assert 1 == 0
+     +  where 1 = Ran(exit_code=1, stdout='', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000240861C72F0>).exit_code
+     +  and   0 = SearchCase(name='AC-1.3/exit-0/an-item-answered-without-text-matches-prints-its-item-hit', criteria=('AC-1.3',), argv=...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:382 GitHub's search answered a search item without a usable 'text_matches' field
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-1.3/exit-0/an-item-answered-without-text-matches-prints-its-item-hit: exit 1, not 0; stdout ''; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[AC-1.3/exit-0/an-item-answered-without-text-matches-prints-its-item-hit]
+1 failed, 92 passed in 10.19s
+
+
+## G-text GitHub _text answers an empty string for a missing string field (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+...................................................F.F.................. [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/an-item-without-a-title: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 71,\n      "state": "open",\n      "sha": null,\n      "title": "",\n      "url": "https://github.com/o/r/issues/71",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001EAAF35ECF0>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/an-item-without-a-title', criteria=('AC-2.6',), argv=('issue', 'search', 'needle', '--k...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/an-item-without-a-title: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 71,\n      "state": "open",\n      "sha": null,\n      "title": "",\n      "url": "https://github.com/o/r/issues/71",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/an-item-whose-web-url-is-null: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 72,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 72",\n      "url": "",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001EAAFD9D970>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/an-item-whose-web-url-is-null', criteria=('AC-2.6',), argv=('issue', 'search', 'needle'...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/an-item-whose-web-url-is-null: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 72,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 72",\n      "url": "",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-without-a-title]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-web-url-is-null]
+2 failed, 91 passed in 7.82s
+
+
+## G-integer GitHub _integer answers 0 for a field that is no integer (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+.......................................................F.F.............. [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/an-item-whose-number-is-a-text: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 73",\n      "url": "https://github.com/o/r/issues/73",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut"'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000260B3DBE1B0>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/an-item-whose-number-is-a-text', criteria=('AC-2.6',), argv=('issue', 'search', 'needle...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/an-item-whose-number-is-a-text: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 73",\n      "url": "https://github.com/o/r/issues/73",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut"'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/an-item-whose-number-is-a-boolean: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 74",\n      "url": "https://github.com/o/r/issues/74",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut"'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000260B3DBEE70>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/an-item-whose-number-is-a-boolean', criteria=('AC-2.6',), argv=('issue', 'search', 'nee...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/an-item-whose-number-is-a-boolean: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 74",\n      "url": "https://github.com/o/r/issues/74",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut"'; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-number-is-a-text]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-number-is-a-boolean]
+2 failed, 91 passed in 9.28s
+
+
+## G-labels GitHub _label_names answers no label for labels that are no list (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+..........................................................F............. [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/an-item-whose-labels-are-an-object: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 75,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 75",\n      "url": "https://github.com/o/r/issues/75",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000141D4D677D0>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/an-item-whose-labels-are-an-object', criteria=('AC-2.6',), argv=('issue', 'search', 'ne...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/an-item-whose-labels-are-an-object: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 75,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 75",\n      "url": "https://github.com/o/r/issues/75",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut'; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-labels-are-an-object]
+1 failed, 92 passed in 7.90s
+
+
+## G-object GitHub _as_object passes a value that is no object (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+....................................................F.F..F.............. [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'str' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\github_api\commands\_issue_search.py:173: AttributeError: 'str' object has no attribute 'get'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'str' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\github_api\commands\_issue_search.py:173: AttributeError: 'str' object has no attribute 'get'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'str' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\github_api\commands\_issue_search.py:278: AttributeError: 'str' object has no attribute 'get'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-label-is-a-text]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-user-is-a-text]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-text-match-is-a-text]
+3 failed, 90 passed in 12.87s
+
+
+## G-matches GitHub _text_matches answers none for text_matches that are no list (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+........................................................F............... [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/an-item-whose-text-matches-are-an-object: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 78,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 78",\n      "url": "https://github.com/o/r/issues/78",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001C26EDC2900>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/an-item-whose-text-matches-are-an-object', criteria=('AC-2.6',), argv=('issue', 'search...epo:o/r is:issue'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/an-item-whose-text-matches-are-an-object: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    },\n    {\n      "kind": "issue",\n      "number": 78,\n      "state": "open",\n      "sha": null,\n      "title": "Needle in item 78",\n      "url": "https://github.com/o/r/issues/78",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut'; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/an-item-whose-text-matches-are-an-object]
+1 failed, 92 passed in 18.10s
+
+
+## G-created GitHub _admitted drops an item whose created_at is no time (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+.................................................................F..F... [ 77%]
+.....................                                                    [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...01"\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000021608AF1070>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from', criteria=('AC-2.6',), argv=('issue', ...1T00:00:00+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...01"\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000021608AF1D90>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to', criteria=('AC-2.6',), argv=('issue', 's...9T23:59:59+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to]
+2 failed, 91 passed in 13.53s
+
+
+## C-created the contract's _admits_created answers no match for a created_at that is no time (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+.......................................................F.F.............. [ 47%]
+...........................................................FF.........F. [ 94%]
+.........                                                                [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...01"\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000234018F7E70>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from', criteria=('AC-2.6',), argv=('issue', ...1T00:00:00+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+    assert 0 == 1
+     +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n  ...01"\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x0000023401A56E40>).exit_code
+     +  and   1 = SearchCase(name='AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to', criteria=('AC-2.6',), argv=('issue', 's...9T23:59:59+00:00'], 'per_page': ['100']}, accept='application/vnd.github.text-match+json', api_version='2022-11-28'),)).exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_github_api_issue_search.py:1646: AssertionError: AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "An unrelated title",\n      "url": "https://github.com/o/r/issues/8",\n      "matched": "comment",\n      "comment_id": 901,\n      "comment_url": "https://github.com/o/r/issues/8#issuecomment-901"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 10 == 1
+     +  where 10 = Run(code=10, out='{\n  "hits": [],\n  "cut": []\n}\n', err='', sent=(('GET', 'https://gitlab.example.com/api/v4/projec...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 10 == 1
+     +  where 10 = Run(code=10, out='{\n  "hits": [],\n  "cut": []\n}\n', err='', sent=(('GET', 'https://gitlab.example.com/api/v4/projec...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100']
+    assert 10 == 1
+     +  where 10 = Run(code=10, out='{\n  "hits": [],\n  "cut": []\n}\n', err='', sent=(('GET', 'https://gitlab.example.com/api/v4/projec...ch_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-from]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[AC-2.6/exit-1/a-created-at-that-is-no-time-under-created-to]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-created-at-not-a-time-with-created-from]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[merge-requests-item-created-at-null-with-created-to]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[parent-created-at-not-a-time-with-created-to]
+5 failed, 148 passed in 17.53s
+
+
+## M2e-iv GitLab _text answers an empty string for a missing string field (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_gitlab_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+....................................F..FF.....F..FF.........             [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 1,\n      "state": "open",\n      "sha": null,\n      "title": "",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/1",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 1,\n      "state": "open",\n      "sha...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 1,\n      "state": "open",\n      "sha": null,\n      "title": "",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/1",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 2,\n      "state": "",\n      "sha": null,\n      "title": "needle in a merge request",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/2",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 2,\n      "state": "",\n      "sha": null...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 2,\n      "state": "",\n      "sha": null,\n      "title": "needle in a merge request",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/2",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 1,\n      "state": "open",\n      "sha": null,\n      "title": "needle in an issue",\n      "url": "",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 1,\n      "state": "open",\n      "sha...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 1,\n      "state": "open",\n      "sha": null,\n      "title": "needle in an issue",\n      "url": "",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8",\n      "matched": "comment",\n      "comment_id": 802,\n      "comment_url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8#note_802"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/merge_requests?iids[]=8&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 8,\n      "state": "open",\n      "sha": ...basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/merge_requests?iids[]=8&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8",\n      "matched": "comment",\n      "comment_id": 802,\n      "comment_url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8#note_802"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/merge_requests?iids[]=8&per_page=100']
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",\n      "title": "",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/commit/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",\n      "matched": "message",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=commits&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/repository/commits/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "s...'GET', 'https://gitlab.example.com/api/v4/projects/4242/repository/commits/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",\n      "title": "",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/commit/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",\n      "matched": "message",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=commits&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/repository/commits/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1']
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",\n      "title": "Fix the needle parser",\n      "url": "",\n      "matched": "message",\n      "comment_id": null,\n      "comment_url": null\n    },\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "sha": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",\n      "title": "Name the needle in the log",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/commit/b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",\n      "matched": "message",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=commits&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/repository/commits/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1', 'GET https://gitlab.example.com/api/v4/projects/4242/repository/commits/b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "s...'GET', 'https://gitlab.example.com/api/v4/projects/4242/repository/commits/b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "sha": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",\n      "title": "Fix the needle parser",\n      "url": "",\n      "matched": "message",\n      "comment_id": null,\n      "comment_url": null\n    },\n    {\n      "kind": "commit",\n      "number": null,\n      "state": null,\n      "sha": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",\n      "title": "Name the needle in the log",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/commit/b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",\n      "matched": "message",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=commits&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/repository/commits/a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1', 'GET https://gitlab.example.com/api/v4/projects/4242/repository/commits/b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-without-a-title]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[merge-requests-item-with-a-null-state]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-with-a-numeric-web-url]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[parent-without-a-title]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[commit-without-a-message]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[retrieved-commit-without-a-web-url]
+6 failed, 54 passed in 9.36s
+
+
+## L-integer GitLab _integer answers 0 for a field that is no integer (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_gitlab_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+...................................F...F..F..FF.............             [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "needle in an issue",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/1",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "needle in an issue",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/1",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "needle in an issue",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/1",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 0,\n      "state": "open",\n      "sha": null,\n      "title": "needle in an issue",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/1",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=0&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100')])
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\gitlab_wrapper_fixtures.py:215: AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=0&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100')])
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 4,\n      "state": "open",\n      "sha": null,\n      "title": "The issue the note is on",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/4",\n      "matched": "comment",\n      "comment_id": 0,\n      "comment_url": "https://gitlab.example.com/bestehorn/search-project/-/issues/4#note_0"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 4,\n      "state": "open",\n      "sha...ch_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 4,\n      "state": "open",\n      "sha": null,\n      "title": "The issue the note is on",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/issues/4",\n      "matched": "comment",\n      "comment_id": 0,\n      "comment_url": "https://gitlab.example.com/bestehorn/search-project/-/issues/4#note_0"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100']
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "The merge request the note is on",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8",\n      "matched": "comment",\n      "comment_id": 802,\n      "comment_url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8#note_802"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/merge_requests?iids[]=8&per_page=100']
+    assert 0 == 1
+     +  where 0 = Run(code=0, out='{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 8,\n      "state": "open",\n      "sha": ...s[]=4&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/merge_requests?iids[]=8&per_page=100'))).code
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m gitlab_api.commands._issue_search:_issue_search.py:273 the note 801 on the issue 4 prints no hit: plan#list-all-project-issues did not answer the issue
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 0; stdout '{\n  "hits": [\n    {\n      "kind": "pr",\n      "number": 8,\n      "state": "open",\n      "sha": null,\n      "title": "The merge request the note is on",\n      "url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8",\n      "matched": "comment",\n      "comment_id": 802,\n      "comment_url": "https://gitlab.example.com/bestehorn/search-project/-/merge_requests/8#note_802"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/merge_requests?iids[]=8&per_page=100']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-with-a-boolean-iid]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-with-a-text-iid]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[note-with-a-text-noteable-iid]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[note-with-a-text-id]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[parent-with-a-text-iid]
+5 failed, 55 passed in 9.51s
+
+
+## L-object GitLab _json_object passes an answer that is no object (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_gitlab_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+...................................F.......FF...............             [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'str' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\gitlab_api\commands\_issue_search.py:169: AttributeError: 'str' object has no attribute 'get'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'str' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\gitlab_api\commands\_issue_search.py:146: AttributeError: 'str' object has no attribute 'get'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AttributeError: 'str' object has no attribute 'get'
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\scripts\gitlab_api\commands\_issue_search.py:212: AttributeError: 'str' object has no attribute 'get'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-not-an-object]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[parent-not-an-object]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[note-not-an-object]
+3 failed, 57 passed in 10.62s
+
+
+## L-created GitLab _admitted drops an item whose created_at is no time (V1): killed (exit 1)
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 --tb=line -q -p no:cacheprovider src/payload/test/test_gitlab_api_issue_search.py
+bringing up nodes...
+bringing up nodes...
+
+.....................................F....F....F............             [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 10 == 1
+     +  where 10 = Run(code=10, out='{\n  "hits": [],\n  "cut": []\n}\n', err='', sent=(('GET', 'https://gitlab.example.com/api/v4/projec...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+    assert 10 == 1
+     +  where 10 = Run(code=10, out='{\n  "hits": [],\n  "cut": []\n}\n', err='', sent=(('GET', 'https://gitlab.example.com/api/v4/projec...', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100']
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100']
+    assert 10 == 1
+     +  where 10 = Run(code=10, out='{\n  "hits": [],\n  "cut": []\n}\n', err='', sent=(('GET', 'https://gitlab.example.com/api/v4/projec...ch_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100'))).code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84\src\payload\test\test_gitlab_api_issue_search.py:1245: AssertionError: an unusable answer exits 1 (D5): exit 10; stdout '{\n  "hits": [],\n  "cut": []\n}\n'; stderr ''; requests ['GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle&search_type=basic&per_page=100', 'GET https://gitlab.example.com/api/v4/projects/4242/issues?iids[]=4&per_page=100']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[issues-item-created-at-not-a-time-with-created-from]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[merge-requests-item-created-at-null-with-created-to]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_an_unusable_answer_exits_1_with_nothing_printed[parent-created-at-not-a-time-with-created-to]
+3 failed, 57 passed in 13.13s
+

@@ -161,5 +161,5 @@ forges is possible with the test credentials `docs/forge-suite.md` names. One gr
   `test_standard_library_only`. `git diff --name-only origin/main...HEAD` names neither `github_api/commands/issues.py`
   nor `github_api/families/search.py`, and `claim.py` and `issue.py` carry only D1's diff. — Files: none (read-only) —
   Validates: UB-1, UB-2, UB-5
-- [ ] F.3 CHECKS: `python scripts/run_checks.py --group lint --group types --group security`, every failure it lists
+- [x] F.3 CHECKS: `python scripts/run_checks.py --group lint --group types --group security`, every failure it lists
   fixed in one pass before the push. — Files: none (read-only) — Validates: none by criterion (`post-activity.md`)

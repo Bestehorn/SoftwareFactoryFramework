@@ -1,0 +1,56 @@
+# mutant M3a (wave 3): test/forge/ephemeral.py push_branch drops the finally checkout of the default branch
+ test/forge/ephemeral.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_forge_support.py test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [82 items]
+
+........................................................................ [ 87%]
+..........                                                               [100%]
+======================== 82 passed in 65.60s (0:01:05) ========================
+exit=0
+
+# restore M3a: git checkout -- test/forge/ephemeral.py; git status --porcelain was clean of source files
+
+# mutant M3b (wave 3): a module-level pytest.mark.skip in test/forge/forge_issue_search.py and test/forge_gitlab/forge_issue_search.py
+warning: in the working copy of 'test/forge/forge_issue_search.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/forge_gitlab/forge_issue_search.py', LF will be replaced by CRLF the next time Git touches it
+ test/forge/forge_issue_search.py        | 2 ++
+ test/forge_gitlab/forge_issue_search.py | 2 ++
+ 2 files changed, 4 insertions(+)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py test/test_forge_support.py test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-84
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [82 items]
+
+...F...................F................................................ [ 87%]
+..........                                                               [100%]
+================================== FAILURES ===================================
+________________ test_nothing_keeps_a_forge_test_from_running _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_suite_layout.py:1296: in test_nothing_keeps_a_forge_test_from_running
+    assert not problems, "something keeps a forge test from running:\n" + "\n".join(problems)
+E   AssertionError: something keeps a forge test from running:
+E     test/forge/forge_issue_search.py:61: skips, xfails or ends a test or the run
+E   assert not ['test/forge/forge_issue_search.py:61: skips, xfails or ends a test or the run']
+_____________ test_nothing_keeps_a_gitlab_forge_test_from_running _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_layout.py:657: in test_nothing_keeps_a_gitlab_forge_test_from_running
+    assert not problems, "something keeps a GitLab forge test from running:\n" + "\n".join(problems)
+E   AssertionError: something keeps a GitLab forge test from running:
+E     test/forge_gitlab/forge_issue_search.py:60: skips, xfails or ends a test or the run
+E   assert not ['test/forge_gitlab/forge_issue_search.py:60: skips, xfails or ends a test or the run']
+=========================== short test summary info ===========================
+FAILED test/test_forge_suite_layout.py::test_nothing_keeps_a_forge_test_from_running
+FAILED test/test_forge_gitlab_layout.py::test_nothing_keeps_a_gitlab_forge_test_from_running
+======================== 2 failed, 80 passed in 51.79s ========================
+exit=1

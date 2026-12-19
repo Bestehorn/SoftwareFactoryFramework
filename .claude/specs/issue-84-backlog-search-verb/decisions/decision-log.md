@@ -87,3 +87,13 @@ lanes' wording-only C/D itself instead of a second round, and implementation sta
 **Alternatives considered:** sending the C/D back to spec-author (rejected: wording only, no task or file changes).
 **Evidence:** review/test-architect/tasks-01.md; review/spec-review-agent/tasks-01.md.
 **Artifacts touched:** tasks.md, review/review-latest.md
+
+## DL-009 — 2026-12-19T18:26:32Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Answer the verifier's REFUTED V1 V2 V3 with test cases only (GH, GL), proven by re-applying M2e and the
+sibling guard mutants; keep W3b (`push_branch`'s `finally`) outstanding until F.1's forge jobs run.
+**Driver:** review/adversarial-verifier/verify-01.md V1 (AC-2.6), V2 (AC-1.3, AC-1.4), V3 (AC-1.3), W3b.
+**Alternatives considered:** changing the adapters (rejected: the verifier observed correct behaviour with no test,
+no wrong output); a local forge run for W3b (not possible: no local forge credentials in this session).
+**Evidence:** evidence/verify/mutant-wave-2.txt (M2e, 356 passed); evidence/verify/green-confirm.txt (coverage).
+**Artifacts touched:** src/payload/test/test_github_api_issue_search.py, src/payload/test/test_gitlab_api_issue_search.py

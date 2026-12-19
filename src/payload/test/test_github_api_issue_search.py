@@ -19,23 +19,25 @@ and is judged on:
 
 The forge's answers are static routes (``FakeGitHub.route``), one per page of a search. A search's first page is asked
 for with D4's ``q`` and ``per_page=100``, each later page at the ``link`` ``rel="next"`` target the page before names,
-and every page is an object holding ``total_count``, ``incomplete_results`` and ``items``, the response schema's
-required keys (D4). The item search (``search/issues-and-pull-requests``) is sent with ``Accept:
-application/vnd.github.text-match+json``, the commit search (``search/commits``) and ``issues/get-comment`` with their
-records' ``application/vnd.github+json``, each with ``X-GitHub-Api-Version: 2022-11-28``. ``list_failure`` answers a
-search whose first page fails, a static route a later page or an ``issues/get-comment`` read that fails, and a page past
-the last one a row expects has no route.
+and every page but an AC-2.6 row's unusable one is an object holding ``total_count``, ``incomplete_results`` and
+``items``, the response schema's required keys (D4). The item search (``search/issues-and-pull-requests``) is sent
+with ``Accept: application/vnd.github.text-match+json``, the commit search (``search/commits``) and
+``issues/get-comment`` with their records' ``application/vnd.github+json``, each with ``X-GitHub-Api-Version:
+2022-11-28``. ``list_failure`` answers a search whose first page fails, a static route a later page or an
+``issues/get-comment`` read that fails, and a page past the last one a row expects has no route.
 
 Rows by criterion: AC-1.1 the two item searches ``is:issue`` then ``is:pull-request`` with no ``--kind``, both sent with
 ``--limit 1`` while the first holds more hits; AC-1.2 one search per ``--kind``; AC-1.3 D4's hits of an item and its
 text matches (a comment-only match alone, one comment hit per distinct comment id in first-appearance order, an item
-with no text match, ``issues/get-comment`` read for each printed comment hit only); AC-1.4 each filter alone and all
-four together, in ``q`` and checked again on every answered item (``Filters.admits`` with casefolding, inclusive created
-ends), an ``--author`` holding a space and a ``--label`` holding ``"`` printing no hit; AC-2.2 every row of D7's GitHub
-column; AC-2.3 and AC-2.4 exit 0 and exit 10; AC-2.5 the refusals, exit 2 with no request; AC-2.6 an error answer from a
-first page, a later page, ``issues/get-comment`` and the commit search, exit 1 with nothing on standard output and no
-later request; AC-2.7 every kind and filter exiting 0; AC-3.1 the round merge, every search's first page and no page
-past the one holding the extra hit; AC-3.2 the cut ``--limit``, ``result_cap`` per search and at the cap page, and
+with no text match or no ``text_matches`` key, an item with a null ``user``, ``issues/get-comment`` read for each
+printed comment hit only); AC-1.4 each filter alone and all four together, in ``q`` and checked again on every answered
+item (``Filters.admits`` with casefolding, inclusive created ends), an ``--author`` holding a space and a ``--label``
+holding ``"`` printing no hit, a null ``user`` matching no ``--author``; AC-2.2 every row of D7's GitHub column; AC-2.3
+and AC-2.4 exit 0 and exit 10; AC-2.5 the refusals, exit 2 with no request; AC-2.6 an error answer from a first page, a
+later page, ``issues/get-comment`` and the commit search, and an answer of HTTP 200 D4 cannot read (a search page or an
+item of another shape, a ``created_at`` that is no time under a created end), exit 1 with nothing on standard output
+and no later request; AC-2.7 every kind and filter exiting 0; AC-3.1 the round merge, every search's first page and no
+page past the one holding the extra hit; AC-3.2 the cut ``--limit``, ``result_cap`` per search and at the cap page, and
 ``incomplete_results``; AC-3.3 a cut leaving the exit code; AC-4.1 and AC-4.2 the commit search.
 
 Every vocabulary name, option string, query, header value and expected document is this module's own literal, never
@@ -984,6 +986,72 @@ def _filter_cases() -> Tuple[SearchCase, ...]:
     )
 
 
+def with_field(*, mapping: Mapping[str, Any], name: str, value: Any) -> Dict[str, Any]:
+    """A copy of ``mapping`` (a search item or page) answering ``value`` under ``name``."""
+    changed = dict(mapping)
+    changed[name] = value
+    return changed
+
+
+def without_field(*, mapping: Mapping[str, Any], name: str) -> Dict[str, Any]:
+    """A copy of ``mapping`` (a search item or page) answered without ``name``."""
+    return {key: value for key, value in mapping.items() if key != name}
+
+
+# AC-1.3, AC-1.4 (D4): a null ``user`` and an absent ``text_matches`` are fields the item may answer, not errors.
+NULL_USER_ISSUE = with_field(
+    mapping=issue_item(number=81, matches=(title_match(number=81), comment_match(comment_id=907))),
+    name=fx.FIELD_USER,
+    value=None,
+)
+COMMENT_907 = comment_entry(comment_id=907, item=NULL_USER_ISSUE)
+NO_TEXT_MATCHES_ISSUE = without_field(mapping=issue_item(number=82), name=FIELD_TEXT_MATCHES)
+
+
+def _absent_field_cases() -> Tuple[SearchCase, ...]:
+    """AC-1.3, AC-1.4 (D4): a null ``user`` names no author, so without ``--author`` the item's hits print as any
+    item's do, and with ``--author`` no hit prints from it; an item answered with no ``text_matches`` key prints its
+    item hit."""
+    null_user = _issues_answering(items=(NULL_USER_ISSUE,))
+    null_user_by_author = item_search(q=Q_AUTHOR, pages=(page_of(items=(NULL_USER_ISSUE,)),))
+    no_text_matches = _issues_answering(items=(NO_TEXT_MATCHES_ISSUE,))
+    kind_issue = (NEEDLE, OPTION_KIND, KIND_ISSUE)
+    return (
+        search_case(
+            criteria=(AC_1_3,),
+            slug="an-item-with-a-null-user-prints-its-hits",
+            arguments=kind_issue,
+            exit_code=EXIT_OK,
+            document=document_of(
+                hits=(
+                    item_hit(item=NULL_USER_ISSUE, kind=KIND_ISSUE),
+                    comment_hit(item=NULL_USER_ISSUE, comment=COMMENT_907, kind=KIND_ISSUE),
+                )
+            ),
+            routes=(*null_user.routes(), comment_route(comment=COMMENT_907)),
+            sent=(*null_user.sent(pages=1), comment_sent(comment=COMMENT_907)),
+        ),
+        search_case(
+            criteria=(AC_1_4,),
+            slug="an-item-with-a-null-user-matches-no-author",
+            arguments=(*kind_issue, OPTION_AUTHOR, AUTHOR_LOGIN),
+            exit_code=EXIT_NO_HIT,
+            document=document_of(),
+            routes=null_user_by_author.routes(),
+            sent=null_user_by_author.sent(pages=1),
+        ),
+        search_case(
+            criteria=(AC_1_3,),
+            slug="an-item-answered-without-text-matches-prints-its-item-hit",
+            arguments=kind_issue,
+            exit_code=EXIT_OK,
+            document=document_of(hits=(item_hit(item=NO_TEXT_MATCHES_ISSUE, kind=KIND_ISSUE),)),
+            routes=no_text_matches.routes(),
+            sent=no_text_matches.sent(pages=1),
+        ),
+    )
+
+
 def _state_case(*, slug: str, kind: str, item: Mapping[str, Any], state: str) -> SearchCase:
     """AC-2.2 (D7): ``item``, answered alone by the search of ``kind``, prints the vocabulary ``state``."""
     q = Q_ISSUES if kind == KIND_ISSUE else Q_PULLS
@@ -1100,6 +1168,131 @@ def _failure_cases() -> Tuple[SearchCase, ...]:
             exit_code=EXIT_HOST_FAILURE,
             routes=(commits.failing_first_page(reply=SEARCH_FAILED),),
             sent=(commits.sent_page(page=1),),
+        ),
+    )
+
+
+# AC-2.6 (D4: "Any other shape is a `GitHubAPIError`"): an answer of HTTP 200 the verb cannot read.
+
+
+def page_body(*, items: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The one page of a search answering ``items``, as ``Search.body`` writes it."""
+    search = item_search(q=Q_ISSUES, pages=(page_of(items=items),))
+    return search.body(page=search.pages[0])
+
+
+def answered(*, body: Any) -> Any:
+    """An HTTP 200 answer of ``body``, sent as JSON."""
+    return fx.Reply(body=body)
+
+
+ISSUE_PAGE = page_body(items=(OPEN_ISSUE,))
+PULL_PAGE = page_body(items=(OPEN_PULL,))
+#: ``_SearchPage.of``: a page that is not an object holding ``items`` (a list of objects), ``total_count`` (an integer,
+#: never a boolean) and ``incomplete_results`` (a boolean), each with its slug.
+UNUSABLE_PAGES: Tuple[Tuple[str, Any], ...] = (
+    ("a-search-page-without-items", without_field(mapping=ISSUE_PAGE, name=FIELD_ITEMS)),
+    ("a-search-page-whose-items-are-an-object", with_field(mapping=ISSUE_PAGE, name=FIELD_ITEMS, value={})),
+    ("a-search-page-whose-items-hold-a-text", with_field(mapping=ISSUE_PAGE, name=FIELD_ITEMS, value=[MATCHED_WORD])),
+    ("a-search-page-without-total-count", without_field(mapping=ISSUE_PAGE, name=FIELD_TOTAL_COUNT)),
+    (
+        "a-search-page-whose-total-count-is-a-boolean",
+        with_field(mapping=ISSUE_PAGE, name=FIELD_TOTAL_COUNT, value=True),
+    ),
+    ("a-search-page-without-incomplete-results", without_field(mapping=ISSUE_PAGE, name=FIELD_INCOMPLETE_RESULTS)),
+)
+#: A search item holding a field a hit or ``Filters.admits`` reads in another shape, each with its slug: a string
+#: missing or null (``_text``), a number that is no integer (``_integer``), labels that are no list (``_label_names``),
+#: a label or a user that is no object (``_as_object``), text matches that are no list (``_text_matches``) or holding
+#: one that is no object (``_as_object``).
+UNUSABLE_ITEMS: Tuple[Tuple[str, Mapping[str, Any]], ...] = (
+    ("an-item-without-a-title", without_field(mapping=issue_item(number=71), name=fx.FIELD_TITLE)),
+    ("an-item-whose-web-url-is-null", with_field(mapping=issue_item(number=72), name=fx.FIELD_HTML_URL, value=None)),
+    ("an-item-whose-number-is-a-text", with_field(mapping=issue_item(number=73), name=fx.FIELD_NUMBER, value="73")),
+    ("an-item-whose-number-is-a-boolean", with_field(mapping=issue_item(number=74), name=fx.FIELD_NUMBER, value=True)),
+    ("an-item-whose-labels-are-an-object", with_field(mapping=issue_item(number=75), name=fx.FIELD_LABELS, value={})),
+    ("an-item-whose-label-is-a-text", with_field(mapping=issue_item(number=76), name=fx.FIELD_LABELS, value=["bug"])),
+    (
+        "an-item-whose-user-is-a-text",
+        with_field(mapping=issue_item(number=77), name=fx.FIELD_USER, value=AUTHOR_LOGIN),
+    ),
+    (
+        "an-item-whose-text-matches-are-an-object",
+        with_field(mapping=issue_item(number=78), name=FIELD_TEXT_MATCHES, value={}),
+    ),
+    (
+        "an-item-whose-text-match-is-a-text",
+        with_field(mapping=issue_item(number=79), name=FIELD_TEXT_MATCHES, value=[MATCH_FRAGMENT]),
+    ),
+)
+#: A ``created_at`` outside D3's grammar, which ``Filters.admits`` cannot compare with a created end.
+CREATED_AT_NO_TIME = "yesterday"
+NO_TIME_ISSUE = with_field(mapping=issue_item(number=80), name=FIELD_CREATED_AT, value=CREATED_AT_NO_TIME)
+#: Each created end alone, with its slug and the ``q`` it gives.
+CREATED_ENDS: Tuple[Tuple[str, Tuple[str, ...], str], ...] = (
+    ("a-created-at-that-is-no-time-under-created-from", (OPTION_CREATED_FROM, CREATED_FROM_DATE), Q_CREATED_FROM),
+    ("a-created-at-that-is-no-time-under-created-to", (OPTION_CREATED_TO, CREATED_TO_DATE), Q_CREATED_TO),
+)
+
+
+def _unusable_item_case(*, slug: str, arguments: Sequence[str], q: str, item: Mapping[str, Any]) -> SearchCase:
+    """``issue search needle --kind issue <arguments>`` whose one page answers ``COMMENTED_ISSUE``, then ``item``: the
+    verb stops at ``item``, exit 1 with nothing printed, and the comment hit before it gets no ``issues/get-comment``
+    read."""
+    issues = item_search(q=q, pages=(page_of(items=(COMMENTED_ISSUE, item)),))
+    return search_case(
+        criteria=(AC_2_6,),
+        slug=slug,
+        arguments=(NEEDLE, OPTION_KIND, KIND_ISSUE, *arguments),
+        exit_code=EXIT_HOST_FAILURE,
+        routes=(*issues.routes(), comment_route(comment=COMMENT_901)),
+        sent=issues.sent(pages=1),
+    )
+
+
+def _unusable_answer_cases() -> Tuple[SearchCase, ...]:
+    """AC-2.6 (D4): a search page that is not an object holding ``items`` (a list of objects), ``total_count`` and
+    ``incomplete_results``, a search item missing a field a hit or ``Filters.admits`` reads or holding it in another
+    type, and a ``created_at`` that is no time while a created end is given are each a ``GitHubAPIError``: exit 1,
+    nothing on standard output, no later request: on the first search of two, the second is not sent; on the second,
+    the first search's next page is not asked for."""
+    issues = item_search(q=Q_ISSUES)
+    pulls = item_search(q=Q_PULLS, pages=(page_of(items=(OPEN_PULL,)),))
+    issues_two_pages = item_search(q=Q_ISSUES, pages=(page_of(items=ISSUES[:1]), page_of(items=ISSUES[1:2])))
+    pulls_unread = item_search(q=Q_PULLS)
+    no_total_count = without_field(mapping=PULL_PAGE, name=FIELD_TOTAL_COUNT)
+    return (
+        search_case(
+            criteria=(AC_2_6,),
+            slug="the-first-search-answers-a-page-that-is-not-an-object",
+            arguments=(NEEDLE,),
+            exit_code=EXIT_HOST_FAILURE,
+            routes=(issues.failing_page(page=1, reply=answered(body=[dict(OPEN_ISSUE)])), *pulls.routes()),
+            sent=(issues.sent_page(page=1),),
+        ),
+        search_case(
+            criteria=(AC_2_6,),
+            slug="the-second-search-answers-a-page-without-total-count",
+            arguments=(NEEDLE,),
+            exit_code=EXIT_HOST_FAILURE,
+            routes=(*issues_two_pages.routes(), pulls_unread.failing_page(page=1, reply=answered(body=no_total_count))),
+            sent=(issues_two_pages.sent_page(page=1), pulls_unread.sent_page(page=1)),
+        ),
+        *(
+            search_case(
+                criteria=(AC_2_6,),
+                slug=slug,
+                arguments=(NEEDLE, OPTION_KIND, KIND_ISSUE),
+                exit_code=EXIT_HOST_FAILURE,
+                routes=(issues.failing_page(page=1, reply=answered(body=body)),),
+                sent=(issues.sent_page(page=1),),
+            )
+            for slug, body in UNUSABLE_PAGES
+        ),
+        *(_unusable_item_case(slug=slug, arguments=(), q=Q_ISSUES, item=item) for slug, item in UNUSABLE_ITEMS),
+        *(
+            _unusable_item_case(slug=slug, arguments=arguments, q=q, item=NO_TIME_ISSUE)
+            for slug, arguments, q in CREATED_ENDS
         ),
     )
 
@@ -1365,9 +1558,11 @@ SEARCH_CASES: Tuple[SearchCase, ...] = (
     *_search_cases(),
     *_hit_cases(),
     *_filter_cases(),
+    *_absent_field_cases(),
     *_state_cases(),
     *_refusal_cases(),
     *_failure_cases(),
+    *_unusable_answer_cases(),
     *_paging_cases(),
     *_limit_cut_cases(),
     *_result_cap_cases(),
@@ -1484,7 +1679,8 @@ def test_the_hits_of_an_item_and_its_comments(
     """AC-1.3 (D4 ``github_item_hits`` and ``complete``): an item hit when some text match names no comment or the item
     has none; then one comment hit per distinct ``IssueComment`` id in first-appearance order, a comment-only match
     giving its comment hit alone with its item's number, state, title and URL; ``issues/get-comment`` read for each
-    printed comment hit, in printed order, its ``html_url`` the ``comment_url``, and for no unprinted one."""
+    printed comment hit, in printed order, its ``html_url`` the ``comment_url``, and for no unprinted one. An item with
+    a null ``user``, or answered with no ``text_matches`` key, prints its hits as any other item does."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -1495,7 +1691,8 @@ def test_the_filters_narrow_the_query_and_every_answered_item(
     """AC-1.4 (D4, D5 ``Filters.admits``): ``q`` holds ``label:"<NAME>"``, ``author:<LOGIN>`` and one ``created:`` of
     ``>=<from>``, ``<=<to>`` or ``<from>..<to>``, each instant ``YYYY-MM-DDTHH:MM:SS+00:00``; every answered item is
     checked again, a label and an author compared casefolded, both created ends inclusive, so an item outside a filter
-    prints no hit even when GitHub read the filter's value as further terms."""
+    prints no hit even when GitHub read the filter's value as further terms; an item with a null ``user`` names no
+    author, so ``--author`` admits no hit from it."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -1536,9 +1733,11 @@ def test_a_malformed_argument_sends_nothing_and_exits_2(
 def test_a_failed_request_stops_the_verb_with_exit_1(
     case: SearchCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """AC-2.6 (D2, D6 step 5): an error answer from a search's first page, from a later page, from an
+    """AC-2.6 (D2, D4, D6 step 5): an error answer from a search's first page, from a later page, from an
     ``issues/get-comment`` read or from the commit search exits 1, writes nothing to standard output and sends no later
-    request."""
+    request; so does an answer of HTTP 200 of a shape D4 cannot read: a search page that is not an object holding
+    ``items`` (a list of objects), ``total_count`` and ``incomplete_results``, an item missing a field a hit or a filter
+    reads or holding it in another type, and a ``created_at`` that is no time while a created end is given."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 

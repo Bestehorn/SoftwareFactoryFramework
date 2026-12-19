@@ -19,8 +19,10 @@ each answer for its exact method and URL only, and an unscripted request fails t
   hit holding D8's keys in D8's order with D8's null rules, the hits in D6's round merge (one hit of every search that
   still holds one per round, in scope order), the cut ``["--limit"]`` when more hits than the limit are held and
   ``[]`` otherwise (GitLab has no forge cut);
-- the exit code (D6, AC-2.3 to AC-2.6): 0 with a hit, 10 with none, 2 for a malformed argument or a filter with
-  ``--kind commit`` with no request sent, 1 for a failed request with nothing printed and no later request;
+- the exit code (D5, D6, AC-2.3 to AC-2.6): 0 with a hit, 10 with none, 2 for a malformed argument or a filter with
+  ``--kind commit`` with no request sent, 1 for a failed request or an unusable answer (D5: an answered item, note,
+  parent or commit that is not an object or lacks a field a hit reads, or a ``created_at`` that is not a time while a
+  created end is given) with nothing printed and no later request;
 - D7's states (``opened`` and a merge request's ``locked`` print ``open``; ``closed``; ``merged``), D5's drops (a
   system, commit or snippet note, a note on a kind not searched, a note whose parent no list answers, with a warning)
   and D5's local filters (the label exactly, the author casefolded, ``created_at`` within both inclusive ends, a note
@@ -960,6 +962,291 @@ def test_a_failed_request_exits_1_with_nothing_printed(
         f"the requests up to the failed one, and none after it: {run.described()}"
     )
     assert run.out == "", f"a failed search prints nothing on standard output: {run.described()}"
+    assert logged(caplog=caplog, level=logging.ERROR), f"the entry script logs the error: {run.described()}"
+
+
+# --- AC-2.6: an unusable answer (D5) ----------------------------------------------------------------------------------
+
+#: An answered item that is a JSON string, not an object.
+NOT_AN_OBJECT = "an answered item that is a string"
+#: A ``created_at`` outside D3's grammar.
+NOT_A_TIME = "yesterday"
+UNUSABLE_ISSUE = issue(iid=1, title="needle in an issue")
+UNUSABLE_MERGE_REQUEST = merge_request(iid=2, title="needle in a merge request")
+UNUSABLE_ISSUE_NOTE = note(note_id=801, noteable_type=NOTEABLE_ISSUE, noteable_iid=4)
+UNUSABLE_MERGE_REQUEST_NOTE = note(note_id=802, noteable_type=NOTEABLE_MERGE_REQUEST, noteable_iid=8)
+UNUSABLE_ISSUE_PARENT = issue(iid=4, title="The issue the note is on")
+UNUSABLE_MERGE_REQUEST_PARENT = merge_request(iid=8, title="The merge request the note is on")
+ISSUE_PARENTS_URL = parents_url(path=ISSUES_PATH, iids=(4,))
+MERGE_REQUEST_PARENTS_URL = parents_url(path=MERGE_REQUESTS_PATH, iids=(8,))
+
+
+def search_page(*, scope: str, items: Sequence[Any]) -> Answer:
+    """The one page of the ``scope`` search, answering ``items``."""
+    return Answer(url=search_url(scope=scope), body=list(items))
+
+
+def without(*, record: Mapping[str, Any], name: str) -> Dict[str, Any]:
+    """``record`` without its key ``name``."""
+    return {key: value for key, value in record.items() if key != name}
+
+
+def replaced(*, record: Mapping[str, Any], name: str, value: Any) -> Dict[str, Any]:
+    """``record`` with ``value`` under its key ``name``."""
+    return {**record, name: value}
+
+
+EMPTY_ISSUES_PAGE = search_page(scope=SCOPE_ISSUES, items=())
+EMPTY_MERGE_REQUESTS_PAGE = search_page(scope=SCOPE_MERGE_REQUESTS, items=())
+EMPTY_NOTES_PAGE = search_page(scope=SCOPE_NOTES, items=())
+#: The scopes a no-``--kind`` run sends after ``issues``: an unusable ``issues`` answer leaves both unsent.
+LATER_THAN_ISSUES = (EMPTY_MERGE_REQUESTS_PAGE, EMPTY_NOTES_PAGE)
+#: A no-``--kind`` run whose notes are on an issue and on a merge request, so both parent lists are owed, the issues'
+#: first.
+NOTES_ON_BOTH_KINDS = (
+    EMPTY_ISSUES_PAGE,
+    EMPTY_MERGE_REQUESTS_PAGE,
+    search_page(scope=SCOPE_NOTES, items=[UNUSABLE_ISSUE_NOTE, UNUSABLE_MERGE_REQUEST_NOTE]),
+)
+#: The parent lists' usable answers, scripted where a search that went on past the unusable answer would read them.
+ISSUE_PARENTS = Answer(url=ISSUE_PARENTS_URL, body=[UNUSABLE_ISSUE_PARENT])
+MERGE_REQUEST_PARENTS = Answer(url=MERGE_REQUEST_PARENTS_URL, body=[UNUSABLE_MERGE_REQUEST_PARENT])
+
+
+@dataclass(frozen=True)
+class UnusableCase:
+    """An argv whose answers end with one that no hit can be read from: every answer is asked for, that one last, and
+    none of ``unread``, the usable answers a search that went on past it would ask for."""
+
+    argv: Tuple[str, ...]
+    answers: Tuple[Answer, ...]
+    unread: Tuple[Answer, ...] = ()
+
+
+UNUSABLE_CASES = (
+    # The item scopes. The first five are the first scope of a no-`--kind` run: neither `merge_requests` nor `notes` is
+    # sent. Here `--label` is given: the item is unusable before a filter reads it, not an item the filter drops.
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_LABEL, "bug"),
+            answers=(search_page(scope=SCOPE_ISSUES, items=[NOT_AN_OBJECT]),),
+            unread=LATER_THAN_ISSUES,
+        ),
+        id="issues-item-not-an-object",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY,),
+            answers=(search_page(scope=SCOPE_ISSUES, items=[without(record=UNUSABLE_ISSUE, name=FIELD_TITLE)]),),
+            unread=LATER_THAN_ISSUES,
+        ),
+        id="issues-item-without-a-title",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY,),
+            answers=(
+                search_page(scope=SCOPE_ISSUES, items=[replaced(record=UNUSABLE_ISSUE, name=FIELD_IID, value="1")]),
+            ),
+            unread=LATER_THAN_ISSUES,
+        ),
+        id="issues-item-with-a-text-iid",
+    ),
+    # JSON `true` is a Python `bool`, which is an `int`: it is still no iid.
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY,),
+            answers=(
+                search_page(scope=SCOPE_ISSUES, items=[replaced(record=UNUSABLE_ISSUE, name=FIELD_IID, value=True)]),
+            ),
+            unread=LATER_THAN_ISSUES,
+        ),
+        id="issues-item-with-a-boolean-iid",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_CREATED_FROM, FILTER_DAY),
+            answers=(
+                search_page(
+                    scope=SCOPE_ISSUES,
+                    items=[replaced(record=UNUSABLE_ISSUE, name=FIELD_CREATED_AT, value=NOT_A_TIME)],
+                ),
+            ),
+            unread=LATER_THAN_ISSUES,
+        ),
+        id="issues-item-created-at-not-a-time-with-created-from",
+    ),
+    # The second scope of a no-`--kind` run: `notes` is not sent.
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY,),
+            answers=(
+                EMPTY_ISSUES_PAGE,
+                search_page(
+                    scope=SCOPE_MERGE_REQUESTS,
+                    items=[replaced(record=UNUSABLE_MERGE_REQUEST, name=FIELD_STATE, value=None)],
+                ),
+            ),
+            unread=(EMPTY_NOTES_PAGE,),
+        ),
+        id="merge-requests-item-with-a-null-state",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_PR, OPTION_CREATED_TO, FILTER_DAY),
+            answers=(
+                search_page(
+                    scope=SCOPE_MERGE_REQUESTS,
+                    items=[replaced(record=UNUSABLE_MERGE_REQUEST, name=FIELD_CREATED_AT, value=None)],
+                ),
+            ),
+            unread=(EMPTY_NOTES_PAGE,),
+        ),
+        id="merge-requests-item-created-at-null-with-created-to",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                search_page(scope=SCOPE_ISSUES, items=[replaced(record=UNUSABLE_ISSUE, name=FIELD_WEB_URL, value=1)]),
+            ),
+            unread=(EMPTY_NOTES_PAGE,),
+        ),
+        id="issues-item-with-a-numeric-web-url",
+    ),
+    # The notes: a note D5's drops would keep, or one after it, that no hit can be read from; no parent list is sent.
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_ISSUE),
+            answers=(EMPTY_ISSUES_PAGE, search_page(scope=SCOPE_NOTES, items=[UNUSABLE_ISSUE_NOTE, NOT_AN_OBJECT])),
+            unread=(ISSUE_PARENTS,),
+        ),
+        id="note-not-an-object",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                EMPTY_ISSUES_PAGE,
+                search_page(
+                    scope=SCOPE_NOTES, items=[replaced(record=UNUSABLE_ISSUE_NOTE, name=FIELD_ID, value="801")]
+                ),
+            ),
+            unread=(ISSUE_PARENTS,),
+        ),
+        id="note-with-a-text-id",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_ISSUE),
+            answers=(
+                EMPTY_ISSUES_PAGE,
+                search_page(
+                    scope=SCOPE_NOTES,
+                    items=[replaced(record=UNUSABLE_ISSUE_NOTE, name=FIELD_NOTEABLE_IID, value="4")],
+                ),
+            ),
+            unread=(ISSUE_PARENTS,),
+        ),
+        id="note-with-a-text-noteable-iid",
+    ),
+    # The parent lists. An unusable issue list leaves the merge-request list unsent.
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY,),
+            answers=(*NOTES_ON_BOTH_KINDS, Answer(url=ISSUE_PARENTS_URL, body=[NOT_AN_OBJECT])),
+            unread=(MERGE_REQUEST_PARENTS,),
+        ),
+        id="parent-not-an-object",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY,),
+            answers=(
+                *NOTES_ON_BOTH_KINDS,
+                Answer(url=ISSUE_PARENTS_URL, body=[replaced(record=UNUSABLE_ISSUE_PARENT, name=FIELD_IID, value="4")]),
+            ),
+            unread=(MERGE_REQUEST_PARENTS,),
+        ),
+        id="parent-with-a-text-iid",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_PR),
+            answers=(
+                EMPTY_MERGE_REQUESTS_PAGE,
+                search_page(scope=SCOPE_NOTES, items=[UNUSABLE_MERGE_REQUEST_NOTE]),
+                Answer(
+                    url=MERGE_REQUEST_PARENTS_URL,
+                    body=[without(record=UNUSABLE_MERGE_REQUEST_PARENT, name=FIELD_TITLE)],
+                ),
+            ),
+        ),
+        id="parent-without-a-title",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_ISSUE, OPTION_CREATED_TO, FILTER_DAY),
+            answers=(
+                EMPTY_ISSUES_PAGE,
+                search_page(scope=SCOPE_NOTES, items=[UNUSABLE_ISSUE_NOTE]),
+                Answer(
+                    url=ISSUE_PARENTS_URL,
+                    body=[replaced(record=UNUSABLE_ISSUE_PARENT, name=FIELD_CREATED_AT, value=NOT_A_TIME)],
+                ),
+            ),
+        ),
+        id="parent-created-at-not-a-time-with-created-to",
+    ),
+    # The commits: a commit without its message is not read for its URL; an unusable read of the first printed
+    # commit leaves the second's unsent.
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_COMMIT),
+            answers=(search_page(scope=SCOPE_COMMITS, items=[without(record=COMMIT_1, name=FIELD_MESSAGE)]),),
+            unread=(Answer(url=commit_url(sha=SHA_1), body=retrieved_commit(record=COMMIT_1)),),
+        ),
+        id="commit-without-a-message",
+    ),
+    pytest.param(
+        UnusableCase(
+            argv=(QUERY, OPTION_KIND, KIND_COMMIT),
+            answers=(
+                search_page(scope=SCOPE_COMMITS, items=[COMMIT_1, COMMIT_2]),
+                Answer(url=commit_url(sha=SHA_1), body=COMMIT_1),
+            ),
+            unread=(Answer(url=commit_url(sha=SHA_2), body=retrieved_commit(record=COMMIT_2)),),
+        ),
+        id="retrieved-commit-without-a-web-url",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=UNUSABLE_CASES)
+def test_an_unusable_answer_exits_1_with_nothing_printed(
+    case: UnusableCase,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-2.6 (D5, D6): an answered search item, note, parent or commit, or a commit's read, that is not a JSON
+    object, whose ``iid``, ``id`` or ``noteable_iid`` is not an integer (a JSON ``true`` included), or whose
+    ``title``, ``state``, ``web_url`` or ``message`` is absent or not a string; and a ``created_at`` that is not a
+    time while ``--created-from`` or ``--created-to`` is given: each stops the search as a failed request does. The
+    requests are those up to the answer that holds it and none after it (no later scope, no parent list after it, no
+    later commit's read), nothing is on standard output, the error is logged, exit 1. The usable answers a search
+    going on past it would ask for are scripted, so such a search is judged by the request list and the exit code
+    here, not stopped by an unscripted request."""
+    script(fake=fake_gitlab, answers=(*case.answers, *case.unread))
+
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+
+    assert run.code == EXIT_HOST_FAILURE, f"an unusable answer exits {EXIT_HOST_FAILURE} (D5): {run.described()}"
+    assert run.sent == gets(urls=[answer.url for answer in case.answers]), (
+        f"the requests up to the unusable answer, and none after it: {run.described()}"
+    )
+    assert run.out == "", f"an unusable answer prints nothing on standard output: {run.described()}"
     assert logged(caplog=caplog, level=logging.ERROR), f"the entry script logs the error: {run.described()}"
 
 
