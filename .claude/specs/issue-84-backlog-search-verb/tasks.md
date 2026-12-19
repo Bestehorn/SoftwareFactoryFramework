@@ -35,40 +35,40 @@ suites reading the edited texts (`test/test_setup_prompts_github_wrapper.py`, `t
 `test_release_install_instructions.py`, `test_no_ai_attribution_rule.py`), F.2's two standard-library scans and
 `test/test_mypy_baseline.py`.
 
-- [ ] 1.1 TEST: CC — the two copies are byte-identical; `EXIT_*` are exactly 0, 1, 2 and 10; on a fresh parser,
+- [x] 1.1 TEST: CC — the two copies are byte-identical; `EXIT_*` are exactly 0, 1, 2 and 10; on a fresh parser,
   `add_search_arguments` holds D3's option strings, positionals, defaults and `--kind` choices; examples of
   `searchable_query`, `start_instant`, `end_instant` (a date, a date-time with and without an offset, `Z`, a space
   separator, fractions dropped) and `positive_count`, and their refusals (a text that is no date, a month 13, a week
   date, a limit of 0 or below); `refuse_usage` raises `ValueError` naming each filter given with the commit kind. —
   Files: src/payload/test/test_github_api_search_contract.py — Validates: AC-2.1, AC-2.5, AC-2.7
-- [ ] 1.2 TEST: PR — on both copies: AC-3.1's driver property (generated searches, each a list of pages of hits, and
+- [x] 1.2 TEST: PR — on both copies: AC-3.1's driver property (generated searches, each a list of pages of hits, and
   any limit, through a recording `SearchForge` subclass, against the reference round merge); AC-2.5's properties of
   `searchable_query`, `start_instant` and `end_instant`; AC-1.4's `Filters.admits` property for both `fold_labels`
   values. — Files: test/test_github_api_issue_search_properties.py — Validates: AC-1.4, AC-2.5, AC-3.1
-- [ ] 1.3 TEST: TR, new cases — `Transport.page_responses` yields each page's whole `Response`, follows each
+- [x] 1.3 TEST: TR, new cases — `Transport.page_responses` yields each page's whole `Response`, follows each
   `rel="next"` target as given, and sends a page only when the previous one is used up; `pages`' cases unedited. —
   Files: src/payload/test/test_github_api_transport.py — Validates: AC-3.1, UB-1
-- [ ] 1.4 TEST: VI — the two intake path constants; the Sections `G4_INTAKE_CLAUDE`, `G4_INTAKE_KIRO`
+- [x] 1.4 TEST: VI — the two intake path constants; the Sections `G4_INTAKE_CLAUDE`, `G4_INTAKE_KIRO`
   (`KiroAgentPromptSection`) and `RUNG_2_SETUP_KIRO`; D9's `PRESENT_ROWS` and `ABSENT_ROWS`. Red: no site names
   `issue search` and the old phrases are present; the UB-4 rows and the "open AND closed" row at `RUNG_2_SETUP_KIRO`
   are green on the base by design. — Files:
   test/test_wrapper_verb_instructions.py — Validates: AC-7.1, AC-7.2, AC-7.4, UB-4
-- [ ] 1.5 IMPL: both contract copies, one text, per D2, D3 and D6 to D8: every name D2 lists for them, the driver
+- [x] 1.5 IMPL: both contract copies, one text, per D2, D3 and D6 to D8: every name D2 lists for them, the driver
   `search_document` included; D3's created-end grammar matched by the module itself; no import of its own package. —
   Files: src/payload/scripts/github_api/commands/_search_contract.py,
   src/payload/scripts/gitlab_api/commands/_search_contract.py — Validates: AC-1.4, AC-2.1, AC-2.5, AC-2.7, AC-3.1,
   AC-3.2, AC-3.3
-- [ ] 1.6 IMPL: `Transport.page_responses(path=, query=, api_version=, accept=)` per D2: the API version checked before
+- [x] 1.6 IMPL: `Transport.page_responses(path=, query=, api_version=, accept=)` per D2: the API version checked before
   anything is sent, every page through `_send` with `allowed_origin=API_ROOT`; `_page_items` on the same private
   generator, so `pages` sends the base's requests. — Files: src/payload/scripts/github_api/transport.py — Validates:
   AC-3.1, UB-1
-- [ ] 1.7 IMPL: D9 in `prompts/setup-kiro.txt` (the Rung 2 copy's parenthesis; Part 6.2's two lists) and in
+- [x] 1.7 IMPL: D9 in `prompts/setup-kiro.txt` (the Rung 2 copy's parenthesis; Part 6.2's two lists) and in
   `prompts/setup-claude.txt` (Part 5.3's two lists); the closed-as-done, closed-as-rejected and open-issue sentences
   kept. — Files: prompts/setup-kiro.txt, prompts/setup-claude.txt — Validates: AC-7.1, AC-7.2, UB-4
-- [ ] 1.8 IMPL: D9's G.4 sentence in both intake agents (the Kiro text inside its `prompt` string), the three branches
+- [x] 1.8 IMPL: D9's G.4 sentence in both intake agents (the Kiro text inside its `prompt` string), the three branches
   kept. — Files: clients/claude/agents/issue-intake-agent.md, clients/kiro/agents/issue-intake-agent.json —
   Validates: AC-7.1, UB-4
-- [ ] 1.9 IMPL: D9's "Subcommands you rely on" entries, each in its file's form. — Files:
+- [x] 1.9 IMPL: D9's "Subcommands you rely on" entries, each in its file's form. — Files:
   clients/claude/agents/issue-work-orchestrator.md, clients/kiro/agents/issue-work-orchestrator.md — Validates: AC-7.2
 
 ## Wave 2 — both adapters, their registration and the usage text, through `main`

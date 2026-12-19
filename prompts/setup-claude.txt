@@ -774,9 +774,10 @@ defining `register(subparsers)`. The minimum set:
 - Issues/CI (used by issue-intake, issue-housekeeping, ci-workflow-agent):
   GitHub — `list-workflows`, `list-runs`, `get-run`, `get-jobs`, `get-logs`
   (strip the Authorization header before following the 302 to Azure Blob
-  Storage), `rerun`, `cancel`, `list-issues`, `get-issue`, `get-issue-comments`,
-  `comment-issue`, `update-issue`, `create-issue`, `reopen-issue`. GitLab —
-  `pipeline status`, `pipeline log`, `issue list/show/create/comment/close/reopen`,
+  Storage), `rerun`, `cancel`, `list-issues`, `issue search`, `get-issue`,
+  `get-issue-comments`, `comment-issue`, `update-issue`, `create-issue`,
+  `reopen-issue`. GitLab — `pipeline status`, `pipeline log`,
+  `issue list/show/create/comment/close/reopen`, `issue search`,
   `label list/create`, the issue-notes read `call plan#list-all-issue-notes`, and
   the checklist route `call plan#update-an-issue` (the edited description).
 - Blocking wait (REQUIRED): GitHub `wait-run <run_id> --timeout-seconds N`, GitLab
