@@ -11,9 +11,12 @@
     issue assign <iid> --me | --user <username> | --unassign
     issue close <iid>
     issue reopen <iid>         exit 0 also for an issue already open, which is printed and not changed
+    issue search QUERY [--kind issue|pr|commit] [--label NAME] [--author LOGIN] [--created-from TIME]
+                 [--created-to TIME] [--limit N]   added by ``_issue_search.add_search_verb`` (issue #84, D1)
 
 Each handler composes records by id through ``gitlab_api.registry``: the ``plan`` family's issue and note records and
-the ``software-supply-chain-security`` family's ``GET /user`` and ``GET /users``. A body goes as JSON, so
+the ``software-supply-chain-security`` family's ``GET /user`` and ``GET /users``. ``issue search`` is served by
+``_issue_search.py``, which ``_register_reads`` calls to add the verb to this group. A body goes as JSON, so
 ``assignee_ids`` is an integer array in which ``0`` unassigns (``rest/plan.md`` "Update an issue"). The label a claim
 adds and verifies is the configured ``in_progress_label``. Every result is printed as JSON on standard output; a
 refused or unconfirmed claim raises ``GitLabClaimError`` and any other failure ``GitLabAPIError``, which the entry
@@ -38,6 +41,7 @@ from gitlab_api.commands._common import (
     add_iid,
     print_json,
 )
+from gitlab_api.commands._issue_search import add_search_verb
 from gitlab_api.errors import GitLabAPIError, GitLabClaimError
 
 if TYPE_CHECKING:
@@ -333,7 +337,7 @@ def reopen_issue(*, transport: Transport, project: str, in_progress_label: str, 
 
 
 def _register_reads(*, group: SubParsers) -> None:
-    """``list``, ``show``, ``create`` and ``comment``."""
+    """``list``, ``show``, ``create``, ``comment`` and ``search`` (``_issue_search.add_search_verb``, issue #84 D1)."""
     listing = add_command(subparsers=group, name="list", handler=list_issues, help_text="list the issues, every page")
     listing.add_argument("--state", choices=STATE_CHOICES, help="opened, closed or all")
     listing.add_argument("--assignee", help='a username, "*" (any assignee) or none (no assignee)')
@@ -347,6 +351,7 @@ def _register_reads(*, group: SubParsers) -> None:
     comment = add_command(subparsers=group, name="comment", handler=comment_issue, help_text="add a note")
     add_iid(parser=comment, help_text="the issue's iid")
     comment.add_argument("--body", required=True, help="the note's text (Markdown)")
+    add_search_verb(group=group)
 
 
 def _register_claims(*, group: SubParsers) -> None:
@@ -388,7 +393,9 @@ def _register_changes(*, group: SubParsers) -> None:
 
 def register(subparsers: SubParsers) -> None:
     """Add the ``issue`` group and its subcommands to the entry script's top-level ``subparsers``."""
-    group = add_group(subparsers=subparsers, name=GROUP, help_text="GitLab issues: read, create, claim and change them")
+    group = add_group(
+        subparsers=subparsers, name=GROUP, help_text="GitLab issues: read, search, create, claim and change them"
+    )
     _register_reads(group=group)
     _register_claims(group=group)
     _register_changes(group=group)

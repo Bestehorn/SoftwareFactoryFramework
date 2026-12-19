@@ -1,5 +1,5 @@
 """Tests of the product GitHub wrapper's origin guard under the test marker (issue #10 design D2; AC-4.1, AC-4.2,
-AC-4.3, UB-1, UB-3).
+AC-4.3, UB-1, UB-3; issue #84 UB-3).
 
 The test marker is the interpreter option ``-X sff_test_marker``, which CPython maps to ``True`` in ``sys._xoptions``.
 While it is set, the entry script ``scripts/github_wrapper.py`` refuses an ``origin`` whose repository name does not
@@ -8,8 +8,10 @@ in-process, as ``test_github_wrapper_compat.py`` does: a temporary project (``gi
 the fixtures module loaded by path), the fake GitHub host, the marker set with ``monkeypatch.setitem`` on
 ``sys._xoptions`` or removed from it, and ``steward_delegate`` replaced by a recorder. One test runs the script by path
 in a child interpreter started with the option, in a temporary project that is not this repository. The fake host
-answers every request a wrapper without the guard would send, so such a wrapper is judged by its exit code and its
-requests; no test opens a connection.
+answers every request a wrapper without the guard would send for each ``REFUSED_ARGV`` row but ``issue search xx``,
+so such a wrapper is judged by its exit code and its requests. No search request is served, because the guard refuses
+that row before any request (issue #84 UB-3): a wrapper without the guard fails it on an unrouted request. No test
+opens a connection.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_github_wrapper_marker.py`` (no network).
 """
@@ -125,14 +127,19 @@ TRAILING_PREFIX_ORIGIN = Origin(
     shown="o/repo-sff-test-",
 )
 
+#: A searchable query (two characters or more, issue #84 AC-2.5), so ``issue search`` parses and reaches the guard.
+SEARCH_QUERY = "xx"
+
 #: AC-4.1's subcommands: a record sent through ``call``, two compatibility subcommands and two delivery verbs, one
-#: parsed (``enqueue-pr``) and one handed to the steward unparsed (``wait-landed``).
+#: parsed (``enqueue-pr``) and one handed to the steward unparsed (``wait-landed``); and issue #84's search verb (UB-3),
+#: whose search ``served_routes`` does not answer.
 REFUSED_ARGV = (
     pytest.param(CALL_REPOS_GET, id="call-repos-get"),
     pytest.param(("get-issue", str(ISSUE_NUMBER)), id="get-issue"),
     pytest.param(("list-runs",), id="list-runs"),
     pytest.param(("enqueue-pr", "1"), id="enqueue-pr"),
     pytest.param(("wait-landed", "1"), id="wait-landed"),
+    pytest.param(("issue", "search", SEARCH_QUERY), id="issue-search"),
 )
 REFUSED_ORIGINS = (
     pytest.param(PRODUCT_ORIGIN, id="product-origin"),
@@ -184,8 +191,9 @@ def repository_record(*, owner: str, repo: str) -> Dict[str, Any]:
 
 
 def served_routes(*, origin: Origin) -> Tuple[Any, ...]:
-    """Answers to every request the subcommands of ``REFUSED_ARGV`` send for ``origin`` when nothing refuses them, so a
-    wrapper without the guard is served and exits 0 rather than meeting an unrouted request."""
+    """Answers to every request the subcommands of ``REFUSED_ARGV`` but ``issue search`` send for ``origin`` when
+    nothing refuses them, so a wrapper without the guard is served and exits 0 rather than meeting an unrouted request.
+    No search request is answered: the guard refuses that row before any request (issue #84 UB-3)."""
     path = repository_path(owner=origin.owner, repo=origin.repo)
     issue = fx.issue_entry(number=ISSUE_NUMBER, title=ISSUE_TITLE)
     return (
@@ -268,10 +276,10 @@ def test_the_marker_refuses_an_origin_without_the_prefix(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """AC-4.1 (design D2): while the marker is set and the ``origin`` names no ``sff-test-*`` repository (a name
-    holding ``sff-test-`` only after its start included), ``call``, a compatibility subcommand and a delivery verb alike
-    exit 2 (``EXIT_REFUSED``), send no request, run no steward and print nothing. Exactly one log record names the
-    marker and the origin's ``owner/repo`` (an owner group holding userinfo is named after its last ``@``), and no
-    record and nothing on standard error holds the configured token or that userinfo."""
+    holding ``sff-test-`` only after its start included), ``call``, a compatibility subcommand, a delivery verb and the
+    search verb (issue #84 UB-3) alike exit 2 (``EXIT_REFUSED``), send no request, run no steward and print nothing.
+    Exactly one log record names the marker and the origin's ``owner/repo`` (an owner group holding userinfo is named
+    after its last ``@``), and no record and nothing on standard error holds the configured token or that userinfo."""
     caplog.set_level(level=logging.DEBUG)
     set_marker(monkeypatch=monkeypatch, present=True)
     steward = StewardRecorder()

@@ -19,6 +19,14 @@ Usage:
     python scripts/github_wrapper.py cancel <run_id>
     python scripts/github_wrapper.py list-issues
     python scripts/github_wrapper.py list-issues --state open --assignee "*" --label in-progress
+    python scripts/github_wrapper.py issue search "<terms>" [--kind issue|pr|commit] [--label NAME] [--author LOGIN]
+        # [--created-from TIME] [--created-to TIME] [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage,
+        # 10 no hit. Matches the titles, bodies and comments of open and closed issues and PRs (--kind commit: the
+        # default branch's commit messages) and prints {"hits": [...], "cut": [...]}; a non-empty cut means narrow
+        # the terms or raise --limit. Each forge matches by its own rules: GitHub's query syntax applies, so a
+        # qualifier in the query text applies; GitLab looks up the iid that a query ending in `#<digits>` names;
+        # GitLab ignores a query of only a stop word; GitLab's commit search also answers the commit that a SHA in
+        # the query names.
     python scripts/github_wrapper.py create-issue --title "..." --body "..."
     python scripts/github_wrapper.py start-issue <number>    # claim in-progress (idempotent, verified)
     python scripts/github_wrapper.py claim-check <number>    # read-only; exit 3 if open+unclaimed
@@ -99,6 +107,8 @@ refused before any subcommand runs, the delivery verbs and `call` included: noth
 record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `issues/update`, a call that gives a
 member its entry names) unless the marker is set and the call's `repo`, given or the origin's, starts with
 `sff-test-`. The marker and the prefix are defined in `github_api/commands/_common.py`.
+A verb of an existing group is added by that group's module, as `commands/claim.py` adds `issue search` from
+`commands/_issue_search.py`.
 """
 
 from __future__ import annotations

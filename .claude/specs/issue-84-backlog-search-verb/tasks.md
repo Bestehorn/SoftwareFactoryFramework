@@ -79,7 +79,7 @@ suites reading the entry docstrings (`src/payload/test/test_github_api_call_dest
 `test_github_api_graphql_only.py`, `test_gitlab_api_call_destructive.py`, `test_gitlab_api_graphql_only.py`),
 `test/test_gitlab_wrapper_coverage.py` and `test/test_mypy_baseline.py`.
 
-- [ ] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `route`, `list_failure`), the
+- [x] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `route`, `list_failure`), the
   URLs and `RecordedRequest.header(name=)` asserted exactly, `assert_every_request_routed`: the GitHub half of each
   "both" entry and each "GitHub" entry of design § Correctness Properties from AC-1.1 to AC-4.2; D9's docstring test
   (first asserting that the parser holds the verb and a usage line names `issue search`; then the entry names every
@@ -87,34 +87,34 @@ suites reading the entry docstrings (`src/payload/test/test_github_api_call_dest
   and the four statements, each a constant of the test). — Files: src/payload/test/test_github_api_issue_search.py —
   Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-3.1, AC-3.2, AC-3.3,
   AC-4.1, AC-4.2, AC-5.1, AC-7.3, AC-7.4
-- [ ] 2.2 TEST: GL — the same with `FakeGitLab.script` (exact URLs in order; an unscripted request fails),
+- [x] 2.2 TEST: GL — the same with `FakeGitLab.script` (exact URLs in order; an unscripted request fails),
   `write_config` and `run_main`: the GitLab half and each "GitLab" entry, AC-3.1's all-system full `notes` page
   (exactly three requests) included; D9's docstring test, with 2.1's first assertions. — Files:
   src/payload/test/test_gitlab_api_issue_search.py —
   Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-2.2, AC-2.3, AC-2.4, AC-2.5, AC-2.6, AC-2.7, AC-3.1, AC-3.2, AC-3.3,
   AC-4.1, AC-4.2, AC-5.1, AC-7.3, AC-7.4
-- [ ] 2.3 TEST: PR — AC-1.3's property: for any item with any list of text matches, `github_item_hits` equals the
+- [x] 2.3 TEST: PR — AC-1.3's property: for any item with any list of text matches, `github_item_hits` equals the
   reference design § Correctness Properties gives. — Files: test/test_github_api_issue_search_properties.py —
   Validates: AC-1.3
-- [ ] 2.4 TEST: CC — AC-2.1's comparison of both entry scripts' `issue search` parsers (option strings, positionals,
+- [x] 2.4 TEST: CC — AC-2.1's comparison of both entry scripts' `issue search` parsers (option strings, positionals,
   dests, defaults, `nargs`, choices, required flags), each first asserted to hold the verb; AC-5.2's equivalent fakes
   and argv, with no `--kind` and with `--kind commit`, each forge inside its own `monkeypatch.context()`. — Files:
   src/payload/test/test_github_api_search_contract.py — Validates: AC-2.1, AC-2.2, AC-2.7, AC-5.2
-- [ ] 2.5 TEST: the `REFUSED_ARGV` row `issue search xx` in both marker modules. Red: each wrapper parses before its
+- [x] 2.5 TEST: the `REFUSED_ARGV` row `issue search xx` in both marker modules. Red: each wrapper parses before its
   guard, so the base exits 2 from argparse with no log record naming the marker (GitLab's no-config case: 2, not 1).
   Each module's sentence that its fake answers every `REFUSED_ARGV` request is restated to except this row. — Files: src/payload/test/test_github_wrapper_marker.py, src/payload/test/test_gitlab_wrapper_marker.py —
   Validates: UB-3
-- [ ] 2.6 IMPL: GitHub `_issue_search.py` per D2, D4, D7 and D8 (`GitHubSearchForge`, `github_item_hits`,
+- [x] 2.6 IMPL: GitHub `_issue_search.py` per D2, D4, D7 and D8 (`GitHubSearchForge`, `github_item_hits`,
   `cmd_issue_search`, `add_search_verb`, `ACCEPT_TEXT_MATCH`, `SEARCH_RESULT_CAP`; `Filters.admits` with `fold_labels`
   true); `claim.py` per D1 only. — Files: src/payload/scripts/github_api/commands/_issue_search.py,
   src/payload/scripts/github_api/commands/claim.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-2.2, AC-2.6,
   AC-3.2, AC-4.1, AC-4.2, AC-5.2
-- [ ] 2.7 IMPL: GitLab `_issue_search.py` per D2, D5, D7 and D8 (`GitLabSearchForge` with `search_type` `basic`,
+- [x] 2.7 IMPL: GitLab `_issue_search.py` per D2, D5, D7 and D8 (`GitLabSearchForge` with `search_type` `basic`,
   `gitlab_note_chunk_hits`, `search_issues`, `add_search_verb`; `Filters.admits` with `fold_labels` false); `issue.py`
   per D1 only. — Files: src/payload/scripts/gitlab_api/commands/_issue_search.py,
   src/payload/scripts/gitlab_api/commands/issue.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-2.2, AC-2.6,
   AC-4.1, AC-4.2, AC-5.2
-- [ ] 2.8 IMPL: D9's usage entry in both entry scripts' docstrings, `gitlab_wrapper.py`'s Exit codes paragraph naming
+- [x] 2.8 IMPL: D9's usage entry in both entry scripts' docstrings, `gitlab_wrapper.py`'s Exit codes paragraph naming
   10 for `issue search`, and the one sentence in the GitHub "Layout:" paragraph and above
   `gitlab_wrapper.COMMAND_DEST`; every existing line kept. — Files: src/payload/scripts/github_wrapper.py,
   src/payload/scripts/gitlab_wrapper.py — Validates: AC-7.3
