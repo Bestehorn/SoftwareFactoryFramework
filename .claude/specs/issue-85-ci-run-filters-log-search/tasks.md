@@ -13,10 +13,12 @@ Rules for every task:
   under test.
 - Red for the right reason, an assertion, never a collection or import error: a test reaches a module this change adds
   only inside its body — a contract copy loaded by path (`assert path.is_file()`, then
-  `importlib.util.spec_from_file_location`), `github_api.commands.ci_group` or `gitlab_api.commands.ci` imported with
-  `importlib.import_module` after an `assert` that its file exists — never at module level or in a `parametrize`
-  argument. A case through `main` needs nothing more: the base parser has no `ci`, so argparse exits 2 and the case's
-  exit-code and request assertions fail.
+  `importlib.util.spec_from_file_location`, the module registered in `sys.modules` before `exec_module` as
+  `test/test_forge_gitlab_layout.py` `_load_by_path` does), `github_api.commands.ci_group` or `gitlab_api.commands.ci`
+  imported with `importlib.import_module` after an `assert` that its file exists — never at module level or in a
+  `parametrize` argument. A case through `main` needs nothing more: the base parser has no `ci`, so argparse exits 2
+  and the case's exit-code and request assertions fail. The cases whose oracle is exit 2 with no request (AC-2.3's
+  value outside the vocabulary, AC-2.4's usage refusals) pass on the base by design.
 - No task edits `github_wrapper_fixtures.py` or `gitlab_wrapper_fixtures.py` (their `CASES` included),
   `github_api/commands/ci.py`, `gitlab_api/commands/pipeline.py`, or an existing assertion (UB-1 to UB-3); GH's cases
   stay outside `CASES`.
@@ -26,8 +28,12 @@ Rules for every task:
 
 ## Wave 1 — the forge-neutral contract and the caller texts
 
-Red and green: `python scripts/run_tests.py src/payload/test/test_github_api_ci_contract.py
-test/test_wrapper_verb_instructions.py`
+Red: `python scripts/run_tests.py src/payload/test/test_github_api_ci_contract.py
+test/test_wrapper_verb_instructions.py`. Green: the same, plus `test/test_setup_prompts_github_wrapper.py
+test/test_setup_prompts_gitlab_wrapper.py test/test_agent_rule_references.py test/test_post_activity_prompts.py
+test/test_session_title.py test/test_release_install_instructions.py test/test_no_ai_attribution_rule.py`, the two
+standard-library scans (`test/test_github_wrapper_coverage.py`, `test/test_gitlab_api_properties.py`) and
+`test/test_mypy_baseline.py`.
 
 - [ ] 1.1 TEST: CC — the two contract copies are byte-identical; on a fresh parser per verb, `add_runs_arguments` and
   `add_grep_arguments` hold D4's option strings, positionals and defaults (the four bounds included) and `--status` /
@@ -63,8 +69,9 @@ test/test_wrapper_verb_instructions.py`
 
 Red: `python scripts/run_tests.py src/payload/test/test_github_api_ci_group.py src/payload/test/test_gitlab_api_ci.py
 src/payload/test/test_github_api_ci_contract.py src/payload/test/test_github_wrapper_marker.py
-src/payload/test/test_gitlab_wrapper_marker.py`. Green: the same, plus F.2's suites, `test/test_mypy_baseline.py` and
-`test/test_instruction_corpus_budget.py`.
+src/payload/test/test_gitlab_wrapper_marker.py`. Green: the same, plus F.2's suites, `test/test_mypy_baseline.py`,
+`test/test_instruction_corpus_budget.py` and the two wrapper contract tests (`test/test_github_wrapper_contract.py`,
+`test/test_gitlab_wrapper_contract.py`, whose `test_the_map_names_*` read the map 2.8 edits).
 
 - [ ] 2.1 TEST: GH — through `main` on `FakeGitHub` (`enter_project`, `load_script`, `list_route`, `list_failure`,
   `job_log_routes`, `uncredentialed_route`, `redirect`), the recorded `GET` URLs asserted exactly and
@@ -110,7 +117,9 @@ src/payload/test/test_gitlab_wrapper_marker.py`. Green: the same, plus F.2's sui
 ## Wave 3 — the forge cases and the ledger row
 
 Run: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py` (each forge module
-collected, nothing skipped, the ephemeral repository or project only); the cases themselves run in F.1's jobs.
+collected, nothing skipped, the ephemeral repository or project only); the cases themselves run in F.1's jobs. No red
+capture: 3.1 and 3.2 are green by design (their verdict is F.1) and no IMPL of this wave pairs with them; one green
+capture declares 3.1, 3.2 and 3.3.
 
 - [ ] 3.1 TEST: `test/forge/forge_ci_search.py` on `ephemeral_repository`, wrapper runs only: the GitHub forge cases of
   design § Testing Strategy; nothing pushed. Green by design after wave 2; its verdict is F.1. — Files:
@@ -119,9 +128,9 @@ collected, nothing skipped, the ephemeral repository or project only); the cases
   test/forge_gitlab/forge_ci_search.py — Validates: AC-6.1, UB-5
 - [ ] 3.3 IMPL (the conductor's step, never a hand edit): the one findings-ledger row design § Residuals names
   (`.claude/commands/git-push.md`'s interim route `call actions/list-workflow-runs-for-repo --query head_sha=<sha>`;
-  after the promotion, `ci runs --sha` there and in `docs/ci-capacity-ladder.md` Rung 0), written from the main
-  checkout with `python scripts/memory_compile.py ledger add --subject … --finding … --evidence … --why …`. — Files:
-  docs/findings-ledger.md — Validates: none by criterion (design § Residuals)
+  after the promotion, `ci runs --sha` there and in `docs/ci-capacity-ladder.md` Rung 0), written in this worktree
+  with its `python scripts/memory_compile.py ledger add --subject … --finding … --evidence … --why …` and committed
+  with wave 3, before the push. — Files: docs/findings-ledger.md — Validates: none by criterion (design § Residuals)
 
 ## Final
 
@@ -130,7 +139,7 @@ collected, nothing skipped, the ephemeral repository or project only); the cases
   and gitlab.com on the change's pull request; their success is the end-to-end evidence (the log download is proven
   on the fakes only, `requirements.md` § Residuals). — Files: test/forge/forge_ci_search.py,
   test/forge_gitlab/forge_ci_search.py — Validates: AC-6.1, UB-5
-- [ ] F.2 TEST (regression, writes nothing): unedited, green on every wave's green run and in CI's `tests` leg — UB-1
+- [ ] F.2 TEST (regression, writes nothing): unedited, green on wave 2's green run and in CI's `tests` leg — UB-1
   `test/test_github_wrapper_fork_parity.py`, `src/payload/test/test_github_wrapper_compat.py`,
   `src/payload/test/test_gitlab_wrapper_compat.py`; UB-2 the `wait-run` golden cases and
   `test_gitlab_wrapper_compat.py` `test_pipeline_wait_exit_codes`; UB-3 `src/payload/test/test_github_api_call.py`,
