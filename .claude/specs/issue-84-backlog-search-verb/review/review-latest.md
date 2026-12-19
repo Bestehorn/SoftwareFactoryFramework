@@ -78,3 +78,33 @@ the branch, as GitLab's helper does), C2 (the Testing Strategy forge row lists `
 `forge_subcommands.py`); spec D (AC-2.5 names the date and date-time forms D3 accepts instead of "not ISO 8601").
 
 Rejected or downgraded: devops C's `is:pr` citation (superseded by B3).
+
+## Iteration 2 dispositions (the author's revision, committed as affd6c6)
+
+B1 (written with `is:pull-request`, per B3), B2, B3, B4 (D2: each search an iterator over pages, one possibly empty
+list of hits per page; D6 unchanged), B5 (`Filters.admits(fold_labels=)`, true on GitHub, false on GitLab; GitLab's
+`app/models/label.rb` and `issue.py` checked; AC-1.4 states no case and stays) applied as proposed. Every C/D applied:
+devops C as restated (symfony/flex f96b8bf), best-practice C1, standards C1, C2, spec D (AC-2.5's form); requirements'
+change history cites DL-006.
+
+## Iteration 3 (delta b74ea62..affd6c6) — combined 0 A, 1 B; NOT-TEST-READY (28 COVERED, 1 GAP: AC-3.1)
+
+| Lane | Verdict |
+|---|---|
+| test-architect | NOT-CLEAN (0 A, 1 B) |
+| spec-review-agent, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer | CLEAN |
+
+All iteration-2 findings resolved at their fix sites (every lane). Surviving B:
+
+| Id | Finding | Source |
+|---|---|---|
+| B1 | no case fails on an adapter that skips an all-dropped page: add to the AC-3.1 example the GitLab case with no `--kind` and `--limit 1` — `issues` and `merge_requests` one hit each, the `notes` first page full (`MAX_PER_PAGE` notes), naming a next page and holding only system notes; the recorded requests are exactly those three pages | test-architect B1 |
+
+C/D to apply in the same pass: test-architect D1 (the `Filters.admits` property runs both `fold_labels` values);
+spec C1, taking its first option (D5: `registry.pages` yields items, not pages, so each GitLab item scope yields one
+list per answered item, and a notes list is D5's chunk; the AC-3.1 GitLab example's fake pages follow it — the
+conductor's choice, the simpler of the two and consistent with B1's full-page note); spec C2 (delete "(`<slug>[bot]`
+for an app)" from D3; one Residuals line for GitHub App authors); standards D1 ("as `issue.py` `_verify_claim`
+compares labels").
+
+Iteration 4 is the cap for tier M: the full panel reviews the delta once more.
