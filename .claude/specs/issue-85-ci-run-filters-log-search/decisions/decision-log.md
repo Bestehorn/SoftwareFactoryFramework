@@ -1,0 +1,47 @@
+# Decision Log
+
+## DL-001 — 2026-12-19T10:05:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M, as filed: two new verbs on two wrappers with one contract and a naming and exit-code choice.
+**Driver:** `proportionality.md` (a feature across components with a design choice); issue #85 `## Ask`.
+**Alternatives considered:** S (rejected: new interfaces on two wrappers).
+**Evidence:** issue #85 body; `src/payload/scripts/github_api/commands/ci.py` `cmd_list_runs`.
+**Artifacts touched:** prompt.md
+
+## DL-002 — 2026-12-19T10:05:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Decide the issue's three open questions per the convenience-layer report's recommendations, narrowed to
+the new verbs: a `ci` noun group on both wrappers (decision 5), the report's exit-code table for the new verbs only
+(decision 4), this issue as its own spec (decision 11). Existing verbs are untouched.
+**Driver:** issue #85 `## Open questions`; `continuous-work.md` (reversible decisions are decided, not asked); an
+unreleased verb's name and codes change freely until a release.
+**Alternatives considered:** asking the operator (the /auto-work run is unattended); new options on `list-runs`
+(rejected: `test/test_github_wrapper_fork_parity.py` pins the flat names' parsers to the fork).
+**Evidence:** `docs/reports/forge-convenience-layer-2026-11-29.md` §3.2 (flat names pinned), §3.9, §5 principle 4,
+§6 decisions 4, 5, 11.
+**Artifacts touched:** prompt.md
+
+## DL-003 — 2026-12-19T10:40:00Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** Defer the red-run forge cases: ship the run-free forge cases now, record the red-run part on the issue
+as a deferral routed to a ledger row, naming the operator-only grants it needs.
+**Driver:** both suites forbid CI in their repositories by design; the GitHub test token lacks Workflows write;
+gitlab.com shared runners need card verification. A grant is the operator's, and adding the case later is reversible.
+**Alternatives considered:** asking the operator now (the run is unattended; nothing else waits on it); changing the
+shared fixtures' no-CI invariant (breaks `test_no_workflow_has_run` / `test_no_pipeline_has_run`).
+**Evidence:** `docs/forge-suite.md` token table ("Not needed: Workflows"); `test/forge/ephemeral.py` `fetch_seed`;
+`test/forge_gitlab/ephemeral.py` `fetch_seed`; about.gitlab.com/pricing (card required for shared runners).
+**Artifacts touched:** issue #85 comment; requirements.md `## Residuals`
+
+## DL-004 — 2026-12-19T11:50:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Accept the design's choices D1–D9 for review: verbs `ci runs` and `ci grep`; the forge-neutral half as
+two byte-identical `_ci_contract.py` copies pinned by a test; one vocabulary with exit 5 for a value a forge lacks;
+lines matched after normalisation; GitHub steps attributed by the steps' time windows, GitLab by section markers.
+**Driver:** requirements.md AC-1.1–AC-7.2; a project installs only its host's package (setup prompts Part 5.3, 6.2),
+so a shared module would be a new install step the ask does not cover.
+**Alternatives considered:** `ci logs` / `ci search` for the search (reserved meaning / suggests a forge-side search);
+one shared module outside both packages (new install step); GitHub `##[group]` markers as steps (a real log opens
+several groups inside one step).
+**Evidence:** design.md D1, D2, D3, D7; `.claude/specs/issue-11-gitlab-forge-tests/evidence/regress/ci-45362306563-4273cbb.txt`.
+**Artifacts touched:** design.md
