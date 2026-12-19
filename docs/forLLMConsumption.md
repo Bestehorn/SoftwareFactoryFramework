@@ -42,7 +42,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   refuses, exit 2 and nothing sent, a record that deletes, moves, archives or changes the visibility of the
   repository, deletes a branch, tag, release, webhook, issue comment or workflow run, writes a repository secret, or
   replaces an issue's label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a
-  call whose `repo` is an `sff-test-*` repository is sent. Installed here since v2026.11.26:
+  call whose `repo` is an `sff-test-*` repository is sent. The `ci` group (`commands/ci_group.py`) holds `ci runs`
+  (the runs `--workflow`, `--branch`, `--sha`, `--event`, `--status`, `--actor` and the created range select, at most
+  `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular expression matches, with their job and
+  step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and `--max-bytes`), each printing one JSON document; their
+  parser, vocabulary and documents are `commands/_ci_contract.py`, byte-identical in `github_api/` and `gitlab_api/`,
+  so both wrappers take the same arguments and print the same documents. Installed here since v2026.11.26:
   `scripts/github_wrapper.py` is the product wrapper of the release `.claude/FRAMEWORK_COMMIT` pins (`CLAUDE.md` "This
   project").
 - `src/payload/scripts/gitlab_api/` — the package of the product GitLab wrapper, copied with its entry script
@@ -68,7 +73,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   each document against `graphql/`. `call` refuses, exit 2 and nothing sent, a record that deletes, moves or changes
   the visibility of the project, deletes a branch, tag, release or project webhook, moves an issue, or replaces its
   label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a call whose `id` is a
-  `<namespace>/sff-test-*` project is sent. Not installed here: the repository is on GitHub (`config/toolchain.json`).
+  `<namespace>/sff-test-*` project is sent. The `ci` group (`commands/ci.py`) holds `ci runs` (the pipelines the
+  same run filters select, at most `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular
+  expression matches, with their job and section), on the parser, vocabulary and documents of the GitHub wrapper's:
+  `commands/_ci_contract.py`, a byte-identical copy of `github_api/commands/_ci_contract.py`. Not installed here: the
+  repository is on GitHub (`config/toolchain.json`).
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,

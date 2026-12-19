@@ -27,8 +27,9 @@ classify EVERY non-successful job:
 Two traps, both measured on a real implementation: **(D) mimics (B) byte-for-byte** and is
 distinguished ONLY by `conclusion`, so classify on `conclusion` FIRST; and **(C) mimics (B)** too, so
 a fallback-prefixed label must never be read as evidence about the HOSTED quota — that confusion is
-how the recovery path becomes unreachable. Quote the `runner_name=… labels=… steps=N` lines
-verbatim. "CI won't go green" is never the evidence.
+how the recovery path becomes unreachable. Quote the `get-jobs` lines verbatim, with the suffixes it
+prints: `[runner=<name> labels=<labels>]` (`runner=(none)` for an empty name, `labels=-` for none)
+and `[steps=<n>]`. "CI won't go green" is never the evidence.
 
 ## Rung 1 — is the CodeBuild fallback ALREADY IMPLEMENTED? Then USE it
 

@@ -9,6 +9,29 @@ Usage:
         # distinct from the wrapper's own 1 (API error), 2 (usage), 3 (claim-check unclaimed).
         # Agents run it AFTER the unblocked work, in the FOREGROUND, bounded
         # (parallel-by-default.md) — never `sleep` in a tool call.
+    python scripts/gitlab_wrapper.py ci runs --sha <sha> --branch main --limit 5   # the pipelines, newest first
+        # Run filters, each optional, the same on both wrappers: --workflow W (a pipeline name; one no pipeline
+        # carries lists nothing), --branch B (the ref), --sha SHA, --event NAME (the pipeline source) and
+        # --status NAME (vocabulary names, --help lists them), --actor LOGIN (the username), --created-from TIME and
+        # --created-to TIME (ISO 8601; a trailing Z or no offset is UTC, a date its midnight). --limit N: the most
+        # pipelines printed (default 10). Prints {"runs": [{"id", "workflow", "branch", "head_sha", "event",
+        # "status", "created_at", "url"}], "cut": null | "--limit"}, the cut "--limit" when more pipelines match.
+        # Exit 0, also when no pipeline matches ({"runs": [], "cut": null}); 1 an API error, nothing printed; 2 a
+        # usage error, nothing sent; 5 an --event or --status name GitLab has no value for, nothing sent.
+    python scripts/gitlab_wrapper.py ci grep PATTERN [RUN_ID ...] --failed-only --context 2   # search the job logs
+        # PATTERN: a Python regular expression searched in each log line, its timestamp header, section markers and
+        # colour codes removed. RUN_ID ...: the pipelines searched, in the order given, never with a run filter;
+        # none given, the pipelines the run filters of ci runs select (--workflow, --branch, --sha, --event,
+        # --status, --actor, --created-from, --created-to), and with none of those, the newest pipeline. Scopes:
+        # --job REGEX (the jobs whose name it searches), --step REGEX (the lines of the sections whose name it
+        # searches), --failed-only (the failed jobs). --context N: the lines printed before and after each hit
+        # (default 0). Bounds, integers from 1: --max-runs N (pipelines searched, default 1), --max-jobs N (job logs
+        # requested, default 50), --max-hits N (hits printed, default 100), --max-bytes N (log bytes read, default
+        # 50000000). Prints {"hits": [{"run_id", "job_id", "job", "step", "line", "text", "before", "after"}],
+        # "unretrievable": [{"run_id", "job_id", "job", "http_status", "message"}], "cut": [the bounds that stopped
+        # the search]}. Exit 1 when a job log could not be read (it is listed in unretrievable and the search goes
+        # on) or another request failed; else 0 when a hit is printed, 10 when none is; 2 a usage error, nothing
+        # sent; 5 as ci runs. A cut never changes the exit code.
     python scripts/gitlab_wrapper.py issue list
     python scripts/gitlab_wrapper.py issue list --state opened --assignee "*" --labels in-progress
         # --state opened|closed|all; --assignee <username>, "*" (any assignee) or none (no assignee)
@@ -106,6 +129,7 @@ error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wa
 accepted, 4 refused with the reason printed); on a host that is not the queue's (config/delivery.json `host`) they
 refuse with 2. Results go to standard output (JSON, or the job traces of `pipeline log`); diagnostics go to standard
 error.
+The `ci` verbs (above) add 5 (`ci runs` and `ci grep`: a value GitLab cannot express) and 10 (`ci grep`: no match).
 
 Credentials: config/gitlab.json (gitignored; copy config/gitlab.json.template and fill in real values), and nothing
 else: no environment variable is read. Its keys:

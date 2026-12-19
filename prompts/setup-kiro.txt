@@ -1089,13 +1089,14 @@ Required minimum subcommands:
 
 GitHub: `list-workflows`, `list-runs`, `get-run`, `get-jobs`,
 `get-logs` (must strip `Authorization` header before following the
-302 redirect to Azure Blob Storage), `rerun`, `cancel`, `create-pr`,
-`list-issues`, `get-issue`, `get-issue-comments`, `comment-issue`,
-`update-issue`, `create-issue`, `reopen-issue`.
+302 redirect to Azure Blob Storage), `rerun`, `cancel`, `ci runs`,
+`ci grep`, `create-pr`, `list-issues`, `get-issue`,
+`get-issue-comments`, `comment-issue`, `update-issue`, `create-issue`,
+`reopen-issue`.
 
-GitLab: `pipeline status`, `pipeline log`, `issue create`,
-`issue list`, `issue show`, `issue close`, `issue reopen`,
-`label list`, `label create`, the issue-notes read
+GitLab: `pipeline status`, `pipeline log`, `ci runs`, `ci grep`,
+`issue create`, `issue list`, `issue show`, `issue close`,
+`issue reopen`, `label list`, `label create`, the issue-notes read
 `call plan#list-all-issue-notes`, and the checklist route
 `call plan#update-an-issue` (the edited description).
 
@@ -2714,7 +2715,8 @@ is a rule violation, not a shortcut.
 
 Duration is NOT the signal and is forbidden as one: an unresolvable
 action reference fails in ~9 seconds with an empty log archive, which
-looks identical. Fetch the per-job listing WITH per-step detail
+looks identical. Find the run of the head SHA with `ci runs --sha <sha>`.
+Fetch the per-job listing WITH per-step detail
 (`get-jobs <run-id> --show-steps --show-runner`; the terse form cannot
 distinguish these) and classify EVERY non-successful job:
 
@@ -2730,8 +2732,10 @@ byte-for-byte** and is distinguished ONLY by `conclusion`, so classify on
 `conclusion` FIRST; and **(C) mimics (B)** too, so a fallback-prefixed
 label must never be read as evidence about the HOSTED quota — that
 confusion is how the recovery path becomes unreachable. Quote the
-`runner_name=… labels=… steps=N` lines verbatim. "CI won't go green" is
-never the evidence.
+`get-jobs` lines verbatim, with the suffixes it prints:
+`[runner=<name> labels=<labels>]` (`runner=(none)` for an empty name,
+`labels=-` for none) and `[steps=<n>]`. "CI won't go green" is never
+the evidence.
 
 ## Rung 1 — is the CodeBuild fallback ALREADY IMPLEMENTED? Then USE it
 
@@ -4384,7 +4388,8 @@ it reports; never `--no-verify`.
 Determine host from `git remote get-url origin`. Use the project's
 wrapper script (`scripts/github_wrapper.py` or `scripts/gitlab_wrapper.py`)
 to fetch CI status — never `gh`/`glab`/`curl` (see
-`use-git-wrapper-scripts.md`).
+`use-git-wrapper-scripts.md`). The run of the pushed commit is
+`ci runs --sha <git rev-parse HEAD>` (the same verb on both wrappers).
 
 Wait for the pipeline to terminate. Apply the no-output-shortening rule to
 every command. CI is where this project's test suite runs, and it is built not
@@ -4393,7 +4398,9 @@ first thing wrong.
 
 If the pipeline failed:
 1. Retrieve the logs of EVERY non-successful job and enumerate every failing
-   test and check before changing anything.
+   test and check before changing anything. Beside those complete logs,
+   `ci grep <pattern> <run_id> --failed-only` finds each failing line with
+   its job and step.
 2. Group them by root cause and record `N failures across M jobs → K root
    causes`.
 3. Fix every group (consult MCP doc servers and project docs as appropriate),
