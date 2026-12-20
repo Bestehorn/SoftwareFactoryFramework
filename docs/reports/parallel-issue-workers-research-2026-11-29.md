@@ -450,6 +450,10 @@ so a ledger-only conflict still blocks PR CI.
 
 ### Decisions for you
 
+Decided 2026-12-19: the operator answered these 13 decisions and three more, one at a time; the questions, the
+verbatim answers and what each settled are in `docs/reports/fleet-keeper-design-2026-12-04.md` §9. The list below is
+the question set as first asked.
+
 1. **Where the keep-alive loop lives.** (Recommended) Stdlib dispatcher plus thin `/fleet-work`: unattended, no
    coordination tokens, Kiro parity. · LLM coordinator on desktop child sessions: cannot refill slots unattended. ·
    Agent-view daemon (the fallback): research preview; with `bgIsolation: "none"` a session "still asks before
