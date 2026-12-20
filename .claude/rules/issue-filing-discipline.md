@@ -49,7 +49,7 @@ findings sharing a root cause = ONE issue that removes the cause).
 ## Filing mechanics
 
 Delegate the filing to the **issue-intake agent** (it investigates, dedupes, and writes
-the structured body); call the wrapper's `create-issue` yourself only when intake is
+the structured body); call the wrapper's `create-issue` / `issue create` yourself only when intake is
 unavailable — producing the same body. Every filed body carries these lines near the top
 (the `PreToolUse` gate `issue-filing-gate` blocks a create call missing
 them):

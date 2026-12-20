@@ -10,8 +10,13 @@ wrapped in an object" names none of them) -- but ``issues/get-issue-artifact``: 
 ``versions`` are the paged list, so it is declared ``Paging.NONE`` and sends one request, ``page`` and ``per_page``
 among its query names (#32 DL-004). Every other record sends one request.
 
-Every record but ``issues/create`` is sent by ``call <operation-id>`` (#28), which refuses that one and names the
-subcommand that sends it. The compatibility commands that send records of the family, by D5's table:
+``call <operation-id>`` (#28) sends every record of the family but ``issues/create``, which it refuses by
+``commands/call.py`` ``GATED_OPERATIONS``, naming the subcommand that sends it, and the family's records of
+``DESTRUCTIVE_OPERATIONS`` (issue #79), refused unless the test marker is set and the call's ``repo`` is an
+``sff-test-*`` repository: ``issues/delete-comment``, which deletes a comment; ``issues/set-labels`` and
+``issues/remove-all-labels``, which replace or remove the issue's whole label set; and ``issues/update`` when the call
+gives ``labels``, which replaces the whole label set, the refusal naming ``update-issue``, the subcommand that sends
+it. The compatibility commands that send records of the family, by D5's table:
 
 - ``list-issues``: ``issues/list-for-repo``, followed by ``link``;
 - ``get-issue``, ``get-issue-comments``: ``issues/get``; ``issues/list-comments``, every page by ``link``;
@@ -19,7 +24,7 @@ subcommand that sends it. The compatibility commands that send records of the fa
   ``issues/update``;
 - ``reopen-issue``, ``checklist``: ``issues/get``, ``issues/update``;
 - the claim commands, with ``users/get-authenticated``: ``start-issue`` (``issues/get``, ``issues/add-labels``,
-  ``issues/add-assignees``), ``release-issue`` (``issues/get``, ``issues/update``, ``issues/remove-assignees``),
+  ``issues/add-assignees``), ``release-issue`` (``issues/get``, ``issues/remove-label``, ``issues/remove-assignees``),
   ``claim-check`` (``issues/get``), and ``label-add``, ``label-remove``, ``assign`` (``issues/add-labels``,
   ``issues/remove-label``, ``issues/get``, ``issues/add-assignees``, ``issues/remove-assignees``).
 
