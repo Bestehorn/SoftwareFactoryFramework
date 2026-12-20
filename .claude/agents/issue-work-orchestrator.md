@@ -173,20 +173,28 @@ go through the project's wrapper script (`scripts/github_wrapper.py` or
 `scripts/gitlab_wrapper.py`) — never `gh`/`glab`/raw curl unless the project explicitly
 allows it (binding: `use-git-wrapper-scripts`); local-only git is run directly.
 
-Subcommands you rely on (the setup prompt mandates these; if a subcommand is missing,
-STOP and report it as a required wrapper extension rather than falling back to `gh`):
-list-issues (with state/assignee/label filters), get-issue, get-issue-comments,
-comment-issue, update-issue (title/description only for the claim — see below),
+Subcommands you rely on (the setup prompt mandates these; if a listed subcommand is missing,
+STOP and report it as a required wrapper extension rather than falling back to `gh`), each
+GitHub verb with its GitLab spelling or `call` record in parentheses:
+list-issues with state/assignee/label filters (`issue list`), issue search (`issue search`),
+get-issue (`issue show`),
+get-issue-comments (`call plan#list-all-issue-notes`), comment-issue (`issue comment`),
+update-issue (`call plan#update-an-issue`; title/description only for the claim — see below),
+create-issue (`issue create`), reopen-issue (`issue reopen`), checklist (`call plan#update-an-issue`
+with the edited description),
 **the in-progress claim commands: `issue start` (idempotent, fail-closed claim),
 `issue release`, `issue claim-check`, and the additive `issue label-add`/`issue
 label-remove`/`issue assign`** (GitHub `start-issue`/`release-issue`/`claim-check`),
-plus best-effort start/end date, time-spent, parent/epic link, and checklist-item
-toggle, create-pr, get-pr / get-pr-checks, the blocking `wait-run` (GitLab `pipeline wait <id> --timeout-seconds 540`), and — by the
-delivery mode — `enqueue-pr` / `dequeue-pr` / `queue-status` (merge steward) or approve-pr / merge-pr /
-delete-remote-branch (direct merge), plus list-runs/get-run/get-logs. NEVER set the in-progress label via a whole-set
+create-pr (`mr create`, then `call ai-coding#update-a-merge-request` for the description), get-pr /
+get-pr-checks (`mr get` / `mr checks`), the blocking `wait-run` (`pipeline wait <id> --timeout-seconds 540`),
+and — by the delivery mode — `enqueue-pr` / `dequeue-pr` / `queue-status` (merge steward, both hosts) or
+approve-pr / merge-pr / delete-remote-branch (`mr approve` / `mr merge` / `delete-branch`; direct merge),
+plus list-runs/get-run/get-logs (`pipeline status` / `call verify#retrieve-a-single-pipeline` /
+`pipeline log`), and `ci runs` and `ci grep` (one spelling on both hosts: the runs filtered by head SHA,
+branch or workflow; a pattern searched in the job logs of a run). NEVER set the in-progress label via a whole-set
 `update-issue --labels` replace (it drops other labels) — always claim via `issue start`
-and change labels via the additive primitives. Per the issue-tracking rule, use whatever
-metadata/checklist subcommands the host supports and skip cleanly what it does not.
+and change labels via the additive primitives. Only the start/end dates, the time spent and the
+parent/epic link are skipped where the host lacks them (the issue-tracking rule).
 
 # Merging (mandatory delegation to code-merge-reviewer)
 
@@ -581,7 +589,9 @@ descriptive message.
    suite if CI-OUTAGE MODE is declared.
 4. **Open the PR** via `create-pr` (base = main, head = branch, body naming the issue with `Refs #X` —
    never `Closes`/`Fixes` when `verification` is `watcher`, or the host closes it at landing, before the
-   deploy check — and linking the fix doc/evidence). Record `PR` (that field name). The PR title and body describe the
+   deploy check — and linking the fix doc/evidence); GitLab `mr create` takes no description, so write that
+   body after it with `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> -f description=<body>`.
+   Record `PR` (that field name). The PR title and body describe the
    change, root cause, fix, and evidence ONLY (`no-ai-attribution.md` — strip any
    auto-added trailer).
 5. **`merge: direct` only — approve + merge per authority.** (`merge: steward`: skip to step 6, then
@@ -598,12 +608,14 @@ descriptive message.
    the approval.
 6. **Wait for the PR's CI in the FOREGROUND, bounded, and fix a red run in ONE pass**
    (`ci-owns-the-test-suite.md`, `parallel-by-default.md`). The DOCUMENT note and the docs are already
-   written, so run the wrapper's blocking wait (`wait-run <id> --timeout-seconds 540` / `pipeline wait <id>
+   written, so run the wrapper's blocking wait on the run of the head, whose id `ci runs --sha <head sha>`
+   prints (`wait-run <id> --timeout-seconds 540` / `pipeline wait <id>
    --timeout-seconds 540`, Bash timeout 600000), re-issued while it exits 11 — never a `sleep` in a tool
    call, never a background task you then wait for. Then read the verdict via `get-pr-checks` /
    `get-logs`. A red run is the COMPLETE list of what is wrong:
    retrieve the COMPLETE logs of EVERY non-successful job and enumerate every failure
-   BEFORE changing anything; group by root cause and record `N failures across M jobs →
+   BEFORE changing anything — `ci grep <pattern> <run_id> --failed-only` finds each failing line with its job
+   and step beside that read, never instead of it; group by root cause and record `N failures across M jobs →
    K root causes` as a `DL-NNN` entry; fix EVERY group at root cause in the worktree
    (researched, no workarounds), committing as you go; then push ONCE and re-monitor —
    fixing one failure per push is forbidden. Loop until CI is green and record how many runs it took;
@@ -639,8 +651,9 @@ descriptive message.
 3. Post the hand-off note: the landing (`landed <sha>`), the evidence path, what the post-deploy check must
    show. Append `Phase: DONE` + `Status: COMPLETED` to `workflow_state.md`.
 4. Clean up as MERGE_CLEANUP step 2 (nothing unpushed — asserted; venv first; worktree; local branch); the PR
-   landed, so its remote branch goes (`delete-remote-branch` unless the host's delete-on-merge removed it). KEEP
-   the tracker claim until the watcher verifies the issue. Release the local lock ("Run registry & locks").
+   landed, so its remote branch goes (`delete-remote-branch` / `delete-branch` unless the host's delete-on-merge
+   removed it). KEEP the tracker claim until the watcher verifies the issue. Release the local lock ("Run
+   registry & locks").
 5. Drop X from the session title ("Session title"). Single issue: `CronDelete` the run watchdog, APPEND `Phase: HANDED_OFF`, run the close-out, then the SESSION
    verdict with the issue as a `landed — deploy check pending` row. Loop: mark it `handed off` in
    `issue_queue.md`, append a `DL-NNN`, append `Phase: LOAD_ISSUES` (never a terminal value: this loop goes on)
@@ -648,8 +661,8 @@ descriptive message.
    whole of a follow-up.
 
 ## MERGE_CLEANUP
-After the PR is merged and the remote branch is deleted (`delete-remote-branch` if the
-host didn't auto-delete):
+After the PR is merged and the remote branch is deleted (`delete-remote-branch` / `delete-branch`
+if the host didn't auto-delete):
 1. **Confirm the merge landed WITHOUT touching the local `main`** (main-checkout-free).
    `git fetch origin --prune --no-auto-gc`, then assert the merge is on the remote
    trunk: `git merge-base --is-ancestor <merge-sha> origin/<main>`. Do NOT
@@ -671,7 +684,8 @@ host didn't auto-delete):
    `current_issue` key — `run-identity.md` §1).
 4. **Post-merge CI on the trunk (`verification: session` only) — this is where the end-to-end check
    runs.** Wait for the trunk pipeline in the FOREGROUND, bounded and re-issued, via the wrapper's blocking
-   wait (under `verification: watcher` the run is HANDED_OFF instead and never waits for this). Its deploy and
+   wait (under `verification: watcher` the run is HANDED_OFF instead and never waits for this); the trunk
+   run is the one `ci runs --sha <merge-sha> --branch <main>` prints. Its deploy and
    post-deploy stage execute the committed end-to-end script (`always-test-e2e.md`); the
    verdict on the merged SHA is the E2E evidence — record the run id in the RESOLVE note.
    You never deploy a branch to the shared environment yourself, never hold a deploy lock
@@ -720,11 +734,13 @@ Then reply with the SESSION verdict below — it is the whole of the final messa
 
 # Session title (Claude desktop app)
 
-The session's title names the issues it is working on, so the operator can tell sessions apart in the
-sidebar. Rename THIS session with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`; a deferred
-tool is loaded first with `ToolSearch` `select:mcp__ccd_session_mgmt__set_session_title`) each time the set
-below changes, and at no other time. Only the main session can rename itself, so never delegate it. A
-session without the tool (the CLI, Kiro) skips this section.
+The session's title names the issues it is working on and what it is doing with them, so the operator can tell
+sessions apart in the sidebar and see where each stands. `.claude/docs/session-title.md` is the rule every main
+session follows — the form `<subject> · <activity>`, the tool and its `ToolSearch` load, and the kept properties
+(never delegated; the last rename before the close-out, none after the SESSION verdict; a declined rename is not a
+blocker and never a question; a session without the tool, the CLI or Kiro, skips this section). This section is its
+issue-work part: rename THIS session with `mcp__ccd_session_mgmt__set_session_title` (`session_id: "self"`) each
+time the set or the activity below changes, and at no other time.
 
 - **The set** — every issue this session CLAIMED whose work here has not finished. An issue joins when its
   claim succeeds (SELECT step 4; `/work-issue` Step 2) and leaves when it is closed (RESOLVE) or landed and
@@ -732,23 +748,26 @@ session without the tool (the CLI, Kiro) skips this section.
   A queued, returned or escalated issue stays. Filing an issue does not add it; claiming it does. After
   every change APPEND `SESSION_ISSUES:` with the whole set, ascending and space-separated (`none` when
   empty; the last value wins), to `resume_state.md`, so a compaction or a new process keeps it.
-- **The title** — the ids as the wrapper names them, without `#`, ascending, joined by `, `:
+- **The subject** — the ids as the wrapper names them, without `#`, ascending, joined by `, `; the title adds the
+  activity while an issue is in the set:
 
-  | Mode | Set | Title |
-  |---|---|---|
-  | `SINGLE_ISSUE` (`/work-issue`) | 77 | `Issue 77` |
-  | `SINGLE_ISSUE` | 77 and 80 | `Issues 77, 80` |
-  | `SINGLE_ISSUE` | empty: its last issue, 77, finished | `Issue 77 — done` |
-  | `AUTO` (`/auto-work`) | 12, 15 and 19 | `Auto-Work 12, 15, 19` |
-  | `AUTO` | empty, between two issues | `Auto-Work` |
-  | `AUTO` | empty at DONE | `Auto-Work — done` |
-  | `ISSUE_LOOP` (`/issues-work`) | as `AUTO`, with `Issues-Work` | `Issues-Work 12, 15` |
+  | Mode | Set | Subject | While working |
+  |---|---|---|---|
+  | `SINGLE_ISSUE` (`/work-issue`) | 77 | `Issue 77` | `Issue 77 · CI` |
+  | `SINGLE_ISSUE` | 77 and 80 | `Issues 77, 80` | `Issues 77, 80 · 80 spec` |
+  | `SINGLE_ISSUE` | empty: its last issue, 77, finished | `Issue 77 — done` | — |
+  | `AUTO` (`/auto-work`) | 12, 15 and 19 | `Auto-Work 12, 15, 19` | `Auto-Work 12, 15, 19 · 19 queued` |
+  | `AUTO` | 12 and 15 | `Auto-Work 12, 15` | `Auto-Work 12, 15 · 15 implementing` |
+  | `AUTO` | empty, between two issues | `Auto-Work` | `Auto-Work · selecting` |
+  | `AUTO` | empty at DONE | `Auto-Work — done` | — |
+  | `ISSUE_LOOP` (`/issues-work`) | as `AUTO` | `Issues-Work 12, 15` | `Issues-Work 12, 15 · 12 CI` |
 
-- **Timing.** Rename before the close-out, never after the SESSION verdict: on `SESSION: CAN CLOSE` the
-  archive is the turn's last call.
-- **A refused rename is not a blocker.** The app asks the operator before it replaces a title they typed and
-  declines where nobody can approve; a decline or an error changes nothing else — keep working, keep
-  `SESSION_ISSUES` current, and rename again only when the set next changes. Never ask about the title.
+- **The activity** — the phase of the issue the session is on now, in the doc's words: LOAD_ISSUES and SELECT
+  `selecting`; PREPARE, CLASSIFY and FIX while the spec is written `spec`; the spec's review loop `spec review`;
+  FIX's waves `implementing`; PROOF_GATE `verifying`; DOCUMENT, and PR until its CI is green, `CI`; QUEUE
+  `queued`; the direct merge, its trunk run and MERGE_CLEANUP `merging`; `needs you` while `AWAITING_USER` holds a
+  reason. With more than one issue in the set the activity names its issue first (`15 implementing`). HAND_OFF and
+  RESOLVE take the issue out of the set, so a finished single issue reads `Issue 77 — done` before the close-out.
 
 # The SESSION verdict (the fixed final message — every exit)
 

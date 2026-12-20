@@ -51,9 +51,15 @@ commits to, creates, moves or renames a branch, creates issues (issue #28 design
 issue into another repository (issue #30 design D5), saying that no subcommand sends it. Then, for a REST record: an
 ID no record declares (``registry.lookup``); a raw body for a record whose ``content_type`` is ``None``
 (``refuse_raw_body``), in a message naming the ID and ``--input`` and saying that its body is given with ``-f``/``-F``;
-and a call that gives a path, query or body name the record does not document or leaves a path parameter without a
-value, in one message naming each such name with its kind, each missing path parameter, then the record's documented
-path, query and body parameters (``check_call``). A record whose body names hold ``*`` (``registry.ANY_BODY_NAME``,
+once the path values are known, a record of ``DESTRUCTIVE_OPERATIONS`` (issue #79 design D1, D2: one that deletes,
+moves, archives or changes the visibility of the repository, deletes a branch, tag, release, webhook, issue comment or
+workflow run, writes a repository secret, or replaces an issue's label set), or one called with a body member its entry
+names, in a message naming the ID, the gated members given, why, and the subcommand that sends it or that none does
+(``refuse_destructive``), unless the test marker (``-X sff_test_marker``) is set and the call's ``repo``, given or the
+origin's, is an ``sff-test-*`` repository (``marker_exception``, design D3); and a call that gives a path, query or
+body name the record does not document or leaves a path parameter without a value, in one message naming each such
+name with its kind, each missing path parameter, then the record's documented path, query and body parameters
+(``check_call``). A record whose body names hold ``*`` (``registry.ANY_BODY_NAME``,
 issue #14 AC-4) takes any body name; its path and query names are checked as any record's. For a GraphQL record: an
 ID no record of ``graphql_only.py`` declares, or one declared twice (``registry.graphql_lookup``); a raw body, which no
 GraphQL record takes (``refuse_graphql_raw_body``), in a message naming the ID and ``--input`` and saying that its
@@ -87,10 +93,17 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Collection, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Collection, Dict, FrozenSet, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from github_api import registry
-from github_api.commands._common import EXIT_REFUSED, print_bytes, print_json
+from github_api.commands._common import (
+    EPHEMERAL_REPOSITORY_PREFIX,
+    EXIT_REFUSED,
+    FIELD_LABELS,
+    marker_set,
+    print_bytes,
+    print_json,
+)
 from github_api.registry import GraphQLOperation, Paging, RestOperation
 from github_api.transport import Transport
 
@@ -167,6 +180,70 @@ GATED_OPERATIONS: Mapping[str, Optional[str]] = MappingProxyType(
 GATED_NOT_SENT = frozenset({"pulls/merge-async", "graphql/enablePullRequestAutoMerge"})
 #: The end of a refusal whose subcommand sends the refused record itself.
 SENDS_IT = ", which sends it"
+#: The end of a ``DESTRUCTIVE_OPERATIONS`` refusal whose entry names no subcommand.
+NO_SUBCOMMAND_SENDS_IT = "no subcommand sends it"
+
+#: Issue #79 design D1: why ``call`` refuses a record of ``DESTRUCTIVE_OPERATIONS``, as its refusal says it.
+REASON_DELETES_THE_REPOSITORY = "it deletes the repository"
+REASON_MOVES_THE_REPOSITORY = "it moves the repository to another owner"
+REASON_CHANGES_ACCESS = "it changes who can see or change the repository"
+REASON_DELETES_A_WEBHOOK = "it deletes a webhook"
+REASON_DELETES_A_RELEASE = "it deletes a release"
+REASON_DELETES_A_REF = "it deletes a branch or a tag"
+REASON_DELETES_A_COMMENT = "it deletes a comment"
+REASON_REPLACES_THE_LABEL_SET = "it replaces the issue's whole label set"
+REASON_REMOVES_EVERY_LABEL = "it removes every label of the issue"
+REASON_WRITES_AN_ENCRYPTED_VALUE = "it writes a secret"
+REASON_DELETES_A_WORKFLOW_RUN = "it deletes a workflow run and its logs"
+#: The body members that put a call of ``repos/update`` or ``issues/update`` into the class (issue #79 AC-1.2).
+MEMBER_VISIBILITY = "visibility"
+MEMBER_PRIVATE = "private"
+MEMBER_ARCHIVED = "archived"
+MEMBER_LABELS = FIELD_LABELS
+#: How a refusal names the gated body members a call gave: one, or several.
+BODY_MEMBER = f"{KIND_BODY} member"
+BODY_MEMBERS = f"{KIND_BODY} members"
+
+
+@dataclass(frozen=True)
+class Destructive:
+    """A record of the class: what it does (issue #79 AC-2.1's reason), the subcommand that sends it (None: none
+    does), and the members that put a call of it into the class (empty: every call)."""
+
+    reason: str
+    subcommand: Optional[str] = None
+    members: FrozenSet[str] = frozenset()
+
+
+#: Issue #79 design D1: the records that delete, move, archive or change the visibility of the repository, delete a
+#: branch, tag, release, webhook, issue comment or workflow run, write a repository secret, or replace an issue's label
+#: set. ``refuse_destructive`` refuses each, or, for an entry that names members, each call that gives one of them,
+#: unless the test marker is set and the call's ``repo`` starts with ``EPHEMERAL_REPOSITORY_PREFIX``
+#: (``marker_exception``). Disjoint from ``GATED_OPERATIONS``, which the marker never lets through.
+DESTRUCTIVE_OPERATIONS: Mapping[str, Destructive] = MappingProxyType(
+    {
+        "repos/delete": Destructive(reason=REASON_DELETES_THE_REPOSITORY),
+        "repos/transfer": Destructive(reason=REASON_MOVES_THE_REPOSITORY),
+        "repos/update": Destructive(
+            reason=REASON_CHANGES_ACCESS, members=frozenset({MEMBER_VISIBILITY, MEMBER_PRIVATE, MEMBER_ARCHIVED})
+        ),
+        "repos/delete-webhook": Destructive(reason=REASON_DELETES_A_WEBHOOK),
+        "repos/delete-release": Destructive(reason=REASON_DELETES_A_RELEASE),
+        "git/delete-ref": Destructive(reason=REASON_DELETES_A_REF, subcommand="delete-remote-branch"),
+        "issues/delete-comment": Destructive(reason=REASON_DELETES_A_COMMENT),
+        "issues/update": Destructive(
+            reason=REASON_REPLACES_THE_LABEL_SET, subcommand="update-issue", members=frozenset({MEMBER_LABELS})
+        ),
+        "issues/set-labels": Destructive(reason=REASON_REPLACES_THE_LABEL_SET),
+        "issues/remove-all-labels": Destructive(reason=REASON_REMOVES_EVERY_LABEL),
+        "actions/create-or-update-repo-secret": Destructive(reason=REASON_WRITES_AN_ENCRYPTED_VALUE),
+        "actions/create-or-update-environment-secret": Destructive(reason=REASON_WRITES_AN_ENCRYPTED_VALUE),
+        "agents/create-or-update-repo-secret": Destructive(reason=REASON_WRITES_AN_ENCRYPTED_VALUE),
+        "codespaces/create-or-update-repo-secret": Destructive(reason=REASON_WRITES_AN_ENCRYPTED_VALUE),
+        "dependabot/create-or-update-repo-secret": Destructive(reason=REASON_WRITES_AN_ENCRYPTED_VALUE),
+        "actions/delete-workflow-run": Destructive(reason=REASON_DELETES_A_WORKFLOW_RUN),
+    }
+)
 
 logger = logging.getLogger(__name__)
 
@@ -307,6 +384,35 @@ def path_values(*, operation: RestOperation, given: Sequence[Assignment], owner:
     return values
 
 
+def marker_exception(*, path_params: Mapping[str, Any]) -> bool:
+    """Issue #79 design D3: whether the test marker is set (``marker_set``) and the call's ``repo``, given or the
+    origin's (``path_values``), starts with ``EPHEMERAL_REPOSITORY_PREFIX``. ``owner`` is not judged."""
+    repo = path_params.get(PATH_REPO)
+    return marker_set() and isinstance(repo, str) and repo.startswith(EPHEMERAL_REPOSITORY_PREFIX)
+
+
+def refuse_destructive(*, operation_id: str, path_params: Mapping[str, Any], body_names: Iterable[str]) -> None:
+    """Issue #79 design D2: refuse with ``ValueError`` a record of ``DESTRUCTIVE_OPERATIONS``, in a message naming the
+    ID, the gated members ``body_names`` gives (sorted), the entry's reason, and the subcommand that sends it or that
+    no subcommand does; the ID and the members are rendered with ``json.dumps`` and no value of the call appears.
+    Return when the ID has no entry, when its entry names members and ``body_names`` gives none of them, or when
+    ``marker_exception`` holds."""
+    entry = DESTRUCTIVE_OPERATIONS.get(operation_id)
+    if entry is None:
+        return
+    given = sorted(entry.members.intersection(body_names))
+    if entry.members and not given:
+        return
+    if marker_exception(path_params=path_params):
+        return
+    refused = f"{CMD_CALL} refuses the GitHub operation {json.dumps(obj=operation_id)}"
+    if given:
+        kind = BODY_MEMBER if len(given) == 1 else BODY_MEMBERS
+        refused = f"{refused} with the {kind} {json.dumps(obj=given)}"
+    ending = NO_SUBCOMMAND_SENDS_IT if entry.subcommand is None else f"use the {entry.subcommand} subcommand{SENDS_IT}"
+    raise ValueError(f"{refused}: {entry.reason}; {ending}")
+
+
 def _undocumented(
     *, operation: RestOperation, path_names: Collection[str], query_names: Iterable[str], body_names: Iterable[str]
 ) -> List[Tuple[str, List[str]]]:
@@ -432,7 +538,9 @@ def cmd_call(*, transport: Transport, owner: str, repo: str, args: argparse.Name
     An ID starting with ``registry.GRAPHQL_ID_PREFIX`` is a GraphQL record, sent by ``_call_graphql`` (issue #30 D3),
     which takes no default from ``owner`` and ``repo``. For any other ID, the steps up to D4's check decide every
     refusal before anything is sent: a raw body beside body members, a gated ID, an ID no record declares, a raw body
-    for a record whose body is JSON, then the path values (``owner`` and ``repo`` defaulted) and D4's check. Each
+    for a record whose body is JSON, then the path values (``owner`` and ``repo`` defaulted), a record of
+    ``DESTRUCTIVE_OPERATIONS`` or one called with a member its entry names (``refuse_destructive``, issue #79 design
+    D2), and D4's check. Each
     refusal is a ``ValueError``, logged, and the call returns ``EXIT_REFUSED``. Then the query and the body are built,
     and a ``Paging.LINK`` record goes through ``registry.pages``, any other through ``registry.send``, the raw body as
     its ``data``.
@@ -442,6 +550,7 @@ def cmd_call(*, transport: Transport, owner: str, repo: str, args: argparse.Name
         return _call_graphql(transport=transport, operation_id=operation_id, args=args)
     query_given = _given(args=args, dest=ARG_QUERY)
     members = _given(args=args, dest=ARG_MEMBERS)
+    body_names = [each.name for each in members]
     raw_body: Optional[bytes] = getattr(args, ARG_RAW_BODY, None)
     try:
         refuse_both_bodies(raw_body=raw_body, members=members)
@@ -449,11 +558,12 @@ def cmd_call(*, transport: Transport, owner: str, repo: str, args: argparse.Name
         operation = registry.lookup(operation_id=operation_id)
         refuse_raw_body(operation=operation, raw_body=raw_body)
         path_params = path_values(operation=operation, given=_given(args=args, dest=ARG_PATH), owner=owner, repo=repo)
+        refuse_destructive(operation_id=operation_id, path_params=path_params, body_names=body_names)
         check_call(
             operation=operation,
             path_names=path_params,
             query_names=[each.name for each in query_given],
-            body_names=[each.name for each in members],
+            body_names=body_names,
         )
     except ValueError as refusal:
         logger.error("%s", refusal)

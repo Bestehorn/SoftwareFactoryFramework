@@ -64,9 +64,9 @@ No `config/delivery.json` = `direct` + `session`. Read the file at the PR step; 
    watcher verifies the issue. The issue-loop brake releases HANDED_OFF only when `check-handoff` exits 0.
 6. Close out at once — a single-issue run runs the close-out checks as its last step, a loop run its HAND_OFF
    clean-up: worktree, local branch, per-worktree venv, local lock and temp residue go; the PR landed, so its
-   remote branch goes too (the host's delete-on-merge setting, or `delete-remote-branch`). `CronDelete` the run
-   watchdog (a loop: at DONE). Then the SESSION verdict (§7) with the issue as a `landed — deploy check
-   pending` row.
+   remote branch goes too (the host's delete-on-merge setting, or `delete-remote-branch` / `delete-branch`).
+   `CronDelete` the run watchdog (a loop: at DONE). Then the SESSION verdict (§7) with the issue as a
+   `landed — deploy check pending` row.
 
 `HANDED_OFF` releases a single-issue run (`MODE: SINGLE_ISSUE`) and NOTHING else. A loop (`/issues-work`,
 `/auto-work`) does not wait at step 4: it APPENDS `QUEUED_PRS: #<a> #<b>` (the whole list; the last value
@@ -93,6 +93,7 @@ Never keep a session alive to watch another issue or a deploy (a cron, a loop, a
 | Green post-deploy check on a commit that CONTAINS the landing | watcher | `(post-deploy)` items ticked, `verified`; checklist complete → closed with time spent and the run; else `needs-closeout`, claim released; the environment's red streak ends |
 | Red post-deploy check, the environment green before it | watcher | a red streak starts at that commit; the issues landed since the last green deploy and contained in it: `verification-failed` + `needs-rework`, claim released |
 | Red post-deploy check during a red streak, on an issue that landed AFTER the streak began | watcher | stays `awaiting-verification` with ONE comment naming the streak — it landed into an environment that was already red, so it is not a suspect; the first green deploy containing it verifies it |
+| GitHub deploy for a commit that is not the trunk's tip when its job starts (superseded by a newer landing, an old run re-run, or off the trunk) | the deploy job's `deploy-guard` step | none: nothing is deployed, the run ends red with `REFUSED: …` and no verdict follows; a superseded landing is verified by the tip's deploy, by ancestry |
 
 Verification is by ANCESTRY (`git merge-base --is-ancestor <landing> <deployed>`): a deploy superseded by a
 newer one loses no verdict, and no one waits for a deploy of their own commit. The steward keeps ONE open

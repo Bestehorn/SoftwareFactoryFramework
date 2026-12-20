@@ -475,10 +475,13 @@ PreToolUse gate `issue-filing-gate`).
       measured damage it already caused. Absent an incident, or if none
       of the three rationales holds → NOT_FILED, ledger row.
 
-  G.4 DUPLICATE AND ADJACENCY CHECK. Retrieve open AND recently closed
-      issues via the detected ISSUE_MECHANISM (`list-issues`, including
-      a closed-state query) and search them for the same defect or an
-      adjacent one.
+  G.4 DUPLICATE AND ADJACENCY CHECK. Search open AND closed issues for
+      the same defect or an adjacent one via the detected
+      ISSUE_MECHANISM: `issue search "<terms>" --kind issue`, the same
+      spelling on the GitHub and the GitLab wrapper, matches titles,
+      bodies and comments and prints each hit's `state`; exit 10 is no
+      hit, and a non-empty `cut` means narrow the terms or raise
+      `--limit`.
         - An open issue already covers it → NOT_FILED. Post the new
           evidence as a comment on THAT issue (or report it for the
           caller to post) and report the issue number.

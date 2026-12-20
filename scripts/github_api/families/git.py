@@ -8,9 +8,12 @@ the names of its ``query`` rows, and the first-level fields of its request body 
 segment but not the slashes between them. ``git/list-matching-refs`` alone pages, by ``link``: its ``200`` is a bare
 array with a ``Link`` header, so it has no item key; every other record sends one request.
 
-``delete-remote-branch`` sends ``git/delete-ref`` (design D5); every record is also sent by ``call <operation-id>``
-(#28), which refuses ``git/create-ref`` and ``git/update-ref``, the records that create or move a branch (#27 AC-7).
-No operation of the family is pending.
+``delete-remote-branch`` sends ``git/delete-ref`` (design D5); every record but three is also sent by
+``call <operation-id>`` (#28), which refuses ``git/create-ref`` and ``git/update-ref``, the records that create or
+move a branch (#27 AC-7), by ``commands/call.py`` ``GATED_OPERATIONS``, and ``git/delete-ref``, which deletes a
+branch or a tag, by ``DESTRUCTIVE_OPERATIONS`` (issue #79), naming ``delete-remote-branch`` as the subcommand that
+sends it, unless the test marker is set and the call's ``repo`` is an ``sff-test-*`` repository. No operation of the
+family is pending.
 """
 
 from __future__ import annotations

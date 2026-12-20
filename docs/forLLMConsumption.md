@@ -47,7 +47,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular expression matches, with their job and
   step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and `--max-bytes`), each printing one JSON document; their
   parser, vocabulary and documents are `commands/_ci_contract.py`, byte-identical in `github_api/` and `gitlab_api/`,
-  so both wrappers take the same arguments and print the same documents. Installed here since v2026.11.26:
+  so both wrappers take the same arguments and print the same documents. `issue search QUERY`
+  (`commands/_issue_search.py`) prints the issues and PRs, open and closed, whose title, body or comments match (with
+  `--kind commit`, the default branch's commit messages), narrowed by `--label`, `--author` and the created range, at
+  most `--limit`; exit 10 is no hit; its parser and document are `commands/_search_contract.py`, byte-identical in both
+  packages. Installed here since v2026.11.26:
   `scripts/github_wrapper.py` is the product wrapper of the release `.claude/FRAMEWORK_COMMIT` pins (`CLAUDE.md` "This
   project").
 - `src/payload/scripts/gitlab_api/` — the package of the product GitLab wrapper, copied with its entry script

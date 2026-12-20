@@ -81,8 +81,9 @@ those is the right answer. The issue should name the alternatives so whoever pic
 decision rather than assuming the build.
 
 **Check for an existing issue FIRST — this filing happens at most once per project.** Search open
-AND closed issues through the wrapper (`list-issues`, including a closed-state query, plus a
-title/body search on the mechanism's terms). A closed one is decisive too: closed-as-done means Rung
+AND closed issues through the wrapper (`issue search "<the mechanism's terms>" --kind issue`, the
+same spelling on both wrappers, which matches titles, bodies and comments of open and closed
+issues; exit 10 is no match). A closed one is decisive too: closed-as-done means Rung
 1's checks were wrong — re-run them; closed-as-rejected means the project has DECIDED against it, so
 go to Rung 3 and do not re-file. If an open issue exists, do NOT file a second one — add a comment
 noting this new occurrence (the run id, the head SHA, the date) so the issue carries how often the

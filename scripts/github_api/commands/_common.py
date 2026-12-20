@@ -2,14 +2,23 @@
 fork's ``FIELD_*`` names that more than one command module reads.
 
 ``add_body_arguments`` and ``resolve_body`` are the fork's ``--body``/``--body-file`` pair and its ``_resolve_body``:
-the body comes from ``--body`` or from the UTF-8 file ``--body-file`` names (read with ``pathlib``, so what is on disk
-is exactly what is posted, past any shell quoting), and supplying both is a ``GitHubAPIError`` rather than a silent
-precedence rule. The printers write a command's result to standard output as the fork's ``print`` calls write it:
-``print_json`` as ``json.dumps(value, indent=2)`` (how the fork echoes a response), ``print_compact_json`` as
-``json.dumps(value)`` (its one-line verdicts), ``print_line`` one line of text. ``print_bytes`` writes a body that is
-not a JSON document as its bytes unchanged, with no line end added (issue #28 design D3): ``sys.stdout`` is flushed
-first, so the text already written comes before the bytes, which go to ``sys.stdout.buffer``. Diagnostics go to
-``logging``, never through these. ``EXIT_REFUSED`` is the exit code of a refusal decided before any request is sent.
+the body comes from ``--body`` or from the UTF-8 file ``--body-file`` names (its bytes read with ``pathlib`` and
+decoded as UTF-8, so what is on disk is exactly what is posted, past any shell quoting and with its line ends unchanged:
+a CRLF stays CRLF, where the fork's text-mode read turns it into LF), and supplying both is a ``GitHubAPIError``
+rather than a silent precedence rule. The printers write a command's result to standard output as the fork's
+``print`` calls write it: ``print_json`` as ``json.dumps(value, indent=2)`` (how the fork echoes a response),
+``print_compact_json`` as ``json.dumps(value)`` (its one-line verdicts), ``print_line`` one line of text.
+``print_bytes`` writes a body that is not a JSON document as its bytes unchanged, with no line end added (issue #28
+design D3): ``sys.stdout`` is flushed first, so the text already written comes before the bytes, which go to
+``sys.stdout.buffer``. Diagnostics go to ``logging``, never through these. ``EXIT_REFUSED`` is the exit code of a
+refusal decided before any request is sent.
+
+The test marker (issue #10 design D2, issue #79 design D3) is the interpreter option ``-X sff_test_marker``
+(``TEST_MARKER_OPTION``), which CPython maps to ``True`` in ``sys._xoptions``; ``marker_set()`` reads it when it is
+called. ``EPHEMERAL_REPOSITORY_PREFIX`` starts the name of every throwaway repository the forge suites create. The
+entry script's origin guard and ``call``'s exception for ``DESTRUCTIVE_OPERATIONS`` both read these one definitions:
+the entry script imports them and binds its ``TEST_MARKER_OPTION``, ``EPHEMERAL_REPOSITORY_PREFIX`` and
+``_test_marker_set`` to them.
 
 Not a command module: the entry script skips every ``_``-prefixed module of ``github_api.commands`` (D6).
 """
@@ -51,6 +60,18 @@ LINE_END = "\n"
 #: repository refusals.
 EXIT_REFUSED = 2
 
+#: The test marker: the interpreter option ``-X sff_test_marker``, which CPython maps to ``True`` in ``sys._xoptions``.
+#: While it is set, only an origin whose repository name starts with ``EPHEMERAL_REPOSITORY_PREFIX`` is served, and
+#: ``call`` sends a record of ``DESTRUCTIVE_OPERATIONS`` only when its ``repo`` starts with it.
+TEST_MARKER_OPTION = "sff_test_marker"
+EPHEMERAL_REPOSITORY_PREFIX = "sff-test-"
+
+
+def marker_set() -> bool:
+    """Whether this interpreter was started with ``-X sff_test_marker``, read when called; an interpreter without
+    ``sys._xoptions`` has no marker."""
+    return TEST_MARKER_OPTION in getattr(sys, "_xoptions", {})
+
 
 def add_body_arguments(*, parser: argparse.ArgumentParser) -> None:
     """Register ``--body`` and ``--body-file`` on ``parser`` as the fork registers them on each command that posts a
@@ -60,14 +81,15 @@ def add_body_arguments(*, parser: argparse.ArgumentParser) -> None:
 
 
 def resolve_body(*, args: argparse.Namespace) -> Optional[str]:
-    """The body from ``--body`` or from the file ``--body-file`` names; ``None`` when neither was given, so a command
+    """The body from ``--body`` or from the file ``--body-file`` names, its bytes decoded as UTF-8 so its line ends
+    are kept (``read_text`` has no ``newline=`` before Python 3.13); ``None`` when neither was given, so a command
     whose body is optional keeps it optional; ``GitHubAPIError`` when both were."""
     body_file = getattr(args, ARG_BODY_FILE, None)
     body = getattr(args, ARG_BODY, None)
     if body_file is not None and body is not None:
         raise GitHubAPIError(message=BOTH_BODIES_REFUSAL)
     if body_file is not None:
-        return Path(body_file).read_text(encoding=BODY_FILE_ENCODING)
+        return Path(body_file).read_bytes().decode(encoding=BODY_FILE_ENCODING)
     return body
 
 

@@ -17,8 +17,39 @@ Usage:
     python scripts/github_wrapper.py get-logs <run_id> --failed-only
     python scripts/github_wrapper.py rerun <run_id> --failed-only
     python scripts/github_wrapper.py cancel <run_id>
+    python scripts/github_wrapper.py ci runs --sha <sha> --branch main --limit 5   # the runs the run filters select
+        # Run filters, each optional, the same on both wrappers: --workflow W (a workflow's id or file name; one no
+        # workflow has lists nothing), --branch B, --sha SHA (the head commit), --event NAME and --status NAME
+        # (vocabulary names, --help lists them), --actor LOGIN, --created-from TIME and --created-to TIME (ISO 8601;
+        # a trailing Z or no offset is UTC, a date its midnight). --limit N: the most runs printed (default 10).
+        # Prints {"runs": [{"id", "workflow", "branch", "head_sha", "event", "status", "created_at", "url"}],
+        # "cut": null | "--limit"}, the cut "--limit" when more runs match. Exit 0, also when no run matches
+        # ({"runs": [], "cut": null}); 1 an API error, nothing printed; 2 a usage error, nothing sent; 5 an --event
+        # or --status name GitHub has no value for, nothing sent.
+    python scripts/github_wrapper.py ci grep PATTERN [RUN_ID ...] --failed-only --context 2   # search the job logs
+        # PATTERN: a Python regular expression searched in each log line, its timestamp and colour codes removed.
+        # RUN_ID ...: the runs searched, in the order given, never with a run filter; none given, the runs the run
+        # filters of ci runs select (--workflow, --branch, --sha, --event, --status, --actor, --created-from,
+        # --created-to), and with none of those, the newest run. Scopes: --job REGEX (the jobs whose name it
+        # searches), --step REGEX (the lines of the steps whose name it searches), --failed-only (the failed jobs).
+        # --context N: the lines printed before and after each hit (default 0). Bounds, integers from 1:
+        # --max-runs N (runs searched, default 1), --max-jobs N (job logs requested, default 50), --max-hits N
+        # (hits printed, default 100), --max-bytes N (log bytes read, default 50000000). Prints {"hits":
+        # [{"run_id", "job_id", "job", "step", "line", "text", "before", "after"}], "unretrievable": [{"run_id",
+        # "job_id", "job", "http_status", "message"}], "cut": [the bounds that stopped the search]}. Exit 1 when a
+        # job log could not be read (it is listed in unretrievable and the search goes on) or another request
+        # failed; else 0 when a hit is printed, 10 when none is; 2 a usage error, nothing sent; 5 as ci runs. A cut
+        # never changes the exit code.
     python scripts/github_wrapper.py list-issues
     python scripts/github_wrapper.py list-issues --state open --assignee "*" --label in-progress
+    python scripts/github_wrapper.py issue search "<terms>" [--kind issue|pr|commit] [--label NAME] [--author LOGIN]
+        # [--created-from TIME] [--created-to TIME] [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage,
+        # 10 no hit. Matches the titles, bodies and comments of open and closed issues and PRs (--kind commit: the
+        # default branch's commit messages) and prints {"hits": [...], "cut": [...]}; a non-empty cut means narrow
+        # the terms or raise --limit. Each forge matches by its own rules: GitHub's query syntax applies, so a
+        # qualifier in the query text applies; GitLab looks up the iid that a query ending in `#<digits>` names;
+        # GitLab ignores a query of only a stop word; GitLab's commit search also answers the commit that a SHA in
+        # the query names.
     python scripts/github_wrapper.py create-issue --title "..." --body "..."
     python scripts/github_wrapper.py start-issue <number>    # claim in-progress (idempotent, verified)
     python scripts/github_wrapper.py claim-check <number>    # read-only; exit 3 if open+unclaimed
@@ -43,7 +74,12 @@ Usage:
         # null or quoted string). A list prints as one JSON array of every page's items, a JSON body as indented JSON,
         # an empty body as nothing, any other body as its bytes unchanged. An unknown operation,
         # an undocumented parameter, a missing path parameter, and pulls/merge and issues/create (use merge-pr
-        # and create-issue) are refused before any request: exit 2.
+        # and create-issue) are refused before any request: exit 2. So is a record of commands/call.py
+        # DESTRUCTIVE_OPERATIONS, one that deletes, moves, archives or changes the visibility of the repository
+        # (repos/delete, repos/transfer, repos/update with visibility, private or archived), deletes a branch, tag,
+        # release, webhook, issue comment or workflow run (git/delete-ref: use delete-remote-branch), writes a
+        # repository secret, or replaces an issue's label set (issues/update with labels: use update-issue); under
+        # the test marker, one whose repo (given, or the origin's) starts with sff-test- is sent.
     python scripts/github_wrapper.py call markdown/render-raw --input README.md   # a body that is not JSON
         # --input FILE (- reads standard input): the request body, its bytes sent unchanged with the record's media
         # type, for repos/upload-release-asset (sent to uploads.github.com) and markdown/render-raw; --input for any
@@ -90,7 +126,12 @@ returns None (exit 0) or an exit code. Every module there whose name does not st
 names them. The delivery verbs stay in this script and delegate to scripts/merge_steward.py. A `GitHubAPIError` exits 1;
 a usage error, a credential refusal, a repository refusal or a refused `call` exits 2. While the test marker, the
 interpreter option `-X sff_test_marker`, is set, an origin whose repository name does not start with `sff-test-` is
-refused before any subcommand runs, the delivery verbs and `call` included: nothing is sent, exit 2.
+refused before any subcommand runs, the delivery verbs and `call` included: nothing is sent, exit 2. `call` refuses a
+record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `issues/update`, a call that gives a
+member its entry names) unless the marker is set and the call's `repo`, given or the origin's, starts with
+`sff-test-`. The marker and the prefix are defined in `github_api/commands/_common.py`.
+A verb of an existing group is added by that group's module, as `commands/claim.py` adds `issue search` from
+`commands/_issue_search.py`.
 """
 
 from __future__ import annotations
@@ -112,6 +153,11 @@ if str(Path(__file__).resolve().parent) not in sys.path:
     # (`importlib.util.spec_from_file_location`), it did not. Either way the package beside the script imports.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+# The test marker (`-X sff_test_marker`, which CPython maps to `True` in `sys._xoptions`) and the prefix of the forge
+# suites' throwaway repositories are defined once, in `github_api/commands/_common.py`, which `call` reads too (issue
+# #79 design D3). While the marker is set, only an origin whose repository name starts with
+# `EPHEMERAL_REPOSITORY_PREFIX` is served.
+from github_api.commands._common import EPHEMERAL_REPOSITORY_PREFIX, TEST_MARKER_OPTION, marker_set
 from github_api.errors import GitHubAPIError
 from github_api.transport import Transport
 
@@ -126,10 +172,6 @@ GITHUB_REPOSITORY_PATTERN = re.compile(r"github\.com[:/]([^/]+)/([^/.]+)(?:\.git
 #: (`git@github.com:o/r.git`) has no scheme and its authority runs to the first `/`.
 URL_AUTHORITY_PATTERN = re.compile(r"^(?:[A-Za-z][A-Za-z0-9+.-]*://)?([^/?#]*)")
 USERINFO_SEPARATOR = "@"
-#: The test marker: the interpreter option `-X sff_test_marker`, which CPython maps to `True` in `sys._xoptions`. While
-#: it is set, only an origin whose repository name starts with `EPHEMERAL_REPOSITORY_PREFIX` is served.
-TEST_MARKER_OPTION = "sff_test_marker"
-EPHEMERAL_REPOSITORY_PREFIX = "sff-test-"
 
 COMMANDS_PACKAGE = "github_api.commands"
 MODULE_SEPARATOR = "."
@@ -263,10 +305,8 @@ def _detect_repo() -> Tuple[str, str]:
     return match.group(1), match.group(2)
 
 
-def _test_marker_set() -> bool:
-    """Whether this interpreter was started with `-X sff_test_marker`; an interpreter without `sys._xoptions` has no
-    marker."""
-    return TEST_MARKER_OPTION in getattr(sys, "_xoptions", {})
+#: Whether this interpreter was started with `-X sff_test_marker`: the package's `marker_set` (issue #79 design D3).
+_test_marker_set = marker_set
 
 
 def _refuse_unless_ephemeral(*, owner: str, repo: str) -> None:

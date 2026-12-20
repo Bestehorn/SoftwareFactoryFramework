@@ -474,6 +474,21 @@ class Transport:
             url=_api_url(path=path, query=query), item_key=item_key, api_version=api_version, accept=accept
         )
 
+    def page_responses(
+        self,
+        *,
+        path: str,
+        query: Optional[Mapping[str, Any]] = None,
+        api_version: str = API_VERSION_DEFAULT,
+        accept: str = ACCEPT_JSON,
+    ) -> Iterator[Response]:
+        """Every page of a list as its whole ``Response``, in page order, each sent only when the previous one is used
+        up, following each ``rel="next"`` target as given; every page is asked for with ``accept``, and only
+        ``API_ROOT``'s origin receives it. The API version and the path are checked here, so a refusal comes before
+        anything is sent."""
+        _check_api_version(api_version=api_version)
+        return self._page_responses(url=_api_url(path=path, query=query), api_version=api_version, accept=accept)
+
     def upload(
         self, *, upload_url: str, name: str, data: bytes, media_type: str, label: Optional[str] = None
     ) -> Response:
@@ -533,6 +548,13 @@ class Transport:
     def _page_items(
         self, *, url: str, item_key: Optional[str], api_version: str, accept: str = ACCEPT_JSON
     ) -> Iterator[Any]:
+        """The items of each page ``_page_responses`` reads from ``url``, all of a page's before its next is sent."""
+        for response in self._page_responses(url=url, api_version=api_version, accept=accept):
+            yield from _items_of(page=response.json(), item_key=item_key, url=response.url)
+
+    def _page_responses(self, *, url: str, api_version: str, accept: str) -> Iterator[Response]:
+        """Each page from ``url`` on, one ``GET`` through ``_send`` held to ``API_ROOT``'s origin; the next is sent only
+        when the caller asks for it, at the previous page's ``rel="next"`` target, until a page names none."""
         next_url: Optional[str] = url
         while next_url is not None:
             response = self._send(
@@ -543,7 +565,7 @@ class Transport:
                 api_version=api_version,
                 allowed_origin=API_ROOT,
             )
-            yield from _items_of(page=response.json(), item_key=item_key, url=next_url)
+            yield response
             next_url = _next_url(link=response.headers.get(HEADER_LINK))
 
     def _build_request(

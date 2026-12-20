@@ -218,8 +218,9 @@ G4_HEAD = "G.4 DUPLICATE AND ADJACENCY CHECK"
 G4_INTAKE_CLAUDE = Section(path=INTAKE_CLAUDE, label="G.4", start=G4_HEAD, end=PARAGRAPH_END_RE)
 G4_INTAKE_KIRO = KiroAgentPromptSection(path=INTAKE_KIRO, label="G.4", start=G4_HEAD, end=PARAGRAPH_END_RE)
 
-# The capacity ladder's Rung 2, as the Kiro setup prompt's steering 8.25 copies it: the check for an existing issue.
+# The capacity ladder's Rung 2 and its copy in the Kiro setup prompt's steering 8.25: the check for an existing issue.
 RUNG_2_HEAD = "## Rung 2 —"
+RUNG_2_LADDER = Section(path=LADDER_DOC, label="Rung 2", start=RUNG_2_HEAD, end=H2_END_RE)
 RUNG_2_SETUP_KIRO = Section(path=SETUP_KIRO, label="Rung 2", start=RUNG_2_HEAD, end=H2_END_RE)
 
 # The setup prompts: the wrapper parts, the verification and report lines about the wrapper, the filing rule.
@@ -288,6 +289,8 @@ ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
     (G4_INTAKE_KIRO, "`list-issues`, including a closed-state query"),
     (RUNG_2_SETUP_KIRO, "`list-issues`, including a closed-state query"),
     (RUNG_2_SETUP_KIRO, "plus a title/body search on the mechanism's terms"),
+    (RUNG_2_LADDER, "`list-issues`, including a closed-state query"),
+    (RUNG_2_LADDER, "plus a title/body search on the mechanism's terms"),
 )
 
 # Each verb or `call` record AC-1 names, by the site that must name it.
@@ -387,6 +390,9 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (RUNG_2_SETUP_KIRO, "issue search"),
     (RUNG_2_SETUP_KIRO, "the same spelling on"),
     (RUNG_2_SETUP_KIRO, "open AND closed"),
+    (RUNG_2_LADDER, "issue search"),
+    (RUNG_2_LADDER, "the same spelling on"),
+    (RUNG_2_LADDER, "open AND closed"),
     # Issue #84, AC-7.2: each host's list or entry names `issue search` beside that host's listing verb.
     (PART_5_3, "`list-issues`, `issue search`"),
     (PART_5_3, "`issue list/show/create/comment/close/reopen`, `issue search`"),
@@ -404,6 +410,9 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (RUNG_2_SETUP_KIRO, "closed-as-done"),
     (RUNG_2_SETUP_KIRO, "closed-as-rejected"),
     (RUNG_2_SETUP_KIRO, "If an open issue exists"),
+    (RUNG_2_LADDER, "closed-as-done"),
+    (RUNG_2_LADDER, "closed-as-rejected"),
+    (RUNG_2_LADDER, "If an open issue exists"),
 )
 
 
