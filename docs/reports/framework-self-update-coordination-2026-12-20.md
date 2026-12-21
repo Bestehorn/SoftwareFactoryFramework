@@ -143,7 +143,10 @@ that writes the new file from the old ones and deletes them. Every reader (`hook
 the merge steward, the CI templates that name the files) moves to the accessor in the same release. For one release
 the accessor falls back to the old files when the new one is absent, because a machine or a CI run on an older trunk
 still has them (proposal; whether one release is enough is open). Not moved: `config/toolchain.json` (the lock, written
-by the engine, not a setting), `config/aws_accounts.json` (the project's application configuration, read by
+by the engine, not a setting), the GitLab token (`config/gitlab.json` is gitignored and holds `token` beside
+`hostname`, `project_id` and `in_progress_label`, per `templates/config/gitlab.json.template`; a secret cannot enter a
+committed file, so only the other keys move and the token needs a home in `credentials/`: open, issue 91),
+`config/aws_accounts.json` (the project's application configuration, read by
 `src/aws_config.py`; proposal, open) and everything in `credentials/`.
 
 **At install.** The install's single batched question (the November report 5.1 step 4) gains one line: update mode,
@@ -159,8 +162,10 @@ by the engine, not a setting), `config/aws_accounts.json` (the project's applica
   lock (the primitive `suite_semaphore.py` already has for Windows and POSIX) stops two workers checking at once; the
   loser does not wait, it skips. The stamp is written only after a successful check, as update-notifier does. A
   random offset of up to an hour keeps N machines from checking in the same minute.
-- **What.** One `git ls-remote --tags` against the framework URL in the lock file, compared with the tag in
-  `.claude/FRAMEWORK_COMMIT` (its third field since the 2026-12-20 promotion). No token, no API call.
+- **What.** One `git ls-remote --tags` against the framework URL, compared with the tag in
+  `.claude/FRAMEWORK_COMMIT` (its third field since the 2026-12-20 promotion). No token, no API call. No installed
+  file records that URL today (`config/toolchain.json` has `release_tag` and no URL key), so the check needs it
+  added: a settings key or the lock's proposed `source` field (open, issue 90).
 - **Result, kept beside the stamp:** current; available `<tag>`; available but held (cooldown not passed, release
   skipped, mode `off`). The session-start hook reads this file only.
 - **`off`.** No check at all: the deterministic off switch. `ask` checks and files; `auto` checks, files and applies.
@@ -189,6 +194,8 @@ A machine whose check says "available `<tag>`" runs these steps. All of them are
 5. **Take.** A worker claims the issue with the normal claim verb (with the fleet: the ordered claim record), then
    pushes the branch `framework-update-<tag>` with the condition "must not exist". The push decides: if it is
    refused, another worker holds the update, and this worker releases its claim and returns to other work.
+   `prompts/update.txt` names its branch by date today (`framework-update-<YYYYMMDD>`, with `-2`, `-3` when taken),
+   which two machines can both create; naming it by tag is part of this step (issue 95).
 6. **Stale holder.** The claim's lease and the fleet watch release a dead machine's claim as for any issue. The
    branch of a dead holder is taken over only when the issue shows no live claim, by a fast-forward push on top of it.
 
@@ -243,9 +250,12 @@ settings PR of section 3; `hold` and `release` for the immediate stop.
   (fleet-keeper report section 1). A worker cannot reliably start anything that outlives it; the keeper can.
 - **Isolation.** The update is applied in a worktree on `framework-update-<tag>` and reaches the trunk only as a PR
   through the project's CI and, where configured, the merge steward. No working tree but its own changes.
-- **In-flight issue branches.** They meet the update as trunk commits at their next sync. Framework files are closed
-  to issue work by the paths gate, so an issue branch and the update do not edit the same files. Shared files (the
-  project's own `CLAUDE.md` additions, settings) are merged by the engine, not overwritten.
+- **In-flight issue branches.** They meet the update as trunk commits at their next sync. An issue branch and the
+  update edit the same file only when issue work changed a framework file. Nothing shipped prevents that today: no
+  paths gate exists in `src/hooks/`; the only one is this repository's own project gate (`toolchain-paths`). The
+  November report proposes a shipped gate (its Appendix A); until one exists, such an overlap surfaces as an ordinary
+  merge conflict in the update PR or the issue branch (open, issue 95). Shared files (the project's own `CLAUDE.md`
+  additions, settings) are merged, not overwritten.
 - **Running sessions.** A session keeps the hooks, rules and agents of the checkout it runs from until that checkout
   moves (section 8).
 - **Priority.** Proposal: the update issue is ranked first for the next free slot, and no running work is
@@ -256,8 +266,8 @@ settings PR of section 3; `hold` and `release` for the immediate stop.
 After the merge the trunk carries the new release. On each machine:
 
 1. The next check or fetch sees that the trunk's marker names a newer tag than the main checkout's. This compares the
-   release tag, not `CONTRACT_VERSION`, which stayed unchanged across five releases and so never announced one (the
-   November report section 3).
+   release tag, not `CONTRACT_VERSION`, which reads `2026.11.02-delivery-8` at all seven release tags (`v2026.11.09`
+   to `v2026.12.20`) and so never announced one.
 2. At a **safe point** the machine fast-forwards its main checkout: the checkout is strictly behind, and no path the
    fast-forward touches is modified or untracked. This is the one sanctioned move of a shared main
    (`keep-git-clean.md`), with the November report's relaxation from "fully clean" to "touched paths clean".
@@ -333,6 +343,11 @@ Inference: automatic mode makes that decision more important, because a machine 
 person in between. Its decisions 5 (one last hand update per project) and 6 (Kiro-only folders) are unchanged. Its
 decision 1 (may agents merge alone) becomes `update.mode` plus the "mechanical" test; its decision 3 (rings) becomes
 the cooldown setting; its decision 4 (background session) is answered by section 7.
+
+**Filed 2026-12-20** through issue intake, at the operator's request: 91 (settings, first), 90 (the check), 93 (one
+update issue and its lock), 95 (the command and the update run), 92 (machines follow; independent). Sections 3, 4, 5,
+7 and 8 were corrected on 2026-12-21 for what the intake runs found in the code: the GitLab token, the missing
+framework URL, the branch named by date, the absent shipped paths gate, and seven release tags, not five.
 
 ## 10. Not verified
 
