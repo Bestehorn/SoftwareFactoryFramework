@@ -11,7 +11,8 @@ Usage:
         # (parallel-by-default.md) — never `sleep` in a tool call.
     python scripts/gitlab_wrapper.py ci runs --sha <sha> --branch main --limit 5   # the pipelines, newest first
         # Run filters, each optional, the same on both wrappers: --workflow W (a pipeline name; one no pipeline
-        # carries lists nothing), --branch B (the ref), --sha SHA, --event NAME (the pipeline source) and
+        # carries lists nothing), --branch B (the ref), --sha SHA (the head commit in full; a short SHA exits 2),
+        # --event NAME (the pipeline source) and
         # --status NAME (vocabulary names, --help lists them), --actor LOGIN (the username), --created-from TIME and
         # --created-to TIME (ISO 8601; a trailing Z or no offset is UTC, a date its midnight). --limit N: the most
         # pipelines printed (default 10). Prints {"runs": [{"id", "workflow", "branch", "head_sha", "event",

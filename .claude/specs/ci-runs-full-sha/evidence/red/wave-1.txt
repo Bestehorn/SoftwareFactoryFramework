@@ -1,0 +1,306 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_ci_contract.py -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\fix-ci-runs-full-sha
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [177 items]
+
+........................................................FFFFFFFFF......F [ 40%]
+..............................................FFF.FFFFFFFFFFFFFFF....... [ 81%]
+...F..............F..........FF..                                        [100%]
+================================== FAILURES ===================================
+________ test_a_malformed_argument_exits_2[runs-sha-short-github_api] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:750: in test_a_malformed_argument_exits_2
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+E   AssertionError: `ci runs --sha 574b4fc` exits None, not 2
+E   assert None == 2
+_________ test_a_type_function_reads_its_value[full-sha-1-github_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:760: in test_a_type_function_reads_its_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+________ test_a_malformed_argument_exits_2[runs-sha-short-gitlab_api] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:750: in test_a_malformed_argument_exits_2
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+E   AssertionError: `ci runs --sha 574b4fc` exits None, not 2
+E   assert None == 2
+_________ test_a_type_function_reads_its_value[full-sha-1-gitlab_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:760: in test_a_type_function_reads_its_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+________ test_a_type_function_reads_its_value[full-sha-256-github_api] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:760: in test_a_type_function_reads_its_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_______ test_a_malformed_argument_exits_2[runs-sha-a-branch-github_api] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:750: in test_a_malformed_argument_exits_2
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+E   AssertionError: `ci runs --sha main` exits None, not 2
+E   assert None == 2
+________ test_a_type_function_reads_its_value[full-sha-256-gitlab_api] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:760: in test_a_type_function_reads_its_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_reads_its_value[full-sha-upper-case-read-lower-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:760: in test_a_type_function_reads_its_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_______ test_a_malformed_argument_exits_2[runs-sha-a-branch-gitlab_api] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:750: in test_a_malformed_argument_exits_2
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+E   AssertionError: `ci runs --sha main` exits None, not 2
+E   assert None == 2
+_ test_a_type_function_reads_its_value[full-sha-upper-case-read-lower-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:760: in test_a_type_function_reads_its_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+________ test_a_malformed_argument_exits_2[grep-sha-short-github_api] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:750: in test_a_malformed_argument_exits_2
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+E   AssertionError: `ci grep needle --sha 574b4fc` exits None, not 2
+E   assert None == 2
+__ test_a_type_function_refuses_a_malformed_value[full-sha-short-github_api] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+________ test_a_malformed_argument_exits_2[grep-sha-short-gitlab_api] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:750: in test_a_malformed_argument_exits_2
+    assert code == EXIT_USAGE, f"`ci {refusal.verb.name} {' '.join(refusal.argv)}` exits {code}, not {EXIT_USAGE}"
+E   AssertionError: `ci grep needle --sha 574b4fc` exits None, not 2
+E   assert None == 2
+_ test_a_type_function_refuses_a_malformed_value[full-sha-65-digits-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+__ test_a_type_function_refuses_a_malformed_value[full-sha-short-gitlab_api] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-not-hexadecimal-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-39-digits-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-not-hexadecimal-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-39-digits-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-surrounding-space-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-41-digits-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-41-digits-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-surrounding-space-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-63-digits-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-a-branch-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-63-digits-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-a-branch-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+_ test_a_type_function_refuses_a_malformed_value[full-sha-65-digits-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+__ test_a_type_function_refuses_a_malformed_value[full-sha-empty-github_api] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/github_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+__ test_a_type_function_refuses_a_malformed_value[full-sha-empty-gitlab_api] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_ci_contract.py:774: in test_a_type_function_refuses_a_malformed_value
+    convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_ci_contract.py:570: in _named
+    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
+E   AssertionError: scripts/gitlab_api/commands/_ci_contract.py defines no full_sha
+E   assert None is not None
+____________ test_a_short_sha_is_refused_before_any_request[runs] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/actions/runs?per_page=11&head_sha=574b4fc
+____________ test_a_short_sha_is_refused_before_any_request[grep] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/actions/runs?per_page=2&head_sha=574b4fc
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_malformed_argument_exits_2[runs-sha-short-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_reads_its_value[full-sha-1-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_malformed_argument_exits_2[runs-sha-short-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_reads_its_value[full-sha-1-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_reads_its_value[full-sha-256-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_malformed_argument_exits_2[runs-sha-a-branch-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_reads_its_value[full-sha-256-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_reads_its_value[full-sha-upper-case-read-lower-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_malformed_argument_exits_2[runs-sha-a-branch-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_reads_its_value[full-sha-upper-case-read-lower-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_malformed_argument_exits_2[grep-sha-short-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-short-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_malformed_argument_exits_2[grep-sha-short-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-65-digits-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-short-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-not-hexadecimal-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-39-digits-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-not-hexadecimal-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-39-digits-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-surrounding-space-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-41-digits-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-41-digits-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-surrounding-space-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-63-digits-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-a-branch-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-63-digits-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-a-branch-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-65-digits-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-empty-github_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_type_function_refuses_a_malformed_value[full-sha-empty-gitlab_api]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_short_sha_is_refused_before_any_request[runs]
+FAILED src/payload/test/test_github_api_ci_contract.py::test_a_short_sha_is_refused_before_any_request[grep]
+======================= 32 failed, 145 passed in 19.32s =======================
+exit=1
