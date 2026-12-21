@@ -19,7 +19,8 @@ Usage:
     python scripts/github_wrapper.py cancel <run_id>
     python scripts/github_wrapper.py ci runs --sha <sha> --branch main --limit 5   # the runs the run filters select
         # Run filters, each optional, the same on both wrappers: --workflow W (a workflow's id or file name; one no
-        # workflow has lists nothing), --branch B, --sha SHA (the head commit), --event NAME and --status NAME
+        # workflow has lists nothing), --branch B, --sha SHA (the head commit in full; a short SHA exits 2), --event
+        # NAME and --status NAME
         # (vocabulary names, --help lists them), --actor LOGIN, --created-from TIME and --created-to TIME (ISO 8601;
         # a trailing Z or no offset is UTC, a date its midnight). --limit N: the most runs printed (default 10).
         # Prints {"runs": [{"id", "workflow", "branch", "head_sha", "event", "status", "created_at", "url"}],

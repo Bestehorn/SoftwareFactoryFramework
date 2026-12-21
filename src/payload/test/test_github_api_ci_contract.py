@@ -15,11 +15,14 @@ What is pinned, on each copy:
   each read as D4's default when not given and as given when given; ``--status`` and ``--event`` take exactly D3's
   vocabulary names;
 - the refusals while parsing, exit 2 with standard error naming the argument (D4; AC-2.4): a limit or bound of 0, a
-  ``--context`` below 0, a created time ``datetime.fromisoformat`` rejects, an uncompilable ``PATTERN``, ``--job`` or
-  ``--step``, a run id that is not an integer, no ``PATTERN`` and an unknown option; and D4's type functions
-  ``positive_count``, ``context_count``, ``regex`` and ``instant``, each the ``type`` of an option of a parser of this
-  module's own: integers from one, integers from zero, a compiled ``re`` pattern, and an aware instant, ``Z`` read as
-  ``+00:00``, a time without an offset as UTC and a date as its midnight;
+  ``--context`` below 0, a created time ``datetime.fromisoformat`` rejects, a ``--sha`` that is not a full commit SHA,
+  an uncompilable ``PATTERN``, ``--job`` or ``--step``, a run id that is not an integer, no ``PATTERN`` and an unknown
+  option; and D4's type functions ``positive_count``, ``context_count``, ``regex``, ``instant`` and ``full_sha``, each
+  the ``type`` of an option of a parser of this module's own: integers from one, integers from zero, a compiled ``re``
+  pattern, an aware instant, ``Z`` read as ``+00:00``, a time without an offset as UTC and a date as its midnight, and
+  a SHA of 40 or 64 hexadecimal digits in lower case (``.claude/specs/ci-runs-full-sha/change.md``);
+- a short ``--sha`` through each entry script's ``main`` exits 2 with a message naming ``--sha`` and a full commit SHA,
+  and neither fake host records a request (``.claude/specs/ci-runs-full-sha/change.md`` AC-2);
 - D7's shared normalisation, by examples (AC-3.4): ``split_log(text=...)`` gives the lines of a log split at each LF,
   a final LF opening no line, one trailing CR removed from each line and then a byte-order mark from the start of the
   first, a CR inside a line kept; ``strip_ansi(text=...)`` removes each ``ESC [ parameters intermediates final``
@@ -106,6 +109,7 @@ POSITIVE_COUNT = "positive_count"
 CONTEXT_COUNT = "context_count"
 REGEX = "regex"
 INSTANT = "instant"
+FULL_SHA = "full_sha"
 SPLIT_LOG = "split_log"
 STRIP_ANSI = "strip_ansi"
 #: The exit table (requirements.md glossary; D2's names): 0 ok, 1 host failure, 2 usage, 5 unsupported, 10 no hit.
@@ -262,6 +266,12 @@ INSTANT_AT = datetime(year=2026, month=12, day=19, hour=10, minute=20, second=30
 MIDNIGHT = datetime(year=2026, month=12, day=19, tzinfo=UTC)
 CREATED_FROM_AT = datetime(year=2026, month=12, day=1, hour=8, minute=30, tzinfo=UTC)
 
+# Commit SHAs as `--sha` reads them: in full, a SHA-1's 40 or a SHA-256's 64 hexadecimal digits, in lower case; and a
+# short SHA as `git log --oneline` prints one, which no run's head SHA equals.
+SHA_1 = "4273cbb5d1e2a0f9c8b7a6e5d4c3b2a1f0e9d8c7"  # pragma: allowlist secret
+SHA_256 = f"{SHA_1}0123456789abcdef01234567"  # pragma: allowlist secret
+SHORT_SHA = "574b4fc"
+
 #: An ANSI control sequence, removed from argparse's standard error before it is searched (Python 3.14 may colour it).
 ANSI_SEQUENCE = re.compile(pattern=r"\x1b\[[0-?]*[ -/]*[@-~]")
 
@@ -310,14 +320,14 @@ READINGS = (
         label="runs-every-option",
         verb=VERB_RUNS,
         argv=(
-            *(OPTION_WORKFLOW, "ci.yml", OPTION_BRANCH, "main", OPTION_SHA, "4273cbb", OPTION_EVENT, "pull_request"),
+            *(OPTION_WORKFLOW, "ci.yml", OPTION_BRANCH, "main", OPTION_SHA, SHA_1, OPTION_EVENT, "pull_request"),
             *(OPTION_STATUS, "failure", OPTION_ACTOR, "octocat", OPTION_CREATED_FROM, "2026-12-01T08:30:00Z"),
             *(OPTION_CREATED_TO, "2026-12-19", OPTION_LIMIT, "3"),
         ),
         expected={
             OPTION_WORKFLOW: "ci.yml",
             OPTION_BRANCH: "main",
-            OPTION_SHA: "4273cbb",
+            OPTION_SHA: SHA_1,
             OPTION_EVENT: "pull_request",
             OPTION_STATUS: "failure",
             OPTION_ACTOR: "octocat",
@@ -352,7 +362,7 @@ READINGS = (
         label="grep-run-filters",
         verb=VERB_GREP,
         argv=(
-            *(GREP_PATTERN, OPTION_WORKFLOW, "CI", OPTION_BRANCH, "main", OPTION_SHA, "4273cbb", OPTION_EVENT, "push"),
+            *(GREP_PATTERN, OPTION_WORKFLOW, "CI", OPTION_BRANCH, "main", OPTION_SHA, SHA_1, OPTION_EVENT, "push"),
             *(OPTION_STATUS, "success", OPTION_ACTOR, "octocat", OPTION_CREATED_FROM, "2026-12-19T12:20:30+02:00"),
             *(OPTION_CREATED_TO, "2026-12-19T10:20:30"),
         ),
@@ -360,7 +370,7 @@ READINGS = (
             **GREP_DEFAULTS,
             OPTION_WORKFLOW: "CI",
             OPTION_BRANCH: "main",
-            OPTION_SHA: "4273cbb",
+            OPTION_SHA: SHA_1,
             OPTION_EVENT: "push",
             OPTION_STATUS: "success",
             OPTION_ACTOR: "octocat",
@@ -391,6 +401,8 @@ REFUSALS = (
     Refusal(
         label="created-to-month-13", verb=VERB_RUNS, argv=(OPTION_CREATED_TO, "2026-13-01"), named=OPTION_CREATED_TO
     ),
+    Refusal(label="runs-sha-short", verb=VERB_RUNS, argv=(OPTION_SHA, SHORT_SHA), named=OPTION_SHA),
+    Refusal(label="runs-sha-a-branch", verb=VERB_RUNS, argv=(OPTION_SHA, "main"), named=OPTION_SHA),
     Refusal(label="runs-unknown-option", verb=VERB_RUNS, argv=("--bogus",), named="--bogus"),
     Refusal(label="max-runs-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_MAX_RUNS, "0"), named=OPTION_MAX_RUNS),
     Refusal(label="max-jobs-zero", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_MAX_JOBS, "0"), named=OPTION_MAX_JOBS),
@@ -409,6 +421,7 @@ REFUSALS = (
         argv=(GREP_PATTERN, OPTION_CREATED_FROM, "2026-12-19T25:00:00"),
         named=OPTION_CREATED_FROM,
     ),
+    Refusal(label="grep-sha-short", verb=VERB_GREP, argv=(GREP_PATTERN, OPTION_SHA, SHORT_SHA), named=OPTION_SHA),
     Refusal(label="no-pattern", verb=VERB_GREP, argv=(), named=POSITIONAL_PATTERN),
     Refusal(label="grep-unknown-option", verb=VERB_GREP, argv=(GREP_PATTERN, "--bogus"), named="--bogus"),
 )
@@ -435,6 +448,9 @@ TYPED_VALUES = (
     TypedValue(label="instant-other-offset", function=INSTANT, text="2026-12-19T12:20:30+02:00", expected=INSTANT_AT),
     TypedValue(label="instant-no-offset-is-utc", function=INSTANT, text="2026-12-19T10:20:30", expected=INSTANT_AT),
     TypedValue(label="instant-date-is-midnight", function=INSTANT, text="2026-12-19", expected=MIDNIGHT),
+    TypedValue(label="full-sha-1", function=FULL_SHA, text=SHA_1, expected=SHA_1),
+    TypedValue(label="full-sha-256", function=FULL_SHA, text=SHA_256, expected=SHA_256),
+    TypedValue(label="full-sha-upper-case-read-lower", function=FULL_SHA, text=SHA_1.upper(), expected=SHA_1),
 )
 
 
@@ -463,6 +479,15 @@ TYPED_REFUSALS = (
     TypedRefusal(label="instant-hour-25", function=INSTANT, text="2026-12-19T25:00:00"),
     TypedRefusal(label="instant-day-first", function=INSTANT, text="19.12.2026"),
     TypedRefusal(label="instant-empty", function=INSTANT, text=""),
+    TypedRefusal(label="full-sha-short", function=FULL_SHA, text=SHORT_SHA),
+    TypedRefusal(label="full-sha-39-digits", function=FULL_SHA, text=SHA_1[:-1]),
+    TypedRefusal(label="full-sha-41-digits", function=FULL_SHA, text=f"{SHA_1}0"),
+    TypedRefusal(label="full-sha-63-digits", function=FULL_SHA, text=SHA_256[:-1]),
+    TypedRefusal(label="full-sha-65-digits", function=FULL_SHA, text=f"{SHA_256}0"),
+    TypedRefusal(label="full-sha-not-hexadecimal", function=FULL_SHA, text=f"{SHA_1[:-1]}g"),
+    TypedRefusal(label="full-sha-surrounding-space", function=FULL_SHA, text=f" {SHA_1} "),
+    TypedRefusal(label="full-sha-a-branch", function=FULL_SHA, text="main"),
+    TypedRefusal(label="full-sha-empty", function=FULL_SHA, text=""),
 )
 
 
@@ -730,7 +755,8 @@ def test_a_malformed_argument_exits_2(
 @pytest.mark.parametrize(argnames="typed", argvalues=TYPED_VALUES, ids=[typed.label for typed in TYPED_VALUES])
 def test_a_type_function_reads_its_value(contract_copy: ContractCopy, typed: TypedValue) -> None:
     """AC-2.4 (D4): ``positive_count`` and ``context_count`` read integers, ``regex`` a compiled pattern, ``instant``
-    an aware instant: ``Z`` as ``+00:00``, a time without an offset as UTC, a date as its midnight."""
+    an aware instant: ``Z`` as ``+00:00``, a time without an offset as UTC, a date as its midnight; ``full_sha`` a SHA
+    of 40 or 64 hexadecimal digits, in lower case (``.claude/specs/ci-runs-full-sha/change.md`` AC-1)."""
     convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
     parser = _typed_parser(convert=convert)
     value = _parsed(parser=parser, argv=(f"{TYPE_OPTION}={typed.text}",))[TYPE_OPTION]
@@ -742,8 +768,9 @@ def test_a_type_function_reads_its_value(contract_copy: ContractCopy, typed: Typ
 def test_a_type_function_refuses_a_malformed_value(
     contract_copy: ContractCopy, typed: TypedRefusal, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """AC-2.4 (D4): a count below its floor or not an integer, an uncompilable pattern and a time
-    ``datetime.fromisoformat`` rejects are usage errors: the parser using the function exits 2."""
+    """AC-2.4 (D4): a count below its floor or not an integer, an uncompilable pattern, a time
+    ``datetime.fromisoformat`` rejects, and a text that is not 40 or 64 hexadecimal digits alone
+    (``.claude/specs/ci-runs-full-sha/change.md`` AC-2) are usage errors: the parser using the function exits 2."""
     convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
     code = _refusal_code(parser=_typed_parser(convert=convert), argv=(f"{TYPE_OPTION}={typed.text}",))
     capsys.readouterr()
@@ -867,6 +894,10 @@ GITLAB_FAILING_LOG = (
 #: The same argv on both forges, one per verb.
 RUNS_ARGV = (CI_GROUP, VERB_RUNS.name)
 GREP_ARGV = (CI_GROUP, VERB_GREP.name, CROSS_FORGE_PATTERN)
+#: Each verb given a short `--sha`, the same argv on both forges (.claude/specs/ci-runs-full-sha/change.md AC-2).
+SHORT_SHA_ARGVS = ((*RUNS_ARGV, OPTION_SHA, SHORT_SHA), (*GREP_ARGV, OPTION_SHA, SHORT_SHA))
+#: What the refusal of a short `--sha` says is required.
+FULL_SHA_REQUIRED = "full commit SHA"
 
 
 def _github_step(*, number: int, name: str, conclusion: str, started_at: str, completed_at: str) -> Dict[str, Any]:
@@ -1323,3 +1354,69 @@ def test_ci_grep_prints_one_document_on_both_forges(
     assert github.exit_code == gitlab.exit_code, (
         f"`ci grep` exits {github.exit_code} on {GITHUB}, {gitlab.exit_code} on {GITLAB}"
     )
+
+
+@dataclass(frozen=True)
+class Refused:
+    """One argv through one entry script's ``main`` that is meant to be refused while parsing: the forge, the exit
+    code, standard error with any ANSI sequence removed, and the ``(method, url)`` of each request the fake recorded."""
+
+    forge: str
+    exit_code: Any
+    stderr: str
+    sent: List[Tuple[str, str]]
+
+
+def _refused_on_github(
+    *, argv: Sequence[str], root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> Refused:
+    """``argv`` through the GitHub entry script's ``main`` in a project under ``root`` holding its credentials, on
+    ``FakeGitHub`` holding no route, inside a ``monkeypatch.context()`` of its own."""
+    fx = _github_fixtures()
+    with monkeypatch.context() as patch:
+        fx.refuse_connections(monkeypatch=patch)
+        host = fx.enter_project(project=fx.PROJECT, root=root, monkeypatch=patch)
+        wrapper = fx.load_script(path=GITHUB_ENTRY_SCRIPT, name=GITHUB_WRAPPER_MODULE, monkeypatch=patch)
+        exit_code = _main_exit_code(wrapper=wrapper, argv=argv)
+        stderr = capsys.readouterr().err
+    sent = [(request.method, request.url) for request in host.requests]
+    return Refused(forge=GITHUB, exit_code=exit_code, stderr=ANSI_SEQUENCE.sub(repl="", string=stderr), sent=sent)
+
+
+def _refused_on_gitlab(
+    *, argv: Sequence[str], root: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> Refused:
+    """``argv`` through the GitLab entry script's ``main`` in a project under ``root`` holding ``config/gitlab.json``,
+    on ``FakeGitLab`` holding no answer (a request raises ``AssertionError`` naming it), inside a
+    ``monkeypatch.context()`` of its own."""
+    gl = _gitlab_fixtures()
+    with monkeypatch.context() as patch:
+        gl.install_socket_guard(monkeypatch=patch)
+        fake = gl.FakeGitLab().install(monkeypatch=patch)
+        config = {CONFIG_HOSTNAME: gl.HOST, CONFIG_PROJECT_ID: GITLAB_PROJECT_ID, CONFIG_TOKEN: GITLAB_TOKEN}
+        gl.write_config(root=root, config=config)
+        patch.chdir(root)
+        exit_code = _main_exit_code(wrapper=gl.load_wrapper(module_name=GITLAB_WRAPPER_MODULE), argv=argv)
+        stderr = capsys.readouterr().err
+    sent = [(request.method, request.url) for request in fake.requests]
+    return Refused(forge=GITLAB, exit_code=exit_code, stderr=ANSI_SEQUENCE.sub(repl="", string=stderr), sent=sent)
+
+
+@pytest.mark.parametrize(argnames="argv", argvalues=SHORT_SHA_ARGVS, ids=[argv[1] for argv in SHORT_SHA_ARGVS])
+def test_a_short_sha_is_refused_before_any_request(
+    argv: Tuple[str, ...], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``.claude/specs/ci-runs-full-sha/change.md`` AC-2: a short ``--sha`` through each entry script's ``main``, in a
+    project holding its credentials, exits 2 while parsing, standard error naming ``--sha`` and a full commit SHA, and
+    neither fake host records a request."""
+    refusals = (
+        _refused_on_github(argv=argv, root=tmp_path / GITHUB, monkeypatch=monkeypatch, capsys=capsys),
+        _refused_on_gitlab(argv=argv, root=tmp_path / GITLAB, monkeypatch=monkeypatch, capsys=capsys),
+    )
+    spelled = SPELLING_SEPARATOR.join(argv)
+    for refused in refusals:
+        assert not refused.sent, f"{refused.forge}: `{spelled}` sent {refused.sent}"
+        assert refused.exit_code == EXIT_USAGE, f"{refused.forge}: `{spelled}` exits {refused.exit_code}, not 2"
+        assert OPTION_SHA in refused.stderr and FULL_SHA_REQUIRED in refused.stderr, (
+            f"{refused.forge}: the refusal does not name {OPTION_SHA} and a {FULL_SHA_REQUIRED}:\n{refused.stderr}"
+        )

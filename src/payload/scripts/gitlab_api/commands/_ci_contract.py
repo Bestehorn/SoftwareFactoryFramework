@@ -13,8 +13,8 @@ own ``commands`` package. It holds:
   which refuses a name the forge has no value to send for) and a forge's value is printed as its name
   (``Vocabulary.name_of``; a value outside the table as the forge spells it);
 - D4's arguments: the option strings, defaults and help texts, ``add_run_filter_arguments``, ``add_runs_arguments``
-  and ``add_grep_arguments``, and the type functions ``positive_count``, ``context_count``, ``regex`` and ``instant``,
-  so that a malformed argument is argparse's exit 2 before any credential is read or request sent;
+  and ``add_grep_arguments``, and the type functions ``positive_count``, ``context_count``, ``regex``, ``instant`` and
+  ``full_sha``, so that a malformed argument is argparse's exit 2 before any credential is read or request sent;
 - the Strategy each forge implements, the abstract ``CiForge``, and what crosses it: ``RunFilters``, ``Job``,
   ``LogRead`` and ``LogLine``;
 - D7's shared normalisation, ``decode_log``, ``split_log`` and ``strip_ansi``, and the matcher ``search_lines``, whose
@@ -315,10 +315,16 @@ CONTEXT_COUNT_FLOOR = 0
 #: ``ci.py`` ``_parse_timestamp`` reads it).
 UTC_DESIGNATOR = "Z"
 UTC_OFFSET = "+00:00"
+#: A full commit SHA, a SHA-1's 40 or a SHA-256's 64 hexadecimal digits. GitHub's ``head_sha`` filter matched no run
+#: for a short SHA, so ``ci runs`` printed none and exited 0; the contract refuses one on both forges instead.
+FULL_SHA = re.compile(pattern=r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?")
 
 HELP_WORKFLOW = "GitHub: a workflow's id or file name (as workflow_id takes it); GitLab: a pipeline name"
 HELP_BRANCH = "the run's branch (GitHub branch, GitLab ref)"
-HELP_SHA = "the run's head commit SHA (GitHub head_sha, GitLab sha)"
+HELP_SHA = (
+    "the run's head commit SHA in full, 40 or 64 hexadecimal digits as git rev-parse prints it (GitHub head_sha, "
+    "GitLab sha); a short SHA exits 2"
+)
 HELP_EVENT = (
     "what triggered the run, a vocabulary name (GitHub event, GitLab source); a name this forge has no value for "
     f"exits 5: {NAME_SEPARATOR.join(EVENT_NAMES)}"
@@ -396,12 +402,22 @@ def instant(text: str) -> datetime:
     return parsed.astimezone(tz=timezone.utc)
 
 
+def full_sha(text: str) -> str:
+    """``--sha``: a full commit SHA, 40 or 64 hexadecimal digits and nothing else, read in lower case; a short SHA or
+    another text is a usage error (exit 2). argparse passes the text positionally."""
+    if FULL_SHA.fullmatch(string=text) is None:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} is not a full commit SHA (40 or 64 hexadecimal digits, as git rev-parse prints it)"
+        )
+    return text.lower()
+
+
 def add_run_filter_arguments(*, parser: argparse.ArgumentParser) -> None:
     """Add D4's eight run filters to ``parser``, none given by default: ``--event`` and ``--status`` take D3's names
-    (``choices``, so another value is argparse's exit 2), the created ends ``instant``s."""
+    (``choices``, so another value is argparse's exit 2), ``--sha`` a ``full_sha``, the created ends ``instant``s."""
     parser.add_argument(OPTION_WORKFLOW, metavar=METAVAR_WORKFLOW, help=HELP_WORKFLOW)
     parser.add_argument(OPTION_BRANCH, metavar=METAVAR_BRANCH, help=HELP_BRANCH)
-    parser.add_argument(OPTION_SHA, metavar=METAVAR_SHA, help=HELP_SHA)
+    parser.add_argument(OPTION_SHA, type=full_sha, metavar=METAVAR_SHA, help=HELP_SHA)
     parser.add_argument(OPTION_EVENT, choices=EVENT_NAMES, metavar=METAVAR_NAME, help=HELP_EVENT)
     parser.add_argument(OPTION_STATUS, choices=STATUS_NAMES, metavar=METAVAR_NAME, help=HELP_STATUS)
     parser.add_argument(OPTION_ACTOR, metavar=METAVAR_LOGIN, help=HELP_ACTOR)

@@ -44,7 +44,7 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   replaces an issue's label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a
   call whose `repo` is an `sff-test-*` repository is sent. The `ci` group (`commands/ci_group.py`) holds `ci runs`
   (the runs `--workflow`, `--branch`, `--sha`, `--event`, `--status`, `--actor` and the created range select, at most
-  `--limit`) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular expression matches, with their job and
+  `--limit`; `--sha` takes the full commit SHA, a short one exits 2) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular expression matches, with their job and
   step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and `--max-bytes`), each printing one JSON document; their
   parser, vocabulary and documents are `commands/_ci_contract.py`, byte-identical in `github_api/` and `gitlab_api/`,
   so both wrappers take the same arguments and print the same documents. `issue search QUERY`
