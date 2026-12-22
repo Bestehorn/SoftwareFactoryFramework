@@ -14,7 +14,10 @@ trips, and records what the cases know in advance:
   ``forge-label``;
 - issue A (``create-issue --labels``), its title holding ``TITLE_WORD``, carrying the label;
 - a comment on A (``comment-issue``) holding ``COMMENT_WORD``, which A's title and body lack; its ``id`` and
-  ``html_url`` are recorded;
+  ``html_url`` are recorded. The wrapper stores its marked text (issue #97 AC-4.1), ``COMMENT_BODY``, a blank line and
+  the comment marker ``<!-- software-factory-framework -->``, which this module writes itself
+  (``MARKED_COMMENT_BODY``); the marker holds no role word, so the comment cases still find the comment by
+  ``COMMENT_WORD``, a word of its given body (UB-6);
 - issue B (``create-issue``), its title holding ``CLOSED_WORD``, then closed (``update-issue --state closed``);
 - the branch ``forge-search-pull-request`` (distinct from ``forge-pull-request``), one commit off the seed, pushed with
   ``push_branch``, the clone back on the seed after it; then the pull request from it (``create-pr``), its title
@@ -180,6 +183,11 @@ LABEL = "forge-search-label"
 ISSUE_TITLE = "The forge search's commented issue " + TITLE_WORD
 ISSUE_BODY = "The body of the issue whose comment the forge search finds."
 COMMENT_BODY = "The forge search's comment " + COMMENT_WORD + "."
+# Issue #97 design.md D1: the comment marker the wrapper ends every comment it writes with, after a blank line, and the
+# body the comment on A is stored with; this module's own literals, never read from the code under test.
+COMMENT_MARKER = "<!-- software-factory-framework -->"
+COMMENT_MARKER_SEPARATOR = "\n\n"
+MARKED_COMMENT_BODY = COMMENT_BODY + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
 CLOSED_TITLE = "The forge search's closed issue " + CLOSED_WORD
 CLOSED_BODY = "The body of the issue the forge search closes."
 BRANCH = "forge-search-pull-request"
@@ -277,8 +285,8 @@ def _create_issue(*, repository: Any, title: str, body: str, labels: Sequence[st
 
 
 def _commented_issue(*, repository: Any) -> Tuple[Dict[str, Any], str]:
-    """The label, issue A carrying it, and A's comment holding the comment word: A's comment hit and A's
-    ``created_at``."""
+    """The label, issue A carrying it, and A's comment holding the comment word, stored as ``MARKED_COMMENT_BODY``
+    (issue #97 AC-4.1): A's comment hit and A's ``created_at``."""
     label = _record(
         repository=repository,
         arguments=[CMD_CALL, OPERATION_CREATE_LABEL, OPTION_RAW_FIELD, FIELD_NAME + FIELD_ASSIGNMENT + LABEL],
@@ -287,7 +295,9 @@ def _commented_issue(*, repository: Any) -> Tuple[Dict[str, Any], str]:
     issue = _create_issue(repository=repository, title=ISSUE_TITLE, body=ISSUE_BODY, labels=[LABEL])
     number = issue[FIELD_NUMBER]
     comment = _record(repository=repository, arguments=[CMD_COMMENT_ISSUE, str(number), OPTION_BODY, COMMENT_BODY])
-    assert comment[FIELD_BODY] == COMMENT_BODY, f"the comment posted on issue #{number} is {comment}"
+    assert comment[FIELD_BODY] == MARKED_COMMENT_BODY, (
+        f"the comment posted on issue #{number} is {comment}, its body not the marked text {MARKED_COMMENT_BODY!r}"
+    )
     assert isinstance(comment[FIELD_ID], int), f"the comment posted on issue #{number} has no integer id: {comment}"
     hit = _hit(
         kind=KIND_ISSUE,

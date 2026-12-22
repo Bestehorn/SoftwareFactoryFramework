@@ -82,6 +82,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   expression matches, with their job and section), on the parser, vocabulary and documents of the GitHub wrapper's:
   `commands/_ci_contract.py`, a byte-identical copy of `github_api/commands/_ci_contract.py`. Not installed here: the
   repository is on GitHub (`config/toolchain.json`).
+- The comment marker: `comment_marker.py`, byte-identical in `github_api/` and `gitlab_api/`, holds `MARKER`
+  (`<!-- software-factory-framework -->`, hidden when rendered) and its reader `carries_marker`, which is no proof of
+  authorship; each `registry.send` appends it to the body of every comment write (`registry.py`
+  `COMMENT_WRITE_OPERATIONS`, reached by `comment-issue`, `issue comment` and `call`), and the merge steward appends its
+  own copy (`merge_steward.py` `COMMENT_MARKER`) to every comment it posts.
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,
