@@ -71,3 +71,46 @@
 **Alternatives considered:** a computed `--host "$(hostname)"` in the texts (may differ from `socket.gethostname()`, breaking start/release idempotence); retiring the label inside the close verbs (another verb changed; misses keyword closes).
 **Evidence:** clients/claude/commands/close-session.md Step 6 (`label-remove <N> --label in-progress`); clients/claude/agents/issue-work-orchestrator.md RESOLVE (`update-issue` state closed); test/test_wrapper_verb_instructions.py `ABSENT_ROWS`; design.md D10
 **Artifacts touched:** design.md, requirements.md
+
+## DL-010 — 2026-12-22T23:46:00Z — spec-author — phase:DESIGN
+
+**Decision:** A release whose retire answers `404` writes nothing more and exits 0, leaving the issue step to the release that retired the label; AC-3.1 and AC-3.4 are restated to say so.
+**Driver:** review/spec-review/iteration-01.md#B1 (a second release's issue step strips a claim made after the first release cleared the issue); issue AC-3.
+**Alternatives considered:** keep running the issue step after a `404` (strips the new claim's marks); re-read the issue before the issue step (narrows the window, adds a read and still races).
+**Evidence:** design.md D4, D6, R6; requirements.md AC-3.1, AC-3.4
+**Artifacts touched:** design.md, requirements.md
+
+## DL-011 — 2026-12-22T23:47:00Z — spec-author — phase:DESIGN
+
+**Decision:** A given `--host`, `--run-id` or `--claim-host` is checked by argparse `type` functions (`claimer_host`, `claimer_run`) and exits 2; only a defaulted host is checked in the handler (exit 1); ids are ASCII `re.fullmatch`, the host capped at Linux `HOST_NAME_MAX` and the run at what GitHub's description limit leaves.
+**Driver:** review/standards/iteration-01.md#B3 (UB-6: usage errors exit 2); review/best-practice/iteration-01.md#BP-B1 (one shared cap refuses real host names); review/security/iteration-01.md#C2 (`$` accepts a trailing line break).
+**Alternatives considered:** handler-side check for given values (exit 1, against UB-6 and the `full_sha` precedent); one shared cap (refuses a `<instance-id>.<region>.compute.internal` host name).
+**Evidence:** github_api/commands/_ci_contract.py `full_sha`; man7.org/linux/man-pages/man2/gethostname.2.html (`HOST_NAME_MAX`); docs.python.org/3/library/argparse.html ("the type converter is only applied if the default is a string"); src/hooks/gate_session_register.py (`run_id = sid[:8]`)
+**Supersedes:** DL-004 (its "both validated" clause only)
+**Artifacts touched:** design.md, requirements.md
+
+## DL-012 — 2026-12-22T23:48:00Z — spec-author — phase:DESIGN
+
+**Decision:** `claim_label.py` is one text shipped byte-identical in both packages, importing neither; each package's commands module holds the label colour and `resolve_claimer`, which raises the package's claim error.
+**Driver:** review/standards/iteration-01.md#B2 (the cited `comment_marker.py` precedent is one pinned text; per-package colour and error imports would make two unpinned copies).
+**Alternatives considered:** two per-package modules (the claimer grammar free to diverge between forges); one text raising a neutral error the commands translate (an extra translation layer with no other consumer).
+**Evidence:** github_api/comment_marker.py module docstring ("one text, shipped byte for byte"); src/payload/test/test_github_api_comment_marker.py (`read_bytes` equality)
+**Artifacts touched:** design.md
+
+## DL-013 — 2026-12-22T23:49:00Z — spec-author — phase:DESIGN
+
+**Decision:** The texts release a resolved issue's claim after closing it, exempt the retire-by-host form from `--run-id`, take over by claim kind (retire-by-host for a claim label; `--force` or a plain release for a legacy claim), and also change the issue-tracking Claiming text and its `setup-kiro.txt` copy.
+**Driver:** review/spec-review/iteration-01.md#C1 (release before close leaves an open unclaimed resolved issue), #B3 (always-loaded rule instructs a refused release); review/test-architect/iteration-01.md#B5; review/devops/iteration-01.md#B2.
+**Alternatives considered:** release before close (today's DL-009 order; opens a claim window on a resolved issue); one takeover command for every claim kind (a no-op on a legacy claim, AC-3.5).
+**Evidence:** clients/claude/commands/work-issue.md Step 8 (marker removed after `update-issue` close); clients/claude/rules/issue-tracking.md Claiming ("Release an unactionable claim with `issue release <iid>`"); prompts/setup-kiro.txt issue-tracking steering ("`issue release` to drop a claim")
+**Supersedes:** DL-009 (its release-before-closing order only)
+**Artifacts touched:** design.md, requirements.md
+
+## DL-014 — 2026-12-22T23:50:00Z — spec-author — phase:DESIGN
+
+**Decision:** Test seams: P4 moves to `test/test_github_api_claim_label_properties.py`; the AC-5 checks become `PRESENT_ROWS` rows and one span test in `test/test_wrapper_verb_instructions.py` (no `test/test_claim_texts.py`); a golden case is `c_only` where it gives a new option or differs from the fork in output or a non-`GET` request; the defaults are tested in the compat suites with `socket.gethostname` monkeypatched; `_invoke_together` gets a recorder test in the forge support suites.
+**Driver:** review/test-architect/iteration-01.md#B1, #B2, #B3, #B4; review/standards/iteration-01.md#B1, #C1; review/spec-review/iteration-01.md#C4.
+**Alternatives considered:** a new `test/test_claim_texts.py` (repeats the row mechanism of the existing module); every claim-label case `c_only` (drops parity checks the fork still passes).
+**Evidence:** test/test_github_api_comment_marker_properties.py docstring (X1: Hypothesis lives in `test/`); test/test_github_wrapper_fork_parity.py docstring (compares output, exit code, non-`GET` requests); src/payload/test/test_github_wrapper_compat.py (`run_main` in process with `monkeypatch`); test/test_forge_support.py (`_fake_subprocess_run` recorder)
+**Supersedes:** DL-008 (its "claim-label golden cases `c_only`" clause only)
+**Artifacts touched:** design.md, requirements.md

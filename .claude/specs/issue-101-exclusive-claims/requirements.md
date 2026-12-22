@@ -23,9 +23,9 @@ Copied from `prompts.md`; no question was put to the operator (`qa_log.md`).
 
 Several hosts work one backlog through one forge login. Today GitHub's `start-issue` treats any claim by that login
 as the caller's own, and GitLab's `issue release` unassigns everyone, so two hosts can both hold an issue. This change
-makes a claim exclusive per claimer (a host and a run) through a forge-atomic create-if-absent primitive (DL-002), keeps
-a marked claim record comment as the readable record, and adds a retire-by-host form of the release for the fleet
-watch (W1, a later issue).
+makes a claim exclusive per claimer (a host and a run) through a forge-atomic create-if-absent primitive (DL-002), the
+switch recorded on #89 as the issue's Ask requires, keeps a marked claim record comment as the readable record, and
+adds a retire-by-host form of the release for the fleet watch (W1, a later issue).
 
 ## Glossary
 
@@ -56,8 +56,9 @@ worked twice.
   naming the host id and the run id; the comment's time is its own creation time on the forge.
 - **AC-1.4** WHEN the claimer that holds an issue runs the start verb on it again, THE start verb SHALL exit 0, create
   no claim label and post no claim record comment; GitHub's `--strict` SHALL refuse this case, exit 1.
-- **AC-1.5** THE start and release verbs of both wrappers SHALL take `--host` and `--run-id`. IF a value, given or
-  defaulted, is not a valid claimer id, THEN the verb SHALL exit non-zero, name the option and write nothing.
+- **AC-1.5** THE start and release verbs of both wrappers SHALL take `--host` and `--run-id`. IF a value the verb uses,
+  given or defaulted, is not a valid claimer id, THEN the verb SHALL exit non-zero (a given value as a usage error,
+  UB-6), name the option and write nothing.
 
 ### Requirement 2 — another claimer's live claim is never touched (issue AC-2)
 
@@ -74,14 +75,15 @@ As a run, I want a claim held by another host or run to stop my start, so that I
 As a run, a fleet watch or the merge steward, I want a release to end only the claim it names, so that a release
 never frees an issue another run holds.
 
-- **AC-3.1** WHEN the release verb runs and the claim label names this claimer, THE verb SHALL retire it, then remove
-  the in-progress label and the login's own assignment, and exit 0.
+- **AC-3.1** WHEN the release verb runs and the claim label names this claimer, THE verb SHALL retire it, then, unless
+  the label was already deleted when it retired, remove the in-progress label and the login's own assignment, and
+  exit 0.
 - **AC-3.2** IF the release verb runs without `--claim-host` and the claim label names another claimer, or names no
   claimer the wrapper can read, THEN the verb SHALL exit non-zero and write nothing.
 - **AC-3.3** WHEN the release verb runs without `--claim-host` and the issue has no claim label, THE verb SHALL remove
   the in-progress label and the login's own assignment, keeping every other assignee, on both forges.
 - **AC-3.4** WHEN `--claim-host H` is given and the claim label names host H, THE release verb SHALL retire it whatever
-  its run id, then remove the in-progress label and the login's own assignment, and exit 0.
+  its run id, then clear the issue as AC-3.1 says, and exit 0.
 - **AC-3.5** WHEN `--claim-host H` is given and the issue has no claim label, or its claim label names another host or
   no host the wrapper can read, THE release verb SHALL write nothing and exit 0.
 - **AC-3.6** WHEN the merge steward releases a claim (returning an issue, or after verifying it), THE steward SHALL
@@ -102,22 +104,27 @@ As an agent following the work texts, I want every claim and release I run to na
 - **AC-5.1** THE claim in `clients/claude/commands/work-issue.md` Step 2 and in the SELECT claim of
   `clients/claude/agents/issue-work-orchestrator.md` and `clients/kiro/agents/issue-work-orchestrator.md` SHALL pass
   the run id (`--run-id <run id>`) and SHALL state that the claim records the host id, the wrapper's `--host` default.
-- **AC-5.2** Every other start and release verb those files and `auto-work.md`, `close-session.md` (both clients) and
-  `clients/common/docs/delivery.md` tell an agent to run SHALL pass the same run id; WHERE one of them removes a claim
-  or closes a resolved issue, it SHALL release the claim with the release verb and that run id, since removing the
-  label and the assignment alone would leave the claim live.
+- **AC-5.2** Every other start and release verb those files, `auto-work.md`, `close-session.md` (both clients),
+  `clients/common/docs/delivery.md`, the Claiming text of `clients/claude/rules/issue-tracking.md` and its copy in
+  `prompts/setup-kiro.txt` tell an agent to run SHALL pass the same run id, but the retire-by-host form, which names a
+  host and no run id; WHERE one of them removes a claim, or closes a resolved issue (then after the close), it SHALL
+  release the claim with the release verb and that run id, since removing the label and the assignment alone would
+  leave the claim live.
 
 ### Tests whose expectation changes
 
 - `src/payload/test/github_wrapper_fixtures.py`: every `_start_cases`, `_release_cases` and `_claim_check_cases` case
-  that reaches the claim decision gains the claim label's routes and is `c_only`;
-  `start-issue/exit-0/already-yours-writes-nothing` becomes a refusal (AC-2.2).
+  that reads the claim label gains its routes; a case is `c_only` where its argv gives a new option, or its output or a
+  request other than `GET` differs from the fork's; `start-issue/exit-0/already-yours-writes-nothing` becomes a
+  refusal (AC-2.2).
 - `src/payload/test/test_gitlab_wrapper_compat.py`: `start_exchanges`, the `issue-release` cases, `claim_check_cases`
   and `test_issue_start_refusals` gain the claim label's exchanges; `issue-release` keeps other assignees.
 - `test/test_github_wrapper_fork_parity.py`: the start and release spellings admit the new options.
 - `src/payload/test/test_merge_steward.py`: both adapters' `issue_release_claim` send the claim label's deletion.
 - `test/test_wrapper_verb_instructions.py`: the `ABSENT_ROWS` row that bars `--run-id` from close-session's Step 6
-  (its premise: no wrapper has that option) goes, as the release verbs now take it (AC-5.2).
+  (its premise: no wrapper has that option) goes, as the release verbs now take it, and the `PRESENT_ROWS` row
+  `(STEP_6_CLAUDE, "issue label-remove")` becomes `(STEP_6_CLAUDE, "issue release")`, as Step 6 now names the release
+  verb (AC-5.2).
 
 ## Unchanged behaviour
 
