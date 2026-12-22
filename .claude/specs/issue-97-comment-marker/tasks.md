@@ -41,8 +41,8 @@ through `MarkingHost`) is red on the assertion that names what it reaches.
   seeded comment, taken by `World`, re-runs the landing, verdict, red-streak, culprit-retry, `wait_landed` and
   `check_handoff` scenarios, each direct append to `issue.comments` marked, each scenario's own assertions holding
   unchanged and writing no second culprit, verdict, red-streak or landing comment on a repeated tick; `last_landing`
-  and `claim_started` examples on marked texts, a hand-off note ending in its `claim-started` line among them — Files: `src/payload/test/test_merge_steward.py` — Validates: AC-3.1,
-  AC-3.2, AC-3.3, UB-1, UB-5
+  and `claim_started` examples on marked texts, a hand-off note ending in its `claim-started` line among them — Files:
+  `src/payload/test/test_merge_steward.py` — Validates: AC-3.1, AC-3.2, AC-3.3, UB-1, UB-5
 - [ ] 1.4 IMPL: `comment_marker.py` per D1 (`MARKER`, `SEPARATOR`, `FIELD_BODY`, `carries_marker`, `marked_text`,
   `marked_members`; `carries_marker`'s docstring says the comment marker is no proof of authorship), one text written to
   both packages — Files: `src/payload/scripts/github_api/comment_marker.py`,
