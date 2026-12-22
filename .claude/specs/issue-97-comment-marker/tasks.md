@@ -102,14 +102,14 @@ No IMPL: these tests exercise waves 1 and 2 through the live forges, so they are
 they would fail against no longer exists here, and the `forge` and `forge-gitlab` runs of F.1 are their capture. Each
 module is already collected by its job; the rendering and its visible text are design § Testing Strategy's.
 
-- [ ] 3.1 TEST: on the run's ephemeral `sff-test-*` repository, `test_an_issue_round_trip`: the `comment-issue` answer
+- [x] 3.1 TEST: on the run's ephemeral `sff-test-*` repository, `test_an_issue_round_trip`: the `comment-issue` answer
   and `get-issue-comments` carry the literal marked text, the reader of
   `src/payload/scripts/github_api/comment_marker.py` (loaded by path) returns true for it, and the visible text of its
   `call markdown/render` rendering lacks `software-factory-framework` and holds the comment's own word;
   `_commented_issue` expects the literal marked text and the comment-hit tests still find the comment by a word of its
   given body — Files: `test/forge/forge_subcommands.py`, `test/forge/forge_issue_search.py` — Validates: AC-4.1,
   AC-4.3, AC-4.4, UB-6
-- [ ] 3.2 TEST: on the run's ephemeral `sff-test-*` project, `test_an_issue_and_label_round_trip`: the `issue comment`
+- [x] 3.2 TEST: on the run's ephemeral `sff-test-*` project, `test_an_issue_and_label_round_trip`: the `issue comment`
   answer and `call plan#retrieve-an-issue-note` carry the literal marked text, the reader of
   `src/payload/scripts/gitlab_api/comment_marker.py` (loaded by path) returns true for it, and the visible text of its
   `call plan#render-markdown-content` rendering lacks `software-factory-framework` and holds the note's own word;
@@ -120,7 +120,7 @@ module is already collected by its job; the rendering and its visible text are d
 
 ## Final
 
-- [ ] F.1 E2E: the forge suites of wave 3, run by `python scripts/run_tests.py --workers 1 test/forge` in the `forge`
+- [x] F.1 E2E: the forge suites of wave 3, run by `python scripts/run_tests.py --workers 1 test/forge` in the `forge`
   job and `python scripts/run_tests.py --workers 1 test/forge_gitlab` in the `forge-gitlab` job of
   `.github/workflows/ci.yml`, green on the pull request's head with the wave 3 tests collected; the workflow does not
   change — Files: `.github/workflows/ci.yml` (unchanged), `test/forge/`, `test/forge_gitlab/` — Validates: AC-4.4

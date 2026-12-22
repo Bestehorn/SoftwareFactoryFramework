@@ -1,0 +1,61 @@
+# Whole-suite verdict for issue #97, read through the wrapper from the main checkout (2026-12-22)
+# worktree HEAD: git rev-parse HEAD -> 6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py wait-run 51176154050 --timeout-seconds 540
+{"run_id": 51176154050, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050"}
+wait-run exit=0
+
+$ python scripts/github_wrapper.py get-run 51176154050   (fields quoted)
+"head_branch": "issue-97-comment-marker"
+"head_sha": "6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae"  # pragma: allowlist secret
+"event": "pull_request"
+"status": "completed"
+"conclusion": "success"
+"run_attempt": 1
+pull_requests[0]: number 146, head sha 6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae, base main a90e595d4954c26d0c62ef89fd42bf8639b6bb97  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py get-jobs 51176154050
+158058340269   completed    success      forge-gitlab
+158058340909   completed    success      forge
+158058340921   completed    success      verify (tests)
+158058341037   completed    success      verify (lint)
+158058341055   completed    success      verify (types)
+158058341224   completed    success      verify (security)
+158061103809   completed    success      report
+get-jobs exit=0
+
+$ python scripts/github_wrapper.py get-pr-checks 146
+"head": "6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae", "mergeable": true, "mergeable_state": "clean",  # pragma: allowlist secret
+"combined_status": "pending", "statuses": []   (no commit statuses exist; every check run below is completed/success)
+check_runs: report success; verify (security) success; verify (types) success; verify (lint) success;
+            verify (tests) success; forge success; forge-gitlab success
+get-pr-checks exit=0
+
+$ python scripts/github_wrapper.py ci grep "<summary|SKIPPED|XFAIL|XPASS|ERROR|FAILED>" 51176154050 --job "^verify \(tests\)"
+line 396: run_tests: ... -m pytest -ra --tb=short --continue-on-collection-errors -n auto --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml
+line 544: src/payload/scripts/github_api/comment_marker.py   17   0   100%
+line 612: src/payload/scripts/gitlab_api/comment_marker.py   17   0   100%
+line 756: ======================= 5703 passed in 146.62s (0:02:26) =======================
+(no SKIPPED, XFAIL, XPASS, ERROR or FAILED line in the job log)
+
+Coverage rows of the changed modules (same job; missing lines listed by coverage):
+src/payload/scripts/github_api/registry.py        130   2   98%   146, 200
+src/payload/scripts/gitlab_api/registry.py        402   2   99%   464, 964
+src/payload/scripts/merge_steward.py             1495 383   74%   (missing list holds none of 217-219, 337-344, 847-848, 1037-1038, 1083 — the lines this change adds)
+src/payload/scripts/github_api/commands/call.py   242   0  100%
+src/payload/scripts/gitlab_api/commands/call.py   320   0  100%
+
+$ python scripts/github_wrapper.py ci grep "<summary|PASSED|collected>" 51176154050 --job "^forge"
+forge-gitlab: run_tests: ... -m pytest -ra --tb=short --continue-on-collection-errors test/forge_gitlab
+forge-gitlab: collected 30 items
+forge-gitlab: test/forge_gitlab/forge_records.py::test_the_issue_and_note_records PASSED
+forge-gitlab: test/forge_gitlab/forge_subcommands.py::test_an_issue_and_label_round_trip PASSED
+forge-gitlab: test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--label|--author|--created-from|--created-to] PASSED
+forge-gitlab: ============================= 30 passed in 54.35s ==============================
+forge: run_tests: ... -m pytest -ra --tb=short --continue-on-collection-errors test/forge
+forge: collected 30 items
+forge: test/forge/forge_subcommands.py::test_an_issue_round_trip PASSED
+forge: test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--label|--author|--created-from|--created-to] PASSED
+forge: ======================== 30 passed in 62.85s (0:01:02) =========================
+
+VERDICT: GREEN — run 51176154050, completed/success, head 6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae = worktree HEAD.  # pragma: allowlist secret
