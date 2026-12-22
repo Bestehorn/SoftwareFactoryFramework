@@ -7,6 +7,10 @@ nothing lands that a green train did not test, a red train drops exactly its cul
 nothing, a conflict drops only the conflicting PR, and an issue closes only on a green deploy that CONTAINS
 its landing and only with a complete checklist.
 
+The comment marker (issue #97): the two adapters send the marked text of every comment, and the scenarios that read
+comments run on ``MarkingHost`` too, a tracker that stores the marked text of each comment, so every record the
+steward reads back carries the comment marker as its last line.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -21,7 +25,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Type
 
 import pytest
 
@@ -62,6 +66,25 @@ def git(cwd: Path, *args: str) -> str:
     if done.returncode != 0:
         raise AssertionError(f"git {' '.join(args)} failed: {done.stderr}")
     return done.stdout.strip()
+
+
+# -------------------------------------------------------------------------------------- the comment marker
+
+#: The comment marker and the separator before it, written here: the marked text a test expects is the test's own,
+#: never computed by the code under test.
+COMMENT_MARKER_LITERAL = "<!-- software-factory-framework -->"
+MARKER_SEPARATOR_LITERAL = "\n\n"
+
+
+def literal_marked(text: str) -> str:
+    """The marked text of `text` as requirements.md fixes it: `text`, a blank line, then the comment marker."""
+    return text + MARKER_SEPARATOR_LITERAL + COMMENT_MARKER_LITERAL
+
+
+def steward_marked(text: str) -> str:
+    """The steward's own marked text of `text` (`ms.marked_text`, which the comment marker adds to the steward)."""
+    assert hasattr(ms, "marked_text"), "merge_steward.marked_text is missing: the steward does not mark its comments"
+    return str(ms.marked_text(text=text))
 
 
 # ------------------------------------------------------------------------------------------- the fake host
@@ -113,8 +136,13 @@ class FakeHost:
         self.pr_comments[number] = []
 
     def add_issue(self, number: int, body: str = "", labels: Sequence[str] = (), comments: Sequence[str] = ()) -> None:
-        self.issues[number] = ms.Issue(number, "open", body, list(labels), list(comments))
+        stored = [self.stored_comment(text=text) for text in comments]
+        self.issues[number] = ms.Issue(number=number, state="open", body=body, labels=list(labels), comments=stored)
         self.assignees[number] = ["worker"]
+
+    def stored_comment(self, text: str) -> str:
+        """The text this tracker keeps for a comment posted, seeded or appended as `text`: the text as given."""
+        return text
 
     def labels_of(self, number: int) -> List[str]:
         return list(self.prs[number]["pr"].labels)
@@ -173,7 +201,7 @@ class FakeHost:
             pr.labels.remove(label)
 
     def pr_comment(self, number: int, text: str) -> None:
-        self.pr_comments[number].append(text)
+        self.pr_comments[number].append(self.stored_comment(text=text))
 
     def pr_comment_texts(self, number: int) -> List[str]:
         return list(self.pr_comments[number])
@@ -210,7 +238,7 @@ class FakeHost:
 
     def issue_comment(self, number: int, text: str) -> None:
         self._maybe_fail("issue_comment")
-        self.issues[number].comments.append(text)
+        self.issues[number].comments.append(self.stored_comment(text=text))
 
     def issue_set_body(self, number: int, body: str) -> None:
         self.issues[number].body = body
@@ -243,6 +271,14 @@ class FakeHost:
         return "none"
 
 
+class MarkingHost(FakeHost):
+    """A tracker whose every comment carries the comment marker, as a forge keeps the comments the steward and the
+    wrappers post since issue #97: it stores the steward's marked text of each posted, seeded or appended comment."""
+
+    def stored_comment(self, text: str) -> str:
+        return steward_marked(text=text)
+
+
 # ------------------------------------------------------------------------------------------------ fixtures
 
 
@@ -263,7 +299,8 @@ def build_seed(base: Path) -> Path:
 
 
 class World:
-    """origin (bare) + a developer clone that makes PR branches + the CI clone the steward runs in."""
+    """origin (bare) + a developer clone that makes PR branches + the CI clone the steward runs in, with the tracker
+    `host_class` builds (`FakeHost`, or `MarkingHost` for the comment marker)."""
 
     def __init__(
         self,
@@ -271,6 +308,7 @@ class World:
         seed: Path,
         steward_settings: Optional[Dict[str, object]] = None,
         verification: str = "watcher",
+        host_class: Type[FakeHost] = FakeHost,
     ) -> None:
         self.tmp = tmp
         tmp.mkdir(parents=True, exist_ok=True)
@@ -288,7 +326,7 @@ class World:
         path = tmp / "delivery.json"
         path.write_text(json.dumps(delivery), encoding="utf-8")
         self.settings = ms.load_settings(path)
-        self.host = FakeHost(self.origin)
+        self.host = host_class(origin=self.origin)
         self.git = ms.Git(self.ci, "merge-steward", "steward@example.invalid")
 
     def close(self) -> None:
@@ -358,17 +396,19 @@ def seed(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 @pytest.fixture
-def world(tmp_path: Path, seed: Path):
-    instance = World(tmp_path / "w", seed)
+def world(request: pytest.FixtureRequest, tmp_path: Path, seed: Path):
+    instance = World(tmp=tmp_path / "w", seed=seed, host_class=getattr(request, "param", FakeHost))
     yield instance
     instance.close()
 
 
 @pytest.fixture
-def make_world(tmp_path: Path, seed: Path):
+def make_world(request: pytest.FixtureRequest, tmp_path: Path, seed: Path):
     made: List[World] = []
+    host_class = getattr(request, "param", FakeHost)
 
     def factory(**kwargs: object) -> World:
+        kwargs.setdefault("host_class", host_class)
         instance = World(tmp_path / f"w{len(made)}", seed, **kwargs)  # type: ignore[arg-type]
         made.append(instance)
         return instance
@@ -378,9 +418,18 @@ def make_world(tmp_path: Path, seed: Path):
         instance.close()
 
 
+#: The scenarios that read comments back run on both trackers, their assertions unchanged: `FakeHost` keeps each
+#: comment as given, `MarkingHost` as its marked text (AC-3.3, UB-5). `world` and `make_world` take the class.
+HOST_CLASSES = [FakeHost, MarkingHost]
+HOST_IDS = ["FakeHost", "MarkingHost"]
+ON_BOTH_HOSTS = pytest.mark.parametrize(argnames="world", argvalues=HOST_CLASSES, indirect=True, ids=HOST_IDS)
+MADE_ON_BOTH_HOSTS = pytest.mark.parametrize(argnames="make_world", argvalues=HOST_CLASSES, indirect=True, ids=HOST_IDS)
+
+
 # ---------------------------------------------------------------------------------------------- the queue
 
 
+@ON_BOTH_HOSTS
 def test_a_green_train_lands_by_fast_forward_and_hands_the_issue_to_the_watcher(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n")
     world.tick()
@@ -412,6 +461,7 @@ def test_the_landed_commit_is_exactly_the_tested_train(world: World) -> None:
     assert world.main() == tested
 
 
+@ON_BOTH_HOSTS
 def test_a_red_train_drops_only_its_culprit(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n")
     world.pr(2, "b.txt", "b changed\n")
@@ -440,6 +490,7 @@ def test_a_red_first_train_lands_nothing(world: World) -> None:
     assert "queue" in world.host.labels_of(2), "a PR behind the culprit stays queued"
 
 
+@MADE_ON_BOTH_HOSTS
 def test_retry_once_requeues_a_first_failure_then_drops_the_second(make_world) -> None:
     world = make_world(steward_settings={"retry_culprit_once": True})
     world.pr(1, "a.txt", "a changed\n")
@@ -545,6 +596,7 @@ def test_serial_mode_tests_one_pr_at_a_time(make_world) -> None:
     assert list(world.trains()) == [1]
 
 
+@ON_BOTH_HOSTS
 def test_a_mention_is_not_a_reference(world: World) -> None:
     world.host.add_issue(142, labels=["in-progress"])
     world.pr(1, "a.txt", "a changed\n", body="Refs #101\nRelated to #142, part of #142")
@@ -558,6 +610,7 @@ def test_a_mention_is_not_a_reference(world: World) -> None:
     assert world.host.issues[101].state == "closed"
 
 
+@ON_BOTH_HOSTS
 def test_a_refs_list_reaches_every_issue(world: World) -> None:
     world.host.add_issue(150, labels=["in-progress"])
     world.pr(1, "a.txt", "a changed\n", body="Refs #101, #150")
@@ -607,6 +660,7 @@ def test_a_pr_dequeued_while_its_train_ran_is_not_landed(world: World) -> None:
     assert world.host.pr_state(2) == "open" and "queue-failed" not in world.host.labels_of(2)
 
 
+@ON_BOTH_HOSTS
 def test_an_interrupted_landing_is_completed_by_the_next_tick(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n")
     world.tick()
@@ -623,6 +677,7 @@ def test_an_interrupted_landing_is_completed_by_the_next_tick(world: World) -> N
     assert ("deploy", landed) in world.host.calls
 
 
+@ON_BOTH_HOSTS
 def test_an_errored_train_lands_the_green_prefix_and_is_retried_once(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n")
     world.pr(2, "b.txt", "b changed\n")
@@ -636,6 +691,25 @@ def test_an_errored_train_lands_the_green_prefix_and_is_retried_once(world: Worl
     world.tick()
     assert "queue-failed" in world.host.labels_of(2), "the second run that cannot finish takes it out of the queue"
     assert any("could not run CI to a result twice" in c for c in world.host.pr_comments[2])
+
+
+@ON_BOTH_HOSTS
+def test_an_interrupted_culprit_judgement_writes_one_culprit_comment(world: World) -> None:
+    """The tick that blames a red train stops after the PR's culprit comment (the issue's note fails); the next tick
+    finds the train's culprit mark in that comment and judges it no second time (UB-5)."""
+    world.pr(number=1, path="a.txt", text="a changed\n")
+    world.tick()
+    judged = git(world.origin, "rev-parse", world.trains()[1])
+    world.set_trains("failure")
+    world.host.fail_once["issue_comment"] = 1
+    with pytest.raises(expected_exception=ms.HostError):
+        world.tick()
+    assert world.trains(), "an interrupted judgement keeps its train, so the next tick sees it again"
+    world.tick()
+    mark = ms.CULPRIT_MARK.format(sha=judged)
+    assert sum(mark in c for c in world.host.pr_comments[1]) == 1, "the culprit comment is written once"
+    assert sum("left the queue" in c for c in world.host.pr_comments[1]) == 1
+    assert "queue-failed" in world.host.labels_of(1) and world.trains() == {}
 
 
 def test_a_dependency_dropped_from_the_batch_holds_its_dependent(world: World) -> None:
@@ -659,6 +733,7 @@ def test_a_dependency_closed_without_landing_refuses_its_dependent(world: World)
     assert any("closed without landing" in c for c in world.host.pr_comments[2])
 
 
+@MADE_ON_BOTH_HOSTS
 def test_a_retry_rebuilt_in_the_same_second_is_a_new_batch(make_world, monkeypatch) -> None:
     """On a fast runner the tick that judges a red train rebuilds the retry within the SAME second the judged
     batch was built: the judged id must still count as taken, or the retry is byte-identical and reads as
@@ -748,6 +823,7 @@ def steward_of(world: World) -> Any:
     return ms.Steward(world.settings, world.git, world.host, ms.Report())
 
 
+@ON_BOTH_HOSTS
 def test_wait_landed_reports_the_landing(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n")
     world.tick()
@@ -762,6 +838,7 @@ def test_wait_landed_counts_a_merged_pr_before_its_landing_line(world: World) ->
     assert steward_of(world).wait_landed(1, timeout_seconds=5, poll_seconds=0.01) == ms.EXIT_OK
 
 
+@ON_BOTH_HOSTS
 def test_wait_landed_reports_a_return(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n", ci="failure")
     world.tick()  # the queue refuses a red PR: queue-failed
@@ -786,18 +863,20 @@ def test_wait_landed_does_not_nudge_while_the_train_runs(make_world) -> None:
     assert ("tick", None) not in world.host.calls
 
 
+@ON_BOTH_HOSTS
 def test_check_handoff_needs_the_landing_and_only_post_deploy_items(world: World) -> None:
     sha = landed_world(world, "- [x] implement\n- [ ] the dev check passes (post-deploy)\n")
     issue = world.host.issues[101]
-    issue.comments.append("merge-steward: queued PR #1")
+    issue.comments.append(world.host.stored_comment(text="merge-steward: queued PR #1"))
     assert sha and steward_of(world).check_handoff(101) == ms.EXIT_OK
     issue.body += "- [ ] update the operator guide\n"
     assert steward_of(world).check_handoff(101) == ms.EXIT_REFUSED, "an open item that is not (post-deploy)"
     issue.body = "- [x] implement\n"
-    issue.comments.append("merge-steward: queued PR #2")
+    issue.comments.append(world.host.stored_comment(text="merge-steward: queued PR #2"))
     assert steward_of(world).check_handoff(101) == ms.EXIT_REFUSED, "a queued PR that has not landed"
 
 
+@ON_BOTH_HOSTS
 def test_a_re_enqueued_pr_is_not_read_as_returned(world: World) -> None:
     world.pr(1, "a.txt", "a changed\n", ci="failure")
     world.tick()
@@ -846,6 +925,7 @@ def test_a_closed_issue_with_nothing_in_flight_may_end(world: World) -> None:
     assert steward_of(world).check_handoff(160) == ms.EXIT_OK
 
 
+@ON_BOTH_HOSTS
 def test_check_handoff_refuses_an_issue_with_no_landing(world: World) -> None:
     world.host.add_issue(150, body="- [x] implement\n", comments=["merge-steward: queued PR #9"])
     assert steward_of(world).check_handoff(150) == ms.EXIT_REFUSED
@@ -893,13 +973,16 @@ def test_reverify_redeploys_the_trunk_and_consumes_the_label(world: World) -> No
 def landed_world(world: World, body: str) -> str:
     world.pr(1, "a.txt", "a changed\n")
     world.host.issues[101].body = body
-    world.host.issues[101].comments.append("merge-steward: claim-started 2026-10-26T08:00:00Z")
+    world.host.issues[101].comments.append(
+        world.host.stored_comment(text="merge-steward: claim-started 2026-10-26T08:00:00Z")
+    )
     world.tick()
     world.set_trains("success")
     world.tick()
     return world.main()
 
 
+@ON_BOTH_HOSTS
 def test_a_green_deploy_containing_the_landing_verifies_and_closes(world: World) -> None:
     sha = landed_world(world, "- [x] implement\n- [ ] the dev check passes (post-deploy)\n")
     world.verdict(sha, "success")
@@ -912,6 +995,7 @@ def test_a_green_deploy_containing_the_landing_verifies_and_closes(world: World)
     assert "verified" in closing and "2/2" in closing and "Time spent" in closing
 
 
+@ON_BOTH_HOSTS
 def test_the_verdict_is_idempotent(world: World) -> None:
     sha = landed_world(world, "- [x] implement\n")
     world.verdict(sha, "success")
@@ -922,15 +1006,17 @@ def test_the_verdict_is_idempotent(world: World) -> None:
     assert len(world.host.issues[101].comments) == count
 
 
+@ON_BOTH_HOSTS
 def test_an_issue_waits_for_every_pr_it_queued(world: World) -> None:
     world.pr(2, "b.txt", "b changed\n", labels=())  # the issue's second PR, still open and not yet queued
     sha = landed_world(world, "- [x] implement\n")
-    world.host.issues[101].comments.append("merge-steward: queued PR #2")
+    world.host.issues[101].comments.append(world.host.stored_comment(text="merge-steward: queued PR #2"))
     world.verdict(sha, "success")
     issue = world.host.issues[101]
     assert issue.state == "open" and "awaiting-verification" in issue.labels
 
 
+@ON_BOTH_HOSTS
 def test_an_interrupted_verdict_is_completed_by_the_next_one(world: World) -> None:
     sha = landed_world(world, "- [x] implement\n")
     world.host.fail_once["issue_close"] = 1
@@ -944,6 +1030,7 @@ def test_an_interrupted_verdict_is_completed_by_the_next_one(world: World) -> No
     assert sum("merge-steward: verified" in c for c in issue.comments) == 1
 
 
+@ON_BOTH_HOSTS
 def test_open_checklist_items_keep_the_issue_open_for_a_session(world: World) -> None:
     sha = landed_world(world, "- [x] implement\n- [ ] update the operator guide\n")
     world.verdict(sha, "success")
@@ -952,6 +1039,7 @@ def test_open_checklist_items_keep_the_issue_open_for_a_session(world: World) ->
     assert "update the operator guide" in issue.comments[-1]
 
 
+@ON_BOTH_HOSTS
 def test_a_red_deploy_returns_only_the_covered_issues(world: World) -> None:
     sha = landed_world(world, "- [x] implement\n")
     world.host.add_issue(190, labels=["awaiting-verification"], comments=["merge-steward: landed " + "f" * 40])
@@ -970,6 +1058,7 @@ def status_body(world: World) -> str:
     return status.body
 
 
+@ON_BOTH_HOSTS
 def test_an_issue_landed_into_a_red_environment_is_not_blamed(world: World) -> None:
     first = landed_world(world, "- [x] implement\n")
     world.verdict(first, "failure")  # the streak starts: #101 landed since the last green deploy — a suspect
@@ -1035,6 +1124,7 @@ def test_verification_none_verifies_at_landing(make_world) -> None:
     assert not [c for c in world.host.calls if c[0] == "deploy"]
 
 
+@ON_BOTH_HOSTS
 def test_record_landing_serves_a_direct_merge(world: World) -> None:
     head = world.pr(1, "a.txt", "a changed\n")
     world.host.prs[1]["merge"] = head
@@ -1127,6 +1217,109 @@ def test_a_failed_deploy_job_allowed_to_fail_is_not_a_failure() -> None:
     assert api.deploy_conclusion("7", ["deploy", "e2e"]) == "failure"
 
 
+#: The JSON members of the adapters' comment and issue payloads, and what the recorded requests name.
+FIELD_BODY = "body"
+FIELD_TITLE = "title"
+FIELD_DESCRIPTION = "description"
+FIELD_LABELS = "labels"
+FIELD_NUMBER = "number"
+FIELD_IID = "iid"
+TARGET_NUMBER = 5
+CREATED_NUMBER = 7
+STATUS_LABEL = "delivery-status"
+#: A steward comment that holds an HTML comment of its own which is not the comment marker.
+STEWARD_COMMENT = (
+    "merge-steward: this PR left the queue — CI failed on the train that added it to the trunk. "
+    "<!-- merge-steward-culprit:" + "a" * 40 + " -->"
+)
+STATUS_BODY = ms.STATUS_PREAMBLE + "\n\nmerge-steward: dev last-green " + "b" * 40 + " 2026-11-02T09:00:00Z"
+RecordedRequest = Tuple[str, str, Any]
+
+
+def recording_adapter(adapter_class: Any) -> Tuple[Any, List[RecordedRequest]]:
+    """An adapter built with `__new__` (no token, no remote) whose `_call` is replaced on the instance by a recorder:
+    every request the adapter would send, as (method, path, payload), and none sent."""
+    api = adapter_class.__new__(adapter_class)
+    sent: List[RecordedRequest] = []
+
+    def record(method: str, path: str, payload: Any = None) -> Any:
+        sent.append((method, path, payload))
+        return {FIELD_NUMBER: CREATED_NUMBER, FIELD_IID: CREATED_NUMBER}
+
+    api._call = record
+    return api, sent
+
+
+COMMENT_POSTS = [
+    pytest.param(ms.GitHubAPI, "pr_comment", f"/issues/{TARGET_NUMBER}/comments", id="GitHubAPI.pr_comment"),
+    pytest.param(ms.GitHubAPI, "issue_comment", f"/issues/{TARGET_NUMBER}/comments", id="GitHubAPI.issue_comment"),
+    pytest.param(ms.GitLabAPI, "pr_comment", f"/merge_requests/{TARGET_NUMBER}/notes", id="GitLabAPI.pr_comment"),
+    pytest.param(ms.GitLabAPI, "issue_comment", f"/issues/{TARGET_NUMBER}/notes", id="GitLabAPI.issue_comment"),
+]
+
+
+@pytest.mark.parametrize(argnames=("adapter_class", "method", "path"), argvalues=COMMENT_POSTS)
+def test_a_steward_comment_is_sent_as_its_marked_text(adapter_class: Any, method: str, path: str) -> None:
+    """The comment's body is the text, a blank line and the comment marker, the marker exactly once (AC-3.1)."""
+    api, sent = recording_adapter(adapter_class=adapter_class)
+    getattr(api, method)(number=TARGET_NUMBER, text=STEWARD_COMMENT)
+    assert sent == [("POST", path, {FIELD_BODY: literal_marked(text=STEWARD_COMMENT)})]
+    assert sent[0][2][FIELD_BODY].count(COMMENT_MARKER_LITERAL) == 1
+
+
+@pytest.mark.parametrize(argnames=("adapter_class", "method", "path"), argvalues=COMMENT_POSTS)
+def test_an_already_marked_steward_comment_is_sent_unchanged(adapter_class: Any, method: str, path: str) -> None:
+    """The unmarked text gains the comment marker; the same text already marked, and a text that quotes the marker
+    inside it, are sent as they are (AC-3.2): no comment carries the marker twice."""
+    api, sent = recording_adapter(adapter_class=adapter_class)
+    marked = literal_marked(text=STEWARD_COMMENT)
+    quoting = "A person quoted " + COMMENT_MARKER_LITERAL + " in the middle of a comment."
+    for text in (STEWARD_COMMENT, marked, quoting):
+        getattr(api, method)(number=TARGET_NUMBER, text=text)
+    assert {(verb, where) for verb, where, _payload in sent} == {("POST", path)}
+    bodies = [payload for _verb, _where, payload in sent]
+    assert bodies == [{FIELD_BODY: marked}, {FIELD_BODY: marked}, {FIELD_BODY: quoting}]
+    assert [body[FIELD_BODY].count(COMMENT_MARKER_LITERAL) for body in bodies] == [1, 1, 1]
+
+
+@pytest.mark.parametrize(
+    argnames=("adapter_class", "payload"),
+    argvalues=[
+        pytest.param(
+            ms.GitHubAPI,
+            {FIELD_TITLE: ms.STATUS_TITLE, FIELD_BODY: ms.STATUS_PREAMBLE, FIELD_LABELS: [STATUS_LABEL]},
+            id="GitHubAPI",
+        ),
+        pytest.param(
+            ms.GitLabAPI,
+            {FIELD_TITLE: ms.STATUS_TITLE, FIELD_DESCRIPTION: ms.STATUS_PREAMBLE, FIELD_LABELS: STATUS_LABEL},
+            id="GitLabAPI",
+        ),
+    ],
+)
+def test_the_steward_creates_an_issue_with_its_text_as_given(adapter_class: Any, payload: Dict[str, Any]) -> None:
+    """An issue's title and description are not comment writes: `issue_create` sends them unmarked (UB-1)."""
+    api, sent = recording_adapter(adapter_class=adapter_class)
+    assert api.issue_create(title=ms.STATUS_TITLE, body=ms.STATUS_PREAMBLE, labels=[STATUS_LABEL]) == CREATED_NUMBER
+    assert sent == [("POST", "/issues", payload)]
+
+
+@pytest.mark.parametrize(
+    argnames=("adapter_class", "expected"),
+    argvalues=[
+        pytest.param(ms.GitHubAPI, ("PATCH", f"/issues/{TARGET_NUMBER}", {FIELD_BODY: STATUS_BODY}), id="GitHubAPI"),
+        pytest.param(
+            ms.GitLabAPI, ("PUT", f"/issues/{TARGET_NUMBER}", {FIELD_DESCRIPTION: STATUS_BODY}), id="GitLabAPI"
+        ),
+    ],
+)
+def test_the_steward_rewrites_an_issue_body_as_given(adapter_class: Any, expected: RecordedRequest) -> None:
+    """An issue's description is not a comment write: `issue_set_body` sends it unmarked (UB-1)."""
+    api, sent = recording_adapter(adapter_class=adapter_class)
+    api.issue_set_body(number=TARGET_NUMBER, body=STATUS_BODY)
+    assert sent == [expected]
+
+
 def test_the_github_api_root_is_derived_from_the_remote() -> None:
     assert ms.github_api_root("https://github.com") == "https://api.github.com"
     assert ms.github_api_root("https://ghe.corp.example") == "https://ghe.corp.example/api/v3"
@@ -1161,6 +1354,49 @@ def test_the_last_landing_line_wins() -> None:
     assert ms.last_landing(["merge-steward: landed abcdef1 (PR #1)", "x\nmerge-steward: landed 1234567 (PR #2)"]) == (
         "1234567"
     )
+
+
+#: An agent's hand-off note, whose last line is its `claim-started` line.
+HAND_OFF_NOTE = (
+    "Handed off: the PR is queued and the watcher verifies the issue after the deploy.\n"
+    "merge-steward: queued PR #1\n"
+    "merge-steward: claim-started 2026-10-26T08:00:00Z"
+)
+CLAIM_STARTED_AT = dt.datetime(year=2026, month=10, day=26, hour=8, minute=0, second=0, tzinfo=dt.timezone.utc)
+
+
+@pytest.mark.parametrize(
+    argnames=("comments", "landed"),
+    argvalues=[
+        (["merge-steward: landed abcdef1 (PR #1)", "x\nmerge-steward: landed 1234567 (PR #2)"], "1234567"),
+        (["merge-steward: landed abcdef1 (PR #1)", "merge-steward: landed 1234567"], "1234567"),
+        ([HAND_OFF_NOTE], None),
+    ],
+    ids=["the-last-line-wins", "a-landing-line-that-ends-its-comment", "no-landing"],
+)
+def test_the_last_landing_line_wins_on_marked_comments(comments: List[str], landed: Optional[str]) -> None:
+    """`last_landing` reads the marked texts as it reads the comments themselves (AC-3.3)."""
+    marked = [steward_marked(text=text) for text in comments]
+    assert marked == [literal_marked(text=text) for text in comments]
+    assert ms.last_landing(comments=marked) == ms.last_landing(comments=comments) == landed
+
+
+@pytest.mark.parametrize(
+    argnames=("comments", "started"),
+    argvalues=[
+        ([HAND_OFF_NOTE], CLAIM_STARTED_AT),
+        (["merge-steward: claim-started 2026-10-25T08:00:00Z", HAND_OFF_NOTE], CLAIM_STARTED_AT),
+        ([HAND_OFF_NOTE, "merge-steward: landed 1234567 (PR #1, train run n/a)"], CLAIM_STARTED_AT),
+        (["merge-steward: queued PR #1"], None),
+    ],
+    ids=["a-hand-off-note-ending-in-its-claim", "the-last-claim-wins", "a-later-landing", "no-claim"],
+)
+def test_claim_started_reads_a_marked_hand_off_note(comments: List[str], started: Optional[dt.datetime]) -> None:
+    """`claim_started` reads the marked texts as it reads the comments themselves, a hand-off note whose last line
+    is its `claim-started` line included (AC-3.3)."""
+    marked = [steward_marked(text=text) for text in comments]
+    assert marked == [literal_marked(text=text) for text in comments]
+    assert ms.claim_started(comments=marked) == ms.claim_started(comments=comments) == started
 
 
 @pytest.mark.parametrize(

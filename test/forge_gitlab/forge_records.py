@@ -20,7 +20,9 @@ exit code and printed JSON are asserted against what the test knows in advance (
 - ``test_the_issue_and_note_records``: the issue is made with ``issue create`` and its note with ``issue comment``,
   since ``call`` refuses ``plan#create-an-issue`` and names that subcommand; then ``call plan#retrieve-a-project-issue``
   answers the issue's ``iid`` and ``title``, and ``call plan#list-all-issue-notes`` lists a note whose ``body`` is the
-  comment. The issue is this test's own, so the other slices' issues change no answer.
+  comment's marked text, as the answer of ``issue comment`` is: the comment, a blank line and the comment marker
+  ``<!-- software-factory-framework -->`` (issue #97, design.md D1), this module's literals. The issue is this test's
+  own, so the other slices' issues change no answer.
 - ``test_the_merge_request_records``: the branch ``forge-records-<hex>`` with one new file, pushed by ``push_branch``,
   and a merge request of it into the default branch, made with ``mr create``; ``wait_until_checked`` then reads it
   until GitLab has decided its mergeability, since GitLab creates the merge request diff, which the commits record
@@ -106,6 +108,10 @@ REVISION_PATH_SEPARATOR = ":"
 # What the issue and merge-request tests create, each naming the run and the test's ``<hex>`` (D6).
 ISSUE_TITLE = "Forge records issue {hex} of run {run_id}"
 ISSUE_NOTE = "The note of the forge records issue {hex} of run {run_id}."
+# Issue #97 (design.md D1): the comment marker and the separator before it, this module's own literals, never read from
+# the code under test; the marked text of a note ``T`` is ``T + MARKER_SEPARATOR + COMMENT_MARKER``.
+COMMENT_MARKER = "<!-- software-factory-framework -->"
+MARKER_SEPARATOR = "\n\n"
 BRANCH = "forge-records-{hex}"
 MERGE_REQUEST_TITLE = "Forge records merge request {hex} of run {run_id}"
 
@@ -201,11 +207,12 @@ def test_the_repository_records_read_the_seed(ephemeral_project: Any) -> None:
 
 def test_the_issue_and_note_records(ephemeral_project: Any) -> None:
     """An issue and its note, made through ``issue create`` and ``issue comment``, read back through the issue and the
-    notes records."""
+    notes records; the note's ``body``, as posted and as listed, is the marked text of the given note (issue #97)."""
     fresh = uuid.uuid4().hex
     run_id = ephemeral_project.run_id
     title = ISSUE_TITLE.format(hex=fresh, run_id=run_id)
     note = ISSUE_NOTE.format(hex=fresh, run_id=run_id)
+    marked = note + MARKER_SEPARATOR + COMMENT_MARKER
 
     create = [ISSUE_GROUP, CREATE, TITLE_OPTION, title]
     created = _record(project=ephemeral_project, arguments=create)
@@ -215,8 +222,9 @@ def test_the_issue_and_note_records(ephemeral_project: Any) -> None:
     iid = _iid(record=created, command=ARGUMENT_SEPARATOR.join(create))
 
     comment = _record(project=ephemeral_project, arguments=[ISSUE_GROUP, COMMENT, str(iid), BODY_OPTION, note])
-    assert comment.get(FIELD_BODY) == note, (
-        f"`{ISSUE_GROUP} {COMMENT} {iid}` answered the {FIELD_BODY} {comment.get(FIELD_BODY)!r}, not {note!r}"
+    assert comment.get(FIELD_BODY) == marked, (
+        f"`{ISSUE_GROUP} {COMMENT} {iid}` answered the {FIELD_BODY} {comment.get(FIELD_BODY)!r}, not the marked text "
+        f"{marked!r}"
     )
 
     issue_path = _assignment(option=PATH_OPTION, name=ISSUE_IID_PARAMETER, value=str(iid))
@@ -228,7 +236,9 @@ def test_the_issue_and_note_records(ephemeral_project: Any) -> None:
 
     notes = _records(project=ephemeral_project, arguments=[CALL, ISSUE_NOTES_RECORD, *issue_path])
     bodies = [item.get(FIELD_BODY) for item in notes]
-    assert note in bodies, f"`{ISSUE_NOTES_RECORD}` of the issue {iid} listed the bodies {bodies}, none {note!r}"
+    assert marked in bodies, (
+        f"`{ISSUE_NOTES_RECORD}` of the issue {iid} listed the bodies {bodies}, none the marked text {marked!r}"
+    )
 
 
 def test_the_merge_request_records(ephemeral_project: Any) -> None:

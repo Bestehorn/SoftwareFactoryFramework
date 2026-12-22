@@ -1,0 +1,554 @@
+
+########## W2-M1 — github COMMENT_WRITE_OPERATIONS drops pulls/create-reply-for-review-comment
+file: src/payload/scripts/github_api/registry.py (sha256 before 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b, after restore 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b)
+replaced: '        "pulls/create-reply-for-review-comment",\n'
+with:     ''
+command:  python scripts/run_tests.py src/payload/test/test_github_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [101 items]
+
+........................................................................ [ 71%]
+...........FF.....F.....F....                                            [100%]
+================================== FAILURES ===================================
+________ test_the_comment_write_operations_are_the_five_records_of_d2 _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_comment_marker.py:729: in test_the_comment_write_operations_are_the_five_records_of_d2
+    assert sorted(operations) == sorted(COMMENT_WRITE_IDS), (
+E   AssertionError: COMMENT_WRITE_OPERATIONS is ['issues/create-comment', 'issues/update-comment', 'pulls/create-review-comment', 'pulls/update-review-comment'], not D2's five IDs ['issues/create-comment', 'issues/update-comment', 'pulls/create-reply-for-review-comment', 'pulls/create-review-comment', 'pulls/update-review-comment']
+E   assert ['issues/crea...view-comment'] == ['issues/crea...view-comment']
+E     
+E     At index 2 diff: [0m[33m'[39;49;00m[33mpulls/create-review-comment[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpulls/create-reply-for-review-comment[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mpulls/update-review-comment[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_every_issues_or_pulls_comment_write_with_a_body_is_in_the_set ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_comment_marker.py:744: in test_every_issues_or_pulls_comment_write_with_a_body_is_in_the_set
+    assert missing == [], f"records of a comment write's shape missing from {COMMENT_WRITE_OPERATIONS}: {missing}"
+E   AssertionError: records of a comment write's shape missing from COMMENT_WRITE_OPERATIONS: ['pulls/create-reply-for-review-comment']
+E   assert ['pulls/creat...view-comment'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mpulls/create-reply-for-review-comment[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[pulls/create-reply-for-review-comment] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_github_api_comment_marker.py:788: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call pulls/create-reply-for-review-comment sent {'body': 'Claimed by the fleet.'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...y the fleet.'} == {'body': 'Cla...ramework -->'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_a_marked_text_as_given[pulls/create-reply-for-review-comment] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_comment_marker.py:800: in test_call_of_a_comment_write_sends_a_marked_text_as_given
+    _assert_a_comment_write(operation_id=case.operation_id)
+src\payload\test\test_github_api_comment_marker.py:594: in _assert_a_comment_write
+    assert operation_id in operations, f"{operation_id} is not in {REGISTRY_FILE} {COMMENT_WRITE_OPERATIONS}"
+E   AssertionError: pulls/create-reply-for-review-comment is not in github_api/registry.py COMMENT_WRITE_OPERATIONS
+E   assert 'pulls/create-reply-for-review-comment' in frozenset({'issues/create-comment', 'issues/update-comment', 'pulls/create-review-comment', 'pulls/update-review-comment'})
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_comment_marker.py::test_the_comment_write_operations_are_the_five_records_of_d2
+FAILED src/payload/test/test_github_api_comment_marker.py::test_every_issues_or_pulls_comment_write_with_a_body_is_in_the_set
+FAILED src/payload/test/test_github_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[pulls/create-reply-for-review-comment]
+FAILED src/payload/test/test_github_api_comment_marker.py::test_call_of_a_comment_write_sends_a_marked_text_as_given[pulls/create-reply-for-review-comment]
+======================== 4 failed, 97 passed in 10.12s ========================
+exit=1
+verdict: KILLED
+
+########## W2-M2 — github send marks before _check_names instead of after
+file: src/payload/scripts/github_api/registry.py (sha256 before 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b, after restore 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b)
+replaced: '    _check_names(operation=operation, kind=KIND_QUERY, given=query, documented=operation.query_params)\n    _check_names(operation=operation, kind=KIND_BODY, given=body, documented=operation.body_params)\n    if body is not None and operation.operation_id in COMMENT_WRITE_OPERATIONS:\n        body = marked_members(members=body)\n'
+with:     '    if body is not None and operation.operation_id in COMMENT_WRITE_OPERATIONS:\n        body = marked_members(members=body)\n    _check_names(operation=operation, kind=KIND_QUERY, given=query, documented=operation.query_params)\n    _check_names(operation=operation, kind=KIND_BODY, given=body, documented=operation.body_params)\n'
+command:  python scripts/run_tests.py src/payload/test/test_github_api_comment_marker.py src/payload/test/test_github_api_call.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_comment_marker.py src/payload/test/test_github_api_call.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [149 items]
+
+........................................................................ [ 48%]
+........................................................................ [ 96%]
+.....                                                                    [100%]
+============================ 149 passed in 15.07s =============================
+exit=0
+verdict: SURVIVED
+
+########## W2-M3 — github send marks the body of every record, not only the comment writes
+file: src/payload/scripts/github_api/registry.py (sha256 before 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b, after restore 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b)
+replaced: '    if body is not None and operation.operation_id in COMMENT_WRITE_OPERATIONS:\n'
+with:     '    if body is not None:\n'
+command:  python scripts/run_tests.py src/payload/test/test_github_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [101 items]
+
+........................................................................ [ 71%]
+.........................FFF.                                            [100%]
+================================== FAILURES ===================================
+____________ test_call_of_an_issue_update_sends_its_body_as_given _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_github_api_comment_marker.py:828: in test_call_of_an_issue_update_sends_its_body_as_given
+    assert body == {FIELD_BODY: CLAIM}, f"call {OP_ISSUES_UPDATE} sent {body!r}, not its text as given"
+E   AssertionError: call issues/update sent {'body': 'Claimed by the fleet.\n\n<!-- software-factory-framework -->'}, not its text as given
+E   assert {'body': 'Cla...ramework -->'} == {'body': 'Cla...y the fleet.'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_approve_pr_sends_its_review_body_as_given ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_github_api_comment_marker.py:857: in test_approve_pr_sends_its_review_body_as_given
+    assert body == {FIELD_EVENT: REVIEW_EVENT_APPROVE, FIELD_BODY: CLAIM}, (
+E   AssertionError: approve-pr sent {'event': 'APPROVE', 'body': 'Claimed by the fleet.\n\n<!-- software-factory-framework -->'}, not its event and body as given
+E   assert {'event': 'AP...ramework -->'} == {'event': 'AP...y the fleet.'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+___________________ test_create_pr_sends_its_body_as_given ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_github_api_comment_marker.py:846: in test_create_pr_sends_its_body_as_given
+    assert body == expected, f"create-pr sent {body!r}, not its title, head, base and body as given"
+E   AssertionError: create-pr sent {'title': 'Rewrite the wrapper', 'head': 'issue-17-wrapper', 'base': 'main', 'body': 'Claimed by the fleet.\n\n<!-- software-factory-framework -->'}, not its title, head, base and body as given
+E   assert {'title': 'Re...ramework -->'} == {'title': 'Re...y the fleet.'}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_comment_marker.py::test_call_of_an_issue_update_sends_its_body_as_given
+FAILED src/payload/test/test_github_api_comment_marker.py::test_approve_pr_sends_its_review_body_as_given
+FAILED src/payload/test/test_github_api_comment_marker.py::test_create_pr_sends_its_body_as_given
+======================== 3 failed, 98 passed in 10.39s ========================
+exit=1
+verdict: KILLED
+
+########## W2-M4 — github send drops the body-is-not-None guard
+file: src/payload/scripts/github_api/registry.py (sha256 before 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b, after restore 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b)
+replaced: '    if body is not None and operation.operation_id in COMMENT_WRITE_OPERATIONS:\n'
+with:     '    if operation.operation_id in COMMENT_WRITE_OPERATIONS:\n'
+command:  python scripts/run_tests.py src/payload/test/test_github_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [101 items]
+
+........................................................................ [ 71%]
+............................F                                            [100%]
+================================== FAILURES ===================================
+__________ test_send_of_a_comment_write_without_a_body_sends_no_body __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_comment_marker.py:873: in test_send_of_a_comment_write_without_a_body_sends_no_body
+    response = registry.send(
+src\payload\scripts\github_api\registry.py:264: in send
+    body = marked_members(members=body)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\github_api\comment_marker.py:53: in marked_members
+    marked = dict(members)
+             ^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not iterable
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_comment_marker.py::test_send_of_a_comment_write_without_a_body_sends_no_body
+======================== 1 failed, 100 passed in 9.04s ========================
+exit=1
+verdict: KILLED
+
+########## W2-M5 — github COMMENT_WRITE_OPERATIONS gains issues/update (marks a non-comment op)
+file: src/payload/scripts/github_api/registry.py (sha256 before 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b, after restore 67602d0d3cee9c6e52f2904563592acf69ea8c7bcbbcafb0b6abaf4af17df58b)
+replaced: '        "issues/update-comment",\n'
+with:     '        "issues/update-comment",\n        "issues/update",\n'
+command:  python scripts/run_tests.py src/payload/test/test_github_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [101 items]
+
+........................................................................ [ 71%]
+............F............F...                                            [100%]
+================================== FAILURES ===================================
+________ test_the_comment_write_operations_are_the_five_records_of_d2 _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_comment_marker.py:729: in test_the_comment_write_operations_are_the_five_records_of_d2
+    assert sorted(operations) == sorted(COMMENT_WRITE_IDS), (
+E   AssertionError: COMMENT_WRITE_OPERATIONS is ['issues/create-comment', 'issues/update', 'issues/update-comment', 'pulls/create-reply-for-review-comment', 'pulls/create-review-comment', 'pulls/update-review-comment'], not D2's five IDs ['issues/create-comment', 'issues/update-comment', 'pulls/create-reply-for-review-comment', 'pulls/create-review-comment', 'pulls/update-review-comment']
+E   assert ['issues/crea...view-comment'] == ['issues/crea...view-comment']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33missues/update[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33missues/update-comment[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mpulls/update-review-comment[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_call_of_an_issue_update_sends_its_body_as_given _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_github_api_comment_marker.py:828: in test_call_of_an_issue_update_sends_its_body_as_given
+    assert body == {FIELD_BODY: CLAIM}, f"call {OP_ISSUES_UPDATE} sent {body!r}, not its text as given"
+E   AssertionError: call issues/update sent {'body': 'Claimed by the fleet.\n\n<!-- software-factory-framework -->'}, not its text as given
+E   assert {'body': 'Cla...ramework -->'} == {'body': 'Cla...y the fleet.'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_comment_marker.py::test_the_comment_write_operations_are_the_five_records_of_d2
+FAILED src/payload/test/test_github_api_comment_marker.py::test_call_of_an_issue_update_sends_its_body_as_given
+======================== 2 failed, 99 passed in 9.81s =========================
+exit=1
+verdict: KILLED
+
+########## W2-M6 — gitlab COMMENT_WRITE_OPERATIONS drops create#update-a-merge-request-thread-note
+file: src/payload/scripts/gitlab_api/registry.py (sha256 before 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17, after restore 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17)
+replaced: '        "create#update-a-merge-request-thread-note",\n'
+with:     ''
+command:  python scripts/run_tests.py src/payload/test/test_gitlab_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [26 items]
+
+FF............F.....F.....                                               [100%]
+================================== FAILURES ===================================
+_________ test_the_comment_write_operations_are_the_ten_records_of_d2 _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_comment_marker.py:321: in test_the_comment_write_operations_are_the_ten_records_of_d2
+    assert sorted(operations) == sorted(COMMENT_WRITE_IDS), (
+E   AssertionError: COMMENT_WRITE_OPERATIONS is ['create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge-request-thread', 'create#create-an-issue-thread', 'create#update-an-issue-thread-note', 'plan#create-a-merge-request-note', 'plan#create-an-issue-note', 'plan#update-a-merge-request-note', 'plan#update-an-issue-note'], not D2's ten IDs ['create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge-request-thread', 'create#create-an-issue-thread', 'create#update-a-merge-request-thread-note', 'create#update-an-issue-thread-note', 'plan#create-a-merge-request-note', 'plan#create-an-issue-note', 'plan#update-a-merge-request-note', 'plan#update-an-issue-note']
+E   assert ['create#add-...st-note', ...] == ['create#add-...ad-note', ...]
+E     
+E     At index 4 diff: [0m[33m'[39;49;00m[33mcreate#update-an-issue-thread-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mcreate#update-a-merge-request-thread-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mplan#update-an-issue-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_every_note_or_discussion_write_with_a_body_is_a_comment_write ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_comment_marker.py:342: in test_every_note_or_discussion_write_with_a_body_is_a_comment_write
+    assert missing == [], f"records of a comment write's shape missing from {COMMENT_WRITE_OPERATIONS}: {missing}"
+E   AssertionError: records of a comment write's shape missing from COMMENT_WRITE_OPERATIONS: ['create#update-a-merge-request-thread-note']
+E   assert ['create#upda...-thread-note'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mcreate#update-a-merge-request-thread-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#update-a-merge-request-thread-note] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#update-a-merge-request-thread-note sent {'body': 'Claimed by the fleet.'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...y the fleet.'} == {'body': 'Cla...ramework -->'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_a_marked_text_as_given[create#update-a-merge-request-thread-note] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:524: in test_call_of_a_comment_write_sends_a_marked_text_as_given
+    assert_a_comment_write(operation_id=case.operation_id)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:234: in assert_a_comment_write
+    assert operation_id in operations, f"{operation_id} is not in {REGISTRY_FILE} {COMMENT_WRITE_OPERATIONS}"
+E   AssertionError: create#update-a-merge-request-thread-note is not in gitlab_api/registry.py COMMENT_WRITE_OPERATIONS
+E   assert 'create#update-a-merge-request-thread-note' in frozenset({'create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge...read', 'create#create-an-issue-thread', 'create#update-an-issue-thread-note', 'plan#create-a-merge-request-note', ...})
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_the_comment_write_operations_are_the_ten_records_of_d2
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_every_note_or_discussion_write_with_a_body_is_a_comment_write
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#update-a-merge-request-thread-note]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_a_marked_text_as_given[create#update-a-merge-request-thread-note]
+======================== 4 failed, 22 passed in 11.56s ========================
+exit=1
+verdict: KILLED
+
+########## W2-M7 — gitlab send marks after encode, so the encoded body is unmarked
+file: src/payload/scripts/gitlab_api/registry.py (sha256 before 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17, after restore 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17)
+replaced: '    if operation_id in COMMENT_WRITE_OPERATIONS:\n        given = marked_members(members=given)\n    encoded = encode(operation=operation, values=given)\n'
+with:     '    encoded = encode(operation=operation, values=given)\n    if operation_id in COMMENT_WRITE_OPERATIONS:\n        given = marked_members(members=given)\n'
+command:  python scripts/run_tests.py src/payload/test/test_gitlab_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [26 items]
+
+...FFFFFFFFF.F............                                               [100%]
+================================== FAILURES ===================================
+__________________ test_issue_comment_sends_the_marked_text ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:361: in test_issue_comment_sends_the_marked_text
+    assert body == {FIELD_BODY: CLAIM_MARKED}, f"issue comment sent {body!r}, not the literal marked text"
+E   AssertionError: issue comment sent {'body': 'Claimed by the fleet.'}, not the literal marked text
+E   assert {'body': 'Cla...y the fleet.'} == {'body': 'Cla...ramework -->'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[plan#update-a-merge-request-note] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call plan#update-a-merge-request-note sent {'body': 'Claimed by the fleet.', 'confidential': False}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...ntial': False} == {'body': 'Cla...ntial': False}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[plan#create-an-issue-note] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call plan#create-an-issue-note sent {'body': 'Claimed by the fleet.', 'internal': True, 'created_at': '2026-12-22T10:00:00Z'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...22T10:00:00Z'} == {'body': 'Cla...22T10:00:00Z'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#create-an-issue-thread] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#create-an-issue-thread sent {'body': 'Claimed by the fleet.', 'created_at': '2026-12-22T10:00:00Z'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...22T10:00:00Z'} == {'body': 'Cla...22T10:00:00Z'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[plan#update-an-issue-note] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call plan#update-an-issue-note sent {'body': 'Claimed by the fleet.', 'confidential': False}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...ntial': False} == {'body': 'Cla...ntial': False}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#add-a-note-to-an-issue-thread] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#add-a-note-to-an-issue-thread sent {'body': 'Claimed by the fleet.', 'created_at': '2026-12-22T10:00:00Z'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...22T10:00:00Z'} == {'body': 'Cla...22T10:00:00Z'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#create-a-merge-request-thread] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#create-a-merge-request-thread sent {'body': 'Claimed by the fleet.', 'commit_id': '4273cbb5d1e2a0f9c8b7a6e5d4c3b2a1f0e9d8c7', 'position': {'position_type': 'text', 'new_path': 'README.md', 'new_line': 3}}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...new_line': 3}} == {'body': 'Cla...new_line': 3}}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#add-note-to-a-merge-request-thread] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#add-note-to-a-merge-request-thread sent {'body': 'Claimed by the fleet.', 'created_at': '2026-12-22T10:00:00Z'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...22T10:00:00Z'} == {'body': 'Cla...22T10:00:00Z'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#update-an-issue-thread-note] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#update-an-issue-thread-note sent {'body': 'Claimed by the fleet.'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...y the fleet.'} == {'body': 'Cla...ramework -->'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_call_of_a_comment_write_sends_the_marked_text[create#update-a-merge-request-thread-note] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:512: in test_call_of_a_comment_write_sends_the_marked_text
+    assert body == case.members(body=CLAIM_MARKED), (
+E   AssertionError: call create#update-a-merge-request-thread-note sent {'body': 'Claimed by the fleet.'}, not the literal marked text and the other values as given
+E   assert {'body': 'Cla...y the fleet.'} == {'body': 'Cla...ramework -->'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mClaimed by the fleet.[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_issue_comment_sends_the_marked_text
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[plan#update-a-merge-request-note]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[plan#create-an-issue-note]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#create-an-issue-thread]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[plan#update-an-issue-note]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#add-a-note-to-an-issue-thread]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#create-a-merge-request-thread]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#add-note-to-a-merge-request-thread]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#update-an-issue-thread-note]
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_comment_write_sends_the_marked_text[create#update-a-merge-request-thread-note]
+======================== 10 failed, 16 passed in 9.59s ========================
+exit=1
+verdict: KILLED
+
+########## W2-M8 — gitlab send marks the values of every record, not only the comment writes
+file: src/payload/scripts/gitlab_api/registry.py (sha256 before 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17, after restore 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17)
+replaced: '    if operation_id in COMMENT_WRITE_OPERATIONS:\n        given = marked_members(members=given)\n'
+with:     '    if True:\n        given = marked_members(members=given)\n'
+command:  python scripts/run_tests.py src/payload/test/test_gitlab_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [26 items]
+
+.........................F                                               [100%]
+================================== FAILURES ===================================
+_____________ test_call_of_a_snippet_note_sends_its_body_as_given _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:612: in test_call_of_a_snippet_note_sends_its_body_as_given
+    assert body == {FIELD_BODY: PLAIN_BODY}, f"the snippet note sent {body!r}, not its text as given"
+E   AssertionError: the snippet note sent {'body': 'x\n\n<!-- software-factory-framework -->'}, not its text as given
+E   assert {'body': 'x\n...ramework -->'} == {'body': 'x'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mx[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mx[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_snippet_note_sends_its_body_as_given
+======================== 1 failed, 25 passed in 11.67s ========================
+exit=1
+verdict: KILLED
+
+########## W2-M9 — gitlab COMMENT_WRITE_OPERATIONS gains plan#create-a-snippet-note (marks a non-comment op)
+file: src/payload/scripts/gitlab_api/registry.py (sha256 before 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17, after restore 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17)
+replaced: '        "plan#create-an-issue-note",\n'
+with:     '        "plan#create-an-issue-note",\n        "plan#create-a-snippet-note",\n'
+command:  python scripts/run_tests.py src/payload/test/test_gitlab_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [26 items]
+
+F........................F                                               [100%]
+================================== FAILURES ===================================
+_________ test_the_comment_write_operations_are_the_ten_records_of_d2 _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_comment_marker.py:321: in test_the_comment_write_operations_are_the_ten_records_of_d2
+    assert sorted(operations) == sorted(COMMENT_WRITE_IDS), (
+E   AssertionError: COMMENT_WRITE_OPERATIONS is ['create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge-request-thread', 'create#create-an-issue-thread', 'create#update-a-merge-request-thread-note', 'create#update-an-issue-thread-note', 'plan#create-a-merge-request-note', 'plan#create-a-snippet-note', 'plan#create-an-issue-note', 'plan#update-a-merge-request-note', 'plan#update-an-issue-note'], not D2's ten IDs ['create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge-request-thread', 'create#create-an-issue-thread', 'create#update-a-merge-request-thread-note', 'create#update-an-issue-thread-note', 'plan#create-a-merge-request-note', 'plan#create-an-issue-note', 'plan#update-a-merge-request-note', 'plan#update-an-issue-note']
+E   assert ['create#add-...ad-note', ...] == ['create#add-...ad-note', ...]
+E     
+E     At index 7 diff: [0m[33m'[39;49;00m[33mplan#create-a-snippet-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mplan#create-an-issue-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mplan#update-an-issue-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_call_of_a_snippet_note_sends_its_body_as_given _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97\src\payload\test\test_gitlab_api_comment_marker.py:612: in test_call_of_a_snippet_note_sends_its_body_as_given
+    assert body == {FIELD_BODY: PLAIN_BODY}, f"the snippet note sent {body!r}, not its text as given"
+E   AssertionError: the snippet note sent {'body': 'x\n\n<!-- software-factory-framework -->'}, not its text as given
+E   assert {'body': 'x\n...ramework -->'} == {'body': 'x'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mx[39;49;00m[33m\n[39;49;00m[33m\n[39;49;00m[33m<!-- software-factory-framework -->[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mbody[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mx[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_the_comment_write_operations_are_the_ten_records_of_d2
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_call_of_a_snippet_note_sends_its_body_as_given
+======================== 2 failed, 24 passed in 8.74s =========================
+exit=1
+verdict: KILLED
+
+########## W2-M10 — gitlab COMMENT_WRITE_OPERATIONS drops the gated plan#create-a-merge-request-note
+file: src/payload/scripts/gitlab_api/registry.py (sha256 before 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17, after restore 0e3905d4180d7f6a643a3fac78a874afd04b124e00e4ea4c7e2c49df5969ed17)
+replaced: '        "plan#create-a-merge-request-note",\n'
+with:     ''
+command:  python scripts/run_tests.py src/payload/test/test_gitlab_api_comment_marker.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_comment_marker.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [26 items]
+
+FF........................                                               [100%]
+================================== FAILURES ===================================
+_________ test_the_comment_write_operations_are_the_ten_records_of_d2 _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_comment_marker.py:321: in test_the_comment_write_operations_are_the_ten_records_of_d2
+    assert sorted(operations) == sorted(COMMENT_WRITE_IDS), (
+E   AssertionError: COMMENT_WRITE_OPERATIONS is ['create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge-request-thread', 'create#create-an-issue-thread', 'create#update-a-merge-request-thread-note', 'create#update-an-issue-thread-note', 'plan#create-an-issue-note', 'plan#update-a-merge-request-note', 'plan#update-an-issue-note'], not D2's ten IDs ['create#add-a-note-to-an-issue-thread', 'create#add-note-to-a-merge-request-thread', 'create#create-a-merge-request-thread', 'create#create-an-issue-thread', 'create#update-a-merge-request-thread-note', 'create#update-an-issue-thread-note', 'plan#create-a-merge-request-note', 'plan#create-an-issue-note', 'plan#update-a-merge-request-note', 'plan#update-an-issue-note']
+E   assert ['create#add-...ad-note', ...] == ['create#add-...ad-note', ...]
+E     
+E     At index 6 diff: [0m[33m'[39;49;00m[33mplan#create-an-issue-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mplan#create-a-merge-request-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mplan#update-an-issue-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_every_note_or_discussion_write_with_a_body_is_a_comment_write ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_comment_marker.py:342: in test_every_note_or_discussion_write_with_a_body_is_a_comment_write
+    assert missing == [], f"records of a comment write's shape missing from {COMMENT_WRITE_OPERATIONS}: {missing}"
+E   AssertionError: records of a comment write's shape missing from COMMENT_WRITE_OPERATIONS: ['plan#create-a-merge-request-note']
+E   assert ['plan#create...request-note'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mplan#create-a-merge-request-note[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_the_comment_write_operations_are_the_ten_records_of_d2
+FAILED src/payload/test/test_gitlab_api_comment_marker.py::test_every_note_or_discussion_write_with_a_body_is_a_comment_write
+======================== 2 failed, 24 passed in 9.74s =========================
+exit=1
+verdict: KILLED
+
+########## restored tree, wave 2 — re-confirm green
+command:  python scripts/run_tests.py src/payload/test/test_github_api_comment_marker.py src/payload/test/test_gitlab_api_comment_marker.py src/payload/test/test_github_api_call.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_comment_marker.py src/payload/test/test_gitlab_api_comment_marker.py src/payload/test/test_github_api_call.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-97
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [175 items]
+
+........................................................................ [ 41%]
+........................................................................ [ 82%]
+...............................                                          [100%]
+============================ 175 passed in 15.78s =============================
+exit=0
+verdict: GREEN

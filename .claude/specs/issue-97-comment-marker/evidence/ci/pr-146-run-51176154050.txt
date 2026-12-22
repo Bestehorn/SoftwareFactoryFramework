@@ -1,0 +1,660 @@
+# CI verdict for PR 146 head 6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae (tasks 3.1, 3.2, F.1)  # pragma: allowlist secret
+{
+  "id": 51176154050,
+  "name": "ci",
+  "node_id": "WFR_kwLOQMptMM8AAAAL6lYjwg",
+  "head_branch": "issue-97-comment-marker",
+  "head_sha": "6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae",  # pragma: allowlist secret
+  "path": ".github/workflows/ci.yml",
+  "display_title": "Mark every comment the framework writes with a hidden marker",
+  "run_number": 176,
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+  "workflow_id": 412142773,
+  "check_suite_id": 138271022552,
+  "check_suite_node_id": "CS_kwDOQMptMM8AAAAgMZhd2A",
+  "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050",
+  "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050",
+  "pull_requests": [
+    {
+      "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls/146",
+      "id": 5987098826,
+      "number": 146,
+      "head": {
+        "ref": "issue-97-comment-marker",
+        "sha": "6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae",  # pragma: allowlist secret
+        "repo": {
+          "id": 1087008048,
+          "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+          "name": "SoftwareFactoryFramework"
+        }
+      },
+      "base": {
+        "ref": "main",
+        "sha": "a90e595d4954c26d0c62ef89fd42bf8639b6bb97",  # pragma: allowlist secret
+        "repo": {
+          "id": 1087008048,
+          "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+          "name": "SoftwareFactoryFramework"
+        }
+      }
+    }
+  ],
+  "created_at": "2026-12-22T21:36:31Z",
+  "updated_at": "2026-12-22T21:40:55Z",
+  "actor": {
+    "login": "Bestehorn",
+    "id": 35574067,
+    "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Bestehorn",
+    "html_url": "https://github.com/Bestehorn",
+    "followers_url": "https://api.github.com/users/Bestehorn/followers",
+    "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+    "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+    "repos_url": "https://api.github.com/users/Bestehorn/repos",
+    "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "run_attempt": 1,
+  "referenced_workflows": [],
+  "run_started_at": "2026-12-22T21:36:31Z",
+  "triggering_actor": {
+    "login": "Bestehorn",
+    "id": 35574067,
+    "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/Bestehorn",
+    "html_url": "https://github.com/Bestehorn",
+    "followers_url": "https://api.github.com/users/Bestehorn/followers",
+    "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+    "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+    "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+    "repos_url": "https://api.github.com/users/Bestehorn/repos",
+    "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "jobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050/jobs",
+  "logs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050/logs",
+  "check_suite_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/check-suites/138271022552",
+  "artifacts_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050/artifacts",
+  "cancel_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050/cancel",
+  "rerun_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/runs/51176154050/rerun",
+  "previous_attempt_url": null,
+  "workflow_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/actions/workflows/412142773",
+  "head_commit": {
+    "id": "6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae",  # pragma: allowlist secret
+    "tree_id": "f0c139f337acbd51d31f57857621a92ca0ec1e2e",  # pragma: allowlist secret
+    "message": "Tick the implemented tasks of the comment-marker spec\n\nRefs #97",
+    "timestamp": "2026-12-22T21:34:46Z",
+    "author": {
+      "name": "Markus Bestehorn",
+      "email": "markus.bestehorn@googlemail.com"
+    },
+    "committer": {
+      "name": "Markus Bestehorn",
+      "email": "markus.bestehorn@googlemail.com"
+    }
+  },
+  "repository": {
+    "id": 1087008048,
+    "node_id": "R_kgDOQMptMA",
+    "name": "SoftwareFactoryFramework",
+    "full_name": "Bestehorn/SoftwareFactoryFramework",
+    "private": false,
+    "owner": {
+      "login": "Bestehorn",
+      "id": 35574067,
+      "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Bestehorn",
+      "html_url": "https://github.com/Bestehorn",
+      "followers_url": "https://api.github.com/users/Bestehorn/followers",
+      "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+      "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+      "repos_url": "https://api.github.com/users/Bestehorn/repos",
+      "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework",
+    "description": "This project contains prompts that can be used to automate the setup of coding projects using coding assistants, e.g., by setting up versining mechanisms, directory sturctures and similar ",
+    "fork": false,
+    "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+    "forks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/forks",
+    "keys_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/keys{/key_id}",
+    "collaborators_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/collaborators{/collaborator}",
+    "teams_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/teams",
+    "hooks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/hooks",
+    "issue_events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/events{/number}",
+    "events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/events",
+    "assignees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/assignees{/user}",
+    "branches_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/branches{/branch}",
+    "tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/tags",
+    "blobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/blobs{/sha}",
+    "git_tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/tags{/sha}",
+    "git_refs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/refs{/sha}",
+    "trees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/trees{/sha}",
+    "statuses_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/statuses/{sha}",
+    "languages_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/languages",
+    "stargazers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/stargazers",
+    "contributors_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contributors",
+    "subscribers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscribers",
+    "subscription_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscription",
+    "commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/commits{/sha}",
+    "git_commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/commits{/sha}",
+    "comments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/comments{/number}",
+    "issue_comment_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/comments{/number}",
+    "contents_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contents/{+path}",
+    "compare_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/compare/{base}...{head}",
+    "merges_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/merges",
+    "archive_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/{archive_format}{/ref}",
+    "downloads_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/downloads",
+    "issues_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues{/number}",
+    "pulls_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls{/number}",
+    "milestones_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/milestones{/number}",
+    "notifications_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/notifications{?since,all,participating}",
+    "labels_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/labels{/name}",
+    "releases_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/releases{/id}",
+    "deployments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/deployments"
+  },
+  "head_repository": {
+    "id": 1087008048,
+    "node_id": "R_kgDOQMptMA",
+    "name": "SoftwareFactoryFramework",
+    "full_name": "Bestehorn/SoftwareFactoryFramework",
+    "private": false,
+    "owner": {
+      "login": "Bestehorn",
+      "id": 35574067,
+      "node_id": "MDQ6VXNlcjM1NTc0MDY3",
+      "avatar_url": "https://avatars.githubusercontent.com/u/35574067?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Bestehorn",
+      "html_url": "https://github.com/Bestehorn",
+      "followers_url": "https://api.github.com/users/Bestehorn/followers",
+      "following_url": "https://api.github.com/users/Bestehorn/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Bestehorn/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Bestehorn/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Bestehorn/subscriptions",
+      "organizations_url": "https://api.github.com/users/Bestehorn/orgs",
+      "repos_url": "https://api.github.com/users/Bestehorn/repos",
+      "events_url": "https://api.github.com/users/Bestehorn/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Bestehorn/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework",
+    "description": "This project contains prompts that can be used to automate the setup of coding projects using coding assistants, e.g., by setting up versining mechanisms, directory sturctures and similar ",
+    "fork": false,
+    "url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework",
+    "forks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/forks",
+    "keys_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/keys{/key_id}",
+    "collaborators_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/collaborators{/collaborator}",
+    "teams_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/teams",
+    "hooks_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/hooks",
+    "issue_events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/events{/number}",
+    "events_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/events",
+    "assignees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/assignees{/user}",
+    "branches_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/branches{/branch}",
+    "tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/tags",
+    "blobs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/blobs{/sha}",
+    "git_tags_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/tags{/sha}",
+    "git_refs_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/refs{/sha}",
+    "trees_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/trees{/sha}",
+    "statuses_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/statuses/{sha}",
+    "languages_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/languages",
+    "stargazers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/stargazers",
+    "contributors_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contributors",
+    "subscribers_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscribers",
+    "subscription_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/subscription",
+    "commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/commits{/sha}",
+    "git_commits_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/git/commits{/sha}",
+    "comments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/comments{/number}",
+    "issue_comment_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues/comments{/number}",
+    "contents_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/contents/{+path}",
+    "compare_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/compare/{base}...{head}",
+    "merges_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/merges",
+    "archive_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/{archive_format}{/ref}",
+    "downloads_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/downloads",
+    "issues_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/issues{/number}",
+    "pulls_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/pulls{/number}",
+    "milestones_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/milestones{/number}",
+    "notifications_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/notifications{?since,all,participating}",
+    "labels_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/labels{/name}",
+    "releases_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/releases{/id}",
+    "deployments_url": "https://api.github.com/repos/Bestehorn/SoftwareFactoryFramework/deployments"
+  }
+}
+{
+  "head": "6f9d55d28fc81c7d3cfe1e2811fd006c96eb42ae",  # pragma: allowlist secret
+  "mergeable": true,
+  "mergeable_state": "clean",
+  "combined_status": "pending",
+  "check_runs": [
+    {
+      "name": "report",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify (security)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify (types)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify (lint)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "verify (tests)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "forge",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "forge-gitlab",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "statuses": []
+}
+{
+  "hits": [
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 434,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_a_comment_only_match_prints_its_comment_hit ",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 438,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_a_closed_issue_prints_its_closed_hit PASSED [ 46%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 439,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_the_pr_kind_prints_the_merge_request_hit PASSED [ 50%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 440,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--label] PASSED [ 53%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 441,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--author] PASSED [ 56%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 442,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--created-from] PASSED [ 60%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 443,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--created-to] PASSED [ 63%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 444,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_the_commit_kind_prints_the_seed_commit_hit PASSED [ 66%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 445,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_a_query_nothing_matches_exits_10_with_an_empty_document PASSED [ 70%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 446,
+      "text": "test/forge_gitlab/forge_records.py::test_the_repository_records_read_the_seed PASSED [ 73%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 447,
+      "text": "test/forge_gitlab/forge_records.py::test_the_issue_and_note_records PASSED [ 76%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 448,
+      "text": "test/forge_gitlab/forge_records.py::test_the_merge_request_records ",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 458,
+      "text": "test/forge_gitlab/forge_subcommands.py::test_an_issue_and_label_round_trip PASSED [ 90%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 459,
+      "text": "test/forge_gitlab/forge_subcommands.py::test_a_merge_request_round_trip ",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 464,
+      "text": "test/forge_gitlab/forge_subcommands.py::test_delete_branch_removes_a_pushed_branch ",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 468,
+      "text": "test/forge_gitlab/forge_subcommands.py::test_no_pipeline_has_run PASSED  [100%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340269,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 473,
+      "text": "============================= 30 passed in 54.35s ==============================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 439,
+      "text": "test/forge/forge_issue_search.py::test_a_comment_only_match_prints_its_comment_hit ",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 445,
+      "text": "test/forge/forge_issue_search.py::test_a_closed_issue_is_found PASSED    [ 63%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 446,
+      "text": "test/forge/forge_issue_search.py::test_the_pr_kind_finds_the_pull_request PASSED [ 66%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 447,
+      "text": "test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--label] PASSED [ 70%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 448,
+      "text": "test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--author] PASSED [ 73%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 449,
+      "text": "test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--created-from] PASSED [ 76%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 450,
+      "text": "test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--created-to] PASSED [ 80%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 451,
+      "text": "test/forge/forge_issue_search.py::test_the_commit_kind_finds_the_seed_commit PASSED [ 83%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 452,
+      "text": "test/forge/forge_issue_search.py::test_an_absent_word_prints_no_hit_and_exits_10 PASSED [ 86%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 455,
+      "text": "test/forge/forge_subcommands.py::test_an_issue_round_trip PASSED         [ 96%]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 456,
+      "text": "test/forge/forge_subcommands.py::test_a_pull_request_round_trip ",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340909,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 464,
+      "text": "======================== 30 passed in 62.85s (0:01:02) =========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340921,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 756,
+      "text": "======================= 5703 passed in 146.62s (0:02:26) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340921,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 774,
+      "text": "1055 passed in 6.85s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058340921,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 779,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058341037,
+      "job": "verify (lint)",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 404,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058341055,
+      "job": "verify (types)",
+      "step": "Run python scripts/run_checks.py --group types",
+      "line": 405,
+      "text": "CHECK SUMMARY - 1 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158058341224,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 556,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51176154050,
+      "job_id": 158061103809,
+      "job": "report",
+      "step": "Run actions/download-artifact@v4",
+      "line": 223,
+      "text": "CHECK SUMMARY - 7 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0

@@ -142,3 +142,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-19 | forge suites, ci grep | no sff-test-* red-run case: needs Workflows write on the token, GitLab runner verification | issue-85 DL-003, issue comment | operator-only grants | open |
 | 2026-12-20 | ci-capacity-ladder.md | Rung 2 search step names issue search | v2026.12.20 promotion; RUNG_2_LADDER rows | closes the 2026-12-19 #84 Residuals row | enforced test/test_wrapper_verb_instructions.py |
 | 2026-12-22 | text tests | A phrase-presence test misses a negation inserted before a pinned phrase | issue-98 spec evidence/REPORT.md R1 | inherent to presence tests; nothing observed | open |
+| 2026-12-22 | merge_steward after_red_train | interrupted culprit judgement may skip _return_issue's issue comment on resume | code reading, #97 task 1.3 | not reproduced; theoretical | open |

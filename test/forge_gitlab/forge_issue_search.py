@@ -12,7 +12,9 @@ create``, ``issue comment``, ``issue close`` and ``mr create``:
 - the label ``forge-search-label``;
 - issue A, its title holding the title word, carrying that label;
 - a note on A holding the comment word, which A's title and description lack; its ``id`` is recorded, and its web URL
-  is ``<A's web_url>#note_<id>`` (D5);
+  is ``<A's web_url>#note_<id>`` (D5). The ``body`` ``issue comment`` answers is the marked text of the given body: the
+  body, a blank line and the comment marker ``<!-- software-factory-framework -->`` (issue #97, design.md D1), this
+  module's literals; the comment hits still find the note by the comment word of its given body (issue #97 UB-6);
 - issue B, its title holding the closed word, then closed;
 - a merge request titled with the merge-request word, from the branch ``forge-search-pull-request``, one commit off the
   seed pushed by ``push_branch``; it is not merged.
@@ -173,6 +175,10 @@ ABSENT_WORD = "zymurgyvortex"
 COMMENTED_TITLE = "Forge search issue {word} of run {run_id}"
 COMMENTED_DESCRIPTION = "The description of the forge search issue of run {run_id}."
 COMMENT_BODY = "The forge search note {word} of run {run_id}."
+# Issue #97 (design.md D1): the comment marker and the separator before it, this module's own literals, never read from
+# the code under test; the marked text of a note body ``T`` is ``T + MARKER_SEPARATOR + COMMENT_MARKER``.
+COMMENT_MARKER = "<!-- software-factory-framework -->"
+MARKER_SEPARATOR = "\n\n"
 CLOSED_TITLE = "Forge search closed issue {word} of run {run_id}"
 MERGE_REQUEST_TITLE = "Forge search merge request {word} of run {run_id}"
 
@@ -298,8 +304,11 @@ def search_backlog(ephemeral_project: Any) -> SearchBacklog:
     assert isinstance(username, str) and username, f"the created issue A names no author username: {commented_record}"
 
     body = COMMENT_BODY.format(word=COMMENT_WORD, run_id=run_id)
+    marked = body + MARKER_SEPARATOR + COMMENT_MARKER
     note = _record(project=project, arguments=[ISSUE_GROUP, ACTION_COMMENT, str(commented.iid), OPTION_BODY, body])
-    assert note.get(FIELD_BODY) == body, f"the note posted on issue #{commented.iid} is {note}"
+    assert note.get(FIELD_BODY) == marked, (
+        f"the note posted on issue #{commented.iid} is {note}, its {FIELD_BODY} not the marked text {marked!r}"
+    )
     comment_id = _integer(record=note, field=FIELD_ID, what="note on issue A")
 
     closed_title = CLOSED_TITLE.format(word=CLOSED_WORD, run_id=run_id)

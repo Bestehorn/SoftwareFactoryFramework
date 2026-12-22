@@ -211,6 +211,12 @@ STATUS_PREAMBLE = (
     "it; the steward rewrites this body — never edit it by hand."
 )
 STREAK_MARK = "<!-- merge-steward-red-streak:{env}:{sha} -->"
+#: The comment marker: the last line of every comment the steward posts, after a blank line (`marked_text`). The same
+#: text as `MARKER`, `SEPARATOR` and `FIELD_BODY` of `comment_marker.py` in the wrapper packages `github_api` and
+#: `gitlab_api`; the steward imports no wrapper, so it carries its own copy.
+COMMENT_MARKER = "<!-- software-factory-framework -->"
+COMMENT_SEPARATOR = "\n\n"
+COMMENT_FIELD_BODY = "body"
 EXIT_WAIT_NOT_SUCCESS = 10
 EXIT_WAIT_TIMEOUT = 11
 CULPRIT_MARK = "<!-- merge-steward-culprit:{sha} -->"
@@ -326,6 +332,15 @@ def tick_post_deploy_items(body: str) -> Tuple[str, int]:
         else:
             out.append(line)
     return "\n".join(out), count
+
+
+def marked_text(*, text: str) -> str:
+    """The marked text of `text`: `text`, a blank line, then the comment marker (`COMMENT_MARKER`); `text` itself
+    when it already carries the comment marker or holds only white space. The steward's own copy of
+    `comment_marker.marked_text` of the wrapper packages, with the same rule."""
+    if COMMENT_MARKER in text or not text.strip():
+        return text
+    return text + COMMENT_SEPARATOR + COMMENT_MARKER
 
 
 def last_landing(comments: Iterable[str]) -> Optional[str]:
@@ -829,7 +844,9 @@ class GitHubAPI:
         self._call("DELETE", f"/issues/{number}/labels/{urllib.parse.quote(label)}")
 
     def pr_comment(self, number: int, text: str) -> None:
-        self._call("POST", f"/issues/{number}/comments", {"body": text})
+        self._call(
+            method="POST", path=f"/issues/{number}/comments", payload={COMMENT_FIELD_BODY: marked_text(text=text)}
+        )
 
     def pr_comment_texts(self, number: int) -> List[str]:
         return [str(c.get("body") or "") for c in self._pages(f"/issues/{number}/comments")]
@@ -1017,7 +1034,9 @@ class GitLabAPI:
         self._call("PUT", f"/merge_requests/{number}", {"remove_labels": label})
 
     def pr_comment(self, number: int, text: str) -> None:
-        self._call("POST", f"/merge_requests/{number}/notes", {"body": text})
+        self._call(
+            method="POST", path=f"/merge_requests/{number}/notes", payload={COMMENT_FIELD_BODY: marked_text(text=text)}
+        )
 
     def pr_comment_texts(self, number: int) -> List[str]:
         notes = self._pages(f"/merge_requests/{number}/notes?sort=asc&order_by=created_at")
@@ -1061,7 +1080,7 @@ class GitLabAPI:
         self._call("PUT", f"/issues/{number}", {"remove_labels": label})
 
     def issue_comment(self, number: int, text: str) -> None:
-        self._call("POST", f"/issues/{number}/notes", {"body": text})
+        self._call(method="POST", path=f"/issues/{number}/notes", payload={COMMENT_FIELD_BODY: marked_text(text=text)})
 
     def issue_set_body(self, number: int, body: str) -> None:
         self._call("PUT", f"/issues/{number}", {"description": body})

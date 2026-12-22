@@ -47,6 +47,11 @@ scanning the package, so no file lists them.
   returns its value; ``pages`` returns the items of every page of a REST list record under ``/api/v4``. Each looks the
   record up, by its endpoint when one is given, and encodes its values before anything is sent, so a value the record
   does not declare is refused with nothing sent (AC-1.1).
+- ``COMMENT_WRITE_OPERATIONS`` names the comment writes, the records that post or edit a note, a thread or a thread
+  note of an issue or a merge request. ``send`` marks a call of one with the comment marker before ``encode`` reads
+  its values: ``comment_marker.marked_members`` ends a ``str`` ``body`` with the comment marker, unless it carries it
+  already or holds only white space, and copies every other value as given; so ``call`` and every subcommand that
+  sends a comment write through it are marked (issue #97, design.md D2).
 
 Standard library only; Python 3.9.
 """
@@ -66,6 +71,7 @@ from typing import (
     Any,
     Callable,
     Dict,
+    FrozenSet,
     Iterator,
     List,
     Mapping,
@@ -78,6 +84,7 @@ from typing import (
 from urllib.parse import quote
 
 import gitlab_api.families
+from gitlab_api.comment_marker import marked_members
 from gitlab_api.errors import GitLabAPIError
 
 if TYPE_CHECKING:
@@ -764,6 +771,24 @@ def split_uploads(*, values: Mapping[str, Any]) -> Tuple[Dict[str, Any], Tuple[T
 
 # --- Calls ------------------------------------------------------------------------------------------------------
 
+# The comment writes (issue #97, design.md D2): each record that posts or edits a note, a thread or a thread note of an
+# issue or a merge request, its `body` the comment's text, which `send` marks with the comment marker. `call` refuses
+# `plan#create-a-merge-request-note` (`commands/call.py` `GATED_OPERATIONS`); it is here so any later sender is marked.
+COMMENT_WRITE_OPERATIONS: FrozenSet[str] = frozenset(
+    {
+        "plan#create-an-issue-note",
+        "plan#update-an-issue-note",
+        "plan#create-a-merge-request-note",
+        "plan#update-a-merge-request-note",
+        "create#create-an-issue-thread",
+        "create#add-a-note-to-an-issue-thread",
+        "create#update-an-issue-thread-note",
+        "create#create-a-merge-request-thread",
+        "create#add-note-to-a-merge-request-thread",
+        "create#update-a-merge-request-thread-note",
+    }
+)
+
 
 def _scope(*, operation: RestOperation, values: Mapping[str, Any]) -> str:
     """The scope a container-registry record's registry token is asked for: its ``token_scope`` with each ``${NAME}``
@@ -844,7 +869,12 @@ def send(
     ``transport.request_raw``, ``data`` unchanged as its body under the record's ``content_type`` and its query pairs as
     its query (issue #40, design.md D5); each under the record's base and with its request headers (issue #63,
     design.md D4, D5). A GraphQL record, and a ``data`` value for a record whose ``content_type`` is ``None``, raise
-    ``ValueError`` with nothing sent."""
+    ``ValueError`` with nothing sent.
+
+    For an ``operation_id`` of ``COMMENT_WRITE_OPERATIONS``, ``values`` is replaced by ``comment_marker.marked_members``
+    of it before ``encode`` reads it: a ``str`` ``body`` is sent marked with the comment marker, its text, a blank line,
+    then the comment marker, unless it carries the comment marker already or holds only white space, and every other
+    value, an absent or non-``str`` ``body`` included, is sent as given (issue #97, design.md D2)."""
     operation = _record_of(operation_id=operation_id, endpoint=endpoint)
     if not isinstance(operation, RestOperation):
         raise ValueError(f"{operation_id!r} is a GraphQL record; send sends REST records")
@@ -852,6 +882,8 @@ def send(
     if operation.content_type is None and data is not None:
         raise ValueError(f"{operation_id!r} declares no content_type, so send sends no raw body for it")
     given: Mapping[str, Any] = values or {}
+    if operation_id in COMMENT_WRITE_OPERATIONS:
+        given = marked_members(members=given)
     encoded = encode(operation=operation, values=given)
     path = expand(operation=operation, values=given)
     base, _ = base_of(path=operation.path)

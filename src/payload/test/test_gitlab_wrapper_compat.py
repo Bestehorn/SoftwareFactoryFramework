@@ -384,6 +384,11 @@ ISSUE_TITLE = "Fix the parser"
 ISSUE_DESCRIPTION = "Steps to reproduce: run the parser on an empty file."
 NOTE_ID = 501
 NOTE_BODY = "Claimed; working on it."
+#: The comment marker (issue #97 D1), written out here and never read from the product: ``issue comment`` sends the
+#: literal marked text of its body, the body, two line feeds and the marker (issue #97 AC-2.1).
+COMMENT_MARKER = "<!-- software-factory-framework -->"
+COMMENT_MARKER_SEPARATOR = "\n\n"
+NOTE_BODY_MARKED = NOTE_BODY + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
 UPDATED_BEFORE = "2026-11-10T08:00:00.000Z"
 UPDATED_AFTER = "2026-11-10T08:05:00.000Z"
 UNKNOWN_USERNAME = "nobody-by-this-name"
@@ -597,7 +602,9 @@ def issue_create_cases() -> List[Any]:
             case_id="issue-comment",
             argv=("issue", "comment", str(IID), "--body", NOTE_BODY),
             exchanges=(
-                Exchange(method=METHOD_POST, url=f"{issue_url()}/notes", sent={FIELD_BODY: NOTE_BODY}, answer=note),
+                Exchange(
+                    method=METHOD_POST, url=f"{issue_url()}/notes", sent={FIELD_BODY: NOTE_BODY_MARKED}, answer=note
+                ),
             ),
             printed=note,
         )
