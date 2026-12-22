@@ -71,11 +71,13 @@ site (its start marker to the next part of the same level, whitespace folded, ph
 parametrized case per site and phrase, `test_a_site_states_the_dependency_rule`.
 
 - AC-1 to AC-3: each `## SELECT` names `call issues/list-dependencies-blocked-by`, `call issues/list-sub-issues`,
-  `call plan#list-all-issue-links`, `is_blocked_by`, `shortlist`, `no other issue's edges`, `naming the blocker`,
-  `tracking parent` and `every candidate is skipped`; each `## DONE`, each auto-work file's item 1 of "When you may
-  stop" and `issues-work.md` `## The lifecycle to run` name `open blocker or open sub-issue`.
-- AC-4: `work-issue.md` Step 1 names the three `call` records, `not started: blocked by #<M>` and `not started: tracking
-  parent`; its Step 0 "EVERY exit" bullet names `"X is blocked or a tracking parent" stop`; the three named-issue paths
+  `call plan#list-all-issue-links`, `is_blocked_by`, `in rank order`, `--path issue_number=`, `--path issue_iid=`,
+  `` GitLab `opened` ``, `shortlist`, `no other issue's edges`, `naming the blocker`, `recording it there as a tracking
+  parent` and `every candidate is skipped`; each `## DONE`, each auto-work file's item 1 of "When you may stop" and
+  `issues-work.md` `## The lifecycle to run` name `open blocker or open sub-issue`.
+- AC-4: `work-issue.md` Step 1 names the three `call` records, `--path issue_number=`, `--path issue_iid=`,
+  `` GitLab `opened` ``, `not started: blocked by #<M>`, `not started: tracking parent` and `` `Phase: ABANDONED` ``
+  (verifier F1–F3, `evidence/REPORT.md`); its Step 0 "EVERY exit" bullet names `"X is blocked or a tracking parent" stop`; the three named-issue paths
   name `not started: blocked by #<M>`, `not started: tracking parent` and `is not claimed and the run continues`, the
   Kiro one also `invoking message`; each "The SESSION verdict" names `blocked by #<M>` and `tracking parent`.
 - UB-1 to UB-3: each `## SELECT` still names `dependencies between issues` and `assignee set`; each "The SESSION

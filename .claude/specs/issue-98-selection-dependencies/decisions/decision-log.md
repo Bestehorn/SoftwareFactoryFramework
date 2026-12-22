@@ -26,3 +26,12 @@
 **Evidence:** change.md AC-1; clients/claude/agents/issue-work-orchestrator.md "## SELECT" step 1 (DONE when nothing workable remains).
 **Supersedes:** none
 **Artifacts touched:** .claude/specs/issue-98-selection-dependencies/change.md
+
+## DL-004 — 2026-12-22T17:52:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Accept verifier findings F1–F3 and fix them in the test only: an AC-3 phrase unique to its clause, rows for rank order, the path parameters, GitLab `opened` and `Phase: ABANDONED`.
+**Driver:** evidence/REPORT.md F1 (M3: 51 passed with the AC-3 clause deleted), F2 and F3 (M4: 51 passed).
+**Alternatives considered:** reword the instruction text to drop the second "tracking parent" — rejected, the GitLab sentence is UB-3's own text and correct.
+**Evidence:** evidence/REPORT.md "Findings"; change.md "## Tests" restated to list the rows.
+**Supersedes:** none
+**Artifacts touched:** test/test_selection_dependencies.py, .claude/specs/issue-98-selection-dependencies/change.md

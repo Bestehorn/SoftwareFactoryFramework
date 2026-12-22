@@ -4,11 +4,12 @@ SELECT in both clients' ``issue-work-orchestrator`` judged dependencies from the
 by an open one, or a tracking parent, could be selected. Each ``## SELECT`` now reads, in rank order, the native
 blocked-by edges of the candidates (GitHub ``call issues/list-dependencies-blocked-by``, GitLab
 ``call plan#list-all-issue-links`` and its ``is_blocked_by`` links) and, on GitHub, the sub-issues
-(``call issues/list-sub-issues``) of the shortlist only, skipping a candidate with an open blocker and naming it (AC-2)
-or with an open sub-issue as a tracking parent (AC-3), and going to DONE when every candidate is skipped; each stop
-section counts such a candidate as not workable (AC-1). ``/work-issue`` Step 1 and the named-issue paths of
-``/auto-work`` (both clients) and ``/issues-work`` claim no such issue and report it as a ``not started`` row of the
-SESSION verdict, which names both reasons (AC-4). AC-5 is this module: it pins those rules at every site AC-5 names.
+(``call issues/list-sub-issues``) of the shortlist only, each record with its ``--path`` parameter, skipping a
+candidate with an open (GitLab ``opened``) blocker and naming it (AC-2) or with an open sub-issue as a tracking parent
+(AC-3), and going to DONE when every candidate is skipped; each stop section counts such a candidate as not workable
+(AC-1). ``/work-issue`` Step 1 and the named-issue paths of ``/auto-work`` (both clients) and ``/issues-work`` claim
+no such issue and report it as a ``not started`` row of the SESSION verdict, which names both reasons, and Step 1
+then records ``Phase: ABANDONED`` (AC-4). AC-5 is this module: it pins those rules at every site AC-5 names.
 
 The text that stays (UB-1 to UB-3): SELECT still weighs the dependencies between issues its text states and still
 discards an issue with its assignee set; the SESSION verdict still never rows an issue passed over in SELECT; Step 1
@@ -153,12 +154,22 @@ CALL_BLOCKED_BY = "call issues/list-dependencies-blocked-by"
 CALL_SUB_ISSUES = "call issues/list-sub-issues"
 CALL_ISSUE_LINKS = "call plan#list-all-issue-links"
 IS_BLOCKED_BY = "is_blocked_by"
-# Only the candidates read up to issue X are read.
+# Each record's path parameter, bound to its record: two GitHub records take `issue_number`, so a bare
+# `--path issue_number=` would still be satisfied by one of them with the other's parameter gone.
+BLOCKED_BY_PARAMETER = "list-dependencies-blocked-by --path issue_number="
+SUB_ISSUES_PARAMETER = "list-sub-issues --path issue_number="
+ISSUE_LINKS_PARAMETER = "list-all-issue-links --path issue_iid="
+# The candidates are read in rank order, and only those read up to issue X are read.
+IN_RANK_ORDER = "in rank order"
 SHORTLIST = "shortlist"
 NO_OTHER_EDGES = "no other issue's edges"
 EVERY_CANDIDATE_SKIPPED = "every candidate is skipped"
-# The skip's record: the open blocker named (AC-2), the open sub-issue's parent recorded as such (AC-3).
+# An edge is open in GitLab's spelling too (AC-2).
+GITLAB_OPENED = "GitLab `opened`"
+# The skip's record: the open blocker named (AC-2), the open sub-issue's parent recorded as such (AC-3). The AC-3 row
+# is the clause's own words: SELECT's GitLab sentence also says `tracking parent`.
 NAMING_THE_BLOCKER = "naming the blocker"
+RECORDED_AS_TRACKING_PARENT = "recording it there as a tracking parent"
 TRACKING_PARENT = "tracking parent"
 # What a stop section counts as not workable (AC-1).
 NOT_WORKABLE = "open blocker or open sub-issue"
@@ -167,6 +178,7 @@ NOT_STARTED_BLOCKED = "not started: blocked by #<M>"
 NOT_STARTED_PARENT = "not started: tracking parent"
 NOT_CLAIMED = "is not claimed and the run continues"
 INVOKING_MESSAGE = "invoking message"
+PHASE_ABANDONED = "`Phase: ABANDONED`"
 EVERY_EXIT_STOP = '"X is blocked or a tracking parent" stop'
 VERDICT_BLOCKED_BY = "blocked by #<M>"
 # The text that stays (UB-1 to UB-3).
@@ -177,14 +189,19 @@ NOT_STARTED_CLOSED = "not started: closed"
 NOT_STARTED_ABSENT = "not started: <the wrapper's error>"
 
 SELECT_PHRASES: tuple[tuple[str, str], ...] = (
+    (AC_1, IN_RANK_ORDER),
     (AC_1, CALL_BLOCKED_BY),
     (AC_1, CALL_SUB_ISSUES),
     (AC_1, CALL_ISSUE_LINKS),
+    (AC_1, BLOCKED_BY_PARAMETER),
+    (AC_1, SUB_ISSUES_PARAMETER),
+    (AC_1, ISSUE_LINKS_PARAMETER),
     (AC_1, IS_BLOCKED_BY),
     (AC_1, SHORTLIST),
     (AC_1, NO_OTHER_EDGES),
+    (AC_2, GITLAB_OPENED),
     (AC_2, NAMING_THE_BLOCKER),
-    (AC_3, TRACKING_PARENT),
+    (AC_3, RECORDED_AS_TRACKING_PARENT),
     (AC_1, EVERY_CANDIDATE_SKIPPED),
     (UB_1, DEPENDENCIES_BETWEEN_ISSUES),
     (UB_3, ASSIGNEE_SET),
@@ -208,8 +225,13 @@ SITE_GROUPS: tuple[tuple[tuple[Section, ...], tuple[tuple[str, str], ...]], ...]
             (AC_4, CALL_BLOCKED_BY),
             (AC_4, CALL_SUB_ISSUES),
             (AC_4, CALL_ISSUE_LINKS),
+            (AC_4, BLOCKED_BY_PARAMETER),
+            (AC_4, SUB_ISSUES_PARAMETER),
+            (AC_4, ISSUE_LINKS_PARAMETER),
+            (AC_2, GITLAB_OPENED),
             (AC_4, NOT_STARTED_BLOCKED),
             (AC_4, NOT_STARTED_PARENT),
+            (AC_4, PHASE_ABANDONED),
             (UB_2, NOT_STARTED_CLOSED),
             (UB_2, NOT_STARTED_ABSENT),
         ),
