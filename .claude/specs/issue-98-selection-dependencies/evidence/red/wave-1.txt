@@ -6,844 +6,915 @@ rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-98
 configfile: pyproject.toml
 plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
 created: 2/2 workers
-2 workers [141 items]
+2 workers [151 items]
 
-FFFFFFFFFFFFFFFFFF.F...F....FFFFFFFFFFFFFFFFFFFFFFFFFFFFF....F....FFFFFF [ 51%]
-FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.FFFFFFFFFFFFFFFFFFFFFFFFFFF.FFF..F.    [100%]
+FFFFFFFFFFFFFF..F...F...FFFFFFFFFFFFFFFFFFFFFFFFF.F....F...FFFFFFFFFFFFF [ 47%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FF [ 95%]
+FFF..F.                                                                  [100%]
 ================================== FAILURES ===================================
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: rank the issues by] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'rank the issues by'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'a blocker or sub-issue is open when its `state` is `open`'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: in rank order] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'in rank order'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab `opened`] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab `opened`'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: through the wrapper] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'through the wrapper'
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: Skip a candidate with an open blocker] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'Skip a candidate with an open blocker'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: Then read, in rank order] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "each candidate's blocked-by dependencies"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'Then read, in rank order'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: naming the blocker] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'naming the blocker'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call issues/list-dependencies-blocked-by] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: through the wrapper] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'call issues/list-dependencies-blocked-by'
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'through the wrapper'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: (`#<M>`) in this step's `DL-NNN` entry] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "(`#<M>`) in this step's `DL-NNN` entry"
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'call issues/list-sub-issues'
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "each candidate's blocked-by dependencies"
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-3 clients/claude/agents/issue-work-orchestrator.md SELECT: and one with an open sub-issue, recording it there as a tracking parent] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-3: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'and one with an open sub-issue, recording it there as a tracking parent'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call plan#list-all-issue-links] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: (GitHub `call issues/list-dependencies-blocked-by] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'call plan#list-all-issue-links'
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name '(GitHub `call issues/list-dependencies-blocked-by'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-3 clients/claude/agents/issue-work-orchestrator.md SELECT: recording it there as a tracking parent] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-3: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'recording it there as a tracking parent'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-dependencies-blocked-by --path issue_number=] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'list-dependencies-blocked-by --path issue_number='
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'call issues/list-sub-issues'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: every candidate is skipped] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'every candidate is skipped'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab `call plan#list-all-issue-links] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'list-sub-issues --path issue_number='
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab `call plan#list-all-issue-links'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: If every candidate is skipped, go to DONE] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'If every candidate is skipped, go to DONE'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-dependencies-blocked-by --path issue_number=] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'list-dependencies-blocked-by --path issue_number='
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'list-sub-issues --path issue_number='
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-all-issue-links --path issue_iid=] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'list-all-issue-links --path issue_iid='
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: is_blocked_by] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: the links whose `link_type` is `is_blocked_by`] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'is_blocked_by'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: `link_type` is `is_blocked_by`] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name '`link_type` is `is_blocked_by`'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'on GitHub, its sub-issues'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'on GitHub, its sub-issues'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: shortlist] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'shortlist'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: shortlist] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'shortlist'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'the candidates read up to X are the shortlist'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'the candidates read up to X are the shortlist'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: no other issue's edges] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "no other issue's edges"
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: no other issue's edges] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "no other issue's edges"
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'The first candidate not skipped is issue X'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'The first candidate not skipped is issue X'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'a blocker or sub-issue is open when its `state` is `open`'
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'the links whose `link_type` is `is_blocked_by`'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[UB-3 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab reads no hierarchy] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: UB-3: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab reads no hierarchy'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab `opened`] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab `opened`'
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'on GitHub, its sub-issues'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[UB-3 clients/claude/agents/issue-work-orchestrator.md SELECT: step 1's assignee discard keeps it out] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: UB-3: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "step 1's assignee discard keeps it out"
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: Skip a candidate with an open blocker] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: shortlist] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'Skip a candidate with an open blocker'
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'shortlist'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'the candidates read up to X are the shortlist'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: rank the issues by] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'rank the issues by'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: no other issue's edges are read] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "no other issue's edges are read"
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'a blocker or sub-issue is open when its `state` is `open`'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'The first candidate not skipped is issue X'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab `opened`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab `opened`'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'a blocker or sub-issue is open when its `state` is `open`'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: Skip a candidate with an open blocker] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'Skip a candidate with an open blocker'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab `opened`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab `opened`'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: naming the blocker] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'naming the blocker'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: in rank order] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'in rank order'
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: (`#<M>`) in this step's `DL-NNN` entry] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-2: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "(`#<M>`) in this step's `DL-NNN` entry"
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: through the wrapper] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: Then read, in rank order] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'through the wrapper'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'Then read, in rank order'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: and one with an open sub-issue, recording it there as a tracking parent] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-3: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'and one with an open sub-issue, recording it there as a tracking parent'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: through the wrapper] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "each candidate's blocked-by dependencies"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'through the wrapper'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: recording it there as a tracking parent] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-3: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'recording it there as a tracking parent'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call issues/list-dependencies-blocked-by] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'call issues/list-dependencies-blocked-by'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'call issues/list-sub-issues'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "each candidate's blocked-by dependencies"
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: every candidate is skipped] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'every candidate is skipped'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call plan#list-all-issue-links] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: (GitHub `call issues/list-dependencies-blocked-by] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'call plan#list-all-issue-links'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name '(GitHub `call issues/list-dependencies-blocked-by'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: If every candidate is skipped, go to DONE] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'If every candidate is skipped, go to DONE'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'call issues/list-sub-issues'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab `call plan#list-all-issue-links] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab `call plan#list-all-issue-links'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-dependencies-blocked-by --path issue_number=] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'list-dependencies-blocked-by --path issue_number='
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'list-sub-issues --path issue_number='
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[UB-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab reads no hierarchy] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: UB-3: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'GitLab reads no hierarchy'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-all-issue-links --path issue_iid=] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'list-all-issue-links --path issue_iid='
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'list-sub-issues --path issue_number='
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[UB-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: step 1's assignee discard keeps it out] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: UB-3: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "step 1's assignee discard keeps it out"
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (DONE) does not name 'DONE is reached when only such issues remain'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: is_blocked_by] _
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-all-issue-links --path issue_iid=] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'is_blocked_by'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: `link_type` is `is_blocked_by`] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name '`link_type` is `is_blocked_by`'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (DONE) does not name 'DONE is reached when only such issues remain'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'list-all-issue-links --path issue_iid='
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (DONE) does not name 'open blocker or open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: Read X's edges through the wrapper] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name "Read X's edges through the wrapper"
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (DONE) does not name 'open blocker or open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: as the agent definition's SELECT step 2 reads a candidate] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: the links whose `link_type` is `is_blocked_by`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name "as the agent definition's SELECT step 2 reads a candidate"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'the links whose `link_type` is `is_blocked_by`'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/auto-work.md When you may stop item 1: open blocker or open sub-issue] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/commands/auto-work.md (When you may stop item 1) does not name 'open blocker or open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call issues/list-dependencies-blocked-by] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'call issues/list-dependencies-blocked-by'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'on GitHub, its sub-issues'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/prompts/auto-work.md When you may stop item 1: open blocker or open sub-issue] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/prompts/auto-work.md (When you may stop item 1) does not name 'open blocker or open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call issues/list-sub-issues] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: shortlist] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'call issues/list-sub-issues'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'shortlist'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/issues-work.md The lifecycle to run: open blocker or open sub-issue] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/commands/issues-work.md (The lifecycle to run) does not name 'open blocker or open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call plan#list-all-issue-links] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'call plan#list-all-issue-links'
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'the candidates read up to X are the shortlist'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue is not workable] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (DONE) does not name 'open blocker or open sub-issue is not workable'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-dependencies-blocked-by --path issue_number=] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: no other issue's edges are read] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'list-dependencies-blocked-by --path issue_number='
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-sub-issues --path issue_number=] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'list-sub-issues --path issue_number='
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "no other issue's edges are read"
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue is not workable] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (DONE) does not name 'open blocker or open sub-issue is not workable'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'The first candidate not skipped is issue X'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: as the agent definition's SELECT step 2 reads a candidate] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name "as the agent definition's SELECT step 2 reads a candidate"
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/auto-work.md When you may stop item 1: open blocker or open sub-issue is not workable] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/commands/auto-work.md (When you may stop item 1) does not name 'open blocker or open sub-issue is not workable'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-all-issue-links --path issue_iid=] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: its blocked-by dependencies (GitHub] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'list-all-issue-links --path issue_iid='
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'its blocked-by dependencies (GitHub'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/issues-work.md The lifecycle to run: open blocker or open sub-issue is not workable] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/claude/commands/issues-work.md (The lifecycle to run) does not name 'open blocker or open sub-issue is not workable'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `link_type` is `is_blocked_by`] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: (GitHub `call issues/list-dependencies-blocked-by] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name '`link_type` is `is_blocked_by`'
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name '(GitHub `call issues/list-dependencies-blocked-by'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/prompts/auto-work.md When you may stop item 1: nor is a candidate SELECT skips for an open blocker or open sub-issue] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-1: clients/kiro/prompts/auto-work.md (When you may stop item 1) does not name 'nor is a candidate SELECT skips for an open blocker or open sub-issue'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: a candidate skipped for an open blocker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (DONE) does not name 'a candidate skipped for an open blocker'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call issues/list-sub-issues] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'call issues/list-sub-issues'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: GitLab `call plan#list-all-issue-links] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'GitLab `call plan#list-all-issue-links'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/agents/issue-work-orchestrator.md (DONE) does not name 'DONE is reached when only such issues remain'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-dependencies-blocked-by --path issue_number=] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'list-dependencies-blocked-by --path issue_number='
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: a candidate skipped for an open blocker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (DONE) does not name 'a candidate skipped for an open blocker'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/kiro/agents/issue-work-orchestrator.md (DONE) does not name 'DONE is reached when only such issues remain'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-sub-issues --path issue_number=] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'list-sub-issues --path issue_number='
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/auto-work.md When you may stop item 1: a candidate it skips for an open blocker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/commands/auto-work.md (When you may stop item 1) does not name 'a candidate it skips for an open blocker'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-all-issue-links --path issue_iid=] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'list-all-issue-links --path issue_iid='
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/issues-work.md The lifecycle to run: a candidate SELECT skips for an open blocker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-1: clients/claude/commands/issues-work.md (The lifecycle to run) does not name 'a candidate SELECT skips for an open blocker'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: the links whose `link_type` is `is_blocked_by`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'the links whose `link_type` is `is_blocked_by`'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: on GitHub, its sub-issues] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'on GitHub, its sub-issues'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: blocked by #<M>] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: Read X's edges through the wrapper] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'not started: blocked by #<M>'
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name "Read X's edges through the wrapper"
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: GitLab `opened`] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: If one of them is open] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/claude/commands/work-issue.md (Step 1) does not name 'GitLab `opened`'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: `state` `open`, GitLab `opened`] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-2: clients/claude/commands/work-issue.md (Step 1) does not name '`state` `open`, GitLab `opened`'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: tracking parent] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'not started: tracking parent'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: do NOT claim X] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'do NOT claim X'
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'If one of them is open'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `not started: blocked by #<M>` row naming the open blocker] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name '`not started: blocked by #<M>` row naming the open blocker'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: GitLab `opened`] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/claude/commands/work-issue.md (Step 1) does not name 'GitLab `opened`'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `not started: tracking parent` row for an open sub-issue] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name '`not started: tracking parent` row for an open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 0 EVERY exit bullet: "X is blocked or a tracking parent" stop] _
+_ test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: `state` `open`, GitLab `opened`] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-2: clients/claude/commands/work-issue.md (Step 1) does not name '`state` `open`, GitLab `opened`'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: and record `Phase: ABANDONED`] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'and record `Phase: ABANDONED`'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: do NOT claim X] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'do NOT claim X'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: X: stop with the SESSION verdict] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'X: stop with the SESSION verdict'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 0 EVERY exit bullet: "X is blocked or a tracking parent" stop] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 0 EVERY exit bullet) does not name '"X is blocked or a tracking parent" stop'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `Phase: ABANDONED`] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: blocked by #<M>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name '`Phase: ABANDONED`'
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'not started: blocked by #<M>'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 0 EVERY exit bullet: "X is blocked or a tracking parent" stop in Step 1] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 0 EVERY exit bullet) does not name '"X is blocked or a tracking parent" stop in Step 1'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: tracking parent] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/work-issue.md (Step 1) does not name 'not started: tracking parent'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: open blocked-by dependency or an open sub-issue] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'open blocked-by dependency or an open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: is not claimed and the run continues] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'is not claimed and the run continues'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: the run continues with the rest of the backlog] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'the run continues with the rest of the backlog'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: read as SELECT reads a candidate] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'read as SELECT reads a candidate'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: blocked by #<M>] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'not started: blocked by #<M>'
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: open blocked-by dependency or an open sub-issue] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'open blocked-by dependency or an open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: tracking parent] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: read as SELECT reads a candidate] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'not started: tracking parent'
+E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'read as SELECT reads a candidate'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: read as SELECT reads a candidate] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'read as SELECT reads a candidate'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: not started: tracking parent] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: blocked by #<M>] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'not started: tracking parent'
+E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'not started: blocked by #<M>'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: not started: blocked by #<M>] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'not started: blocked by #<M>'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: is not claimed and the run continues] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: not started: tracking parent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'not started: tracking parent'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: tracking parent] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'not started: tracking parent'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: is not claimed and the run continues] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'is not claimed and the run continues'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: is not claimed and the run continues] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'is not claimed and the run continues'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: read as SELECT reads a candidate] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: the run continues with the rest of the backlog] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'read as SELECT reads a candidate'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: blocked by #<M>] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'not started: blocked by #<M>'
+E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'the run continues with the rest of the backlog'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: the run continues with the rest of the backlog] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'the run continues with the rest of the backlog'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: tracking parent] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'not started: tracking parent'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: open blocked-by dependency or an open sub-issue] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'open blocked-by dependency or an open sub-issue'
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: is not claimed and the run continues] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'is not claimed and the run continues'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: invoking message] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: open blocked-by dependency or an open sub-issue] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'invoking message'
+E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'open blocked-by dependency or an open sub-issue'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: the run continues with the rest of the backlog] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'the run continues with the rest of the backlog'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: read as SELECT reads a candidate] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'read as SELECT reads a candidate'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: A named issue with an open blocked-by dependency] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'A named issue with an open blocked-by dependency'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: blocked by #<M>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'not started: blocked by #<M>'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: the SESSION verdict rows it] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/auto-work.md (outer-loop paragraph) does not name 'the SESSION verdict rows it'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: names in the invoking message] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: tracking parent] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'names in the invoking message'
+E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'not started: tracking parent'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: A named issue with an open blocked-by dependency] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'A named issue with an open blocked-by dependency'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: that has an open blocked-by dependency] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'that has an open blocked-by dependency'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: the SESSION verdict rows it] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/commands/issues-work.md (Scope, and what does NOT let you stop) does not name 'the SESSION verdict rows it'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: invoking message] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'invoking message'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: row of the SESSION verdict] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'row of the SESSION verdict'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: names in the invoking message] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/prompts/auto-work.md (outer-loop paragraph) does not name 'names in the invoking message'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: blocked by #<M>] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'blocked by #<M>'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: not claimed because it is `blocked by #<M>`] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'not claimed because it is `blocked by #<M>`'
 E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: tracking parent] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'tracking parent'
 E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: an open blocked-by dependency, or a] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/claude/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'an open blocked-by dependency, or a'
+E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: a `tracking parent` with an open sub-issue] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/claude/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'a `tracking parent` with an open sub-issue'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: blocked by #<M>] _
-[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'blocked by #<M>'
-E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: tracking parent] _
-[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
-    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
-E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'tracking parent'
-E   assert None is not None
 _ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: not claimed because it is `blocked by #<M>`] _
 [gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'not claimed because it is `blocked by #<M>`'
 E   assert None is not None
-_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: a `tracking parent` with an open sub-issue] _
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: blocked by #<M>] _
 [gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
-test\test_selection_dependencies.py:367: in test_a_site_states_the_dependency_rule
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'blocked by #<M>'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: an open blocked-by dependency, or a] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'an open blocked-by dependency, or a'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: tracking parent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
+    assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'tracking parent'
+E   assert None is not None
+_ test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: a `tracking parent` with an open sub-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_selection_dependencies.py:389: in test_a_site_states_the_dependency_rule
     assert found is not None, f"{criterion}: {section.path} ({section.label}) does not name {phrase!r}"
 E   AssertionError: AC-4: clients/kiro/agents/issue-work-orchestrator.md (The SESSION verdict) does not name 'a `tracking parent` with an open sub-issue'
 E   assert None is not None
 =========================== short test summary info ===========================
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: rank the issues by]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: in rank order]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab `opened`]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: through the wrapper]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: Skip a candidate with an open blocker]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: Then read, in rank order]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: naming the blocker]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call issues/list-dependencies-blocked-by]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: through the wrapper]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: (`#<M>`) in this step's `DL-NNN` entry]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-3 clients/claude/agents/issue-work-orchestrator.md SELECT: and one with an open sub-issue, recording it there as a tracking parent]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call plan#list-all-issue-links]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: (GitHub `call issues/list-dependencies-blocked-by]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-3 clients/claude/agents/issue-work-orchestrator.md SELECT: recording it there as a tracking parent]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-dependencies-blocked-by --path issue_number=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: every candidate is skipped]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab `call plan#list-all-issue-links]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: If every candidate is skipped, go to DONE]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-dependencies-blocked-by --path issue_number=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: list-all-issue-links --path issue_iid=]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: is_blocked_by]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: `link_type` is `is_blocked_by`]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: shortlist]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: shortlist]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: no other issue's edges]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: no other issue's edges]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: the links whose `link_type` is `is_blocked_by`]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[UB-3 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab reads no hierarchy]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab `opened`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[UB-3 clients/claude/agents/issue-work-orchestrator.md SELECT: step 1's assignee discard keeps it out]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: Skip a candidate with an open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: shortlist]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: rank the issues by]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: no other issue's edges are read]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab `opened`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: a blocker or sub-issue is open when its `state` is `open`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: Skip a candidate with an open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/agents/issue-work-orchestrator.md SELECT: GitLab `opened`]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: naming the blocker]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: in rank order]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/kiro/agents/issue-work-orchestrator.md SELECT: (`#<M>`) in this step's `DL-NNN` entry]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: through the wrapper]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: Then read, in rank order]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: and one with an open sub-issue, recording it there as a tracking parent]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: through the wrapper]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: recording it there as a tracking parent]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call issues/list-dependencies-blocked-by]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: each candidate's blocked-by dependencies]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: every candidate is skipped]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call plan#list-all-issue-links]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: (GitHub `call issues/list-dependencies-blocked-by]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: If every candidate is skipped, go to DONE]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: call issues/list-sub-issues]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab `call plan#list-all-issue-links]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-dependencies-blocked-by --path issue_number=]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[UB-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: GitLab reads no hierarchy]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-all-issue-links --path issue_iid=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-sub-issues --path issue_number=]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[UB-3 clients/kiro/agents/issue-work-orchestrator.md SELECT: step 1's assignee discard keeps it out]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: is_blocked_by]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: `link_type` is `is_blocked_by`]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: list-all-issue-links --path issue_iid=]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: Read X's edges through the wrapper]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: as the agent definition's SELECT step 2 reads a candidate]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: the links whose `link_type` is `is_blocked_by`]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/auto-work.md When you may stop item 1: open blocker or open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call issues/list-dependencies-blocked-by]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: on GitHub, its sub-issues]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/prompts/auto-work.md When you may stop item 1: open blocker or open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call issues/list-sub-issues]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: shortlist]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/issues-work.md The lifecycle to run: open blocker or open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call plan#list-all-issue-links]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: the candidates read up to X are the shortlist]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue is not workable]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-dependencies-blocked-by --path issue_number=]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-sub-issues --path issue_number=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: no other issue's edges are read]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: open blocker or open sub-issue is not workable]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md SELECT: The first candidate not skipped is issue X]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: as the agent definition's SELECT step 2 reads a candidate]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/auto-work.md When you may stop item 1: open blocker or open sub-issue is not workable]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-all-issue-links --path issue_iid=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: its blocked-by dependencies (GitHub]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/issues-work.md The lifecycle to run: open blocker or open sub-issue is not workable]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `link_type` is `is_blocked_by`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: (GitHub `call issues/list-dependencies-blocked-by]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/prompts/auto-work.md When you may stop item 1: nor is a candidate SELECT skips for an open blocker or open sub-issue]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: a candidate skipped for an open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: call issues/list-sub-issues]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: GitLab `call plan#list-all-issue-links]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-dependencies-blocked-by --path issue_number=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: a candidate skipped for an open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/kiro/agents/issue-work-orchestrator.md DONE: DONE is reached when only such issues remain]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-sub-issues --path issue_number=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/auto-work.md When you may stop item 1: a candidate it skips for an open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: list-all-issue-links --path issue_iid=]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-1 clients/claude/commands/issues-work.md The lifecycle to run: a candidate SELECT skips for an open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: the links whose `link_type` is `is_blocked_by`]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: on GitHub, its sub-issues]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: blocked by #<M>]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: GitLab `opened`]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: `state` `open`, GitLab `opened`]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: tracking parent]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: do NOT claim X]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: Read X's edges through the wrapper]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: If one of them is open]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `not started: blocked by #<M>` row naming the open blocker]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: GitLab `opened`]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `not started: tracking parent` row for an open sub-issue]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-2 clients/claude/commands/work-issue.md Step 1: `state` `open`, GitLab `opened`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: and record `Phase: ABANDONED`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: do NOT claim X]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: X: stop with the SESSION verdict]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 0 EVERY exit bullet: "X is blocked or a tracking parent" stop]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: `Phase: ABANDONED`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: blocked by #<M>]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 0 EVERY exit bullet: "X is blocked or a tracking parent" stop in Step 1]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/work-issue.md Step 1: not started: tracking parent]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: open blocked-by dependency or an open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: is not claimed and the run continues]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: the run continues with the rest of the backlog]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: read as SELECT reads a candidate]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: blocked by #<M>]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: open blocked-by dependency or an open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: tracking parent]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: read as SELECT reads a candidate]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: read as SELECT reads a candidate]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: not started: tracking parent]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: blocked by #<M>]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: not started: blocked by #<M>]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: not started: tracking parent]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: not started: tracking parent]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: is not claimed and the run continues]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: is not claimed and the run continues]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: read as SELECT reads a candidate]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: blocked by #<M>]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: the run continues with the rest of the backlog]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: the run continues with the rest of the backlog]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: tracking parent]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: open blocked-by dependency or an open sub-issue]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: is not claimed and the run continues]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: invoking message]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: open blocked-by dependency or an open sub-issue]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: the run continues with the rest of the backlog]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: read as SELECT reads a candidate]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: A named issue with an open blocked-by dependency]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: blocked by #<M>]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/auto-work.md outer-loop paragraph: the SESSION verdict rows it]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: names in the invoking message]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: not started: tracking parent]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: A named issue with an open blocked-by dependency]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: that has an open blocked-by dependency]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/commands/issues-work.md Scope, and what does NOT let you stop: the SESSION verdict rows it]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: invoking message]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: row of the SESSION verdict]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/prompts/auto-work.md outer-loop paragraph: names in the invoking message]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: blocked by #<M>]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: not claimed because it is `blocked by #<M>`]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: tracking parent]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: an open blocked-by dependency, or a]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/claude/agents/issue-work-orchestrator.md The SESSION verdict: a `tracking parent` with an open sub-issue]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: blocked by #<M>]
-FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: tracking parent]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: not claimed because it is `blocked by #<M>`]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: blocked by #<M>]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: an open blocked-by dependency, or a]
+FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: tracking parent]
 FAILED test/test_selection_dependencies.py::test_a_site_states_the_dependency_rule[AC-4 clients/kiro/agents/issue-work-orchestrator.md The SESSION verdict: a `tracking parent` with an open sub-issue]
-======================= 119 failed, 22 passed in 7.91s ========================
+======================= 129 failed, 22 passed in 6.71s ========================
 exit=1

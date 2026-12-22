@@ -24,7 +24,9 @@ A row is one criterion, one site (the part of the file the criterion names, from
 next part of the same or a higher level) and one phrase: ``test_a_site_states_the_dependency_rule`` asserts the site
 names the phrase, ``test_the_kiro_named_issue_path_adds_no_work_first_ordering`` that the Kiro sentence does not.
 Whitespace runs, line breaks included, fold to one space before matching; a phrase that starts or ends with a word
-character matches only as a whole token, so ``shortlisted`` never satisfies a row about ``shortlist``. On the text
+character matches only as a whole token, so ``shortlisted`` never satisfies a row about ``shortlist``. Each phrase
+carries the word that gives its clause its meaning (read, open, skips, record, the forge label), so an inverted or
+swapped word fails its row as a deleted clause does. On the text
 before this change every AC row fails and every UB row passes, except the two UB-3 rows on SELECT's GitLab sentence,
 which this change wrote: they fail there too.
 
@@ -159,17 +161,18 @@ UB_1 = "UB-1"
 UB_2 = "UB-2"
 UB_3 = "UB-3"
 
+# Each phrase carries its operative word (read, open, skips, record, the forge label), so a row fails when that word
+# is inverted or swapped, not only when its clause is deleted.
 # The ranked read (AC-1): the issues ranked, then each candidate's edges read in that order through the wrapper.
 RANK_THE_ISSUES = "rank the issues by"
-IN_RANK_ORDER = "in rank order"
+THEN_READ_IN_RANK_ORDER = "Then read, in rank order"
 THROUGH_THE_WRAPPER = "through the wrapper"
 EACH_CANDIDATES_BLOCKERS = "each candidate's blocked-by dependencies"
-# The three `call` records, the GitLab link type that marks a blocker, and the filter that keeps only that type.
-CALL_BLOCKED_BY = "call issues/list-dependencies-blocked-by"
+# The three `call` records, each under its forge's label, and the filter that keeps only GitLab's blocker links.
+GITHUB_CALL_BLOCKED_BY = "(GitHub `call issues/list-dependencies-blocked-by"
 CALL_SUB_ISSUES = "call issues/list-sub-issues"
-CALL_ISSUE_LINKS = "call plan#list-all-issue-links"
-IS_BLOCKED_BY = "is_blocked_by"
-LINK_TYPE_FILTER = "`link_type` is `is_blocked_by`"
+GITLAB_CALL_ISSUE_LINKS = "GitLab `call plan#list-all-issue-links"
+LINKS_WHOSE_TYPE_IS_BLOCKED_BY = "the links whose `link_type` is `is_blocked_by`"
 # Sub-issues are a GitHub read only.
 GITHUB_SUB_ISSUES = "on GitHub, its sub-issues"
 # Each record's path parameter, bound to its record: two GitHub records take `issue_number`, so a bare
@@ -180,7 +183,7 @@ ISSUE_LINKS_PARAMETER = "list-all-issue-links --path issue_iid="
 # Only the candidates read up to issue X are read, X is the first not skipped, and all skipped is DONE.
 SHORTLIST = "shortlist"
 SHORTLIST_READ_UP_TO_X = "the candidates read up to X are the shortlist"
-NO_OTHER_EDGES = "no other issue's edges"
+NO_OTHER_EDGES = "no other issue's edges are read"
 FIRST_NOT_SKIPPED = "The first candidate not skipped is issue X"
 EVERY_CANDIDATE_SKIPPED = "every candidate is skipped"
 EVERY_SKIPPED_GOES_TO_DONE = "If every candidate is skipped, go to DONE"
@@ -204,7 +207,12 @@ NOT_WORKABLE = "open blocker or open sub-issue"
 IS_NOT_WORKABLE = "open blocker or open sub-issue is not workable"
 NOR_IS_SKIPPED_CANDIDATE = "nor is a candidate SELECT skips for an open blocker or open sub-issue"
 DONE_WHEN_ONLY_SUCH_REMAIN = "DONE is reached when only such issues remain"
+DONE_SKIPPED_CANDIDATE = "a candidate skipped for an open blocker"
+ITEM_1_SKIPPED_CANDIDATE = "a candidate it skips for an open blocker"
+LIFECYCLE_SKIPPED_CANDIDATE = "a candidate SELECT skips for an open blocker"
 # A named issue that is blocked or a tracking parent (AC-4): read as SELECT reads a candidate, not claimed, rowed.
+NAMED_ISSUE_WITH_OPEN_BLOCKER = "A named issue with an open blocked-by dependency"
+KIRO_NAMED_ISSUE_WITH_OPEN_BLOCKER = "that has an open blocked-by dependency"
 READ_AS_SELECT = "read as SELECT reads a candidate"
 NAMED_ISSUE_CONDITION = "open blocked-by dependency or an open sub-issue"
 NOT_CLAIMED = "is not claimed and the run continues"
@@ -218,15 +226,19 @@ NOT_STARTED_PARENT = "not started: tracking parent"
 # `/work-issue` Step 1 (AC-4): X read as SELECT reads a candidate, not claimed, rowed, and the run abandoned.
 READ_X_EDGES = "Read X's edges through the wrapper"
 AS_SELECT_STEP_2 = "as the agent definition's SELECT step 2 reads a candidate"
+STEP_1_ITS_BLOCKERS = "its blocked-by dependencies (GitHub"
+STEP_1_IF_ONE_IS_OPEN = "If one of them is open"
 DO_NOT_CLAIM_X = "do NOT claim X"
+STEP_1_STOP = "X: stop with the SESSION verdict"
 STEP_1_BLOCKED_ROW = "`not started: blocked by #<M>` row naming the open blocker"
 STEP_1_PARENT_ROW = "`not started: tracking parent` row for an open sub-issue"
-PHASE_ABANDONED = "`Phase: ABANDONED`"
+RECORD_PHASE_ABANDONED = "and record `Phase: ABANDONED`"
 EVERY_EXIT_STOP = '"X is blocked or a tracking parent" stop'
 EVERY_EXIT_STOP_IN_STEP_1 = '"X is blocked or a tracking parent" stop in Step 1'
 # The SESSION verdict's `not started` reasons (AC-4).
 VERDICT_BLOCKED_BY = "blocked by #<M>"
 VERDICT_NOT_CLAIMED = "not claimed because it is `blocked by #<M>`"
+VERDICT_OPEN_BLOCKER_GLOSS = "an open blocked-by dependency, or a"
 VERDICT_PARENT = "a `tracking parent` with an open sub-issue"
 # The text that stays (UB-1 to UB-3): one row per unchanged SELECT step, and the phrases the change kept.
 RETURNED_WORK_FIRST = "Returned work first"
@@ -246,17 +258,16 @@ PRIORITIZE_THAT_ISSUE_FIRST = "prioritize that issue first"
 
 SELECT_PHRASES: tuple[tuple[str, str], ...] = (
     (AC_1, RANK_THE_ISSUES),
-    (AC_1, IN_RANK_ORDER),
+    (AC_1, THEN_READ_IN_RANK_ORDER),
     (AC_1, THROUGH_THE_WRAPPER),
     (AC_1, EACH_CANDIDATES_BLOCKERS),
-    (AC_1, CALL_BLOCKED_BY),
+    (AC_1, GITHUB_CALL_BLOCKED_BY),
     (AC_1, CALL_SUB_ISSUES),
-    (AC_1, CALL_ISSUE_LINKS),
+    (AC_1, GITLAB_CALL_ISSUE_LINKS),
     (AC_1, BLOCKED_BY_PARAMETER),
     (AC_1, SUB_ISSUES_PARAMETER),
     (AC_1, ISSUE_LINKS_PARAMETER),
-    (AC_1, IS_BLOCKED_BY),
-    (AC_1, LINK_TYPE_FILTER),
+    (AC_1, LINKS_WHOSE_TYPE_IS_BLOCKED_BY),
     (AC_1, GITHUB_SUB_ISSUES),
     (AC_1, SHORTLIST),
     (AC_1, SHORTLIST_READ_UP_TO_X),
@@ -285,22 +296,25 @@ SELECT_PHRASES: tuple[tuple[str, str], ...] = (
 STEP_1_PHRASES: tuple[tuple[str, str], ...] = (
     (AC_4, READ_X_EDGES),
     (AC_4, AS_SELECT_STEP_2),
-    (AC_4, CALL_BLOCKED_BY),
+    (AC_4, STEP_1_ITS_BLOCKERS),
+    (AC_4, GITHUB_CALL_BLOCKED_BY),
     (AC_4, CALL_SUB_ISSUES),
-    (AC_4, CALL_ISSUE_LINKS),
+    (AC_4, GITLAB_CALL_ISSUE_LINKS),
     (AC_4, BLOCKED_BY_PARAMETER),
     (AC_4, SUB_ISSUES_PARAMETER),
     (AC_4, ISSUE_LINKS_PARAMETER),
-    (AC_4, LINK_TYPE_FILTER),
+    (AC_4, LINKS_WHOSE_TYPE_IS_BLOCKED_BY),
     (AC_4, GITHUB_SUB_ISSUES),
+    (AC_4, STEP_1_IF_ONE_IS_OPEN),
     (AC_2, GITLAB_OPENED),
     (AC_2, STEP_1_OPEN_STATE),
     (AC_4, DO_NOT_CLAIM_X),
+    (AC_4, STEP_1_STOP),
     (AC_4, NOT_STARTED_BLOCKED),
     (AC_4, NOT_STARTED_PARENT),
     (AC_4, STEP_1_BLOCKED_ROW),
     (AC_4, STEP_1_PARENT_ROW),
-    (AC_4, PHASE_ABANDONED),
+    (AC_4, RECORD_PHASE_ABANDONED),
     (UB_2, NOT_STARTED_CLOSED),
     (UB_2, NOT_STARTED_ABSENT),
 )
@@ -322,20 +336,28 @@ SITE_GROUPS: tuple[tuple[tuple[Section, ...], tuple[tuple[str, str], ...]], ...]
     ),
     ((DONE_CLAUDE, DONE_KIRO, STOP_ITEM_1_CLAUDE, ISSUES_WORK_LIFECYCLE), ((AC_1, IS_NOT_WORKABLE),)),
     ((STOP_ITEM_1_KIRO,), ((AC_1, NOR_IS_SKIPPED_CANDIDATE),)),
-    ((DONE_CLAUDE, DONE_KIRO), ((AC_1, DONE_WHEN_ONLY_SUCH_REMAIN),)),
+    ((DONE_CLAUDE, DONE_KIRO), ((AC_1, DONE_SKIPPED_CANDIDATE), (AC_1, DONE_WHEN_ONLY_SUCH_REMAIN))),
+    ((STOP_ITEM_1_CLAUDE,), ((AC_1, ITEM_1_SKIPPED_CANDIDATE),)),
+    ((ISSUES_WORK_LIFECYCLE,), ((AC_1, LIFECYCLE_SKIPPED_CANDIDATE),)),
     ((WORK_ISSUE_STEP_1,), STEP_1_PHRASES),
     ((EVERY_EXIT_BULLET,), ((AC_4, EVERY_EXIT_STOP), (AC_4, EVERY_EXIT_STOP_IN_STEP_1))),
     ((OUTER_LOOP_CLAUDE, OUTER_LOOP_KIRO, ISSUES_WORK_SCOPE), NAMED_PATH_PHRASES),
-    ((OUTER_LOOP_CLAUDE, ISSUES_WORK_SCOPE), ((AC_4, VERDICT_ROWS_IT),)),
+    ((OUTER_LOOP_CLAUDE, ISSUES_WORK_SCOPE), ((AC_4, NAMED_ISSUE_WITH_OPEN_BLOCKER), (AC_4, VERDICT_ROWS_IT))),
     (
         (OUTER_LOOP_KIRO,),
-        ((AC_4, INVOKING_MESSAGE), (AC_4, NAMES_IN_INVOKING_MESSAGE), (AC_4, ROW_OF_THE_VERDICT)),
+        (
+            (AC_4, INVOKING_MESSAGE),
+            (AC_4, NAMES_IN_INVOKING_MESSAGE),
+            (AC_4, KIRO_NAMED_ISSUE_WITH_OPEN_BLOCKER),
+            (AC_4, ROW_OF_THE_VERDICT),
+        ),
     ),
     (
         (VERDICT_CLAUDE, VERDICT_KIRO),
         (
             (AC_4, VERDICT_BLOCKED_BY),
             (AC_4, VERDICT_NOT_CLAIMED),
+            (AC_4, VERDICT_OPEN_BLOCKER_GLOSS),
             (AC_4, TRACKING_PARENT),
             (AC_4, VERDICT_PARENT),
             (UB_2, PASSED_OVER),

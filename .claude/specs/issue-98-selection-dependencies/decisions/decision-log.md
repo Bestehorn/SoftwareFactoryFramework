@@ -44,3 +44,12 @@
 **Evidence:** evidence/REPORT.md "Findings" F4, F5, F6.
 **Supersedes:** none
 **Artifacts touched:** test/test_selection_dependencies.py
+
+## DL-006 — 2026-12-22T19:30:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** At the 3-reject cap, apply the verifier's own row phrases for F7–F10 and run one confirming round instead of asking: every finding is test-phrase coverage, the instruction text has been confirmed in all three rounds, and the fix is reversible.
+**Driver:** evidence/REPORT.md round 3 (NEG-2, NEG-3: 141 passed with operative words inverted); orchestrator PROOF_GATE "Cap 3 reject cycles"; continuous-work "Reversible decisions are never asked".
+**Alternatives considered:** ask the operator to accept with a residual — rejected, the fix is mechanical with exact phrases supplied; accept without the fix — rejected, AC-4's condition was invertible at all four sites.
+**Evidence:** evidence/REPORT.md "What would make this pass"; verify-01/02-refuted.md.
+**Supersedes:** none
+**Artifacts touched:** test/test_selection_dependencies.py
