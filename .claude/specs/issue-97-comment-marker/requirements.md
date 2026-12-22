@@ -10,10 +10,11 @@ Tier: M. Kind: FEATURE. Scope: `prompt.md` and DL-001.
 ## Overview
 
 Claim records and the fleet board must be able to tell a comment the framework wrote from a person's, even when both
-are posted with one login. This change adds one hidden comment marker to every issue, pull-request and merge-request
-comment that the GitHub wrapper, the GitLab wrapper and the merge steward post or edit, exactly once, and gives each
-wrapper package one function that reports whether a comment body carries it. Answer detection does not use the
-comment marker, and no consumer of the reader (claim records, the board, answer acceptance) is part of this change.
+are posted with one login. This change appends one hidden comment marker, exactly once, to every issue, pull-request
+and merge-request comment that the GitHub wrapper, the GitLab wrapper or the merge steward posts or edits, that holds
+a character other than white space and that does not already carry it, and gives each wrapper package one function
+that reports whether a comment body carries it. Answer detection does not use the comment marker, and no consumer of
+the reader (claim records, the board, answer acceptance) is part of this change.
 
 ## Glossary
 
@@ -132,9 +133,12 @@ deviation from the fork, so `GoldenCase.c_only` for `test/test_github_wrapper_fo
   security advisories, snippets and epics; GitHub Discussion comments (`graphql/addDiscussionComment`); issue, PR and
   MR descriptions. Marking any of them needs its own decision, routed per `issue-filing-discipline.md`.
 - The comment marker line is not a quick action (GitLab: each quick action "starts with a forward slash (`/`) and must
-  be entered on a separate line", https://docs.gitlab.com/user/project/quick_actions/); what GitLab keeps of a note
-  made only of quick actions once the marker follows them is undocumented, and no wrapper or steward code composes a
-  quick action (time spent goes through `add_spent_time`).
+  be entered on a separate line", https://docs.gitlab.com/user/project/quick_actions/). GitLab "Runs and then removes
+  any quick actions" and "Removes trailing whitespace" before saving a note ("Note body normalization",
+  https://docs.gitlab.com/api/notes/), so the comment marker is the only content left of a note made only of quick
+  actions; whether GitLab then saves and shows that note is undocumented. No wrapper or steward code composes a quick
+  action (time spent goes through `add_spent_time`), but `clients/claude/rules/issue-tracking.md` names GitLab
+  `/spend`, so an agent's `issue comment` body can be one.
 - A body whose last fenced code block is not closed shows the comment marker inside that block on both forges (GFM
   spec §4.5, https://github.github.com/gfm/; GitLab: "HTML comments inside code blocks are treated as literal text and
   are displayed", https://docs.gitlab.com/user/markdown/); the forge suites post a plain body.
