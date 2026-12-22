@@ -89,9 +89,9 @@ parametrized case per site and phrase, `test_a_site_states_the_dependency_rule`.
 
 Wave 1 (red: T1, then green: T2, one commit).
 
-- [ ] T1 TEST: the cases above. Files: `test/test_selection_dependencies.py`. Validates: AC-1 to AC-5, UB-1 to UB-3.
+- [x] T1 TEST: the cases above. Files: `test/test_selection_dependencies.py`. Validates: AC-1 to AC-5, UB-1 to UB-3.
   Red: every AC case fails (no target file names these phrases today); the UB cases pass.
-- [ ] T2 IMPL: the instruction text. Files: the six `clients/` files of Files. Validates: AC-1 to AC-4, UB-1 to UB-4.
+- [x] T2 IMPL: the instruction text. Files: the six `clients/` files of Files. Validates: AC-1 to AC-4, UB-1 to UB-4.
 
 ## Residuals
 

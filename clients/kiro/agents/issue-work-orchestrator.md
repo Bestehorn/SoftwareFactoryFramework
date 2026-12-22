@@ -393,12 +393,22 @@ iteration's list (discipline A).
    a LIVE local lock held by another run (a `.locks/issue-<N>.lock` whose owning run is
    in the registry's active set with a fresh heartbeat) — a sibling run in this clone is
    already on it. If NO not-in-progress, unlocked open issue remains, go to DONE.
-2. From the remainder, choose the single highest **impact / urgency / severity** issue
-   (issue X), judging autonomously from labels (e.g. `critical`/`security`/`bug` >
-   `enhancement`), the described blast radius, regressions vs. enhancements, age, and
-   dependencies between issues. Between equals, prefer the issue whose evident footprint (the files and
-   areas its text names) does NOT overlap a PR already queued or open: overlapping work collides in the
-   queue and costs a rework round. Record the choice and the rationale as a `DL-NNN` entry.
+2. From the remainder, rank the issues by **impact / urgency / severity**, judging
+   autonomously from labels (e.g. `critical`/`security`/`bug` > `enhancement`), the described
+   blast radius, regressions vs. enhancements, age, and dependencies between issues. Between
+   equals, prefer the issue whose evident footprint (the files and areas its text names) does NOT
+   overlap a PR already queued or open: overlapping work collides in the queue and costs a rework
+   round. Then read, in rank order and through the wrapper, each candidate's blocked-by
+   dependencies (GitHub `call issues/list-dependencies-blocked-by --path issue_number=<n>`; GitLab
+   `call plan#list-all-issue-links --path issue_iid=<iid>`, the links whose `link_type` is
+   `is_blocked_by`) and, on GitHub, its sub-issues
+   (`call issues/list-sub-issues --path issue_number=<n>`); a blocker or sub-issue is open when its
+   `state` is `open` (GitLab `opened`). Skip a candidate with an open blocker, naming the blocker
+   (`#<M>`) in this step's `DL-NNN` entry, and one with an open sub-issue, recording it there as a
+   tracking parent. The first candidate not skipped is issue X; the candidates read up to X are the
+   shortlist, and no other issue's edges are read. GitLab reads no hierarchy: a tracking parent
+   there is assigned to the operator, so step 1's assignee discard keeps it out. If every candidate
+   is skipped, go to DONE. Record the choice and the rationale in the same `DL-NNN` entry.
 3. **ACQUIRE THE LOCAL LOCK (cross-run mutual exclusion).** Atomically create
    `.locks/issue-<X>.lock` with `mkdir` (atomic create-or-fail on every filesystem
    INCLUDING NTFS — do not use rename-over-existing). Write your `run_id` + a timestamp
@@ -736,11 +746,12 @@ looping issue after issue with no user interaction until SELECT finds no workabl
 or requesting direction on the next issue is forbidden (see the Non-Interruption Mandate).
 
 ## DONE
-Reached when SELECT finds no not-in-progress, unlocked open issue. First, every PR in `QUEUED_PRS` must
-land: `wait-landed` each in turn (QUEUE step 3, returns included), then HAND_OFF each landed issue; a PR that
-does not land within 3 hours makes the run end `NEEDS YOU` instead. The brake checks it: a loop's DONE is
-refused while `check-landed <QUEUED_PRS…>` reports a PR that has not landed. Then bring this run to a
-TERMINAL state by APPENDING a block at the END of its `resume_state.md` carrying
+Reached when SELECT finds no not-in-progress, unlocked open issue it can take: a candidate skipped for an open
+blocker or open sub-issue is not workable, so DONE is reached when only such issues remain. First, every PR
+in `QUEUED_PRS` must land: `wait-landed` each in turn (QUEUE step 3, returns included), then HAND_OFF each
+landed issue; a PR that does not land within 3 hours makes the run end `NEEDS YOU` instead. The brake checks
+it: a loop's DONE is refused while `check-landed <QUEUED_PRS…>` reports a PR that has not landed. Then bring
+this run to a TERMINAL state by APPENDING a block at the END of its `resume_state.md` carrying
 `Status: COMPLETED`, `Phase: DONE` and `WORKABLE_ISSUES_REMAIN: no` — this is the ONLY point
 in the run at which the last of those three may be written `no`; the terminal `Status`/`Phase`
 values are what release the issue-loop stop hook. Set your registry entry `status` to
@@ -778,8 +789,9 @@ That is a SPECIMEN with real-shaped values: copy its skeleton verbatim and swap 
 - **Now** — exactly one of: `closed`; `landed — deploy check pending` (its PR landed, only `(post-deploy)`
   items open — `check-handoff` passed — the verdict watcher closes it); `returned: <why>`; `blocked: <why>`
   (escalated with `AWAITING_USER`, or released as too ambiguous); `filed` (discipline C, via
-  `issue-intake-agent`); `not started: <why>` (a NAMED issue found closed, held by a sibling run, or absent).
-  A queued PR that has not landed is never `closed` and never `landed`.
+  `issue-intake-agent`); `not started: <why>` (a NAMED issue found closed, held by a sibling run or absent, or
+  not claimed because it is `blocked by #<M>`, an open blocked-by dependency, or a `tracking parent` with an
+  open sub-issue). A queued PR that has not landed is never `closed` and never `landed`.
 - **Tasks.** `<ticked>/<total>` from a FRESH re-read of the issue body; `0/0` without a checklist; `—` on
   `filed` and `not started`. A `closed` row with ticked < total is a wrong close (RESOLVE).
 - **PR.** `#<n> landed` (GitLab: `!<iid> landed`), `#<n> queued`, `#<n> open`, or `—`.

@@ -99,7 +99,9 @@ CLASSIFY (tier S/M/L) → FIX → PROOF_GATE → DOCUMENT → PR → QUEUE (merg
 `QUEUED_PRS`, go on) or HAND_OFF (direct merge with the verdict watcher) or MERGE_CLEANUP → RESOLVE → refresh
 → LOAD_ISSUES; before DONE every queued PR lands (`wait-landed`) and is handed off. Returned work — an
 issue labelled `needs-rework` or `needs-closeout` — is selected before any new issue. If an issue number was passed as `$ARGUMENTS`, work that one first,
-then continue with the rest of the backlog.
+then continue with the rest of the backlog. A named issue with an open blocked-by dependency or an open sub-issue,
+read as SELECT reads a candidate, is not claimed and the run continues with the rest of the backlog; the SESSION
+verdict rows it `not started: blocked by #<M>` or `not started: tracking parent`.
 
 # Research, and the spec process
 
@@ -165,8 +167,9 @@ already achieves:
 
 # When you may stop (the only three exits)
 
-1. **DONE** — SELECT finds no open, not-in-progress, unlocked issue in a FRESH snapshot.
-   Release it by APPENDING `Status: COMPLETED` and `Phase: DONE` at the END of this run's
+1. **DONE** — SELECT finds no open, not-in-progress, unlocked issue in a FRESH snapshot (a
+   candidate it skips for an open blocker or open sub-issue is not workable). Release it by
+   APPENDING `Status: COMPLETED` and `Phase: DONE` at the END of this run's
    `resume_state.md` — each the WHOLE value of its field (`run-identity.md` §5) — and set
    `WORKABLE_ISSUES_REMAIN: no` for the record (it releases nothing) — after every PR in `QUEUED_PRS`
    has landed and been handed off. Then reply with the agent definition's SESSION verdict — the head

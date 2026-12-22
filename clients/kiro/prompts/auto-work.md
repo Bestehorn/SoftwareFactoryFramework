@@ -94,7 +94,10 @@ issue — an issue that cannot go on without the answer is set aside and the run
 FIX → PROOF_GATE → DOCUMENT (before the push) → PR → QUEUE (merge steward: record it in `QUEUED_PRS`,
 go on) or HAND_OFF (direct merge with the verdict watcher) or MERGE_CLEANUP → RESOLVE → refresh →
 LOAD_ISSUES; before DONE every queued PR lands (`wait-landed`) and is handed off. Returned work — an issue labelled
-`needs-rework` or `needs-closeout` — is selected before any new issue.
+`needs-rework` or `needs-closeout` — is selected before any new issue. An issue the operator names in the invoking
+message that has an open blocked-by dependency or an open sub-issue, read as SELECT reads a candidate, is not claimed
+and the run continues with the rest of the backlog, as a `not started: blocked by #<M>` or
+`not started: tracking parent` row of the SESSION verdict.
 
 # Research, and the spec process
 
@@ -158,8 +161,9 @@ already achieves:
 # When you may stop (the only three exits)
 
 1. **DONE** — SELECT finds no open, not-in-progress, unlocked issue (a queued or handed-off issue
-   keeps its claim, so it is not workable), and every PR in `QUEUED_PRS` has landed and been handed
-   off. APPEND `Status: COMPLETED` and `Phase: DONE` — the terminal values release the stop gate —
+   keeps its claim, so it is not workable; nor is a candidate SELECT skips for an open blocker or
+   open sub-issue), and every PR in `QUEUED_PRS` has landed and been handed off. APPEND
+   `Status: COMPLETED` and `Phase: DONE` — the terminal values release the stop gate —
    and `WORKABLE_ISSUES_REMAIN: no` for the record, then reply with the agent definition's SESSION
    verdict — the head (`SESSION: CAN CLOSE` / `NEEDS YOU` / `NOT DONE`) and the per-issue table — and
    nothing else.
