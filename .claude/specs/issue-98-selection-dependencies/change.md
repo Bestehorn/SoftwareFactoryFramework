@@ -66,26 +66,25 @@ Read issue X fresh from the remote`); `clients/claude/commands/auto-work.md` and
 
 ## Tests
 
-All in `test/test_selection_dependencies.py`, modelled on `test/test_wrapper_verb_instructions.py`: one `Section` per
-site (its start marker to the next part of the same level, whitespace folded, phrases matched as tokens) and one
-parametrized case per site and phrase, `test_a_site_states_the_dependency_rule`.
+All in `test/test_selection_dependencies.py`: one `Section` per site (whitespace folded, phrases matched as tokens),
+one parametrized case per site and phrase, each phrase once in its section; a parameter row names its record; one
+absence test keeps work-first ordering out of the Kiro sentence (DL-004, DL-005).
 
 - AC-1 to AC-3: each `## SELECT` names `call issues/list-dependencies-blocked-by`, `call issues/list-sub-issues`,
   `call plan#list-all-issue-links`, `is_blocked_by`, `in rank order`, `--path issue_number=`, `--path issue_iid=`,
-  `` GitLab `opened` ``, `shortlist`, `no other issue's edges`, `naming the blocker`, `recording it there as a tracking
-  parent` and `every candidate is skipped`; each `## DONE`, each auto-work file's item 1 of "When you may stop" and
-  `issues-work.md` `## The lifecycle to run` name `open blocker or open sub-issue`.
+  `` GitLab `opened` ``, `on GitHub, its sub-issues`, `shortlist`, `no other issue's edges`, `naming the blocker`,
+  `recording it there as a tracking parent` and `every candidate is skipped`; each `## DONE`, each auto-work file's
+  item 1 of "When you may stop" and `issues-work.md` `## The lifecycle to run` name `open blocker or open sub-issue`.
 - AC-4: `work-issue.md` Step 1 names the three `call` records, `--path issue_number=`, `--path issue_iid=`,
-  `` GitLab `opened` ``, `not started: blocked by #<M>`, `not started: tracking parent` and `` `Phase: ABANDONED` ``
-  (verifier F1–F3, `evidence/REPORT.md`); its Step 0 "EVERY exit" bullet names `"X is blocked or a tracking parent" stop`; the three named-issue paths
-  name `not started: blocked by #<M>`, `not started: tracking parent` and `is not claimed and the run continues`, the
-  Kiro one also `invoking message`; each "The SESSION verdict" names `blocked by #<M>` and `tracking parent`.
-- UB-1 to UB-3: each `## SELECT` still names `dependencies between issues` and `assignee set`; each "The SESSION
-  verdict" still names `passed over in SELECT`; Step 1 still names `not started: closed` and `not started: <the
-  wrapper's error>`. UB-4:
-  `test/test_toolchain_integrity.py`. The existing text tests of these files (`test/test_wrapper_verb_instructions.py`,
-  `test/test_session_title.py`, `test/test_release_install_instructions.py`, `test/test_no_ai_attribution_rule.py`)
-  run unedited.
+  `` `link_type` is `is_blocked_by` ``, `on GitHub, its sub-issues`, `` GitLab `opened` ``, `not started: blocked by
+  #<M>`, `not started: tracking parent` and `` `Phase: ABANDONED` ``; its Step 0 "EVERY exit" bullet names `"X is
+  blocked or a tracking parent" stop`; the three named-issue paths name `read as SELECT reads a candidate`, `not
+  started: blocked by #<M>`, `not started: tracking parent` and `is not claimed and the run continues`, the Kiro one
+  also `invoking message`; each "The SESSION verdict" names `blocked by #<M>` and `tracking parent`.
+- UB-1 to UB-3: each `## SELECT` still names `dependencies between issues` and `assignee set`, and names `GitLab reads
+  no hierarchy` (new text); each "The SESSION verdict" still names `passed over in SELECT`; Step 1 still names
+  `not started: closed` and `not started: <the wrapper's error>`. UB-4: `test/test_toolchain_integrity.py`. The
+  existing text tests of these files run unedited.
 
 ## Tasks
 

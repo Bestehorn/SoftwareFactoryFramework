@@ -35,3 +35,12 @@
 **Evidence:** evidence/REPORT.md "Findings"; change.md "## Tests" restated to list the rows.
 **Supersedes:** none
 **Artifacts touched:** test/test_selection_dependencies.py, .claude/specs/issue-98-selection-dependencies/change.md
+
+## DL-005 — 2026-12-22T18:22:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Accept verification round-2 findings F4–F6 and fix them in the test only, with one sweep of every remaining AC/UB clause so a third round has nothing of this kind left.
+**Driver:** evidence/REPORT.md round 2, M6: 66 passed with the Step 1 is_blocked_by filter, the GitHub-only sub-issue reads and the named paths' read-as-SELECT clause deleted.
+**Alternatives considered:** close with F6 (low) as a residual — rejected, a row costs one line.
+**Evidence:** evidence/REPORT.md "Findings" F4, F5, F6.
+**Supersedes:** none
+**Artifacts touched:** test/test_selection_dependencies.py
