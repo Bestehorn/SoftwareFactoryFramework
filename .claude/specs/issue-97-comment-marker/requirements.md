@@ -128,21 +128,13 @@ deviation from the fork, so `GoldenCase.c_only` for `test/test_github_wrapper_fo
 
 ## Residuals
 
-- Not comment writes here, left unmarked: PR review bodies (`approve-pr`, `pulls/create-review`, `pulls/update-review`,
-  `pulls/submit-review`) and the comments a review request carries; GitLab draft notes; comments on commits, gists,
-  security advisories, snippets and epics; GitHub Discussion comments (`graphql/addDiscussionComment`); issue, PR and
-  MR descriptions. Marking any of them needs its own decision, routed per `issue-filing-discipline.md`.
-- The comment marker line is not a quick action (GitLab: each quick action "starts with a forward slash (`/`) and must
-  be entered on a separate line", https://docs.gitlab.com/user/project/quick_actions/). GitLab "Runs and then removes
-  any quick actions" and "Removes trailing whitespace" before saving a note ("Note body normalization",
-  https://docs.gitlab.com/api/notes/), so the comment marker is the only content left of a note made only of quick
-  actions; whether GitLab then saves and shows that note is undocumented. No wrapper or steward code composes a quick
-  action (time spent goes through `add_spent_time`), but `clients/claude/rules/issue-tracking.md` names GitLab
-  `/spend`, so an agent's `issue comment` body can be one.
-- A body whose last fenced code block is not closed shows the comment marker inside that block on both forges (GFM
-  spec §4.5, https://github.github.com/gfm/; GitLab: "HTML comments inside code blocks are treated as literal text and
-  are displayed", https://docs.gitlab.com/user/markdown/); the forge suites post a plain body.
+- Unmarked: PR review bodies (`approve-pr`, `pulls/create-review`, `pulls/update-review`, `pulls/submit-review`),
+  review-request comments, GitLab draft notes, comments on commits, gists, security advisories, snippets and epics,
+  `graphql/addDiscussionComment`, issue, PR and MR descriptions; each needs a decision (`issue-filing-discipline.md`).
+- GitLab runs and removes a note's quick actions before saving it (https://docs.gitlab.com/api/notes/), so a note of
+  only quick actions (`/spend`, named in `clients/claude/rules/issue-tracking.md`) keeps only the comment marker;
+  whether GitLab then saves and shows it is undocumented. No wrapper or steward code composes a quick action.
+- A body ending in an unclosed fenced code block shows the comment marker (GFM §4.5; docs.gitlab.com/user/markdown/).
 - A non-string `body` member given to `call` with `-F` is not a text and is sent as given.
-- Comments posted before a release carrying this change have no comment marker; how a consumer treats them is that
-  consumer's spec (claim records, the board, answer acceptance).
+- Comments posted before this release have no comment marker; how a consumer treats them is that consumer's spec.
 - No comment writer outside the two wrappers and the steward was found in `src/` or `templates/`.

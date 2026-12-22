@@ -31,3 +31,10 @@
 **Alternatives considered:** keep marking "" and leave the forge answer as a residual (rejected: posts a comment no person can see).
 **Evidence:** review/spec-review/iteration-01.md#C2; github_api/commands/issues.py cmd_comment_issue refuses only a None body.
 **Artifacts touched:** requirements.md Glossary, design.md D1 (via spec-author)
+
+## DL-005 — 2026-12-22T20:05:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Cut requirements `## Residuals` to the 10-line cap (ST-B1); the quick-action and fence rationale moves here.
+**Driver:** proportionality.md § Scope freeze caps Residuals at 10 lines; § The caps are hard moves rationale to the decision log.
+**Evidence:** review/standards/iteration-03.md#B1. GitLab quick actions start with `/` on their own line (https://docs.gitlab.com/user/project/quick_actions/), so the marker line is none; Notes API "Note body normalization" runs and then removes quick actions and removes trailing whitespace (https://docs.gitlab.com/api/notes/); an unclosed fence runs to the end of the document (https://github.github.com/gfm/ §4.5) and GitLab displays HTML comments inside code blocks (https://docs.gitlab.com/user/markdown/); the GitLab wrapper records time with `add_spent_time`, not `/spend`.
+**Artifacts touched:** requirements.md `## Residuals` (via spec-author)
