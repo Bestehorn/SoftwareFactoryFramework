@@ -114,3 +114,11 @@
 **Evidence:** test/test_github_api_comment_marker_properties.py docstring (X1: Hypothesis lives in `test/`); test/test_github_wrapper_fork_parity.py docstring (compares output, exit code, non-`GET` requests); src/payload/test/test_github_wrapper_compat.py (`run_main` in process with `monkeypatch`); test/test_forge_support.py (`_fake_subprocess_run` recorder)
 **Supersedes:** DL-008 (its "claim-label golden cases `c_only`" clause only)
 **Artifacts touched:** design.md, requirements.md
+
+## DL-015 — 2026-12-23T00:20:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design iteration 02 is NOT-READY on two test-architect B findings; iteration 03 is reviewed by test-architect and spec-review only.
+**Driver:** review/review-latest.md (iteration 02): 0 A, 2 B, all from test-architect; standards, best-practice, security, devops READY with no open A/B.
+**Alternatives considered:** the full six-lane panel again (re-reviews text four lanes already passed; their open items are restatements).
+**Evidence:** review/test-architect/iteration-02.md#B9 #B10; review/<lane>/iteration-02.md verdict lines
+**Artifacts touched:** review/review-latest.md
