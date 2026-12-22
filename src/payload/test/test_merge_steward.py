@@ -137,7 +137,7 @@ class FakeHost:
 
     def add_issue(self, number: int, body: str = "", labels: Sequence[str] = (), comments: Sequence[str] = ()) -> None:
         stored = [self.stored_comment(text=text) for text in comments]
-        self.issues[number] = ms.Issue(number, "open", body, list(labels), stored)
+        self.issues[number] = ms.Issue(number=number, state="open", body=body, labels=list(labels), comments=stored)
         self.assignees[number] = ["worker"]
 
     def stored_comment(self, text: str) -> str:
@@ -422,8 +422,8 @@ def make_world(request: pytest.FixtureRequest, tmp_path: Path, seed: Path):
 #: comment as given, `MarkingHost` as its marked text (AC-3.3, UB-5). `world` and `make_world` take the class.
 HOST_CLASSES = [FakeHost, MarkingHost]
 HOST_IDS = ["FakeHost", "MarkingHost"]
-ON_BOTH_HOSTS = pytest.mark.parametrize("world", HOST_CLASSES, indirect=True, ids=HOST_IDS)
-MADE_ON_BOTH_HOSTS = pytest.mark.parametrize("make_world", HOST_CLASSES, indirect=True, ids=HOST_IDS)
+ON_BOTH_HOSTS = pytest.mark.parametrize(argnames="world", argvalues=HOST_CLASSES, indirect=True, ids=HOST_IDS)
+MADE_ON_BOTH_HOSTS = pytest.mark.parametrize(argnames="make_world", argvalues=HOST_CLASSES, indirect=True, ids=HOST_IDS)
 
 
 # ---------------------------------------------------------------------------------------------- the queue
@@ -702,7 +702,7 @@ def test_an_interrupted_culprit_judgement_writes_one_culprit_comment(world: Worl
     judged = git(world.origin, "rev-parse", world.trains()[1])
     world.set_trains("failure")
     world.host.fail_once["issue_comment"] = 1
-    with pytest.raises(ms.HostError):
+    with pytest.raises(expected_exception=ms.HostError):
         world.tick()
     assert world.trains(), "an interrupted judgement keeps its train, so the next tick sees it again"
     world.tick()
@@ -1258,7 +1258,7 @@ COMMENT_POSTS = [
 ]
 
 
-@pytest.mark.parametrize(("adapter_class", "method", "path"), COMMENT_POSTS)
+@pytest.mark.parametrize(argnames=("adapter_class", "method", "path"), argvalues=COMMENT_POSTS)
 def test_a_steward_comment_is_sent_as_its_marked_text(adapter_class: Any, method: str, path: str) -> None:
     """The comment's body is the text, a blank line and the comment marker, the marker exactly once (AC-3.1)."""
     api, sent = recording_adapter(adapter_class=adapter_class)
@@ -1267,7 +1267,7 @@ def test_a_steward_comment_is_sent_as_its_marked_text(adapter_class: Any, method
     assert sent[0][2][FIELD_BODY].count(COMMENT_MARKER_LITERAL) == 1
 
 
-@pytest.mark.parametrize(("adapter_class", "method", "path"), COMMENT_POSTS)
+@pytest.mark.parametrize(argnames=("adapter_class", "method", "path"), argvalues=COMMENT_POSTS)
 def test_an_already_marked_steward_comment_is_sent_unchanged(adapter_class: Any, method: str, path: str) -> None:
     """The unmarked text gains the comment marker; the same text already marked, and a text that quotes the marker
     inside it, are sent as they are (AC-3.2): no comment carries the marker twice."""
@@ -1283,8 +1283,8 @@ def test_an_already_marked_steward_comment_is_sent_unchanged(adapter_class: Any,
 
 
 @pytest.mark.parametrize(
-    ("adapter_class", "payload"),
-    [
+    argnames=("adapter_class", "payload"),
+    argvalues=[
         pytest.param(
             ms.GitHubAPI,
             {FIELD_TITLE: ms.STATUS_TITLE, FIELD_BODY: ms.STATUS_PREAMBLE, FIELD_LABELS: [STATUS_LABEL]},
@@ -1305,8 +1305,8 @@ def test_the_steward_creates_an_issue_with_its_text_as_given(adapter_class: Any,
 
 
 @pytest.mark.parametrize(
-    ("adapter_class", "expected"),
-    [
+    argnames=("adapter_class", "expected"),
+    argvalues=[
         pytest.param(ms.GitHubAPI, ("PATCH", f"/issues/{TARGET_NUMBER}", {FIELD_BODY: STATUS_BODY}), id="GitHubAPI"),
         pytest.param(
             ms.GitLabAPI, ("PUT", f"/issues/{TARGET_NUMBER}", {FIELD_DESCRIPTION: STATUS_BODY}), id="GitLabAPI"
@@ -1362,12 +1362,12 @@ HAND_OFF_NOTE = (
     "merge-steward: queued PR #1\n"
     "merge-steward: claim-started 2026-10-26T08:00:00Z"
 )
-CLAIM_STARTED_AT = dt.datetime(2026, 10, 26, 8, 0, 0, tzinfo=dt.timezone.utc)
+CLAIM_STARTED_AT = dt.datetime(year=2026, month=10, day=26, hour=8, minute=0, second=0, tzinfo=dt.timezone.utc)
 
 
 @pytest.mark.parametrize(
-    ("comments", "landed"),
-    [
+    argnames=("comments", "landed"),
+    argvalues=[
         (["merge-steward: landed abcdef1 (PR #1)", "x\nmerge-steward: landed 1234567 (PR #2)"], "1234567"),
         (["merge-steward: landed abcdef1 (PR #1)", "merge-steward: landed 1234567"], "1234567"),
         ([HAND_OFF_NOTE], None),
@@ -1382,8 +1382,8 @@ def test_the_last_landing_line_wins_on_marked_comments(comments: List[str], land
 
 
 @pytest.mark.parametrize(
-    ("comments", "started"),
-    [
+    argnames=("comments", "started"),
+    argvalues=[
         ([HAND_OFF_NOTE], CLAIM_STARTED_AT),
         (["merge-steward: claim-started 2026-10-25T08:00:00Z", HAND_OFF_NOTE], CLAIM_STARTED_AT),
         ([HAND_OFF_NOTE, "merge-steward: landed 1234567 (PR #1, train run n/a)"], CLAIM_STARTED_AT),
