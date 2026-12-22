@@ -24,9 +24,10 @@ byte-identical, standard library only, importing nothing from either package (th
 
 - `MARKER = "<!-- software-factory-framework -->"` (the name follows `github_api/transport.py` `USER_AGENT`);
 - `SEPARATOR = "\n\n"`; `FIELD_BODY = "body"`, the body member of every comment write on both forges;
-- `carries_marker(*, body: str) -> bool` — `MARKER in body`; the reader of AC-1.1;
-- `marked_text(*, text: str) -> str` — `text` when `carries_marker(body=text)`, else `text + SEPARATOR + MARKER`;
-  this is the marked text of `requirements.md`'s glossary, the empty text included (`SEPARATOR + MARKER`);
+- `carries_marker(*, body: str) -> bool` — `MARKER in body`; the reader of AC-1.1, whose docstring says the comment
+  marker is no proof of authorship (§ Security Considerations);
+- `marked_text(*, text: str) -> str` — `text` when `carries_marker(body=text)` or `not text.strip()`, else
+  `text + SEPARATOR + MARKER`; this is the marked text of `requirements.md`'s glossary;
 - `marked_members(*, members: Mapping[str, Any]) -> Dict[str, Any]` — a copy of `members` whose `FIELD_BODY` value, when
   it is a `str`, is `marked_text` of it; an absent or non-`str` value is copied as given (UB-2, the `-F` residual).
 
@@ -47,23 +48,26 @@ byte-identical, standard library only, importing nothing from either package (th
   a `str` stays a `str`, so its verdict is the same. `plan#create-a-merge-request-note` stays in `GATED_OPERATIONS`, so
   `call` refuses it before `send` (UB-4); it is in the set so that any later sender of it is marked.
 - Neither package's `graphql_only.py` declares an issue, PR or MR comment write, so the GraphQL paths are untouched.
-- The set lives beside the records it names, one per package; the forge-neutral behaviour lives in `comment_marker.py`.
+- The set lives in each package's `registry.py`, beside the `send` that reads it; the forge-neutral behaviour lives in
+  `comment_marker.py`.
 - Rejected: marking in `Transport` by path — the paths there are already expanded, and the operation ID is the declared
   identity; marking per subcommand — `call` would bypass it.
 - Docstrings name the marking: both `registry.py` modules, `github_api/commands/issues.py` (`comment-issue`),
-  `gitlab_api/commands/issue.py` (`issue comment`) and both `commands/call.py`. `docs/forLLMConsumption.md` gains one
-  line under the wrappers.
+  `gitlab_api/commands/issue.py` (`issue comment`) and both `commands/call.py`, which say "comment marker", never a
+  bare "marker" (each already names the test marker of `marker_exception`). `docs/forLLMConsumption.md` gains one line under the wrappers.
 
 ### D3 — The steward
 
-`merge_steward.py` stays a standalone standard-library script: beside `STREAK_MARK` it defines `COMMENT_MARKER` and
-`COMMENT_SEPARATOR` with the values of D1 and `marked_text(*, text: str) -> str` with D1's rule. `GitHubAPI.pr_comment`
-(and so `issue_comment`, its alias) and `GitLabAPI.pr_comment` and `GitLabAPI.issue_comment` send
-`{"body": marked_text(text=text)}`. No reader changes: `last_landing`, `claim_started`, `landing_of`, `check_handoff`,
-`_prs_in_flight` and `wait_landed` read the marked texts as they are, because the marker is a line of its own at the end
+`merge_steward.py` stays a standalone standard-library script: beside `STREAK_MARK` it defines `COMMENT_MARKER`,
+`COMMENT_SEPARATOR` and `COMMENT_FIELD_BODY` with the values of D1's `MARKER`, `SEPARATOR` and `FIELD_BODY`, and
+`marked_text(*, text: str) -> str` with D1's rule. `GitHubAPI.pr_comment` (and so `issue_comment`, its alias) and
+`GitLabAPI.pr_comment` and `GitLabAPI.issue_comment` send `{COMMENT_FIELD_BODY: marked_text(text=text)}`. No reader
+changes: `last_landing`, `claim_started`, `landing_of`, `check_handoff`, `_prs_in_flight` and `wait_landed` read the
+marked texts as they are, because the marker is a line of its own at the end
 (the `^`-anchored `re.MULTILINE` patterns see no new line start inside a record line, `CLAIM_STARTED_RE`'s `(\S+)`
-stops at the line end, and a steward comment still starts with `merge-steward:`). `issue_create` and `issue_set_body`
-are not comment writes and stay unmarked (UB-1).
+stops at the line end, and a steward comment still starts with `merge-steward:`). `wait_landed` prints the start of the
+selected comment as stored after its `returned:` line, so that excerpt can end with the comment marker line.
+`issue_create` and `issue_set_body` are not comment writes and stay unmarked (UB-1).
 
 ### Data flow
 
@@ -74,7 +78,8 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
 
 - **Unit, `src/payload/test/` (pytest only, shipped).**
   - `test_github_api_comment_marker.py`: the marker's shape; the three marker texts equal (`ms.COMMENT_MARKER`) and the
-    two `comment_marker.py` copies byte-identical; examples of `carries_marker`, `marked_text`, `marked_members`;
+    two `comment_marker.py` copies byte-identical and importing neither wrapper package nor anything relative, as
+    `test_github_api_ci_contract.py` pins `_ci_contract.py`; examples of `carries_marker`, `marked_text`, `marked_members`;
     `COMMENT_WRITE_OPERATIONS` equal to the test's literal list, each a record `registry.lookup` finds with `body` in
     its `body_params`, and every record of the `issues` and `pulls` families whose method is `POST` or `PATCH`, whose
     path holds a `comments` segment and whose `body_params` hold `body` in the set; through `github_wrapper.main` with
@@ -85,7 +90,8 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
     `discussions` segment after an `issues` or `merge_requests` one and that declares a `body` body parameter is in
     the set; `issue comment`; `call` of each id except the gated one; `call create#update-a-merge-request-thread-note -F
     resolved=true` (UB-2); `call plan#create-a-merge-request-note -f body=x` refused (UB-4); `issue create
-    --description` unchanged (UB-1).
+    --description` and `call plan#create-a-snippet-note -f body=x` (a record outside the set that declares `body`) send
+    their text unchanged (UB-1).
   - Golden tables: `github_wrapper_fixtures.py` `_comment_issue_cases` — each `writes` body the test's literal marked
     text, and each case that sends a body `c_only=True`, a deliberate deviation from the fork for
     `test/test_github_wrapper_fork_parity.py`; `test_gitlab_wrapper_compat.py` `issue_create_cases` case
@@ -94,11 +100,12 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
     `test_a_failed_deploy_job_allowed_to_fail_is_not_a_failure`), its `pr_comment`/`issue_comment` payload asserted;
     `issue_create` and `issue_set_body` payloads unchanged; a `MarkingHost(FakeHost)` that stores
     `ms.marked_text(text=…)` for every posted and seeded comment, which `World` takes, re-running the landing, verdict,
-    red-streak, culprit-retry, `wait_landed` and `check_handoff` scenarios; `last_landing` and `claim_started` examples
+    red-streak, culprit-retry, `wait_landed` and `check_handoff` scenarios, each of which appends
+    `ms.marked_text(text=…)` where it appends to `issue.comments` directly; `last_landing` and `claim_started` examples
     on marked texts, a hand-off note ending in its `claim-started` line among them.
   - The transport suites `prompt.md` names (`test_github_api_transport.py`, `test_gitlab_api_transport.py`) stay
     unchanged: no marking is in `Transport`.
-- **Property, `test/test_comment_marker_properties.py`** (Hypothesis is a dev dependency, so the module lives in
+- **Property, `test/test_github_api_comment_marker_properties.py`** (Hypothesis is a dev dependency, so the module lives in
   `test/`, as `test/test_github_api_ci_properties.py` does; each copy loaded by path): over arbitrary text, on both
   `comment_marker.py` copies and on `merge_steward.py`'s `marked_text`; over generated sequences of comments built from
   steward record lines (`merge-steward: landed <hex> (PR #<n>…`, `queued PR #<n>`, `claim-started <ISO time>`) and
@@ -109,7 +116,8 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
   text=<stored body> -f mode=gfm -f context=<the repository's full name>` (answers `text/html`,
   `docs/api-reference/github/rest/markdown.md`), GitLab `call plan#render-markdown-content -f text=<stored body> -F
   gfm=true -f project=<the project's path>` (answers `{"html": …}`, https://docs.gitlab.com/api/markdown/); its visible
-  text is the data an `html.parser.HTMLParser` with `convert_charrefs=True` collects, comments and tags dropped. The
+  text is the data an `html.parser.HTMLParser` with `convert_charrefs=True` collects over `feed` and `close`, comments
+  (the default `handle_comment`) and tags dropped (https://docs.python.org/3.9/library/html.parser.html). The
   render endpoints are used because `call` sends a record's declared `accept`, so `body_html` would need an in-process
   transport, while every forge step runs the wrapper as a subprocess. The GitLab note is read back with `call
   plan#retrieve-an-issue-note`. The suites run in the `forge` and `forge-gitlab` jobs of `.github/workflows/ci.yml` on
@@ -120,10 +128,10 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
 | Id | Kind | Oracle |
 |---|---|---|
 | AC-1.1 | property + example | For any `a`, `b`: `carries_marker(body=a + MARKER + b)` is true; for any text drawn without `<`, false; `""` and the marker with one character changed are false. |
-| AC-1.2 | example | `MARKER` matches `<!--[^\n]*-->` whole, holds `<!--` and `-->` once each, and its inner text names the framework. |
+| AC-1.2 | example | `MARKER` matches `<!--[^\n]*-->` whole, holds `<!--` and `-->` once each, and its text between `<!--` and `-->`, stripped, is `software-factory-framework`. |
 | AC-1.3 | example | `github_api` `MARKER`, `gitlab_api` `MARKER` and `ms.COMMENT_MARKER` are equal; the two copies' bytes are equal. |
-| AC-2.1 | example + property | The sent body equals the test's literal `T + "\n\n" + marker`, the marker counted once; for any `T` without the marker, `marked_text` gives that. |
-| AC-2.2 | example | For each id of the set through `call`, the sent body is the marked text and every other path, query and body value equals the unmarked call's; the set equals the literal list and the completeness scan finds none missing. |
+| AC-2.1 | example + property | The sent body equals the test's literal `T + "\n\n" + marker`, the marker counted once; for any `T` without the marker, `marked_text` gives that when `T.strip()` is not empty and `T` otherwise. |
+| AC-2.2 | example | For each id of the set through `call`, the sent body is the marked text and every other path, query and body value equals the value the call gave; the set equals the literal list and the completeness scan finds none missing. |
 | AC-2.3 | property + example | For any `T`, `marked_text(marked_text(T)) == marked_text(T)`, and `T` carrying the marker is returned as it is; `call issues/update-comment` with a marked body sends it byte for byte. |
 | AC-3.1 | example | The recorded adapter payload's `body` is the literal marked text, the marker once. |
 | AC-3.2 | example | An already-marked text reaches the recorded payload unchanged. |
@@ -132,7 +140,7 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
 | AC-4.2 | forge integration | The `issue comment` answer and `plan#retrieve-an-issue-note` carry the literal marked text; the loaded reader returns true. |
 | AC-4.3 | forge integration | The rendering's visible text lacks `software-factory-framework` and holds the comment's own word. |
 | AC-4.4 | CI job | The `forge` and `forge-gitlab` runs on the pull request's head are green with the tests above collected. |
-| UB-1 | example | The golden cases of `create-issue`, `update-issue`, `checklist`, `create-pr` and `approve-pr`, `call issues/update -f body=X`, `issue create --description` and the steward's `issue_create`/`issue_set_body` payloads send the given text. |
+| UB-1 | example | The golden cases of `create-issue`, `update-issue`, `checklist`, `create-pr` and `approve-pr`, `call issues/update -f body=X`, GitLab `call plan#create-a-snippet-note -f body=X`, `issue create --description` and the steward's `issue_create`/`issue_set_body` payloads send the given text. |
 | UB-2 | example | `-F resolved=true` alone sends a JSON body without `body`; GitHub `send` with `body=None` sends none. |
 | UB-3 | example | Standard output equals the fake forge's reply (the golden tables). |
 | UB-4 | example | The refusal suites (`test_github_api_call*.py`, `test_gitlab_api_call*.py`) pass unchanged; the gated note record exits 2 with no request. |
@@ -144,18 +152,27 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
 The comment marker is not an identity: anyone can type it, so no consumer may treat it as proof of authorship; the
 author login stays the only identity (design Decision 3). No credential, token, scope or IAM grant changes. The user's
 text is passed unchanged apart from the appended constant, and every `call` refusal is decided before `send` (UB-4).
+Nor is the author login together with the comment marker proof of who wrote the text there now: a person who may edit
+others' comments can edit a marked comment, which keeps its author and its marker (GitHub Docs, "Managing disruptive
+comments", https://docs.github.com/en/communities/moderating-comments-and-conversations/managing-disruptive-comments),
+and a person's comment edited through an update record of `COMMENT_WRITE_OPERATIONS` gains the marker. How a consumer
+treats both is that consumer's spec (`requirements.md` `## Residuals`).
 
 ## Operability
 
-It deploys by a release and its promotion (`prompts/update.txt`). Every comment either wrapper or the steward posts
-gains a hidden last line; nothing new is logged or configured. Rollback is a revert and a release; comments already
-posted keep their hidden line.
+It deploys by a release and its promotion (`prompts/update.txt`). Every comment either wrapper or the steward posts,
+a white-space-only one apart, gains a hidden last line; nothing new is logged or configured. A forge that refuses a
+marked body is reported as every refusal is today: the wrapper logs its error line naming the HTTP status and exits 1
+(`GitHubAPIError`, `GitLabAPIError`), and the steward's `http_json` raises `HostError`. The steward's readers do not
+change (D3), so a steward of the previous release reads marked comments as it reads unmarked ones, and neither the
+promotion nor a rollback needs its steps in any order. Rollback is a revert and a release; comments already posted
+keep their hidden line.
 
 ## Acceptance Criteria Mapping
 
 | Criterion | Component | Test |
 |---|---|---|
-| AC-1.1, AC-1.2 | `comment_marker.py` (both) | `test_github_api_comment_marker.py`, `test_gitlab_api_comment_marker.py`, `test/test_comment_marker_properties.py` |
+| AC-1.1, AC-1.2 | `comment_marker.py` (both) | `test_github_api_comment_marker.py`, `test_gitlab_api_comment_marker.py`, `test/test_github_api_comment_marker_properties.py` |
 | AC-1.3 | `comment_marker.py`, `merge_steward.py` | `test_github_api_comment_marker.py` |
 | AC-2.1 | `registry.send` (both) | both new unit modules, `_comment_issue_cases`, `issue_create_cases`, properties |
 | AC-2.2, AC-2.3 | `registry.send`, `COMMENT_WRITE_OPERATIONS` (both) | both new unit modules, properties |
@@ -171,4 +188,3 @@ posted keep their hidden line.
 ## Residuals
 
 - As `requirements.md` `## Residuals`.
-- An empty body is marked to `SEPARATOR + MARKER`; the forges' answer to that marker-only comment is unverified.

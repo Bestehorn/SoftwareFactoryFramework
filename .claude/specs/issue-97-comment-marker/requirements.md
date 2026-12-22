@@ -20,9 +20,9 @@ comment marker, and no consumer of the reader (claim records, the board, answer 
 - **Comment marker** — one HTML comment whose text names the framework; the same text in `github_api`, `gitlab_api`
   and `merge_steward.py`, on GitHub and on GitLab. Not the forge test marker (`sff_test_marker`).
 - **Carries the comment marker** — a text carries it when the comment marker's text occurs in it.
-- **Marked text of T** — T itself when T carries the comment marker; otherwise T with the comment marker added once,
-  at the place and with the separator `design.md` fixes, and no other change to T. Every writer produces the same
-  marked text of a given T.
+- **Marked text of T** — T itself when T carries the comment marker or holds only white space; otherwise T with the
+  comment marker added once, at the place and with the separator `design.md` fixes, and no other change to T. Every
+  writer produces the same marked text of a given T.
 - **Comment write** — a request that creates or edits a comment's text, its `body` member: on GitHub
   `issues/create-comment` and `issues/update-comment` (issue and PR conversation comments),
   `pulls/create-review-comment`, `pulls/update-review-comment` and `pulls/create-reply-for-review-comment`; on GitLab
@@ -55,10 +55,10 @@ so that no framework comment goes unrecognised.
 
 - AC-2.1 WHEN the GitHub wrapper's `comment-issue` (`cmd_comment_issue`) or the GitLab wrapper's `issue comment`
   (`comment_issue`) posts a body that does not carry the comment marker, THE wrapper SHALL send the marked text of that
-  body, in which the comment marker occurs exactly once.
+  body.
 - AC-2.2 WHEN either wrapper's `call` (`github_api/commands/call.py` `cmd_call`, `gitlab_api/commands/call.py`) sends a
   comment write whose text does not carry the comment marker, THE wrapper SHALL send the marked text of that text in
-  its place, the comment marker occurring exactly once, and every other path, query and body value as given.
+  its place and every other path, query and body value as given.
 - AC-2.3 WHEN the text of a wrapper's comment write already carries the comment marker (a body read back, edited and
   sent through an update record, for one), THE wrapper SHALL send that text unchanged.
 
@@ -66,10 +66,11 @@ so that no framework comment goes unrecognised.
 
 As the fleet, I want the steward's comments to carry the same comment marker, and as the steward I want my readers to
 work on marked comments, whether I or a wrapper marked them, so that landing, queue and claim records survive the
-change. (Agents post the `merge-steward: queued PR #<n>` and `merge-steward: claim-started` lines through the wrappers.)
+change. (The steward's `enqueue` posts `merge-steward: queued PR #<n>` on the PR; agents post that line and the
+`merge-steward: claim-started` line of their hand-off note through the wrappers.)
 
 - AC-3.1 WHEN `GitHubAPI` or `GitLabAPI` `pr_comment` or `issue_comment` posts a text that does not carry the comment
-  marker, THE steward SHALL send the marked text of that text, in which the comment marker occurs exactly once.
+  marker, THE steward SHALL send the marked text of that text.
 - AC-3.2 WHEN that text already carries the comment marker, THE steward SHALL send it unchanged.
 - AC-3.3 WHEN a steward reader of comment texts — `last_landing` (`LANDED_RE`), `claim_started` (`CLAIM_STARTED_RE`),
   `LANDED_PR_RE` in `landing_of` and `check_handoff`, `QUEUED_RE` in `_prs_in_flight` and `check_handoff`, and
@@ -116,8 +117,8 @@ deviation from the fork, so `GoldenCase.c_only` for `test/test_github_wrapper_fo
 - UB-4 `call` SHALL CONTINUE TO refuse, with the same exit and message and before any request, every call it refuses
   today (`GATED_OPERATIONS`, `plan#create-a-merge-request-note` included; `DESTRUCTIVE_OPERATIONS`; `check_call`; and
   their GitLab counterparts).
-- UB-5 The steward SHALL CONTINUE TO find its `STREAK_MARK`, `CULPRIT_MARK`, `VERDICT_MARK` and `RETRY_MARK` marks and
-  its `merge-steward: landed <sha>` lines in a marked comment, and so to skip each repeated comment it skips today
+- UB-5 The steward SHALL CONTINUE TO find its `STREAK_MARK`, `CULPRIT_MARK` and `VERDICT_MARK` marks and its
+  `merge-steward: landed <sha>` lines in a marked comment, and so to skip each repeated comment it skips today
   (`after_red_train`, `_note_red_streak`, `verify_issue`, `after_landing`, `record_issue_landings`).
 - UB-6 Both wrappers' `issue search` SHALL CONTINUE TO find a posted comment by a word of its given body, as
   `test/forge/forge_issue_search.py` and `test/forge_gitlab/forge_issue_search.py` show.
@@ -128,7 +129,13 @@ deviation from the fork, so `GoldenCase.c_only` for `test/test_github_wrapper_fo
   `pulls/submit-review`) and the comments a review request carries; GitLab draft notes; comments on commits, gists,
   security advisories, snippets and epics; GitHub Discussion comments (`graphql/addDiscussionComment`); issue, PR and
   MR descriptions. Marking any of them needs its own decision, routed per `issue-filing-discipline.md`.
-- Whether a comment marker line changes a GitLab quick-action note is unverified.
+- The comment marker line is not a quick action (GitLab: each quick action "starts with a forward slash (`/`) and must
+  be entered on a separate line", https://docs.gitlab.com/user/project/quick_actions/); what GitLab keeps of a note
+  made only of quick actions once the marker follows them is undocumented, and no wrapper or steward code composes a
+  quick action (time spent goes through `add_spent_time`).
+- A body whose last fenced code block is not closed shows the comment marker inside that block on both forges (GFM
+  spec §4.5, https://github.github.com/gfm/; GitLab: "HTML comments inside code blocks are treated as literal text and
+  are displayed", https://docs.gitlab.com/user/markdown/); the forge suites post a plain body.
 - A non-string `body` member given to `call` with `-F` is not a text and is sent as given.
 - Comments posted before a release carrying this change have no comment marker; how a consumer treats them is that
   consumer's spec (claim records, the board, answer acceptance).
