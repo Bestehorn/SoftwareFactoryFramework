@@ -54,11 +54,12 @@ As the fleet, I want every comment either wrapper posts or edits to carry the co
 so that no framework comment goes unrecognised.
 
 - AC-2.1 WHEN the GitHub wrapper's `comment-issue` (`cmd_comment_issue`) or the GitLab wrapper's `issue comment`
-  (`comment_issue`) posts a body that does not carry the comment marker, THE wrapper SHALL send the marked text of that
-  body.
+  (`comment_issue`) posts a body that does not carry the comment marker and holds a character other than white space,
+  THE wrapper SHALL send the marked text of that body, in which the comment marker occurs exactly once.
 - AC-2.2 WHEN either wrapper's `call` (`github_api/commands/call.py` `cmd_call`, `gitlab_api/commands/call.py`) sends a
-  comment write whose text does not carry the comment marker, THE wrapper SHALL send the marked text of that text in
-  its place and every other path, query and body value as given.
+  comment write whose text does not carry the comment marker and holds a character other than white space, THE wrapper
+  SHALL send the marked text of that text in its place, the comment marker occurring exactly once, and every other
+  path, query and body value as given.
 - AC-2.3 WHEN the text of a wrapper's comment write already carries the comment marker (a body read back, edited and
   sent through an update record, for one), THE wrapper SHALL send that text unchanged.
 
@@ -70,7 +71,8 @@ change. (The steward's `enqueue` posts `merge-steward: queued PR #<n>` on the PR
 `merge-steward: claim-started` line of their hand-off note through the wrappers.)
 
 - AC-3.1 WHEN `GitHubAPI` or `GitLabAPI` `pr_comment` or `issue_comment` posts a text that does not carry the comment
-  marker, THE steward SHALL send the marked text of that text.
+  marker and holds a character other than white space, THE steward SHALL send the marked text of that text, in which
+  the comment marker occurs exactly once.
 - AC-3.2 WHEN that text already carries the comment marker, THE steward SHALL send it unchanged.
 - AC-3.3 WHEN a steward reader of comment texts — `last_landing` (`LANDED_RE`), `claim_started` (`CLAIM_STARTED_RE`),
   `LANDED_PR_RE` in `landing_of` and `check_handoff`, `QUEUED_RE` in `_prs_in_flight` and `check_handoff`, and

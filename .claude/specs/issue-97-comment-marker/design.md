@@ -130,7 +130,7 @@ the transport sends it; the forge's answer is printed as it is (UB-3). Readers o
 | AC-1.1 | property + example | For any `a`, `b`: `carries_marker(body=a + MARKER + b)` is true; for any text drawn without `<`, false; `""` and the marker with one character changed are false. |
 | AC-1.2 | example | `MARKER` matches `<!--[^\n]*-->` whole, holds `<!--` and `-->` once each, and its text between `<!--` and `-->`, stripped, is `software-factory-framework`. |
 | AC-1.3 | example | `github_api` `MARKER`, `gitlab_api` `MARKER` and `ms.COMMENT_MARKER` are equal; the two copies' bytes are equal. |
-| AC-2.1 | example + property | The sent body equals the test's literal `T + "\n\n" + marker`, the marker counted once; for any `T` without the marker, `marked_text` gives that when `T.strip()` is not empty and `T` otherwise. |
+| AC-2.1 | example + property | The sent body equals the test's literal `T + "\n\n" + marker`, the marker counted exactly once; for any `T` without the marker that holds a character other than white space, `marked_text` gives that. |
 | AC-2.2 | example | For each id of the set through `call`, the sent body is the marked text and every other path, query and body value equals the value the call gave; the set equals the literal list and the completeness scan finds none missing. |
 | AC-2.3 | property + example | For any `T`, `marked_text(marked_text(T)) == marked_text(T)`, and `T` carrying the marker is returned as it is; `call issues/update-comment` with a marked body sends it byte for byte. |
 | AC-3.1 | example | The recorded adapter payload's `body` is the literal marked text, the marker once. |
@@ -160,8 +160,9 @@ treats both is that consumer's spec (`requirements.md` `## Residuals`).
 
 ## Operability
 
-It deploys by a release and its promotion (`prompts/update.txt`). Every comment either wrapper or the steward posts,
-a white-space-only one apart, gains a hidden last line; nothing new is logged or configured. A forge that refuses a
+It deploys by a release and its promotion (`prompts/update.txt`). Every comment either wrapper or the steward posts
+that holds a character other than white space gains the hidden last line exactly once; nothing new is logged or
+configured. A forge that refuses a
 marked body is reported as every refusal is today: the wrapper logs its error line naming the HTTP status and exits 1
 (`GitHubAPIError`, `GitLabAPIError`), and the steward's `http_json` raises `HostError`. The steward's readers do not
 change (D3), so a steward of the previous release reads marked comments as it reads unmarked ones, and neither the
