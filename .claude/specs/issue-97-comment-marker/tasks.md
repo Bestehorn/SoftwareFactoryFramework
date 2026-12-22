@@ -15,7 +15,7 @@ through `MarkingHost`) is red on the assertion that names what it reaches.
 
 ## Wave 1 — the comment marker and the steward
 
-- [ ] 1.1 TEST: on both `comment_marker.py` copies (parametrized over the two): `MARKER` meets design's AC-1.2 oracle;
+- [x] 1.1 TEST: on both `comment_marker.py` copies (parametrized over the two): `MARKER` meets design's AC-1.2 oracle;
   `carries_marker` is true for a text holding the marker and false for `""`, for the marker with one character of
   `<!--` changed and for the marker with one character of its name changed; `marked_text` of a plain text is the
   literal marked text with the marker once, and a marked text, `""`, `" "` and `"\n\t"` come back as given;
@@ -24,7 +24,7 @@ through `MarkingHost`) is red on the assertion that names what it reaches.
   relative (as `src/payload/test/test_github_api_ci_contract.py` pins `_ci_contract.py`); both `MARKER`s equal
   `ms.COMMENT_MARKER` — Files: `src/payload/test/test_github_api_comment_marker.py` — Validates: AC-1.1, AC-1.2,
   AC-1.3, AC-2.1, AC-2.3, UB-2
-- [ ] 1.2 TEST: Hypothesis properties on both copies and on `ms.marked_text`: `carries_marker(body=a + MARKER + b)` is
+- [x] 1.2 TEST: Hypothesis properties on both copies and on `ms.marked_text`: `carries_marker(body=a + MARKER + b)` is
   true for any `a`, `b` and false for any text drawn without `<`; for any `T` without the marker that holds a character
   other than white space, `marked_text` is `T + "\n\n" + MARKER` with the marker once, and for any `T` of white space
   only it is `T`; `marked_text(marked_text(T)) == marked_text(T)`; over generated comment sequences built from steward
@@ -34,7 +34,7 @@ through `MarkingHost`) is red on the assertion that names what it reaches.
   on the marked sequence, the marked text of the comment it selects on the unmarked sequence, cut as `wait_landed`
   cuts it (standard output collected with `contextlib.redirect_stdout`) — Files:
   `test/test_github_api_comment_marker_properties.py` — Validates: AC-1.1, AC-2.1, AC-2.3, AC-3.3
-- [ ] 1.3 TEST: `GitHubAPI` and `GitLabAPI` built with `__new__`, `_call` replaced on the instance by a recorder (as
+- [x] 1.3 TEST: `GitHubAPI` and `GitLabAPI` built with `__new__`, `_call` replaced on the instance by a recorder (as
   `test_a_failed_deploy_job_allowed_to_fail_is_not_a_failure` replaces `_pages`): `pr_comment` and `issue_comment`
   send the literal marked text as `body` with the marker once, an already-marked text unchanged, and `issue_create` and
   `issue_set_body` the given text; a `MarkingHost(FakeHost)` storing `ms.marked_text(text=…)` for every posted and
@@ -43,11 +43,11 @@ through `MarkingHost`) is red on the assertion that names what it reaches.
   unchanged and writing no second culprit, verdict, red-streak or landing comment on a repeated tick; `last_landing`
   and `claim_started` examples on marked texts, a hand-off note ending in its `claim-started` line among them — Files:
   `src/payload/test/test_merge_steward.py` — Validates: AC-3.1, AC-3.2, AC-3.3, UB-1, UB-5
-- [ ] 1.4 IMPL: `comment_marker.py` per D1 (`MARKER`, `SEPARATOR`, `FIELD_BODY`, `carries_marker`, `marked_text`,
+- [x] 1.4 IMPL: `comment_marker.py` per D1 (`MARKER`, `SEPARATOR`, `FIELD_BODY`, `carries_marker`, `marked_text`,
   `marked_members`; `carries_marker`'s docstring says the comment marker is no proof of authorship), one text written to
   both packages — Files: `src/payload/scripts/github_api/comment_marker.py`,
   `src/payload/scripts/gitlab_api/comment_marker.py` — Validates: AC-1.1, AC-1.2, AC-1.3, AC-2.1, AC-2.3, UB-2
-- [ ] 1.5 IMPL: `merge_steward.py` per D3: `COMMENT_MARKER`, `COMMENT_SEPARATOR` and `COMMENT_FIELD_BODY` beside
+- [x] 1.5 IMPL: `merge_steward.py` per D3: `COMMENT_MARKER`, `COMMENT_SEPARATOR` and `COMMENT_FIELD_BODY` beside
   `STREAK_MARK`, `marked_text`, and `GitHubAPI.pr_comment`, `GitLabAPI.pr_comment` and `GitLabAPI.issue_comment` sending
   `{COMMENT_FIELD_BODY: marked_text(text=text)}`; no reader changes — Files: `src/payload/scripts/merge_steward.py` —
   Validates: AC-1.3, AC-3.1, AC-3.2, AC-3.3, UB-1, UB-5
@@ -58,7 +58,7 @@ The wave's red and green runs add the suites that run 2.3's tables (`src/payload
 `test/test_github_wrapper_fork_parity.py`) and the unchanged refusal suites `src/payload/test/test_github_api_call*.py`
 and `src/payload/test/test_gitlab_api_call*.py` (UB-4).
 
-- [ ] 2.1 TEST: appended to wave 1's module, the GitHub wrapper: `registry.COMMENT_WRITE_OPERATIONS` equals the test's
+- [x] 2.1 TEST: appended to wave 1's module, the GitHub wrapper: `registry.COMMENT_WRITE_OPERATIONS` equals the test's
   literal list of the five ids of D2, each a record `registry.lookup` finds with `body` in its `body_params`, and every
   `issues` or `pulls` record whose method is `POST` or `PATCH`, whose path holds a `comments` segment and whose
   `body_params` hold `body` is in the set; through `github_wrapper.main` with `github_wrapper_fixtures.FakeGitHub`:
@@ -68,7 +68,7 @@ and `src/payload/test/test_gitlab_api_call*.py` (UB-4).
   `approve-pr` send their text as given; `send` with `body=None` sends no body; standard output is the fake forge's
   reply — Files: `src/payload/test/test_github_api_comment_marker.py` — Validates: AC-2.1, AC-2.2, AC-2.3, UB-1, UB-2,
   UB-3
-- [ ] 2.2 TEST: the GitLab wrapper through `gitlab_wrapper.main` with `gitlab_wrapper_fixtures.FakeGitLab`:
+- [x] 2.2 TEST: the GitLab wrapper through `gitlab_wrapper.main` with `gitlab_wrapper_fixtures.FakeGitLab`:
   `registry.COMMENT_WRITE_OPERATIONS` equals the test's literal list of the ten ids of D2, and every `POST` or `PUT`
   record of any family whose path has a `notes` or `discussions` segment after an `issues` or `merge_requests` one and
   that declares a `body` body parameter is in the set; `issue comment` sends the literal marked text and
@@ -78,18 +78,18 @@ and `src/payload/test/test_gitlab_api_call*.py` (UB-4).
   plan#create-a-merge-request-note -f body=x` exits 2 with no request; `issue create --description` and `call
   plan#create-a-snippet-note -f body=x` send their text as given; standard output is the fake forge's reply — Files:
   `src/payload/test/test_gitlab_api_comment_marker.py` — Validates: AC-2.1, AC-2.2, AC-2.3, UB-1, UB-2, UB-3, UB-4
-- [ ] 2.3 TEST: the golden tables: in `_comment_issue_cases` each `writes` body is the literal marked text and each
+- [x] 2.3 TEST: the golden tables: in `_comment_issue_cases` each `writes` body is the literal marked text and each
   case that sends a body is `c_only=True` (the deliberate deviation from the fork that
   `test/test_github_wrapper_fork_parity.py` honours); in `issue_create_cases` the `issue-comment` case's `sent` body is
   the literal marked text; every other golden case stays as it is — Files:
   `src/payload/test/github_wrapper_fixtures.py`, `src/payload/test/test_gitlab_wrapper_compat.py` — Validates: AC-2.1,
   UB-1, UB-3
-- [ ] 2.4 IMPL: GitHub per D2: `COMMENT_WRITE_OPERATIONS` in `registry.py`, and `send` replacing a non-`None` `body`
+- [x] 2.4 IMPL: GitHub per D2: `COMMENT_WRITE_OPERATIONS` in `registry.py`, and `send` replacing a non-`None` `body`
   with `marked_members(members=body)` after `_check_names` and before the transport for an id in the set; the
   docstrings of `registry.py`, `comment-issue` and `cmd_call` name the marking as the comment marker — Files:
   `src/payload/scripts/github_api/registry.py`, `src/payload/scripts/github_api/commands/issues.py`,
   `src/payload/scripts/github_api/commands/call.py` — Validates: AC-2.1, AC-2.2, AC-2.3, UB-1, UB-2, UB-3
-- [ ] 2.5 IMPL: GitLab per D2: `COMMENT_WRITE_OPERATIONS` in `registry.py`, and `send` replacing `values` with
+- [x] 2.5 IMPL: GitLab per D2: `COMMENT_WRITE_OPERATIONS` in `registry.py`, and `send` replacing `values` with
   `marked_members(members=given)` before `encode` for an id in the set, `plan#create-a-merge-request-note` staying in
   `GATED_OPERATIONS`; the docstrings of `registry.py`, `issue comment` and `commands/call.py` name the marking as the
   comment marker — Files: `src/payload/scripts/gitlab_api/registry.py`,
@@ -124,6 +124,6 @@ module is already collected by its job; the rendering and its visible text are d
   job and `python scripts/run_tests.py --workers 1 test/forge_gitlab` in the `forge-gitlab` job of
   `.github/workflows/ci.yml`, green on the pull request's head with the wave 3 tests collected; the workflow does not
   change — Files: `.github/workflows/ci.yml` (unchanged), `test/forge/`, `test/forge_gitlab/` — Validates: AC-4.4
-- [ ] F.2 DOCS: one line under the wrappers in `docs/forLLMConsumption.md` naming `comment_marker.py` in both packages,
+- [x] F.2 DOCS: one line under the wrappers in `docs/forLLMConsumption.md` naming `comment_marker.py` in both packages,
   its reader `carries_marker`, and the marking of every comment write in each `registry.send` and in the steward; the
   map stays under its cap — Files: `docs/forLLMConsumption.md` — Documents: design D2 (AC-1.1, AC-2.1)
