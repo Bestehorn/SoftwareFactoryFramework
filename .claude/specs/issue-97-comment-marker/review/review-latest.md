@@ -6,3 +6,12 @@ standards CLEAN (ST-B1 confirmed applied), best-practice CLEAN, security CLEAN, 
 Readiness gate: negative (A+B = 0 on the current artefacts) and positive (TEST-READY, zero GAP) both hold. One D
 remains, applied without another round: BP-D1 — "review-request comments" becomes "the `comments[]` of a
 `pulls/create-review` request" in requirements.md `## Residuals`. DESIGN APPROVED at iteration 4 of 4.
+
+# Review — tasks iteration 01 (light: spec-review-agent, test-architect)
+
+Verdict: TASKS READY, TEST-READY. A+B = 0. Every AC and UB id has a TEST task; waves are test-first with disjoint files.
+Applied as wording: the unchanged-behaviour sentence of the preamble (spec-review C1), the `wait_landed` excerpt
+property of 1.2 (spec-review C2), the 1.3 precedent and its "own assertions" wording (spec-review D1, test-architect
+C1), the two `carries_marker` negatives of 1.1 (test-architect C2), the GitLab suite directory (spec-review D2), and
+F.2 documenting rather than validating (test-architect D1). Lane files: `spec-review/tasks-iteration-01.md`,
+`test-architect/tasks-iteration-01.md`.

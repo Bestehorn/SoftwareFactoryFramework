@@ -9,17 +9,18 @@ A `comment_marker.py` copy, and `merge_steward.py` outside `test_merge_steward.p
 `sys.modules` key with a helper that first asserts the file exists (the precedent
 `test/test_github_api_ci_properties.py` `_load_by_path`); a new attribute of an existing module (`ms.COMMENT_MARKER`,
 `ms.marked_text`, `registry.COMMENT_WRITE_OPERATIONS`) is read after an `assert hasattr(...)` that names it. So a
-wave's red run fails on assertions, never on collection. An assertion of an unchanged-behaviour clause (UB-n) is green
-before and after.
+wave's red run fails on assertions, never on collection. An assertion of an unchanged-behaviour clause (UB-n) that
+reaches nothing this change adds is green before and after; one that does (UB-2 through `marked_members`, UB-5
+through `MarkingHost`) is red on the assertion that names what it reaches.
 
 ## Wave 1 — the comment marker and the steward
 
 - [ ] 1.1 TEST: on both `comment_marker.py` copies (parametrized over the two): `MARKER` meets design's AC-1.2 oracle;
-  `carries_marker` is true for a text holding the marker and false for `""` and for the marker with one character
-  changed; `marked_text`
-  of a plain text is the literal marked text with the marker once, and a marked text, `""`, `" "` and `"\n\t"` come
-  back as given; `marked_members` marks a `str` `body`, copies an absent or non-`str` `body` and every other member as
-  given; the two copies are byte-identical and, by `ast`, import neither `github_api` nor `gitlab_api` nor anything
+  `carries_marker` is true for a text holding the marker and false for `""`, for the marker with one character of
+  `<!--` changed and for the marker with one character of its name changed; `marked_text` of a plain text is the
+  literal marked text with the marker once, and a marked text, `""`, `" "` and `"\n\t"` come back as given;
+  `marked_members` marks a `str` `body`, copies an absent or non-`str` `body` and every other member as given; the two
+  copies are byte-identical and, by `ast`, import neither `github_api` nor `gitlab_api` nor anything
   relative (as `src/payload/test/test_github_api_ci_contract.py` pins `_ci_contract.py`); both `MARKER`s equal
   `ms.COMMENT_MARKER` — Files: `src/payload/test/test_github_api_comment_marker.py` — Validates: AC-1.1, AC-1.2,
   AC-1.3, AC-2.1, AC-2.3, UB-2
@@ -28,17 +29,19 @@ before and after.
   other than white space, `marked_text` is `T + "\n\n" + MARKER` with the marker once, and for any `T` of white space
   only it is `T`; `marked_text(marked_text(T)) == marked_text(T)`; over generated comment sequences built from steward
   record lines (`merge-steward: landed <hex> (PR #<n>…`, `queued PR #<n>`, `claim-started <ISO time>`) and arbitrary
-  lines, `last_landing`, `claim_started`, `LANDED_PR_RE`, `QUEUED_RE` and the `merge-steward:` selection of
-  `wait_landed` give the same on the marked as on the unmarked sequence — Files:
+  lines, `last_landing`, `claim_started`, `LANDED_PR_RE` and `QUEUED_RE` give the same on the marked as on the
+  unmarked sequence, and for a PR that left the queue the excerpt `wait_landed` prints after its `returned:` line is,
+  on the marked sequence, the marked text of the comment it selects on the unmarked sequence, cut as `wait_landed`
+  cuts it (standard output collected with `contextlib.redirect_stdout`) — Files:
   `test/test_github_api_comment_marker_properties.py` — Validates: AC-1.1, AC-2.1, AC-2.3, AC-3.3
-- [ ] 1.3 TEST: `GitHubAPI` and `GitLabAPI` built with `__new__` and a recording `_call` (as
-  `test_a_failed_deploy_job_allowed_to_fail_is_not_a_failure`): `pr_comment` and `issue_comment` send the literal
-  marked text as `body` with the marker once, an already-marked text unchanged, and `issue_create` and `issue_set_body`
-  the given text; a `MarkingHost(FakeHost)` storing `ms.marked_text(text=…)` for every posted and seeded comment, taken
-  by `World`, re-runs the landing, verdict, red-streak, culprit-retry, `wait_landed` and `check_handoff` scenarios, each
-  direct append to `issue.comments` marked, ending as on `FakeHost` and writing no second culprit, verdict, red-streak
-  or landing comment on a repeated tick; `last_landing` and `claim_started` examples on marked texts, a hand-off note
-  ending in its `claim-started` line among them — Files: `src/payload/test/test_merge_steward.py` — Validates: AC-3.1,
+- [ ] 1.3 TEST: `GitHubAPI` and `GitLabAPI` built with `__new__`, `_call` replaced on the instance by a recorder (as
+  `test_a_failed_deploy_job_allowed_to_fail_is_not_a_failure` replaces `_pages`): `pr_comment` and `issue_comment`
+  send the literal marked text as `body` with the marker once, an already-marked text unchanged, and `issue_create` and
+  `issue_set_body` the given text; a `MarkingHost(FakeHost)` storing `ms.marked_text(text=…)` for every posted and
+  seeded comment, taken by `World`, re-runs the landing, verdict, red-streak, culprit-retry, `wait_landed` and
+  `check_handoff` scenarios, each direct append to `issue.comments` marked, each scenario's own assertions holding
+  unchanged and writing no second culprit, verdict, red-streak or landing comment on a repeated tick; `last_landing`
+  and `claim_started` examples on marked texts, a hand-off note ending in its `claim-started` line among them — Files: `src/payload/test/test_merge_steward.py` — Validates: AC-3.1,
   AC-3.2, AC-3.3, UB-1, UB-5
 - [ ] 1.4 IMPL: `comment_marker.py` per D1 (`MARKER`, `SEPARATOR`, `FIELD_BODY`, `carries_marker`, `marked_text`,
   `marked_members`; `carries_marker`'s docstring says the comment marker is no proof of authorship), one text written to
@@ -53,7 +56,7 @@ before and after.
 
 The wave's red and green runs add the suites that run 2.3's tables (`src/payload/test/test_github_wrapper_compat.py`,
 `test/test_github_wrapper_fork_parity.py`) and the unchanged refusal suites `src/payload/test/test_github_api_call*.py`
-and `test_gitlab_api_call*.py` (UB-4).
+and `src/payload/test/test_gitlab_api_call*.py` (UB-4).
 
 - [ ] 2.1 TEST: appended to wave 1's module, the GitHub wrapper: `registry.COMMENT_WRITE_OPERATIONS` equals the test's
   literal list of the five ids of D2, each a record `registry.lookup` finds with `body` in its `body_params`, and every
@@ -123,4 +126,4 @@ module is already collected by its job; the rendering and its visible text are d
   change — Files: `.github/workflows/ci.yml` (unchanged), `test/forge/`, `test/forge_gitlab/` — Validates: AC-4.4
 - [ ] F.2 DOCS: one line under the wrappers in `docs/forLLMConsumption.md` naming `comment_marker.py` in both packages,
   its reader `carries_marker`, and the marking of every comment write in each `registry.send` and in the steward; the
-  map stays under its cap — Files: `docs/forLLMConsumption.md` — Validates: AC-1.1, AC-2.1 (documented, design D2)
+  map stays under its cap — Files: `docs/forLLMConsumption.md` — Documents: design D2 (AC-1.1, AC-2.1)
