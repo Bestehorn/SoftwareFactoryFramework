@@ -129,7 +129,7 @@ deviation from the fork, so `GoldenCase.c_only` for `test/test_github_wrapper_fo
 ## Residuals
 
 - Unmarked: PR review bodies (`approve-pr`, `pulls/create-review`, `pulls/update-review`, `pulls/submit-review`),
-  review-request comments, GitLab draft notes, comments on commits, gists, security advisories, snippets and epics,
+  the `comments[]` of a `pulls/create-review` request, GitLab draft notes, comments on commits, gists, security advisories, snippets and epics,
   `graphql/addDiscussionComment`, issue, PR and MR descriptions; each needs a decision (`issue-filing-discipline.md`).
 - GitLab runs and removes a note's quick actions before saving it (https://docs.gitlab.com/api/notes/), so a note of
   only quick actions (`/spend`, named in `clients/claude/rules/issue-tracking.md`) keeps only the comment marker;
