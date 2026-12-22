@@ -68,9 +68,10 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      abandoning the work — the turn-end will be REFUSED. Checkpoint
      `resume_state.md` + your registry heartbeat after every step.
    - **EVERY exit from this command needs a RECORDED release, including the early ones.** The
-     "X is already closed" stop in Step 1, the "claimed by someone else" stop in Step 2, the
-     ambiguous-issue path, and normal completion are all turn-ends, and the Stop gate judges
-     the FILE, not the report. So before ending any of them, APPEND at the END of
+     "X is already closed" stop and the "X is blocked or a tracking parent" stop in Step 1, the
+     "claimed by someone else" stop in Step 2, the ambiguous-issue path, and normal completion are
+     all turn-ends, and the Stop gate judges the FILE, not the report. So before ending any of
+     them, APPEND at the END of
      `resume_state.md` either a terminal `Phase`/`Status` (`DONE` when X is genuinely
      finished, `ABANDONED` when you are standing down, `ESCALATED` when handing back) or a
      substantive `AWAITING_USER` — with the human-readable reason in prose beside it. Writing
@@ -92,6 +93,13 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
    - If X is already CLOSED, stop with the SESSION verdict — X as a `not started: closed` row (do not
      reopen).
    - If X does not exist, stop with the SESSION verdict — X as a `not started: <the wrapper's error>` row.
+   - Read X's edges through the wrapper, as the agent definition's SELECT step 2 reads a candidate: its
+     blocked-by dependencies (GitHub `call issues/list-dependencies-blocked-by --path issue_number=<X>`; GitLab
+     `call plan#list-all-issue-links --path issue_iid=<X>`, the links whose `link_type` is `is_blocked_by`)
+     and, on GitHub, its sub-issues (`call issues/list-sub-issues --path issue_number=<X>`). If one of them is
+     open (`state` `open`, GitLab `opened`), do NOT claim X: stop with the SESSION verdict — X as a
+     `not started: blocked by #<M>` row naming the open blocker, or a `not started: tracking parent` row for
+     an open sub-issue — and record `Phase: ABANDONED`.
 
 **Step 2: Claim X as in-progress BEFORE any work (the anti-duplicate-work gate)**
    - Acquire the local cross-run lock FIRST: atomically `mkdir`

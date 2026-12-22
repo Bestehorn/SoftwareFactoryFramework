@@ -141,3 +141,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-19 | git-push.md, ladder Rung 0 | pick a run via call ...runs-for-repo --query head_sha= until ci runs is promoted | issue-85 design.md Residuals | then name ci runs --sha in both | open |
 | 2026-12-19 | forge suites, ci grep | no sff-test-* red-run case: needs Workflows write on the token, GitLab runner verification | issue-85 DL-003, issue comment | operator-only grants | open |
 | 2026-12-20 | ci-capacity-ladder.md | Rung 2 search step names issue search | v2026.12.20 promotion; RUNG_2_LADDER rows | closes the 2026-12-19 #84 Residuals row | enforced test/test_wrapper_verb_instructions.py |
+| 2026-12-22 | text tests | A phrase-presence test misses a negation inserted before a pinned phrase | issue-98 spec evidence/REPORT.md R1 | inherent to presence tests; nothing observed | open |

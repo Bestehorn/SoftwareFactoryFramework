@@ -35,7 +35,10 @@ it holds only the seeded `Status: NOT_STARTED`, start fresh by appending to that
 ## Scope, and what does NOT let you stop
 
 If $ARGUMENTS names a specific issue number, prioritize that issue first; otherwise work the
-whole backlog by impact/urgency/severity. Either way, the `issue-loop-gate` gate blocks turn-end
+whole backlog by impact/urgency/severity. A named issue with an open blocked-by dependency or an
+open sub-issue, read as SELECT reads a candidate, is not claimed and the run continues with the
+rest of the backlog; the SESSION verdict rows it `not started: blocked by #<M>` or
+`not started: tracking parent`. Either way, the `issue-loop-gate` gate blocks turn-end
 while this run has CLAIMED tracked work and has not AFFIRMATIVELY released. Record
 `MODE: ISSUE_LOOP` alongside `Status` at the start of the run, so the claim holds across the
 window between two issues as well as during one.
@@ -57,7 +60,8 @@ core, proof with evidence) → PROOF_GATE → DOCUMENT (before the push) → PR 
 line-by-line conflict resolution, push, open, the PR's CI awaited in the foreground, bounded)
 → QUEUE (merge steward: enqueue, record it in `QUEUED_PRS`, go on) or HAND_OFF (direct merge with the
 verdict watcher) or, for direct merge with session verification, self-approve+merge → MERGE_CLEANUP →
-RESOLVE → refresh, until no not-in-progress open issue remains; then every PR in `QUEUED_PRS` must LAND
+RESOLVE → refresh, until no not-in-progress open issue remains (a candidate SELECT skips for an open blocker
+or open sub-issue is not workable); then every PR in `QUEUED_PRS` must LAND
 (`wait-landed`, returns fixed) and be handed off before DONE (`.claude/docs/delivery.md` §3). A queued or
 handed-off issue keeps its claim, so SELECT skips it. The run ends with the SESSION verdict — the agent
 definition's "The SESSION verdict" section — and nothing after it. In the Claude desktop app the session
