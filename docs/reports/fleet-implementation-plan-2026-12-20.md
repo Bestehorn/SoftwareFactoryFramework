@@ -69,10 +69,10 @@ blocked-by edges (§10). Until SEL is promoted, the text line is the only guard 
 
 What follows from them. Q1: the client-contract job is this repository's own; every job of `.github/workflows/ci.yml`
 runs on GitHub-hosted `ubuntu-latest` today, and the CodeBuild runner is the documented fallback
-(`docs/codebuild-ci-backup-mechanism.md`), not this repository's runner, so X1's job reaches Bedrock through an AWS role
-with no stored key, assumed through GitHub's OIDC token or held by a CodeBuild-hosted runner; the setup is walked
-through with the operator after filing. Q2: GL stays after S1 (M3), and every keeper and fleet-watch call reaches a
-forge through the project's wrapper, so a further git host is a further wrapper.
+(`docs/codebuild-ci-backup-mechanism.md`), not this repository's runner. On 2026-12-21 the operator ruled out GitHub as
+an identity provider on the AWS accounts, so X1's job runs on a CodeBuild runner project of its own and reaches Bedrock
+through that project's service role, with no stored key (§11). Q2: GL stays after S1 (M3), and every keeper and
+fleet-watch call reaches a forge through the project's wrapper, so a further git host is a further wrapper.
 
 ## 3. Work order (waves)
 
@@ -232,12 +232,13 @@ real `claude -p` (never `--bare`) in a clone of an ephemeral sff-test-* reposito
 shared fixture: src/hooks/ copied to the clone's .claude/hooks/ and `hooks.py registration` written into its settings.
 F6 reuses the fixture. The suite lives under its own pytest.ini with contract_*.py files, as test/forge does, because
 pyproject's testpaths include test/. Its CI job reaches Amazon Bedrock through an AWS role and no stored AWS key (the
-operator's 2026-12-20 answer: this project sets it up, walked through with the operator; ci.yml runs on GitHub-hosted
-ubuntu-latest today, so the role is assumed through GitHub's OIDC token or held by a CodeBuild-hosted runner), the
-client reads it through its settings file or a credentials file, never a job-wide shell variable, and the job runs on
-every PR touching test/client_contract/ or the keeper package and on a weekly schedule, because Decision 10 leaves the
-client version floating. As the first issue to edit ci.yml, X1 also reconciles
-project-specific.md's toolchain row with the manifest. A refuted assumption is recorded in the decision log, appended to
+operator's 2026-12-20 answer: this project sets it up, walked through with the operator; on 2026-12-21 the operator
+ruled out GitHub as an identity provider): the job runs on a CodeBuild runner project whose service role reaches the
+steps through the container-credential variable the platform sets, which the workflow never sets, and the client's
+Bedrock settings come from its `--settings` file (§11). The job runs on every PR touching test/client_contract/ or the
+keeper package and on a weekly schedule, because Decision 10 leaves the client version floating. As the first issue to
+add a workflow, X1 also reconciles project-specific.md's toolchain row with the manifest. A refuted assumption is
+recorded in the decision log, appended to
 the design note's §6 and commented on P with the lines it changes (H1, G2, K2, CAP, V1). The test is then rewritten to
 assert what the amended plan relies on, never skipped.
 
@@ -249,7 +250,7 @@ Where:
 - test/client_contract/ (new: pytest.ini collecting contract_*.py, conftest.py, schema fixtures)
 - test/fleet_support/installed_clone.py (new: the shared installed-clone fixture F6 reuses; test/forge/ephemeral.py
   reused)
-- .github/workflows/ci.yml (new client-contract job)
+- .github/workflows/client-contract.yml (new: the client-contract job on the CodeBuild runner project, §11)
 - .claude/rules/project-specific.md (its table names .github/workflows/ as toolchain while config/toolchain.json's
   not_installed note calls ci.yml the project's own; neither file is in the manifest)
 - docs/reports/fleet-keeper-design-2026-12-04.md (dated results appended to §6)
@@ -265,7 +266,7 @@ Acceptance criteria:
   stream and hook-payload shapes as schema fixtures, never raw transcripts.
 - When a session runs on Amazon Bedrock, the suite shall assert whether the result carries `total_cost_usd` and usage,
   whether a resumed run reports the conversation's cumulative total, the quota tokens of a cold resume against a session
-  that held the same wait, and the error category a broken AWS profile produces.
+  that held the same wait, and the error category that broken AWS credentials produce.
 - Every contract scenario shall run in a clone of its own ephemeral sff-test-* repository that the shared fixture
   installs the framework into, and delete that repository whether it passes or fails.
 - If an assertion refutes the design, then the verdict shall be recorded in the decision log, the design note and on P
@@ -2409,55 +2410,154 @@ section.
 
 ## 11. Bedrock access for the client-contract job (X1)
 
-Researched on 2026-12-20 for the walk-through the operator asked for in the answer to Q1. Each point names the
-documentation it was checked against. The points that were not checked are listed under "Not verified".
+Researched on 2026-12-20 and revised on 2026-12-21, when the operator ruled GitHub out as an identity provider: "We
+CANNOT use github as an identity provider. This will cause issues with the security scanning on these AWS accounts."
+Each point names the source it was checked against; the points that were not checked are listed under "Not verified".
 
 **Where CI runs.** Every job of `.github/workflows/ci.yml` (verify, forge, forge-gitlab, report) declares
-`runs-on: ubuntu-latest`. CodeBuild appears only as the backup route in `docs/codebuild-ci-backup-mechanism.md`, and
-no workflow uses a runner project. The recommended route is therefore GitHub's OIDC token on the GitHub-hosted runners.
-It needs one IAM identity provider, one role and one pinned action step, and no stored key, expiring PAT or webhook. The
-CodeBuild runner remains the fallback for when GitHub-hosted capacity fails.
+`runs-on: ubuntu-latest`, and run 50757271580 ran all seven of its jobs on GitHub-hosted runners. CodeBuild appears only
+as the backup route in `docs/codebuild-ci-backup-mechanism.md`, and no workflow uses a runner project.
 
-**Operator setup (AWS console and repository settings).**
+**What the AWSBedrockGateway project does** (its checkout, read on 2026-12-21).
 
-1. Pick the Bedrock region. Claude Code derives the inference-profile prefix from it: us-* gives us., eu-* gives eu.,
-   ap-* gives apac., and any other region gives global. With no model pinned, Claude Code on Bedrock uses Opus 5.5 as
-   the primary model, billed at the Opus rate, and Sonnet 4.5 as the small model
-   (code.claude.com/docs/en/amazon-bedrock). Check that the region offers both models.
+- Its active CI is GitLab (`.gitlab-ci.yml`) on shared runners. Its GitHub repository is a dormant archive: its jobs
+  stay off while `GITHUB_DEPLOY_ENABLED` is unset.
+- In both pipelines it reaches AWS with the static access keys of the IAM user that `cdk/ci_user_stack.py` creates,
+  written to a named profile with `aws configure set` (`.gitlab-ci.yml` `.configure_aws_profile`, the deploy-dev and
+  smoke-test jobs of its `.github/workflows/ci.yml`). That user holds no Bedrock permission. CI reaches Bedrock only
+  through the deployed gateway, whose smoke tests use a Cognito client-credentials token.
+- `cdk/ci_runner_stack.py` defines a CodeBuild runner project for its GitHub repository: the dev account in us-west-2,
+  `aws/codebuild/standard:7.0`, one webhook filter group of `WORKFLOW_JOB_QUEUED`, and a classic token as the region's
+  default GitHub source credential. Its service role writes its own log group and nothing else. Its runbook records
+  the runner as deployed and dispatching on 2026-08-15, and until the archive was switched off, every archive push ran
+  four jobs on it (run 34131887807, its ci.yml). Its two jobs that reach AWS use the static key and have not run on the
+  runner (the runbook), and `docs/ci-aws-fallback-options.md` lists giving the role AWS permissions, and retiring the
+  static keys, as open.
+
+**What the operator's chess project does** (its checkout, read on 2026-12-21; it records the same rule, "We cannot use
+OIDC with the AWS accounts we have", as the reason for its design).
+
+- Its deploy jobs run on one CodeBuild runner project per AWS account. Each project's service role is trusted by
+  `codebuild.amazonaws.com` under `aws:SourceArn` and `aws:SourceAccount`, as below, and may only `sts:AssumeRole`
+  into that account's deploy role. The first step writes a profile with `credential_source = EcsContainer` and the
+  deploy role's ARN, and no key exists: its workflows reference no `secrets.` value and request no `id-token`.
+- Deploy runs in all three of its accounts concluded success through that chain; the first, on 2026-10-04, logged the
+  profile written to `/root/.aws/config`, an authenticated caller in the target account, and seven stacks deployed.
+  Both botocore and the CDK CLI, a Node program on the AWS SDK for JavaScript, read the container credentials through
+  that profile. Its scheduled daily checks and an Android check run on runner projects the same way.
+- It gives a pull-request job AWS rights only on a project of that job's own (an Android emulator launcher); its
+  shared test runner's role holds log writes only. Its other pull-request jobs that need AWS rights, and its release
+  jobs, assume roles that trust a GitHub OIDC provider another workload created in its dev account: the trust the
+  operator's rule above excludes.
+- What it measured, and the route below takes: `WORKFLOW_NAME` matches the run's name, so a workflow with a
+  `run-name:` got no runner ("No build triggered for specified payload"); at the concurrent-build limit CodeBuild
+  answers the job's webhook delivery with HTTP 400 and GitHub never redelivers it (55 refusals in 19 hours), so the
+  job waits with no build and no log; a run queued before its runner project existed never gets a build; and a
+  refused start leaves no build and no CloudTrail `StartBuild` event, only a webhook delivery.
+
+The gateway proves the runner half; chess proves the credential half too: a runner build's steps receive the service
+role through the container credentials, as root, for botocore and the JavaScript SDK. Neither has run Claude Code's
+own binary on the default chain with no profile, passed the credentials to a non-root user, called Bedrock with the
+service role's own session (chess's roles only assume a second role), or served a public repository. The route below
+copies chess's runner design and gives the service role the Bedrock permissions itself. The first run's probe (below)
+covers the first three gaps, and the settings under "Who gets a runner" the fourth.
+
+**The route.** A CodeBuild runner project for this repository. For each queued job whose label names the project,
+CodeBuild starts one build that runs that job and ends with it, under the project's service role. The role is trusted
+by `codebuild.amazonaws.com` and holds the Bedrock permissions below. There is no identity provider, no access key and
+no AWS secret in the repository. CodeBuild hands the role to the build through the container-credential variable
+`AWS_CONTAINER_CREDENTIALS_RELATIVE_URI` (CodeBuild troubleshooting guide, written for builds; chess's runner builds
+show that the credentials arrive, not which `AWS_CONTAINER_` variable carries them), and Claude Code uses the default
+AWS SDK credential chain, which reads it (code.claude.com/docs/en/amazon-bedrock). The workflow sets no variable, but
+every step, every action and every claude subprocess can use the role.
+
+**Who gets a runner.** The repository is public, and a pull request from a fork runs its own workflow files, so it can
+name the runner's label. GitHub's guidance is that self-hosted runners "should almost never be used for public
+repositories" (docs.github.com, secure use reference). No workflow file can hold the boundary; three settings outside
+the workflows do:
+
+1. The webhook's one filter group: `EVENT` `WORKFLOW_JOB_QUEUED`, `ACTOR_ACCOUNT_ID` `^35574067$` (the owner) and
+   `WORKFLOW_NAME` `^client-contract$`. CodeBuild matches `ACTOR_ACCOUNT_ID` against the sender id of the webhook
+   payload, and `WORKFLOW_NAME` works with `WORKFLOW_JOB_QUEUED` events (CodeBuild, "GitHub webhook events"). A job of
+   a fork's pull request then gets no runner, and GitHub ends it after 24 hours. `WORKFLOW_NAME` matches the run's
+   name, so the workflow declares no `run-name:`, and it binds a name, not a file: any branch's workflow may declare
+   `name: client-contract`. The sender is what the filter holds. Chess declined a sender filter because only its
+   owner pushes to its private repository, so this repository's filter has no precedent there.
+2. Settings → Actions → General: require approval of workflow runs for all external contributors.
+3. A fork's commits are never pushed to a branch of this repository before its changes to `.github/` and `.claude/` are
+   read: whoever pushes them becomes the sender.
+
+Every account with write access can reach the role. Today that is the owner, whose login the fleet's workers also use.
+
+**The GitHub credential.** CodeBuild needs a GitHub credential to create the webhook and register the runners. A
+fine-grained personal access token limited to this repository needs Contents read, Commit statuses read and write,
+Webhooks read and write, and Administration read and write (CodeBuild, "GitHub and GitHub Enterprise Server access
+token"). Stored as the region's default source credential, CodeBuild reads it itself and the service role needs no
+access to it: the gateway's and chess's runner roles hold no read of their tokens, and their runners dispatched. A
+project-level credential, a Secrets Manager secret or a CodeConnections connection, needs
+`secretsmanager:GetSecretValue` or `codeconnections:GetConnectionToken` on the role, so every step could read a token
+with administration rights on the repository. A region holds one default credential per server type: an import
+replaces it (`ImportSourceCredentials` overwrites unless `shouldOverwrite` is false, CodeBuild API reference), and a
+second one declared through CloudFormation fails ("any attempt to add more than one will result in an error", CDK
+reference, `GitHubSourceCredentials`). The project therefore goes into a region where
+`aws codebuild list-source-credentials` lists no GITHUB entry, and no token is ever imported in us-west-2, where the
+gateway's credential is. If no such region suits, the token goes into a Secrets Manager secret that the project names
+as its custom source credential, and the decision log records that steps can read it; such a secret also draws Security
+Hub's rotation findings (SecretsManager.1 and .4), which chess's risk register accepts for its stored token.
+
+**Operator setup (AWS console, GitHub settings).**
+
+1. Pick the account and region. One candidate is the gateway's dev account (its `config/aws_accounts.json`). The region
+   needs Bedrock and no GITHUB entry in `aws codebuild list-source-credentials --region <region>`. Claude Code derives
+   the inference-profile prefix from the region: us-* gives us., eu-* gives eu., ap-* gives apac., and any other region
+   gives global. With no model pinned it uses Opus 5.5 as the primary model, billed at the Opus rate, and Sonnet 4.5 as
+   the small model (code.claude.com/docs/en/amazon-bedrock); `aws bedrock list-inference-profiles --region <region>`
+   must list both.
 2. Submit the Anthropic first-time-use form once for the account, in the Bedrock console or with the
-   PutUseCaseForModelAccess API. Then invoke each default model once as an administrator, so that the Marketplace
+   PutUseCaseForModelAccess API, and invoke each default model once as an administrator, so that the Marketplace
    subscription exists before CI runs (docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
-3. Add the IAM OpenID Connect provider `https://token.actions.githubusercontent.com` with the audience
-   `sts.amazonaws.com`, unless the account already has it.
-4. Create the role, for example `github-bedrock-ci`, with the trust policy below. Attach the permissions policy below as
-   an inline policy. No access key is created at any point.
-5. Add the repository secret `BEDROCK_CI_ROLE_ARN` (Settings → Secrets and variables → Actions) and set its value to the
-   role's ARN.
+3. Ask the account's security contact to accept two things: a CodeBuild GitHub source credential (the account already
+   holds the gateway's in us-west-2) and a CodeBuild service role that may invoke Anthropic models.
+4. On GitHub, create the fine-grained token: resource owner the repository's owner, only this repository, the four
+   permissions above, and an expiry date. An expired token shows only as jobs that wait for a runner, so X1 may record
+   the date as chess does: in a file a test reads, failing 14 days before it. In the CodeBuild console of the region,
+   store it as the default source credential for GitHub, of the type personal access token. (The CLI form,
+   `aws codebuild import-source-credentials`, leaves the token in the shell history.)
+5. Create the IAM role `sff-codebuild-runner-role` with the trust policy below, and attach the permissions policy below
+   as an inline policy.
+6. Create the CodeBuild project `sff-github-actions-runner` in the region: project type runner project, provider
+   GitHub, this repository, the default source credential; image `aws/codebuild/standard:7.0` (Ubuntu, which the native
+   Claude Code installer supports; the gateway ran setup-python on it), small compute, privileged mode off, no
+   buildspec, build-status reporting off, build timeout 120 minutes, queued timeout 30 minutes, a concurrent-build limit
+   of 4 as the cost ceiling, the role from step 5, logs to `/aws/codebuild/sff-github-actions-runner`, and the webhook
+   with the filter group above. The limit is the only hard bound on how many jobs call Bedrock at once. It must stay
+   above the client-contract jobs one run queues at once, each matrix leg counted: a job queued at the limit is
+   refused, never redelivered, and waits 24 hours. Create the project before X1's workflow lands, because a job queued
+   before the webhook existed never gets a build. Leave CodeBuild's pull request comment approval at its default. It is
+   not part of the boundary, because CodeBuild does not document whether it holds a runner job.
+7. On GitHub: Settings → Webhooks lists the webhook CodeBuild created, delivering Workflow jobs events; Settings →
+   Actions → General requires approval for all external contributors.
+8. Optional: an AWS Budgets alarm on the account's Bedrock spend. An alarm only notifies; a budget action that
+   attaches a deny policy to `sff-codebuild-runner-role` at a threshold also stops further calls (AWS Budgets,
+   "Configuring a budget action"), hours late, since Budgets evaluates spend up to three times a day.
+9. Post the account, region, project name and role name on #99. Of everything in this list only the token is a
+   secret, and it goes only into CodeBuild.
 
-**Trust policy.** GitHub's OIDC reference (docs.github.com/en/actions/reference/security/oidc) says: "Repository renames
-and transfers after July 15, 2026 also move to the immutable subject format", which is
-`repo:OWNER@OWNER-ID/REPO@REPO-ID:...`. This repository was renamed on 2026-11-07. Its ids, read with
-`python scripts/github_wrapper.py call repos/get`, are 1087008048 for the repository and 35574067 for the owner.
+**Trust policy.** Only CodeBuild may assume the role, and only for this project of this account (CodeBuild's
+cross-service confused deputy guard).
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "GitHubActionsBedrockCi",
+      "Sid": "CodeBuildRunnerProject",
       "Effect": "Allow",
-      "Principal": {"Federated": "arn:aws:iam::<account-id>:oidc-provider/token.actions.githubusercontent.com"},
-      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Principal": {"Service": "codebuild.amazonaws.com"},
+      "Action": "sts:AssumeRole",
       "Condition": {
-        "StringEquals": {
-          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:repository_id": "1087008048",
-          "token.actions.githubusercontent.com:repository_owner_id": "35574067",
-          "token.actions.githubusercontent.com:sub": [
-            "repo:Bestehorn@35574067/SoftwareFactoryFramework@1087008048:pull_request",
-            "repo:Bestehorn@35574067/SoftwareFactoryFramework@1087008048:ref:refs/heads/main"
-          ]
-        }
+        "StringEquals": {"aws:SourceAccount": "<account-id>"},
+        "ArnLike": {"aws:SourceArn": "arn:aws:codebuild:<region>:<account-id>:project/sff-github-actions-runner"}
       }
     }
   ]
@@ -2465,8 +2565,9 @@ and transfers after July 15, 2026 also move to the immutable subject format", wh
 ```
 
 **Permissions policy.** It allows only Anthropic models, through inference profiles in the region and on the
-foundation models those profiles route to. It also allows profile discovery and, when Bedrock is the caller, the
-first-use Marketplace subscription.
+foundation models those profiles route to. It also allows profile discovery, the first-use Marketplace subscription
+when Bedrock is the caller, and the writes to the project's own log group. It grants nothing on the GitHub
+credential.
 
 ```json
 {
@@ -2496,6 +2597,15 @@ first-use Marketplace subscription.
       "Action": ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe"],
       "Resource": "*",
       "Condition": {"StringEquals": {"aws:CalledViaLast": "bedrock.amazonaws.com"}}
+    },
+    {
+      "Sid": "RunnerProjectLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": [
+        "arn:aws:logs:<region>:<account-id>:log-group:/aws/codebuild/sff-github-actions-runner",
+        "arn:aws:logs:<region>:<account-id>:log-group:/aws/codebuild/sff-github-actions-runner:*"
+      ]
     }
   ]
 }
@@ -2503,17 +2613,38 @@ first-use Marketplace subscription.
 
 **The job (X1's work).**
 
-- Set `permissions: id-token: write` and `contents: read`. Run the job for same-repository pull requests only, because
-  a fork PR gets no secret.
-- Use `aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739` (v6.3.3) with these inputs:
-  `role-to-assume: ${{ secrets.BEDROCK_CI_ROLE_ARN }}`, `aws-region`, `aws-profile: bedrock-ci`,
-  `overwrite-aws-profile: true`, `output-env-credentials: false` and `mask-aws-account-id: true`. With
-  output-env-credentials false the action exports neither the keys, AWS_PROFILE nor AWS_REGION. Nothing becomes a
-  job-wide variable, and the session is stored in the `bedrock-ci` profile under ~/.aws.
-- Pass a settings file with `--settings`. Its env block holds CLAUDE_CODE_USE_BEDROCK=1, AWS_PROFILE=bedrock-ci,
-  AWS_REGION=<region>, DISABLE_AUTOUPDATER=1 and DISABLE_UPDATES=1. `--settings` takes precedence over the project's
-  settings, so a PR cannot redirect these values. Treat a PR that changes `.claude/settings.json` as credential-bearing
+- A workflow of its own, `.github/workflows/client-contract.yml`, named `client-contract` and with no `run-name:`,
+  because the webhook's `WORKFLOW_NAME` filter matches the run's name; a test asserts both. Its triggers are X1's:
+  pull requests touching test/client_contract/ or the keeper package, and the weekly schedule. The job's `if:` skips
+  pull requests whose head repository is not this one, so a fork's job is skipped instead of waiting 24 hours for a
+  runner. The `if:` is convenience, not protection; the protection is the three settings under "Who gets a runner".
+- `runs-on: codebuild-sff-github-actions-runner-${{ github.run_id }}-${{ github.run_attempt }}`. A label that does not
+  name the project leaves the job queued. `timeout-minutes: 105`, below the project's 120-minute build timeout, so
+  GitHub ends the job before CodeBuild ends the build.
+- `permissions: contents: read`. No AWS step: the service role reaches the build through the container-credential
+  variable the platform sets. No step restores a cache (no `actions/cache`, no `cache:` input of a setup action),
+  because a restored cache runs in a job that holds the role; chess's credentialed jobs follow the same rule.
+- The first step is a probe that fails the job with its output: the names, never the values, of the variables that
+  start with `AWS_CONTAINER_`; `id -u`; `aws --version`, installing a pinned AWS CLI when `command -v aws` finds none
+  (the gateway never evidenced it on standard:7.0); `aws sts get-caller-identity`, whose ARN must be an assumed-role
+  session of `sff-codebuild-runner-role`; and one `claude -p` call with the settings file below and `--max-turns 1`,
+  whose `result` event must carry `is_error` false.
+- Builds run as root (`id -u` prints 0), and Claude Code refuses `--dangerously-skip-permissions` as root. The suite
+  therefore runs as a user the job creates, with the pinned Claude Code installed for that user (the native installer
+  writes ~/.local/bin), and that one command passes through exactly the `AWS_CONTAINER_` variables the probe lists
+  and `AWS_REGION`; `sudo` and `env -i` drop them unless they are named, the hazard chess guards against by keeping
+  `AWS_CONTAINER_*` when it scrubs `AWS_*` from its CDK subprocesses. If one of them names a token file, that user
+  must be able to read it. A scenario that needs no bypass mode may run as root instead; a test asserts the mode of
+  every scenario.
+- Pass a settings file with `--settings`. Its env block holds CLAUDE_CODE_USE_BEDROCK=1, AWS_REGION=<region>,
+  DISABLE_AUTOUPDATER=1 and DISABLE_UPDATES=1. `--settings` takes precedence over the project's settings, so a pull
+  request cannot redirect these values. Treat a pull request that changes `.claude/settings.json` as credential-bearing
   all the same, because it can add other env keys.
+- The broken-credentials scenario (X1's third criterion) removes the role for its session only: its settings env sets
+  every `AWS_CONTAINER_` variable the probe lists to the empty string, `AWS_EC2_METADATA_DISABLED` to true, and
+  `AWS_CONFIG_FILE` and `AWS_SHARED_CREDENTIALS_FILE` to empty files in the scenario's directory. It asserts that the
+  session failed before it records the error category, so credentials that leak through fail the scenario instead of
+  passing it.
 - Run `actions/setup-python` before claude. The hooks in `.claude/settings.json` run `python`, and `claude -p` runs
   settings-file hooks in a folder that was never trusted (code.claude.com/docs/en/permissions).
 - Pin the Claude Code version at install. Judge the stream-json `result` event (`is_error` false, subtype `success`),
@@ -2521,17 +2652,41 @@ first-use Marketplace subscription.
 
 **Not verified.**
 
-- The immutable `:pull_request` subject is inferred: GitHub documents the immutable form only for `:ref:` subjects. The
-  first PR therefore runs github/actions-oidc-debugger and compares the token's `sub` with the policy.
+- Four steps past what chess measured: Claude Code's own binary reading the container credentials with no profile,
+  the variables' names in a runner build, a non-root user receiving them, and the service role's own session invoking
+  Bedrock. The probe settles all four on the first run; if one fails, the route fails there, before any scenario runs.
+- Whether the accounts' security scanning accepts a CodeBuild GitHub source credential and a service role that may
+  invoke Anthropic models (operator step 3).
+- Whether the chosen account and region offer both default models and have the first-use form on file (operator
+  steps 1 and 2).
+- Whether the fine-grained token registers runners for this user-owned repository. The CodeBuild documentation lists
+  its permissions; a re:Post answer reports fine-grained tokens failing for an organisation's private repository.
+  Chess's runners register with a broad token it inferred to be fine-grained, on a user-owned private repository. If
+  the CodeBuild console refuses it, the fallback is the gateway's classic token with `repo` and `admin:repo_hook`,
+  which reaches every repository of the account and expires.
+- Which sender a scheduled run's job event carries. The public aws-samples repository sample-collaborative-ai-dlc
+  runs push, schedule and manual runs on a runner project filtered by `ACTOR_ACCOUNT_ID`, and reports that a fork pull
+  request's job event names the pull request's author even after a maintainer approved the run (its CI runners page,
+  observed 2026-12-08). Neither is GitHub documentation. A job that waits for a runner is the sign that something
+  refused it, and the webhook's delivery log says what: chess read "No build triggered for specified payload" for a
+  filter miss and HTTP 400 at the concurrency limit. The wrapper reads that log
+  (`call repos/list-webhook-deliveries --path hook_id=<id>`). Chess's scheduled jobs do get runner builds, through
+  projects with no sender filter; a weekly run may start hours late (chess measured 7 to 8).
+- Whether X1's workflow is a product file under templates/ci/ or this repository's own: project-specific.md's table
+  names `.github/workflows/` as toolchain, and the manifest does not list it. X1 already reconciles the two.
 - How this project's Stop and StopFailure gates behave in an unregistered CI session. `--max-turns` and
-  `--max-budget-usd` bound the first run. If a hard spending ceiling is wanted, it is an AWS Budgets alarm, because
-  `--max-budget-usd` is a client-side estimate.
+  `--max-budget-usd` bound the first run, but `--max-budget-usd` is a client-side estimate. The hard bound is the
+  concurrent-build limit (step 6); a budget action (step 8) stops spend only hours after a threshold.
 
-**The alternative route.** A CodeBuild runner project takes the same permissions policy on its service role, drops the
-configure-aws-credentials step and AWS_PROFILE, and needs four more things:
+**The routes not taken.**
 
-- an Ubuntu-based image (the native installer lists Ubuntu, Debian and Alpine, not Amazon Linux);
-- a GitHub App connection;
-- a webhook filter of `WORKFLOW_JOB_QUEUED`;
-- the label `codebuild-<project>-${{ github.run_id }}-${{ github.run_attempt }}`, without which the job waits in the
-  queue.
+- The gateway's own mechanism: an IAM user with an access key in a repository secret, written to a named profile with
+  `aws configure set`, on GitHub-hosted runners. It needs no identity provider and no self-hosted runner on a public
+  repository, but it is the stored key X1 excludes, and it needs rotation: Security Hub's IAM.3 fails a key older
+  than 90 days, which chess's scan recorded on another workload's CI user. Chess's owner chose the runner route over
+  this one on 2026-10-03, for chess's accounts and under the same rule.
+- Calling Bedrock through the deployed gateway with a Cognito machine client. CI then holds no AWS credential, but it
+  tests the gateway's path to Bedrock instead of Claude Code's, depends on the gateway being deployed, and stores the
+  client's secret instead.
+- The gateway's runner project. Its webhook serves one repository, and adding Bedrock to its role would widen the
+  gateway's privileges.
