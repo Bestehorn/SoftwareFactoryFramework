@@ -122,6 +122,13 @@ NUL (``registry.encode``); and a paged record given body values or a header (``r
 ``ValueError``, logged; every name and path value the caller supplied is rendered with ``json.dumps``, and no byte of
 a raw body is.
 
+A call of a comment write, an ID of ``registry.COMMENT_WRITE_OPERATIONS`` (a note, a thread or a thread note of an
+issue or a merge request), is marked with the comment marker by ``registry.send``, after every refusal above has read
+its values as given (issue #97, design.md D2): a ``body`` given as text is sent as that text, a blank line, then the
+comment marker, unless it carries the comment marker already or holds only white space, and every other value is sent
+as given. ``plan#create-a-merge-request-note``, one of them, is still refused (``GATED_OPERATIONS``). The comment marker
+is not the test marker of ``marker_exception``.
+
 What prints (D3):
 
 - a ``Paging.OFFSET`` or ``Paging.KEYSET`` record: every item of every page, in page order, as one JSON array
@@ -786,7 +793,8 @@ def send_call(*, transport: Transport, project: str, prepared: PreparedCall) -> 
     record through ``registry.call``; a ``Paging.NONE`` record through ``registry.send``, the raw body as its
     ``data``, the ``--route-prefix`` text as its ``prefix`` (issue #43, design.md D3), the ``--endpoint`` as its
     ``endpoint`` and the configured ``project`` as its ``project``, which a container-registry record's registry token
-    is asked for with (issue #63, design.md D1, D4)."""
+    is asked for with (issue #63, design.md D1, D4); ``registry.send`` marks a comment write's ``body`` with the comment
+    marker (issue #97, design.md D2)."""
     operation_id = prepared.operation.operation_id
     if prepared.items is not None:
         print_json(value=list(prepared.items))

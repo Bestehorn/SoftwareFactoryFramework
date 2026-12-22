@@ -23,6 +23,13 @@ may end in ``[]``, ``conventions.md`` "Query strings"'s spelling of an array, an
 member given is sent; its query names and path parameters are checked as every record's are. ``expand``
 percent-encodes every path value, refusing a ``.`` or ``..`` segment with ``GitHubAPIError``. Every caller-supplied
 value a message names is rendered with ``json.dumps``.
+
+``send`` adds the comment marker to every comment write (issue #97 design D2): for an ID of
+``COMMENT_WRITE_OPERATIONS``, the five records that post or edit an issue comment or a pull-request review comment, a
+``body`` that is not ``None`` is replaced, after its names are checked and before anything is sent, by
+``comment_marker.marked_members`` of it, so a ``body`` member that does not carry the comment marker and holds a
+character other than white space ends with it once; one that carries it, or holds only white space, is sent as given.
+Every other record's body, and every other member of a comment write's body, is sent as given.
 """
 
 from __future__ import annotations
@@ -37,6 +44,7 @@ from types import ModuleType
 from typing import AbstractSet, Any, FrozenSet, Iterator, List, Mapping, Optional, Tuple
 from urllib.parse import quote
 
+from github_api.comment_marker import marked_members
 from github_api.errors import GitHubAPIError
 from github_api.transport import API_ROOT, FIELD_AFTER, Response, Transport
 
@@ -60,6 +68,17 @@ QUERY_ARRAY_SUFFIX = "[]"
 #: The body name of a section whose body takes any key (``*``, "any key"): a record's ``body_params`` holding it
 #: documents every body name. It stands for body names only; query and path names stay checked.
 ANY_BODY_NAME = "*"
+#: The comment writes (issue #97 design D2): the records that post or edit an issue comment or a pull-request review
+#: comment, whose ``body`` member ``send`` marks with the comment marker (``comment_marker.marked_members``).
+COMMENT_WRITE_OPERATIONS: FrozenSet[str] = frozenset(
+    {
+        "issues/create-comment",
+        "issues/update-comment",
+        "pulls/create-review-comment",
+        "pulls/update-review-comment",
+        "pulls/create-reply-for-review-comment",
+    }
+)
 
 
 class Paging(Enum):
@@ -231,7 +250,9 @@ def send(
     version and media type, and return the transport's ``Response``. A record whose ``content_type`` is ``None`` sends
     ``body`` as JSON to ``API_ROOT``, and ``data`` for it raises ``ValueError``; any other record sends ``data``, its
     bytes unchanged under the record's ``content_type`` (no body when ``data`` is ``None``), to the record's ``root``.
-    Its ``data``, names and path are checked first, so a refusal comes before anything is sent."""
+    Its ``data``, names and path are checked first, so a refusal comes before anything is sent. For an ID of
+    ``COMMENT_WRITE_OPERATIONS``, a ``body`` that is not ``None`` is sent as ``marked_members`` of it, its ``body``
+    member carrying the comment marker (issue #97 design D2); ``body`` itself is left as it was."""
     operation = lookup(operation_id=operation_id)
     if operation.content_type is None and data is not None:
         raise ValueError(
@@ -239,6 +260,8 @@ def send(
         )
     _check_names(operation=operation, kind=KIND_QUERY, given=query, documented=operation.query_params)
     _check_names(operation=operation, kind=KIND_BODY, given=body, documented=operation.body_params)
+    if body is not None and operation.operation_id in COMMENT_WRITE_OPERATIONS:
+        body = marked_members(members=body)
     path = expand(operation=operation, path_params=path_params)
     if operation.content_type is None:
         return transport.request(

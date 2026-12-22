@@ -249,7 +249,10 @@ def create_issue(*, transport: Transport, project: str, in_progress_label: str, 
 
 
 def comment_issue(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> None:
-    """``issue comment <iid> --body B``: the created note."""
+    """``issue comment <iid> --body B``: the created note. Its record, ``OP_CREATE_NOTE``, is one of
+    ``registry.COMMENT_WRITE_OPERATIONS``, so ``registry.send`` posts the body marked with the comment marker: ``B``, a
+    blank line, then the comment marker, unless ``B`` carries it already or holds only white space (issue #97,
+    design.md D2)."""
     values = {**_issue_path(project=project, iid=args.iid), FIELD_BODY: args.body}
     print_json(value=registry.call(transport=transport, operation_id=OP_CREATE_NOTE, values=values))
 

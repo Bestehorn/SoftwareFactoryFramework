@@ -1004,6 +1004,14 @@ CRLF_NOTES_FILE = "notes-crlf.md"
 CRLF_NOTES_TEXT = "line one\r\nline two\r\n"
 CRLF_NOTES_POSTED = comment_entry(comment_id=9203, issue_number=5, body=CRLF_NOTES_TEXT)
 WITH_CRLF_NOTES = Project(files=((CRLF_NOTES_FILE, CRLF_NOTES_TEXT),))
+#: The comment marker (issue #97 D1), written out here and never read from the product: ``comment-issue`` sends the
+#: literal marked text of each body, the body, two line feeds and the marker (issue #97 AC-2.1). The fork sent the body
+#: as given, so each case that sends one is ``c_only``.
+COMMENT_MARKER = "<!-- software-factory-framework -->"
+COMMENT_MARKER_SEPARATOR = "\n\n"
+COMMENT_TEXT_MARKED = COMMENT_TEXT + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+NOTES_TEXT_MARKED = NOTES_TEXT + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+CRLF_NOTES_TEXT_MARKED = CRLF_NOTES_TEXT + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
 
 
 def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
@@ -1021,7 +1029,8 @@ def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
                     method=METHOD_POST, url=comments_of_5, replies=(Reply(status=CREATED, body=COMMENT_POSTED),)
                 ),
             ),
-            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: COMMENT_TEXT}),),
+            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: COMMENT_TEXT_MARKED}),),
+            c_only=True,  # the fork sends the body unmarked (issue #97 AC-2.1)
         ),
         GoldenCase(
             name=f"{command}/exit-0/body-file",
@@ -1034,7 +1043,8 @@ def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
                     method=METHOD_POST, url=comments_of_5, replies=(Reply(status=CREATED, body=NOTES_POSTED),)
                 ),
             ),
-            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: NOTES_TEXT}),),
+            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: NOTES_TEXT_MARKED}),),
+            c_only=True,  # the fork sends the body unmarked (issue #97 AC-2.1)
         ),
         GoldenCase(
             name=f"{command}/exit-0/body-file-crlf",
@@ -1047,8 +1057,10 @@ def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
                     method=METHOD_POST, url=comments_of_5, replies=(Reply(status=CREATED, body=CRLF_NOTES_POSTED),)
                 ),
             ),
-            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: CRLF_NOTES_TEXT}),),
-            c_only=True,  # the fork reads the file in text mode, which turns every "\r\n" into "\n"
+            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_5, body={FIELD_BODY: CRLF_NOTES_TEXT_MARKED}),),
+            # the fork reads the file in text mode, which turns every "\r\n" into "\n", and sends the body unmarked
+            # (issue #97 AC-2.1)
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/not-found",
@@ -1056,7 +1068,8 @@ def _comment_issue_cases() -> Tuple[GoldenCase, ...]:
             stdout="",
             exit_code=EXIT_API_ERROR,
             routes=(StaticRouteSpec(method=METHOD_POST, url=comments_of_6, replies=(NOT_FOUND,)),),
-            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_6, body={FIELD_BODY: COMMENT_TEXT}),),
+            writes=(NonGetRequest(method=METHOD_POST, path=comments_of_6, body={FIELD_BODY: COMMENT_TEXT_MARKED}),),
+            c_only=True,  # the fork sends the body unmarked (issue #97 AC-2.1)
         ),
         GoldenCase(
             name=f"{command}/exit-1/no-body",
