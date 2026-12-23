@@ -9,7 +9,9 @@ output is read with ``capsys``, the exit code is ``main``'s return value or its 
 the own output of the fork the product replaced, the copy of ``scripts/github_wrapper.py`` at the tag
 ``v2026.11.10.1``; ``test/test_github_wrapper_fork_parity.py`` runs the same table against that copy in the framework
 repository. The delivery verbs reach a faked ``subprocess.run`` in place of the steward, and one test runs the script by
-path in a child interpreter that stops at its credential refusal. No test opens a connection.
+path in a child interpreter that stops at its credential refusal. The claimer's defaults, which no golden case can fix
+(issue #101 design D8), run the claim verbs with ``socket.gethostname`` answering a fixed name; a claimer id given to
+``--host``, ``--run-id`` or ``--claim-host`` that no claim can record is a usage error. No test opens a connection.
 
 Run: ``python scripts/run_tests.py test/test_github_wrapper_compat.py`` (no network).
 """
@@ -17,11 +19,13 @@ Run: ``python scripts/run_tests.py test/test_github_wrapper_compat.py`` (no netw
 from __future__ import annotations
 
 import argparse
+import importlib
 import importlib.util
 import inspect
 import json
 import logging
 import re
+import socket
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -348,3 +352,279 @@ def test_the_usage_names_the_ci_commands(monkeypatch: pytest.MonkeyPatch) -> Non
     assert isinstance(usage, str), f"{ENTRY_SCRIPT} has no module docstring"
     missing = [line for line in USAGE_CI_LINES if line not in usage]
     assert missing == [], f"the usage of {ENTRY_SCRIPT} does not carry: {missing}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #101 design D8: the claimer's defaults, which no golden case can fix, and the parser's refusal of a claimer id
+# that no claim can record (AC-1.5, UB-2, UB-6). Every name, description and cap below is this test's own literal.
+# ---------------------------------------------------------------------------------------------------------------------
+
+CLAIM_COMMANDS_MODULE = "github_api.commands.claim"
+CLAIM_COMMANDS_PATH = PACKAGE_DIR / "commands" / "claim.py"
+RESOLVE_CLAIMER = "resolve_claimer"
+GETHOSTNAME = "gethostname"
+
+FIXED_HOST = "sff-fixed-host"
+RUN_DEFAULT = "unnamed"
+CLAIM_LABEL = f"sff-claim-{fx.CLAIM_NUMBER}"
+CLAIM_DESCRIPTION = f"host={FIXED_HOST} run={RUN_DEFAULT}"
+CLAIM_RECORD = f"Claimed for host {FIXED_HOST}, run {RUN_DEFAULT}; claim label {CLAIM_LABEL}."
+FIELD_COLOR = "color"
+CLAIM_COLOR_READ = "ededed"  # what the label reads answer; no test here judges the colour a create sends
+CLAIM_LABEL_READ = {fx.FIELD_NAME: CLAIM_LABEL, FIELD_COLOR: CLAIM_COLOR_READ, fx.FIELD_DESCRIPTION: CLAIM_DESCRIPTION}
+CLAIM_RECORD_ID = 9301
+
+LABELS_PATH = f"{fx.REPOSITORY_PATH}/labels"
+CLAIM_LABEL_PATH = f"{LABELS_PATH}/{CLAIM_LABEL}"
+ISSUE_LABELS_PATH = f"{fx.ISSUE_5_PATH}/labels"
+IN_PROGRESS_PATH = f"{ISSUE_LABELS_PATH}/{fx.LABEL_IN_PROGRESS}"
+ASSIGNEES_PATH = f"{fx.ISSUE_5_PATH}/assignees"
+COMMENTS_PATH = f"{fx.ISSUE_5_PATH}/comments"
+
+# The caps of a claimer id (design D2): the host's is Linux's HOST_NAME_MAX (gethostname(2)); the run's is what
+# GitHub's 100-character label description leaves after `host=`, ` run=` and a host at its cap.
+HOST_NAME_MAX = 64
+LABEL_DESCRIPTION_MAX = 100
+RUN_ID_MAX = LABEL_DESCRIPTION_MAX - len("host=") - len(" run=") - HOST_NAME_MAX
+
+OPTION_HOST = "--host"
+OPTION_RUN_ID = "--run-id"
+OPTION_CLAIM_HOST = "--claim-host"
+START_SPELLINGS = (("start-issue",), (fx.ISSUE_GROUP, "start"))
+RELEASE_SPELLINGS = (("release-issue",), (fx.ISSUE_GROUP, "release"))
+ISSUE_ARGUMENT = str(fx.CLAIM_NUMBER)
+
+#: Each kind of claimer id a claim cannot record, with an example: outside `[A-Za-z0-9][A-Za-z0-9._-]*` (a space, an
+#: `=`), or one character past the option's cap.
+HOSTS_REFUSED = (("outside-the-pattern", "bad host"), ("past-the-cap", "h" * (HOST_NAME_MAX + 1)))
+RUNS_REFUSED = (("outside-the-pattern", "bad=run"), ("past-the-cap", "r" * (RUN_ID_MAX + 1)))
+#: Each verb's spellings, and each claimer option it takes with the ids that option refuses (design D8's table).
+CLAIMER_OPTIONS = (
+    (START_SPELLINGS, ((OPTION_HOST, HOSTS_REFUSED), (OPTION_RUN_ID, RUNS_REFUSED))),
+    (
+        RELEASE_SPELLINGS,
+        ((OPTION_HOST, HOSTS_REFUSED), (OPTION_RUN_ID, RUNS_REFUSED), (OPTION_CLAIM_HOST, HOSTS_REFUSED)),
+    ),
+)
+
+
+def _spelling_id(words: Tuple[str, ...]) -> str:
+    """The test id of a verb's spelling: ``start-issue``, or ``issue/start`` for the nested one."""
+    return "/".join(words)
+
+
+def _refused_id_params() -> List[Any]:
+    """One case per spelling, claimer option and refused id: the argv words, the option and the value."""
+    return [
+        pytest.param(words, option, value, id=f"{_spelling_id(words=words)}/{option}/{kind}")
+        for spellings, options in CLAIMER_OPTIONS
+        for words in spellings
+        for option, refused in options
+        for kind, value in refused
+    ]
+
+
+def _defaulted_host_params() -> List[Any]:
+    """One case per kind of host name the default cannot record."""
+    return [pytest.param(value, id=kind) for kind, value in HOSTS_REFUSED]
+
+
+def _fix_the_host_name(*, monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """Make ``socket.gethostname()`` answer ``name`` until the test ends, so no claimer depends on this machine."""
+
+    def fixed_host_name() -> str:
+        return name
+
+    monkeypatch.setattr(target=socket, name=GETHOSTNAME, value=fixed_host_name)
+
+
+def _claim_commands(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The product's claim commands module, ``github_api.commands.claim`` of the package beside the entry script:
+    loading the entry script puts its directory on ``sys.path``, as running it does; a module imported from any other
+    directory fails the test."""
+    load_wrapper(monkeypatch=monkeypatch)
+    module = importlib.import_module(name=CLAIM_COMMANDS_MODULE)
+    loaded_from = Path(str(module.__file__)).resolve()
+    assert loaded_from == CLAIM_COMMANDS_PATH.resolve(), (
+        f"{CLAIM_COMMANDS_MODULE} was imported from {loaded_from}, not from {CLAIM_COMMANDS_PATH}"
+    )
+    return module
+
+
+def _writes(*, host: Any) -> List[Any]:
+    """The requests other than ``GET`` the fake host received, in order, in the golden comparison's form."""
+    return [fx.NonGetRequest.of(request=request) for request in host.requests if request.method != fx.METHOD_GET]
+
+
+def _log_messages(*, caplog: pytest.LogCaptureFixture) -> List[str]:
+    """Every log record's message, in order."""
+    return [record.getMessage() for record in caplog.records]
+
+
+def _acquire_routes() -> Tuple[Any, ...]:
+    """Issue 5 open and unclaimed, read with no claim label, and every write a start sends answered: the claim label's
+    create, the claim record comment, the in-progress label and the assignment; the re-reads show the issue claimed
+    and the label naming the fixed host and the unnamed run."""
+    unclaimed = fx.claim_entry(labels=(fx.LABEL_ENHANCEMENT,))
+    claimed = fx.claim_entry(labels=(fx.LABEL_ENHANCEMENT, fx.LABEL_IN_PROGRESS), assignees=(fx.USER_LOGIN,))
+    return (
+        fx.issue_reads(entries=(unclaimed, claimed)),
+        fx.USER_READ,
+        fx.StaticRouteSpec(
+            method=fx.METHOD_GET, url=CLAIM_LABEL_PATH, replies=(fx.NOT_FOUND, fx.Reply(body=CLAIM_LABEL_READ))
+        ),
+        fx.StaticRouteSpec(
+            method=fx.METHOD_POST, url=LABELS_PATH, replies=(fx.Reply(status=fx.CREATED, body=CLAIM_LABEL_READ),)
+        ),
+        fx.StaticRouteSpec(
+            method=fx.METHOD_POST,
+            url=COMMENTS_PATH,
+            replies=(
+                fx.Reply(
+                    status=fx.CREATED,
+                    body=fx.comment_entry(comment_id=CLAIM_RECORD_ID, issue_number=fx.CLAIM_NUMBER, body=CLAIM_RECORD),
+                ),
+            ),
+        ),
+        fx.StaticRouteSpec(
+            method=fx.METHOD_POST,
+            url=ISSUE_LABELS_PATH,
+            replies=(fx.Reply(body=fx.label_list(names=(fx.LABEL_ENHANCEMENT, fx.LABEL_IN_PROGRESS))),),
+        ),
+        fx.StaticRouteSpec(
+            method=fx.METHOD_POST, url=ASSIGNEES_PATH, replies=(fx.Reply(status=fx.CREATED, body=claimed),)
+        ),
+    )
+
+
+def _release_routes() -> Tuple[Any, ...]:
+    """Issue 5 claimed by the login, its claim label naming the fixed host and the unnamed run, and every write a
+    release sends answered: the label's retire, the in-progress label's removal and the login's unassignment."""
+    claimed = fx.claim_entry(labels=(fx.LABEL_ENHANCEMENT, fx.LABEL_IN_PROGRESS), assignees=(fx.USER_LOGIN,))
+    return (
+        fx.StaticRouteSpec(method=fx.METHOD_GET, url=CLAIM_LABEL_PATH, replies=(fx.Reply(body=CLAIM_LABEL_READ),)),
+        fx.StaticRouteSpec(method=fx.METHOD_DELETE, url=CLAIM_LABEL_PATH, replies=(fx.Reply(status=fx.NO_CONTENT),)),
+        fx.issue_reads(entries=(claimed,)),
+        fx.USER_READ,
+        fx.StaticRouteSpec(
+            method=fx.METHOD_DELETE,
+            url=IN_PROGRESS_PATH,
+            replies=(fx.Reply(body=fx.label_list(names=(fx.LABEL_ENHANCEMENT,))),),
+        ),
+        fx.StaticRouteSpec(
+            method=fx.METHOD_DELETE,
+            url=ASSIGNEES_PATH,
+            replies=(fx.Reply(body=fx.claim_entry(labels=(fx.LABEL_ENHANCEMENT,))),),
+        ),
+    )
+
+
+def test_the_claimer_defaults_to_the_host_name_and_the_unnamed_run(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1.5, UB-2 (design D2, D8): given neither ``--host`` nor ``--run-id``, ``resolve_claimer`` answers the
+    machine's host name, as ``socket.gethostname()`` gives it, and the run ``unnamed``."""
+    _fix_the_host_name(monkeypatch=monkeypatch, name=FIXED_HOST)
+    claim = _claim_commands(monkeypatch=monkeypatch)
+    assert hasattr(claim, RESOLVE_CLAIMER), f"{CLAIM_COMMANDS_PATH} defines no {RESOLVE_CLAIMER} (design D2)"
+    claimer = getattr(claim, RESOLVE_CLAIMER)(host=None, run_id=None)
+    assert (claimer.host, claimer.run_id) == (FIXED_HOST, RUN_DEFAULT), (
+        f"{RESOLVE_CLAIMER}(host=None, run_id=None) answered {claimer!r}"
+    )
+
+
+@pytest.mark.parametrize(argnames="host_name", argvalues=_defaulted_host_params())
+@pytest.mark.parametrize(argnames="words", argvalues=START_SPELLINGS, ids=_spelling_id)
+def test_a_start_refuses_a_defaulted_host_name_no_claim_can_record(
+    words: Tuple[str, ...],
+    host_name: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1.5 (design D2): a machine whose host name is outside the claimer pattern or past the host cap, the start
+    given no ``--host``, exits 1 naming ``--host`` and writes nothing; every write a claim sends is routed, so a start
+    that claims anyway exits 0."""
+    caplog.set_level(level=logging.DEBUG)
+    _fix_the_host_name(monkeypatch=monkeypatch, name=host_name)
+    host = fx.enter_project(project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch, routes=_acquire_routes())
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=(*words, ISSUE_ARGUMENT))
+    captured = capsys.readouterr()
+    assert exit_code == fx.EXIT_API_ERROR, f"exit {exit_code}; stdout {captured.out!r}"
+    assert captured.out == "", "a refused start printed a verdict"
+    assert _writes(host=host) == [], "a refused start wrote"
+    messages = _log_messages(caplog=caplog)
+    assert any(OPTION_HOST in message for message in messages), f"no log record names {OPTION_HOST}: {messages}"
+    host.assert_every_request_routed()
+
+
+@pytest.mark.parametrize(argnames="words", argvalues=START_SPELLINGS, ids=_spelling_id)
+def test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run(
+    words: Tuple[str, ...],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """UB-2 (design D8): a start given neither ``--host`` nor ``--run-id`` creates the claim label ``sff-claim-5``
+    with the description ``host=<the host name> run=unnamed`` and exits 0."""
+    caplog.set_level(level=logging.DEBUG)
+    _fix_the_host_name(monkeypatch=monkeypatch, name=FIXED_HOST)
+    host = fx.enter_project(project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch, routes=_acquire_routes())
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=(*words, ISSUE_ARGUMENT))
+    captured = capsys.readouterr()
+    created = [
+        request.json() for request in host.requests if request.method == fx.METHOD_POST and request.path == LABELS_PATH
+    ]
+    assert len(created) == 1, f"{len(created)} claim label creations; requests {host.urls()}"
+    assert (created[0].get(fx.FIELD_NAME), created[0].get(fx.FIELD_DESCRIPTION)) == (CLAIM_LABEL, CLAIM_DESCRIPTION), (
+        f"the claim label was created as {created[0]!r}"
+    )
+    assert exit_code == fx.EXIT_OK, f"exit {exit_code}; stdout {captured.out!r}; log {_log_messages(caplog=caplog)}"
+    host.assert_every_request_routed()
+
+
+@pytest.mark.parametrize(argnames="words", argvalues=RELEASE_SPELLINGS, ids=_spelling_id)
+def test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run(
+    words: Tuple[str, ...],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """UB-2 (design D4, D8): a release given neither ``--host`` nor ``--run-id``, reading a claim label whose
+    description is ``host=<the host name> run=unnamed``, retires it, then removes the in-progress label and the
+    login's assignment, and exits 0."""
+    caplog.set_level(level=logging.DEBUG)
+    _fix_the_host_name(monkeypatch=monkeypatch, name=FIXED_HOST)
+    host = fx.enter_project(project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch, routes=_release_routes())
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=(*words, ISSUE_ARGUMENT))
+    captured = capsys.readouterr()
+    assert _writes(host=host) == [
+        fx.NonGetRequest(method=fx.METHOD_DELETE, path=CLAIM_LABEL_PATH),
+        fx.NonGetRequest(method=fx.METHOD_DELETE, path=IN_PROGRESS_PATH),
+        fx.NonGetRequest(method=fx.METHOD_DELETE, path=ASSIGNEES_PATH, body={fx.FIELD_ASSIGNEES: [fx.USER_LOGIN]}),
+    ], f"the release's writes, requests {host.urls()}"
+    assert exit_code == fx.EXIT_OK, f"exit {exit_code}; stdout {captured.out!r}; log {_log_messages(caplog=caplog)}"
+    host.assert_every_request_routed()
+
+
+@pytest.mark.parametrize(argnames=("words", "option", "value"), argvalues=_refused_id_params())
+def test_a_claimer_id_no_claim_can_record_is_a_usage_error(
+    words: Tuple[str, ...],
+    option: str,
+    value: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-1.5, UB-6 (design D2, D8): a ``--host``, ``--run-id`` or ``--claim-host`` value outside the claimer pattern
+    or past its option's cap, flat or nested, exits 2 with ``argument <option>:`` on standard error and sends no
+    request."""
+    host = fx.enter_project(project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch)
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=(*words, ISSUE_ARGUMENT, option, value))
+    captured = capsys.readouterr()
+    assert exit_code == fx.EXIT_REFUSED, f"exit {exit_code}; stderr {captured.err!r}"
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+    assert captured.out == ""
+    sent = [f"{request.method} {request.url}" for request in host.requests]
+    assert sent == [], f"a usage error sent requests: {sent}"

@@ -59,7 +59,7 @@ Capture, red then green: `python scripts/run_tests.py src/payload/test/test_gith
 test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_compat.py`; green adds
 `test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py`.
 
-- [ ] T9 TEST: the golden claim cases, flat and nested (`words`), routes for `issues/get-label`, `issues/create-label`,
+- [x] T9 TEST: the golden claim cases, flat and nested (`words`), routes for `issues/get-label`, `issues/create-label`,
   `issues/create-comment` and `issues/delete-label`, `--host`, `--run-id` and `c_only` exactly where D8 says:
   `_start_cases` per D3 — acquire (label, the claim record's literal marked text, issue writes), re-claim writing
   nothing, `--strict`, another holder and a label naming no claimer each with and without `--force`, a lost race, a
@@ -70,18 +70,18 @@ test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_com
   the in-progress label and an assignee, and a label read failing other than `404` (exit 1) — Files:
   `src/payload/test/github_wrapper_fixtures.py` — Depends: none — Validates: AC-1.1 to AC-1.5, AC-2.1, AC-2.2, AC-3.1
   to AC-3.5, AC-4.1, UB-1, UB-3, UB-4, UB-6, P2, P3, P5
-- [ ] T10 TEST: D8's defaults, `socket.gethostname` monkeypatched to a fixed name: `resolve_claimer` answers it and
+- [x] T10 TEST: D8's defaults, `socket.gethostname` monkeypatched to a fixed name: `resolve_claimer` answers it and
   `unnamed`; a name outside the pattern and one past the host cap each make the start exit 1 naming `--host`, no
   write; a start given neither option creates the label with the literal description `host=<the fixed name>
   run=unnamed`, and a release given neither option, reading a label of that description, retires it and exits 0; a
   value outside the pattern or past its cap given to `--host`, `--run-id` or `--claim-host`, flat and nested, exits 2
   with `argument <option>:` on standard error and no request — Files: `src/payload/test/test_github_wrapper_compat.py`
   — Depends: none — Validates: AC-1.5, UB-2, UB-6
-- [ ] T11 TEST: `ParserAddition(spelling, argument, reason)` and `PARSER_ADDITIONS` (`--host`, `--run-id` on both start
+- [x] T11 TEST: `ParserAddition(spelling, argument, reason)` and `PARSER_ADDITIONS` (`--host`, `--run-id` on both start
   and both release spellings, `--claim-host` on both release spellings); `test_the_parsers_match_option_by_option`
   asserts the product has each and sets it aside, as `_set_deviations_aside` does — Files:
   `test/test_github_wrapper_fork_parity.py` — Depends: none — Validates: AC-1.5, UB-2
-- [ ] T12 TEST: GitLab: `start_exchanges` and the start cases (acquire; re-claim; another holder; a label naming no
+- [x] T12 TEST: GitLab: `start_exchanges` and the start cases (acquire; re-claim; another holder; a label naming no
   claimer; a legacy claim, the in-progress label alone and the token's user's assignment alone, each refused with no
   write; create `409`, the re-read naming another; a create error, the re-read naming this claimer; a create error,
   the label absent); `issue-release` per each D4 row and its "none" variants (retire by the read's `id`, then one
@@ -91,11 +91,11 @@ test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_com
   error and no request; the defaults as T10 — Files:
   `src/payload/test/test_gitlab_wrapper_compat.py` — Depends: none — Validates: AC-1.1 to AC-1.5, AC-2.1, AC-2.2,
   AC-3.1 to AC-3.5, AC-4.1, UB-1 to UB-4, UB-6, P2, P3, P5
-- [ ] T13 IMPL: GitHub per D2 (colour, `resolve_claimer`), D3 (`carries_legacy_claim`), D4, D5, D8 (`type`
+- [x] T13 IMPL: GitHub per D2 (colour, `resolve_claimer`), D3 (`carries_legacy_claim`), D4, D5, D8 (`type`
   `claimer_host`/`claimer_run`, default `None`; release's own adder); refusals raise `GitHubAPIError`; docstring and
   help follow — Files: `src/payload/scripts/github_api/commands/claim.py` — Depends: T6, T9, T10, T11 — Validates:
   AC-1.1 to AC-1.5, AC-2.1, AC-2.2, AC-3.1 to AC-3.5, AC-4.1, UB-1 to UB-4, UB-6
-- [ ] T14 IMPL: GitLab per D2, D3, D4 (retire by `id`; the issue step's `PUT` of `remove_labels` and the others' ids or
+- [x] T14 IMPL: GitLab per D2, D3, D4 (retire by `id`; the issue step's `PUT` of `remove_labels` and the others' ids or
   `[UNASSIGN_ID]`), D5, D8 (`_register_claims`); refusals raise `GitLabClaimError`; help follows — Files:
   `src/payload/scripts/gitlab_api/commands/issue.py` — Depends: T6, T12 — Validates: AC-1.1 to AC-1.5, AC-2.1,
   AC-2.2, AC-3.1 to AC-3.5, AC-4.1, UB-1 to UB-4, UB-6

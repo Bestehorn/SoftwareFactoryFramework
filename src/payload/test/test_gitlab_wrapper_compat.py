@@ -17,6 +17,20 @@ with no PUT for a closed issue or one assigned to another user, and 1 when the r
 claims with ``in-progress``; a token in the process environment is never sent; and the script without
 ``config/gitlab.json`` exits 1 naming the file.
 
+The claim verbs and the claim label (issue #101, design.md D1 to D5 and D8): ``issue start`` reads the issue, the
+token's user and the claim label ``sff-claim-7`` by title (``include_ancestor_groups=false``); it acquires an absent
+label by creating it with the claimer's description, posts the marked claim record comment, sends the one claim
+``PUT`` where the label or the assignment is missing and re-reads the issue and the label. A label naming another
+claimer or none, and a legacy claim (the in-progress label or an assignee without the label), are refused with no
+write; a create error re-reads the label (another claimer: refused; this claimer: acquired; absent: the create's
+error). ``issue release`` reads the label first: its own claim, or with ``--claim-host H`` host H's, is retired by the
+read's ``id`` and then the issue is read with the token's user and one ``PUT`` sends ``remove_labels`` and the other
+assignees' ids, or ``[0]``; another claimer's, or a label naming none, exits 1 with no write; a ``--claim-host`` that
+matches nothing reads the issue, prints it and writes nothing; a retire answering ``404`` writes nothing more.
+``claim-check`` reads the label after the issue and counts it as a claim. A bad ``--host``, ``--run-id`` or
+``--claim-host`` is a usage error naming the option. Every label name, description, colour and claim record is this
+file's literal, never read from the product; ``socket.gethostname`` is monkeypatched where a case gives no ``--host``.
+
 The ``pipeline``, ``label``, ``mr`` and ``delete-branch`` subcommands (D6; UB-1) are forms of ``test_a_subcommand_form``
 as well: ``pipeline status`` asks for the newest pipelines first, ``per_page`` the count (default 1), and prints the
 first N; ``pipeline log`` prints text — per failed job of the latest pipeline a header line naming the job's id and
@@ -41,6 +55,7 @@ import importlib.util
 import inspect
 import json
 import re
+import socket
 import subprocess
 import sys
 import time
@@ -410,6 +425,61 @@ ENVIRONMENT_TOKENS: Dict[str, str] = {
 # Template values for the template's `PASTE_` placeholders (UB-2).
 TEMPLATE_FILLED: Dict[str, Any] = {FIELD_PROJECT_ID: 4242, FIELD_TOKEN: TOKEN}
 
+# --- The claim label and the claimer (issue #101, design.md D1 to D5, D8) -----------------------------------------
+# Written out here and never read from the product: the claim label of issue IID (`sff-claim-` and the iid), the `id`
+# its read answers (the retire deletes by it, D1, D4), its colour in the `#RRGGBB` form plan#create-a-project-label
+# takes (D2: the commands module holds it; the GitHub cases' `ededed`), and the read's query: a project label only.
+CLAIM_LABEL = "sff-claim-7"
+CLAIM_LABEL_ID = 611
+CLAIM_COLOR = "#ededed"
+NO_ANCESTOR_GROUPS = "include_ancestor_groups=false"
+# The claimer the cases name with `--host` and `--run-id`, its label description and its claim record comment (D2).
+CLAIM_HOST = "build-host-1"
+CLAIM_RUN = "run-0001"
+CLAIMER_OPTIONS = ("--host", CLAIM_HOST, "--run-id", CLAIM_RUN)
+CLAIM_DESCRIPTION = "host=build-host-1 run=run-0001"
+CLAIM_RECORD = "Claimed for host build-host-1, run run-0001; claim label sff-claim-7."
+CLAIM_NOTE_ID = 502
+# Another claimer on another host; this host under another run; and a description no claimer reads from, as its
+# trailing text keeps it outside the whole-string pattern although it begins with this claimer's fields (D2, D3, D4).
+OTHER_CLAIM_HOST = "other-host-2"
+OTHER_CLAIM_RUN = "run-0002"
+OTHER_HOST_DESCRIPTION = "host=other-host-2 run=run-0002"
+OTHER_RUN_DESCRIPTION = "host=build-host-1 run=run-0002"
+NO_CLAIMER_DESCRIPTION = "host=build-host-1 run=run-0001 (by hand)"
+# The defaults (D8): `socket.gethostname` answers FIXED_HOST_NAME; the run defaults to `unnamed`.
+FIXED_HOST_NAME = "fixed-test-host"
+DEFAULT_RUN = "unnamed"
+DEFAULT_DESCRIPTION = "host=fixed-test-host run=unnamed"
+DEFAULT_CLAIM_RECORD = "Claimed for host fixed-test-host, run unnamed; claim label sff-claim-7."
+# The caps (D2): Linux's HOST_NAME_MAX, and what GitHub's 100-character description leaves after `host=`, ` run=`
+# and the host cap.
+HOST_CAP = 64
+RUN_CAP = 26
+HOST_OVER_CAP = "h" * (HOST_CAP + 1)
+RUN_OVER_CAP = "r" * (RUN_CAP + 1)
+OPTION_HOST = "--host"
+OPTION_RUN_ID = "--run-id"
+OPTION_CLAIM_HOST = "--claim-host"
+# conventions.md "Responses": `201` with the new resource for creates, `204` for deletes without a body.
+CREATED = 201
+NO_CONTENT = 204
+# The statuses the label records answer here (rest/plan.md "Project labels API"; conventions.md "Body shapes"): a
+# read or a retire of no label, a create of a title that exists, a create the token may not make, a lost answer.
+NOT_FOUND = 404
+FORBIDDEN = 403
+CONFLICT = 409
+SERVER_ERROR = 500
+LABEL_NOT_FOUND = {FIELD_MESSAGE: "404 Label Not Found"}
+LABEL_EXISTS = {FIELD_MESSAGE: "Label already exists"}
+CREATE_FORBIDDEN_TEXT = "403 Forbidden"
+CREATE_FORBIDDEN = {FIELD_MESSAGE: CREATE_FORBIDDEN_TEXT}
+SERVER_ERROR_ANSWER = {FIELD_MESSAGE: "500 Internal Server Error"}
+ISSUE_COMMANDS_FILE = SCRIPTS_DIR / "gitlab_api" / "commands" / "issue.py"
+ISSUE_COMMANDS_MODULE = "gitlab_api.commands.issue"
+ERRORS_MODULE = "gitlab_api.errors"
+RESOLVE_CLAIMER = "resolve_claimer"
+
 
 class Exchange(NamedTuple):
     """One request a subcommand must send, and the fake host's answer to it."""
@@ -430,6 +500,7 @@ class FormCase(NamedTuple):
     printed: Any  # the JSON value printed on standard output; None: nothing is printed
     exit_code: int = EXIT_OK
     config_changes: Tuple[Tuple[str, Any], ...] = ()  # applied to TEMPLATE_CONFIG for this case
+    logged: Tuple[str, ...] = ()  # texts the logged diagnostics name (a refusal naming the holder, issue #101 D3)
 
 
 def issues_url(*, base: str = REST_BASE, project: Any = PROJECT_ID) -> str:
@@ -483,6 +554,7 @@ def form(
     printed: Any,
     exit_code: int = EXIT_OK,
     config_changes: Optional[Mapping[str, Any]] = None,
+    logged: Sequence[str] = (),
 ) -> Any:
     case = FormCase(
         argv=tuple(argv),
@@ -490,15 +562,126 @@ def form(
         printed=printed,
         exit_code=exit_code,
         config_changes=tuple((config_changes or {}).items()),
+        logged=tuple(logged),
     )
     return pytest.param(case, id=case_id)
 
 
+# --- The claim label's exchanges (issue #101, design.md D1) ---------------------------------------------------------
+
+
+def labels_url(*, base: str = REST_BASE, project: Any = PROJECT_ID) -> str:
+    """``/projects/:id/labels``: where the claim label is created."""
+    return f"{base}/projects/{project}/labels"
+
+
+def claim_label_url(*, base: str = REST_BASE, project: Any = PROJECT_ID) -> str:
+    """The claim label's read: by title, a project label only (design.md D1)."""
+    return with_query(url=f"{labels_url(base=base, project=project)}/{CLAIM_LABEL}", pairs=(NO_ANCESTOR_GROUPS,))
+
+
+def notes_url(*, base: str = REST_BASE, project: Any = PROJECT_ID) -> str:
+    return f"{issue_url(base=base, project=project)}/notes"
+
+
+def claim_label_record(*, description: str) -> Dict[str, Any]:
+    """The claim label as the Project labels API returns it."""
+    return {FIELD_ID: CLAIM_LABEL_ID, FIELD_NAME: CLAIM_LABEL, FIELD_COLOR: CLAIM_COLOR, FIELD_DESCRIPTION: description}
+
+
+def claim_label_read(*, description: str, base: str = REST_BASE, project: Any = PROJECT_ID) -> Exchange:
+    """The claim label's read answering a label of ``description``."""
+    return Exchange(
+        method=METHOD_GET,
+        url=claim_label_url(base=base, project=project),
+        answer=claim_label_record(description=description),
+    )
+
+
+def claim_label_absent(*, base: str = REST_BASE, project: Any = PROJECT_ID) -> Exchange:
+    """The claim label's read answering ``404``: no claim (design.md D1)."""
+    return Exchange(
+        method=METHOD_GET, url=claim_label_url(base=base, project=project), status=NOT_FOUND, answer=LABEL_NOT_FOUND
+    )
+
+
+def claim_label_create(
+    *,
+    description: str = CLAIM_DESCRIPTION,
+    status: int = CREATED,
+    answer: Any = None,
+    base: str = REST_BASE,
+    project: Any = PROJECT_ID,
+) -> Exchange:
+    """The claim label's create, its body ``name``, ``color`` and ``description``; answered ``201`` with the label
+    unless ``status`` and ``answer`` say otherwise."""
+    created = claim_label_record(description=description) if answer is None else answer
+    return Exchange(
+        method=METHOD_POST,
+        url=labels_url(base=base, project=project),
+        sent={FIELD_NAME: CLAIM_LABEL, FIELD_COLOR: CLAIM_COLOR, FIELD_DESCRIPTION: description},
+        status=status,
+        answer=created,
+    )
+
+
+def claim_record_post(*, record: str = CLAIM_RECORD, base: str = REST_BASE, project: Any = PROJECT_ID) -> Exchange:
+    """The claim record comment, its body the record's marked text: the record, a blank line, the comment marker."""
+    marked = record + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+    return Exchange(
+        method=METHOD_POST,
+        url=notes_url(base=base, project=project),
+        sent={FIELD_BODY: marked},
+        status=CREATED,
+        answer={FIELD_ID: CLAIM_NOTE_ID, FIELD_BODY: marked, FIELD_NOTEABLE_IID: IID},
+    )
+
+
+def claim_label_retire(*, status: int = NO_CONTENT, answer: Any = None) -> Exchange:
+    """The retire: ``DELETE`` of the claim label by the ``id`` its read answered (design.md D1, D4)."""
+    return Exchange(method=METHOD_DELETE, url=f"{labels_url()}/{CLAIM_LABEL_ID}", status=status, answer=answer)
+
+
+def claim_put(
+    *, answer: Dict[str, Any], label: str = IN_PROGRESS, base: str = REST_BASE, project: Any = PROJECT_ID
+) -> Exchange:
+    """The one claim ``PUT``: the in-progress label added, the token's user assigned."""
+    return Exchange(
+        method=METHOD_PUT,
+        url=issue_url(base=base, project=project),
+        sent={FIELD_ADD_LABELS: label, FIELD_ASSIGNEE_IDS: [ME[FIELD_ID]]},
+        answer=answer,
+    )
+
+
+def release_issue_step(
+    *, before: Dict[str, Any], remaining_ids: Sequence[int], released: Dict[str, Any]
+) -> Tuple[Exchange, ...]:
+    """The release's issue step (design.md D4): read the issue and the token's user, then one ``PUT`` removing the
+    in-progress label and setting ``assignee_ids`` to ``remaining_ids``, the other assignees' ids or ``[0]``."""
+    return (
+        Exchange(method=METHOD_GET, url=issue_url(), answer=before),
+        Exchange(method=METHOD_GET, url=user_url(), answer=ME),
+        Exchange(
+            method=METHOD_PUT,
+            url=issue_url(),
+            sent={FIELD_REMOVE_LABELS: IN_PROGRESS, FIELD_ASSIGNEE_IDS: list(remaining_ids)},
+            answer=released,
+        ),
+    )
+
+
 def start_exchanges(
-    *, base: str = REST_BASE, project: Any = PROJECT_ID, label: str = IN_PROGRESS
+    *,
+    base: str = REST_BASE,
+    project: Any = PROJECT_ID,
+    label: str = IN_PROGRESS,
+    description: str = CLAIM_DESCRIPTION,
+    record: str = CLAIM_RECORD,
 ) -> Tuple[Tuple[Exchange, ...], Dict[str, Any]]:
-    """``issue start 7`` that takes: read the issue, resolve the token's user, ONE claim PUT, re-read (design.md D6);
-    and the re-read issue, which is what the subcommand prints."""
+    """``issue start 7`` that acquires the claim (issue #101 design.md D3): read the issue, resolve the token's user,
+    read the claim label (absent), create it with ``description``, post the claim record comment ``record``, ONE claim
+    PUT, re-read the issue and the claim label; and the re-read issue, which is what the subcommand prints."""
     url = issue_url(base=base, project=project)
     before = issue_record(labels=(OTHER_LABEL,))
     claimed = issue_record(labels=(OTHER_LABEL, label), assignees=(ME,))
@@ -506,13 +689,12 @@ def start_exchanges(
     exchanges = (
         Exchange(method=METHOD_GET, url=url, answer=before),
         Exchange(method=METHOD_GET, url=user_url(base=base), answer=ME),
-        Exchange(
-            method=METHOD_PUT,
-            url=url,
-            sent={FIELD_ADD_LABELS: label, FIELD_ASSIGNEE_IDS: [ME[FIELD_ID]]},
-            answer=claimed,
-        ),
+        claim_label_absent(base=base, project=project),
+        claim_label_create(description=description, base=base, project=project),
+        claim_record_post(record=record, base=base, project=project),
+        claim_put(label=label, answer=claimed, base=base, project=project),
         Exchange(method=METHOD_GET, url=url, answer=verified),
+        claim_label_read(description=description, base=base, project=project),
     )
     return exchanges, verified
 
@@ -613,16 +795,24 @@ def issue_create_cases() -> List[Any]:
 
 
 def issue_claim_cases() -> List[Any]:
-    """``issue start`` (the default and a configured label), ``issue release``, ``label-add``, ``label-remove``."""
+    """``issue start`` (the default and a configured label), ``issue release`` of an issue with no claim label (today's
+    argv, design.md D8; the issue step keeps the other assignees, D4), ``label-add``, ``label-remove``."""
     exchanges, verified = start_exchanges()
     configured_exchanges, configured_verified = start_exchanges(label=CONFIGURED_LABEL)
     released = issue_record(labels=(OTHER_LABEL,))
     labelled = issue_record(labels=(OTHER_LABEL, IN_PROGRESS))
+    shared = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(OTHER_USER, ME, NAMED_USER))
+    kept = issue_record(labels=(OTHER_LABEL,), assignees=(OTHER_USER, NAMED_USER), updated_at=UPDATED_AFTER)
     return [
-        form(case_id="issue-start", argv=("issue", "start", str(IID)), exchanges=exchanges, printed=verified),
+        form(
+            case_id="issue-start",
+            argv=("issue", "start", str(IID), *CLAIMER_OPTIONS),
+            exchanges=exchanges,
+            printed=verified,
+        ),
         form(
             case_id="issue-start-configured-label",
-            argv=("issue", "start", str(IID)),
+            argv=("issue", "start", str(IID), *CLAIMER_OPTIONS),
             exchanges=configured_exchanges,
             printed=configured_verified,
             config_changes={FIELD_IN_PROGRESS_LABEL: CONFIGURED_LABEL},
@@ -631,14 +821,12 @@ def issue_claim_cases() -> List[Any]:
             case_id="issue-release",
             argv=("issue", "release", str(IID)),
             exchanges=(
-                Exchange(
-                    method=METHOD_PUT,
-                    url=issue_url(),
-                    sent={FIELD_REMOVE_LABELS: IN_PROGRESS, FIELD_ASSIGNEE_IDS: [UNASSIGN_ID]},
-                    answer=released,
+                claim_label_absent(),
+                *release_issue_step(
+                    before=shared, remaining_ids=(OTHER_USER[FIELD_ID], NAMED_USER[FIELD_ID]), released=kept
                 ),
             ),
-            printed=released,
+            printed=kept,
         ),
         form(
             case_id="issue-label-add",
@@ -657,6 +845,212 @@ def issue_claim_cases() -> List[Any]:
             printed=released,
         ),
     ]
+
+
+def issue_start_cases() -> List[Any]:
+    """``issue start 7`` per issue #101 design.md D3 beyond the acquire of ``issue_claim_cases``: the re-claim, the
+    refusals by the claim label and by a legacy claim (no write), and each branch of a create error."""
+    argv = ("issue", "start", str(IID), *CLAIMER_OPTIONS)
+    unclaimed = issue_record(labels=(OTHER_LABEL,))
+    held = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,))
+    held_again = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,), updated_at=UPDATED_AFTER)
+    label_only = issue_record(labels=(OTHER_LABEL, IN_PROGRESS))
+    mine_only = issue_record(labels=(OTHER_LABEL,), assignees=(ME,))
+    reads = (
+        Exchange(method=METHOD_GET, url=issue_url(), answer=unclaimed),
+        Exchange(method=METHOD_GET, url=user_url(), answer=ME),
+    )
+    held_reads = (
+        Exchange(method=METHOD_GET, url=issue_url(), answer=held),
+        Exchange(method=METHOD_GET, url=user_url(), answer=ME),
+    )
+    verify = (
+        Exchange(method=METHOD_GET, url=issue_url(), answer=held_again),
+        claim_label_read(description=CLAIM_DESCRIPTION),
+    )
+    legacy = [
+        ("issue-start-legacy-label-alone-refused", label_only),
+        ("issue-start-legacy-assignment-alone-refused", mine_only),
+        ("issue-start-legacy-claim-refused", held),
+    ]
+    cases = [
+        # AC-1.4: the holder's re-run writes nothing: no label, no comment, no PUT; it re-reads and prints the issue.
+        form(
+            case_id="issue-start-reclaim-writes-nothing",
+            argv=argv,
+            exchanges=(*held_reads, claim_label_read(description=CLAIM_DESCRIPTION), *verify),
+            printed=held_again,
+        ),
+        # AC-1.4, Residual R2: a re-run after a start that failed past the create completes the issue, posts nothing.
+        form(
+            case_id="issue-start-reclaim-completes-the-issue",
+            argv=argv,
+            exchanges=(*reads, claim_label_read(description=CLAIM_DESCRIPTION), claim_put(answer=held), *verify),
+            printed=held_again,
+        ),
+        # AC-2.1: another claimer's label refuses the start, naming the holder; nothing is written.
+        form(
+            case_id="issue-start-another-host-refused",
+            argv=argv,
+            exchanges=(*held_reads, claim_label_read(description=OTHER_HOST_DESCRIPTION)),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(OTHER_CLAIM_HOST, OTHER_CLAIM_RUN),
+        ),
+        form(
+            case_id="issue-start-another-run-refused",
+            argv=argv,
+            exchanges=(*held_reads, claim_label_read(description=OTHER_RUN_DESCRIPTION)),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(OTHER_CLAIM_RUN,),
+        ),
+        # AC-2.1: a label naming no claimer is refused, naming the claim label.
+        form(
+            case_id="issue-start-label-names-no-claimer-refused",
+            argv=argv,
+            exchanges=(*reads, claim_label_read(description=NO_CLAIMER_DESCRIPTION)),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(CLAIM_LABEL,),
+        ),
+        # D3 step 5, the race lost: the create answers 409 and the re-read names the holder; no comment, no PUT.
+        form(
+            case_id="issue-start-create-conflict-another-holds",
+            argv=argv,
+            exchanges=(
+                *reads,
+                claim_label_absent(),
+                claim_label_create(status=CONFLICT, answer=LABEL_EXISTS),
+                claim_label_read(description=OTHER_HOST_DESCRIPTION),
+            ),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(OTHER_CLAIM_HOST,),
+        ),
+        # D3 step 5, the answer lost: the create errors and the re-read names this claimer, which acquired it.
+        form(
+            case_id="issue-start-create-error-this-claimer-holds",
+            argv=argv,
+            exchanges=(
+                *reads,
+                claim_label_absent(),
+                claim_label_create(status=SERVER_ERROR, answer=SERVER_ERROR_ANSWER),
+                claim_label_read(description=CLAIM_DESCRIPTION),
+                claim_record_post(),
+                claim_put(answer=held),
+                *verify,
+            ),
+            printed=held_again,
+        ),
+        # D3 step 5: the create errors and the re-read finds no label: the create's error; no comment, no PUT.
+        form(
+            case_id="issue-start-create-error-label-absent",
+            argv=argv,
+            exchanges=(
+                *reads,
+                claim_label_absent(),
+                claim_label_create(status=FORBIDDEN, answer=CREATE_FORBIDDEN),
+                claim_label_absent(),
+            ),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(CREATE_FORBIDDEN_TEXT,),
+        ),
+    ]
+    # AC-2.2: a legacy claim, no claim label but the in-progress label or the token's user's assignment, is refused.
+    for case_id, before in legacy:
+        cases.append(
+            form(
+                case_id=case_id,
+                argv=argv,
+                exchanges=(
+                    Exchange(method=METHOD_GET, url=issue_url(), answer=before),
+                    Exchange(method=METHOD_GET, url=user_url(), answer=ME),
+                    claim_label_absent(),
+                ),
+                printed=None,
+                exit_code=EXIT_API_ERROR,
+            )
+        )
+    return cases
+
+
+def issue_release_cases() -> List[Any]:
+    """``issue release 7`` per each row of issue #101 design.md D4 and its "none" variants, beyond the plain release
+    of an issue with no claim label in ``issue_claim_cases``: the retire by the read's ``id`` before the issue step,
+    the refusals with no write, ``--claim-host`` matching host H whatever the run and matching nothing, and a retire
+    answering ``404``."""
+    plain = ("issue", "release", str(IID), *CLAIMER_OPTIONS)
+    by_host = ("issue", "release", str(IID), OPTION_CLAIM_HOST, CLAIM_HOST)
+    mine = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,))
+    shared = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME, OTHER_USER))
+    nobody = issue_record(labels=(OTHER_LABEL,), updated_at=UPDATED_AFTER)
+    others = issue_record(labels=(OTHER_LABEL,), assignees=(OTHER_USER,), updated_at=UPDATED_AFTER)
+    read_mine = Exchange(method=METHOD_GET, url=issue_url(), answer=mine)
+    cases = [
+        # AC-3.1: this claimer's label is retired, then the issue step; the only assignee was the token's user: [0].
+        form(
+            case_id="issue-release-own-claim",
+            argv=plain,
+            exchanges=(
+                claim_label_read(description=CLAIM_DESCRIPTION),
+                claim_label_retire(),
+                *release_issue_step(before=mine, remaining_ids=(UNASSIGN_ID,), released=nobody),
+            ),
+            printed=nobody,
+        ),
+        # AC-3.1: the retire answers 404, another release retired it: nothing more is written; the read issue printed.
+        form(
+            case_id="issue-release-retire-answers-404",
+            argv=plain,
+            exchanges=(
+                claim_label_read(description=CLAIM_DESCRIPTION),
+                claim_label_retire(status=NOT_FOUND, answer=LABEL_NOT_FOUND),
+                read_mine,
+            ),
+            printed=mine,
+        ),
+        # AC-3.4: --claim-host retires host H's label whatever its run; the issue step keeps the other assignee.
+        form(
+            case_id="issue-release-claim-host-retires-any-run",
+            argv=by_host,
+            exchanges=(
+                claim_label_read(description=OTHER_RUN_DESCRIPTION),
+                claim_label_retire(),
+                *release_issue_step(before=shared, remaining_ids=(OTHER_USER[FIELD_ID],), released=others),
+            ),
+            printed=others,
+        ),
+    ]
+    # AC-3.2: a plain release of another claimer's label, or of one naming no claimer, exits 1 and writes nothing.
+    refused = [
+        ("issue-release-another-host-refused", OTHER_HOST_DESCRIPTION),
+        ("issue-release-another-run-refused", OTHER_RUN_DESCRIPTION),
+        ("issue-release-label-names-no-claimer-refused", NO_CLAIMER_DESCRIPTION),
+    ]
+    for case_id, description in refused:
+        cases.append(
+            form(
+                case_id=case_id,
+                argv=plain,
+                exchanges=(claim_label_read(description=description),),
+                printed=None,
+                exit_code=EXIT_API_ERROR,
+            )
+        )
+    # AC-3.5: --claim-host H with no label, another host's, or one naming no claimer writes nothing and exits 0.
+    untouched = [
+        ("issue-release-claim-host-no-label-writes-nothing", claim_label_absent()),
+        ("issue-release-claim-host-another-host-writes-nothing", claim_label_read(description=OTHER_HOST_DESCRIPTION)),
+        (
+            "issue-release-claim-host-label-names-no-claimer-writes-nothing",
+            claim_label_read(description=NO_CLAIMER_DESCRIPTION),
+        ),
+    ]
+    for case_id, label_read in untouched:
+        cases.append(form(case_id=case_id, argv=by_host, exchanges=(label_read, read_mine), printed=mine))
+    return cases
 
 
 def issue_assign_cases() -> List[Any]:
@@ -793,10 +1187,7 @@ SOURCE_BRANCH = "feature/issue-13-parser"
 # SOURCE_BRANCH as ONE path segment, `/` written %2F (conventions.md "URL-encoding path parameters", design.md D5).
 BRANCH_SEGMENT = "feature%2Fissue-13-parser"
 TARGET_BRANCH = "main"
-# conventions.md "Responses": `201` with the new resource for creates, `204` for deletes without a body. A refused
-# approval is an error status, here 401 with GitLab's `message` body shape (conventions.md "Body shapes").
-CREATED = 201
-NO_CONTENT = 204
+# A refused approval is an error status, here 401 with GitLab's `message` body shape (conventions.md "Body shapes").
 UNAUTHORIZED = 401
 REFUSED_APPROVAL = {FIELD_MESSAGE: "401 Unauthorized"}
 
@@ -1156,6 +1547,8 @@ def subcommand_cases() -> List[Any]:
         *issue_list_cases(),
         *issue_create_cases(),
         *issue_claim_cases(),
+        *issue_start_cases(),
+        *issue_release_cases(),
         *issue_assign_cases(),
         *issue_state_cases(),
         *pipeline_status_cases(),
@@ -1167,24 +1560,41 @@ def subcommand_cases() -> List[Any]:
 
 
 def claim_check_cases() -> List[Any]:
-    """``issue claim-check``: 0 claimed by the label or an assignee, 0 not open, 3 open and unclaimed, 1 an API error,
-    2 a usage error (design.md "Correctness Properties", UB-1)."""
+    """``issue claim-check``: 0 claimed by the claim label, the in-progress label or an assignee, 0 not open, 3 open and
+    unclaimed, 1 an API error, 2 a usage error (design.md "Correctness Properties", UB-1). The claim label is read after
+    the issue in every case the issue's read answers (issue #101 design.md D5, AC-4.1)."""
+    held = claim_label_read(description=CLAIM_DESCRIPTION)
     states = [
-        ("label", issue_record(labels=(OTHER_LABEL, IN_PROGRESS)), True, EXIT_OK),
-        ("assignee", issue_record(labels=(OTHER_LABEL,), assignees=(OTHER_USER,)), True, EXIT_OK),
-        ("closed", issue_record(state=STATE_CLOSED), False, EXIT_OK),
-        ("open-unclaimed", issue_record(labels=(OTHER_LABEL,)), False, EXIT_CLAIM_UNCLAIMED),
+        ("label", issue_record(labels=(OTHER_LABEL, IN_PROGRESS)), claim_label_absent(), True, EXIT_OK),
+        ("assignee", issue_record(labels=(OTHER_LABEL,), assignees=(OTHER_USER,)), claim_label_absent(), True, EXIT_OK),
+        ("claim-label", issue_record(labels=(OTHER_LABEL,)), held, True, EXIT_OK),
+        ("closed", issue_record(state=STATE_CLOSED), claim_label_absent(), False, EXIT_OK),
+        ("closed-claim-label", issue_record(state=STATE_CLOSED), held, True, EXIT_OK),
+        ("open-unclaimed", issue_record(labels=(OTHER_LABEL,)), claim_label_absent(), False, EXIT_CLAIM_UNCLAIMED),
     ]
     cases = [
         form(
             case_id=case_id,
             argv=("issue", "claim-check", str(IID)),
-            exchanges=(Exchange(method=METHOD_GET, url=issue_url(), answer=issue),),
+            exchanges=(Exchange(method=METHOD_GET, url=issue_url(), answer=issue), label_read),
             printed={FIELD_IID: IID, FIELD_STATE: issue[FIELD_STATE], FIELD_CLAIMED: claimed},
             exit_code=exit_code,
         )
-        for case_id, issue, claimed, exit_code in states
+        for case_id, issue, label_read, claimed, exit_code in states
     ]
+    # UB-1: the claim label's read answering an error other than 404 exits 1, as every read error does.
+    cases.append(
+        form(
+            case_id="claim-label-read-error",
+            argv=("issue", "claim-check", str(IID)),
+            exchanges=(
+                Exchange(method=METHOD_GET, url=issue_url(), answer=issue_record(labels=(OTHER_LABEL,))),
+                Exchange(method=METHOD_GET, url=claim_label_url(), status=SERVER_ERROR, answer=SERVER_ERROR_ANSWER),
+            ),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+        )
+    )
     cases.append(
         form(
             case_id="not-found",
@@ -1242,10 +1652,17 @@ def script_exchanges(*, fake: Any, exchanges: Sequence[Exchange]) -> None:
 
 
 def check_form(
-    *, case: FormCase, config: Mapping[str, Any], project: Path, fake: Any, capsys: pytest.CaptureFixture[str]
+    *,
+    case: FormCase,
+    config: Mapping[str, Any],
+    project: Path,
+    fake: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: Optional[pytest.LogCaptureFixture] = None,
 ) -> None:
     """Run ``case`` through ``main`` with ``config`` as config/gitlab.json; assert its exit code, its exact requests and
-    its standard output, in that order. A ``TextOutput`` checks the text; any other ``printed`` is the JSON value."""
+    its standard output, in that order, then that the logged diagnostics name each of ``case.logged``. A
+    ``TextOutput`` checks the text; any other ``printed`` is the JSON value."""
     write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=config)
     script_exchanges(fake=fake, exchanges=case.exchanges)
     code = main_exit_code(wrapper=load_wrapper(), argv=case.argv)
@@ -1260,16 +1677,27 @@ def check_form(
         case.printed.check(out=captured.out)
     else:
         assert printed_value(out=captured.out) == case.printed, f"standard output:\n{captured.out}"
+    if case.logged:
+        assert caplog is not None, "a case naming logged texts is checked with caplog"
+        for text in case.logged:
+            assert text in caplog.text, f"the logged diagnostic names {text!r}:\n{caplog.text}"
 
 
 @pytest.mark.parametrize("case", subcommand_cases())
-def test_a_subcommand_form(case: FormCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]) -> None:
+def test_a_subcommand_form(
+    case: FormCase,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     check_form(
         case=case,
         config=config_with(changes=dict(case.config_changes)),
         project=project,
         fake=fake_gitlab,
         capsys=capsys,
+        caplog=caplog,
     )
 
 
@@ -1396,19 +1824,28 @@ def test_pipeline_wait_exit_codes(
 
 
 class StartRefusal(NamedTuple):
-    """An ``issue start`` that must exit 1: the first read, the re-read after the claim (``None``: no claim may be
-    sent) and the text the logged refusal names (the observed labels, design.md D6)."""
+    """An ``issue start`` that must exit 1: the first read, the re-read after the claim (``None``: nothing may be
+    written), the texts the logged refusal names (the observed labels, design.md D6), the claim label's re-read after
+    the claim (issue #101 design.md D3 step 8) and whether argv gives the claimer's options (a refusal at D3 step 1
+    keeps today's argv, D8)."""
 
     before: Dict[str, Any]
     reread: Optional[Dict[str, Any]]
     observed: Tuple[str, ...]
+    label_reread: str = CLAIM_DESCRIPTION
+    claimer_options: bool = True
+
+
+def written(*, fake: Any) -> List[Tuple[str, str, Any]]:
+    """``(method, URL, body)`` of every request the fake host recorded that is not a ``GET``, in order."""
+    return [request for request in recorded(fake=fake) if request[0] != METHOD_GET]
 
 
 @pytest.mark.parametrize(
     "refusal",
     [
         pytest.param(
-            StartRefusal(before=issue_record(state=STATE_CLOSED), reread=None, observed=()),
+            StartRefusal(before=issue_record(state=STATE_CLOSED), reread=None, observed=(), claimer_options=False),
             id="closed",
         ),
         pytest.param(
@@ -1431,6 +1868,15 @@ class StartRefusal(NamedTuple):
             ),
             id="re-read-lacks-the-assignee",
         ),
+        pytest.param(
+            StartRefusal(
+                before=issue_record(labels=(OTHER_LABEL,)),
+                reread=issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,)),
+                observed=(OTHER_CLAIM_HOST,),
+                label_reread=OTHER_HOST_DESCRIPTION,
+            ),
+            id="re-read-label-names-another-claimer",
+        ),
     ],
 )
 def test_issue_start_refusals(
@@ -1442,23 +1888,172 @@ def test_issue_start_refusals(
 ) -> None:
     write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
     fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=refusal.before)
-    # Served whenever the handler resolves the token's user; not every refusal needs it.
+    # Served whenever the handler resolves the token's user, reads the claim label or writes; not every refusal does.
     fake_gitlab.script(method=METHOD_GET, url=user_url(), body=ME)
-    claim = {FIELD_ADD_LABELS: IN_PROGRESS, FIELD_ASSIGNEE_IDS: [ME[FIELD_ID]]}
+    fake_gitlab.script(method=METHOD_GET, url=claim_label_url(), status=NOT_FOUND, body=LABEL_NOT_FOUND)
+    fake_gitlab.script(
+        method=METHOD_GET, url=claim_label_url(), body=claim_label_record(description=refusal.label_reread)
+    )
+    create = claim_label_create()
+    comment = claim_record_post()
+    claim = claim_put(answer=refusal.reread or refusal.before)
+    for write in (create, comment):
+        fake_gitlab.script(method=write.method, url=write.url, status=write.status, body=write.answer)
     if refusal.reread is not None:
         fake_gitlab.script(method=METHOD_PUT, url=issue_url(), body=refusal.reread)
         fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=refusal.reread)
-    code = main_exit_code(wrapper=load_wrapper(), argv=["issue", "start", str(IID)])
+    options = CLAIMER_OPTIONS if refusal.claimer_options else ()
+    code = main_exit_code(wrapper=load_wrapper(), argv=["issue", "start", str(IID), *options])
     captured = capsys.readouterr()
     assert code == EXIT_API_ERROR, f"a refused or unconfirmed claim exits 1, got {code}; stderr:\n{captured.err}"
-    puts = [
-        (request.url, sent_body(request=request)) for request in fake_gitlab.requests if request.method == METHOD_PUT
-    ]
-    expected_puts = [] if refusal.reread is None else [(issue_url(), claim)]
-    assert puts == expected_puts, "a closed or foreign-assigned issue gets no PUT; otherwise exactly ONE claim PUT"
+    expected = [] if refusal.reread is None else expected_requests(exchanges=(create, comment, claim))
+    assert written(fake=fake_gitlab) == expected, (
+        "a closed or foreign-assigned issue gets no write; otherwise the claim label's create, the claim record "
+        "comment and exactly ONE claim PUT (issue #101 design.md D3)"
+    )
     assert captured.out == "", "a refusal is a diagnostic on standard error, never a result on standard output"
     for text in refusal.observed:
-        assert text in caplog.text, f"the logged refusal names the observed labels ({text!r}):\n{caplog.text}"
+        assert text in caplog.text, f"the logged refusal names what was observed ({text!r}):\n{caplog.text}"
+
+
+# --- The claimer's options and defaults (issue #101, design.md D2, D8; AC-1.5, UB-2, UB-6) ------------------------
+
+
+def claimer_usage_cases() -> List[Any]:
+    """A given ``--host``, ``--run-id`` or ``--claim-host`` outside the claimer pattern or past its cap: argv and the
+    option the usage error names."""
+    start = ("issue", "start", str(IID))
+    release = ("issue", "release", str(IID))
+    cases = [
+        ("start-host-with-a-space", (*start, OPTION_HOST, "build host", OPTION_RUN_ID, CLAIM_RUN), OPTION_HOST),
+        ("start-host-past-the-cap", (*start, OPTION_HOST, HOST_OVER_CAP, OPTION_RUN_ID, CLAIM_RUN), OPTION_HOST),
+        ("start-run-id-with-equals", (*start, OPTION_HOST, CLAIM_HOST, OPTION_RUN_ID, "run=1"), OPTION_RUN_ID),
+        ("start-run-id-past-the-cap", (*start, OPTION_HOST, CLAIM_HOST, OPTION_RUN_ID, RUN_OVER_CAP), OPTION_RUN_ID),
+        (
+            "release-host-non-ascii",
+            (*release, OPTION_HOST, f"h{E_ACUTE}st", OPTION_RUN_ID, CLAIM_RUN),
+            OPTION_HOST,
+        ),
+        (
+            "release-run-id-with-a-line-break",
+            (*release, OPTION_HOST, CLAIM_HOST, OPTION_RUN_ID, "run-0001\n"),
+            OPTION_RUN_ID,
+        ),
+        ("release-claim-host-leading-dot", (*release, OPTION_CLAIM_HOST, ".build-host-1"), OPTION_CLAIM_HOST),
+        ("release-claim-host-past-the-cap", (*release, OPTION_CLAIM_HOST, HOST_OVER_CAP), OPTION_CLAIM_HOST),
+    ]
+    return [pytest.param(argv, option, id=case_id) for case_id, argv, option in cases]
+
+
+@pytest.mark.parametrize(("argv", "option"), claimer_usage_cases())
+def test_a_bad_claimer_value_is_a_usage_error(
+    argv: Tuple[str, ...], option: str, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """UB-6, AC-1.5: argparse refuses the value through the option's ``type``, exits 2 naming the option, and nothing
+    is sent."""
+    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
+    code = main_exit_code(wrapper=load_wrapper(), argv=argv)
+    captured = capsys.readouterr()
+    assert code == EXIT_USAGE, f"main({list(argv)}) exits {EXIT_USAGE}, got {code}; stderr:\n{captured.err}"
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+    assert fake_gitlab.requests == [], "a usage error sends no request"
+
+
+def fix_host_name(*, monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """``socket.gethostname`` answers ``name`` for the rest of the test (design.md D8)."""
+
+    def fixed() -> str:
+        return name
+
+    monkeypatch.setattr(socket, "gethostname", fixed)
+
+
+def issue_commands() -> ModuleType:
+    """``gitlab_api.commands.issue``, imported inside the test, holding ``resolve_claimer`` (design.md D2)."""
+    assert ISSUE_COMMANDS_FILE.is_file(), f"{ISSUE_COMMANDS_FILE} is missing"
+    commands = importlib.import_module(name=ISSUE_COMMANDS_MODULE)
+    assert hasattr(commands, RESOLVE_CLAIMER), (
+        f"{ISSUE_COMMANDS_MODULE} defines {RESOLVE_CLAIMER}(*, host, run_id) (issue #101 design.md D2)"
+    )
+    return commands
+
+
+def test_resolve_claimer_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
+    """D2: ``host`` defaults to ``socket.gethostname()`` and ``run_id`` to ``unnamed``; given values are kept."""
+    fix_host_name(monkeypatch=monkeypatch, name=FIXED_HOST_NAME)
+    resolve_claimer = getattr(issue_commands(), RESOLVE_CLAIMER)
+    defaulted = resolve_claimer(host=None, run_id=None)
+    assert (defaulted.host, defaulted.run_id) == (FIXED_HOST_NAME, DEFAULT_RUN), defaulted
+    given = resolve_claimer(host=CLAIM_HOST, run_id=CLAIM_RUN)
+    assert (given.host, given.run_id) == (CLAIM_HOST, CLAIM_RUN), given
+
+
+@pytest.mark.parametrize(
+    "host_name",
+    [pytest.param("build host", id="outside-the-pattern"), pytest.param(HOST_OVER_CAP, id="past-the-host-cap")],
+)
+def test_a_defaulted_host_outside_the_grammar_is_refused(
+    host_name: str,
+    project: Path,
+    fake_gitlab: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-1.5, D2: a host name the claimer grammar refuses raises ``GitLabClaimError`` naming ``--host``; a start given
+    no ``--host`` exits 1 naming it and writes nothing."""
+    fix_host_name(monkeypatch=monkeypatch, name=host_name)
+    resolve_claimer = getattr(issue_commands(), RESOLVE_CLAIMER)
+    claim_error = importlib.import_module(name=ERRORS_MODULE).GitLabClaimError
+    with pytest.raises(claim_error) as refusal:
+        resolve_claimer(host=None, run_id=None)
+    assert OPTION_HOST in str(refusal.value), f"the refusal names {OPTION_HOST}: {refusal.value}"
+    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
+    fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record(labels=(OTHER_LABEL,)))
+    fake_gitlab.script(method=METHOD_GET, url=user_url(), body=ME)
+    fake_gitlab.script(method=METHOD_GET, url=claim_label_url(), status=NOT_FOUND, body=LABEL_NOT_FOUND)
+    # Answers for any other request, so a write the refusal must not send is recorded and named, not raised.
+    for _ in range(len(start_exchanges()[0])):
+        fake_gitlab.script_next(body={})
+    code = main_exit_code(wrapper=load_wrapper(), argv=["issue", "start", str(IID)])
+    captured = capsys.readouterr()
+    assert code == EXIT_API_ERROR, f"a refused defaulted host exits 1, got {code}; stderr:\n{captured.err}"
+    assert written(fake=fake_gitlab) == [], "a refused defaulted host writes nothing (AC-1.5)"
+    assert OPTION_HOST in caplog.text, f"the logged refusal names {OPTION_HOST}:\n{caplog.text}"
+
+
+def default_claimer_cases() -> List[Any]:
+    """UB-2: a start and a release given neither option, the host name fixed: the start creates the label with the
+    defaulted description and posts the defaulted claim record; the release reads that label, retires it and runs the
+    issue step."""
+    exchanges, verified = start_exchanges(description=DEFAULT_DESCRIPTION, record=DEFAULT_CLAIM_RECORD)
+    mine = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,))
+    nobody = issue_record(labels=(OTHER_LABEL,), updated_at=UPDATED_AFTER)
+    return [
+        form(case_id="start", argv=("issue", "start", str(IID)), exchanges=exchanges, printed=verified),
+        form(
+            case_id="release",
+            argv=("issue", "release", str(IID)),
+            exchanges=(
+                claim_label_read(description=DEFAULT_DESCRIPTION),
+                claim_label_retire(),
+                *release_issue_step(before=mine, remaining_ids=(UNASSIGN_ID,), released=nobody),
+            ),
+            printed=nobody,
+        ),
+    ]
+
+
+@pytest.mark.parametrize("case", default_claimer_cases())
+def test_the_default_claimer_claims_and_releases(
+    case: FormCase,
+    project: Path,
+    fake_gitlab: Any,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    fix_host_name(monkeypatch=monkeypatch, name=FIXED_HOST_NAME)
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
 
 
 def test_issue_reopen_of_open_issue(project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]) -> None:
@@ -1494,7 +2089,7 @@ def test_template_config_sends_private_token(
     config = template_config(removed=removed)
     base = f"https://{config[FIELD_HOSTNAME]}/api/v4"
     exchanges, verified = start_exchanges(base=base, project=TEMPLATE_FILLED[FIELD_PROJECT_ID], label=IN_PROGRESS)
-    case = FormCase(argv=("issue", "start", str(IID)), exchanges=exchanges, printed=verified)
+    case = FormCase(argv=("issue", "start", str(IID), *CLAIMER_OPTIONS), exchanges=exchanges, printed=verified)
     check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
     for request in fake_gitlab.requests:
         sent_headers = (

@@ -1,0 +1,1458 @@
+# tasks: T9 T10 T11 T12 (wave 2 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [734 items]
+
+..F..F....F...F..F......F..F...F..F..F..F...F..F..F....F..F..F.......F.. [  9%]
+..F........F..F....F.F..FFFF..F.FFF.FF..F.F..F.FFFF....FFF.....F........ [ 19%]
+.....F.F....F..F....F.F.F..F....F.....................F....F.F....F.F..F [ 29%]
+...F..F....F........................F..F.F..FF.FF.FF.F.F..FFF.F.FF..F.F. [ 39%]
+F.FF............................................................FF.FFF.F [ 49%]
+F....................................................................... [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+F.............F.....................................FF.F...FFF.FFFF.FFFF [ 88%]
+.FFFFFFFFFFF...............................F.F.FF..FF.F.....FF.FFFFFFFFF [ 98%]
+FFFFFF.FF.....                                                           [100%]
+================================== FAILURES ===================================
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-0/open-and-unclaimed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-0/open-and-unclaimed: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-0/your-claim-re-claimed-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-0/your-claim-re-claimed-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-0/your-claim-completed-posts-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-0/your-claim-completed-posts-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-0/lost-answer-acquired] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-0/lost-answer-acquired: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-0/force-takes-over] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-0/force-takes-over: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/legacy-claim-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/legacy-claim-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/your-assignment-without-the-in-progress-label-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/your-assignment-without-the-in-progress-label-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/assigned-to-another] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/assigned-to-another: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/label-without-an-assignee] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/label-without-an-assignee: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/strict-refuses-your-own-claim] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/strict-refuses-your-own-claim: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/another-claimers-label-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/another-claimers-label-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/another-run-of-this-host-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/another-run-of-this-host-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-another-claimers-label] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/force-leaves-another-claimers-label: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/label-naming-no-claimer-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/label-naming-no-claimer-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-a-label-naming-no-claimer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/force-leaves-a-label-naming-no-claimer: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/lost-race-writes-only-the-create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/lost-race-writes-only-the-create: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/create-error-label-absent] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/create-error-label-absent: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/claim-not-on-re-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/claim-not-on-re-read: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/claim-label-not-on-re-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/claim-label-not-on-re-read: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-0/open-and-unclaimed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-0/open-and-unclaimed: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-0/your-claim-re-claimed-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-0/your-claim-re-claimed-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-0/your-claim-completed-posts-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-0/your-claim-completed-posts-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-0/lost-answer-acquired] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-0/lost-answer-acquired: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-0/force-takes-over] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-0/force-takes-over: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/legacy-claim-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/legacy-claim-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[claim-check/exit-0/claimed-by-the-claim-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: claim-check/exit-0/claimed-by-the-claim-label: exit code 3, the golden is 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/your-assignment-without-the-in-progress-label-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/your-assignment-without-the-in-progress-label-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/assigned-to-another] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/assigned-to-another: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/label-without-an-assignee] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/label-without-an-assignee: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[claim-check/exit-0/closed-and-claimed-by-the-claim-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3899: in assert_outcome
+    assert outcome.stdout == case.stdout, f"{case.name}: the standard output differs from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: claim-check/exit-0/closed-and-claimed-by-the-claim-label: the standard output differs from the golden
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/strict-refuses-your-own-claim] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/strict-refuses-your-own-claim: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/another-claimers-label-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/another-claimers-label-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[claim-check/exit-1/claim-label-read-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: claim-check/exit-1/claim-label-read-fails: exit code 3, the golden is 1; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/another-run-of-this-host-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/another-run-of-this-host-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-another-claimers-label] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/force-leaves-another-claimers-label: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/label-naming-no-claimer-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/label-naming-no-claimer-refused: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-a-label-naming-no-claimer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/force-leaves-a-label-naming-no-claimer: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/lost-race-writes-only-the-create] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/lost-race-writes-only-the-create: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/claim-check/exit-0/claimed-by-the-claim-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/claim-check/exit-0/claimed-by-the-claim-label: exit code 3, the golden is 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/create-error-label-absent] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/create-error-label-absent: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/claim-not-on-re-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/claim-not-on-re-read: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/claim-check/exit-0/closed-and-claimed-by-the-claim-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3899: in assert_outcome
+    assert outcome.stdout == case.stdout, f"{case.name}: the standard output differs from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/claim-check/exit-0/closed-and-claimed-by-the-claim-label: the standard output differs from the golden
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/claim-label-not-on-re-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/claim-label-not-on-re-read: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/claim-check/exit-1/claim-label-read-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/claim-check/exit-1/claim-label-read-fails: exit code 3, the golden is 1; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement"\n  ],\n  "assignees": [],\n  "claimed": false,\n  "exit_code": 3\n}\n'
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/your-claim-retired-then-the-issue-cleared] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-0/your-claim-retired-then-the-issue-cleared: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-claimers-label-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-1/another-claimers-label-writes-nothing: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-run-of-this-host-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-1/another-run-of-this-host-writes-nothing: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/label-naming-no-claimer-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-1/label-naming-no-claimer-writes-nothing: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/retire-answers-404-writes-nothing-more] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-0/retire-answers-404-writes-nothing-more: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-retires-that-hosts-claim] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-0/claim-host-retires-that-hosts-claim: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-of-another-host-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-0/claim-host-of-another-host-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-without-a-claim-label-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-0/claim-host-without-a-claim-label-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-label-naming-no-claimer-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-0/claim-host-label-naming-no-claimer-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/your-claim-retired-then-the-issue-cleared] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-0/your-claim-retired-then-the-issue-cleared: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-claimers-label-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-1/another-claimers-label-writes-nothing: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-run-of-this-host-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-1/another-run-of-this-host-writes-nothing: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/label-naming-no-claimer-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-1/label-naming-no-claimer-writes-nothing: exit code 2, the golden is 1; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/retire-answers-404-writes-nothing-more] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-0/retire-answers-404-writes-nothing-more: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-retires-that-hosts-claim] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-0/claim-host-retires-that-hosts-claim: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-of-another-host-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-0/claim-host-of-another-host-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-without-a-claim-label-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-0/claim-host-without-a-claim-label-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-label-naming-no-claimer-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:136: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3896: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-0/claim-host-label-naming-no-claimer-writes-nothing: exit code 2, the golden is 0; stdout ''
+_ test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run[release-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:602: in test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run
+    assert _writes(host=host) == [
+E   AssertionError: the release's writes, requests ['https://api.github.com/repos/o/r/issues/5', 'https://api.github.com/user', 'https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'https://api.github.com/repos/o/r/issues/5/assignees']
+E   assert [NonGetReques...]}, query={})] == [NonGetReques...]}, query={})]
+E     
+E     At index 0 diff: [0mNonGetRequest(method=[33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/issues/5/labels/in-progress[39;49;00m[33m'[39;49;00m, body=[94mNone[39;49;00m, query={})[90m[39;49;00m != [0mNonGetRequest(method=[33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/labels/sff-claim-5[39;49;00m[33m'[39;49;00m, body=[94mNone[39;49;00m, query={})[90m[39;49;00m
+E     Right contains one more item: [0mNonGetRequest(method=[33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run[issue/release] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:602: in test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run
+    assert _writes(host=host) == [
+E   AssertionError: the release's writes, requests ['https://api.github.com/repos/o/r/issues/5', 'https://api.github.com/user', 'https://api.github.com/repos/o/r/issues/5/labels/in-progress', 'https://api.github.com/repos/o/r/issues/5/assignees']
+E   assert [NonGetReques...]}, query={})] == [NonGetReques...]}, query={})]
+E     
+E     At index 0 diff: [0mNonGetRequest(method=[33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/issues/5/labels/in-progress[39;49;00m[33m'[39;49;00m, body=[94mNone[39;49;00m, query={})[90m[39;49;00m != [0mNonGetRequest(method=[33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/labels/sff-claim-5[39;49;00m[33m'[39;49;00m, body=[94mNone[39;49;00m, query={})[90m[39;49;00m
+E     Right contains one more item: [0mNonGetRequest(method=[33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--host/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--host/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...h} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--run-id/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--run-id/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...rove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--host/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--host/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...h} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--run-id/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--run-id/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...rove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--host/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--host/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...h} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--run-id/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--run-id/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...rove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--claim-host/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --claim-host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n'
+E   assert 'argument --claim-host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...et-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...et-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...t-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--claim-host/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --claim-host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E   assert 'argument --claim-host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs....\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs....\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--host/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...t-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host bad host\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--host/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E   assert 'argument --host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...ch} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...h} ...\n-c: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--run-id/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id bad=run\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--run-id/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --run-id: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E   assert 'argument --run-id:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...prove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...rove-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--claim-host/outside-the-pattern] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --claim-host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n'
+E   assert 'argument --claim-host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...et-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs...et-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...t-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host bad host\n').err
+_ test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--claim-host/past-the-cap] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:627: in test_a_claimer_id_no_claim_can_record_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"standard error does not name {option}: {captured.err!r}"
+E   AssertionError: standard error does not name --claim-host: 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E   assert 'argument --claim-host:' in 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs....\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs....\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs...\n-c: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+_______ test_the_claimer_defaults_to_the_host_name_and_the_unnamed_run ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_wrapper_compat.py:527: in test_the_claimer_defaults_to_the_host_name_and_the_unnamed_run
+    assert hasattr(claim, RESOLVE_CLAIMER), f"{CLAIM_COMMANDS_PATH} defines no {RESOLVE_CLAIMER} (design D2)"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py defines no resolve_claimer (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'github_api.commands.claim' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-101\\src\\payload\\scripts\\github_api\\commands\\claim.py'>, 'resolve_claimer')
+_ test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[start-issue-outside-the-pattern] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:552: in test_a_start_refuses_a_defaulted_host_name_no_claim_can_record
+    assert exit_code == fx.EXIT_API_ERROR, f"exit {exit_code}; stdout {captured.out!r}"
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'
+E   assert 0 == 1
+E    +  where 1 = fx.EXIT_API_ERROR
+_ test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[start-issue-past-the-cap] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:552: in test_a_start_refuses_a_defaulted_host_name_no_claim_can_record
+    assert exit_code == fx.EXIT_API_ERROR, f"exit {exit_code}; stdout {captured.out!r}"
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'
+E   assert 0 == 1
+E    +  where 1 = fx.EXIT_API_ERROR
+_ test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[issue/start-outside-the-pattern] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:552: in test_a_start_refuses_a_defaulted_host_name_no_claim_can_record
+    assert exit_code == fx.EXIT_API_ERROR, f"exit {exit_code}; stdout {captured.out!r}"
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'
+E   assert 0 == 1
+E    +  where 1 = fx.EXIT_API_ERROR
+_ test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[issue/start-past-the-cap] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:552: in test_a_start_refuses_a_defaulted_host_name_no_claim_can_record
+    assert exit_code == fx.EXIT_API_ERROR, f"exit {exit_code}; stdout {captured.out!r}"
+E   AssertionError: exit 0; stdout '{\n  "number": 5,\n  "state": "open",\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "assignees": [\n    "octocat"\n  ],\n  "claimed": true,\n  "verified": true\n}\n'
+E   assert 0 == 1
+E    +  where 1 = fx.EXIT_API_ERROR
+_ test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run[start-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:578: in test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run
+    assert len(created) == 1, f"{len(created)} claim label creations; requests {host.urls()}"
+E   AssertionError: 0 claim label creations; requests ['https://api.github.com/repos/o/r/issues/5', 'https://api.github.com/user', 'https://api.github.com/repos/o/r/issues/5/labels', 'https://api.github.com/repos/o/r/issues/5/assignees', 'https://api.github.com/repos/o/r/issues/5']
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run[issue/start] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:578: in test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run
+    assert len(created) == 1, f"{len(created)} claim label creations; requests {host.urls()}"
+E   AssertionError: 0 claim label creations; requests ['https://api.github.com/repos/o/r/issues/5', 'https://api.github.com/user', 'https://api.github.com/repos/o/r/issues/5/labels', 'https://api.github.com/repos/o/r/issues/5/assignees', 'https://api.github.com/repos/o/r/issues/5']
+E   assert 0 == 1
+E    +  where 0 = len([])
+___________ test_the_parsers_match_option_by_option[release-issue] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_wrapper_fork_parity.py:463: in test_the_parsers_match_option_by_option
+    product_shape = _set_additions_aside(
+test\test_github_wrapper_fork_parity.py:439: in _set_additions_aside
+    assert addition.argument in arguments, f"{named}: {PRODUCT_NAME} lacks the argument it adds ({addition.reason})"
+E   AssertionError: release-issue --host: the product lacks the argument it adds (issue #101 AC-1.5: the start and release verbs take --host and --run-id)
+E   assert '--host' in {'-h, --help': ArgumentShape(action='_HelpAction', dest='help', nargs=0, const=None, default='==SUPPRESS==', value_typ...ue_number', nargs=None, const=None, default=None, value_type='int', choices=None, required=True, exclusive_group=None)}
+E    +  where '--host' = ParserAddition(spelling=('release-issue',), argument='--host', reason='issue #101 AC-1.5: the start and release verbs take --host and --run-id').argument
+____________ test_the_parsers_match_option_by_option[start-issue] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_wrapper_fork_parity.py:463: in test_the_parsers_match_option_by_option
+    product_shape = _set_additions_aside(
+test\test_github_wrapper_fork_parity.py:439: in _set_additions_aside
+    assert addition.argument in arguments, f"{named}: {PRODUCT_NAME} lacks the argument it adds ({addition.reason})"
+E   AssertionError: start-issue --host: the product lacks the argument it adds (issue #101 AC-1.5: the start and release verbs take --host and --run-id)
+E   assert '--host' in {'-h, --help': ArgumentShape(action='_HelpAction', dest='help', nargs=0, const=None, default='==SUPPRESS==', value_typ...est='strict', nargs=0, const=True, default=False, value_type=None, choices=None, required=False, exclusive_group=None)}
+E    +  where '--host' = ParserAddition(spelling=('start-issue',), argument='--host', reason='issue #101 AC-1.5: the start and release verbs take --host and --run-id').argument
+_____________________ test_a_subcommand_form[issue-start] _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+____________ test_a_subcommand_form[issue-start-configured-label] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(('in_progress_label', 'claimed-by-a-worker'),), logged=()).exit_code
+____________________ test_a_subcommand_form[issue-release] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('PUT', 'htt...e_ids': [0]})] == [('GET', 'htt...': [99, 77]})]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mremove_labels[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33min-progress[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33massignee_ids[39;49;00m[33m'[39;49;00m: [[94m0[39;49;00m]})[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancest...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________ test_a_subcommand_form[issue-start-reclaim-writes-nothing] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+_______ test_a_subcommand_form[issue-start-reclaim-completes-the-issue] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+__________ test_a_subcommand_form[issue-start-another-host-refused] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...'host=other-host-2 run=run-0002'})), printed=None, exit_code=1, config_changes=(), logged=('other-host-2', 'run-0002')).exit_code
+___________ test_a_subcommand_form[issue-start-another-run-refused] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...'description': 'host=build-host-1 run=run-0002'})), printed=None, exit_code=1, config_changes=(), logged=('run-0002',)).exit_code
+_____ test_a_subcommand_form[issue-start-label-names-no-claimer-refused] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...: 'host=build-host-1 run=run-0001 (by hand)'})), printed=None, exit_code=1, config_changes=(), logged=('sff-claim-7',)).exit_code
+______ test_a_subcommand_form[issue-start-create-conflict-another-holds] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...cription': 'host=other-host-2 run=run-0002'})), printed=None, exit_code=1, config_changes=(), logged=('other-host-2',)).exit_code
+_____ test_a_subcommand_form[issue-start-create-error-this-claimer-holds] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+________ test_a_subcommand_form[issue-start-create-error-label-absent] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G..., answer={'message': '404 Label Not Found'})), printed=None, exit_code=1, config_changes=(), logged=('403 Forbidden',)).exit_code
+_______ test_a_subcommand_form[issue-start-legacy-label-alone-refused] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...=404, headers=(), answer={'message': '404 Label Not Found'})), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+_____ test_a_subcommand_form[issue-start-legacy-assignment-alone-refused] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...=404, headers=(), answer={'message': '404 Label Not Found'})), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+__________ test_a_subcommand_form[issue-start-legacy-claim-refused] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...=404, headers=(), answer={'message': '404 Label Not Found'})), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+_______________ test_a_subcommand_form[issue-release-own-claim] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...assignees': [], 'assignee': None, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+__________ test_a_subcommand_form[issue-release-retire-answers-404] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+______ test_a_subcommand_form[issue-release-claim-host-retires-any-run] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --claim-host build-host-1
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:... 99, 'username': 'someone-else'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+____________ test_the_parsers_match_option_by_option[issue start] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_wrapper_fork_parity.py:463: in test_the_parsers_match_option_by_option
+    product_shape = _set_additions_aside(
+test\test_github_wrapper_fork_parity.py:439: in _set_additions_aside
+    assert addition.argument in arguments, f"{named}: {PRODUCT_NAME} lacks the argument it adds ({addition.reason})"
+E   AssertionError: issue start --host: the product lacks the argument it adds (issue #101 AC-1.5: the start and release verbs take --host and --run-id)
+E   assert '--host' in {'-h, --help': ArgumentShape(action='_HelpAction', dest='help', nargs=0, const=None, default='==SUPPRESS==', value_typ...est='strict', nargs=0, const=True, default=False, value_type=None, choices=None, required=False, exclusive_group=None)}
+E    +  where '--host' = ParserAddition(spelling=('issue', 'start'), argument='--host', reason='issue #101 AC-1.5: the start and release verbs take --host and --run-id').argument
+_________ test_a_subcommand_form[issue-release-another-host-refused] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...#ededed', 'description': 'host=other-host-2 run=run-0002'}),), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+__________ test_a_subcommand_form[issue-release-another-run-refused] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...#ededed', 'description': 'host=build-host-1 run=run-0002'}),), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+____ test_a_subcommand_form[issue-release-label-names-no-claimer-refused] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+E    +  where 1 = FormCase(argv=('issue', 'release', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method=...'description': 'host=build-host-1 run=run-0001 (by hand)'}),), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+__ test_a_subcommand_form[issue-release-claim-host-no-label-writes-nothing] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --claim-host build-host-1
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+___________ test_the_parsers_match_option_by_option[issue release] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_wrapper_fork_parity.py:463: in test_the_parsers_match_option_by_option
+    product_shape = _set_additions_aside(
+test\test_github_wrapper_fork_parity.py:439: in _set_additions_aside
+    assert addition.argument in arguments, f"{named}: {PRODUCT_NAME} lacks the argument it adds ({addition.reason})"
+E   AssertionError: issue release --host: the product lacks the argument it adds (issue #101 AC-1.5: the start and release verbs take --host and --run-id)
+E   assert '--host' in {'-h, --help': ArgumentShape(action='_HelpAction', dest='help', nargs=0, const=None, default='==SUPPRESS==', value_typ...ue_number', nargs=None, const=None, default=None, value_type='int', choices=None, required=True, exclusive_group=None)}
+E    +  where '--host' = ParserAddition(spelling=('issue', 'release'), argument='--host', reason='issue #101 AC-1.5: the start and release verbs take --host and --run-id').argument
+_ test_a_subcommand_form[issue-release-claim-host-another-host-writes-nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --claim-host build-host-1
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+_ test_a_subcommand_form[issue-release-claim-host-label-names-no-claimer-writes-nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'release', '7', '--claim-host', 'build-host-1']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --claim-host build-host-1
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'release', '7', '--claim-host', 'build-host-1'), exchanges=(Exchange(method='GET', url='https:...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:00:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+____________________ test_claim_check_exit_codes[assignee] ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...ues/7', None)] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+__________________ test_claim_check_exit_codes[claim-label] ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 0, got 3; stderr:
+E     
+E   assert 3 == 0
+E    +  where 0 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...-1 run=run-0001'})), printed={'iid': 7, 'state': 'opened', 'claimed': True}, exit_code=0, config_changes=(), logged=()).exit_code
+_____________________ test_claim_check_exit_codes[closed] _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...ues/7', None)] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_____________________ test_claim_check_exit_codes[label] ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...ues/7', None)] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_claim_check_exit_codes[closed-claim-label] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...ues/7', None)] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_claim_check_exit_codes[open-unclaimed] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...ues/7', None)] == [('GET', 'htt...false', None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor_groups=false[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_claim_check_exit_codes[claim-label-read-error] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1708: in test_claim_check_exit_codes
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'claim-check', '7']) exits 1, got 3; stderr:
+E     
+E   assert 3 == 1
+E    +  where 1 = FormCase(argv=('issue', 'claim-check', '7'), exchanges=(Exchange(method='GET', url='https://gitlab.example.com/api/v4/...headers=(), answer={'message': '500 Internal Server Error'})), printed=None, exit_code=1, config_changes=(), logged=()).exit_code
+_____________ test_issue_start_refusals[assigned-to-another-user] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1908: in test_issue_start_refusals
+    assert code == EXIT_API_ERROR, f"a refused or unconfirmed claim exits 1, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused or unconfirmed claim exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+_____________ test_issue_start_refusals[re-read-lacks-the-label] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1908: in test_issue_start_refusals
+    assert code == EXIT_API_ERROR, f"a refused or unconfirmed claim exits 1, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused or unconfirmed claim exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+____________ test_issue_start_refusals[re-read-lacks-the-assignee] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1908: in test_issue_start_refusals
+    assert code == EXIT_API_ERROR, f"a refused or unconfirmed claim exits 1, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused or unconfirmed claim exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+_______ test_issue_start_refusals[re-read-label-names-another-claimer] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1908: in test_issue_start_refusals
+    assert code == EXIT_API_ERROR, f"a refused or unconfirmed claim exits 1, got {code}; stderr:\n{captured.err}"
+E   AssertionError: a refused or unconfirmed claim exits 1, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 1
+____ test_a_bad_claimer_value_is_a_usage_error[start-run-id-past-the-cap] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --run-id:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr
+E     
+E   assert 'argument --run-id:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id rrrrrrrrrrrrrrrrrrrrrrrrrrr\n').err
+_____ test_a_bad_claimer_value_is_a_usage_error[start-host-with-a-space] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --host:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build host --run-id run-0001
+E     
+E   assert 'argument --host:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build host --run-id run-0001\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build host --run-id run-0001\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build host --run-id run-0001\n').err
+______ test_a_bad_claimer_value_is_a_usage_error[release-host-non-ascii] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --host:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host hést --run-id run-0001
+E     
+E   assert 'argument --host:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host hést --run-id run-0001\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host hést --run-id run-0001\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host hést --run-id run-0001\n').err
+_____ test_a_bad_claimer_value_is_a_usage_error[start-host-past-the-cap] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --host:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh --run-id run-0001
+E     
+E   assert 'argument --host:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh --run-id run-0001\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh --run-id run-0001\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh --run-id run-0001\n').err
+_ test_a_bad_claimer_value_is_a_usage_error[release-run-id-with-a-line-break] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --run-id:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E     
+E   assert 'argument --run-id:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001\n\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001\n\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001\n\n').err
+_____ test_a_bad_claimer_value_is_a_usage_error[start-run-id-with-equals] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --run-id:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run=1
+E     
+E   assert 'argument --run-id:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run=1\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run=1\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run=1\n').err
+________________________ test_resolve_claimer_defaults ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_wrapper_compat.py:1984: in test_resolve_claimer_defaults
+    resolve_claimer = getattr(issue_commands(), RESOLVE_CLAIMER)
+                              ^^^^^^^^^^^^^^^^
+src\payload\test\test_gitlab_wrapper_compat.py:1975: in issue_commands
+    assert hasattr(commands, RESOLVE_CLAIMER), (
+E   AssertionError: gitlab_api.commands.issue defines resolve_claimer(*, host, run_id) (issue #101 design.md D2)
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_api.commands.issue' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-101\\src\\payload\\scripts\\gitlab_api\\commands\\issue.py'>, 'resolve_claimer')
+__ test_a_bad_claimer_value_is_a_usage_error[release-claim-host-leading-dot] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --claim-host:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --claim-host .build-host-1
+E     
+E   assert 'argument --claim-host:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --claim-host .build-host-1\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --claim-host .build-host-1\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --claim-host .build-host-1\n').err
+__ test_a_defaulted_host_outside_the_grammar_is_refused[outside-the-pattern] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:2006: in test_a_defaulted_host_outside_the_grammar_is_refused
+    resolve_claimer = getattr(issue_commands(), RESOLVE_CLAIMER)
+                              ^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1975: in issue_commands
+    assert hasattr(commands, RESOLVE_CLAIMER), (
+E   AssertionError: gitlab_api.commands.issue defines resolve_claimer(*, host, run_id) (issue #101 design.md D2)
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_api.commands.issue' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-101\\src\\payload\\scripts\\gitlab_api\\commands\\issue.py'>, 'resolve_claimer')
+_ test_a_bad_claimer_value_is_a_usage_error[release-claim-host-past-the-cap] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1958: in test_a_bad_claimer_value_is_a_usage_error
+    assert f"argument {option}:" in captured.err, f"the usage error names {option}:\n{captured.err}"
+E   AssertionError: the usage error names --claim-host:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+E     
+E   assert 'argument --claim-host:' in 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n'
+E    +  where 'usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n' = CaptureResult(out='', err='usage: gitlab_wrapper.py [-h] subcommand ...\ngitlab_wrapper.py: error: unrecognized arguments: --claim-host hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh\n').err
+___ test_a_defaulted_host_outside_the_grammar_is_refused[past-the-host-cap] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:2006: in test_a_defaulted_host_outside_the_grammar_is_refused
+    resolve_claimer = getattr(issue_commands(), RESOLVE_CLAIMER)
+                              ^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1975: in issue_commands
+    assert hasattr(commands, RESOLVE_CLAIMER), (
+E   AssertionError: gitlab_api.commands.issue defines resolve_claimer(*, host, run_id) (issue #101 design.md D2)
+E   assert False
+E    +  where False = hasattr(<module 'gitlab_api.commands.issue' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-101\\src\\payload\\scripts\\gitlab_api\\commands\\issue.py'>, 'resolve_claimer')
+_____________ test_the_default_claimer_claims_and_releases[start] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:2056: in test_the_default_claimer_claims_and_releases
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...ues/7', None)] == [('GET', 'htt...: [42]}), ...]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33madd_labels[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33min-progress[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33massignee_ids[39;49;00m[33m'[39;49;00m: [[94m42[39;49;00m]})[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancestor...
+E     
+E     ...Full output truncated, use '-vv' to show
+____________ test_the_default_claimer_claims_and_releases[release] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:2056: in test_the_default_claimer_claims_and_releases
+    check_form(case=case, config=TEMPLATE_CONFIG, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('PUT', 'htt...e_ids': [0]})] == [('GET', 'htt...e_ids': [0]})]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mremove_labels[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33min-progress[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33massignee_ids[39;49;00m[33m'[39;49;00m: [[94m0[39;49;00m]})[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/labels/sff-claim-7?include_ancest...
+E     
+E     ...Full output truncated, use '-vv' to show
+___________ test_template_config_sends_private_token[template-keys] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:2093: in test_template_config_sends_private_token
+    check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+_____ test_template_config_sends_private_token[in_progress_label-omitted] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:2093: in test_template_config_sends_private_token
+    check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1670: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 0, got 2; stderr:
+E     usage: gitlab_wrapper.py [-h] subcommand ...
+E     gitlab_wrapper.py: error: unrecognized arguments: --host build-host-1 --run-id run-0001
+E     
+E   assert 2 == 0
+E    +  where 0 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...': 42, 'username': 'maintainer'}, 'updated_at': '2026-11-10T08:05:00.000Z'}, exit_code=0, config_changes=(), logged=()).exit_code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-0/open-and-unclaimed]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-0/your-claim-re-claimed-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-0/your-claim-completed-posts-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-0/lost-answer-acquired]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-0/force-takes-over]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/legacy-claim-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/your-assignment-without-the-in-progress-label-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/assigned-to-another]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/label-without-an-assignee]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/strict-refuses-your-own-claim]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/another-claimers-label-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/another-run-of-this-host-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-another-claimers-label]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/label-naming-no-claimer-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-a-label-naming-no-claimer]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/lost-race-writes-only-the-create]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/create-error-label-absent]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/claim-not-on-re-read]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/claim-label-not-on-re-read]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-0/open-and-unclaimed]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-0/your-claim-re-claimed-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-0/your-claim-completed-posts-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-0/lost-answer-acquired]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-0/force-takes-over]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/legacy-claim-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[claim-check/exit-0/claimed-by-the-claim-label]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/your-assignment-without-the-in-progress-label-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/assigned-to-another]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/label-without-an-assignee]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[claim-check/exit-0/closed-and-claimed-by-the-claim-label]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/strict-refuses-your-own-claim]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/another-claimers-label-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[claim-check/exit-1/claim-label-read-fails]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/another-run-of-this-host-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-another-claimers-label]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/label-naming-no-claimer-refused]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-a-label-naming-no-claimer]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/lost-race-writes-only-the-create]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/claim-check/exit-0/claimed-by-the-claim-label]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/create-error-label-absent]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/claim-not-on-re-read]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/claim-check/exit-0/closed-and-claimed-by-the-claim-label]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/claim-label-not-on-re-read]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/claim-check/exit-1/claim-label-read-fails]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/your-claim-retired-then-the-issue-cleared]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-claimers-label-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-run-of-this-host-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/label-naming-no-claimer-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/retire-answers-404-writes-nothing-more]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-retires-that-hosts-claim]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-of-another-host-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-without-a-claim-label-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-0/claim-host-label-naming-no-claimer-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/your-claim-retired-then-the-issue-cleared]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-claimers-label-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-run-of-this-host-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/label-naming-no-claimer-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/retire-answers-404-writes-nothing-more]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-retires-that-hosts-claim]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-of-another-host-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-without-a-claim-label-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-0/claim-host-label-naming-no-claimer-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run[release-issue]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_release_given_neither_option_retires_the_claim_of_the_host_name_and_the_unnamed_run[issue/release]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--host/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--host/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--run-id/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[start-issue/--run-id/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--host/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--host/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--run-id/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/start/--run-id/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--host/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--host/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--run-id/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--run-id/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--claim-host/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[release-issue/--claim-host/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--host/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--host/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--run-id/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--run-id/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--claim-host/outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_claimer_id_no_claim_can_record_is_a_usage_error[issue/release/--claim-host/past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_the_claimer_defaults_to_the_host_name_and_the_unnamed_run
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[start-issue-outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[start-issue-past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[issue/start-outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_start_refuses_a_defaulted_host_name_no_claim_can_record[issue/start-past-the-cap]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run[start-issue]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_start_given_neither_option_claims_for_the_host_name_and_the_unnamed_run[issue/start]
+FAILED test/test_github_wrapper_fork_parity.py::test_the_parsers_match_option_by_option[release-issue]
+FAILED test/test_github_wrapper_fork_parity.py::test_the_parsers_match_option_by_option[start-issue]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-configured-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-reclaim-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-reclaim-completes-the-issue]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-another-host-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-another-run-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-label-names-no-claimer-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-create-conflict-another-holds]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-create-error-this-claimer-holds]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-create-error-label-absent]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-legacy-label-alone-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-legacy-assignment-alone-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-legacy-claim-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-own-claim]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-retire-answers-404]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-retires-any-run]
+FAILED test/test_github_wrapper_fork_parity.py::test_the_parsers_match_option_by_option[issue start]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-another-host-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-another-run-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-label-names-no-claimer-refused]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-no-label-writes-nothing]
+FAILED test/test_github_wrapper_fork_parity.py::test_the_parsers_match_option_by_option[issue release]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-another-host-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-label-names-no-claimer-writes-nothing]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[assignee]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[claim-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[closed]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[closed-claim-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[open-unclaimed]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_claim_check_exit_codes[claim-label-read-error]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[assigned-to-another-user]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[re-read-lacks-the-label]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[re-read-lacks-the-assignee]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_issue_start_refusals[re-read-label-names-another-claimer]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[start-run-id-past-the-cap]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[start-host-with-a-space]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[release-host-non-ascii]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[start-host-past-the-cap]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[release-run-id-with-a-line-break]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[start-run-id-with-equals]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_resolve_claimer_defaults
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[release-claim-host-leading-dot]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_defaulted_host_outside_the_grammar_is_refused[outside-the-pattern]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_bad_claimer_value_is_a_usage_error[release-claim-host-past-the-cap]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_defaulted_host_outside_the_grammar_is_refused[past-the-host-cap]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_default_claimer_claims_and_releases[start]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_the_default_claimer_claims_and_releases[release]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_template_config_sends_private_token[template-keys]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_template_config_sends_private_token[in_progress_label-omitted]
+================= 144 failed, 590 passed in 141.04s (0:02:21) =================
+exit=1
