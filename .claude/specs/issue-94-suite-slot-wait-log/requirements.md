@@ -56,9 +56,9 @@ As the capacity rule, I want one record per wait, so that I can judge the waits 
   `label` (`SuiteSlot.label`), `waited_seconds` (a float, the `time.monotonic` difference from the end of the first
   refused pass to the end of the wait), `outcome`, and `pid` (`os.getpid()`). The module SHALL name each field and
   each outcome by a module constant.
-- **AC-1.5** A record SHALL be the JSON encoding of its object followed by one LF, in UTF-8. It SHALL be written with
-  one `os.write` on a descriptor opened for appending in binary mode, so a label that holds a line break or non-ASCII
-  text still yields exactly one line.
+- **AC-1.5** A record SHALL be the JSON encoding of its object, so a label that holds a line break or non-ASCII text
+  still yields exactly one line, followed by one LF, in UTF-8. It SHALL be written with one `os.write` on a descriptor
+  opened for appending in binary mode, so the LF is written as LF on every platform.
 - **AC-1.6** THE module SHALL serialize appends by taking the log lock with `try_lock`, in at most
   `WAIT_LOG_LOCK_ATTEMPTS` attempts spaced `WAIT_LOG_LOCK_POLL_SECONDS` apart. It SHALL NOT lock the wait log or its
   previous generation (DL-002). IF the log lock is not obtained, THEN THE module SHALL append the record without it
@@ -66,10 +66,10 @@ As the capacity rule, I want one record per wait, so that I can judge the waits 
 - **AC-1.7** WHEN the log lock is held and the wait log is at or over `WAIT_LOG_MAX_BYTES`, THE module SHALL first
   replace the wait log into the previous generation with `os.replace` and then append. Only one previous generation
   is kept.
-- **AC-1.8** IF an `OSError` occurs while rotating, THEN THE module SHALL still append. IF one occurs while
-  appending, THEN THE module SHALL drop the record. In both cases THE module SHALL report the error through `logging`
-  at warning level, naming the file, and SHALL NOT raise it or print it. The result of `acquire` (the slot index it
-  returns or the exception it raises) SHALL be the same as it would be without the log.
+- **AC-1.8** IF an `OSError` other than a missing wait log occurs while rotating, THEN THE module SHALL still append.
+  IF one occurs while appending, THEN THE module SHALL drop the record. In both cases THE module SHALL report the error
+  through `logging` at warning level, naming the file, and SHALL NOT raise it or print it. The result of `acquire`
+  (the slot index it returns or the exception it raises) SHALL be the same as it would be without the log.
 - **AC-1.9** THE module docstring SHALL document the wait log in a `WAIT LOG` section. The section SHALL name the
   three files, the fields and the outcomes, and SHALL state that a reader reads the previous generation and then the
   wait log, and skips any line that does not parse as a record.
