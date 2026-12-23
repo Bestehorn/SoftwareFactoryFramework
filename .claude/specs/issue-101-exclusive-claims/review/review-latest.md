@@ -1,23 +1,15 @@
-# Review — issue #101, design iteration 03 (consolidated, delta dc75450..7d37120) — APPROVED
+# Review — issue #101, tasks iteration 01 (consolidated) — APPROVED
 
-| Lane | Iteration | Verdict | A | B | C | D |
-|---|---|---|---|---|---|---|
-| spec-review | 03 | READY | 0 | 0 | 1 | 0 |
-| test-architect | 03 | READY | 0 | 0 | 2 | 0 |
-| standards | 02 | READY | 0 | 0 | 1 | 0 |
-| best-practice | 02 | READY | 0 | 0 | 2 | 0 |
-| security | 02 | READY | 0 | 0 | 2 | 0 |
-| devops | 02 | READY | 0 | 0 | 0 | 1 |
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| spec-review | NOT-READY | 0 | 2 | 3 | 2 |
+| test-architect | NOT-READY | 0 | 1 | 4 | 1 |
 
-Iteration 03 panel per DL-015. Every iteration-01 and iteration-02 B is RESOLVED; the iteration-02 C/D items of the
-four lanes not re-dispatched were checked as landed by spec-review iteration 03 ("Other lanes' iteration-02 C/D
-fixes").
+Applied by the conductor, each as the lane's own proposed edit: spec-review B1 (bad option values moved to T10 and T12
+with the standard-error assertion), B2 (T23 ledger row `enforced`, "closes the 2026-12-04 row in part"), C1 (T3
+recorder answers), C2 (standard-library gates in the Wave 1 and 2 green runs), C3 = test-architect C1 (T4
+`run_together` argv), D1 (gitignore suite), D2 (GraphQL contract captures); test-architect B1 (T12 legacy claim, label
+naming no claimer, release "none" variants), C2 (T9 assignment without the label), C3 (T9 "no request"), C4 (T10
+literal description), D1 (T12 claim-check). tasks.md trimmed under its cap without dropping a task or a criterion.
 
-The three iteration-03 C findings were applied by the conductor as restatements of the test plan:
-
-- spec-review C1 — Testing Strategy names the GitHub golden case "a create error with the label absent on the
-  re-read"; D9 cites "the golden and the GitLab create-error cases".
-- test-architect C1 — the defaults test names an out-of-pattern and an over-cap host.
-- test-architect C2 — P4 names `claimer_host`, `claimer_run` and `claimer_of`.
-
-Design approved at iteration 03 of 4 (DL-020).
+Tasks approved at iteration 01 of 2 (DL-022).

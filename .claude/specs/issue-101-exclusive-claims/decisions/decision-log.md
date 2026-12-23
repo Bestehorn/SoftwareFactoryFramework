@@ -170,3 +170,11 @@
 **Alternatives considered:** the texts in wave 1 (its commit would direct an option the wrappers refuse); two IMPL tasks for the two `ephemeral.py` (the GitLab one would depend on a task of its own wave); the forge race tests as wave-2 TESTs (no local red capture exists for a CI-only suite).
 **Evidence:** test/forge_gitlab/ephemeral.py `_load_reused`, `_REUSED`; test/test_wrapper_verb_instructions.py `ABSENT_ROWS` (`--run-id`); .claude/specs/issue-97-comment-marker/tasks.md Wave 3
 **Artifacts touched:** tasks.md
+
+## DL-022 — 2026-12-23T01:40:00Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** Tasks approved at iteration 01 with every finding applied by the conductor as the lane's own proposed edit; no second tasks pass.
+**Driver:** review/spec-review/tasks-iteration-01.md (0 A, 2 B) and review/test-architect/tasks-iteration-01.md (0 A, 1 B), each B carrying an exact Proposed-edit; coverage 26 of 27 with the one gap closed by test-architect B1's edit.
+**Alternatives considered:** a second tasks iteration (the cap allows it; it would re-check edits worded by the reviewers themselves).
+**Evidence:** review/review-latest.md (tasks iteration 01); tasks.md T9, T10, T12, T23
+**Artifacts touched:** tasks.md, review/review-latest.md

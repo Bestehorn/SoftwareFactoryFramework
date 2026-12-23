@@ -1,21 +1,18 @@
 # Tasks — issue #101: make issue claims exclusive across hosts
 
-Tier: M. Inputs: `requirements.md`, `design.md` (D1 to D10, Testing Strategy, P1 to P5, Files). A test's expected
-label name (`sff-claim-<N>`), description (`host=<h> run=<r>`) and claim record are its own literals, never computed
-by the code under test.
+Tier: M. Inputs: `requirements.md`, `design.md`. Expected label names, descriptions and claim records are the test's
+own literals.
 
-Red for the right reason: a `claim_label.py` copy is loaded by path inside the test body by a helper that first
-asserts the file exists (`src/payload/test/test_github_api_comment_marker.py` `_load_by_path`); a new attribute of an
-existing module (`ms.CLAIM_LABEL_PREFIX`, `_invoke_together`, `run_together`, `resolve_claimer`) is read after an
-`assert hasattr(...)` naming it; a golden or GitLab case is data, red on its exit code (today's parser exits 2 on a
-new option) or on its output, `writes` or requests. No red run fails on collection; an unchanged-behaviour assertion
-that reaches nothing new is green throughout.
+Red for the right reason: a `claim_label.py` copy is loaded by path in the test body after asserting the file exists
+(`test_github_api_comment_marker.py` `_load_by_path`); a new attribute is read after an `assert hasattr(...)`; a
+golden or GitLab case is red on its exit code, output, `writes` or requests. No red run fails on collection.
 
 ## Wave 1 — the claim label module, the steward and the forge harness
 
 Capture, red then green: `python scripts/run_tests.py src/payload/test/test_github_api_claim_label.py
 test/test_github_api_claim_label_properties.py src/payload/test/test_merge_steward.py test/test_forge_support.py
-test/test_forge_gitlab_support.py`; green adds `test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py`.
+test/test_forge_gitlab_support.py`; green adds `test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
+test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py` (the standard-library gates).
 
 - [ ] T1 TEST: both `claim_label.py` copies (parametrized) byte-identical and, by `ast`, importing neither package nor
   anything relative; by examples, `claimer_of(description=description_of(claimer=c)) == c`, `description_of` at both
@@ -30,16 +27,18 @@ test/test_forge_gitlab_support.py`; green adds `test/test_forge_suite_layout.py 
   `-`, one past the cap) refused by `claimer_host` and `claimer_run` and read as none by `claimer_of`; nothing
   generated from `CLAIMER_ID_RE` — Files: `test/test_github_api_claim_label_properties.py` — Depends: none —
   Validates: AC-1.5, UB-6, P4
-- [ ] T3 TEST: `recording_adapter` over both adapters: `issue_release_claim` sends `DELETE /labels/sff-claim-<N>`
-  first, answered `{}` (`http_json`'s answer to a `404` on a `DELETE`), then today's requests in order (GitHub the
-  issue `GET`, the label removal, the assignees' `DELETE` when there are any; GitLab the one `PUT`);
-  `ms.CLAIM_LABEL_PREFIX` equals the literal — Files: `src/payload/test/test_merge_steward.py` — Depends: none —
-  Validates: AC-3.6, UB-5
+- [ ] T3 TEST: each adapter built as `recording_adapter` builds it, its recorder answering the label `DELETE` with `{}`
+  (`http_json`'s answer to a `404`) and the GitHub issue `GET` with assignees, then none: `issue_release_claim` sends
+  `DELETE /labels/sff-claim-<N>` first, then today's requests in order (GitHub the issue `GET`, the label removal, the
+  assignees' `DELETE` when there are any; GitLab the one `PUT`); `ms.CLAIM_LABEL_PREFIX` equals the literal — Files:
+  `src/payload/test/test_merge_steward.py` — Depends: none — Validates: AC-3.6, UB-5
 - [ ] T4 TEST: `_invoke_together` (`test/forge/ephemeral.py` under `forge_ephemeral`), `subprocess.Popen` replaced by
   a recorder as `_fake_subprocess_run` replaces `subprocess.run`: each argv a list, no `shell`, no `env`, every start
   before the first `communicate`, each bounded by `SUBPROCESS_TIMEOUT_SECONDS`, answers in argument order; a start
   raising `OSError` or a `communicate` raising `TimeoutExpired` kills every started process and finishes its
-  `communicate()`, no `wait()`, then raises `ForgeCommandError` — Files: `test/test_forge_support.py` — Depends: none
+  `communicate()`, no `wait()`, then raises `ForgeCommandError`; `SubprocessWrapperRunner.run_together` starts each
+  argument list as `run` starts it (the interpreter, `-X` and the marker, `PRODUCT_WRAPPER`, in the runner's
+  directory) — Files: `test/test_forge_support.py` — Depends: none
   — Validates: AC-1.1
 - [ ] T5 TEST: GitLab's `SubprocessWrapperRunner.run_together`, same recorder: each argument list started as `run`
   starts it, decoded with `STDOUT_ERRORS` and `STDERR_ERRORS`, `Invocation`s in order, the kill-and-finish path —
@@ -57,32 +56,39 @@ test/test_forge_gitlab_support.py`; green adds `test/test_forge_suite_layout.py 
 ## Wave 2 — the claim verbs of both wrappers
 
 Capture, red then green: `python scripts/run_tests.py src/payload/test/test_github_wrapper_compat.py
-test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_compat.py`.
+test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_compat.py`; green adds
+`test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py`.
 
 - [ ] T9 TEST: the golden claim cases, flat and nested (`words`), routes for `issues/get-label`, `issues/create-label`,
   `issues/create-comment` and `issues/delete-label`, `--host`, `--run-id` and `c_only` exactly where D8 says:
   `_start_cases` per D3 — acquire (label, the claim record's literal marked text, issue writes), re-claim writing
   nothing, `--strict`, another holder and a label naming no claimer each with and without `--force`, a lost race, a
   lost answer, a create error with the label absent on the re-read, `exit-0/already-yours-writes-nothing` renamed
-  `exit-1/legacy-claim-refused`, `--force` over a legacy claim, an unverified claim; `_release_cases` per each D4 row
-  and its "none" variants, a retire answering `404` (no further write), the retire before the issue step;
-  `_claim_check_cases` open and closed against the label, the in-progress label and an assignee, and a label read
-  failing other than `404` (exit 1); a bad `--host`, `--run-id` or `--claim-host` exits 2 naming it — Files:
+  `exit-1/legacy-claim-refused`, your assignment without the in-progress label refused with no write, `--force` over a
+  legacy claim, an unverified claim; `_release_cases` per each D4 row and its "none" variants, a retire answering
+  `404` (no further write), the retire before the issue step; `_claim_check_cases` open and closed against the label,
+  the in-progress label and an assignee, and a label read failing other than `404` (exit 1) — Files:
   `src/payload/test/github_wrapper_fixtures.py` — Depends: none — Validates: AC-1.1 to AC-1.5, AC-2.1, AC-2.2, AC-3.1
   to AC-3.5, AC-4.1, UB-1, UB-3, UB-4, UB-6, P2, P3, P5
 - [ ] T10 TEST: D8's defaults, `socket.gethostname` monkeypatched to a fixed name: `resolve_claimer` answers it and
   `unnamed`; a name outside the pattern and one past the host cap each make the start exit 1 naming `--host`, no
-  write; a start and a release given neither option claim and release — Files:
-  `src/payload/test/test_github_wrapper_compat.py` — Depends: none — Validates: AC-1.5, UB-2
+  write; a start given neither option creates the label with the literal description `host=<the fixed name>
+  run=unnamed`, and a release given neither option, reading a label of that description, retires it and exits 0; a
+  value outside the pattern or past its cap given to `--host`, `--run-id` or `--claim-host`, flat and nested, exits 2
+  with `argument <option>:` on standard error and no request — Files: `src/payload/test/test_github_wrapper_compat.py`
+  — Depends: none — Validates: AC-1.5, UB-2, UB-6
 - [ ] T11 TEST: `ParserAddition(spelling, argument, reason)` and `PARSER_ADDITIONS` (`--host`, `--run-id` on both start
   and both release spellings, `--claim-host` on both release spellings); `test_the_parsers_match_option_by_option`
   asserts the product has each and sets it aside, as `_set_deviations_aside` does — Files:
   `test/test_github_wrapper_fork_parity.py` — Depends: none — Validates: AC-1.5, UB-2
-- [ ] T12 TEST: GitLab: `start_exchanges` and the start cases (acquire; re-claim; another holder; create `409`, the
-  re-read naming another; a create error, the re-read naming this claimer; a create error, the label absent);
-  `issue-release` per each D4 row (retire by the read's `id`, then one `PUT` keeping the other assignees' ids, or
-  `[0]`; a retire answering `404`, no further write); `claim_check_cases` with the label; `test_issue_start_refusals`
-  with the label's exchanges; bad option values exit 2; the defaults as T10 — Files:
+- [ ] T12 TEST: GitLab: `start_exchanges` and the start cases (acquire; re-claim; another holder; a label naming no
+  claimer; a legacy claim, the in-progress label alone and the token's user's assignment alone, each refused with no
+  write; create `409`, the re-read naming another; a create error, the re-read naming this claimer; a create error,
+  the label absent); `issue-release` per each D4 row and its "none" variants (retire by the read's `id`, then one
+  `PUT` keeping the other assignees' ids, or `[0]`; a retire answering `404`, no further write); `claim_check_cases`
+  with the label's read in every case and a case claimed by the label alone; `test_issue_start_refusals` with the
+  label's exchanges; a bad `--host`, `--run-id` or `--claim-host` value exits 2 with `argument <option>:` on standard
+  error and no request; the defaults as T10 — Files:
   `src/payload/test/test_gitlab_wrapper_compat.py` — Depends: none — Validates: AC-1.1 to AC-1.5, AC-2.1, AC-2.2,
   AC-3.1 to AC-3.5, AC-4.1, UB-1 to UB-4, UB-6, P2, P3, P5
 - [ ] T13 IMPL: GitHub per D2 (colour, `resolve_claimer`), D3 (`carries_legacy_claim`), D4, D5, D8 (`type`
@@ -99,7 +105,8 @@ test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_wrapper_com
 Capture: red `python scripts/run_tests.py test/test_wrapper_verb_instructions.py`; green adds the unchanged suites
 naming a D10 file: `test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitlab_wrapper.py
 test/test_session_title.py test/test_selection_dependencies.py test/test_release_install_instructions.py
-test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_agent_rule_references.py`.
+test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_agent_rule_references.py
+test/test_setup_prompts_gitignore.py`.
 
 - [ ] T15 TEST: a `PRESENT_ROWS` row per D10 site naming its verb with `--run-id` (start at the claim and re-claim
   sites, the `auto-work.kiro.hook` prompt included; release at the ambiguous-issue, RESOLVE, work-issue Step 8,
@@ -126,10 +133,8 @@ test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test
 
 ## Wave 4 — the forge race tests (the end-to-end check)
 
-No IMPL: they run only in CI's `forge` and `forge-gitlab` jobs, so they are written green and T22 is their capture.
-Local capture, a collection-only check: `python scripts/run_tests.py test/test_forge_suite_layout.py
-test/test_forge_gitlab_layout.py` (each suite collected under its own `pytest.ini` lists the new `test_` functions,
-and `module_problems` holds the module to the suite's layout rules).
+No IMPL: written green, run only by CI's `forge` and `forge-gitlab` jobs (T22). Local capture, collection and layout
+only: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py`.
 
 - [ ] T20 TEST: on `ephemeral_repository`, D9's four tests: `test_concurrent_claimers_leave_one_holder` (fresh issues,
   each started together by several claimers through `run_together`; one exits 0, the others 1 with a claim refusal;
@@ -144,30 +149,19 @@ and `module_problems` holds the module to the suite's layout rules).
 
 ## Final
 
-- [ ] T22 E2E: the `forge` job's `python scripts/run_tests.py --workers 1 test/forge` and the `forge-gitlab` job's
-  `... test/forge_gitlab` (workflow unchanged), green on the pull request's head with T20's and T21's tests run, read
-  through the wrapper — Files: `test/forge/forge_claim_race.py`, `test/forge_gitlab/forge_claim_race.py` (run) —
-  Depends: T20, T21 — Validates: AC-1.1, P1
+- [ ] T22 E2E: the `forge` and `forge-gitlab` jobs (workflow unchanged) green on the pull request's head with T20's
+  and T21's tests run, read through the wrapper — Depends: T20, T21 — Validates: AC-1.1, P1
 - [ ] T23 DOCS: one line under the wrappers in `docs/forLLMConsumption.md` (`claim_label.py` in both packages, the
   claim label `sff-claim-<N>` as the arbiter, `--host`, `--run-id`, `--claim-host`), the map under its cap; from the
   worktree `python scripts/memory_compile.py ledger add --subject "gitlab_api issue claim" --finding "issue release
-  unassigned every assignee; it now keeps the others" --evidence "issue-101 design.md D4" --why "fixed by #101's
-  release issue step" --status "promoted #101"`; capture `python scripts/run_tests.py
-  test/test_instruction_corpus_budget.py test/test_github_wrapper_contract.py test/test_gitlab_wrapper_contract.py` —
+  unassigned every assignee; it now keeps the others" --evidence "issue-101 design.md D4" --why "closes the 2026-12-04
+  row in part" --status "enforced src/payload/test/test_gitlab_wrapper_compat.py"`; capture `python
+  scripts/run_tests.py test/test_instruction_corpus_budget.py test/test_github_wrapper_contract.py
+  test/test_gitlab_wrapper_contract.py test/test_github_graphql_contract.py test/test_gitlab_graphql_contract.py` —
   Files: `docs/forLLMConsumption.md`, `docs/findings-ledger.md` (by the tool) — Depends: T13, T14 — Documents: D2, D4
 
 ## Coverage
 
-| Criterion | TEST tasks |
-|---|---|
-| AC-1.1 | T4, T5, T9, T12, T20, T21 |
-| AC-1.2, AC-1.3, AC-1.4, AC-2.1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-4.1 | T9, T12, T20, T21 |
-| AC-1.5 | T1, T2, T9, T10, T11, T12 |
-| AC-2.2, AC-3.3, UB-1, UB-3, UB-4, P3, P5 | T9, T12 |
-| AC-3.6, UB-5 | T1, T3 |
-| AC-5.1, AC-5.2 | T15 |
-| UB-2 | T10, T11, T12 |
-| UB-6 | T1, T2, T9, T12 |
-| P1 | T20, T21 |
-| P2 | T9, T12, T20, T21 |
-| P4 | T2 |
+AC-1.1: T4, T5, T9, T12, T20, T21. AC-1.2–1.4, AC-2.1, AC-3.1, 3.2, 3.4, 3.5, AC-4.1: T9, T12, T20, T21. AC-1.5:
+T1, T2, T9–T12. AC-2.2, AC-3.3, UB-1, UB-3, UB-4, P3, P5: T9, T12. AC-3.6, UB-5: T1, T3. AC-5.1, AC-5.2: T15. UB-2:
+T10–T12. UB-6: T1, T2, T9, T10, T12. P1: T20, T21. P2: T9, T12, T20, T21. P4: T2.
