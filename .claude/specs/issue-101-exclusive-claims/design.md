@@ -264,8 +264,9 @@ run would be refused (AC-3.6).
   `start-issue/exit-0/already-yours-writes-nothing` becomes `start-issue/exit-1/legacy-claim-refused`; new cases follow
   D3's and D4's rows and AC-1.5, for the flat and the nested spellings (`words`).
 - The defaults, which no `GoldenCase` can fix: `test_github_wrapper_compat.py` and `test_gitlab_wrapper_compat.py`
-  monkeypatch `socket.gethostname` to a fixed name; `resolve_claimer` answers that host and `unnamed`, an invalid name
-  is refused naming `--host`, and one start and one release given neither option claim and release (UB-2).
+  monkeypatch `socket.gethostname` to a fixed name; `resolve_claimer` answers that host and `unnamed`, a name outside
+  the pattern and a name over the host cap are each refused naming `--host`, and one start and one release given
+  neither option claim and release (UB-2).
 - `test/test_wrapper_verb_instructions.py`: the `ABSENT_ROWS` row `(STEP_6_CLAUDE, "--run-id")`, whose premise is that
   no wrapper has a `--run-id` option, goes, since the release verbs now take one (D10 puts it into Step 6); the
   `remove-label` row stays; the `PRESENT_ROWS` row `(STEP_6_CLAUDE, "issue label-remove")` becomes
@@ -291,7 +292,7 @@ jobs, which already run the whole directory (`python scripts/run_tests.py --work
   limit included, fails the test naming it; the claim label, read through `call`, names the winner; the issue carries
   the in-progress label and the login; its comments, re-read (bounded) until a claim record comment appears, hold one,
   marked, naming the winner (AC-1.1 to AC-1.3, AC-2.1). A loser may be refused at D3 step 4 or step 5: step 5's
-  branches are proven by the golden lost-race and the GitLab create-error cases, and that no loser posts a claim record
+  branches are proven by the golden and the GitLab create-error cases, and that no loser posts a claim record
   comment by the golden `writes` (P2). The race's issues and claimers stay within GitHub's secondary rate limits
   (docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
 - `test_the_holder_reclaims_and_others_are_refused`: the holder's re-run exits 0 and posts nothing; another claimer's
@@ -346,7 +347,8 @@ steward:  delete sff-claim-N (404 ok) -> today's label and assignee removal
 - Golden start cases (`github_wrapper_fixtures.py` `_start_cases`, run by `test_github_wrapper_compat.py`): acquire,
   idempotent re-claim, `--strict`, another holder with and without `--force`, a label naming no claimer with and
   without `--force` (exit 1, no write), a lost race (create error, the re-read names another), a lost answer (the
-  re-read names this claimer), a legacy claim refused, `--force` over a legacy claim, an unverified claim — AC-1.2 to
+  re-read names this claimer), a create error with the label absent on the re-read (exit 1, the create's error, no
+  comment and no issue write), a legacy claim refused, `--force` over a legacy claim, an unverified claim — AC-1.2 to
   AC-1.4, AC-2.1, AC-2.2, UB-3.
 - Golden release cases (`_release_cases`): each row of D4, its "none" variants included, and a retire answering `404`
   (no further write), the retire written before the issue step — AC-3.1 to AC-3.5, UB-4.
@@ -395,8 +397,11 @@ repositories and projects; no step is a person's.
 | P1 | Concurrent starts of one issue: exactly one exits 0, and the label names it | example, repeated | forge |
 | P2 | A refused start or release writes nothing, a refused create aside | example | golden `writes`, GitLab, forge |
 | P3 | A release retires before it clears the issue | example | golden write order |
-| P4 | `claimer_of(description_of(c)) == c` for valid `c`; invalid ids refused | property | `hypothesis` (`test/`) |
+| P4 | Round trip of every valid claimer; an invalid or over-cap id refused, read as none | property | `hypothesis` |
 | P5 | claim-check exits 3 iff open with no claim label, in-progress label or assignee | examples | golden, GitLab |
+
+P4 is `claimer_of(description_of(c)) == c` for every valid `c`, and an id outside the pattern or over its cap refused
+by `claimer_host` and `claimer_run` and read as no claimer by `claimer_of`; its module is under `test/`.
 
 ## Security Considerations
 

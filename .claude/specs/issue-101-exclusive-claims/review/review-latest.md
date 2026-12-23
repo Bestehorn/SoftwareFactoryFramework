@@ -1,27 +1,23 @@
-# Review — issue #101, design iteration 02 (consolidated, delta fc81e98..5856347)
+# Review — issue #101, design iteration 03 (consolidated, delta dc75450..7d37120) — APPROVED
 
-| Lane | Verdict | A | B | C | D |
-|---|---|---|---|---|---|
-| spec-review | READY | 0 | 0 | 1 | 1 |
-| test-architect | NOT-READY | 0 | 2 | 5 | 1 |
-| standards | READY | 0 | 0 | 1 | 0 |
-| best-practice | READY | 0 | 0 | 2 | 0 |
-| security | READY | 0 | 0 | 2 | 0 |
-| devops | READY | 0 | 0 | 0 | 1 |
-| **Total** | **NOT-READY** | **0** | **2** | **11** | **3** |
+| Lane | Iteration | Verdict | A | B | C | D |
+|---|---|---|---|---|---|---|
+| spec-review | 03 | READY | 0 | 0 | 1 | 0 |
+| test-architect | 03 | READY | 0 | 0 | 2 | 0 |
+| standards | 02 | READY | 0 | 0 | 1 | 0 |
+| best-practice | 02 | READY | 0 | 0 | 2 | 0 |
+| security | 02 | READY | 0 | 0 | 2 | 0 |
+| devops | 02 | READY | 0 | 0 | 0 | 1 |
 
-Every iteration-01 finding is RESOLVED in all six lanes; nothing was rejected (DL-010 to DL-014).
+Iteration 03 panel per DL-015. Every iteration-01 and iteration-02 B is RESOLVED; the iteration-02 C/D items of the
+four lanes not re-dispatched were checked as landed by spec-review iteration 03 ("Other lanes' iteration-02 C/D
+fixes").
 
-Open B (fix in iteration 03 by restating test text):
+The three iteration-03 C findings were applied by the conductor as restatements of the test plan:
 
-- test-architect B9 — AC-3.1's "a retire answering 404 writes nothing more" has a GitHub golden case only; add the
-  GitLab release case.
-- test-architect B10 — AC-5.2's "release after the close" has no order check; add one in the pattern of
-  `test_the_housekeeping_agent_tries_the_wrapper_before_a_cli`.
+- spec-review C1 — Testing Strategy names the GitHub golden case "a create error with the label absent on the
+  re-read"; D9 cites "the golden and the GitLab create-error cases".
+- test-architect C1 — the defaults test names an out-of-pattern and an over-cap host.
+- test-architect C2 — P4 names `claimer_host`, `claimer_run` and `claimer_of`.
 
-Conductor's calls on the C/D findings: apply each restatement (spec-review C1 as residual R8 and D1; test-architect
-C1–C5 and D1 — C5 is a `prompts/setup-kiro.txt` site, decide it with the spec-review lane's B3 precedent; standards C4;
-best-practice C1–C2; security C3–C4; devops D2). Residuals stay ≤ 10 lines — merge or shorten wording, never drop one.
-
-Iteration 03 panel: test-architect (open B) and spec-review (consistency of all changes); the other four lanes are
-READY with no open A or B, and their C/D items are restatements in text they already passed (DL-015).
+Design approved at iteration 03 of 4 (DL-020).

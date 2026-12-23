@@ -154,3 +154,11 @@
 **Alternatives considered:** `kill` then `wait()` (the documentation: "After a call to communicate() raises TimeoutExpired, do not call wait()").
 **Evidence:** docs.python.org/3/library/subprocess.html `Popen.communicate`; test/forge/ephemeral.py `_invoke` (`subprocess.run` bounded by `SUBPROCESS_TIMEOUT_SECONDS`)
 **Artifacts touched:** design.md
+
+## DL-020 — 2026-12-23T00:45:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design approved at iteration 03: every lane READY with 0 A and 0 B; the three iteration-03 C findings applied by the conductor as test-plan restatements.
+**Driver:** review/spec-review/iteration-03.md and review/test-architect/iteration-03.md verdict lines (READY, 0 A, 0 B); the four other lanes READY at iteration 02.
+**Alternatives considered:** a fourth iteration for three C restatements (the cap allows it; C findings do not gate).
+**Evidence:** review/review-latest.md (iteration 03)
+**Artifacts touched:** design.md (Testing Strategy, D8 defaults bullet, D9, Correctness Properties P4), review/review-latest.md
