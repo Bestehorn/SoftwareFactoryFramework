@@ -136,13 +136,13 @@ test/test_setup_prompts_gitignore.py`.
 No IMPL: written green, run only by CI's `forge` and `forge-gitlab` jobs (T22). Local capture, collection and layout
 only: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py`.
 
-- [ ] T20 TEST: on `ephemeral_repository`, D9's four tests: `test_concurrent_claimers_leave_one_holder` (fresh issues,
+- [x] T20 TEST: on `ephemeral_repository`, D9's four tests: `test_concurrent_claimers_leave_one_holder` (fresh issues,
   each started together by several claimers through `run_together`; one exits 0, the others 1 with a claim refusal;
   the label, read with `call`, names the winner; the issue carries the in-progress label and the login; one marked
   claim record naming the winner, re-read bounded), `test_the_holder_reclaims_and_others_are_refused`,
   `test_retire_by_host`, `test_claim_check_counts_the_claim_label` — Files: `test/forge/forge_claim_race.py` —
   Depends: T8, T13 — Validates: AC-1.1 to AC-1.4, AC-2.1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-4.1, P1, P2
-- [ ] T21 TEST: the same four on `ephemeral_project` in GitLab's spellings (`issue start|release|claim-check`,
+- [x] T21 TEST: the same four on `ephemeral_project` in GitLab's spellings (`issue start|release|claim-check`,
   `call plan#retrieve-a-project-label`, `call plan#create-a-project-label`) — Files:
   `test/forge_gitlab/forge_claim_race.py` — Depends: T8, T14 — Validates: AC-1.1 to AC-1.4, AC-2.1, AC-3.1, AC-3.2,
   AC-3.4, AC-3.5, AC-4.1, P1, P2
