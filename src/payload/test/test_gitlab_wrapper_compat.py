@@ -47,8 +47,10 @@ pauses its ``sleep`` records, so no real time passes.
 The settings and the token (issue #91, design D3, D7, D9; AC-5.6, AC-6.3, AC-7.3): the wrapper takes its token from
 ``credentials/gitlab-pat.txt`` when that file holds one, with or without ``config/framework.json``, and never sends the
 token of a ``config/gitlab.json`` beside it; a legacy ``config/gitlab.json`` that git ignores still serves, its
-``token_type`` included; a settings error (an unknown ``gitlab.speed``) exits 1 naming the key and the file; and
-``gitlab.token_type`` in ``config/framework.local.json`` selects the credential header.
+``token_type`` included, and one whose ``token_type`` is none of the three exits 1 naming ``gitlab.token_type`` and
+the file, sending nothing (UB-5, verifier refutation R8); a settings error (an unknown ``gitlab.speed``) exits 1
+naming the key and the file; and ``gitlab.token_type`` in ``config/framework.local.json`` selects the credential
+header.
 
 The in-process tests write their config with ``gitlab_wrapper_fixtures.write_config`` into ``tmp_path``, the working
 directory by ``monkeypatch.chdir``: ``hostname``, ``project_id`` and ``in_progress_label`` under ``gitlab`` in
@@ -2456,6 +2458,7 @@ def test_script_without_config_exits_1(tmp_path: Path) -> None:
 
 TOKEN_TYPE_BEARER = "bearer"  # a token_type value, not a secret
 TOKEN_TYPE_JOB = "job"  # a token_type value, not a secret
+TOKEN_TYPE_UNKNOWN = "oauth"  # a token_type value none of the three, not a secret
 BEARER_PREFIX = "Bearer "
 CredentialHeaders = Tuple[Optional[str], Optional[str], Optional[str]]
 # What each token type sends in PRIVATE-TOKEN, Authorization and JOB-TOKEN, in that order (issue #13 design.md D4
@@ -2533,6 +2536,31 @@ def test_a_legacy_gitlab_json_still_serves(
         assert credentials_sent(request=request) == expected, (
             f"{request.method} {request.url} carries the token of {LEGACY_FILE} as its token_type {token_type!r} says"
         )
+
+
+def test_a_legacy_gitlab_json_with_an_unknown_token_type_exits_1(
+    ignored_project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    """Verifier refutation R8, AC-5.6, UB-5 (design D3, D7, D9 `_token_type`): in legacy mode a config/gitlab.json that
+    git ignores and whose ``token_type`` is none of ``private``, ``bearer`` and ``job`` is refused as it is today:
+    exit 1, no request sent (so its token goes nowhere) and nothing printed, and the log names ``gitlab.token_type``
+    and config/gitlab.json, never the token."""
+    write_json(path=ignored_project / LEGACY_FILE, content=config_with(changes={FIELD_TOKEN_TYPE: TOKEN_TYPE_UNKNOWN}))
+    # Answered, so a request the refusal must not send is recorded and named here, not raised by the fake host.
+    fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record())
+    code = main_exit_code(wrapper=load_wrapper(), argv=["issue", "show", str(IID)])
+    captured = capsys.readouterr()
+    assert code == EXIT_API_ERROR, (
+        f"a legacy token_type {TOKEN_TYPE_UNKNOWN!r} exits {EXIT_API_ERROR}, got {code}; stderr:\n{captured.err}"
+    )
+    assert [(request.method, request.url) for request in fake_gitlab.requests] == [], (
+        f"a refused token_type of {LEGACY_FILE} sends no request, so its token reaches no header"
+    )
+    assert captured.out == "", f"a refusal prints nothing on standard output:\n{captured.out}"
+    logged = caplog.text.replace(BACKSLASH, SLASH)
+    for text in (KEY_GITLAB_TOKEN_TYPE, LEGACY_FILE):
+        assert text in logged, f"the logged refusal names {text!r}:\n{caplog.text}"
+    assert TOKEN not in caplog.text, "the logged refusal never holds the token"
 
 
 def test_a_settings_error_exits_1(

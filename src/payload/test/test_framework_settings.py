@@ -10,7 +10,8 @@ that assertion and never at collection.
 Isolation: every row works under ``tmp_path``. The CLI runs in-process (``main(argv=...)`` under
 ``monkeypatch.chdir``) or as a ``sys.executable`` child bounded by ``CHILD_TIMEOUT_SECONDS``. The seams are context
 managers that delegate to the real call: ``recording_processes`` records every ``subprocess.run`` call and every
-process started, ``recording_file_calls`` every ``os.replace`` and every ``tempfile.mkstemp``. The git fixtures pass
+process started, ``recording_file_calls`` every ``os.replace`` and every ``tempfile.mkstemp``, ``recording_opens``
+every path given to ``Path.read_bytes``, ``Path.open`` or ``open``. The git fixtures pass
 ``IDENTITY`` whole, as ``test_merge_steward.py`` does, with the variables that point git at another repository
 removed from the environment. Every row that puts a token in ``config/gitlab.json`` works in a directory initialised
 as its own git repository whose ``.gitignore`` names that file, except the AC-6.2 rows: outside a repository of its
@@ -26,6 +27,7 @@ Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py``
 from __future__ import annotations
 
 import ast
+import builtins
 import contextlib
 import importlib.util
 import itertools
@@ -39,7 +41,7 @@ import tempfile
 import time
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Set, Tuple
 
 import pytest
 
@@ -80,6 +82,9 @@ TRUNK_ORIGIN_PROJECT = f"{TRUNK_REF}:{PROJECT_FILE}"
 TRUNK_ORIGIN_DELIVERY = f"{TRUNK_REF}:{DELIVERY_FILE}"
 #: The object names one `git cat-file --batch` reads for a trunk read (design D6 step 4).
 TRUNK_OBJECT_NAMES = frozenset({TRUNK_REF, TRUNK_ORIGIN_PROJECT, TRUNK_ORIGIN_DELIVERY})
+#: The trunk ref when `delivery.trunk` is `develop` (AC-4.1: the ref is built from `delivery.trunk`).
+DEVELOP_REF = "refs/remotes/origin/develop"
+DEVELOP_ORIGIN_PROJECT = f"{DEVELOP_REF}:{PROJECT_FILE}"
 BARE_NAME = "remote.git"
 WORK_NAME = "work"
 
@@ -89,6 +94,7 @@ CAT_FILE_BATCH = [GIT_PROGRAM, "cat-file", "--batch"]
 FIRST_COMMIT_MESSAGE = "Add the settings"
 SECOND_COMMIT_MESSAGE = "Change the settings"
 TRACKED_COMMIT_MESSAGE = "Track the GitLab settings"
+DEVELOP_COMMIT_MESSAGE = "Change the settings on develop"
 #: Hooks off for every git call the fixtures make, as `test_merge_steward.py` does: a machine-wide hooks directory
 #: would otherwise run, or wait for input, on each commit and push.
 NO_HOOKS = tempfile.mkdtemp(prefix="framework-settings-test-nohooks-")
@@ -133,6 +139,8 @@ ATTRIBUTE_POPEN = "Popen"
 ATTRIBUTE_REPLACE = "replace"
 ATTRIBUTE_SLEEP = "sleep"
 ATTRIBUTE_MKSTEMP = "mkstemp"
+ATTRIBUTE_READ_BYTES = "read_bytes"
+ATTRIBUTE_OPEN = "open"
 # A replace that Windows refuses while another process holds the target open (CPython issue 90161): how often it is
 # refused before it succeeds, how often the accessor tries it in all, and the text of the refusal.
 TRANSIENT_REFUSALS = 2
@@ -194,6 +202,7 @@ MODE_DIRECT = "direct"
 MODE_QUEUE = "queue"
 VERIFICATION_WATCHER = "watcher"
 HOST_GITLAB = "gitlab"
+HOST_GITHUB = "github"
 TOKEN_TYPE_PRIVATE = "private"
 TOKEN_TYPE_BEARER = "bearer"
 TOKEN_TYPE_JOB = "job"
@@ -214,6 +223,8 @@ NEGATIVE_INTEGER_TEXT = "-1"
 UNPARSABLE_INTEGER = "four"
 TRUE_TEXT = "true"
 FALSE_TEXT = "false"
+#: AC-3.4: texts a boolean key refuses; only `true` and `false` parse.
+NOT_BOOLEAN_TEXTS = ("yes", "True", "1")
 REFERENCE_WORD = "refs"
 REFERENCE_LIST_TEXT = '["refs"]'
 NOT_AN_OBJECT = "x"
@@ -256,6 +267,10 @@ MIGRATE_WORD = "migrate"
 GET_BATCH_SIZE_LINE = f"{BATCH_SIZE_VALUE} ({PROJECT_FILE})"
 GET_MERGE_DEFAULT_LINE = f'"{MODE_DIRECT}" ({ORIGIN_DEFAULT})'
 GET_MERGE_TRUNK_LINE = f'"{MODE_STEWARD}" ({TRUNK_ORIGIN_PROJECT})'
+GET_MERGE_DEVELOP_LINE = f'"{MODE_STEWARD}" ({DEVELOP_ORIGIN_PROJECT})'
+LINE_WROTE_PROJECT = f"wrote {PROJECT_FILE}"
+LINE_DELETED_DELIVERY = f"deleted {DELIVERY_FILE}"
+NO_OUTPUT = ""
 
 # --- The schema document ------------------------------------------------------------------------------------------
 FIELD_KEY = "key"
@@ -378,6 +393,12 @@ LEGACY_GITLAB_PROJECT_VALUES: Dict[str, object] = {
 }
 LEGACY_GITLAB_VALUES: Dict[str, object] = {**LEGACY_GITLAB_PROJECT_VALUES, KEY_TOKEN_TYPE: TOKEN_TYPE_BEARER}
 LEGACY_GITLAB_WITH_TOKEN_VALUES: Dict[str, object] = {**LEGACY_GITLAB_VALUES, PATH_GITLAB_TOKEN: TEST_TOKEN}
+#: A GitHub project's `config/delivery.json`: no GitLab file and no GitLab token beside it.
+GITHUB_DELIVERY_VALUES: Dict[str, object] = {
+    KEY_MERGE: MODE_STEWARD,
+    KEY_HOST: HOST_GITHUB,
+    KEY_BATCH_SIZE: BATCH_SIZE_VALUE,
+}
 
 
 # --- Documents and files --------------------------------------------------------------------------------------------
@@ -615,6 +636,18 @@ def pushed_checkout(*, base: Path, files: Mapping[str, bytes], ignored: Sequence
     return work
 
 
+def push_branch(*, work: Path, branch: str, files: Mapping[str, bytes], message: str) -> None:
+    """Commit `files` on the new branch `branch` of `work` and push it to `origin`, so that
+    `refs/remotes/origin/<branch>` is that commit while `refs/remotes/origin/main` stays where it was."""
+    git(cwd=work, args=["checkout", "-q", "-b", branch])
+    for relative, data in files.items():
+        write_bytes(path=work / relative, data=data)
+    git(cwd=work, args=["add", "-A"])
+    git(cwd=work, args=["commit", "-q", "-m", message])
+    git(cwd=work, args=["push", "-q", REMOTE_ORIGIN, branch])
+    git(cwd=work, args=["fetch", "-q", REMOTE_ORIGIN])
+
+
 # --- Seams ----------------------------------------------------------------------------------------------------------
 
 
@@ -710,6 +743,45 @@ def recording_file_calls() -> Iterator[FileCallRecord]:
     finally:
         setattr(os, ATTRIBUTE_REPLACE, original_replace)
         setattr(tempfile, ATTRIBUTE_MKSTEMP, original_mkstemp)
+
+
+class OpenRecord:
+    """Every path given to `Path.read_bytes`, `Path.open` or `open` while `recording_opens` is active."""
+
+    def __init__(self) -> None:
+        self.paths: List[Path] = []
+
+    def opened(self) -> Set[Path]:
+        """The paths recorded, resolved."""
+        return {path.resolve() for path in self.paths}
+
+
+@contextlib.contextmanager
+def recording_opens() -> Iterator[OpenRecord]:
+    """Record every file opened through `Path.read_bytes`, `Path.open` or `open`, delegating each to the real one."""
+    record = OpenRecord()
+    original_read_bytes: Callable[..., bytes] = Path.read_bytes
+    original_path_open: Callable[..., Any] = Path.open
+    original_open: Callable[..., Any] = builtins.open
+
+    def spy_read_bytes(self: Path) -> bytes:
+        record.paths.append(self)
+        return original_read_bytes(self)
+
+    def spy_path_open(self: Path, *args: Any, **kwargs: Any) -> Any:
+        record.paths.append(self)
+        return original_path_open(self, *args, **kwargs)
+
+    def spy_open(file: Any, *args: Any, **kwargs: Any) -> Any:
+        if isinstance(file, (str, bytes, os.PathLike)):
+            record.paths.append(Path(os.fsdecode(file)))
+        return original_open(file, *args, **kwargs)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=Path, name=ATTRIBUTE_READ_BYTES, value=spy_read_bytes)
+        patch.setattr(target=Path, name=ATTRIBUTE_OPEN, value=spy_path_open)
+        patch.setattr(target=builtins, name=ATTRIBUTE_OPEN, value=spy_open)
+        yield record
 
 
 def object_names(*, run: RecordedRun) -> FrozenSet[str]:
@@ -935,6 +1007,21 @@ REFUSED_MIGRATION_CASES = (
         (KEY_TOKEN_TYPE,),
         id="the-run-would-change-the-token-type",
     ),
+)
+
+#: AC-3.1 (verifier R6): a new file whose JSON is no object, (the file, the value it holds).
+NON_OBJECT_NEW_FILE_CASES = (
+    pytest.param(PROJECT_FILE, [], id="project-file-an-array"),
+    pytest.param(PROJECT_FILE, NOT_AN_OBJECT, id="project-file-a-string"),
+    pytest.param(MACHINE_FILE, [], id="machine-file-an-array"),
+    pytest.param(MACHINE_FILE, NOT_AN_OBJECT, id="machine-file-a-string"),
+)
+
+#: AC-5.3 (verifier R5): an old file whose JSON is no object, (the file, its namespace, a key of it, the value).
+NON_OBJECT_OLD_FILE_CASES = (
+    pytest.param(DELIVERY_FILE, NAMESPACE_DELIVERY, KEY_MERGE, [], id="delivery-json-an-array"),
+    pytest.param(DELIVERY_FILE, NAMESPACE_DELIVERY, KEY_MERGE, NOT_AN_OBJECT, id="delivery-json-a-string"),
+    pytest.param(GITLAB_FILE, NAMESPACE_GITLAB, KEY_HOSTNAME, [], id="gitlab-json-an-array"),
 )
 
 
@@ -1167,6 +1254,29 @@ def test_check_lists_every_problem_and_writes_nothing(tmp_path: Path) -> None:
     assert DELIVERY_FILE in done.stdout, describe(done=done)
 
 
+@pytest.mark.parametrize(("relative", "document"), NON_OBJECT_NEW_FILE_CASES)
+def test_a_new_file_holding_no_object_is_refused_by_check_and_read(
+    relative: str,
+    document: object,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-3.1, AC-3.2 (verifier R6): a project or machine file whose JSON is an array or a string is no settings file
+    at its defaults: `check` exits 1 naming it and writes nothing, and `read_settings` raises naming it."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    write_json(path=tmp_path / relative, document=document)
+    before = snapshot(root=tmp_path)
+    code = run_main(accessor=accessor, root=tmp_path, argv=[CMD_CHECK], monkeypatch=monkeypatch)
+    assert code == EXIT_SETTINGS_ERROR, f"check passed a {relative} holding {document!r}"
+    assert relative in caplog.text, caplog.text
+    assert snapshot(root=tmp_path) == before
+    with pytest.raises(accessor.SettingsError) as caught:
+        accessor.read_settings(root=tmp_path)
+    assert relative in str(caught.value), str(caught.value)
+
+
 def test_set_writes_the_scoped_file_and_keeps_other_members(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-3.3: the scoped file, created with its enclosing objects; every other member kept; the value parsed by
     kind; exit 0."""
@@ -1229,6 +1339,28 @@ def test_a_refused_set_leaves_both_files_unchanged(
     assert code == EXIT_SETTINGS_ERROR
     for fragment in named:
         assert fragment in caplog.text, f"{fragment!r} is not named: {caplog.text}"
+    assert snapshot(root=tmp_path) == before
+
+
+@pytest.mark.parametrize("text", NOT_BOOLEAN_TEXTS)
+def test_set_refuses_a_boolean_text_other_than_true_or_false(
+    text: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-3.4 (verifier R7): `set` of a boolean key to a text that is neither `true` nor `false` names the key,
+    exits 1 and leaves the project file byte-for-byte unchanged."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    write_json(path=tmp_path / PROJECT_FILE, document=with_comment(document=nested(pairs={KEY_MERGE: MODE_STEWARD})))
+    before = snapshot(root=tmp_path)
+    code = run_main(
+        accessor=accessor, root=tmp_path, argv=[CMD_SET, KEY_PARALLEL_TRAINS, text], monkeypatch=monkeypatch
+    )
+    assert code == EXIT_SETTINGS_ERROR, f"set {KEY_PARALLEL_TRAINS} {text!r} was accepted"
+    assert KEY_PARALLEL_TRAINS in caplog.text, caplog.text
+    assert snapshot(root=tmp_path) == before
+    with pytest.raises(accessor.SettingsError) as caught:
+        accessor.set_value(root=tmp_path, key=KEY_PARALLEL_TRAINS, text=text)
+    assert KEY_PARALLEL_TRAINS in str(caught.value), str(caught.value)
     assert snapshot(root=tmp_path) == before
 
 
@@ -1409,6 +1541,60 @@ def test_trunk_reads_the_project_layer_from_the_remote_ref(
     assert listing[KEY_MERGE] == {FIELD_VALUE: MODE_STEWARD, FIELD_ORIGIN: TRUNK_ORIGIN_PROJECT}
     assert listing[KEY_TOKEN_TYPE] == {FIELD_VALUE: TOKEN_TYPE_BEARER, FIELD_ORIGIN: MACHINE_FILE}
     assert run_main(accessor=accessor, root=work, argv=[CMD_CHECK, OPT_TRUNK], monkeypatch=monkeypatch) == EXIT_OK
+
+
+def test_check_trunk_judges_the_trunk_copy_not_the_checkouts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-4.1, AC-3.2 (verifier R1): the trunk's committed `config/framework.json` holds a refused value and the
+    checkout's copy is valid: `check` exits 0, `check --trunk` exits 1 naming the trunk blob and the key."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    work = pushed_checkout(
+        base=tmp_path,
+        files={PROJECT_FILE: json_bytes(document=nested(pairs={KEY_MERGE: MODE_QUEUE}))},
+        ignored=(MACHINE_FILE,),
+    )
+    write_json(path=work / PROJECT_FILE, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    assert run_main(accessor=accessor, root=work, argv=[CMD_CHECK], monkeypatch=monkeypatch) == EXIT_OK
+    caplog.clear()
+    code = run_main(accessor=accessor, root=work, argv=[CMD_CHECK, OPT_TRUNK], monkeypatch=monkeypatch)
+    assert code == EXIT_SETTINGS_ERROR, "check --trunk judged the checkout's valid copy, not the trunk's"
+    assert TRUNK_ORIGIN_PROJECT in caplog.text and KEY_MERGE in caplog.text, caplog.text
+    with pytest.raises(accessor.SettingsError) as caught:
+        accessor.check_files(root=work, trunk=True)
+    assert TRUNK_ORIGIN_PROJECT in str(caught.value), str(caught.value)
+
+
+def test_trunk_reads_the_branch_delivery_trunk_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-4.1 (verifier R2): with `delivery.trunk` set to `develop` in the checkout, `--trunk` reads
+    `refs/remotes/origin/develop`, never `refs/remotes/origin/main`, whose `delivery.merge` differs."""
+    accessor = load_accessor()
+    work = pushed_checkout(
+        base=tmp_path,
+        files={PROJECT_FILE: json_bytes(document=nested(pairs={KEY_MERGE: MODE_DIRECT}))},
+        ignored=(MACHINE_FILE,),
+    )
+    develop_pairs = {KEY_MERGE: MODE_STEWARD, KEY_TRUNK: BRANCH_DEVELOP}
+    push_branch(
+        work=work,
+        branch=BRANCH_DEVELOP,
+        files={PROJECT_FILE: json_bytes(document=nested(pairs=develop_pairs))},
+        message=DEVELOP_COMMIT_MESSAGE,
+    )
+    write_json(path=work / PROJECT_FILE, document=nested(pairs={KEY_TRUNK: BRANCH_DEVELOP}))
+    local = accessor.read_settings(root=work)
+    assert local.value(key=KEY_TRUNK) == BRANCH_DEVELOP
+    assert local.value(key=KEY_MERGE) == MODE_DIRECT
+    settings = accessor.read_settings(root=work, trunk=True)
+    assert settings.value(key=KEY_MERGE) == MODE_STEWARD, f"read {settings.origin(key=KEY_MERGE)}"
+    assert settings.origin(key=KEY_MERGE) == DEVELOP_ORIGIN_PROJECT
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=work, argv=[CMD_GET, KEY_MERGE, OPT_TRUNK], monkeypatch=monkeypatch)
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_MERGE_DEVELOP_LINE]
 
 
 def test_a_missing_trunk_ref_is_an_error_naming_it(
@@ -1611,6 +1797,59 @@ def test_a_broken_old_file_fails_only_its_namespace(tmp_path: Path) -> None:
     assert gitlab_read.value(key=KEY_HOSTNAME) == GITLAB_HOSTNAME
 
 
+@pytest.mark.parametrize(("relative", "namespace", "key", "document"), NON_OBJECT_OLD_FILE_CASES)
+def test_an_old_file_holding_no_object_fails_a_read_of_its_namespace(
+    relative: str,
+    namespace: str,
+    key: str,
+    document: object,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """AC-5.3 (verifier R5): an old file whose JSON is an array or a string is not read as an empty file: `get` of a
+    key of its namespace exits 1 naming the file and prints no value, and `read_settings` of that namespace raises
+    naming it."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    write_json(path=tmp_path / relative, document=document)
+    before = snapshot(root=tmp_path)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=tmp_path, argv=[CMD_GET, key], monkeypatch=monkeypatch)
+    assert code == EXIT_SETTINGS_ERROR, f"get {key} read a {relative} holding {document!r} as an empty file"
+    assert capsys.readouterr().out == NO_OUTPUT
+    assert relative in caplog.text, caplog.text
+    with pytest.raises(accessor.SettingsError) as caught:
+        accessor.read_settings(root=tmp_path, namespaces=(namespace,))
+    assert relative in str(caught.value), str(caught.value)
+    assert snapshot(root=tmp_path) == before
+
+
+def test_a_delivery_read_opens_neither_gitlab_json_nor_the_token_file(tmp_path: Path) -> None:
+    """AC-5.4 (verifier R3): in legacy mode a read of the `delivery` namespace opens `config/delivery.json` and never
+    `config/gitlab.json` or `credentials/gitlab-pat.txt`; a read of the `gitlab` namespace opens both, which shows
+    the recording sees the accessor's reads."""
+    accessor = load_accessor()
+    write_json(path=tmp_path / DELIVERY_FILE, document={MEMBER_MERGE: MODE_STEWARD})
+    write_json(
+        path=tmp_path / GITLAB_FILE,
+        document=legacy_document(
+            namespace=NAMESPACE_GITLAB, pairs={KEY_HOSTNAME: GITLAB_HOSTNAME, KEY_TOKEN_TYPE: TOKEN_TYPE_BEARER}
+        ),
+    )
+    write_bytes(path=tmp_path / TOKEN_FILE, data=(TEST_TOKEN + LINE_FEED).encode(TEXT_ENCODING))
+    gitlab_paths = {(tmp_path / GITLAB_FILE).resolve(), (tmp_path / TOKEN_FILE).resolve()}
+    with recording_opens() as delivery_opens:
+        settings = accessor.read_settings(root=tmp_path, namespaces=(NAMESPACE_DELIVERY,))
+    assert settings.value(key=KEY_MERGE) == MODE_STEWARD
+    assert delivery_opens.opened() & gitlab_paths == set(), f"a delivery read opened {delivery_opens.opened()}"
+    assert (tmp_path / DELIVERY_FILE).resolve() in delivery_opens.opened(), delivery_opens.opened()
+    with recording_opens() as gitlab_opens:
+        accessor.read_settings(root=tmp_path, namespaces=(NAMESPACE_GITLAB,))
+    assert gitlab_paths <= gitlab_opens.opened(), gitlab_opens.opened()
+
+
 @pytest.mark.parametrize("with_project_file", [False, True], ids=["without-project-file", "with-project-file"])
 def test_the_old_token_type_sits_between_project_and_machine(with_project_file: bool, tmp_path: Path) -> None:
     """AC-5.5: while the token file holds no token, `config/gitlab.json`'s `token_type` overrides the project layer
@@ -1732,6 +1971,29 @@ def test_migrate_keeps_every_resolved_value_and_the_token(
     code = run_main(accessor=accessor, root=failing, argv=[CMD_MIGRATE], monkeypatch=monkeypatch)
     assert code == EXIT_SETTINGS_ERROR
     assert {relative: (failing / relative).read_bytes() for relative in old_bytes} == old_bytes
+
+
+def test_migrate_without_a_gitlab_token_moves_the_delivery_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-5.7, AC-5.8 (verifier R4): a GitHub project holding only `config/delivery.json`, and no GitLab token in
+    any source, migrates: exit 0, the project file wraps the delivery object without `_comment`, the old file is
+    deleted, no token file or machine file is made, and every key resolves as before."""
+    accessor = load_accessor()
+    root = tmp_path / "github-project"
+    delivery = legacy_document(namespace=NAMESPACE_DELIVERY, pairs=GITHUB_DELIVERY_VALUES)
+    write_json(path=root / DELIVERY_FILE, document=with_comment(document=delivery))
+    settings = accessor.read_settings(root=root)
+    before = tagged(values={key: settings.value(key=key) for key in TODAYS_DEFAULTS})
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=root, argv=[CMD_MIGRATE], monkeypatch=monkeypatch)
+    assert code == EXIT_OK, "migrate refused a project that holds no GitLab token"
+    assert capsys.readouterr().out.splitlines() == [LINE_WROTE_PROJECT, LINE_DELETED_DELIVERY]
+    assert read_json(path=root / PROJECT_FILE) == {NAMESPACE_DELIVERY: delivery}
+    assert not (root / DELIVERY_FILE).exists()
+    assert not (root / TOKEN_FILE).exists() and not (root / MACHINE_FILE).exists()
+    settings = accessor.read_settings(root=root)
+    assert tagged(values={key: settings.value(key=key) for key in TODAYS_DEFAULTS}) == before
 
 
 @pytest.mark.parametrize(("delivery_pairs", "gitlab_pairs", "token_text", "named"), REFUSED_MIGRATION_CASES)

@@ -1596,12 +1596,17 @@ def test_claim_started_reads_a_marked_hand_off_note(comments: List[str], started
     assert ms.claim_started(comments=marked) == ms.claim_started(comments=comments) == started
 
 
-#: Today's four refused delivery objects, each with its case id and the name its refusal holds.
+#: Today's refused delivery objects, each with its case id and the name its refusal holds (UB-4, AC-7.4). An unknown
+#: host (R10) is refused by the accessor in the framework form and, its legacy value passed as held (AC-5.2), by
+#: `_refuse_modes` in the legacy form; an empty `reference_keywords` (R11) passes the accessor's string-list check in
+#: both forms and is refused by `_refuse_steward_shapes`.
 REFUSED_DELIVERY_OBJECTS: List[Tuple[str, Dict[str, object], str]] = [
     ("unknown-steward-setting", {"merge": "steward", "steward": {"batch_sise": 3}}, "batch_sise"),
     ("unknown-merge-mode", {"merge": "queue"}, "queue"),
     ("unknown-verification-mode", {"verification": "maybe"}, "maybe"),
     ("train-prefix-without-a-dash", {"steward": {"train_prefix": "trains"}}, "train_prefix"),
+    ("unknown-host", {"merge": "steward", "host": "bitbucket"}, "bitbucket"),
+    ("empty-reference-keywords", {"merge": "steward", "steward": {"reference_keywords": []}}, "reference_keywords"),
 ]
 #: The legacy form's own case: a `steward` that is not an object, which the accessor lists in `Settings.ignored` and
 #: the steward refuses with today's message (design D7, D9).
@@ -1622,10 +1627,33 @@ CONFIGURATION_CASES = [
 def test_the_configuration_is_validated(tmp_path: Path, form: str, config: Dict[str, object], named: str) -> None:
     """Today's refused delivery objects stay refused in both forms (AC-7.4, UB-4): as the `delivery` object of the
     `framework.json` `load_settings` is given, and as a `delivery.json` beside it while it is absent (AC-5.6), where
-    `batch_sise` and a `steward` that is not an object are refused through `Settings.ignored`."""
+    `batch_sise` and a `steward` that is not an object are refused through `Settings.ignored`, and a host the steward
+    does not know (verifier R10) and an empty `reference_keywords` (verifier R11) by the steward's own checks."""
     project = write_settings(directory=tmp_path, form=form, delivery=config)
     with pytest.raises(expected_exception=ms.ConfigError, match=re.escape(named)):
         ms.load_settings(path=project)
+
+
+#: The unset hosts the steward reads as github (UB-4, UB-2): an empty one in either form, and a null one in a legacy
+#: `delivery.json`, whose value the accessor passes as held (AC-5.2). The framework form refuses a null host itself.
+UNSET_HOST_CASES = [
+    pytest.param(FORM_LEGACY, None, id=f"{FORM_LEGACY}-null-host"),
+    pytest.param(FORM_LEGACY, "", id=f"{FORM_LEGACY}-empty-host"),
+    pytest.param(FORM_FRAMEWORK, "", id=f"{FORM_FRAMEWORK}-empty-host"),
+]
+HOST_GITHUB_LITERAL = "github"
+
+
+@pytest.mark.parametrize(argnames=("form", "host"), argvalues=UNSET_HOST_CASES)
+def test_an_unset_host_reads_as_github(tmp_path: Path, form: str, host: Optional[str]) -> None:
+    """A steward configuration whose `host` is empty, or null in a legacy `delivery.json`, loads with host github
+    instead of being refused (UB-4, verifier R9)."""
+    project = write_settings(directory=tmp_path, form=form, delivery={"merge": "steward", "host": host})
+    try:
+        settings = ms.load_settings(path=project)
+    except ms.ConfigError as error:
+        raise AssertionError(f"an unset host {host!r} is refused instead of read as github: {error}") from error
+    assert settings.host == HOST_GITHUB_LITERAL, f"an unset host {host!r} read as {settings.host!r}, not github"
 
 
 #: A legacy `config/delivery.json` with a value off the default for every top-level key, a `_comment` at both levels

@@ -123,3 +123,12 @@
 **Evidence:** review/best-practice/iteration-04.md#BP4-B1; review/security/iteration-04.md#SE4-B1; evidence/red/verify-rework.txt (3 failed against 42f3a58 for the right reason).
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/framework_settings.py, src/payload/test/test_framework_settings.py, src/hooks/tests/test_delivery_gates.py, prompts/update.txt, prompts/setup-claude.txt, prompts/setup-kiro.txt, design.md (D1), docs/findings-ledger.md
+
+## DL-015 — 2026-12-23T16:20:47Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Reject the proof (PROOF_GATE cycle 1 of 3). Add a discriminating test for each of the 11 surviving mutants R1–R11 and change no production code, because each survivor's code already does what its criterion requires.
+**Driver:** adversarial-verifier REFUTED R1–R11: 40 mutants applied, 11 stayed green on their paired tests and on all 15 changed test files.
+**Alternatives considered:** Accept the survivors as equivalent mutants: rejected, every one changes behaviour that an AC or UB names.
+**Evidence:** evidence/verify/verifier-report.md § 2 and § Refutations.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_framework_settings.py, src/payload/test/test_gitlab_wrapper_compat.py, src/payload/test/test_merge_steward.py
