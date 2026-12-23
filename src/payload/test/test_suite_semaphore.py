@@ -15,6 +15,13 @@ module defines them. Both platform branches are asserted on every platform: a fa
 sit in ``sys.modules`` while ``sys.platform`` is patched, and only for the calls under test. The AC-4.1 child is
 started with ``Popen``, gives up by itself at ``CHILD_TIMEOUT_SECONDS``, and is killed and reaped in a ``finally``.
 
+The wait-log rows (AC-1.1 to AC-1.9, AC-2.1, AC-2.2) read every name the change adds only after asserting that the
+module defines it. A wait is scripted: ``try_acquire`` refuses a set number of passes under the fake clock, and then
+the real pass takes the slot. An ``os`` proxy installed as the module's ``os`` records each ``open`` and ``write`` and
+can refuse ``replace``; a fake ``datetime`` fixes the UTC instant; warnings are read through ``caplog`` from the
+logger ``suite_semaphore``. The end-to-end row (AC-5.3) runs two CLI ``run`` processes on one slot. Both are started
+with ``Popen``, end by themselves within ``CHILD_TIMEOUT_SECONDS``, and are killed and reaped in a ``finally``.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_suite_semaphore.py``.
 """
 
@@ -26,12 +33,14 @@ import importlib.util
 import inspect
 import io
 import json
+import logging
 import os
+import re
 import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator, Sequence
-from datetime import datetime
+from datetime import datetime, timezone, tzinfo
 from pathlib import Path
 from types import ModuleType
 from typing import Any, get_type_hints
@@ -253,6 +262,139 @@ HELD_LOCK_PROBE = "\n".join(
         "if locked:",
         "    suite_semaphore.unlock(fd=fd)",
         "os.close(fd)",
+    )
+)
+
+#: AC-1.1 to AC-1.9, AC-2.1, AC-2.2, AC-5.3: the wait log's three files, as the requirements' glossary names them.
+WAIT_LOG_NAME = "waits.jsonl"
+WAIT_LOG_PREVIOUS_NAME = "waits.jsonl.1"
+WAIT_LOG_LOCK_NAME = "waits.lock"
+WAIT_LOG_FILE_NAMES: tuple[str, ...] = (WAIT_LOG_NAME, WAIT_LOG_PREVIOUS_NAME, WAIT_LOG_LOCK_NAME)
+#: AC-1.4: a record's fields and its outcomes.
+RECORD_AT = "at"
+RECORD_LABEL = "label"
+RECORD_WAITED_SECONDS = "waited_seconds"
+RECORD_OUTCOME = "outcome"
+RECORD_PID = "pid"
+RECORD_FIELDS: tuple[str, ...] = (RECORD_AT, RECORD_LABEL, RECORD_WAITED_SECONDS, RECORD_OUTCOME, RECORD_PID)
+ACQUIRED = "acquired"
+TIMED_OUT = "timeout"
+INTERRUPTED = "interrupted"
+OUTCOMES: tuple[str, ...] = (ACQUIRED, TIMED_OUT, INTERRUPTED)
+#: AC-1.4: the module constants (name, value) that name each field, each outcome and the UTC stamp format.
+EXPECTED_RECORD_CONSTANTS: tuple[tuple[str, str], ...] = (
+    ("FIELD_AT", RECORD_AT),
+    ("FIELD_LABEL", RECORD_LABEL),
+    ("FIELD_WAITED_SECONDS", RECORD_WAITED_SECONDS),
+    ("FIELD_OUTCOME", RECORD_OUTCOME),
+    ("FIELD_PID", RECORD_PID),
+    ("OUTCOME_ACQUIRED", ACQUIRED),
+    ("OUTCOME_TIMEOUT", TIMED_OUT),
+    ("OUTCOME_INTERRUPTED", INTERRUPTED),
+    ("UTC_STAMP_FORMAT", STAMP_FORMAT),
+)
+#: AC-1.6, AC-1.7: the module constants (name, value) that name the three files.
+EXPECTED_WAIT_LOG_FILE_CONSTANTS: tuple[tuple[str, str], ...] = (
+    ("WAIT_LOG_FILENAME", WAIT_LOG_NAME),
+    ("WAIT_LOG_PREVIOUS_FILENAME", WAIT_LOG_PREVIOUS_NAME),
+    ("WAIT_LOG_LOCK_FILENAME", WAIT_LOG_LOCK_NAME),
+)
+ATTRIBUTE_DATETIME = "datetime"
+ATTRIBUTE_OS = "os"
+ATTRIBUTE_LOGGER = "logger"
+ATTRIBUTE_BINARY_FLAG = "BINARY_FLAG"
+ATTRIBUTE_WAIT_LOG_MAX_BYTES = "WAIT_LOG_MAX_BYTES"
+ATTRIBUTE_WAIT_LOG_LOCK_ATTEMPTS = "WAIT_LOG_LOCK_ATTEMPTS"
+ATTRIBUTE_WAIT_LOG_LOCK_POLL_SECONDS = "WAIT_LOG_LOCK_POLL_SECONDS"
+ATTRIBUTE_APPEND_WAIT_RECORD = "_append_wait_record"
+ATTRIBUTE_ROTATE_WAIT_LOG = "_rotate_wait_log"
+
+#: AC-1.4: the fake `datetime`'s instants. `UTC_INSTANT` answers a UTC `now`, and `NO_ZONE_INSTANT` a `now` with no
+#: zone, so a record stamped in local time fails the row.
+UTC_INSTANT = datetime(year=2026, month=12, day=23, hour=4, minute=5, second=6, tzinfo=timezone.utc)
+NO_ZONE_INSTANT = datetime(year=2001, month=2, day=3, hour=7, minute=8, second=9)
+EXPECTED_AT = "2026-12-23T04:05:06Z"
+
+#: A scripted wait's refused passes, and a refusal count that no wait in these tests reaches.
+RECORDED_REFUSALS = 3
+SCRIPTED_FOREVER = 1_000_000
+#: AC-1.2: a timeout in seconds, and how the timeout message shows it: given up at once, and after two polls.
+TIMEOUT_CASES: tuple[tuple[float, str], ...] = ((0.0, TIMEOUT_ZERO), (2 * EXPECTED_POLL_SECONDS, "4"))
+#: AC-1.3: what ends a wait after one refused pass and one poll sleep, by test id.
+INTERRUPTED_IN_SLEEP = "keyboard-interrupt-in-the-poll-sleep"
+FAILED_SECOND_PASS = "oserror-from-the-second-pass"
+INTERRUPTIONS: tuple[str, ...] = (INTERRUPTED_IN_SLEEP, FAILED_SECOND_PASS)
+INTERRUPT_MESSAGE = "the scripted interrupt"
+SECOND_PASS_FAILURE = "the scripted second pass fails"
+#: AC-2.2: the exception a scripted first pass raises.
+FIRST_PASS_FAILURE = "the scripted first pass fails"
+
+LF = b"\n"
+CR = b"\r"
+#: AC-1.5: labels a raw write would break: a line break, CR LF, a quote, a backslash, non-ASCII, empty, and a lone
+#: surrogate, which UTF-8 cannot encode unescaped.
+LABEL_CASES: tuple[str, ...] = (
+    "a line\nbreak",
+    "a CR LF\r\nbreak",
+    'a "quoted" label',
+    "a back\\slash",
+    "non-ASCII: Gr\u00fc\u00dfe \u2713 \u65e5\u672c",
+    "",
+    "\udcff",
+)
+#: AC-1.5: the platform's own binary-mode open flag, which the `os` proxy puts in place of the patched spare bit.
+PLATFORM_BINARY_FLAG = getattr(os, "O_BINARY", 0)
+OPEN_FLAG_PREFIX = "O_"
+OPEN_FLAG_BITS = 31
+OS_OPEN_DEFAULT_MODE = 0o777
+#: Design D4: `waits.lock` and `waits.jsonl` are opened owner-only.
+WAIT_LOG_FILE_MODE = 0o600
+
+#: AC-1.6, AC-1.7, AC-1.8: the patched rotation cap, and log contents below, at and over it.
+ROTATION_CAP_BYTES = 64
+BELOW_CAP_SEED = b"a" * (ROTATION_CAP_BYTES - 2) + LF
+AT_CAP_SEED = b"b" * (ROTATION_CAP_BYTES - 1) + LF
+AT_CAP_AGAIN_SEED = b"c" * (ROTATION_CAP_BYTES - 1) + LF
+OVER_CAP_SEED = b"d" * ROTATION_CAP_BYTES + LF
+ROTATION_LABELS: tuple[str, ...] = ("below the cap", "at the cap", "at the cap again")
+#: The waited seconds of a record that a row hands to `_append_wait_record` itself.
+DIRECT_WAITED_SECONDS = 1.5
+REPLACE_REFUSAL = "the os proxy refuses this replace"
+#: AC-1.8: the lock directories of the failed-append cases.
+LOG_DIRECTORY_CASE = "log-is-a-directory"
+LOG_DIRECTORY_TIMEOUT_CASE = "log-is-a-directory-on-timeout"
+LOG_LOCK_DIRECTORY_CASE = "log-lock-is-a-directory"
+
+#: AC-1.9: the docstring's WAIT LOG section runs from its heading to the next unindented line.
+SECTION_BODY_GROUP = "body"
+WAIT_LOG_SECTION_PATTERN = rf"^WAIT LOG[^\n]*\n(?P<{SECTION_BODY_GROUP}>.*?)(?=^\S|\Z)"
+#: `waits.jsonl` where `.1` does not follow it, so the previous generation's name does not count for the log's.
+CURRENT_LOG_PATTERN = r"waits\.jsonl(?!\.1)"
+WORD_PATTERN_TEMPLATE = r"\b{word}\b"
+SKIP_PATTERN = r"\bskip"
+
+#: AC-5.3: the end-to-end row's two `run` processes, the holder's signal files, and each child's output files.
+E2E_HOLDER_LABEL = "end-to-end holder"
+E2E_WAITER_LABEL = "end-to-end waiter"
+HOLDER_STARTED_FILENAME = "holder-started.signal"
+HOLDER_RELEASE_FILENAME = "holder-release.signal"
+HOLDER_STDOUT_FILENAME = "holder.stdout"
+HOLDER_STDERR_FILENAME = "holder.stderr"
+WAITER_STDOUT_FILENAME = "waiter.stdout"
+WAITER_STDERR_FILENAME = "waiter.stderr"
+PASS_PROGRAM = "pass"
+#: The holder's command. argv: the started file, the release file, its bound in seconds. It creates the started file,
+#: then waits (bounded) for the release file, and exits non-zero if that never appears.
+HOLD_UNTIL_RELEASED = "\n".join(
+    (
+        "import sys, time",
+        "from pathlib import Path",
+        "Path(sys.argv[1]).touch()",
+        "deadline = time.monotonic() + float(sys.argv[3])",
+        "while not Path(sys.argv[2]).exists():",
+        "    if time.monotonic() >= deadline:",
+        "        raise SystemExit('the release file never appeared')",
+        f"    time.sleep({WAIT_POLL_SECONDS!r})",
     )
 )
 
@@ -551,6 +693,266 @@ def _text(*, path: Path) -> str:
 def _complete_lines(*, path: Path) -> list[str]:
     """The lines of `path` that end in a line break; a line still being written is left out."""
     return _text(path=path).split("\n")[:-1]
+
+
+class FakeDatetime:
+    """Stands in for the module's `datetime` class. `now` answers `UTC_INSTANT` for UTC and `NO_ZONE_INSTANT` for no
+    zone, with the zone passed by keyword or positionally (`_write_info` calls `datetime.now(timezone.utc)`)."""
+
+    @staticmethod
+    def now(tz: tzinfo | None = None) -> datetime:
+        if tz is None:
+            return NO_ZONE_INSTANT
+        assert tz == timezone.utc, f"datetime.now was asked for the zone {tz!r}"
+        return UTC_INSTANT
+
+
+class InterruptingClock(FakeClock):
+    """A fake clock whose first `sleep` records itself and advances the clock, as every sleep does, then raises
+    `error`."""
+
+    def __init__(self, *, start: float, error: BaseException) -> None:
+        super().__init__(start=start)
+        self.error: BaseException | None = error
+
+    def sleep(self, seconds: float) -> None:
+        super().sleep(seconds=seconds)
+        error, self.error = self.error, None
+        if error is not None:
+            raise error
+
+
+class RaisingPasses(ScriptedPasses):
+    """A scripted `try_acquire` that refuses the first `refusals` passes and raises `error` from the next one. That
+    pass, too, first creates the lock directory."""
+
+    def __init__(self, *, slot: Any, refusals: int, error: BaseException) -> None:
+        super().__init__(slot=slot, refusals=refusals)
+        self.error = error
+
+    def __call__(self) -> bool:
+        if self.calls == self.refusals:
+            self.calls += 1
+            self.slot.lock_dir.mkdir(parents=True, exist_ok=True)
+            raise self.error
+        return super().__call__()
+
+
+def _script_raising_pass(
+    *, monkeypatch: pytest.MonkeyPatch, slot: Any, refusals: int, error: BaseException
+) -> RaisingPasses:
+    passes = RaisingPasses(slot=slot, refusals=refusals, error=error)
+    monkeypatch.setattr(target=slot, name=ATTRIBUTE_TRY_ACQUIRE, value=passes)
+    return passes
+
+
+def _waiting_slot(
+    *,
+    monkeypatch: pytest.MonkeyPatch,
+    lock_dir: Path,
+    label: str = WAITER_LABEL,
+    timeout: float | None = None,
+    clock: FakeClock | None = None,
+) -> tuple[Any, FakeClock]:
+    """A cap-1 slot on `lock_dir` that announces into a `RecordingStream`, with `clock` (a new fake clock by
+    default) installed as the module's `time`."""
+    fake = clock if clock is not None else FakeClock(start=CLOCK_START)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_TIME, value=fake)
+    slot = semaphore.SuiteSlot(
+        label=label, lock_dir=lock_dir, cap=1, timeout=timeout, announce=RecordingStream(clock=fake)
+    )
+    return slot, fake
+
+
+def _take_slot_after_refusals(
+    *, monkeypatch: pytest.MonkeyPatch, lock_dir: Path, label: str, refusals: int
+) -> FakeClock:
+    """A wait: `refusals` scripted refusals under a new fake clock, then the real pass takes slot 0, which is
+    released. Returns the clock."""
+    slot, clock = _waiting_slot(monkeypatch=monkeypatch, lock_dir=lock_dir, label=label)
+    _script_try_acquire(monkeypatch=monkeypatch, slot=slot, refusals=refusals)
+    try:
+        assert slot.acquire() == 0, f"the wait of {label!r} did not take slot 0"
+    finally:
+        slot.release()
+    return clock
+
+
+def _sleeps(*, clock: FakeClock) -> list[float]:
+    """The seconds of every sleep the fake clock recorded, in order."""
+    sleeps: list[float] = []
+    for kind, _, seconds in clock.events:
+        if kind == EVENT_SLEEP:
+            assert isinstance(seconds, (int, float)), f"slept {seconds!r}"
+            sleeps.append(float(seconds))
+    return sleeps
+
+
+def _decode_records(*, data: bytes) -> list[dict[str, Any]]:
+    """Each LF-terminated line of `data` as a JSON object; `data` must end in LF."""
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+    records = [json.loads(s=line.decode(encoding="utf-8")) for line in data.split(LF)[:-1]]
+    for record in records:
+        assert isinstance(record, dict), f"a wait-log line holds {record!r}, not a JSON object"
+    return records
+
+
+def _log_bytes(*, lock_dir: Path) -> bytes:
+    log = lock_dir / WAIT_LOG_NAME
+    assert log.is_file(), f"no wait log at {log}"
+    return log.read_bytes()
+
+
+def _wait_log_records(*, lock_dir: Path) -> list[dict[str, Any]]:
+    """The records of the wait log in `lock_dir`, which must exist."""
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+
+
+def _record(*, label: str) -> dict[str, object]:
+    """A record of the shape `_record_wait` builds, for the rows that hand one to `_append_wait_record`."""
+    return {
+        RECORD_AT: EXPECTED_AT,
+        RECORD_LABEL: label,
+        RECORD_WAITED_SECONDS: DIRECT_WAITED_SECONDS,
+        RECORD_OUTCOME: ACQUIRED,
+        RECORD_PID: os.getpid(),
+    }
+
+
+def _assert_no_wait_log_files(*, lock_dir: Path, what: str) -> None:
+    present = [name for name in WAIT_LOG_FILE_NAMES if (lock_dir / name).exists()]
+    assert present == [], f"{what} wrote {present}"
+
+
+def _module_warnings(*, caplog: pytest.LogCaptureFixture) -> list[logging.LogRecord]:
+    """The records at warning level or above that the module's logger, `suite_semaphore`, logged."""
+    return [record for record in caplog.records if record.name == MODULE_NAME and record.levelno >= logging.WARNING]
+
+
+def _assert_one_warning_naming_the_log(*, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]) -> None:
+    """Exactly one warning from `suite_semaphore`, naming `waits.jsonl`, and nothing on stdout; then both are
+    cleared for the next case."""
+    warnings = _module_warnings(caplog=caplog)
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+    assert WAIT_LOG_NAME in warnings[0].getMessage(), warnings[0].getMessage()
+    assert capsys.readouterr().out == "", "the failure was printed to stdout"
+    caplog.clear()
+
+
+def _spare_open_flag() -> int:
+    """The lowest bit that no `os.O_*` constant uses. `BINARY_FLAG` patched to it shows the `os` proxy whether the
+    flag was passed, on every platform."""
+    used = 0
+    for name in dir(os):
+        value = getattr(os, name)
+        if name.startswith(OPEN_FLAG_PREFIX) and isinstance(value, int):
+            used |= value
+    for bit in range(OPEN_FLAG_BITS):
+        if not used & (1 << bit):
+            return 1 << bit
+    pytest.fail(reason="every open flag bit is taken by an os.O_* constant")
+
+
+class OsProxy:
+    """Stands in for the module's `os`, and delegates everything to the real module.
+
+    It records each `open` as (path, flags as passed, mode, fd), and each `write` as (the path its descriptor was
+    opened on, data). An `open` whose flags hold `spare_flag` gets the platform's own binary flag in its place before
+    the real call. While `refuse_replace` is set, `replace` records the call and raises.
+    """
+
+    def __init__(self, *, spare_flag: int) -> None:
+        self.spare_flag = spare_flag
+        self.refuse_replace = False
+        self.opens: list[tuple[Path, int, int, int]] = []
+        self.writes: list[tuple[Path | None, bytes]] = []
+        self.replaces: list[tuple[Path, Path]] = []
+        self._paths: dict[int, Path] = {}
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(os, name)
+
+    def open(
+        self, path: str | os.PathLike[str], flags: int, mode: int = OS_OPEN_DEFAULT_MODE, *, dir_fd: int | None = None
+    ) -> int:
+        real_flags = flags
+        if flags & self.spare_flag:
+            real_flags = (flags & ~self.spare_flag) | PLATFORM_BINARY_FLAG
+        fd = os.open(path=path, flags=real_flags, mode=mode, dir_fd=dir_fd)
+        self.opens.append((Path(path), flags, mode, fd))
+        self._paths[fd] = Path(path)
+        return fd
+
+    def write(self, fd: int, data: bytes, /) -> int:
+        self.writes.append((self._paths.get(fd), bytes(data)))
+        return os.write(fd, data)
+
+    def replace(
+        self,
+        src: str | os.PathLike[str],
+        dst: str | os.PathLike[str],
+        *,
+        src_dir_fd: int | None = None,
+        dst_dir_fd: int | None = None,
+    ) -> None:
+        self.replaces.append((Path(src), Path(dst)))
+        if self.refuse_replace:
+            raise PermissionError(REPLACE_REFUSAL)
+        os.replace(src=src, dst=dst, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)
+
+    def path_of(self, *, fd: int) -> Path | None:
+        """The path the descriptor `fd` was last opened on through this proxy."""
+        return self._paths.get(fd)
+
+
+def _install_os_proxy(*, monkeypatch: pytest.MonkeyPatch, spare_flag: int = 0) -> OsProxy:
+    proxy = OsProxy(spare_flag=spare_flag)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_OS, value=proxy)
+    return proxy
+
+
+class LockPairFileSpy(LockPairSpy):
+    """A `LockPairSpy` that also records each call as (name, fd, the path the `os` proxy opened `fd` on at the moment
+    of the call, result)."""
+
+    def __init__(self, *, try_lock: Callable[..., Any], unlock: Callable[..., Any], proxy: OsProxy) -> None:
+        super().__init__(try_lock=try_lock, unlock=unlock)
+        self.proxy = proxy
+        self.located: list[tuple[str, int, Path | None, object]] = []
+
+    def try_lock(self, *, fd: int) -> bool:
+        locked = super().try_lock(fd=fd)
+        self.located.append((ATTRIBUTE_TRY_LOCK, fd, self.proxy.path_of(fd=fd), locked))
+        return locked
+
+    def unlock(self, *, fd: int) -> None:
+        super().unlock(fd=fd)
+        self.located.append((ATTRIBUTE_UNLOCK, fd, self.proxy.path_of(fd=fd), None))
+
+
+def _spy_on_the_lock_pair_by_file(*, monkeypatch: pytest.MonkeyPatch, proxy: OsProxy) -> LockPairFileSpy:
+    """Replaces the module's `try_lock` and `unlock` with a file-locating spy on the real pair until the test ends."""
+    spy = LockPairFileSpy(try_lock=semaphore.try_lock, unlock=semaphore.unlock, proxy=proxy)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_TRY_LOCK, value=spy.try_lock)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_UNLOCK, value=spy.unlock)
+    return spy
+
+
+def _arm_interruption(
+    *, monkeypatch: pytest.MonkeyPatch, lock_dir: Path, interruption: str
+) -> tuple[Any, FakeClock, BaseException]:
+    """A slot whose wait `interruption` ends after one refused pass and one poll sleep: a `KeyboardInterrupt` raised
+    from that sleep, or an `OSError` raised from the second pass. Returns the slot, its clock and the exception."""
+    if interruption == INTERRUPTED_IN_SLEEP:
+        interrupt = KeyboardInterrupt(INTERRUPT_MESSAGE)
+        clock: FakeClock = InterruptingClock(start=CLOCK_START, error=interrupt)
+        slot, _ = _waiting_slot(monkeypatch=monkeypatch, lock_dir=lock_dir, clock=clock)
+        _script_try_acquire(monkeypatch=monkeypatch, slot=slot, refusals=SCRIPTED_FOREVER)
+        return slot, clock, interrupt
+    failure = OSError(SECOND_PASS_FAILURE)
+    slot, clock = _waiting_slot(monkeypatch=monkeypatch, lock_dir=lock_dir)
+    _script_raising_pass(monkeypatch=monkeypatch, slot=slot, refusals=1, error=failure)
+    return slot, clock, failure
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -894,3 +1296,369 @@ def test_a_held_lock_refuses_another_process_at_once(tmp_path: Path) -> None:
     lines = _complete_lines(path=stdout_path)
     assert len(lines) == PROBE_LINES, lines
     assert json.loads(s=lines[1]) == {PROBE_LOCKED: True}, "after the unlock, another process was still refused"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# AC-1.1 to AC-1.9, AC-2.1, AC-2.2, AC-3.4: the wait log
+# ---------------------------------------------------------------------------------------------------------
+
+
+def test_a_wait_that_takes_the_slot_writes_one_acquired_record(monkeypatch: pytest.MonkeyPatch, lock_dir: Path) -> None:
+    for name, value in EXPECTED_RECORD_CONSTANTS:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+        assert getattr(semaphore, name) == value, name
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_DATETIME, value=FakeDatetime)
+    clock = _take_slot_after_refusals(
+        monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=RECORDED_REFUSALS
+    )
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert len(records) == 1, records
+    record = records[0]
+    assert sorted(record) == sorted(RECORD_FIELDS)
+    assert record[RECORD_OUTCOME] == ACQUIRED
+    waited = record[RECORD_WAITED_SECONDS]
+    assert isinstance(waited, float), f"waited_seconds is {waited!r}, not a float"
+    assert waited == sum(_sleeps(clock=clock)) == RECORDED_REFUSALS * EXPECTED_POLL_SECONDS
+    assert record[RECORD_LABEL] == WAITER_LABEL
+    assert record[RECORD_PID] == os.getpid()
+    assert record[RECORD_AT] == EXPECTED_AT, "at is not the UTC time the wait ended"
+
+
+def test_a_timeout_writes_a_timeout_record_and_still_raises(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    holders = FREE_PART_TEMPLATE.format(index=0)
+    for timeout, shown in TIMEOUT_CASES:
+        lock_dir = tmp_path / f"{LOCK_DIR_NAME}-{shown}"
+        slot, clock = _waiting_slot(monkeypatch=monkeypatch, lock_dir=lock_dir, timeout=timeout)
+        _script_try_acquire(monkeypatch=monkeypatch, slot=slot, refusals=SCRIPTED_FOREVER)
+        with pytest.raises(expected_exception=semaphore.SuiteSlotTimeout) as raised:
+            slot.acquire()
+        assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=shown, holders=holders), shown
+        assert slot.index is None
+        records = _wait_log_records(lock_dir=lock_dir)
+        assert [(record[RECORD_OUTCOME], record[RECORD_LABEL], record[RECORD_PID]) for record in records] == [
+            (TIMED_OUT, WAITER_LABEL, os.getpid())
+        ], shown
+        assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == timeout, shown
+
+
+def test_a_cli_timeout_leaves_a_timeout_record(lock_dir: Path, tmp_path: Path) -> None:
+    arguments = [
+        OPT_CAP,
+        str(1),
+        SUB_RUN,
+        OPT_LABEL,
+        WAITER_LABEL,
+        OPT_TIMEOUT,
+        TIMEOUT_ZERO,
+        END_OF_OPTIONS,
+        sys.executable,
+        PYTHON_PROGRAM_FLAG,
+        PASS_PROGRAM,
+    ]
+    with _holding(lock_dir=lock_dir, cap=1):
+        busy = _cli(lock_dir=lock_dir, arguments=arguments, cwd=tmp_path)
+    assert busy.returncode == EXPECTED_EXIT_BUSY, busy.stderr
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, TIMED_OUT)]
+    pid = records[0][RECORD_PID]
+    assert isinstance(pid, int) and pid != os.getpid(), f"the record's pid {pid!r} is not the child's"
+
+
+@pytest.mark.parametrize(argnames="interruption", argvalues=INTERRUPTIONS)
+def test_an_escaping_exception_writes_an_interrupted_record(
+    monkeypatch: pytest.MonkeyPatch, lock_dir: Path, interruption: str
+) -> None:
+    slot, clock, error = _arm_interruption(monkeypatch=monkeypatch, lock_dir=lock_dir, interruption=interruption)
+    with pytest.raises(expected_exception=type(error)) as raised:
+        slot.acquire()
+    assert raised.value is error, "acquire did not propagate the same exception object"
+    assert slot.index is None
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert [(record[RECORD_OUTCOME], record[RECORD_LABEL], record[RECORD_PID]) for record in records] == [
+        (INTERRUPTED, WAITER_LABEL, os.getpid())
+    ]
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == EXPECTED_POLL_SECONDS
+
+
+def test_a_record_is_one_lf_terminated_json_line(monkeypatch: pytest.MonkeyPatch, lock_dir: Path) -> None:
+    assert hasattr(semaphore, ATTRIBUTE_BINARY_FLAG), f"suite_semaphore does not define {ATTRIBUTE_BINARY_FLAG}"
+    spare_flag = _spare_open_flag()
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_BINARY_FLAG, value=spare_flag)
+    proxy = _install_os_proxy(monkeypatch=monkeypatch, spare_flag=spare_flag)
+    for appended, label in enumerate(LABEL_CASES, start=1):
+        _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=label, refusals=1)
+        data = _log_bytes(lock_dir=lock_dir)
+        assert CR not in data, f"label {label!r}: the log holds a CR byte"
+        lines = data.split(LF)
+        assert lines[-1] == b"", f"label {label!r}: the log does not end in LF"
+        assert len(lines) == appended + 1, f"label {label!r}: {appended} appends made {len(lines) - 1} lines"
+        assert json.loads(s=lines[-2].decode(encoding="utf-8"))[RECORD_LABEL] == label, f"label {label!r}"
+    log = lock_dir / WAIT_LOG_NAME
+    log_writes = [data for path, data in proxy.writes if path == log]
+    assert len(log_writes) == len(LABEL_CASES), "a record was not written with exactly one os.write"
+    assert b"".join(log_writes) == log.read_bytes()
+    log_flags = [flags for path, flags, _, _ in proxy.opens if path == log]
+    assert len(log_flags) == len(LABEL_CASES), "the log was not opened once per record"
+    for flags in log_flags:
+        assert flags & os.O_APPEND, "the log was opened without O_APPEND"
+        assert flags & spare_flag, "the log was opened without BINARY_FLAG"
+
+
+def test_appends_lock_waits_lock_and_never_the_log(monkeypatch: pytest.MonkeyPatch, lock_dir: Path) -> None:
+    proxy = _install_os_proxy(monkeypatch=monkeypatch)
+    spy = _spy_on_the_lock_pair_by_file(monkeypatch=monkeypatch, proxy=proxy)
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+    slot_lock = lock_dir / LOCK_FILE_TEMPLATE.format(index=0)
+    log_lock, log = lock_dir / WAIT_LOG_LOCK_NAME, lock_dir / WAIT_LOG_NAME
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+        (ATTRIBUTE_TRY_LOCK, slot_lock, True),
+        (ATTRIBUTE_TRY_LOCK, log_lock, True),
+        (ATTRIBUTE_UNLOCK, log_lock, None),
+        (ATTRIBUTE_UNLOCK, slot_lock, None),
+    ], "between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it"
+    log_lock_fds = {fd for _, fd, path, _ in spy.located if path == log_lock}
+    assert len(log_lock_fds) == 1, "unlock was called on a descriptor other than the one that took waits.lock"
+    modes = {path: mode for path, _, mode, _ in proxy.opens if path in (log_lock, log)}
+    assert modes == {log_lock: WAIT_LOG_FILE_MODE, log: WAIT_LOG_FILE_MODE}, "design D4 opens both owner-only"
+    assert len(_wait_log_records(lock_dir=lock_dir)) == 1
+
+
+def test_a_busy_log_lock_is_retried_then_skipped(monkeypatch: pytest.MonkeyPatch, lock_dir: Path) -> None:
+    for name in (
+        ATTRIBUTE_APPEND_WAIT_RECORD,
+        ATTRIBUTE_WAIT_LOG_LOCK_ATTEMPTS,
+        ATTRIBUTE_WAIT_LOG_LOCK_POLL_SECONDS,
+        ATTRIBUTE_WAIT_LOG_MAX_BYTES,
+    ):
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_WAIT_LOG_MAX_BYTES, value=ROTATION_CAP_BYTES)
+    clock = FakeClock(start=CLOCK_START)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_TIME, value=clock)
+    attempts: list[int] = []
+
+    def refuse(*, fd: int) -> bool:
+        attempts.append(fd)
+        return False
+
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_TRY_LOCK, value=refuse)
+    lock_dir.mkdir(parents=True)
+    log = lock_dir / WAIT_LOG_NAME
+    log.write_bytes(data=OVER_CAP_SEED)
+    record = _record(label=WAITER_LABEL)
+    semaphore._append_wait_record(lock_dir=lock_dir, record=record)
+    lock_attempts = semaphore.WAIT_LOG_LOCK_ATTEMPTS
+    assert len(attempts) == lock_attempts, f"try_lock was called {len(attempts)} times"
+    assert _sleeps(clock=clock) == [semaphore.WAIT_LOG_LOCK_POLL_SECONDS] * (lock_attempts - 1)
+    assert not (lock_dir / WAIT_LOG_PREVIOUS_NAME).exists(), "the log was rotated without the log lock"
+    data = log.read_bytes()
+    assert data.startswith(OVER_CAP_SEED), "the log lost its earlier content"
+    assert _decode_records(data=data[len(OVER_CAP_SEED) :]) == [record], "the record was not appended without the lock"
+
+
+def test_a_log_at_the_cap_is_rotated_before_the_append(
+    monkeypatch: pytest.MonkeyPatch, lock_dir: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    for name in (ATTRIBUTE_APPEND_WAIT_RECORD, ATTRIBUTE_ROTATE_WAIT_LOG, ATTRIBUTE_WAIT_LOG_MAX_BYTES):
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+    for name, value in EXPECTED_WAIT_LOG_FILE_CONSTANTS:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+        assert getattr(semaphore, name) == value, name
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_WAIT_LOG_MAX_BYTES, value=ROTATION_CAP_BYTES)
+    caplog.set_level(level=logging.WARNING, logger=MODULE_NAME)
+    log, previous = lock_dir / WAIT_LOG_NAME, lock_dir / WAIT_LOG_PREVIOUS_NAME
+    lock_dir.mkdir(parents=True)
+    semaphore._rotate_wait_log(lock_dir=lock_dir)
+    assert sorted(path.name for path in lock_dir.iterdir()) == [], "rotating a missing log wrote a file"
+    first, second, third = (_record(label=label) for label in ROTATION_LABELS)
+    log.write_bytes(data=BELOW_CAP_SEED)
+    semaphore._append_wait_record(lock_dir=lock_dir, record=first)
+    assert not previous.exists(), "a log below the cap was rotated"
+    data = log.read_bytes()
+    assert data.startswith(BELOW_CAP_SEED), "a log below the cap lost its content"
+    assert _decode_records(data=data[len(BELOW_CAP_SEED) :]) == [first]
+    for seed, record in ((AT_CAP_SEED, second), (AT_CAP_AGAIN_SEED, third)):
+        log.write_bytes(data=seed)
+        semaphore._append_wait_record(lock_dir=lock_dir, record=record)
+        assert previous.is_file(), f"{record[RECORD_LABEL]}: the log at the cap was not rotated"
+        assert previous.read_bytes() == seed, f"{record[RECORD_LABEL]}: the log did not become the previous generation"
+        assert _decode_records(data=log.read_bytes()) == [record], f"{record[RECORD_LABEL]}: not only the new line"
+    assert sorted(path.name for path in lock_dir.iterdir()) == sorted(WAIT_LOG_FILE_NAMES), "a second generation"
+    assert _module_warnings(caplog=caplog) == []
+
+
+def test_a_failed_append_is_a_warning_and_the_slot_is_still_taken(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert hasattr(semaphore, ATTRIBUTE_LOGGER), f"suite_semaphore does not define {ATTRIBUTE_LOGGER}"
+    assert semaphore.logger.name == MODULE_NAME
+    caplog.set_level(level=logging.WARNING, logger=MODULE_NAME)
+    taken = tmp_path / LOG_DIRECTORY_CASE
+    (taken / WAIT_LOG_NAME).mkdir(parents=True)
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=taken, label=WAITER_LABEL, refusals=1)
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    timed_out = tmp_path / LOG_DIRECTORY_TIMEOUT_CASE
+    (timed_out / WAIT_LOG_NAME).mkdir(parents=True)
+    slot, _ = _waiting_slot(monkeypatch=monkeypatch, lock_dir=timed_out, timeout=0.0)
+    _script_try_acquire(monkeypatch=monkeypatch, slot=slot, refusals=SCRIPTED_FOREVER)
+    with pytest.raises(expected_exception=semaphore.SuiteSlotTimeout) as raised:
+        slot.acquire()
+    holders = FREE_PART_TEMPLATE.format(index=0)
+    assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holders)
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    unlockable = tmp_path / LOG_LOCK_DIRECTORY_CASE
+    (unlockable / WAIT_LOG_LOCK_NAME).mkdir(parents=True)
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=unlockable, label=WAITER_LABEL, refusals=1)
+    records = _wait_log_records(lock_dir=unlockable)
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, ACQUIRED)]
+    assert capsys.readouterr().out == "", "the unobtainable log lock was printed to stdout"
+
+
+def test_a_failed_rotation_is_a_warning_and_the_record_is_kept(
+    monkeypatch: pytest.MonkeyPatch,
+    lock_dir: Path,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert hasattr(semaphore, ATTRIBUTE_WAIT_LOG_MAX_BYTES), (
+        f"suite_semaphore does not define {ATTRIBUTE_WAIT_LOG_MAX_BYTES}"
+    )
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_WAIT_LOG_MAX_BYTES, value=ROTATION_CAP_BYTES)
+    proxy = _install_os_proxy(monkeypatch=monkeypatch)
+    proxy.refuse_replace = True
+    caplog.set_level(level=logging.WARNING, logger=MODULE_NAME)
+    log, previous = lock_dir / WAIT_LOG_NAME, lock_dir / WAIT_LOG_PREVIOUS_NAME
+    lock_dir.mkdir(parents=True)
+    log.write_bytes(data=AT_CAP_SEED)
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+    assert proxy.replaces == [(log, previous)], "the log at the cap was not rotated"
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    assert not previous.exists()
+    data = _log_bytes(lock_dir=lock_dir)
+    assert data.startswith(AT_CAP_SEED), "the log lost its earlier content"
+    records = _decode_records(data=data[len(AT_CAP_SEED) :])
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, ACQUIRED)]
+
+
+def test_the_docstring_states_the_wait_log_contract() -> None:
+    section = re.search(
+        pattern=WAIT_LOG_SECTION_PATTERN, string=semaphore.__doc__ or "", flags=re.MULTILINE | re.DOTALL
+    )
+    assert section is not None, "the module docstring has no WAIT LOG section"
+    body = section.group(SECTION_BODY_GROUP)
+    assert re.search(pattern=CURRENT_LOG_PATTERN, string=body), f"the WAIT LOG section does not name {WAIT_LOG_NAME}"
+    for name in (WAIT_LOG_PREVIOUS_NAME, WAIT_LOG_LOCK_NAME):
+        assert name in body, f"the WAIT LOG section does not name {name}"
+    for word in (*RECORD_FIELDS, *OUTCOMES):
+        pattern = WORD_PATTERN_TEMPLATE.format(word=re.escape(pattern=word))
+        assert re.search(pattern=pattern, string=body), f"the WAIT LOG section does not name {word}"
+    assert re.search(pattern=SKIP_PATTERN, string=body), "the WAIT LOG section does not tell a reader to skip a line"
+
+
+def test_a_first_pass_slot_writes_nothing(monkeypatch: pytest.MonkeyPatch, lock_dir: Path, tmp_path: Path) -> None:
+    with semaphore.SuiteSlot(label=SLOT_LABEL, lock_dir=lock_dir, cap=1) as slot:
+        assert slot.index == 0
+    _assert_no_wait_log_files(lock_dir=lock_dir, what="a first-pass acquire")
+    arguments = [
+        OPT_CAP,
+        str(1),
+        SUB_RUN,
+        OPT_LABEL,
+        RUN_LABEL,
+        END_OF_OPTIONS,
+        sys.executable,
+        PYTHON_PROGRAM_FLAG,
+        PASS_PROGRAM,
+    ]
+    ran = _cli(lock_dir=lock_dir, arguments=arguments, cwd=tmp_path)
+    assert ran.returncode == 0, ran.stderr
+    _assert_no_wait_log_files(lock_dir=lock_dir, what="a CLI run on a free slot")
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert [record[RECORD_LABEL] for record in records] == [WAITER_LABEL], "positive control: a wait leaves one record"
+
+
+def test_an_exception_before_any_refusal_writes_nothing(
+    monkeypatch: pytest.MonkeyPatch, lock_dir: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.WARNING, logger=MODULE_NAME)
+    slot, _ = _waiting_slot(monkeypatch=monkeypatch, lock_dir=lock_dir)
+    failure = OSError(FIRST_PASS_FAILURE)
+    _script_raising_pass(monkeypatch=monkeypatch, slot=slot, refusals=0, error=failure)
+    with pytest.raises(expected_exception=OSError) as raised:
+        slot.acquire()
+    assert raised.value is failure, "acquire did not propagate the same exception object"
+    assert slot.index is None
+    assert lock_dir.is_dir(), "the scripted first pass did not create the lock directory"
+    assert sorted(path.name for path in lock_dir.iterdir()) == [], "an exception before any refusal wrote a file"
+    assert _module_warnings(caplog=caplog) == [], "an exception before any refusal logged a warning"
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert [record[RECORD_LABEL] for record in records] == [WAITER_LABEL], "positive control: a wait leaves one record"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# AC-5.3: the end-to-end check
+# ---------------------------------------------------------------------------------------------------------
+
+
+def test_two_run_processes_contending_for_one_slot_leave_one_wait_record(lock_dir: Path, tmp_path: Path) -> None:
+    started, release = tmp_path / HOLDER_STARTED_FILENAME, tmp_path / HOLDER_RELEASE_FILENAME
+    holder_stderr, waiter_stderr = tmp_path / HOLDER_STDERR_FILENAME, tmp_path / WAITER_STDERR_FILENAME
+    cli = [str(SCRIPT), OPT_LOCK_DIR, str(lock_dir), OPT_CAP, str(1), SUB_RUN]
+    bound = str(CHILD_TIMEOUT_SECONDS)
+    holder_args = [
+        *cli,
+        OPT_LABEL,
+        E2E_HOLDER_LABEL,
+        OPT_TIMEOUT,
+        bound,
+        END_OF_OPTIONS,
+        sys.executable,
+        PYTHON_PROGRAM_FLAG,
+        HOLD_UNTIL_RELEASED,
+        str(started),
+        str(release),
+        bound,
+    ]
+    waiter_args = [
+        *cli,
+        OPT_LABEL,
+        E2E_WAITER_LABEL,
+        OPT_TIMEOUT,
+        bound,
+        END_OF_OPTIONS,
+        sys.executable,
+        PYTHON_PROGRAM_FLAG,
+        PASS_PROGRAM,
+    ]
+    with _spawned(
+        args=holder_args, cwd=tmp_path, stdout_path=tmp_path / HOLDER_STDOUT_FILENAME, stderr_path=holder_stderr
+    ) as holder:
+        _wait_until(condition=lambda: started.exists() or holder.poll() is not None, what="the holder's command")
+        assert started.exists(), f"the holder exited {holder.poll()}: {_text(path=holder_stderr)}"
+        info = _info(lock_dir=lock_dir, index=0)
+        held = HELD_PART_TEMPLATE.format(
+            index=0, label=E2E_HOLDER_LABEL, pid=info[INFO_PID], since=info[INFO_STARTED_AT]
+        )
+        announce = ANNOUNCE_TEMPLATE.format(cap=1, holders=held, label=E2E_WAITER_LABEL)
+        with _spawned(
+            args=waiter_args, cwd=tmp_path, stdout_path=tmp_path / WAITER_STDOUT_FILENAME, stderr_path=waiter_stderr
+        ) as waiter:
+            _wait_until(
+                condition=lambda: announce in _text(path=waiter_stderr) or waiter.poll() is not None,
+                what="the waiter's announce line",
+            )
+            assert announce in _text(path=waiter_stderr), f"the waiter exited {waiter.poll()} without announcing"
+            release.touch()
+            waiter_exit = waiter.wait(timeout=CHILD_TIMEOUT_SECONDS)
+        holder_exit = holder.wait(timeout=CHILD_TIMEOUT_SECONDS)
+    assert holder_exit == 0, _text(path=holder_stderr)
+    assert waiter_exit == 0, _text(path=waiter_stderr)
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(E2E_WAITER_LABEL, ACQUIRED)]
+    waited, pid = records[0][RECORD_WAITED_SECONDS], records[0][RECORD_PID]
+    assert isinstance(waited, float) and waited > 0, f"waited_seconds is {waited!r}"
+    assert isinstance(pid, int) and not isinstance(pid, bool), f"pid is {pid!r}"

@@ -1,0 +1,186 @@
+# tasks: T4 (wave 3 red: the wait-log rows and the end-to-end row against the wave-2 module)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............FFFFFFFFFFFFFF..F                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1308: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define FIELD_AT
+E   assert False
+E    +  where False = hasattr(semaphore, 'FIELD_AT')
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1337: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_a_timeout_writes_a_timeou0\locks-0\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_a_timeout_writes_a_timeou0/locks-0/waits.jsonl').is_file
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1361: in test_a_cli_timeout_leaves_a_timeout_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_a_cli_timeout_leaves_a_ti0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_a_cli_timeout_leaves_a_ti0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1376: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_an_escaping_exception_wri0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_an_escaping_exception_wri0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1376: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_an_escaping_exception_wri1\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_an_escaping_exception_wri1/locks/waits.jsonl').is_file
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1384: in test_a_record_is_one_lf_terminated_json_line
+    assert hasattr(semaphore, ATTRIBUTE_BINARY_FLAG), f"suite_semaphore does not define {ATTRIBUTE_BINARY_FLAG}"
+E   AssertionError: suite_semaphore does not define BINARY_FLAG
+E   assert False
+E    +  where False = hasattr(semaphore, 'BINARY_FLAG')
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1413: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_appends_lock_waits_lock_a0/locks/slot-0.lock[39;49;00m[33m'[39;49;00m), [94mNone[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m), [94mTrue[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1433: in test_a_busy_log_lock_is_retried_then_skipped
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define _append_wait_record
+E   assert False
+E    +  where False = hasattr(semaphore, '_append_wait_record')
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1462: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define _append_wait_record
+E   assert False
+E    +  where False = hasattr(semaphore, '_append_wait_record')
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1495: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    assert hasattr(semaphore, ATTRIBUTE_LOGGER), f"suite_semaphore does not define {ATTRIBUTE_LOGGER}"
+E   AssertionError: suite_semaphore does not define logger
+E   assert False
+E    +  where False = hasattr(semaphore, 'logger')
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1525: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    assert hasattr(semaphore, ATTRIBUTE_WAIT_LOG_MAX_BYTES), (
+E   AssertionError: suite_semaphore does not define WAIT_LOG_MAX_BYTES
+E   assert False
+E    +  where False = hasattr(semaphore, 'WAIT_LOG_MAX_BYTES')
+_______________ test_the_docstring_states_the_wait_log_contract _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1549: in test_the_docstring_states_the_wait_log_contract
+    assert section is not None, "the module docstring has no WAIT LOG section"
+E   AssertionError: the module docstring has no WAIT LOG section
+E   assert None is not None
+____________________ test_a_first_pass_slot_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1579: in test_a_first_pass_slot_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_a_first_pass_slot_writes_0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_a_first_pass_slot_writes_0/locks/waits.jsonl').is_file
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1598: in test_an_exception_before_any_refusal_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_an_exception_before_any_r0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_an_exception_before_any_r0/locks/waits.jsonl').is_file
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1660: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:808: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:802: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-421\popen-gw0\test_two_run_processes_contend0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_two_run_processes_contend0/locks/waits.jsonl').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+FAILED src/payload/test/test_suite_semaphore.py::test_the_docstring_states_the_wait_log_contract
+FAILED src/payload/test/test_suite_semaphore.py::test_a_first_pass_slot_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================== 15 failed, 17 passed in 9.79s ========================
+exit=1
