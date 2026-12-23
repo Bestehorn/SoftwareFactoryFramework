@@ -149,7 +149,7 @@ only: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_for
 
 ## Final
 
-- [ ] T22 E2E: the `forge` and `forge-gitlab` jobs (workflow unchanged) green on the pull request's head with T20's
+- [x] T22 E2E: the `forge` and `forge-gitlab` jobs (workflow unchanged) green on the pull request's head with T20's
   and T21's tests run, read through the wrapper — Depends: T20, T21 — Validates: AC-1.1, P1
 - [x] T23 DOCS: one line under the wrappers in `docs/forLLMConsumption.md` (`claim_label.py` in both packages, the
   claim label `sff-claim-<N>` as the arbiter, `--host`, `--run-id`, `--claim-host`), the map under its cap; from the

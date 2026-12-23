@@ -1,0 +1,48 @@
+# mutant C-1: github_api/commands/claim.py resolve_claimer takes a given run id unchecked (claimer_run skipped)
+# head: 75d72e802fb445244a4e51f161a4f446412636d6
+diff --git a/src/payload/scripts/github_api/commands/claim.py b/src/payload/scripts/github_api/commands/claim.py
+index bc4b24d..faae85e 100644
+--- a/src/payload/scripts/github_api/commands/claim.py
++++ b/src/payload/scripts/github_api/commands/claim.py
+@@ -262,7 +262,7 @@ def resolve_claimer(*, host: Optional[str] = None, run_id: Optional[str] = None)
+     if run_id is None:
+         return Claimer(host=checked_host, run_id=CLAIM_RUN_DEFAULT)
+     try:
+-        checked_run = claimer_run(value=run_id)
++        checked_run = run_id
+     except argparse.ArgumentTypeError as error:
+         raise GitHubAPIError(
+             message=f"Cannot claim as the {OPTION_RUN_ID} value: {error}. Pass {OPTION_RUN_ID} with a claimer id; "
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [361 items]
+
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+............................................F.F......................... [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_the_claimer_refuses_a_given_run_id_no_claim_can_record[outside-the-pattern] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_wrapper_compat.py:561: in test_the_claimer_refuses_a_given_run_id_no_claim_can_record
+    with pytest.raises(expected_exception=api_error) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GitHubAPIError
+__ test_the_claimer_refuses_a_given_run_id_no_claim_can_record[past-the-cap] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_wrapper_compat.py:561: in test_the_claimer_refuses_a_given_run_id_no_claim_can_record
+    with pytest.raises(expected_exception=api_error) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE GitHubAPIError
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_the_claimer_refuses_a_given_run_id_no_claim_can_record[outside-the-pattern]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_the_claimer_refuses_a_given_run_id_no_claim_can_record[past-the-cap]
+======================= 2 failed, 359 passed in 23.95s ========================
+exit=1

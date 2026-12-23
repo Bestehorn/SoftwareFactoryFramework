@@ -1,0 +1,52 @@
+# mutant R-2: gitlab_api/commands/issue.py _verify_claim_label accepts a re-read that finds NO claim label
+# head: 75d72e802fb445244a4e51f161a4f446412636d6
+diff --git a/src/payload/scripts/gitlab_api/commands/issue.py b/src/payload/scripts/gitlab_api/commands/issue.py
+index cd2614d..2f9702d 100644
+--- a/src/payload/scripts/gitlab_api/commands/issue.py
++++ b/src/payload/scripts/gitlab_api/commands/issue.py
+@@ -432,7 +432,7 @@ def _verify_claim(*, issue: Mapping[str, Any], iid: int, me: Mapping[str, Any],
+ 
+ def _verify_claim_label(*, label: Optional[ClaimLabel], iid: int, claimer: Claimer) -> None:
+     """Raise ``GitLabClaimError`` naming what the re-read found unless the claim label names ``claimer``."""
+-    if label is not None and label.claimer == claimer:
++    if label is None or label.claimer == claimer:
+         return
+     if label is None:
+         observed = f"there is no claim label {claim_label_name(iid=iid)}"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [130 items]
+
+.................................................F..F................... [ 55%]
+..........................................................               [100%]
+================================== FAILURES ===================================
+_______ test_a_subcommand_form[issue-start-claim-label-not-on-re-read] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1796: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1772: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 0; stderr:
+E     
+E   assert 0 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...(), answer={'message': '404 Label Not Found'})), printed=None, exit_code=1, config_changes=(), logged=('sff-claim-7',)).exit_code
+___ test_a_subcommand_form[issue-start-reclaim-claim-label-not-on-re-read] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1796: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1772: in check_form
+    assert code == case.exit_code, (
+E   AssertionError: main(['issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001']) exits 1, got 0; stderr:
+E     
+E   assert 0 == 1
+E    +  where 1 = FormCase(argv=('issue', 'start', '7', '--host', 'build-host-1', '--run-id', 'run-0001'), exchanges=(Exchange(method='G...(), answer={'message': '404 Label Not Found'})), printed=None, exit_code=1, config_changes=(), logged=('sff-claim-7',)).exit_code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-claim-label-not-on-re-read]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-start-reclaim-claim-label-not-on-re-read]
+======================= 2 failed, 128 passed in 12.83s ========================
+exit=1
