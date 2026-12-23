@@ -409,7 +409,8 @@ def refuse_the_per_user_lock_dir(monkeypatch: pytest.MonkeyPatch) -> None:
     """No test may reach ~/.claude/suite-semaphore: `default_lock_dir` fails the test that calls it."""
 
     def refuse() -> Path:
-        pytest.fail(reason=PER_USER_LOCK_DIR_REACHED)
+        # A raise, not pytest.fail: the pre-push mypy runs without pytest installed, where fail() is not NoReturn.
+        raise AssertionError(PER_USER_LOCK_DIR_REACHED)
 
     monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_DEFAULT_LOCK_DIR, value=refuse)
 
@@ -850,7 +851,7 @@ def _spare_open_flag() -> int:
     for bit in range(OPEN_FLAG_BITS):
         if not used & (1 << bit):
             return 1 << bit
-    pytest.fail(reason="every open flag bit is taken by an os.O_* constant")
+    raise AssertionError("every open flag bit is taken by an os.O_* constant")
 
 
 class OsProxy:
