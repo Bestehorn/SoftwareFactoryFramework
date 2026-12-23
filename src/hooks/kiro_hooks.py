@@ -1,10 +1,15 @@
 #!/usr/bin/env python
-"""kiro_hooks.py — the ONE entry point for every Kiro CLI hook of this framework: one interpreter per event.
+r"""kiro_hooks.py — the ONE entry point for every Kiro CLI hook of this framework: one interpreter per event.
 
-Usage (wired in an agent's JSON `hooks` as a command string; `python` resolves on PATH, no bash involved):
-    "agentSpawn": [ { "command": "python .kiro/hooks-bin/kiro_hooks.py agentSpawn" } ]
-    "preToolUse": [ { "command": "python .kiro/hooks-bin/kiro_hooks.py preToolUse", "matcher": "execute_bash" } ]
-    "stop":       [ { "command": "python .kiro/hooks-bin/kiro_hooks.py stop" } ]
+Usage (wired in an agent's JSON `hooks` as a command string, no bash involved). Every `clients/kiro/agents/*.json`
+descriptor carries the string `kiro_command(<event>)` builds; `<KIRO_LAUNCHER>` stands for the one-line program of
+`KIRO_LAUNCHER`, which runs `.kiro/hooks-bin/kiro_hooks.py` under the current directory and exits 0 without it:
+    "agentSpawn": [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" agentSpawn" } ]
+    "preToolUse": [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" preToolUse", "matcher": "execute_bash" } ]
+    "stop":       [ { "command": "python -I -X utf8 -c \"<KIRO_LAUNCHER>\" stop" } ]
+The descriptors name the shared interpreter, `python`, so the host must resolve `python`: Kiro has no per-host layer
+for an agent's hooks, so on a host where only `python3` resolves no gate would start. `prompts/setup-kiro.txt` checks
+the host with `hooks.py interpreter` on macOS and Linux before it installs the descriptors.
 
 The gates are the Claude Code gates (`hooklib.py`, `hooks.py`, `gate_*.py` — install them beside this file) run
 with the Kiro host: state under `.kiro/agent-state/`, rules under `.kiro/steering/`, hooks under
@@ -36,6 +41,22 @@ EVENTS = {
     "postToolUse": "post-tool-use",
     "stop": "stop",
 }
+
+# The launcher: the program every Kiro agent descriptor runs with `python -I -X utf8 -c "<KIRO_LAUNCHER>" <event>`
+# (`kiro_command`). Single quotes only, so it survives a JSON string and a shell double-quoted argument unchanged; it
+# runs `.kiro/hooks-bin/kiro_hooks.py` under the current directory with the event, and exits 0 when that file is absent.
+KIRO_LAUNCHER = (
+    "import os,sys,runpy;"
+    "p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');"
+    "sys.argv=[p]+sys.argv[1:];"
+    "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')"
+)
+
+
+def kiro_command(event: str, interpreter: str = hooks.SHARED_INTERPRETER) -> str:
+    """The hook command a Kiro agent descriptor carries for `event`: the interpreter, the interpreter flags of
+    `hooks.py`, `-c`, the launcher in double quotes, and the event."""
+    return f'{interpreter} {" ".join(hooks.INTERPRETER_FLAGS)} -c "{KIRO_LAUNCHER}" {event}'
 
 
 def main(argv: "list[str]") -> int:  # noqa: C901 — Kiro's block conventions per event, in one place

@@ -10,8 +10,10 @@ gate was inert (MEASURED: 399,278 of 400,015 recorded hook runs in one clone). A
 would have fixed the resolution but would have made every gate depend on a Git Bash installation and pay
 its start-up cost; `jq` was absent on every measured host, and the shell fallbacks could not read a command
 containing a quote (99.5 percent of commands). Python is already a dependency of every project the
-framework sets up, resolves on PATH on every machine, parses JSON correctly, and starts in a fraction of a
-second. Each event now runs ONE interpreter for all of its gates (`hooks.py <event>`).
+framework sets up, parses JSON correctly, and starts in a fraction of a second. Which interpreter name a
+hook starts on a host is decided by `hook_interpreter`: `python`, then `python3` (`HOOK_INTERPRETERS`), the
+first that resolves on PATH to an executable other than the Microsoft Store alias. Each event now runs ONE
+interpreter for all of its gates (`hooks.py <event>`).
 
 DESIGN RULES, each from a measured incident (the record is MIGRATION.md):
   1. IDENTITY IS SESSION-DERIVED, NEVER MTIME-DERIVED. No rung of `resolve_run_dir` looks at modification

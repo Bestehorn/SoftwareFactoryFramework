@@ -130,6 +130,10 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - `python scripts/run_tests.py <paths>` — affected tests; no paths = all three suites (pyproject `testpaths`).
 - `python scripts/run_checks.py` — the whole pipeline locally, one pass, every failure listed.
 - `python scripts/ci_outage_mode.py status` — CI-outage marker.
-- `python .claude/hooks/hooks.py selftest` — proves the installed hooks start and decide.
+- `python .claude/hooks/hooks.py selftest` — proves the installed hooks start and decide. The shared registration in
+  `.claude/settings.json` names `python`; a host without `python` records per-host `python3` entries with
+  `python3 .claude/hooks/hooks.py registration --local` in `.claude/settings.local.json` (on macOS and Linux in a
+  linked worktree, the main checkout's), and `selftest` and `registration --check` judge that record;
+  `hooks.py interpreter` prints the hook interpreter this host resolves (`python`, else `python3`) and its path.
 - `python scripts/github_wrapper.py <subcommand>` — every remote operation (needs `credentials/github-pat.txt`).
 - `git config core.hooksPath .githooks` (or `bash scripts/setup-hooks.sh`) — once per clone.

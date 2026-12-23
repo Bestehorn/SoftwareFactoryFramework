@@ -94,12 +94,22 @@ reason, not delegated to a person.
    local main (keep-git-clean.md): reversible through the reflog, and it is what makes every
    session on this machine read the new hooks, rules and agents from its next event. If the
    checkout holds work, record that as the single post-merge step in the PR and say so in
-   your final message. Then run `python .claude/hooks/hooks.py selftest` in the main
+   your final message. After the fast-forward, run
+   `python .claude/hooks/hooks.py registration --local` in the main checkout
+   (`python3 .claude/hooks/hooks.py registration --local` on a host without `python`, which
+   starts the self-test below with `python3` too), it and the self-test both without the
+   project's venv activated (setup prompt Part 6.2). On every machine it runs after that
+   machine's fast-forward, including when the fast-forward is the PR's single post-merge
+   step, and never in the update worktree: run from a linked worktree on macOS or Linux it
+   writes the main checkout's local settings file, whose running sessions reload it at once
+   while their dispatcher is still the previous release. Then run
+   `python .claude/hooks/hooks.py selftest` in the main
    checkout and confirm `.claude/agent-state/issue-work-orchestrator/.hook-decisions/`
    gains lines from sessions you did not run. When no other session works this clone, there
    are none to wait for, and the proof is a probe from the main checkout instead:
    `printf '{"session_id":"update-probe","cwd":"%s","hook_event_name":"Stop"}' "$PWD" | python
-   .claude/hooks/hooks.py stop` exits 0 and today's `.hook-decisions/<date>.log` gains a line
+   .claude/hooks/hooks.py stop` (`python3` on a host without `python`) exits 0 and today's
+   `.hook-decisions/<date>.log` gains a line
    stamped after the merge; say in the final message that lines from live sessions are still
    to come.
 
@@ -170,8 +180,16 @@ of this in the same PR, in this order, and record the before/after sizes:
    `.claude/hooks/** text eol=lf` to `.gitattributes` IN THE SAME COMMIT as the files, and
    DELETE the `.sh` hooks and their bash suites. A surviving `bash` registration is the
    defect this revision removes: on a Windows host the bare `bash` the harness resolved was
-   the WSL launcher and every gate was inert. Where the project's bash registrations were
-   LIVE (shell form, decisions in `.hook-decisions/`), prove parity before deleting them:
+   the WSL launcher and every gate was inert. The pasted block names `python` and is shared
+   by every machine, so every machine also runs `python .claude/hooks/hooks.py registration
+   --local` (`python3 .claude/hooks/hooks.py registration --local` on a host without
+   `python`), which on such a host records `python3` entries in the gitignored local settings
+   file (setup prompt Part 6.2, 12.1 and 12.2). It runs, like the self-test, without the
+   project's venv active — both need only the standard library, the command judges the PATH
+   of the shell that runs it, the hooks start with Claude Code's own environment, and a
+   venv's `bin` always holds a `python` — and it runs at step 9, never in this worktree.
+   Where the project's bash registrations were LIVE (shell form, decisions in
+   `.hook-decisions/`), prove parity before deleting them:
    the pytest modules and the self-test pass, and after the merge the decision log keeps
    growing from sessions you did not run. A project-specific hook of its own (a
    `ruff-on-stop`, say) becomes a `gate_<name>.py` beside `hooks.py` declaring `EVENT`,
@@ -189,9 +207,12 @@ of this in the same PR, in this order, and record the before/after sizes:
    `Write`/`Edit` widens the PreToolUse matcher) — a project test that pins the matcher to
    exactly `Bash` must assert the value `registration` derives instead. `python
    .claude/hooks/hooks.py registration --check` compares the pasted block with what
-   `registration` prints: exit 0 equal, 1 with a short diff of the differing events, 2 when
-   `.claude/settings.json` is missing or does not parse; `hooks.py selftest` reports it as one
-   WARN line. Three seams a project's own tests and guards
+   `registration` prints, then the local settings file's per-host record with what
+   `registration --local` writes on this host: exit 0 both equal, 1 with a short diff of the
+   differing events or with the per-host report (on a host without `python`, a missing or
+   stale record), 2 when `.claude/settings.json` is missing or does not parse; `hooks.py
+   selftest` reports the pasted block as one WARN line and the per-host record on a line of
+   its own. Three seams a project's own tests and guards
    may feel are listed in `MIGRATION.md` §8 — the launcher spells the dispatcher path as
    joined parts (grep `settings.json` for `hooks.py`, never for `.claude/hooks/`), a missing
    dispatcher is a fail-open by design, and the env-var gate reads quotes with its own
@@ -234,7 +255,13 @@ of this in the same PR, in this order, and record the before/after sizes:
    keeps the project's xdist/coverage settings out of a suite that must print its own totals)
    and `python .claude/hooks/hooks.py selftest` passes and `python .claude/hooks/hooks.py
    registration --check` exits 0 — the selftest spawns the launcher exactly as the harness does, so a hook that cannot start on this host is caught here and not in a
-   transcript; a project that extends the hooks runs its own tests too — parity is the
+   transcript; on a host without `python` the self-test's per-host line and the per-host half
+   of `registration --check` (here and in the setup prompt's checklist) judge the local
+   settings file's record (on macOS/Linux the main checkout's) against the new release, so
+   in this worktree that line's FAIL and an exit 1 from the per-host half alone are
+   expected: their `registration --local` remedy, like the command of setup-claude.txt
+   Part 6.2, 12.1 and 12.2 when step 5 applies them here, waits for step 9; a project that
+   extends the hooks runs its own tests too — parity is the
    framework suite AND the project's own `tests/` modules passing in that same invocation;
    `python scripts/suite_semaphore.py selftest` passes;
    `python scripts/run_tests.py test/test_merge_steward.py -o addopts=` passes (slow where git

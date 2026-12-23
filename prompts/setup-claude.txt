@@ -1321,6 +1321,18 @@ running it — `python <missing file>` exits 2, which the harness reads as a BLO
 session resumed in a worktree checked out from a branch that predates the install had
 every Bash and Write call refused until the worktree was deleted. With the launcher a
 missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127).
+
+The block `registration` prints names `python` and is shared by every machine. So on every
+machine, after installing, run `python .claude/hooks/hooks.py registration --local` and then
+the self-test below (on a host without `python` start both with `python3`:
+`python3 .claude/hooks/hooks.py registration --local`), both WITHOUT activating the
+project's venv first: they need only the standard library, the command judges the PATH of
+the shell that runs it, the hooks start with Claude Code's own environment, and a venv's
+`bin` always holds a `python`. On a host without `python` it records `python3` entries in
+the gitignored local settings file (`.claude/settings.local.json`; on macOS/Linux in a
+linked worktree, the main checkout's), which Claude Code runs beside the shared block; on a
+host with `python` it records none and removes any it recorded before. The self-test and
+`registration --check` report a missing or stale record.
 `python .claude/hooks/hooks.py selftest` spawns the launcher exactly as the harness does
 and proves each event decides — run it after installing, on every machine.
 
@@ -2275,7 +2287,8 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
    entries (a second `"hooks"` key replaces rather than merges), that all THREE
    SessionStart hooks are registered, that the `StopFailure` entry
    `hooks.py registration` prints is present (`python .claude/hooks/hooks.py registration
-   --check` exits 0; 1 prints the differing events), and that `hooklib.py` /
+   --check` exits 0; 1 prints the differing events, or the per-host report on a host
+   without `python`), and that `hooklib.py` /
    `red_for_right_reason.py` / `CONTRACT_VERSION` are present on disk but registered as
    hooks NOWHERE.
 7a. Gate reachability — do not assume it, observe it. Start a fresh session and confirm
@@ -2729,12 +2742,22 @@ contract bump can no longer be distinguished from the original.
 NOTE: the `tests/` subdirectory is not optional decoration — it is the only way to prove the
 gates are ARMED rather than merely installed, which is the exact failure this whole part
 exists to prevent. Run them after installing, from the project root, together with the
-self-test that proves the REGISTERED launch form executes on this machine:
+self-test that proves the REGISTERED launch form executes on this machine. The block of
+Part 12.2 names `python` and is shared by every machine, so on every machine the self-test
+follows `python .claude/hooks/hooks.py registration --local` (on a host without `python`
+start both with `python3`: `python3 .claude/hooks/hooks.py registration --local`), which
+records that host's `python3` entries in the local settings file (Part 6.2). Only those two
+`hooks.py` commands run with the project's venv NOT active — they need only the standard
+library, the command judges the PATH of the shell that runs it, the hooks start with Claude
+Code's own environment, and a venv's `bin` always holds a `python`; the pytest line may
+still need the venv:
 ```bash
-python -m pytest .claude/hooks/tests -q -p no:cacheprovider   # every module
-python .claude/hooks/hooks.py selftest                        # spawns `python hooks.py <event>` as the harness does
+python -m pytest .claude/hooks/tests -q -p no:cacheprovider   # every module; inside the venv if pytest lives there
+deactivate                                                    # only when the project's venv is active
+python .claude/hooks/hooks.py registration --local            # `python3 …` on a host without `python`
+python .claude/hooks/hooks.py selftest                        # spawns `<hook interpreter> hooks.py <event>` as the harness does
 ```
-Both must report zero failures. The modules, and what each pins:
+The suite and the self-test must both report zero failures. The modules, and what each pins:
 `test_crlf_hygiene.py` (a CR smuggled through a payload, a state file, a version file or a
 capture), `test_hook_state_lib.py` (identity, parsing, counters, cap validation),
 `test_stop_gates.py` (Stop gate decisions, wave captures, the freshness handshake and its
@@ -2789,8 +2812,10 @@ the brake, and that equal versions never refuse; the reinject cases pin that a v
 `REVISION_NOTICE.md` is delivered and an expired one is withheld). A gate that is installed but
 exits 0 on a registered run with no state file is INERT, and inert is indistinguishable from
 satisfied without these suites — and a gate that cannot START is inert in exactly the same
-way, which is what the self-test exists to catch: it resolves `python` on PATH as the harness
-does, spawns the dispatcher with no shell, and fails if any event does not decide.
+way, which is what the self-test exists to catch: it resolves the hook interpreter on PATH
+as the harness does (`python`, else `python3`), spawns the dispatcher with no shell through
+the entry that starts on this host, and fails if any event does not decide or, on a host
+without `python`, the local settings file's per-host record is missing or stale.
 
 ### Part 12.2 — Wire the TDD/evidence gates into settings.json
 
@@ -2846,6 +2871,16 @@ copy the printed block, never a retyped one):
   }
 }
 ```
+
+That block names `python` and is shared by every machine. On every machine, after the
+paste, run `python .claude/hooks/hooks.py registration --local` (on a host without
+`python`: `python3 .claude/hooks/hooks.py registration --local`) and then the self-test,
+both with the project's venv NOT active, for the reason Part 6.2 gives: on a host without
+`python` it records `python3` entries, their `args` ending with `--per-host`, in the
+gitignored `.claude/settings.local.json` (on macOS/Linux in a linked worktree, the main
+checkout's), which Claude Code runs beside this block; on a host with `python` it records
+none. The self-test and `registration --check` report a missing or stale record, so run it
+again after every re-paste.
 
 Six details in that block are deliberate rather than stylistic:
 
