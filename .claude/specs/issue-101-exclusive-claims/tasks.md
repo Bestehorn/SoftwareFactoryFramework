@@ -14,7 +14,7 @@ test/test_github_api_claim_label_properties.py src/payload/test/test_merge_stewa
 test/test_forge_gitlab_support.py`; green adds `test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
 test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py` (the standard-library gates).
 
-- [ ] T1 TEST: both `claim_label.py` copies (parametrized) byte-identical and, by `ast`, importing neither package nor
+- [x] T1 TEST: both `claim_label.py` copies (parametrized) byte-identical and, by `ast`, importing neither package nor
   anything relative; by examples, `claimer_of(description=description_of(claimer=c)) == c`, `description_of` at both
   caps within GitHub's description limit, `claimer_of` `None` for a description outside `CLAIM_DESCRIPTION_RE` or
   naming an over-cap id, `claimer_host` and `claimer_run` raising `argparse.ArgumentTypeError` outside the pattern or
@@ -22,17 +22,17 @@ test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py` (the st
   matches the steward's `CLAIM_STARTED_RE` and, marked by its package's `comment_marker.marked_text`, carries the
   marker once — Files: `src/payload/test/test_github_api_claim_label.py` — Depends: none — Validates: AC-1.5, AC-3.6,
   UB-5, UB-6
-- [ ] T2 TEST: Hypothesis, both copies loaded by path in each body: P4's round trip over valid claimers drawn from the
+- [x] T2 TEST: Hypothesis, both copies loaded by path in each body: P4's round trip over valid claimers drawn from the
   test's own alphabet and caps; invalid ids (a space, `=`, a line break or a non-ASCII letter, a leading `.`, `_` or
   `-`, one past the cap) refused by `claimer_host` and `claimer_run` and read as none by `claimer_of`; nothing
   generated from `CLAIMER_ID_RE` — Files: `test/test_github_api_claim_label_properties.py` — Depends: none —
   Validates: AC-1.5, UB-6, P4
-- [ ] T3 TEST: each adapter built as `recording_adapter` builds it, its recorder answering the label `DELETE` with `{}`
+- [x] T3 TEST: each adapter built as `recording_adapter` builds it, its recorder answering the label `DELETE` with `{}`
   (`http_json`'s answer to a `404`) and the GitHub issue `GET` with assignees, then none: `issue_release_claim` sends
   `DELETE /labels/sff-claim-<N>` first, then today's requests in order (GitHub the issue `GET`, the label removal, the
   assignees' `DELETE` when there are any; GitLab the one `PUT`); `ms.CLAIM_LABEL_PREFIX` equals the literal — Files:
   `src/payload/test/test_merge_steward.py` — Depends: none — Validates: AC-3.6, UB-5
-- [ ] T4 TEST: `_invoke_together` (`test/forge/ephemeral.py` under `forge_ephemeral`), `subprocess.Popen` replaced by
+- [x] T4 TEST: `_invoke_together` (`test/forge/ephemeral.py` under `forge_ephemeral`), `subprocess.Popen` replaced by
   a recorder as `_fake_subprocess_run` replaces `subprocess.run`: each argv a list, no `shell`, no `env`, every start
   before the first `communicate`, each bounded by `SUBPROCESS_TIMEOUT_SECONDS`, answers in argument order; a start
   raising `OSError` or a `communicate` raising `TimeoutExpired` kills every started process and finishes its
@@ -40,16 +40,16 @@ test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py` (the st
   argument list as `run` starts it (the interpreter, `-X` and the marker, `PRODUCT_WRAPPER`, in the runner's
   directory) — Files: `test/test_forge_support.py` — Depends: none
   — Validates: AC-1.1
-- [ ] T5 TEST: GitLab's `SubprocessWrapperRunner.run_together`, same recorder: each argument list started as `run`
+- [x] T5 TEST: GitLab's `SubprocessWrapperRunner.run_together`, same recorder: each argument list started as `run`
   starts it, decoded with `STDOUT_ERRORS` and `STDERR_ERRORS`, `Invocation`s in order, the kill-and-finish path —
   Files: `test/test_forge_gitlab_support.py` — Depends: none — Validates: AC-1.1
-- [ ] T6 IMPL: `claim_label.py` per D2, standard library only, one text in both packages — Files:
+- [x] T6 IMPL: `claim_label.py` per D2, standard library only, one text in both packages — Files:
   `src/payload/scripts/github_api/claim_label.py`, `src/payload/scripts/gitlab_api/claim_label.py` — Depends: T1, T2
   — Validates: AC-1.5, AC-3.6, UB-5, UB-6, P4
-- [ ] T7 IMPL: `merge_steward.py` per D7: `CLAIM_LABEL_PREFIX` beside `COMMENT_MARKER`; both adapters'
+- [x] T7 IMPL: `merge_steward.py` per D7: `CLAIM_LABEL_PREFIX` beside `COMMENT_MARKER`; both adapters'
   `issue_release_claim` delete the claim label first, then today's steps — Files: `src/payload/scripts/merge_steward.py`
   — Depends: T3 — Validates: AC-3.6, UB-5
-- [ ] T8 IMPL: D9 Concurrency: `_invoke_together` beside `_invoke` and `SubprocessWrapperRunner.run_together(*,
+- [x] T8 IMPL: D9 Concurrency: `_invoke_together` beside `_invoke` and `SubprocessWrapperRunner.run_together(*,
   argument_lists)`; GitLab's `run_together` reusing it through `_REUSED` and decoding as its `run` does — Files:
   `test/forge/ephemeral.py`, `test/forge_gitlab/ephemeral.py` — Depends: T4, T5 — Validates: AC-1.1
 

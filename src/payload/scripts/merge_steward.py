@@ -215,6 +215,9 @@ STREAK_MARK = "<!-- merge-steward-red-streak:{env}:{sha} -->"
 #: text as `MARKER`, `SEPARATOR` and `FIELD_BODY` of `comment_marker.py` in the wrapper packages `github_api` and
 #: `gitlab_api`; the steward imports no wrapper, so it carries its own copy.
 COMMENT_MARKER = "<!-- software-factory-framework -->"
+#: The prefix of an issue's claim label, `sff-claim-<N>`: the same text as `CLAIM_LABEL_PREFIX` of `claim_label.py` in
+#: the wrapper packages; the steward imports no wrapper, so it carries its own copy (`issue_release_claim`).
+CLAIM_LABEL_PREFIX = "sff-claim-"
 COMMENT_SEPARATOR = "\n\n"
 COMMENT_FIELD_BODY = "body"
 EXIT_WAIT_NOT_SUCCESS = 10
@@ -887,6 +890,7 @@ class GitHubAPI:
         self._call("PATCH", f"/issues/{number}", {"state": "closed", "state_reason": "completed"})
 
     def issue_release_claim(self, number: int, in_progress_label: str) -> None:
+        self._call(method="DELETE", path=f"/labels/{CLAIM_LABEL_PREFIX}{number}")  # a 404 (none) is success
         data = self._call("GET", f"/issues/{number}")
         self.issue_remove_label(number, in_progress_label)
         logins = [str(a["login"]) for a in data.get("assignees", [])]
@@ -1089,6 +1093,7 @@ class GitLabAPI:
         self._call("PUT", f"/issues/{number}", {"state_event": "close"})
 
     def issue_release_claim(self, number: int, in_progress_label: str) -> None:
+        self._call(method="DELETE", path=f"/labels/{CLAIM_LABEL_PREFIX}{number}")  # a 404 (none) is success
         self._call("PUT", f"/issues/{number}", {"remove_labels": in_progress_label, "assignee_ids": [0]})
 
     def trigger_ci(self, branch: str) -> None:

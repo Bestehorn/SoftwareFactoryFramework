@@ -11,6 +11,9 @@ The comment marker (issue #97): the two adapters send the marked text of every c
 comments run on ``MarkingHost`` too, a tracker that stores the marked text of each comment, so every record the
 steward reads back carries the comment marker as its last line.
 
+The claim label (issue #101): both adapters' ``issue_release_claim`` delete the claim label ``sff-claim-<N>`` first,
+then send today's requests in today's order.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -1318,6 +1321,95 @@ def test_the_steward_rewrites_an_issue_body_as_given(adapter_class: Any, expecte
     api, sent = recording_adapter(adapter_class=adapter_class)
     api.issue_set_body(number=TARGET_NUMBER, body=STATUS_BODY)
     assert sent == [expected]
+
+
+# ------------------------------------------------------------------- the claim label the steward retires
+
+#: The claim label's prefix and the requests a release sends, written here: never computed by the code under test.
+CLAIM_LABEL_PREFIX_LITERAL = "sff-claim-"
+CLAIM_LABEL_PATH = f"/labels/{CLAIM_LABEL_PREFIX_LITERAL}{TARGET_NUMBER}"
+IN_PROGRESS_LABEL = "in-progress"
+FIELD_ASSIGNEES = "assignees"
+FIELD_LOGIN = "login"
+FIELD_REMOVE_LABELS = "remove_labels"
+FIELD_ASSIGNEE_IDS = "assignee_ids"
+#: GitLab's `assignee_ids` value that unassigns everyone.
+UNASSIGN_EVERYONE = [0]
+ASSIGNEE_LOGINS = ["worker-one", "worker-two"]
+#: `http_json`'s answer to a `DELETE` the host answers `404` (no such label): success, an empty object.
+DELETE_NOT_FOUND_ANSWER: Dict[str, Any] = {}
+ISSUE_PATH = f"/issues/{TARGET_NUMBER}"
+RecordedAnswers = Dict[Tuple[str, str], Any]
+
+
+def answering_adapter(adapter_class: Any, answers: RecordedAnswers) -> Tuple[Any, List[RecordedRequest]]:
+    """An adapter built as `recording_adapter` builds it, whose recorder answers a (method, path) named in `answers`
+    with its answer and every other request with an empty object: every request recorded, none sent."""
+    api = adapter_class.__new__(adapter_class)
+    sent: List[RecordedRequest] = []
+
+    def record(method: str, path: str, payload: Any = None) -> Any:
+        sent.append((method, path, payload))
+        return copy.deepcopy(answers.get((method, path), {}))
+
+    api._call = record
+    return api, sent
+
+
+RELEASE_CLAIM_CASES = [
+    pytest.param(
+        ms.GitHubAPI,
+        {
+            ("DELETE", CLAIM_LABEL_PATH): DELETE_NOT_FOUND_ANSWER,
+            ("GET", ISSUE_PATH): {FIELD_ASSIGNEES: [{FIELD_LOGIN: login} for login in ASSIGNEE_LOGINS]},
+        },
+        [
+            ("DELETE", CLAIM_LABEL_PATH, None),
+            ("GET", ISSUE_PATH, None),
+            ("DELETE", f"{ISSUE_PATH}/labels/{IN_PROGRESS_LABEL}", None),
+            ("DELETE", f"{ISSUE_PATH}/assignees", {FIELD_ASSIGNEES: ASSIGNEE_LOGINS}),
+        ],
+        id="GitHubAPI-assigned",
+    ),
+    pytest.param(
+        ms.GitHubAPI,
+        {("DELETE", CLAIM_LABEL_PATH): DELETE_NOT_FOUND_ANSWER, ("GET", ISSUE_PATH): {FIELD_ASSIGNEES: []}},
+        [
+            ("DELETE", CLAIM_LABEL_PATH, None),
+            ("GET", ISSUE_PATH, None),
+            ("DELETE", f"{ISSUE_PATH}/labels/{IN_PROGRESS_LABEL}", None),
+        ],
+        id="GitHubAPI-unassigned",
+    ),
+    pytest.param(
+        ms.GitLabAPI,
+        {("DELETE", CLAIM_LABEL_PATH): DELETE_NOT_FOUND_ANSWER},
+        [
+            ("DELETE", CLAIM_LABEL_PATH, None),
+            ("PUT", ISSUE_PATH, {FIELD_REMOVE_LABELS: IN_PROGRESS_LABEL, FIELD_ASSIGNEE_IDS: UNASSIGN_EVERYONE}),
+        ],
+        id="GitLabAPI",
+    ),
+]
+
+
+@pytest.mark.parametrize(argnames=("adapter_class", "answers", "expected"), argvalues=RELEASE_CLAIM_CASES)
+def test_the_steward_release_retires_the_claim_label_first(
+    adapter_class: Any, answers: RecordedAnswers, expected: List[RecordedRequest]
+) -> None:
+    """`issue_release_claim` deletes the claim label `sff-claim-<N>` by name first — a `404` (none) answered as
+    `http_json` answers it — then sends today's requests in today's order (AC-3.6, UB-5): GitHub the issue read, the
+    in-progress label's removal and, when there are any, the assignees' removal; GitLab its one `PUT`."""
+    api, sent = answering_adapter(adapter_class=adapter_class, answers=answers)
+    api.issue_release_claim(number=TARGET_NUMBER, in_progress_label=IN_PROGRESS_LABEL)
+    assert sent == expected
+
+
+def test_the_steward_carries_the_claim_label_prefix() -> None:
+    """The steward imports no wrapper, so it carries its own copy of the claim label's prefix, pinned to the test's
+    literal as the wrappers' copies are (AC-3.6)."""
+    assert hasattr(ms, "CLAIM_LABEL_PREFIX"), "merge_steward.CLAIM_LABEL_PREFIX is missing: no claim label is named"
+    assert ms.CLAIM_LABEL_PREFIX == CLAIM_LABEL_PREFIX_LITERAL
 
 
 def test_the_github_api_root_is_derived_from_the_remote() -> None:
