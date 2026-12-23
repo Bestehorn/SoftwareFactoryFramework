@@ -939,7 +939,7 @@ def _stderr_text(*, data: bytes) -> str:
 def _refuse_unless_ignored(*, root: Path) -> None:
     """`git check-ignore -q config/gitlab.json` in `root`: exit 0 (ignored) passes; anything else raises."""
     try:
-        completed = subprocess.run(  # nosec B603 B607  # git with a fixed argv, no shell
+        completed = subprocess.run(  # nosec B603  # git with a fixed argv, no shell
             args=[*CHECK_IGNORE_QUIET, GITLAB_RELATIVE],
             cwd=str(root),
             env=isolated_git_env(),
@@ -979,7 +979,7 @@ def _cat_file_batch(*, root: Path, names: Sequence[str]) -> bytes:
     """The output of one `git cat-file --batch` in `root` that reads `names`, one per line of its standard input."""
     spec = "".join(f"{name}{LINE_END}" for name in names).encode(encoding=TEXT_ENCODING)
     try:
-        completed = subprocess.run(  # nosec B603 B607  # git with a fixed argv, the object names on stdin, no shell
+        completed = subprocess.run(  # nosec B603  # git with a fixed argv, the object names on stdin, no shell
             args=list(CAT_FILE_BATCH),
             cwd=str(root),
             input=spec,

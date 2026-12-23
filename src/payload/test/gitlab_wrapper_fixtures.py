@@ -26,13 +26,17 @@ that bypasses the fake fails the test instead of reaching the network.
 
 A suite that drives the product's entry script in-process uses the three entry-script helpers::
 
-    write_config(root=tmp_path, config=config)  # config: the JSON object of config/gitlab.json, hostname HOST
-    monkeypatch.chdir(tmp_path)  # the entry script reads config/gitlab.json from the working directory
+    write_config(root=tmp_path, config=config)  # config: the keys of the old config/gitlab.json, hostname HOST
+    monkeypatch.chdir(tmp_path)  # the entry script reads its settings and its token under the working directory
     code = run_main(wrapper=load_wrapper(module_name="gitlab_wrapper_under_test"), argv=["issue", "show", "7"])
 
-``load_wrapper`` loads ``src/payload/scripts/gitlab_wrapper.py`` by path, afresh on every call and without a
-``sys.modules`` entry; ``run_main`` is ``main(argv=...)``'s exit code — its return value, or the code of the
-``SystemExit`` it raised (argparse exits 2 on a usage error).
+``write_config`` takes the mapping a suite wrote as ``config/gitlab.json`` before issue #91 and writes the files the
+wrapper reads since (issue #91 design § Testing Strategy): ``hostname``, ``project_id``, ``in_progress_label`` and any
+other member under ``gitlab`` in ``config/framework.json``, ``token_type`` under ``gitlab`` in
+``config/framework.local.json``, and ``token`` with a line feed in ``credentials/gitlab-pat.txt``; ``write_token``
+writes the token file alone. ``load_wrapper`` loads ``src/payload/scripts/gitlab_wrapper.py`` by path, afresh on every
+call and without a ``sys.modules`` entry; ``run_main`` is ``main(argv=...)``'s exit code — its return value, or the
+code of the ``SystemExit`` it raised (argparse exits 2 on a usage error).
 
 Python 3.9 standard library plus pytest. The module deliberately has no ``from __future__ import annotations``: its
 dataclasses then need no ``sys.modules`` entry, so a suite may load it with or without registering it.
@@ -62,11 +66,20 @@ HEADER_CONTENT_TYPE = "Content-Type"
 CONTENT_TYPE_JSON = "application/json"
 TEXT_ENCODING = "utf-8"
 
-# The product's entry script, and where it reads its config from: config/gitlab.json under the working directory.
+# The product's entry script, and where it reads its settings and its token from, under the working directory (issue
+# #91 design D3, D7): the project file, the machine file and the token file.
 SCRIPTS_DIR = Path(__file__).resolve().parents[1] / "scripts"
 WRAPPER_FILE = SCRIPTS_DIR / "gitlab_wrapper.py"
 CONFIG_DIR = "config"
-CONFIG_FILE_NAME = "gitlab.json"
+PROJECT_FILE = Path(CONFIG_DIR) / "framework.json"
+MACHINE_FILE = Path(CONFIG_DIR) / "framework.local.json"
+TOKEN_FILE = Path("credentials") / "gitlab-pat.txt"
+NAMESPACE_GITLAB = "gitlab"
+# The members of the old config/gitlab.json that leave the project file: the token for the token file, the token type
+# for the machine file (design D2: the one machine-scoped key).
+CONFIG_TOKEN = "token"  # a config key name, not a secret
+CONFIG_TOKEN_TYPE = "token_type"
+TOKEN_LINE_END = "\n"
 MAIN_ARGV = "argv"
 
 HeaderItems = Union[Mapping[str, str], Sequence[Tuple[str, str]]]
@@ -241,13 +254,44 @@ def load_wrapper(*, module_name: str) -> ModuleType:
     return module
 
 
+def _write_json(*, path: Path, document: Mapping[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(data=json.dumps(obj=dict(document)), encoding=TEXT_ENCODING)
+
+
+def write_token(*, root: Path, token: Any) -> Path:
+    """Write ``token`` and a line feed, UTF-8 encoded and as bytes (so no line end is translated), as
+    ``credentials/gitlab-pat.txt`` under ``root``, creating ``credentials/``; the file written."""
+    token_file = root / TOKEN_FILE
+    token_file.parent.mkdir(parents=True, exist_ok=True)
+    token_file.write_bytes(data=f"{token}{TOKEN_LINE_END}".encode(encoding=TEXT_ENCODING))
+    return token_file
+
+
 def write_config(*, root: Path, config: Mapping[str, Any]) -> Path:
-    """Write ``config`` as ``config/gitlab.json`` under ``root``, creating ``config/``; the file written."""
-    config_dir = root / CONFIG_DIR
-    config_dir.mkdir(parents=True, exist_ok=True)
-    config_file = config_dir / CONFIG_FILE_NAME
-    config_file.write_text(data=json.dumps(obj=dict(config)), encoding=TEXT_ENCODING)
-    return config_file
+    """Write ``config``, the mapping of the old ``config/gitlab.json``'s keys, as the files the wrapper reads under
+    ``root`` (issue #91 design § Testing Strategy), creating ``config/`` and ``credentials/``:
+
+    - ``token``, with a line feed, as ``credentials/gitlab-pat.txt`` (``write_token``);
+    - ``token_type`` as ``{"gitlab": {"token_type": ...}}`` in ``config/framework.local.json``, the machine file;
+    - every other member, ``hostname``, ``project_id``, ``in_progress_label`` and any odd key (so a test passing one
+      sees the refusal), under ``gitlab`` in ``config/framework.json``, the project file, which is always written.
+
+    Each call replaces all three, as a write of ``config/gitlab.json`` replaced that file: the token file and the
+    machine file are removed when ``config`` lacks their key. Returns the project file."""
+    settings = {key: value for key, value in config.items() if key not in (CONFIG_TOKEN, CONFIG_TOKEN_TYPE)}
+    project_file = root / PROJECT_FILE
+    _write_json(path=project_file, document={NAMESPACE_GITLAB: settings})
+    machine_file = root / MACHINE_FILE
+    if CONFIG_TOKEN_TYPE in config:
+        _write_json(path=machine_file, document={NAMESPACE_GITLAB: {CONFIG_TOKEN_TYPE: config[CONFIG_TOKEN_TYPE]}})
+    else:
+        machine_file.unlink(missing_ok=True)
+    if CONFIG_TOKEN in config:
+        write_token(root=root, token=config[CONFIG_TOKEN])
+    else:
+        (root / TOKEN_FILE).unlink(missing_ok=True)
+    return project_file
 
 
 def run_main(*, wrapper: ModuleType, argv: Sequence[str]) -> Any:

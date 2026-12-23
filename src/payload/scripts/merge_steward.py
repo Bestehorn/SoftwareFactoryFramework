@@ -1,8 +1,12 @@
 #!/usr/bin/env python
 """merge_steward.py — the merge queue, the train builder and the post-deploy verdict of this project.
 
-Installed from ``src/payload/scripts/merge_steward.py`` to ``scripts/merge_steward.py`` and configured by
-``config/delivery.json``. The CI host runs ``tick`` and ``verdict`` (``.github/workflows/merge-steward.yml``
+Installed from ``src/payload/scripts/merge_steward.py`` to ``scripts/merge_steward.py`` and configured by the
+delivery settings: the ``delivery`` keys of ``config/framework.json``, read through the settings accessor
+``framework_settings.py`` beside this file (``python scripts/framework_settings.py schema`` lists every key; a name
+such as ``batch_size`` or ``train_prefix`` below is the key ``delivery.steward.<name>``). While
+``config/framework.json`` does not exist, the accessor answers from ``config/delivery.json`` for one release. The CI
+host runs ``tick`` and ``verdict`` (``.github/workflows/merge-steward.yml``
 and the deploy workflow's last job, or the GitLab ``merge-steward`` and ``delivery-verdict`` jobs); an
 agent session runs ``enqueue``, ``dequeue``, ``status``, ``wait-landed``, ``check-handoff`` and ``check-landed``
 through the git wrapper's delivery verbs, and ``check-pr`` only as ``python scripts/merge_steward.py check-pr <pr>``.
@@ -65,12 +69,14 @@ USAGE
   python scripts/merge_steward.py [...] record-landing <pr>                 # merge "direct": the landing line
   python scripts/merge_steward.py [...] status [--json]
 The git wrapper's delivery verbs pass the wrapper's own token with ``--token-stdin``, so an agent session needs
-no extra secret. Without a token option the steward reads ``credentials/github-pat.txt`` (GitHub) or the ``token``
-of ``config/gitlab.json`` — and the latter only while git ignores that file: a token is never read from a
-tracked file. ``steward.cookie_file`` adds an authenticating proxy's cookies to every API call and git push.
+no extra secret. Without a token option the steward reads ``credentials/github-pat.txt`` (GitHub) or, for GitLab,
+the accessor's ``gitlab_token``: ``credentials/gitlab-pat.txt``, else the ``token`` of ``config/gitlab.json`` only
+while git ignores that file — a token is never read from a tracked file. ``delivery.steward.cookie_file`` adds an
+authenticating proxy's cookies to every API call and git push.
 
 EXIT CODES  0 ran (check-pr / enqueue: accepted; wait-landed: landed; check-handoff: ready) · 1 host or git error ·
-            2 usage or configuration error · 4 refused (check-pr / enqueue / check-handoff: the reason is printed) ·
+            2 usage or configuration error (a refused delivery setting or token included) ·
+            4 refused (check-pr / enqueue / check-handoff: the reason is printed) ·
             10 wait-landed: the PR came back to its author (the reason is printed) · 11 wait-landed: timeout, re-issue
 
 SECURITY  The tick runs the DEFAULT BRANCH's copy of this file (schedule / dispatch triggers only, never
@@ -102,8 +108,15 @@ from typing import Any, Dict, Iterable, List, Optional, Protocol, Sequence, Tupl
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPCookieProcessor, OpenerDirector, Request, build_opener, urlopen
 
+if str(Path(__file__).resolve().parent) not in sys.path:
+    # Run as `python scripts/merge_steward.py`, the interpreter already put this directory first; loaded by path
+    # (`importlib.util.spec_from_file_location`), it did not. Either way the settings accessor beside it imports.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import framework_settings
+
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config" / "delivery.json"
+CONFIG_PATH = ROOT / framework_settings.PROJECT_FILE
 
 EXIT_OK = 0
 EXIT_ERROR = 1
@@ -113,41 +126,11 @@ EXIT_REFUSED = 4
 MERGE_MODES = ("steward", "direct")
 VERIFICATION_MODES = ("watcher", "session", "none")
 HOSTS = ("github", "gitlab")
+HOST_GITHUB = "github"
 
-STEWARD_DEFAULTS: Dict[str, Any] = {
-    "queue_label": "queue",
-    "failed_label": "queue-failed",
-    "conflict_label": "queue-conflict",
-    "retried_label": "queue-retried",
-    "hold_label": "do-not-merge",
-    "rework_label": "needs-rework",
-    "awaiting_label": "awaiting-verification",
-    "verified_label": "verified",
-    "verification_failed_label": "verification-failed",
-    "closeout_label": "needs-closeout",
-    "reverify_label": "reverify",
-    "in_progress_label": "in-progress",
-    "batch_size": 4,
-    "parallel_trains": True,
-    "train_prefix": "steward/train-",
-    "require_pr_ci": True,
-    "require_approval": False,
-    "retry_culprit_once": True,
-    "ci_workflow": "ci.yml",
-    "deploy_workflow": "",
-    "steward_workflow": "merge-steward.yml",
-    "dispatch_grace_minutes": 10,
-    "train_timeout_minutes": 240,
-    "git_user_name": "merge-steward",
-    "git_user_email": "merge-steward@noreply.invalid",
-    "github_api": "",  # "" = derived from the remote's host (github.com, or GitHub Enterprise's /api/v3)
-    "gitlab_url": "",
-    "gitlab_project": "",
-    "cookie_file": "",  # a Netscape cookie file for an authenticating proxy in front of the host (API and git)
-    "status_label": "delivery-status",  # the one CLOSED issue whose body records each environment's red streak
-    "landing_grace_minutes": 3,  # wait-landed nudges a tick once a landing decision has been due this long
-    "reference_keywords": ["refs", "references"],  # the words that make `<word> #N` a reference
-}
+#: The steward's own settings and their defaults, by name after `delivery.steward.`: the schema of the settings
+#: accessor holds the only definition (`python scripts/framework_settings.py schema` gives each one's meaning).
+STEWARD_DEFAULTS: Dict[str, Any] = framework_settings.defaults_under(prefix=framework_settings.PREFIX_STEWARD)
 
 # ------------------------------------------------------------------------------------------- conventions
 # The text conventions shared with the git wrapper, the agents and the watcher. Change them together.
@@ -163,7 +146,7 @@ def _ref_list(ref: str) -> str:
 
 
 #: The way a PR names the issue(s) it delivers: `Refs #12` / `References: #12, #13` by default; a project sets
-#: its own words with `steward.reference_keywords`. "Part of", "related to" and a bare mention are NOT
+#: its own words with `delivery.steward.reference_keywords`. "Part of", "related to" and a bare mention are NOT
 #: references unless configured — the steward acts on every referenced issue (the landing line, verification and
 #: closing, returning it with its claim released), so a mention must never count as one.
 def refs_pattern(keywords: Sequence[str]) -> "re.Pattern[str]":
@@ -373,7 +356,9 @@ def elapsed_text(start: Optional[dt.datetime], end: dt.datetime) -> str:
 
 
 class ConfigError(RuntimeError):
-    """config/delivery.json is missing a required value or carries an unknown one."""
+    """A refused configuration: a delivery setting the accessor refuses (an unknown key, a value of the wrong type or
+    outside the key's allowed values, a file that does not parse), a value the steward's own checks refuse, or a
+    token that cannot be read."""
 
 
 @dataclass
@@ -393,46 +378,95 @@ class Settings:
         return 1 if not self.steward["parallel_trains"] else max(1, int(self.steward["batch_size"]))
 
 
-def load_settings(path: Path = CONFIG_PATH) -> Settings:  # noqa: C901 — one validation per setting, in file order
+#: The `delivery.steward` object itself, as `Settings.ignored` lists it when a legacy file holds no object there.
+STEWARD_OBJECT_KEY = framework_settings.PREFIX_STEWARD.rstrip(framework_settings.KEY_SEPARATOR)
+KEY_STEWARD_TRAIN_PREFIX = framework_settings.PREFIX_STEWARD + "train_prefix"
+KEY_STEWARD_REFERENCE_KEYWORDS = framework_settings.PREFIX_STEWARD + "reference_keywords"
+KEY_STEWARD_COOKIE_FILE = framework_settings.PREFIX_STEWARD + "cookie_file"
+KEY_STEWARD_GITLAB_URL = framework_settings.PREFIX_STEWARD + "gitlab_url"
+KEY_STEWARD_GITLAB_PROJECT = framework_settings.PREFIX_STEWARD + "gitlab_project"
+
+
+def _settings_source(*, path: Path) -> Path:
+    """The file the delivery values come from: the project file `path`, or while it does not exist the legacy
+    delivery file beside it, which the accessor reads in its place (design D3, D7)."""
+    return path if path.exists() else path.parent / framework_settings.DELIVERY_FILE_NAME
+
+
+def _read_delivery(*, path: Path) -> framework_settings.Settings:
+    """The delivery namespace through the accessor, `path` as its project file; a refusal is a `ConfigError` with the
+    accessor's message, which names the file and every key at fault."""
     try:
-        raw = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    except (OSError, ValueError) as exc:
-        raise ConfigError(f"{path}: not readable JSON ({exc})") from exc
-    if not isinstance(raw, dict):
-        raise ConfigError(f"{path}: the top level must be an object")
-    steward = dict(STEWARD_DEFAULTS)
-    extra = raw.get("steward", {})
-    if not isinstance(extra, dict):
-        raise ConfigError(f"{path}: 'steward' must be an object")
-    unknown = sorted(set(extra) - set(STEWARD_DEFAULTS) - {"_comment"})
+        return framework_settings.read_settings(
+            root=ROOT, namespaces=(framework_settings.NAMESPACE_DELIVERY,), project_file=path
+        )
+    except framework_settings.SettingsError as error:
+        raise ConfigError(error.message) from error
+
+
+def _refuse_ignored_steward(*, source: Path, ignored: Sequence[str]) -> None:
+    """Today's refusals of a legacy file's `steward` member: one that is no object, and an unknown name in it (a typo
+    would otherwise silently use a default). Any other skipped member passes, as today."""
+    if STEWARD_OBJECT_KEY in ignored:
+        raise ConfigError(f"{source}: 'steward' must be an object")
+    prefix = framework_settings.PREFIX_STEWARD
+    unknown = sorted(entry[len(prefix) :] for entry in ignored if entry.startswith(prefix))
     if unknown:
-        raise ConfigError(f"{path}: unknown steward setting(s) {unknown} — a typo would silently use a default")
-    steward.update({k: v for k, v in extra.items() if k != "_comment"})
-    settings = Settings(
-        merge=str(raw.get("merge", "direct")),
-        verification=str(raw.get("verification", "session")),
-        trunk=str(raw.get("trunk", "main")),
-        host=str(raw.get("host", "github")),
-        remote=str(raw.get("remote", "origin")),
-        steward=steward,
-    )
+        raise ConfigError(f"{source}: unknown steward setting(s) {unknown} — a typo would silently use a default")
+
+
+def _refuse_modes(*, source: Path, settings: Settings) -> None:
+    """The merge mode, the verification mode and the host must each be one the steward knows."""
     if settings.merge not in MERGE_MODES:
-        raise ConfigError(f"{path}: merge must be one of {MERGE_MODES}, not {settings.merge!r}")
+        raise ConfigError(
+            f"{source}: {framework_settings.KEY_DELIVERY_MERGE} must be one of {MERGE_MODES}, not {settings.merge!r}"
+        )
     if settings.verification not in VERIFICATION_MODES:
-        raise ConfigError(f"{path}: verification must be one of {VERIFICATION_MODES}, not {settings.verification!r}")
+        raise ConfigError(
+            f"{source}: {framework_settings.KEY_DELIVERY_VERIFICATION} must be one of {VERIFICATION_MODES}, not "
+            f"{settings.verification!r}"
+        )
     if settings.host not in HOSTS:
-        raise ConfigError(f"{path}: host must be one of {HOSTS}, not {settings.host!r}")
-    if not str(steward["train_prefix"]).endswith("-") or ".." in str(steward["train_prefix"]):
-        raise ConfigError(f"{path}: train_prefix must end with '-' and contain no '..'")
+        raise ConfigError(
+            f"{source}: {framework_settings.KEY_DELIVERY_HOST} must be one of {HOSTS}, not {settings.host!r}"
+        )
+
+
+def _refuse_steward_shapes(*, source: Path, steward: Dict[str, Any]) -> None:
+    """The value shapes the schema does not judge (design D2): the train prefix ends with '-' and holds no '..', and
+    the reference words are a non-empty list of words, none of them a closing keyword."""
+    prefix = str(steward["train_prefix"])
+    if not prefix.endswith("-") or ".." in prefix:
+        raise ConfigError(f"{source}: {KEY_STEWARD_TRAIN_PREFIX} must end with '-' and contain no '..'")
     words = steward["reference_keywords"]
     if not isinstance(words, list) or not words or not all(isinstance(w, str) and w.strip() for w in words):
-        raise ConfigError(f"{path}: steward.reference_keywords must be a non-empty list of words")
+        raise ConfigError(f"{source}: {KEY_STEWARD_REFERENCE_KEYWORDS} must be a non-empty list of words")
     closing = [w for w in words if CLOSING_RE.search(f"{w} #1")]
     if closing:
         raise ConfigError(
-            f"{path}: steward.reference_keywords {closing} are closing keywords — the host would close the issue "
-            "at landing, before the deploy check"
+            f"{source}: {KEY_STEWARD_REFERENCE_KEYWORDS} {closing} are closing keywords — the host would close the "
+            "issue at landing, before the deploy check"
         )
+
+
+def load_settings(path: Path = CONFIG_PATH) -> Settings:
+    """The delivery settings, read through the accessor with `path` as the project file (`--config`); while `path`
+    does not exist, the accessor reads the legacy delivery file beside it, its values as held. An empty or null
+    `delivery.host` reads as github. Any refusal is a `ConfigError`, which `main` turns into exit 2."""
+    read = _read_delivery(path=path)
+    source = _settings_source(path=path)
+    _refuse_ignored_steward(source=source, ignored=read.ignored)
+    steward: Dict[str, Any] = read.under(prefix=framework_settings.PREFIX_STEWARD)
+    settings = Settings(
+        merge=str(read.value(key=framework_settings.KEY_DELIVERY_MERGE)),
+        verification=str(read.value(key=framework_settings.KEY_DELIVERY_VERIFICATION)),
+        trunk=str(read.value(key=framework_settings.KEY_DELIVERY_TRUNK)),
+        host=str(read.value(key=framework_settings.KEY_DELIVERY_HOST) or HOST_GITHUB),
+        remote=str(read.value(key=framework_settings.KEY_DELIVERY_REMOTE)),
+        steward=steward,
+    )
+    _refuse_modes(source=source, settings=settings)
+    _refuse_steward_shapes(source=source, steward=steward)
     return settings
 
 
@@ -444,36 +478,11 @@ class GitError(RuntimeError):
 
 
 #: The variables with which a parent git process points its children at ITS repository (`git rev-parse
-#: --local-env-vars`). Run from a git hook or under another git command, the steward would otherwise read and
-#: push a different clone than the one it was started in.
-GIT_LOCAL_ENV = (
-    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
-    "GIT_COMMON_DIR",
-    "GIT_CONFIG",
-    "GIT_CONFIG_COUNT",
-    "GIT_CONFIG_PARAMETERS",
-    "GIT_DIR",
-    "GIT_GRAFT_FILE",
-    "GIT_IMPLICIT_WORK_TREE",
-    "GIT_INDEX_FILE",
-    "GIT_INTERNAL_SUPER_PREFIX",
-    "GIT_NAMESPACE",
-    "GIT_NO_REPLACE_OBJECTS",
-    "GIT_OBJECT_DIRECTORY",
-    "GIT_PREFIX",
-    "GIT_REPLACE_REF_BASE",
-    "GIT_SHALLOW_FILE",
-    "GIT_WORK_TREE",
-)
-
-
-def isolated_git_env() -> Dict[str, str]:
-    """This process's environment without any variable that would point git at another repository."""
-    return {
-        key: value
-        for key, value in os.environ.items()
-        if key not in GIT_LOCAL_ENV and not key.startswith(("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_"))
-    }
+#: --local-env-vars`), and this process's environment without them. Run from a git hook or under another git
+#: command, the steward would otherwise read and push a different clone than the one it was started in. Both live in
+#: the settings accessor, whose own git calls need them too.
+GIT_LOCAL_ENV = framework_settings.GIT_LOCAL_ENV
+isolated_git_env = framework_settings.isolated_git_env
 
 
 class Git:
@@ -683,7 +692,7 @@ def http_json(method: str, url: str, headers: Dict[str, str], payload: Any = Non
             except ValueError as exc:
                 raise HostError(
                     f"{method} {url} answered {kind or 'a non-JSON body'}, not JSON ({text.strip()[:80]!r}) — an "
-                    "authenticating proxy's sign-in page? Set steward.cookie_file in config/delivery.json"
+                    f"authenticating proxy's sign-in page? Set {KEY_STEWARD_COOKIE_FILE}"
                 ) from exc
         except HTTPError as exc:
             if method == "DELETE" and exc.code == 404:
@@ -944,7 +953,9 @@ class GitLabAPI:
         if not base or not project:
             parsed = host_and_path(url)
             if not parsed:
-                raise ConfigError(f"set steward.gitlab_url and steward.gitlab_project (remote URL {redact(url)!r})")
+                raise ConfigError(
+                    f"set {KEY_STEWARD_GITLAB_URL} and {KEY_STEWARD_GITLAB_PROJECT} (remote URL {redact(url)!r})"
+                )
             base = base or parsed[0]
             project = project or parsed[1]
         self.api = f"{base}/api/v4/projects/{urllib.parse.quote(project, safe='')}"
@@ -1761,7 +1772,7 @@ class Steward:
         self.reverify(trunk)
         if self.s.merge != "steward":
             # The scheduled tick also runs while a project merges directly — the bootstrap PR that installs this
-            # workflow lands before config/delivery.json says "steward", and a direct + watcher project still
+            # workflow lands before delivery.merge says "steward", and a direct + watcher project still
             # needs `reverify`. It lands nothing and plans nothing, and it is green.
             self.report.say(f"merge is {self.s.merge!r}: the queue is off — nothing to land or plan")
             return EXIT_OK
@@ -2223,29 +2234,29 @@ class Steward:
 # ---------------------------------------------------------------------------------------------- CLI
 
 
+def _gitlab_token() -> str:
+    """The GitLab token from the accessor's `gitlab_token` (design D7): `credentials/gitlab-pat.txt`, else the token
+    of a legacy file git ignores. A refusal is a `ConfigError` that names the file, never the token."""
+    try:
+        return framework_settings.gitlab_token(root=ROOT)[0]
+    except framework_settings.SettingsError as error:
+        raise ConfigError(
+            f"{error.message}; or pass the token with --token-stdin (the wrapper's delivery verbs do) or --token-file"
+        ) from error
+
+
 def read_token(args: argparse.Namespace, settings: Settings) -> str:
+    """The API token: from stdin or a file when an option names one, else from the host's credential file. It is
+    never printed or logged."""
     if args.token_stdin:
         token = sys.stdin.readline().strip()
     elif args.token_file:
         token = Path(args.token_file).read_text(encoding="utf-8").strip()
-    elif settings.host == "github":
+    elif settings.host == HOST_GITHUB:
         path = ROOT / "credentials" / "github-pat.txt"
         token = path.read_text(encoding="utf-8").strip() if path.is_file() else ""
     else:
-        path = ROOT / "config" / "gitlab.json"
-        token = ""  # nosec B105 — an empty default, filled from the file below
-        if path.is_file():
-            ignored = Git(ROOT, "x", "x")
-            try:
-                tracked = ignored.run("check-ignore", "-q", str(path), check=False).returncode != 0
-            finally:
-                ignored.close()
-            if tracked:
-                raise ConfigError(
-                    f"{path} is not ignored by git, so it must not hold a token: pass the token with --token-stdin "
-                    "(the wrapper's delivery verbs do) or --token-file"
-                )
-            token = str(json.loads(path.read_text(encoding="utf-8")).get("token", ""))
+        token = _gitlab_token()
     if not token or "PASTE" in token:
         raise ConfigError("no token: pass --token-stdin / --token-file, or fill the wrapper's credential file")
     return token
@@ -2278,7 +2289,11 @@ def make_host(settings: Settings, token: str, git: Git) -> HostAPI:
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="merge_steward.py", description=__doc__.split("\n\n")[0])
-    parser.add_argument("--config", default=str(CONFIG_PATH))
+    parser.add_argument(
+        "--config",
+        default=str(CONFIG_PATH),
+        help="the project settings file, shaped as config/framework.json (the delivery keys under 'delivery')",
+    )
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--token-stdin", action="store_true", help="read the API token from the first stdin line")
     source.add_argument("--token-file", help="read the API token from this file")
@@ -2337,8 +2352,8 @@ def main(argv: Sequence[str]) -> int:  # noqa: C901 — one dispatch per subcomm
         return EXIT_USAGE
     if settings.merge != "steward" and args.command == "enqueue":
         print(
-            f"merge_steward: config/delivery.json says merge={settings.merge!r}; the steward is not this project's "
-            "merge path (set merge to 'steward' to enable it)",
+            f"merge_steward: {framework_settings.KEY_DELIVERY_MERGE} is {settings.merge!r}; the steward is not this "
+            f"project's merge path (set {framework_settings.KEY_DELIVERY_MERGE} to 'steward' to enable it)",
             file=sys.stderr,
         )
         return EXIT_USAGE

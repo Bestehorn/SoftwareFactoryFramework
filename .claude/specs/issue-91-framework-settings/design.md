@@ -797,9 +797,11 @@ All are example tests, except the rows marked subprocess.
     scripts/framework_settings.py get delivery.merge`;
   - `test_mode_conditional_texts_name_the_key`: the D10 sections of both `close-session.md`, both `continue-work.md`
     and `spec-phase-implement.md` each hold `delivery.verification` or `delivery.merge`;
-  - `test_delivery_md_names_the_keys`: §1 to §6 name the keys of D10, and the file names `schema`;
+  - `test_delivery_md_names_the_keys`: §1 to §6 name the keys of D10, and the file names `schema` (AC-8.2's
+    `schema --json` command satisfies it);
   - `test_no_live_text_names_an_old_settings_file`: every tracked file under `clients/`, `prompts/` and
-    `templates/`, except `prompts/update.txt`'s "## Settings" section and step 9's `migrate` sentence, and a
+    `templates/`, except `prompts/update.txt`'s "## Settings" section and the `migrate` sentences of steps 5 and 9,
+    and a
     `config/gitlab.json` line in a PART 3 fenced block.
 - **AC-9.1, AC-9.2 (subprocess):** § End-to-end check.
 - **UB-1:**

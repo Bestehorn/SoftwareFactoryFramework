@@ -14,7 +14,7 @@ design.md D1 and D5 for ``--endpoint`` and ``--header``)::
   segment, a ``*name`` with each ``/`` kept and each part between them one such segment; the parameter of an optional
   ``(...)`` group may be left out, and the group is then not sent (issue #40, design.md D2). On a record whose path is
   ``/projects/:id`` or starts with ``/projects/:id/``, an ``id`` the call does not give is the configured project
-  (``project_id`` of ``config/gitlab.json``); no other ``:id`` has a default. A name of the record's
+  (the setting ``gitlab.project_id``); no other ``:id`` has a default. A name of the record's
   ``positional_names``, which its path holds at more than one place, takes one ``--path`` per place, its values filling
   the places in command-line order, and has no default (issue #63, design.md D2):
   ``--path id=7 --path id=12345`` sends ``/groups/7/ssh_certificates/12345``. A ``[.name]`` suffix is a path parameter

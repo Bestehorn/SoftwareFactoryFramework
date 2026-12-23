@@ -60,9 +60,9 @@ Usage:
     python scripts/github_wrapper.py get-pr <pr_number>
     python scripts/github_wrapper.py get-pr-checks <pr_number>
     python scripts/github_wrapper.py approve-pr <pr_number>
-    python scripts/github_wrapper.py merge-pr <pr_number> --method squash   # "merge": "direct" only
+    python scripts/github_wrapper.py merge-pr <pr_number> --method squash   # delivery.merge direct only
     python scripts/github_wrapper.py delete-remote-branch <branch>
-    python scripts/github_wrapper.py enqueue-pr <pr_number>     # "merge": "steward": hand the PR to the queue
+    python scripts/github_wrapper.py enqueue-pr <pr_number>     # delivery.merge steward: hand the PR to the queue
     python scripts/github_wrapper.py dequeue-pr <pr_number> --reason "..."
     python scripts/github_wrapper.py queue-status [--json]
     python scripts/github_wrapper.py wait-landed <pr_number> --timeout-seconds 540  # 0 landed, 10 returned, 11 re-issue
@@ -124,8 +124,10 @@ records, and `github_api/commands/` holds the subcommands, `commands/call.py` (t
 subcommand is added as a module of `github_api/commands/` that defines `register(subparsers)`: it adds its parsers and
 sets each one's `handler` default to a function called as `handler(transport=..., owner=..., repo=..., args=...)`, which
 returns None (exit 0) or an exit code. Every module there whose name does not start with `_` is discovered, so no list
-names them. The delivery verbs stay in this script and delegate to scripts/merge_steward.py. A `GitHubAPIError` exits 1;
-a usage error, a credential refusal, a repository refusal or a refused `call` exits 2. While the test marker, the
+names them. The delivery verbs stay in this script and delegate to scripts/merge_steward.py; only they read a setting,
+`delivery.host`, through the settings accessor scripts/framework_settings.py beside this script. A `GitHubAPIError`
+exits 1; a usage error, a credential refusal, a repository refusal, a refused delivery setting or a refused `call`
+exits 2. While the test marker, the
 interpreter option `-X sff_test_marker`, is set, an origin whose repository name does not start with `sff-test-` is
 refused before any subcommand runs, the delivery verbs and `call` included: nothing is sent, exit 2. `call` refuses a
 record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `issues/update`, a call that gives a
@@ -151,8 +153,11 @@ from typing import List, Optional, Sequence, Tuple
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/github_wrapper.py`, the interpreter already put this directory first; loaded by path
-    # (`importlib.util.spec_from_file_location`), it did not. Either way the package beside the script imports.
+    # (`importlib.util.spec_from_file_location`), it did not. Either way the package beside the script imports, and so
+    # does the settings accessor, scripts/framework_settings.py, which only the delivery verbs read (issue #91 D9).
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import framework_settings
 
 # The test marker (`-X sff_test_marker`, which CPython maps to `True` in `sys._xoptions`) and the prefix of the forge
 # suites' throwaway repositories are defined once, in `github_api/commands/_common.py`, which `call` reads too (issue
@@ -187,7 +192,7 @@ JSON_INDENT = 2
 
 EXIT_OK = 0
 EXIT_API_ERROR = 1
-EXIT_REFUSED = 2  # a usage error (argparse's own code), a credential refusal or a repository refusal
+EXIT_REFUSED = 2  # a usage error (argparse's code), a credential, repository or delivery-setting refusal
 
 logger = logging.getLogger("github_wrapper")
 
@@ -195,7 +200,6 @@ logger = logging.getLogger("github_wrapper")
 # The delivery verbs (`enqueue-pr`, `dequeue-pr`, `queue-status`) — a REFERENCE IMPLEMENTATION, wired as-is in
 # main(); test/test_wrapper_delivery.py (src/payload/test/test_wrapper_delivery.py) pins it.
 STEWARD_SCRIPT = Path("scripts") / "merge_steward.py"
-DELIVERY_CONFIG = Path("config") / "delivery.json"
 DELIVERY_VERBS = {
     "enqueue-pr": "enqueue",
     "dequeue-pr": "dequeue",
@@ -219,17 +223,25 @@ STEWARD_JSON = "--json"
 def steward_delegate(verb: str, args: list[str], token: str, host: str) -> int:
     """Run the project's merge steward for one delivery verb and return its exit code (0 accepted, 4 refused
     with the reason printed, 1 host error, 2 usage). This wrapper's own token goes to the steward on STDIN —
-    never in argv, a URL, an environment variable or a second credential file. The queue lives on ONE host
-    (`config/delivery.json` `host`): on any other — a host kept as a read-only archive or mirror — every
-    delivery verb refuses, because no PR lands there."""
-    primary = "github"
-    if DELIVERY_CONFIG.is_file():
-        primary = str(json.loads(DELIVERY_CONFIG.read_text(encoding="utf-8")).get("host") or "github")
+    never in argv, a URL, an environment variable or a second credential file. The queue lives on ONE host, the
+    setting `delivery.host` (unset: github), read through scripts/framework_settings.py: on any other — a host kept
+    as a read-only archive or mirror — every delivery verb refuses, because no PR lands there. A settings error is
+    logged, naming the verb, and returns `EXIT_REFUSED`; the steward is not run."""
+    try:
+        settings = framework_settings.read_settings(
+            root=Path.cwd(), namespaces=(framework_settings.NAMESPACE_DELIVERY,)
+        )
+    except framework_settings.SettingsError as exc:
+        logger.error("%s: %s", verb, exc)
+        return EXIT_REFUSED
+    primary = str(settings.value(key=framework_settings.KEY_DELIVERY_HOST) or HOST_GITHUB)
     if primary != host:
         logger.error(
-            "%s: the merge queue lives on %s (config/delivery.json), not on this %s host; enqueue the PR there",
+            "%s: the merge queue lives on %s (%s, %s), not on this %s host; enqueue the PR there",
             verb,
             primary,
+            framework_settings.KEY_DELIVERY_HOST,
+            settings.origin(key=framework_settings.KEY_DELIVERY_HOST),
             host,
         )
         return EXIT_DELIVERY_ELSEWHERE

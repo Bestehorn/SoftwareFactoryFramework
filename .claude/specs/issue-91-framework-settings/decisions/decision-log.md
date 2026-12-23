@@ -87,3 +87,21 @@
 **Evidence:** review/spec-review/iteration-03.md, review/test-architect/iteration-03.md, review/devops/iteration-03.md (READY); standards, best-practice, security iteration-02.md (READY).
 **Supersedes:** none
 **Artifacts touched:** design.md, tasks.md, review/review-latest.md
+
+## DL-011 — 2026-12-23T12:40:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Widen the AC-8.3 scan's update.txt exception to the `migrate` sentences of steps 5 and 9, and pin the bare token `schema` for AC-8.2, as the T7 test author found.
+**Driver:** T7 author report: D8 requires step 5 to open with a clause naming config/gitlab.json, which the step-9-only exception would flag; AC-8.2 names `schema --json` while the oracle said `schema`.
+**Alternatives considered:** Rewording D8's step-5 clause to avoid the file name: rejected, the clause must say which file to copy.
+**Evidence:** design.md D8 "Step 5 begins with one clause"; requirements.md AC-8.3 ("the migration text of prompts/update.txt"); test/test_framework_settings_texts.py.
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-012 — 2026-12-23T12:55:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Admit the shipped accessor `framework_settings` by name in the two wrapper standard-library import scans; the standard-library property stays proven transitively by the accessor's own scan.
+**Driver:** T6a report: test_gitlab_api_properties.py::test_standard_library_only and test_github_wrapper_coverage.py::test_the_wrapper_imports_only_the_standard_library refuse D9's `import framework_settings`.
+**Alternatives considered:** Load the accessor by path in the wrappers to dodge the scan: rejected, it contradicts D1/D9 and hides a real import. Add the accessor to the GitLab scan's sources: rejected, its environment scan would refuse isolated_git_env's copy of the environment, which strips git variables rather than reading configuration.
+**Evidence:** test/test_framework_settings_readers.py test_the_accessor_imports_only_the_standard_library; design.md D9.
+**Supersedes:** none
+**Artifacts touched:** test/test_gitlab_api_properties.py, test/test_github_wrapper_coverage.py
