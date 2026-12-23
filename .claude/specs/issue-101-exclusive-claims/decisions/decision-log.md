@@ -122,3 +122,35 @@
 **Alternatives considered:** the full six-lane panel again (re-reviews text four lanes already passed; their open items are restatements).
 **Evidence:** review/test-architect/iteration-02.md#B9 #B10; review/<lane>/iteration-02.md verdict lines
 **Artifacts touched:** review/review-latest.md
+
+## DL-016 — 2026-12-23T00:08:52Z — spec-author — phase:DESIGN
+
+**Decision:** Only a plain release whose claim label exists resolves the claimer; golden and GitLab cases give `--host` and `--run-id` exactly where the claimer is resolved (a start past D3 step 1, such a release), every other case keeps today's argv.
+**Driver:** review/test-architect/iteration-02.md#C1 ("every case that reaches the claimer" undefined for a release with no claim label; a defaulted case depends on the test machine's host name).
+**Alternatives considered:** C1 as written, the options in every release case without `--claim-host` (makes the parity cases `exit-0/not-claimed-writes-nothing` and `exit-0/your-assignment-without-the-label` `c_only`; C1's "no parity case is lost" does not hold for them); resolving the claimer on every release (a release that never compares a claimer refused for its host name).
+**Evidence:** src/payload/test/github_wrapper_fixtures.py `_release_cases` (neither case sets `c_only`); test/test_github_wrapper_fork_parity.py `FORK_CASES`; design.md D4, D8
+**Artifacts touched:** design.md
+
+## DL-017 — 2026-12-23T00:08:52Z — spec-author — phase:DESIGN
+
+**Decision:** The `auto-work.kiro.hook` prompt in `prompts/setup-kiro.txt` is a D10 site named in AC-5.2 (its claim passes `--run-id`); the setup prompts' descriptive auto-work paragraphs stay unchanged.
+**Driver:** review/test-architect/iteration-02.md#C5; review/review-latest.md (decide with spec-review iteration-01 B3's precedent, DL-013).
+**Alternatives considered:** a residual (leaves an installed agent prompt directing a claim that `auto-work.md`'s `--run-id` release refuses); changing every setup-prompt sentence that names `issue start <N>` (they describe the command to the operator, and no statement there becomes false, prompt.md Integration points).
+**Evidence:** prompts/setup-kiro.txt `#### 9.4a auto-work.kiro.hook` prompt ("claim each issue with the fail-closed `issue start <N>`"); prompts/setup-claude.txt Part 13.1c item 3; DL-013
+**Artifacts touched:** design.md, requirements.md
+
+## DL-018 — 2026-12-23T00:08:52Z — spec-author — phase:DESIGN
+
+**Decision:** `claimer_of` reads a claimer only when its host and run are `CLAIMER_ID_RE` within their caps; any other description names no claimer (start and plain release refuse it, `--claim-host` leaves it, it is deleted by hand).
+**Driver:** review/security/iteration-02.md#C3 (a description is forge data any label manager writes; no `--claim-host` can name an over-cap host).
+**Alternatives considered:** reading any `CLAIMER_ID_RE` id whatever its length (a holder no `--claim-host` accepts, repeated unbounded in refusals).
+**Evidence:** design.md D2 (`claimer_host`, `claimer_run`), Operability (stuck claim); requirements.md AC-2.1, AC-3.2, AC-3.5
+**Artifacts touched:** design.md
+
+## DL-019 — 2026-12-23T00:08:52Z — spec-author — phase:DESIGN
+
+**Decision:** When one process cannot start or outlives the bound, `_invoke_together` kills every process it started and finishes each one's `communicate()` rather than calling `wait()`.
+**Driver:** review/best-practice/iteration-02.md#BP2-C2; review/devops/iteration-02.md#D2 (the cannot-start branch untested).
+**Alternatives considered:** `kill` then `wait()` (the documentation: "After a call to communicate() raises TimeoutExpired, do not call wait()").
+**Evidence:** docs.python.org/3/library/subprocess.html `Popen.communicate`; test/forge/ephemeral.py `_invoke` (`subprocess.run` bounded by `SUBPROCESS_TIMEOUT_SECONDS`)
+**Artifacts touched:** design.md

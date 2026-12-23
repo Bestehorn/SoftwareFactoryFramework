@@ -105,11 +105,11 @@ As an agent following the work texts, I want every claim and release I run to na
   `clients/claude/agents/issue-work-orchestrator.md` and `clients/kiro/agents/issue-work-orchestrator.md` SHALL pass
   the run id (`--run-id <run id>`) and SHALL state that the claim records the host id, the wrapper's `--host` default.
 - **AC-5.2** Every other start and release verb those files, `auto-work.md`, `close-session.md` (both clients),
-  `clients/common/docs/delivery.md`, the Claiming text of `clients/claude/rules/issue-tracking.md` and its copy in
-  `prompts/setup-kiro.txt` tell an agent to run SHALL pass the same run id, but the retire-by-host form, which names a
-  host and no run id; WHERE one of them removes a claim, or closes a resolved issue (then after the close), it SHALL
-  release the claim with the release verb and that run id, since removing the label and the assignment alone would
-  leave the claim live.
+  `clients/common/docs/delivery.md`, the Claiming text of `clients/claude/rules/issue-tracking.md`, and in
+  `prompts/setup-kiro.txt` the Metadata bullet of the issue-tracking steering and the `auto-work.kiro.hook` prompt tell
+  an agent to run SHALL pass the same run id, but the retire-by-host form, which names a host and no run id; WHERE one
+  of them removes a claim, or closes a resolved issue (then after the close), it SHALL release the claim with the
+  release verb and that run id, since removing the label and the assignment alone would leave the claim live.
 
 ### Tests whose expectation changes
 

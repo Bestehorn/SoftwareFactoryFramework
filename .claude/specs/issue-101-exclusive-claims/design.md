@@ -97,14 +97,17 @@ precedent is `comment_marker.py`, issue #97 D1): standard library only, importin
   so no caller text enters it.
 - `Claimer`, a frozen dataclass of `host` and `run_id`; `description_of(*, claimer)` gives `host=<host> run=<run>`
   (`CLAIM_DESCRIPTION_FORMAT`); `claimer_of(*, description)` reads it back with the whole-string pattern
-  `CLAIM_DESCRIPTION_RE` and answers `None` for a description that names no claimer.
+  `CLAIM_DESCRIPTION_RE`, whose host and run are `CLAIMER_ID_RE` within their caps, and answers `None` for any other
+  description, so every claimer it reads is one that `claimer_host` and `claimer_run` accept.
 - `CLAIMER_ID_RE`, `[A-Za-z0-9][A-Za-z0-9._-]*` (ASCII only), applied with `re.fullmatch` as `CLAIM_DESCRIPTION_RE`
   is, and two caps: `CLAIMER_HOST_MAX_LENGTH` is Linux's `HOST_NAME_MAX`
-  (man7.org/linux/man-pages/man2/gethostname.2.html), so every Linux host name fits; `CLAIMER_RUN_MAX_LENGTH` is what
-  remains of GitHub's "100 characters or fewer" for a label description (docs.github.com/en/rest/issues/labels) after
-  `host=`, ` run=` and the host cap, and the registry's run id (`gate_session_register.py`) fits within it. No space,
-  `=` or line break can enter, so the description reads back exactly and no line of the claim record comment can
-  begin with `merge-steward:`.
+  (man7.org/linux/man-pages/man2/gethostname.2.html), so every Linux host name fits; a macOS host name may run to 255
+  characters (gethostname(3), developer.apple.com/library/archive/documentation/System/Conceptual/ManPages_iPhoneOS/
+  man3/gethostname.3.html), which no cap within GitHub's 100 can hold, so such a host is refused naming `--host`
+  (AC-1.5) and claims with a shorter `--host`; `CLAIMER_RUN_MAX_LENGTH` is what remains of GitHub's "100 characters or
+  fewer" for a label description (docs.github.com/en/rest/issues/labels) after `host=`, ` run=` and the host cap, and
+  the registry's run id (`gate_session_register.py`) fits within it. No space, `=` or line break can enter, so the
+  description reads back exactly and no line of the claim record comment can begin with `merge-steward:`.
 - `claimer_host` (for `--host` and `--claim-host`) and `claimer_run` (for `--run-id`), argparse `type` functions (the
   precedent `_ci_contract.full_sha`): a value outside `CLAIMER_ID_RE` or its option's cap raises
   `argparse.ArgumentTypeError`, so the parser exits 2 naming the option (UB-6).
@@ -187,7 +190,8 @@ The release verb reads the claim label first, then:
   more and exits 0 (AC-3.1).
 - GitHub retires by name (`issues/delete-label` takes only `{name}`; Residual R1). GitLab retires by the `id` the read
   answered, so a label created after that read is not the one deleted.
-- With `--claim-host`, `--host` and `--run-id` are not read; its value goes through `claimer_host` (D2).
+- Only a plain release whose claim label exists resolves the claimer (D2); with `--claim-host`, `--host` and
+  `--run-id` are not read, and its value goes through `claimer_host` (D2).
 - Output keeps its shape. GitHub's release verdict prints `claimed` true only when a claim label remains (the last row
   with a live claim), so every case that prints false today still does. GitLab prints the `PUT`'s issue, or the read
   issue when nothing was written.
@@ -252,9 +256,11 @@ run would be refused (AC-3.6).
   (the pattern of `_set_deviations_aside`).
 - Golden cases (`github_wrapper_fixtures.py`): routes for `issues/get-label`, `issues/create-label`,
   `issues/create-comment` and `issues/delete-label`. argv gives `--host` and `--run-id` in every case that reaches the
-  claimer, so every expected body is fixed; a case refused before it keeps today's argv. A case is `c_only` where its
-  argv gives a new option, or its output or a request other than `GET` differs from the fork's (the parity test
-  compares only those), so a claim-check case with no claim label stays a parity case.
+  claimer, golden and GitLab alike: every start case past D3 step 1 and every plain release case whose claim label
+  exists (D4); every other case keeps today's argv, so no case depends on the test machine's host name. A case is
+  `c_only` where its argv gives a new option, or its output or a request other than `GET` differs from the fork's (the
+  parity test compares only those), so a claim-check or release case with no claim label stays a parity case where it
+  is one today.
   `start-issue/exit-0/already-yours-writes-nothing` becomes `start-issue/exit-1/legacy-claim-refused`; new cases follow
   D3's and D4's rows and AC-1.5, for the flat and the nested spellings (`words`).
 - The defaults, which no `GoldenCase` can fix: `test_github_wrapper_compat.py` and `test_gitlab_wrapper_compat.py`
@@ -275,16 +281,19 @@ jobs, which already run the whole directory (`python scripts/run_tests.py --work
   before it waits for any and answers their `Invocation`s in order. Its process code, `_invoke_together`, sits beside
   `_invoke` in `test/forge/ephemeral.py`, and the GitLab `ephemeral.py` reuses it through `_REUSED`; it captures bytes,
   and each `run_together` decodes them as its own `run` does (GitLab: `STDOUT_ERRORS`, `STDERR_ERRORS`). It bounds
-  each process by `SUBPROCESS_TIMEOUT_SECONDS`, as `_invoke` does: when one cannot start or outlives it, it kills and
-  waits for every process it started, then raises `ForgeCommandError`. Only `ephemeral.py` imports `subprocess`
-  (layout rule); the test modules give no `--path owner=`, `repo=` or `id=`.
+  each process by `SUBPROCESS_TIMEOUT_SECONDS`, as `_invoke` does: when one cannot start or outlives it, it kills every
+  process it started and finishes each one's `communicate()` (the cleanup `Popen.communicate` documents after
+  `TimeoutExpired`, docs.python.org/3/library/subprocess.html), then raises `ForgeCommandError`. Only `ephemeral.py`
+  imports `subprocess` (layout rule); the test modules give no `--path owner=`, `repo=` or `id=`.
 - `test_concurrent_claimers_leave_one_holder`: for each of several fresh issues, several claimers
   (`--host forge-host-<i> --run-id forge-run-<i>`) start it together; exactly one exits 0 and every other exits 1 with
   a claim refusal (its error names the holder or the claim label), so a claimer refused for another reason, a rate
   limit included, fails the test naming it; the claim label, read through `call`, names the winner; the issue carries
-  the in-progress label and the login; its comments, re-read (bounded) until a claim record comment appears, hold
-  exactly one, marked, naming the winner (AC-1.1 to AC-1.3, AC-2.1). The race's issues and claimers stay within
-  GitHub's secondary rate limits (docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
+  the in-progress label and the login; its comments, re-read (bounded) until a claim record comment appears, hold one,
+  marked, naming the winner (AC-1.1 to AC-1.3, AC-2.1). A loser may be refused at D3 step 4 or step 5: step 5's
+  branches are proven by the golden lost-race and the GitLab create-error cases, and that no loser posts a claim record
+  comment by the golden `writes` (P2). The race's issues and claimers stay within GitHub's secondary rate limits
+  (docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
 - `test_the_holder_reclaims_and_others_are_refused`: the holder's re-run exits 0 and posts nothing; another claimer's
   start and plain release exit 1, and the label, the issue's labels and its assignees are unchanged (AC-1.4, AC-2.1,
   AC-3.2).
@@ -312,8 +321,9 @@ Every site below runs its verb with `--run-id <run id>`, but the retire-by-host 
 - `clients/claude/commands/close-session.md`, `clients/kiro/prompts/close-session.md`: the Step 2 re-claim; Step 6
   removes a claim with the release verb instead of `label-remove` and `assign`, which would leave the claim label live.
 - `clients/common/docs/delivery.md`: the steward re-claim.
-- `clients/claude/rules/issue-tracking.md` Claiming and its copy in `prompts/setup-kiro.txt` (the issue-tracking
-  steering text): the claim and the release run with `--run-id <run id>`.
+- `clients/claude/rules/issue-tracking.md` Claiming and the Metadata bullet of the issue-tracking steering in
+  `prompts/setup-kiro.txt`: the claim and the release run with `--run-id <run id>`; the `auto-work.kiro.hook` prompt
+  there: the claim.
 
 Unchanged, as no statement there becomes false: `prompts/setup-claude.txt` and the rest of `prompts/setup-kiro.txt`
 (they name the verbs and their contract).
@@ -346,28 +356,33 @@ steward:  delete sff-claim-N (404 ok) -> today's label and assignee removal
   in the golden cases and the GitLab compatibility suite; the defaults as D8 says — AC-1.5, UB-2, UB-6.
 - GitLab exchanges (`test_gitlab_wrapper_compat.py`): start (acquire; re-claim; another holder; create `409`, the
   re-read names another; create errors, the re-read names this claimer; create errors, the label absent), release
-  keeping other assignees, claim-check and the start refusals — AC-1.1 to AC-1.5, AC-2, AC-3.1 to AC-3.5, AC-4.1.
-- `src/payload/test/test_github_api_claim_label.py` and `test_gitlab_api_claim_label.py` (pytest only, cross-wrapper
-  decision X1), each copy loaded by path inside the test body (`_load_by_path`): the two copies are byte-identical and
-  import neither package; the description round trip and the refusal of ids outside the pattern or the caps, by
-  examples; the claim record text never matches `CLAIM_STARTED_RE` and carries the marker once; `CLAIM_LABEL_PREFIX`
+  (keeping other assignees; a retire answering `404`, no further write), claim-check and the start refusals — AC-1.1
+  to AC-1.5, AC-2, AC-3.1 to AC-3.5, AC-4.1.
+- `src/payload/test/test_github_api_claim_label.py` (pytest only, cross-wrapper decision X1) pins both copies as
+  `test_github_api_comment_marker.py` pins `comment_marker.py`, each loaded by path inside the test body
+  (`_load_by_path`): the two copies are byte-identical and import neither package; the description round trip and the
+  refusal of ids outside the pattern or the caps, by examples; `description_of` at both caps is at most GitHub's 100
+  characters; the claim record text never matches `CLAIM_STARTED_RE` and carries the marker once; `CLAIM_LABEL_PREFIX`
   equals a test literal — AC-1.5, AC-3.6, UB-5, UB-6.
 - `test/test_github_api_claim_label_properties.py` (`hypothesis`, a dev dependency, X1): P4 on both copies, loaded by
-  path; valid ids drawn from the test's own alphabet and caps, invalid ones holding a space, `=`, a line break or a
-  non-ASCII letter, starting with `.`, `_` or `-`, or one character past the cap — never generated from
-  `CLAIMER_ID_RE`.
+  path inside each test body; valid ids drawn from the test's own alphabet and caps, invalid ones holding a space,
+  `=`, a line break or a non-ASCII letter, starting with `.`, `_` or `-`, or one character past the cap — never
+  generated from `CLAIMER_ID_RE`.
 - `src/payload/test/test_merge_steward.py`: each adapter's `issue_release_claim` sends the label deletion first,
   takes a `404`, then today's calls; the steward's prefix equals the literal — AC-3.6, UB-5.
 - `test/test_github_wrapper_fork_parity.py` with `PARSER_ADDITIONS` — AC-1.5, UB-2.
 - `test/test_wrapper_verb_instructions.py`: one `PRESENT_ROWS` row per D10 site naming its verb with `--run-id` — the
   start verb at the claim and re-claim sites, the release verb at the ambiguous-issue, RESOLVE, work-issue Step 8,
   close-session Step 6 and issue-tracking sites; at the three AC-5.1 sites, a row for the statement that the claim
-  records the host id; and a test that no code span in the D10 files under `clients/` runs a start verb, or a release
-  verb without `--claim-host`, with an argument but without `--run-id` — AC-5.1, AC-5.2.
+  records the host id; a test that no code span in the D10 files under `clients/` runs a start verb, or a release
+  verb without `--claim-host`, with an argument but without `--run-id`; and a test that at RESOLVE (both
+  orchestrators) and work-issue Step 8 the release verb with `--run-id` stands after the close (`update-issue`), by
+  position in the section's text, as `test_the_housekeeping_agent_tries_the_wrapper_before_a_cli` orders its steps by
+  position (these sections have no numbered steps) — AC-5.1, AC-5.2.
 - `test/test_forge_support.py`: `_invoke_together`, with `subprocess.Popen` replaced by a recorder, starts every argv
-  as a list, with no shell or `env`, before the first wait, answers in argument order, and kills and waits for every
-  process when one outlives the bound; `test/test_forge_gitlab_support.py` the same for GitLab's `run_together` and
-  its decoding — AC-1.1.
+  as a list, with no shell or `env`, before the first wait, answers in argument order, and kills every process it
+  started and finishes its `communicate()` when one cannot start or outlives the bound;
+  `test/test_forge_gitlab_support.py` the same for GitLab's `run_together` and its decoding — AC-1.1.
 - The forge race tests of D9 — AC-1.1 to AC-1.4, AC-2.1, AC-3.1, AC-3.2, AC-3.4, AC-3.5, AC-4.1.
 
 The end-to-end check is the forge race tests, run by the `forge` and `forge-gitlab` CI jobs on ephemeral `sff-test-*`
@@ -394,8 +409,9 @@ repositories and projects; no step is a person's.
   or above, D1) can create or retire a claim label, as anyone can remove the in-progress label today; the claim
   coordinates cooperating runs and is no access control.
 - Disclosure: the host id (by default the machine's host name) and the run id are published in the claim label's
-  description and the claim record comment, to every reader of the repository or project. An operator who does not
-  want the host name made public passes `--host`.
+  description and the claim record comment, to every reader of the repository or project. The texts pass no `--host`
+  (D10), so every claim they make publishes the host name. The claim record comment stays on the issue after the
+  claim ends, as no verb deletes it. A verb run by hand with `--host` publishes that id instead.
 - Deletion: the verbs delete only `sff-claim-<N>` of the issue they were given; `call`'s `DESTRUCTIVE_OPERATIONS` is
   unchanged. No credential, secret or environment variable is touched.
 
@@ -438,9 +454,8 @@ repositories and projects; no step is a person's.
 ## Files
 
 - New: `src/payload/scripts/github_api/claim_label.py`, `src/payload/scripts/gitlab_api/claim_label.py`,
-  `src/payload/test/test_github_api_claim_label.py`, `src/payload/test/test_gitlab_api_claim_label.py`,
-  `test/test_github_api_claim_label_properties.py`, `test/forge/forge_claim_race.py`,
-  `test/forge_gitlab/forge_claim_race.py`.
+  `src/payload/test/test_github_api_claim_label.py`, `test/test_github_api_claim_label_properties.py`,
+  `test/forge/forge_claim_race.py`, `test/forge_gitlab/forge_claim_race.py`.
 - Changed: `src/payload/scripts/github_api/commands/claim.py`, `src/payload/scripts/gitlab_api/commands/issue.py`,
   `src/payload/scripts/merge_steward.py`, `src/payload/test/github_wrapper_fixtures.py`,
   `src/payload/test/test_github_wrapper_compat.py`, `src/payload/test/test_gitlab_wrapper_compat.py`,
@@ -456,48 +471,22 @@ repositories and projects; no step is a person's.
 - R3: a claim label outlives an issue closed outside the texts; reopened, only its holder or a retire frees it.
 - R4: dead-host detection, lease expiry and running the retire-by-host are the fleet watch's (W1).
 - R5: a GitLab token with only the Security Manager role edits issue metadata but is not listed for labels: no claim.
-- R6: a plain release with no claim label (today's path), or a release's issue step after a start whose issue read
-  preceded that whole claim and retire, can strip a new claim's marks.
-- R7: whether the promotion carrying this change bumps `src/hooks/CONTRACT_VERSION`, so SELECT 1b fast-forwards
-  lagging main checkouts, is the promotion's decision (`prompts/update.txt`).
+- R6: a plain release reading no claim label, or an issue step after a stale-read start, can strip a new claim's marks.
+- R7: bumping `src/hooks/CONTRACT_VERSION` so SELECT 1b fast-forwards lagging checkouts is the promotion's call.
+- R8: `gate_claim.py`'s block message (unchanged, UB-1) names `issue start <N>` without `--run-id`; a claim made from it
+  is run `unnamed`, refused by the texts' `--run-id` verbs and freed by a release without it or a retire-by-host.
 
-## Iteration 02 changes
+## Iteration 03 changes
 
-- spec-review B1 → D4 (a `404` on the retire), D6, Data flow, R6; requirements AC-3.1, AC-3.4.
-- spec-review B2 → D3 step 3.
-- spec-review B3 → D10 (issue-tracking Claiming and its `setup-kiro.txt` copy); requirements AC-5.2.
-- spec-review B4, test-architect B6 → D8 last bullet; requirements § Tests whose expectation changes.
-- spec-review B5, test-architect C4 → D9 `test_retire_by_host`; Testing Strategy (forge line); Mapping.
-- spec-review C1 → D10 (the release after the close), D6; requirements AC-5.2.
-- spec-review C2, devops D1 → D7.
-- spec-review C3 → D9 `test_concurrent_claimers_leave_one_holder`.
-- spec-review C4 → D8 golden cases; requirements § Tests whose expectation changes.
-- spec-review C5 → requirements § Overview.
-- spec-review C6 → requirements AC-1.5.
-- spec-review D1 → D8 table.
-- test-architect B1, standards B1 → Testing Strategy (claim-label bullets); Correctness Properties P4; Files.
-- test-architect B2 → D8 golden cases and defaults; Testing Strategy (option values); Mapping UB-2.
-- test-architect B3 → Testing Strategy (`test_forge_support.py`); Mapping AC-1.1; Files.
-- test-architect B4, standards C1 → Testing Strategy (`test_wrapper_verb_instructions.py`); Mapping AC-5; Files.
-- test-architect B5, devops B2 → D10 (retire-by-host exempt; takeover by claim kind); Operability; requirements AC-5.2.
-- test-architect B7 → Testing Strategy (golden start, golden release).
-- test-architect B8 → Testing Strategy (GitLab exchanges).
-- test-architect C1, C2 → Testing Strategy (properties module; loading by path).
-- test-architect C3 → Testing Strategy (golden claim-check).
-- test-architect D1 → Correctness Properties P2.
-- test-architect D2 → Mapping AC-3.1–AC-3.5.
-- standards B2 → D2 (one text; colour and `resolve_claimer` in the commands modules); Testing Strategy.
-- standards B3 → D2 (`claimer_host`, `claimer_run`), D4, D8; requirements AC-1.5.
-- standards C2 → D9 Concurrency.
-- standards C3, devops B1 → Operability (Rollout and breaking changes).
-- standards D1 → D2, D3 signatures.
-- best-practice B1 → D2 (two caps); Security Considerations (Input handling).
-- best-practice C1 → D1 Side effects.
-- best-practice C2 → Operability (stuck claim).
-- best-practice C3 → D1 GitLab evidence.
-- security C1 → Security Considerations (Disclosure).
-- security C2 → D2 `CLAIMER_ID_RE`; Security Considerations (Input handling).
-- security D1 → Security Considerations (Trust).
-- devops C1 → D9 Concurrency; Testing Strategy (`test_forge_support.py`).
-- devops C2 → D9 `test_concurrent_claimers_leave_one_holder`.
-- devops C3 → Residuals R7; R1 to R3 shortened to keep the section within its limit.
+- test-architect B9 → Testing Strategy (GitLab exchanges: a retire answering `404`).
+- test-architect B10 → Testing Strategy (`test_wrapper_verb_instructions.py`: the release after the close).
+- test-architect C1 → D4 (only a plain release whose claim label exists resolves the claimer); D8 golden cases.
+- test-architect C2, C4 → D9 `test_concurrent_claimers_leave_one_holder`.
+- test-architect C3, standards C4 → Testing Strategy (one claim-label module); Files.
+- test-architect C5, spec-review D1 → D10 (the `setup-kiro.txt` sites); requirements AC-5.2.
+- test-architect D1 → Testing Strategy (properties module).
+- spec-review C1 → Residuals R8; R6 and R7 shortened to keep the section within its limit.
+- best-practice C1 → D2 (`CLAIMER_ID_RE`: macOS host names).
+- best-practice C2, devops D2 → D9 Concurrency; Testing Strategy (`test_forge_support.py`).
+- security C3 → D2 (`claimer_of`).
+- security C4 → Security Considerations (Disclosure).
