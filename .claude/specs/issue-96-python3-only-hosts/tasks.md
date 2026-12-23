@@ -52,13 +52,13 @@ registration's other readers and the degraded install).
   `test_the_selftest_judges_the_per_host_record`; the existing command-line `--check` test's child gets the
   python-only PATH. `PER_HOST_MARKER == "--per-host"`; a second `local_registration` run changes nothing; each
   rejected file is byte-identical afterwards — Files: `src/hooks/tests/test_dispatcher.py` — Depends: T2 —
-  Validates: AC-1.1..AC-1.5, AC-2.1..AC-2.4, AC-3.1..AC-3.3, AC-3.5, AC-5.1, AC-5.2, UB-1, UB-2, UB-5
+  Validates: AC-1.1..AC-1.5, AC-2.1..AC-2.4, AC-3.1..AC-3.3, AC-3.5, AC-5.1..AC-5.3, UB-1, UB-2, UB-5
 - [ ] T5 IMPL: `hooks.py` per D2–D5: the constants, `registration_block(…, interpreter=None)`, `_is_per_host_hook`,
   `_launch_fields` reading the event after the launcher, `local_registration` (per-hook removal, a failed write →
   exit 2) and the `registration --local` branch of `main()`, `per_host_check`, the step-aside in `main()`, the
   `--check` branch, the `interpreter` subcommand, `_selftest_checks` with the named labels, its spawns on the resolved
-  interpreter and its new line, `_probe_interpreter` calling `lib.is_store_alias`, the docstring and the
-  unknown-event message — Files: `src/hooks/hooks.py` — Depends: T3 — Validates: as T3
+  interpreter and its new line, `_probe_interpreter` calling `lib.is_store_alias`, the module and `selftest()`
+  docstrings and the unknown-event message — Files: `src/hooks/hooks.py` — Depends: T3 — Validates: as T3
 
 ## Wave 3 — the Kiro builder, the docstrings, the setup prompts and the docs
 
@@ -79,7 +79,9 @@ src/hooks/tests/test_reinject.py` (the descriptors' layout, the prompts' and doc
   PATH") and the `hooklib.py` module docstring without "resolves on PATH on every machine" (D1) — Files:
   `src/hooks/kiro_hooks.py`, `src/hooks/hooklib.py` — Depends: T4, T5, T7 — Validates: AC-3.4, AC-4.3
 - [ ] T8 IMPL: `prompts/setup-claude.txt` Part 6.2, 12.1 and 12.2, and `prompts/update.txt` item 6 ("The hooks are
-  Python.") and item 8 ("Prove it.") of the memory compile and `## Task` step 9, per D7 — Files:
+  Python.") and item 8 ("Prove it.") of the memory compile and `## Task` step 9, per D7, rewording Part 12.1's
+  closing paragraph and bash comment that say the self-test runs `python`, and item 6's `--check` "exit 0 equal",
+  to the hook interpreter and the per-host half — Files:
   `prompts/setup-claude.txt`, `prompts/update.txt` — Depends: T7 — Validates: AC-4.1, AC-4.3
 - [ ] T9 IMPL: `prompts/setup-kiro.txt` per D7 — Files: `prompts/setup-kiro.txt` — Depends: T7 — Validates: AC-4.2,
   AC-4.3
