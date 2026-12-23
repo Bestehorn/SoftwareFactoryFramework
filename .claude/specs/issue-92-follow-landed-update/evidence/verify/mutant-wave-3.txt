@@ -1,0 +1,159 @@
+
+## mutant W3-1 (clients/claude/rules/keep-git-clean.md): keep-git-clean.md: P2 'live and not parked' becomes 'live and unparked'
+command: python scripts/run_tests.py test/test_framework_follow_texts.py
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_follow_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...................F.                                                    [100%]
+================================== FAILURES ===================================
+_ test_every_text_states_the_follow_precondition[clients/claude/rules/keep-git-clean.md The one sanctioned move] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/claude/rules/keep-git-clean.md The one sanctioned move does not state the follow precondition:
+E     does not say 'live and not parked'
+E   assert not ["does not say 'live and not parked'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[clients/claude/rules/keep-git-clean.md The one sanctioned move]
+======================== 1 failed, 20 passed in 9.21s =========================
+
+
+## mutant W3-2 (prompts/update.txt): update.txt step 9: 'reports its own lag at session start' loses 'its own lag'
+command: python scripts/run_tests.py test/test_framework_follow_texts.py
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_follow_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+....................F                                                    [100%]
+================================== FAILURES ===================================
+____ test_update_step_9_closes_on_landing_and_each_machine_reports_its_lag ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:362: in test_update_step_9_closes_on_landing_and_each_machine_reports_its_lag
+    assert not gaps, f"AC-5.3: {UPDATE_STEP_9.where} does not hold the D10 sentence:\n" + "\n".join(gaps)
+E   AssertionError: AC-5.3: prompts/update.txt step 9 does not hold the D10 sentence:
+E     does not say 'every other machine follows on its own and reports its own lag at session start'
+E   assert not ["does not say 'every other machine follows on its own and reports its own lag at session start'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_follow_texts.py::test_update_step_9_closes_on_landing_and_each_machine_reports_its_lag
+======================== 1 failed, 20 passed in 12.26s ========================
+
+
+## mutant W3-3 (src/hooks/MIGRATION.md): MIGRATION.md section 3: the D2 sentence loses 'and its release notes say so'
+command: python scripts/run_tests.py test/test_framework_follow_texts.py
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_follow_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+....................F                                                    [100%]
+================================== FAILURES ===================================
+_______ test_migration_md_says_a_contract_change_bumps_contract_version _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:356: in test_migration_md_says_a_contract_change_bumps_contract_version
+    assert not gaps, f"AC-3.7: {MIGRATION_SECTION_3.where} does not hold the D2 sentence:\n" + "\n".join(gaps)
+E   AssertionError: AC-3.7: src/hooks/MIGRATION.md section 3 does not hold the D2 sentence:
+E     does not say 'A release that changes the contract (state fields, gate vocabulary) bumps `CONTRACT_VERSION`, and its release notes say so: every machine then holds that release while another registered run there is live and not parked (�3b).'
+E   assert not ["does not say 'A release that changes the contract (state fields, gate vocabulary) bumps `CONTRACT_VERSION`, and its ...notes say so: every machine then holds that release while another registered run there is live and not parked (�3b).'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_follow_texts.py::test_migration_md_says_a_contract_change_bumps_contract_version
+======================== 1 failed, 20 passed in 4.13s =========================
+
+
+## mutant W3-4 (clients/kiro/agents/issue-work-orchestrator.md): Kiro orchestrator 1b: the loop-gate sentence is replaced by the old no-handshake sentence
+command: python scripts/run_tests.py test/test_framework_follow_texts.py
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_follow_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...................F.                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_the_kiro_orchestrator_names_the_loop_gate ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:350: in test_the_kiro_orchestrator_names_the_loop_gate
+    assert not gaps, f"AC-2.4: {REMOTE_SYNC_KIRO.where} does not name the loop gate:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b does not name the loop gate:
+E     does not say 'the loop gate enforces this once per release if you skip it'
+E     still says 'Kiro has no Stop-time handshake'
+E   assert not ["does not say 'the loop gate enforces this once per release if you skip it'", "still says 'Kiro has no Stop-time handshake'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_follow_texts.py::test_the_kiro_orchestrator_names_the_loop_gate
+======================== 1 failed, 20 passed in 4.07s =========================
+
+
+## mutant W3-5 (clients/claude/agents/issue-work-orchestrator.md): Claude orchestrator 1b: the fast-forward drops --no-overwrite-ignore --no-autostash (not D5's form)
+command: python scripts/run_tests.py test/test_framework_follow_texts.py
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_follow_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...................F.                                                    [100%]
+================================== FAILURES ===================================
+_ test_every_text_states_the_follow_precondition[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b does not state the follow precondition:
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': "merge --ff-only refs/remotes/origin/<main> (reversible via the reflog; moves no one else's"
+E   assert not ['a fast-forward not in the form \'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/\': "merge --ff-only refs/remotes/origin/<main> (reversible via the reflog; moves no one else\'s"']
+=========================== short test summary info ===========================
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b]
+======================== 1 failed, 20 passed in 4.47s =========================
+
+
+## restored tree, re-confirm green
+command: python scripts/run_tests.py test/test_framework_follow_texts.py
+exit: 0
+verdict: GREEN
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_follow_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 4.74s ==============================
+

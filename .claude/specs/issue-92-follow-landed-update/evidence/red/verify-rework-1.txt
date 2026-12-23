@@ -1,0 +1,62 @@
+# tasks: rework 1 tests (red) — python scripts/run_tests.py src/hooks/tests
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-92\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1232 items]
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+..............................................................F......... [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 40%]
+........................................................................ [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 58%]
+................................F....................................... [ 64%]
+........................................................................ [ 70%]
+.............................F.......................................... [ 75%]
+........................................................................ [ 81%]
+........................................................................ [ 87%]
+........................................................................ [ 93%]
+........................................................................ [ 99%]
+........                                                                 [100%]
+================================== FAILURES ===================================
+_ test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-HEAD] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1471: in test_a_file_named_like_a_revision_leaves_the_verdict_follow
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+E   AssertionError: a file at 'HEAD' the release does not touch leaves the verdict FOLLOW, not FollowVerdict(verdict='UNCHECKED', paths=(), more=0, runs=())
+E   assert ('UNCHECKED', (), 0) == ('FOLLOW', (), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mUNCHECKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_file_named_like_a_revision_leaves_the_verdict_follow[committed-HEAD] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1471: in test_a_file_named_like_a_revision_leaves_the_verdict_follow
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+E   AssertionError: a file at 'HEAD' the release does not touch leaves the verdict FOLLOW, not FollowVerdict(verdict='UNCHECKED', paths=(), more=0, runs=())
+E   assert ('UNCHECKED', (), 0) == ('FOLLOW', (), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mUNCHECKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-at-the-trunk-ref-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1471: in test_a_file_named_like_a_revision_leaves_the_verdict_follow
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+E   AssertionError: a file at 'refs/remotes/origin/main' the release does not touch leaves the verdict FOLLOW, not FollowVerdict(verdict='UNCHECKED', paths=(), more=0, runs=())
+E   assert ('UNCHECKED', (), 0) == ('FOLLOW', (), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mUNCHECKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-HEAD]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_file_named_like_a_revision_leaves_the_verdict_follow[committed-HEAD]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-at-the-trunk-ref-path]
+================= 3 failed, 1229 passed in 172.94s (0:02:52) ==================
+exit=1

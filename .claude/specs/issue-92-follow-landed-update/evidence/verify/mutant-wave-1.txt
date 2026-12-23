@@ -1,0 +1,867 @@
+
+## mutant W1-1 (src/hooks/hooklib.py): _trunk_is_newer: an equal release tag counts as newer (> becomes >=)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+......F.F.........................................F...........           [100%]
+================================== FAILURES ===================================
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-at-the-trunk-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:468: in assert_stale_fields
+    assert stale is None, f"the checkout is not stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is not stale, yet the check answered FrameworkStale(ref='origin/main', trunk_contract='C-1', local_contract='C-1', trunk_tag='v2026.12.21.10', local_tag='v2026.12.21.10', contract_change=False)
+E   assert FrameworkStale(ref='origin/main', trunk_contract='C-1', local_contract='C-1', trunk_tag='v2026.12.21.10', local_tag='v2026.12.21.10', contract_change=False) is None
+__________________ test_release_tags_order_as_integer_tuples __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:863: in test_release_tags_order_as_integer_tuples
+    assert_stale_fields(stale=judge(case=unnumbered, root=tmp_path / "machine"), expected=unnumbered.expected)
+src\hooks\tests\test_framework_follow.py:468: in assert_stale_fields
+    assert stale is None, f"the checkout is not stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is not stale, yet the check answered FrameworkStale(ref='origin/main', trunk_contract='C-1', local_contract='C-1', trunk_tag='v2026.12.21.0', local_tag='v2026.12.21', contract_change=False)
+E   assert FrameworkStale(ref='origin/main', trunk_contract='C-1', local_contract='C-1', trunk_tag='v2026.12.21.0', local_tag='v2026.12.21', contract_change=False) is None
+_____________ test_the_verdict_order_and_no_cache[fresh-checkout] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1265: in test_the_verdict_order_and_no_cache
+    no_verdict_call_in_a_fresh_checkout(root=root, monkeypatch=monkeypatch)
+src\hooks\tests\test_framework_follow.py:1253: in no_verdict_call_in_a_fresh_checkout
+    assert subcommands.isdisjoint(VERDICT_SUBCOMMANDS), f"no verdict call in a fresh checkout: {sorted(subcommands)}"
+E   AssertionError: no verdict call in a fresh checkout: ['cat-file', 'diff', 'for-each-ref', 'merge-base', 'rev-parse', 'status']
+E   assert False
+E    +  where False = <built-in method isdisjoint of set object at 0x0000020A94ED1540>(frozenset({'diff', 'merge-base'}))
+E    +    where <built-in method isdisjoint of set object at 0x0000020A94ED1540> = {'cat-file', 'diff', 'for-each-ref', 'merge-base', 'rev-parse', 'status'}.isdisjoint
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-at-the-trunk-tag]
+FAILED src\hooks\tests\test_framework_follow.py::test_release_tags_order_as_integer_tuples
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[fresh-checkout]
+=================== 3 failed, 59 passed in 61.36s (0:01:01) ===================
+
+
+## mutant W1-2 (src/hooks/hooklib.py): release_tag_key: N read by its first digit only (string-like order, .10 < .2)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+.F.FFF.F....F.FF...F.......................FFFFFF.FF.F........           [100%]
+================================== FAILURES ===================================
+___ test_a_newer_trunk_tag_is_stale_whatever_the_contract[equal-contracts] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[older-trunk-contract] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-older-than-head] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_one_batch_reads_marker_and_contract_by_size[greatest-tag-on-the-second-remote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:961: in test_one_batch_reads_marker_and_contract_by_size
+    assert (stale.ref, stale.trunk_tag, stale.trunk_contract) == (case.ref, case.tag, case.contract)
+E   AssertionError: assert ('alpha/main'....21.3', 'C-5') == ('beta/main',...21.10', 'C-2')
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33malpha/main[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mbeta/main[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__________________ test_release_tags_order_as_integer_tuples __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:853: in test_release_tags_order_as_integer_tuples
+    assert {tag: lib.release_tag_key(tag=tag) for tag in grid} == grid
+E   AssertionError: assert {'v2025.02.03...2, 3, 1), ...} == {'v2025.02.03..., 3, 10), ...}
+E     
+E     Omitting 24 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mv2025.02.21.10[39;49;00m[33m'[39;49;00m: ([94m2025[39;49;00m, [94m2[39;49;00m, [94m21[39;49;00m, [94m1[39;49;00m)}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mv2025.02.21.10[39;49;00m[33m'[39;49;00m: ([94m2025[39;49;00m, [94m2[39;49;00m, [94m21[39;49;00m, [94m10[39;49;00m)}[90m[39;49;00m
+E     [0m{[33m'[39;49;00m[33mv2026.02.03.10[39;49;00m[33m'[39;49;00m: ([94m2026[39;49;00m, [94m2[39;49;00m, [94m3[39;49;00m, [94m1[39;49;00m)}[90m[39;49;00m != [0m...
+E     
+E     ...Full output truncated, use '-vv' to show
+__________ test_follow_when_strictly_behind_and_touched_paths_clean ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_follow_when_strictly_behind_and_touched_paths_clean
+    assert stale is not None
+E   assert None is not None
+___ test_a_contract_change_is_a_differing_contract_version[equal-contracts] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1057: in test_a_contract_change_is_a_differing_contract_version
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_contract_change_is_a_differing_contract_version[trunk-contract-older] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1057: in test_a_contract_change_is_a_differing_contract_version
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_contract_change_is_a_differing_contract_version[trunk-without-the-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1057: in test_a_contract_change_is_a_differing_contract_version
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+______________ test_diverged_when_head_is_not_an_ancestor[clean] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1106: in test_diverged_when_head_is_not_an_ancestor
+    assert stale is not None
+E   assert None is not None
+____________ test_blocked_names_each_changed_touched_path[staged] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+_______ test_diverged_when_head_is_not_an_ancestor[dirty-touched-path] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1106: in test_diverged_when_head_is_not_an_ancestor
+    assert stale is not None
+E   assert None is not None
+____________ test_blocked_names_each_changed_touched_path[deleted] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+___________ test_blocked_names_each_changed_touched_path[untracked] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+___________ test_blocked_names_each_changed_touched_path[modified] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+__ test_blocked_names_each_changed_touched_path[old-path-of-a-trunk-rename] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+_____ test_blocked_names_each_changed_touched_path[beyond-the-path-limit] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+___ test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1223: in recomputed_after_the_tree_changes
+    assert stale is not None
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[equal-contracts]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[older-trunk-contract]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-older-than-head]
+FAILED src\hooks\tests\test_framework_follow.py::test_one_batch_reads_marker_and_contract_by_size[greatest-tag-on-the-second-remote]
+FAILED src\hooks\tests\test_framework_follow.py::test_release_tags_order_as_integer_tuples
+FAILED src\hooks\tests\test_framework_follow.py::test_follow_when_strictly_behind_and_touched_paths_clean
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[equal-contracts]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-contract-older]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-without-the-file]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[clean]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[staged]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[dirty-touched-path]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[deleted]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[untracked]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[modified]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[old-path-of-a-trunk-rename]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[beyond-the-path-limit]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes]
+======================= 18 failed, 44 passed in 52.44s ========================
+
+
+## mutant W1-3 (src/hooks/hooklib.py): framework_stale: a contract change only when the trunk contract is greater (!= becomes >)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+...............F..............................................           [100%]
+================================== FAILURES ===================================
+_ test_a_contract_change_is_a_differing_contract_version[trunk-contract-older] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1057: in test_a_contract_change_is_a_differing_contract_version
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:471: in assert_stale_fields
+    assert {name: getattr(stale, name) for name in expected} == dict(expected)
+E   AssertionError: assert {'contract_ch...tract': 'C-2'} == {'contract_ch...tract': 'C-2'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mcontract_change[39;49;00m[33m'[39;49;00m: [94mFalse[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mcontract_change[39;49;00m[33m'[39;49;00m: [94mTrue[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-contract-older]
+======================== 1 failed, 61 passed in 51.43s ========================
+
+
+## mutant W1-4 (src/hooks/hooklib.py): framework_follow_verdict: a non-ancestor HEAD answers FOLLOW instead of DIVERGED
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+...........................................F.F......F.........           [100%]
+================================== FAILURES ===================================
+______________ test_diverged_when_head_is_not_an_ancestor[clean] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1107: in test_diverged_when_head_is_not_an_ancestor
+    assert lib.framework_follow_verdict(project_dir=checkout.root, stale=stale, session=SID).verdict == lib.DIVERGED
+E   AssertionError: assert 'FOLLOW' == 'DIVERGED'
+E     
+E     [0m[91m- DIVERGED[39;49;00m[90m[39;49;00m
+E     [92m+ FOLLOW[39;49;00m[90m[39;49;00m
+_______ test_diverged_when_head_is_not_an_ancestor[dirty-touched-path] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1107: in test_diverged_when_head_is_not_an_ancestor
+    assert lib.framework_follow_verdict(project_dir=checkout.root, stale=stale, session=SID).verdict == lib.DIVERGED
+E   AssertionError: assert 'FOLLOW' == 'DIVERGED'
+E     
+E     [0m[91m- DIVERGED[39;49;00m[90m[39;49;00m
+E     [92m+ FOLLOW[39;49;00m[90m[39;49;00m
+__________ test_the_verdict_order_and_no_cache[diverged-before-hold] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1210: in diverged_before_hold
+    assert lib.framework_follow_verdict(project_dir=root, stale=stale, session=SID).verdict == lib.DIVERGED
+E   AssertionError: assert 'FOLLOW' == 'DIVERGED'
+E     
+E     [0m[91m- DIVERGED[39;49;00m[90m[39;49;00m
+E     [92m+ FOLLOW[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[clean]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[dirty-touched-path]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[diverged-before-hold]
+======================== 3 failed, 59 passed in 52.72s ========================
+
+
+## mutant W1-5 (src/hooks/hooklib.py): _changed_touched_paths: untracked files are not listed (--untracked-files=no)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+................................................F..F.F.F......           [100%]
+================================== FAILURES ===================================
+___________ test_blocked_names_each_changed_touched_path[untracked] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1186: in test_blocked_names_each_changed_touched_path
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.BLOCKED, paths, more)
+E   AssertionError: assert ('FOLLOW', (), 0) == ('BLOCKED', (...llow.md',), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mBLOCKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_blocked_names_each_changed_touched_path[beyond-the-path-limit] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1186: in test_blocked_names_each_changed_touched_path
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.BLOCKED, paths, more)
+E   AssertionError: assert ('FOLLOW', (), 0) == ('BLOCKED', (....md', ...), 3)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mBLOCKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__________ test_the_verdict_order_and_no_cache[blocked-before-hold] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1217: in blocked_before_hold
+    assert (blocked.verdict, blocked.paths) == (lib.BLOCKED, (FOLLOW_RULE,))
+E   AssertionError: assert ('HOLD', ()) == ('BLOCKED', (.../follow.md',))
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mHOLD[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mBLOCKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1229: in recomputed_after_the_tree_changes
+    assert seen == [lib.FOLLOW, lib.BLOCKED, lib.FOLLOW], "with the same refs, each call reads the working tree anew"
+E   AssertionError: with the same refs, each call reads the working tree anew
+E   assert ['FOLLOW', 'FOLLOW', 'FOLLOW'] == ['FOLLOW', 'B...ED', 'FOLLOW']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mBLOCKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[untracked]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[beyond-the-path-limit]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[blocked-before-hold]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes]
+======================== 4 failed, 58 passed in 59.96s ========================
+
+
+## mutant W1-6 (src/hooks/hooklib.py): _newest_within_window: the OLDEST sign of life decides (max becomes min)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+...........................F.FF...............................           [100%]
+================================== FAILURES ===================================
+___ test_hold_while_another_run_is_live_and_unparked[fresh-heartbeat-only] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__ test_hold_while_another_run_is_live_and_unparked[fresh-resume-state-only] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_hold_while_another_run_is_live_and_unparked[fresh-workflow-state-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-heartbeat-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-resume-state-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-workflow-state-only]
+======================== 3 failed, 59 passed in 54.67s ========================
+
+
+## mutant W1-7 (src/hooks/hooklib.py): _run_is_parked: parked when ANY state file is released (all becomes any)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+...........................F.FFFF.FF...............F.F........           [100%]
+================================== FAILURES ===================================
+___ test_hold_while_another_run_is_live_and_unparked[fresh-heartbeat-only] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__ test_hold_while_another_run_is_live_and_unparked[fresh-resume-state-only] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_hold_while_another_run_is_live_and_unparked[fresh-workflow-state-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_hold_while_another_run_is_live_and_unparked[working-resume-beside-the-seeded-workflow] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___ test_hold_while_another_run_is_live_and_unparked[loop-mode-handed-off] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_hold_while_another_run_is_live_and_unparked[in-the-other-hosts-registry] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_hold_while_another_run_is_live_and_unparked[spec-run-working-in-its-workflow-state] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert () == ('feed5678',)
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__________ test_the_verdict_order_and_no_cache[diverged-before-hold] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1207: in diverged_before_hold
+    checkout, stale = held_contract_change(root=root)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:1202: in held_contract_change
+    assert (held.verdict, held.runs) == (lib.HOLD, (OTHER_RUN8,)), "the live run holds the clean checkout"
+E   AssertionError: the live run holds the clean checkout
+E   assert ('FOLLOW', ()) == ('HOLD', ('feed5678',))
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mHOLD[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__________ test_the_verdict_order_and_no_cache[blocked-before-hold] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1214: in blocked_before_hold
+    checkout, stale = held_contract_change(root=root)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:1202: in held_contract_change
+    assert (held.verdict, held.runs) == (lib.HOLD, (OTHER_RUN8,)), "the live run holds the clean checkout"
+E   AssertionError: the live run holds the clean checkout
+E   assert ('FOLLOW', ()) == ('HOLD', ('feed5678',))
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mHOLD[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-heartbeat-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-resume-state-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-workflow-state-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[working-resume-beside-the-seeded-workflow]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[loop-mode-handed-off]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[in-the-other-hosts-registry]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-run-working-in-its-workflow-state]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[diverged-before-hold]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[blocked-before-hold]
+======================== 9 failed, 53 passed in 52.82s ========================
+
+
+## mutant W1-8 (src/hooks/hooklib.py): framework_stale_cached: the cache key no longer holds the marker line
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+.............................................................F           [100%]
+================================== FAILURES ===================================
+______________ test_a_moved_marker_or_an_old_cache_entry_misses _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1462: in test_a_moved_marker_or_an_old_cache_entry_misses
+    assert entry[CACHE_KEY][KEY_MARKER] == marker_line(tag=TAG_OLD)
+E   AssertionError: assert '' == '0123456789ab...v2026.12.21.2'
+E     
+E     [0m[91m- 0123456789abcdef0123456789abcdef01234567 2026-12-21 v2026.12.21.2[39;49;00m[90m[39;49;00m  # pragma: allowlist secret
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_moved_marker_or_an_old_cache_entry_misses
+======================== 1 failed, 61 passed in 55.86s ========================
+
+
+## mutant W1-9 (src/hooks/hooklib.py): _spec_state_holds: the current session's own spec state is not excluded
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+..................................F...........................           [100%]
+================================== FAILURES ===================================
+_ test_hold_while_another_run_is_live_and_unparked[spec-state-of-this-session] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1077: in test_hold_while_another_run_is_live_and_unparked
+    assert lib.live_unparked_runs(project_dir=root, session=SID, now=now) == case.expected
+E   AssertionError: assert ('spec-conductor',) == ()
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mspec-conductor[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-of-this-session]
+======================== 1 failed, 61 passed in 54.38s ========================
+
+
+## mutant W1-10 (src/hooks/hooklib.py): BLOCKED_PATH_LIMIT = 10 becomes 1 (design D3 value; probes the oracle that reads the constant)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 0
+verdict: SURVIVED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+..............................................................           [100%]
+============================= 62 passed in 56.52s =============================
+
+
+## restored tree, re-confirm green
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 0
+verdict: GREEN
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+..............................................................           [100%]
+============================= 62 passed in 55.69s =============================
+
+
+## mutant W1-11 (src/hooks/hooklib.py): _trunk_is_newer: a newer CONTRACT_VERSION alone no longer makes the checkout stale (UB-2 rule dropped)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+...F........................................................FF           [100%]
+================================== FAILURES ===================================
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[bad-trunk-tag-with-a-newer-contract] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:904: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_________________ test_a_newer_contract_alone_is_still_stale __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1435: in test_a_newer_contract_alone_is_still_stale
+    assert stale is not None
+E   assert None is not None
+______________ test_a_moved_marker_or_an_old_cache_entry_misses _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1468: in test_a_moved_marker_or_an_old_cache_entry_misses
+    assert isinstance(moved, lib.FrameworkStale) and moved.local_tag == TAG_NEW
+E   AssertionError: assert (False)
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[bad-trunk-tag-with-a-newer-contract]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_contract_alone_is_still_stale
+FAILED src\hooks\tests\test_framework_follow.py::test_a_moved_marker_or_an_old_cache_entry_misses
+======================== 3 failed, 59 passed in 56.03s ========================
+
+
+## mutant W1-12 (src/hooks/hooklib.py): _batch_answers: a blob is read to the next newline instead of by the size in its header
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py -k 'test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_a_newer_trunk_tag_is_stale_whatever_the_contract or test_release_tags_order_as_integer_tuples or test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored or test_one_batch_reads_marker_and_contract_by_size or test_the_stale_value_names_ref_tags_contracts_and_the_change or test_follow_when_strictly_behind_and_touched_paths_clean or test_a_contract_change_is_a_differing_contract_version or test_hold_while_another_run_is_live_and_unparked or test_diverged_when_head_is_not_an_ancestor or test_blocked_names_each_changed_touched_path or test_the_verdict_order_and_no_cache or test_blocked_and_diverged_name_the_host_and_the_update_issue or test_kiro_paths_come_from_the_host or test_the_check_starts_at_most_three_git_processes_and_no_fetch or test_a_newer_contract_alone_is_still_stale or test_a_moved_marker_or_an_old_cache_entry_misses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [62 items]
+
+.F.FFF.F.FFFFF...F.........................FFFFFFF.F...F.F....           [100%]
+================================== FAILURES ===================================
+___ test_a_newer_trunk_tag_is_stale_whatever_the_contract[equal-contracts] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[older-trunk-contract] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-older-than-head] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:826: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert_stale_fields(stale=stale, expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_one_batch_reads_marker_and_contract_by_size[greatest-tag-on-the-second-remote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:961: in test_one_batch_reads_marker_and_contract_by_size
+    assert (stale.ref, stale.trunk_tag, stale.trunk_contract) == (case.ref, case.tag, case.contract)
+E   AssertionError: assert ('beta/main',....12.21.3', '') == ('beta/main',...21.10', 'C-2')
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mv2026.12.21.3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mv2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_one_batch_reads_marker_and_contract_by_size[greatest-tag-in-the-crlf-blob] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:961: in test_one_batch_reads_marker_and_contract_by_size
+    assert (stale.ref, stale.trunk_tag, stale.trunk_contract) == (case.ref, case.tag, case.contract)
+E   AssertionError: assert ('beta/main',...12.21.30', '') == ('alpha/main'...21.30', 'C-5')
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mbeta/main[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33malpha/main[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_the_stale_value_names_ref_tags_contracts_and_the_change _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:974: in test_the_stale_value_names_ref_tags_contracts_and_the_change
+    assert stale == lib.FrameworkStale(
+E   AssertionError: assert FrameworkStal...t_change=True) == FrameworkStal...t_change=True)
+E     
+E     Omitting 5 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mtrunk_tag[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute trunk_tag:
+E       trunk_tag: [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mv2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E       [0m[91m- v2026.12.21.10[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[missing-checkout-marker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:904: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+__________ test_follow_when_strictly_behind_and_touched_paths_clean ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_follow_when_strictly_behind_and_touched_paths_clean
+    assert stale is not None
+E   assert None is not None
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[tagless-checkout-marker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:904: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+___ test_a_contract_change_is_a_differing_contract_version[equal-contracts] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1057: in test_a_contract_change_is_a_differing_contract_version
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+_ test_a_contract_change_is_a_differing_contract_version[trunk-contract-older] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1057: in test_a_contract_change_is_a_differing_contract_version
+    assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
+src\hooks\tests\test_framework_follow.py:470: in assert_stale_fields
+    assert isinstance(stale, lib.FrameworkStale), f"the checkout is stale, yet the check answered {stale!r}"
+E   AssertionError: the checkout is stale, yet the check answered None
+E   assert False
+E    +  where False = isinstance(None, <class 'hooklib.FrameworkStale'>)
+E    +    where <class 'hooklib.FrameworkStale'> = lib.FrameworkStale
+______________ test_diverged_when_head_is_not_an_ancestor[clean] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1106: in test_diverged_when_head_is_not_an_ancestor
+    assert stale is not None
+E   assert None is not None
+____________ test_blocked_names_each_changed_touched_path[staged] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+_______ test_diverged_when_head_is_not_an_ancestor[dirty-touched-path] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1106: in test_diverged_when_head_is_not_an_ancestor
+    assert stale is not None
+E   assert None is not None
+____________ test_blocked_names_each_changed_touched_path[deleted] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+___________ test_blocked_names_each_changed_touched_path[modified] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+___________ test_blocked_names_each_changed_touched_path[untracked] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+__ test_blocked_names_each_changed_touched_path[old-path-of-a-trunk-rename] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+_____ test_blocked_names_each_changed_touched_path[beyond-the-path-limit] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1184: in test_blocked_names_each_changed_touched_path
+    assert stale is not None
+E   assert None is not None
+___ test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1273: in test_the_verdict_order_and_no_cache
+    VERDICT_ORDER_CASES[case](root=root)
+src\hooks\tests\test_framework_follow.py:1223: in recomputed_after_the_tree_changes
+    assert stale is not None
+E   assert None is not None
+_____________________ test_kiro_paths_come_from_the_host ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1388: in test_kiro_paths_come_from_the_host
+    assert stale_of(checkout=checkout, host=lib.KIRO) == lib.FrameworkStale(
+E   AssertionError: assert FrameworkStal...t_change=True) == FrameworkStal...t_change=True)
+E     
+E     Omitting 5 identical items, use -vv to show
+E     Differing attributes:
+E     [0m[[33m'[39;49;00m[33mtrunk_tag[39;49;00m[33m'[39;49;00m][90m[39;49;00m
+E     
+E     Drill down into differing attribute trunk_tag:
+E       trunk_tag: [0m[33m'[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mv2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E       [0m[91m- v2026.12.21.10[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[equal-contracts]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[older-trunk-contract]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-older-than-head]
+FAILED src\hooks\tests\test_framework_follow.py::test_one_batch_reads_marker_and_contract_by_size[greatest-tag-on-the-second-remote]
+FAILED src\hooks\tests\test_framework_follow.py::test_one_batch_reads_marker_and_contract_by_size[greatest-tag-in-the-crlf-blob]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_stale_value_names_ref_tags_contracts_and_the_change
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[missing-checkout-marker]
+FAILED src\hooks\tests\test_framework_follow.py::test_follow_when_strictly_behind_and_touched_paths_clean
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[tagless-checkout-marker]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[equal-contracts]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-contract-older]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[clean]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[staged]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[dirty-touched-path]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[deleted]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[modified]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[untracked]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[old-path-of-a-trunk-rename]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[beyond-the-path-limit]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes]
+FAILED src\hooks\tests\test_framework_follow.py::test_kiro_paths_come_from_the_host
+======================= 21 failed, 41 passed in 54.07s ========================
+

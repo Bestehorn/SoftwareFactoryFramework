@@ -1,0 +1,128 @@
+# Whole-suite verdict: CI run 51439914862 (workflow ci) for the pushed SHA
+# worktree HEAD: a048f2fdd31dc5c1d1590be972a24aa64da69387  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py wait-run 51439914862 --timeout-seconds 540
+{"run_id": 51439914862, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51439914862"}
+exit=0
+
+$ python scripts/github_wrapper.py get-jobs 51439914862
+158954264424   completed    success      forge-gitlab
+158954264792   completed    success      verify (types)
+158954264820   completed    success      verify (lint)
+158954264885   completed    success      forge
+158954264923   completed    success      verify (security)
+158954264928   completed    success      verify (tests)
+158956786428   completed    success      report
+exit=0
+
+$ python scripts/github_wrapper.py ci grep '"head_sha"' (run head SHA, from get-run)
+  "name": "ci",
+  "head_branch": "issue-92-follow-landed-update",
+  "head_sha": "a048f2fdd31dc5c1d1590be972a24aa64da69387",  # pragma: allowlist secret
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+          "name": "SoftwareFactoryFramework"
+          "name": "SoftwareFactoryFramework"
+      "name": "Markus Bestehorn",
+      "name": "Markus Bestehorn",
+    "name": "SoftwareFactoryFramework",
+    "name": "SoftwareFactoryFramework",
+
+$ python scripts/github_wrapper.py ci grep '(passed|failed|skipped|xfail|error)' 51439914862 --job 'verify \(tests\)' --max-hits 50
+{
+  "hits": [
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 780,
+      "text": "======================= 6587 passed in 186.58s (0:03:06) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 798,
+      "text": "1055 passed in 7.17s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 803,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0
+
+$ python scripts/github_wrapper.py ci grep 'src/hooks/(hooklib|gate_reinject|gate_issue_loop)\.py|test_framework_follow' 51439914862 --job 'verify \(tests\)' --max-hits 50
+{
+  "hits": [
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 507,
+      "text": "src/hooks/gate_issue_loop.py                                                  230     13    94%   390, 393, 421-424, 444, 470, 523-527, 613, 622-623",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 512,
+      "text": "src/hooks/gate_reinject.py                                                     87      6    93%   225-233",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 519,
+      "text": "src/hooks/hooklib.py                                                         1210     85    93%   254-255, 257, 265, 392, 490-491, 493, 514, 540, 560-561, 612, 645, 657, 681-682, 730-731, 793, 796, 802-803, 822, 865, 877-878, 953, 964-965, 987-988, 997-998, 1042, 1044, 1046, 1078-1079, 1195-1196, 1202, 1205-1206, 1373, 1413-1414, 1431-1432, 1456-1457, 1463-1464, 1469, 1474-1475, 1486-1487, 1489, 1495, 1500, 1522, 1552, 1560-1565, 1590, 1595, 1598-1599, 1601, 1614, 1617, 1623, 1681, 1746, 1774-1775, 1843-1844, 1988-1989, 2052",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 529,
+      "text": "src/hooks/tests/test_framework_follow.py                                      973      3    99%   490, 493, 535",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51439914862,
+      "job_id": 158954264928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 530,
+      "text": "src/hooks/tests/test_framework_follow_e2e.py                                  354      0   100%",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0

@@ -10,11 +10,18 @@ through their `run` entry points, as `test_stop_gates.py` runs them.
 A name the change adds is read only inside a test, after an `assert hasattr(lib, ...)` naming it, so the module always
 collects. Four rows pin today's behaviour and pass before the change: the UB-1 row, the UB-2 row, the fresh-checkout
 case of `test_the_verdict_order_and_no_cache` and the UB-5 row, `test_no_hook_moves_the_checkout`.
+
+The rows of proof-gate rework 1 (`evidence/verify/verifier-report.md`) exercise the paths the verification found
+unexercised — git failing to start or to finish (R1), a short batch (R2), the cache's malformed entries (R3), the
+unreadable signs of life (R4), the single-run spec log line and an unknown verdict (R5) — and pin design D3's path
+limit (mutant W1-10). The SV1-1 row (security `review/security/verify-01.md`), a file named like a revision the
+verdict's `diff` names, holds only while that `diff` ends its revisions with `--`.
 """
 
 from __future__ import annotations
 
 import ast
+import errno
 import json
 import os
 import re
@@ -75,7 +82,9 @@ OLD_NAME = "docs/old-name.md"
 NEW_NAME = "docs/new-name.md"
 LOCAL_WORK = "docs/local.md"
 BATCH_FILE = "docs/batch/f{index:02d}.md"
+PATH_LIMIT = 10  # design D3: BLOCKED_PATH_LIMIT, the most changed touched paths a BLOCKED verdict names
 BEYOND_THE_LIMIT = 3
+HEAD_NAME = "HEAD"  # the verdict's first revision, and a file name git can read as either (security SV1-1)
 FILE_TEXT = "as committed\n"
 RELEASED_TEXT = "as released\n"
 LOCAL_EDIT = "edited on this machine\n"
@@ -133,6 +142,11 @@ KEY_HOOKS_DIR = "hooks_dir"
 KEY_LOCAL = "local"
 KEY_MARKER = "marker"
 OLD_CHECKED_AT = "2026-12-21T00:00:00Z"
+EXTRA_FIELD = "extra"  # a seventh member of a cached result
+NOT_A_STRING = 7  # a cached text field that is a number
+NOT_A_BOOLEAN = 1  # a cached `contract_change` that is a number: `bool` is an `int`, an `int` is no `bool`
+NOT_A_BOOLEAN_TEXT = "true"  # a cached `contract_change` that is a string
+NOT_JSON = "{ this cache entry is not json"
 
 # --- the registries and the state files (design D4) -------------------------------------------------------------------
 AGENT_STATE = "agent-state"
@@ -155,6 +169,13 @@ HEARTBEAT_SOURCE = "last_heartbeat"
 RESUME_SOURCE = "resume_state.md"
 WORKFLOW_SOURCE = "workflow_state.md"
 EVERY_SOURCE = (HEARTBEAT_SOURCE, RESUME_SOURCE, WORKFLOW_SOURCE)
+#: What another run's registry entry records as `last_heartbeat` in the R4 row (design D4).
+HEARTBEAT_ABSENT = "absent"  # no `last_heartbeat` member at all
+HEARTBEAT_FRESH = "fresh"  # the fresh moment in HEARTBEAT_FORMAT
+HEARTBEAT_STALE = "stale"  # a moment outside the window in HEARTBEAT_FORMAT
+HEARTBEAT_NOT_TEXT = "not-a-string"  # the fresh moment as seconds since the epoch: a number
+HEARTBEAT_UNPARSEABLE = "unparseable"  # the fresh moment in UNPARSEABLE_HEARTBEAT_FORMAT
+UNPARSEABLE_HEARTBEAT_FORMAT = "%Y-%m-%d %H:%M:%S"  # no `T` and no `Z`: not HEARTBEAT_FORMAT
 FIELD_SESSION_ID = "SESSION_ID"
 FIELD_RUN_ID = "RUN_ID"
 FIELD_MODE = "MODE"
@@ -232,6 +253,8 @@ AWAITING_INSTRUCTION = "AWAITING_USER: waiting for the checkout to be updated to
 BRAKE_REFUSAL = "records itself as UNFINISHED"
 STAND_DOWN = "no longer objects"
 LINKED_BRANCH = "fix-issue-7-linked"
+SINGLETON_RECORDED = "A single-run spec workflow IS recorded"
+UNKNOWN_VERDICT = "PROCEED"  # none of the five verdicts of design D3
 
 # --- the hook decision log (hooklib.decision_log) ---------------------------------------------------------------------
 HOOK_DECISIONS = ".hook-decisions"
@@ -242,6 +265,7 @@ LOOP_HOOK = "issue-loop-gate"
 REINJECT_HOOK = "continuous-work-reinject"
 LOOP_COUNTER = "loop"
 INJECTED = "INJECTED"
+UNREGISTERED_SINGLETON = "UNREGISTERED_SINGLETON"
 BLOCK_DECISION = "BLOCK"
 FRAMEWORK_DECISION = "FRAMEWORK_{verdict}"
 AUTO_ACK_DECISION = "FRAMEWORK_AUTO_ACK"
@@ -256,6 +280,7 @@ REV_PARSE = "rev-parse"
 CAT_FILE = "cat-file"
 BATCH_OPTION = "--batch"
 GIT_MERGE_BASE = "merge-base"
+IS_ANCESTOR = "--is-ancestor"
 GIT_DIFF = "diff"
 GIT_STATUS = "status"
 VERDICT_SUBCOMMANDS = frozenset({GIT_MERGE_BASE, GIT_DIFF})
@@ -274,6 +299,10 @@ MAX_STALE_PROCESSES = 3
 GIT_OPTIONS_WITH_VALUE = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace"})
 PROCESS_STARTERS = frozenset({"run", "Popen", "call", "check_call", "check_output", "getoutput", "getstatusoutput"})
 RUN_STARTER = "run"  # the one starter whose answer the recorder can force: a CompletedProcess
+#: A `cat-file --batch` header is `<oid> SP <type> SP <size>` (git-scm.com `git-cat-file`, BATCH OUTPUT).
+BATCH_HEADER_FIELDS = 3
+BATCH_SIZE_FIELD = 2
+HEADER_KEPT = 8  # how much of a header a cut batch output keeps: the middle of the object name
 
 # --- the AST scan (design D9) -----------------------------------------------------------------------------------------
 CLAUDE_DIR_LITERAL = ".claude"
@@ -371,7 +400,7 @@ class Checkout:
 
     def git(self, *args: str) -> str:
         completed = subprocess.run(
-            [GIT, "-C", str(self.root), *IDENTITY, "-c", f"core.hooksPath={self.no_hooks.as_posix()}", *args],
+            args=[GIT, "-C", str(self.root), *IDENTITY, "-c", f"core.hooksPath={self.no_hooks.as_posix()}", *args],
             capture_output=True,
             text=True,
             timeout=GIT_TIMEOUT_SECONDS,
@@ -383,7 +412,7 @@ class Checkout:
         return completed.stdout
 
     def init(self) -> Checkout:
-        assert shutil.which(GIT) is not None, GIT_REQUIRED
+        assert shutil.which(cmd=GIT) is not None, GIT_REQUIRED
         self.root.mkdir(parents=True)
         self.no_hooks.mkdir(exist_ok=True)
         self.git("init", "-q", "-b", TRUNK)
@@ -513,16 +542,69 @@ def forced_completion(call: RecordedCall, status: int, text: bool) -> subprocess
     return subprocess.CompletedProcess(args=list(call.argv), returncode=status, stdout=empty, stderr=empty)
 
 
+class StartFailure(Protocol):
+    """How a recorded `run` fails before git answers: -> the exception it raises in place of starting git."""
+
+    def __call__(self, argv: Sequence[str]) -> BaseException: ...
+
+
+class OutputCut(Protocol):
+    """What the real stdout of a recorded `run` is cut to: how a short `cat-file --batch` answer is made."""
+
+    def __call__(self, stdout: bytes) -> bytes: ...
+
+
+def git_not_found(argv: Sequence[str]) -> BaseException:
+    """git is not on PATH: what `subprocess.run` raises when it cannot find the executable."""
+    return FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), argv[0])
+
+
+def git_cannot_execute(argv: Sequence[str]) -> BaseException:
+    """git is found but cannot be executed: an OSError that is no FileNotFoundError."""
+    return OSError(errno.ENOEXEC, os.strerror(errno.ENOEXEC), argv[0])
+
+
+def git_times_out(argv: Sequence[str]) -> BaseException:
+    """git does not finish within the library's timeout: what `subprocess.run(timeout=...)` raises."""
+    return subprocess.TimeoutExpired(cmd=list(argv), timeout=lib.GIT_TIMEOUT_SECONDS)
+
+
+START_FAILURES: Dict[str, StartFailure] = {
+    "git-not-found": git_not_found,
+    "git-cannot-execute": git_cannot_execute,
+    "git-times-out": git_times_out,
+}
+
+
+def cut_inside_the_first_header(stdout: bytes) -> bytes:
+    """The batch output cut inside its first header: it holds no answer at all."""
+    return stdout[:HEADER_KEPT]
+
+
+def cut_inside_the_second_header(stdout: bytes) -> bytes:
+    """The batch output cut inside its second header, after the first object whole: it holds one answer."""
+    header_end = stdout.index(b"\n")
+    header = stdout[:header_end].split()
+    assert len(header) == BATCH_HEADER_FIELDS, f"the first batch answer is an object: {header!r}"
+    second = header_end + 1 + int(header[BATCH_SIZE_FIELD]) + 1
+    assert len(stdout) > second + HEADER_KEPT, f"the batch output holds a second answer to cut: {stdout!r}"
+    return stdout[: second + HEADER_KEPT]
+
+
 class GitRecorder:
     """Takes the place of the `subprocess` module inside hooklib (design § Testing Strategy). Each function that
     starts a process is recorded and then called for real; every other name is the module's own, so hooklib's
     `except subprocess.SubprocessError` still matches. A `run` whose git subcommand `forced` names is recorded and
     answered with that exit status and empty output, git not started: how a verdict call is made to fail (design
-    § Correctness Properties AC-4.3). `forced` starts empty, so a row that sets nothing sees every call run."""
+    § Correctness Properties AC-4.3). One that `raised` names raises what its StartFailure builds, git not started:
+    git failing to start or to finish. One that `cuts` names runs for real, and its stdout is cut by its OutputCut.
+    All three start empty, so a row that sets nothing sees every call run."""
 
     def __init__(self) -> None:
         self.calls: List[RecordedCall] = []
         self.forced: Dict[str, int] = {}  # git subcommand -> the exit status its `run` answers
+        self.raised: Dict[str, StartFailure] = {}  # git subcommand -> what its `run` raises
+        self.cuts: Dict[str, OutputCut] = {}  # git subcommand -> what its real stdout is cut to
 
     def record(self, args: Tuple[Any, ...], kwargs: Mapping[str, Any]) -> None:
         command = args[0] if args else kwargs.get("args", ())
@@ -536,10 +618,20 @@ class GitRecorder:
 
         def recording(*args: Any, **kwargs: Any) -> Any:
             self.record(args=args, kwargs=kwargs)
-            status = self.forced.get(self.calls[-1].subcommand) if name == RUN_STARTER else None
+            call = self.calls[-1]
+            if name != RUN_STARTER:
+                return real(*args, **kwargs)
+            failure = self.raised.get(call.subcommand)
+            if failure is not None:
+                raise failure(argv=call.argv)
+            status = self.forced.get(call.subcommand)
             if status is not None:
-                return forced_completion(call=self.calls[-1], status=status, text=bool(kwargs.get("text")))
-            return real(*args, **kwargs)
+                return forced_completion(call=call, status=status, text=bool(kwargs.get("text")))
+            completed = real(*args, **kwargs)
+            cut = self.cuts.get(call.subcommand)
+            if cut is not None:
+                completed.stdout = cut(stdout=completed.stdout)
+            return completed
 
         return recording
 
@@ -550,7 +642,7 @@ class GitRecorder:
 @pytest.fixture
 def recorder(monkeypatch: pytest.MonkeyPatch) -> GitRecorder:
     recording = GitRecorder()
-    monkeypatch.setattr(lib, "subprocess", recording)
+    monkeypatch.setattr(target=lib, name="subprocess", value=recording)
     return recording
 
 
@@ -606,7 +698,7 @@ class StateTree:
     def register(self, host: lib.Host, session: str, heartbeat_fresh: bool) -> Path:
         """An entry as `gate_session_register._upsert_registry` writes it; -> the run directory it declares."""
         registry = self.orchestrator(host=host) / REGISTRY_FILE
-        entries = json.loads(registry.read_text(encoding="utf-8")) if registry.is_file() else {}
+        entries = json.loads(s=registry.read_text(encoding="utf-8")) if registry.is_file() else {}
         heartbeat = time.strftime(HEARTBEAT_FORMAT, time.gmtime(self.stamp(fresh=heartbeat_fresh)))
         run8 = session[:8]
         entries[session] = {
@@ -812,7 +904,7 @@ NEWER_TAG_CASES = (
 )
 
 
-@pytest.mark.parametrize("case", NEWER_TAG_CASES, ids=[case.name for case in NEWER_TAG_CASES])
+@pytest.mark.parametrize(argnames="case", argvalues=NEWER_TAG_CASES, ids=[case.name for case in NEWER_TAG_CASES])
 def test_a_newer_trunk_tag_is_stale_whatever_the_contract(case: StaleCase, tmp_path: Path) -> None:
     """AC-1.1: a newer trunk tag is stale with equal contracts and with an older trunk contract; the checkout's
     marker as edited on disk, not as committed, is what is compared."""
@@ -891,7 +983,7 @@ TAGLESS_CASES = (
 )
 
 
-@pytest.mark.parametrize("case", TAGLESS_CASES, ids=[case.name for case in TAGLESS_CASES])
+@pytest.mark.parametrize(argnames="case", argvalues=TAGLESS_CASES, ids=[case.name for case in TAGLESS_CASES])
 def test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored(case: StaleCase, tmp_path: Path) -> None:
     """AC-1.3: a missing and a tagless checkout marker are older than a tagged trunk; a trunk marker reading
     `sha 2026-12-21 latest` is ignored, so that trunk is judged by its contract only."""
@@ -931,7 +1023,7 @@ BATCH_CASES = (
 )
 
 
-@pytest.mark.parametrize("case", BATCH_CASES, ids=[case.name for case in BATCH_CASES])
+@pytest.mark.parametrize(argnames="case", argvalues=BATCH_CASES, ids=[case.name for case in BATCH_CASES])
 def test_one_batch_reads_marker_and_contract_by_size(case: BatchCase, tmp_path: Path, recorder: GitRecorder) -> None:
     """AC-1.4: one `cat-file --batch` whose input names both objects of every trunk ref. A CRLF marker blob and a
     two-line CONTRACT_VERSION blob on the first of two remotes shift no answer: the result is the ref, tag and
@@ -959,6 +1051,50 @@ def test_one_batch_reads_marker_and_contract_by_size(case: BatchCase, tmp_path: 
     assert names - set(batches[0].stdin.splitlines()) == set(), "both object names of every ref go to the one batch"
     assert isinstance(stale, lib.FrameworkStale)
     assert (stale.ref, stale.trunk_tag, stale.trunk_contract) == (case.ref, case.tag, case.contract)
+
+
+@dataclass(frozen=True)
+class ShortBatchCase:
+    """A `cat-file --batch` call that answers short of its object names, for a checkout behind a contract change
+    (design D1 step 3), and what the freshness check then answers."""
+
+    name: str
+    expected: Optional[Mapping[str, object]]  # the FrameworkStale fields that are checked; None: not stale
+    failure: Optional[StartFailure] = None  # the batch call cannot run
+    cut: Optional[OutputCut] = None  # the batch call's real output is cut short
+
+
+SHORT_BATCH_CASES = (
+    ShortBatchCase(name="cat-file-cannot-run", failure=git_not_found, expected=None),
+    ShortBatchCase(name="cut-inside-the-first-header", cut=cut_inside_the_first_header, expected=None),
+    ShortBatchCase(
+        name="cut-inside-the-marker-header",
+        cut=cut_inside_the_second_header,
+        expected={TRUNK_CONTRACT: CONTRACT_NEW, TRUNK_TAG: "", CONTRACT_CHANGE: True},
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=SHORT_BATCH_CASES, ids=[case.name for case in SHORT_BATCH_CASES])
+def test_an_object_the_batch_does_not_answer_reads_as_absent(
+    case: ShortBatchCase, tmp_path: Path, recorder: GitRecorder
+) -> None:
+    """AC-1.4 (design D1, verifier R2): a `cat-file --batch` that cannot run gives no answers, and one whose output is
+    cut short mid-object answers none of the objects it does not hold. An object without an answer reads as no
+    contract and no tag, so the ref is judged on what the batch did answer: with nothing answered, the release goes
+    unseen and the checkout is not stale; with the contract answered and the marker not, it is stale by its contract
+    alone, with no trunk tag."""
+    checkout = released_checkout(root=tmp_path / "machine", base=base_files(), releases={ORIGIN: contract_release()})
+    whole = stale_of(checkout=checkout)
+    assert isinstance(whole, lib.FrameworkStale) and whole.trunk_tag == TAG_NEW, "the whole batch reads the release"
+    if case.failure is not None:
+        recorder.raised[CAT_FILE] = case.failure
+    if case.cut is not None:
+        recorder.cuts[CAT_FILE] = case.cut
+    made = len(recorder.calls)
+    short = stale_of(checkout=checkout)
+    assert CAT_FILE in recorder.subcommands()[made:], "the check made its batch call"
+    assert_stale_fields(stale=short, expected=case.expected)
 
 
 def test_the_stale_value_names_ref_tags_contracts_and_the_change(tmp_path: Path) -> None:
@@ -1008,7 +1144,7 @@ def test_follow_when_strictly_behind_and_touched_paths_clean(tmp_path: Path) -> 
     assert printed is not None, f"the printed move has design D5's form: {commands[0]!r}"
     assert Path(printed.group("checkout")).resolve() == root.resolve()
     moved = subprocess.run(
-        [GIT, "-C", printed.group("checkout"), *printed.group("move").split()],
+        args=[GIT, "-C", printed.group("checkout"), *printed.group("move").split()],
         capture_output=True,
         text=True,
         timeout=GIT_TIMEOUT_SECONDS,
@@ -1049,7 +1185,9 @@ CONTRACT_CHANGE_CASES = (
 )
 
 
-@pytest.mark.parametrize("case", CONTRACT_CHANGE_CASES, ids=[case.name for case in CONTRACT_CHANGE_CASES])
+@pytest.mark.parametrize(
+    argnames="case", argvalues=CONTRACT_CHANGE_CASES, ids=[case.name for case in CONTRACT_CHANGE_CASES]
+)
 def test_a_contract_change_is_a_differing_contract_version(case: StaleCase, tmp_path: Path) -> None:
     """AC-3.1: equal contracts are no change, a differing trunk contract is one, and a trunk without the file has no
     contract to change."""
@@ -1057,7 +1195,7 @@ def test_a_contract_change_is_a_differing_contract_version(case: StaleCase, tmp_
     assert_stale_fields(stale=judge(case=case, root=tmp_path / "machine"), expected=case.expected)
 
 
-@pytest.mark.parametrize("case", HOLD_CASES, ids=[case.name for case in HOLD_CASES])
+@pytest.mark.parametrize(argnames="case", argvalues=HOLD_CASES, ids=[case.name for case in HOLD_CASES])
 def test_hold_while_another_run_is_live_and_unparked(
     case: HoldCase, contract_change_template: Path, tmp_path: Path
 ) -> None:
@@ -1092,7 +1230,115 @@ def test_hold_while_another_run_is_live_and_unparked(
     assert plain.verdict == lib.FOLLOW, "a release that is no contract change follows beside a live run"
 
 
-@pytest.mark.parametrize("dirty_touched_path", (False, True), ids=("clean", "dirty-touched-path"))
+@dataclass(frozen=True)
+class SignCase:
+    """A case of the R4 row: another session's run at work, its `last_heartbeat` of a HEARTBEAT_* kind, the state
+    files whose modification time is inside the window, those whose modification time cannot be read, and the runs
+    that then hold a contract change."""
+
+    name: str
+    heartbeat: str
+    expected: Tuple[str, ...]
+    fresh: Tuple[str, ...] = ()  # RESUME_SOURCE, WORKFLOW_SOURCE
+    unreadable: Tuple[str, ...] = ()  # RESUME_SOURCE, WORKFLOW_SOURCE
+
+
+SIGN_CASES = (
+    SignCase(name="heartbeat-fresh", heartbeat=HEARTBEAT_FRESH, expected=(OTHER_RUN8,)),
+    SignCase(name="heartbeat-absent", heartbeat=HEARTBEAT_ABSENT, expected=()),
+    SignCase(name="heartbeat-not-a-string", heartbeat=HEARTBEAT_NOT_TEXT, expected=()),
+    SignCase(name="heartbeat-unparseable", heartbeat=HEARTBEAT_UNPARSEABLE, expected=()),
+    SignCase(
+        name="heartbeat-unparseable-beside-a-fresh-resume-state",
+        heartbeat=HEARTBEAT_UNPARSEABLE,
+        fresh=(RESUME_SOURCE,),
+        expected=(OTHER_RUN8,),
+    ),
+    SignCase(
+        name="resume-state-mtime-unreadable",
+        heartbeat=HEARTBEAT_STALE,
+        fresh=(RESUME_SOURCE,),
+        unreadable=(RESUME_SOURCE,),
+        expected=(),
+    ),
+    SignCase(
+        name="resume-state-mtime-unreadable-beside-a-fresh-heartbeat",
+        heartbeat=HEARTBEAT_FRESH,
+        fresh=(RESUME_SOURCE,),
+        unreadable=(RESUME_SOURCE,),
+        expected=(OTHER_RUN8,),
+    ),
+)
+
+
+def heartbeat_value(kind: str, now: float) -> object:
+    """What a registry entry records as `last_heartbeat` for a HEARTBEAT_* kind other than HEARTBEAT_ABSENT."""
+    fresh = now - FRESH_AGE_SECONDS
+    values: Dict[str, object] = {
+        HEARTBEAT_FRESH: time.strftime(HEARTBEAT_FORMAT, time.gmtime(fresh)),
+        HEARTBEAT_STALE: time.strftime(HEARTBEAT_FORMAT, time.gmtime(now - STALE_AGE_SECONDS)),
+        HEARTBEAT_NOT_TEXT: fresh,
+        HEARTBEAT_UNPARSEABLE: time.strftime(UNPARSEABLE_HEARTBEAT_FORMAT, time.gmtime(fresh)),
+    }
+    return values[kind]
+
+
+def seed_signs(tree: StateTree, case: SignCase) -> Dict[str, Path]:
+    """The current session's run, and another session's run registered as the seed registers it and at work, its
+    `last_heartbeat` and its state files' modification times as `case` gives them; -> those state files by source."""
+    seed_own_run(tree=tree)
+    run_dir = tree.register(host=lib.CLAUDE, session=OTHER_SID, heartbeat_fresh=False)
+    registry = tree.orchestrator(host=lib.CLAUDE) / REGISTRY_FILE
+    entries = json.loads(s=registry.read_text(encoding="utf-8"))
+    entry = {name: value for name, value in entries[OTHER_SID].items() if name != ENTRY_HEARTBEAT}
+    if case.heartbeat != HEARTBEAT_ABSENT:
+        entry[ENTRY_HEARTBEAT] = heartbeat_value(kind=case.heartbeat, now=tree.now)
+    write_text(path=registry, text=json.dumps(obj={**entries, OTHER_SID: entry}, indent=2))
+    files = {RESUME_SOURCE: run_dir / lib.RESUME_FILENAME, WORKFLOW_SOURCE: run_dir / lib.STATE_FILENAME}
+    tree.state(path=files[RESUME_SOURCE], fields=resume_fields(session=OTHER_SID), fresh=RESUME_SOURCE in case.fresh)
+    tree.state(
+        path=files[WORKFLOW_SOURCE],
+        fields=seeded_workflow_fields(session=OTHER_SID),
+        fresh=WORKFLOW_SOURCE in case.fresh,
+    )
+    return files
+
+
+def make_mtime_unreadable(monkeypatch: pytest.MonkeyPatch, paths: Sequence[Path]) -> None:
+    """Each of `paths` stays a file whose text reads but whose modification time cannot be read: `Path.stat` raises
+    PermissionError for it while `Path.is_file` still answers True, so `hooklib._mtime` meets the error on every
+    Python (before 3.12 `is_file` itself calls `stat`). Every other path is stat'ed as `Path.stat` stats it."""
+    unreadable = frozenset(paths)
+    real_is_file = Path.is_file
+
+    def stat(self: Path, **kwargs: Any) -> os.stat_result:
+        if self in unreadable:
+            raise PermissionError(errno.EACCES, os.strerror(errno.EACCES), str(self))
+        return os.stat(path=self, **kwargs)
+
+    def is_file(self: Path, **kwargs: Any) -> bool:
+        return True if self in unreadable else real_is_file(self=self, **kwargs)
+
+    monkeypatch.setattr(target=Path, name="stat", value=stat)
+    monkeypatch.setattr(target=Path, name="is_file", value=is_file)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=SIGN_CASES, ids=[case.name for case in SIGN_CASES])
+def test_a_sign_of_life_that_cannot_be_read_counts_as_absent(
+    case: SignCase, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.3 (design D4: "an unparseable value counts as absent", verifier R4): a `last_heartbeat` that is absent,
+    not a string or not in HEARTBEAT_FORMAT, and a state file whose modification time cannot be read, are no sign of
+    life: the run holds a contract change only while another of its signs is inside the window."""
+    now = time.time()
+    tree = StateTree(root=tmp_path / "clone", now=now)
+    files = seed_signs(tree=tree, case=case)
+    if case.unreadable:
+        make_mtime_unreadable(monkeypatch=monkeypatch, paths=[files[source] for source in case.unreadable])
+    assert lib.live_unparked_runs(project_dir=tree.root, session=SID, now=now) == case.expected
+
+
+@pytest.mark.parametrize(argnames="dirty_touched_path", argvalues=(False, True), ids=("clean", "dirty-touched-path"))
 def test_diverged_when_head_is_not_an_ancestor(dirty_touched_path: bool, tmp_path: Path) -> None:
     """AC-4.1: a local commit gives DIVERGED, even with a dirty touched path."""
     assert hasattr(lib, "framework_follow_verdict")
@@ -1151,13 +1397,15 @@ def blocked_by_the_old_path_of_a_rename(root: Path) -> Tuple[Checkout, Tuple[str
 
 
 def blocked_beyond_the_path_limit(root: Path) -> Tuple[Checkout, Tuple[str, ...], int]:
-    limit = lib.BLOCKED_PATH_LIMIT
-    names = [BATCH_FILE.format(index=index) for index in range(limit + BEYOND_THE_LIMIT)]
+    """Design D3's limit, pinned (verifier mutant W1-10): the oracle is built from PATH_LIMIT, the value the design
+    gives, never from the library's own BLOCKED_PATH_LIMIT."""
+    assert lib.BLOCKED_PATH_LIMIT == PATH_LIMIT, f"design D3 caps a BLOCKED verdict at {PATH_LIMIT} paths"
+    names = [BATCH_FILE.format(index=index) for index in range(PATH_LIMIT + BEYOND_THE_LIMIT)]
     release: Dict[str, Optional[str]] = {CLAUDE_MARKER: marker_text(tag=TAG_NEW)}
     release.update(dict.fromkeys(names, RELEASED_TEXT))
     checkout = released_checkout(root=root, base=base_files(), releases={ORIGIN: release})
     checkout.write(files=dict.fromkeys(names, LOCAL_EDIT))
-    return checkout, tuple(sorted(names)[:limit]), BEYOND_THE_LIMIT
+    return checkout, tuple(sorted(names)[:PATH_LIMIT]), BEYOND_THE_LIMIT
 
 
 BLOCKED_FIXTURES: Dict[str, BlockedFixture] = {
@@ -1170,7 +1418,7 @@ BLOCKED_FIXTURES: Dict[str, BlockedFixture] = {
 }
 
 
-@pytest.mark.parametrize("case", list(BLOCKED_FIXTURES))
+@pytest.mark.parametrize(argnames="case", argvalues=list(BLOCKED_FIXTURES))
 def test_blocked_names_each_changed_touched_path(case: str, tmp_path: Path) -> None:
     """AC-4.2: a modified, a staged, a deleted and an untracked touched path each give BLOCKED naming it, as does
     the modified old path of a trunk rename; more than BLOCKED_PATH_LIMIT give that many and `more`. A changed path
@@ -1184,6 +1432,45 @@ def test_blocked_names_each_changed_touched_path(case: str, tmp_path: Path) -> N
     assert stale is not None
     verdict = lib.framework_follow_verdict(project_dir=checkout.root, stale=stale, session=SID)
     assert (verdict.verdict, verdict.paths, verdict.more) == (lib.BLOCKED, paths, more)
+
+
+@dataclass(frozen=True)
+class RevisionNamedFile:
+    """A file of the checkout, which the release does not touch, at a path git can also read as a revision the
+    verdict's `diff` names."""
+
+    name: str
+    path: str
+    committed: bool  # in the checkout's commit, and so in the release's; else untracked
+
+
+REVISION_NAMED_FILES = (
+    RevisionNamedFile(name="untracked-HEAD", path=HEAD_NAME, committed=False),
+    RevisionNamedFile(name="committed-HEAD", path=HEAD_NAME, committed=True),
+    RevisionNamedFile(name="untracked-at-the-trunk-ref-path", path=TRUNK_FULL_REF, committed=False),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="case", argvalues=REVISION_NAMED_FILES, ids=[case.name for case in REVISION_NAMED_FILES]
+)
+def test_a_file_named_like_a_revision_leaves_the_verdict_follow(case: RevisionNamedFile, tmp_path: Path) -> None:
+    """Design D3, security verify-01 SV1-1: strictly behind a release that touches neither path, a root file named
+    `HEAD`, committed or untracked, or an untracked file at `refs/remotes/origin/main`, leaves the verdict FOLLOW.
+    The touched paths come from `diff --no-renames --name-only -z HEAD <ref> --`: without the `--`, git refuses the
+    name as both a revision and a filename and exits 128, and the verdict reads UNCHECKED."""
+    root = tmp_path / "machine"
+    base = {**base_files(), case.path: LOCAL_EDIT} if case.committed else base_files()
+    checkout = released_checkout(root=root, base=base, releases={ORIGIN: tag_release()})
+    if not case.committed:
+        checkout.write(files={case.path: LOCAL_EDIT})
+    assert (root / case.path).is_file(), f"the checkout holds a file at {case.path}"
+    stale = stale_of(checkout=checkout)
+    assert stale is not None
+    verdict = lib.framework_follow_verdict(project_dir=root, stale=stale, session=SID)
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+        f"a file at {case.path!r} the release does not touch leaves the verdict FOLLOW, not {verdict!r}"
+    )
 
 
 class OrderCase(Protocol):
@@ -1245,7 +1532,7 @@ def no_verdict_call_in_a_fresh_checkout(root: Path, monkeypatch: pytest.MonkeyPa
     version = lib.contract_version(project_dir=root, host=lib.CLAUDE)
     write_text(path=lib.contract_ack_file(run_dir=run_dir, version=version), text=ACK_TEXT)
     recording = GitRecorder()
-    monkeypatch.setattr(lib, "subprocess", recording)
+    monkeypatch.setattr(target=lib, name="subprocess", value=recording)
     started = gate_reinject.run(ctx=hook_context(root=root, event=SESSION_START))
     stopped = gate_issue_loop.run(ctx=hook_context(root=root, event=STOP))
     subcommands = set(recording.subcommands())
@@ -1255,7 +1542,7 @@ def no_verdict_call_in_a_fresh_checkout(root: Path, monkeypatch: pytest.MonkeyPa
     assert stopped.blocked and FRESHNESS_REFUSAL not in stopped.stderr, "the brake, not the freshness check, refuses"
 
 
-@pytest.mark.parametrize("case", (FRESH_CHECKOUT_CASE, *VERDICT_ORDER_CASES))
+@pytest.mark.parametrize(argnames="case", argvalues=(FRESH_CHECKOUT_CASE, *VERDICT_ORDER_CASES))
 def test_the_verdict_order_and_no_cache(case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-4.3: under a contract change held by a live run, a local commit gives DIVERGED and a changed touched path
     BLOCKED; with the same refs, a call after the working tree changes gives the new verdict; a checkout that is not
@@ -1273,7 +1560,34 @@ def test_the_verdict_order_and_no_cache(case: str, tmp_path: Path, monkeypatch: 
     VERDICT_ORDER_CASES[case](root=root)
 
 
-@pytest.mark.parametrize("verdict_name", (BLOCKED_NAME, DIVERGED_NAME))
+@pytest.mark.parametrize(argnames="failure_name", argvalues=list(START_FAILURES))
+def test_git_failing_to_start_or_to_finish_is_unchecked(
+    failure_name: str, tmp_path: Path, recorder: GitRecorder
+) -> None:
+    """AC-4.3 (design D3: "git failing to start gives UNCHECKED", verifier R1): when git cannot be found, cannot
+    execute or does not finish within its timeout, `_git_bytes` raises GitCallError naming the argv, raised from the
+    original error, and the verdict is UNCHECKED whichever of its three calls fails so."""
+    failure = START_FAILURES[failure_name]
+    checkout = released_checkout(root=tmp_path / "machine", base=base_files(), releases={ORIGIN: tag_release()})
+    stale = stale_of(checkout=checkout)
+    assert stale is not None
+    assert lib.framework_follow_verdict(project_dir=checkout.root, stale=stale, session=SID).verdict == lib.FOLLOW
+    argv = [GIT_MERGE_BASE, IS_ANCESTOR, HEAD_NAME, TRUNK_FULL_REF]
+    recorder.raised = {GIT_MERGE_BASE: failure}
+    with pytest.raises(expected_exception=lib.GitCallError) as raised:
+        lib._git_bytes(args=argv, cwd=checkout.root)
+    assert raised.value.details == {lib.GIT_ERROR_ARGV: " ".join(argv)}
+    assert type(raised.value.__cause__) is type(failure(argv=(GIT, *argv))), "raised from the original error"
+    verdicts: Dict[str, str] = {}
+    for call in VERDICT_CALLS:
+        recorder.raised = {call: failure}
+        made = len(recorder.calls)
+        verdicts[call] = lib.framework_follow_verdict(project_dir=checkout.root, stale=stale, session=SID).verdict
+        assert call in recorder.subcommands()[made:], f"the verdict made the {call} call"
+    assert verdicts == dict.fromkeys(VERDICT_CALLS, lib.UNCHECKED)
+
+
+@pytest.mark.parametrize(argnames="verdict_name", argvalues=(BLOCKED_NAME, DIVERGED_NAME))
 def test_blocked_and_diverged_name_the_host_and_the_update_issue(verdict_name: str, tmp_path: Path) -> None:
     """AC-4.4: the BLOCKED and DIVERGED lines say what blocks the move, that nothing is forced, to ask in five lines,
     and how to report once on the update issue, naming this host; the comment names the host and the verdict and no
@@ -1323,6 +1637,22 @@ def test_blocked_and_diverged_name_the_host_and_the_update_issue(verdict_name: s
     )
     assert ISSUE_SEARCH not in untagged, "with no trunk tag there is no update issue to search"
     assert NOTHING_FORCED in untagged and FIVE_LINE in untagged
+
+
+def test_an_unknown_verdict_has_no_words(tmp_path: Path) -> None:
+    """Design D6 (verifier R5): `framework_follow_lines` words the five verdicts of design D3 and no other; any other
+    verdict raises ValueError naming it."""
+    stale = lib.FrameworkStale(
+        ref=TRUNK_REF,
+        trunk_contract=CONTRACT_OLD,
+        local_contract=CONTRACT_OLD,
+        trunk_tag=TAG_NEW,
+        local_tag=TAG_OLD,
+        contract_change=False,
+    )
+    unknown = lib.FollowVerdict(verdict=UNKNOWN_VERDICT, paths=(), more=0, runs=())
+    with pytest.raises(expected_exception=ValueError, match=re.escape(pattern=repr(UNKNOWN_VERDICT))):
+        lib.framework_follow_lines(project_dir=tmp_path, stale=stale, verdict=unknown, host=lib.CLAUDE, wrapper=WRAPPER)
 
 
 # =====================================================================================================================
@@ -1405,7 +1735,7 @@ def test_kiro_paths_come_from_the_host(tmp_path: Path) -> None:
     assert claude_literals(source=source, names=NEW_HOOKLIB_NAMES) == {}, "every path of the new code is a Host's"
 
 
-@pytest.mark.parametrize("remote_count", (2, 3))
+@pytest.mark.parametrize(argnames="remote_count", argvalues=(2, 3))
 def test_the_check_starts_at_most_three_git_processes_and_no_fetch(
     remote_count: int, tmp_path: Path, recorder: GitRecorder
 ) -> None:
@@ -1458,7 +1788,7 @@ def test_a_moved_marker_or_an_old_cache_entry_misses(tmp_path: Path, recorder: G
     assert isinstance(second, lib.FrameworkStale)
     assert type(second) is lib.FrameworkStale and second == first, "a FrameworkStale round-trips"
     assert isinstance(second.contract_change, bool)
-    entry = json.loads(cache.read_text(encoding="utf-8"))
+    entry = json.loads(s=cache.read_text(encoding="utf-8"))
     assert entry[CACHE_KEY][KEY_MARKER] == marker_line(tag=TAG_OLD)
     assert entry[CACHE_RESULT] == dict(zip(STALE_FIELDS, first))
 
@@ -1481,9 +1811,70 @@ def test_a_moved_marker_or_an_old_cache_entry_misses(tmp_path: Path, recorder: G
     answer = cached()
     assert len(recorder.calls) > before, "an entry in today's form misses"
     assert isinstance(answer, lib.FrameworkStale)
-    rewritten = json.loads(cache.read_text(encoding="utf-8"))
+    rewritten = json.loads(s=cache.read_text(encoding="utf-8"))
     assert KEY_MARKER in rewritten[CACHE_KEY], "the entry is rewritten under the new key"
     assert rewritten[CACHE_RESULT] == dict(zip(STALE_FIELDS, answer))
+
+
+@dataclass(frozen=True)
+class CacheMissCase:
+    """A cache file that answers nothing (design D8): the valid entry under the current key with its result's
+    `drop` members removed and its `change` members set, or the raw `text` in its place."""
+
+    name: str
+    drop: Tuple[str, ...] = ()
+    change: Mapping[str, object] = field(default_factory=dict)
+    text: Optional[str] = None
+
+
+CACHE_MISS_CASES = (
+    CacheMissCase(name="five-fields", drop=(LOCAL_TAG,)),
+    CacheMissCase(name="seven-fields", change={EXTRA_FIELD: TAG_NEW}),
+    CacheMissCase(name="ref-not-a-string", change={REF: NOT_A_STRING}),
+    CacheMissCase(name="contract-change-a-number", change={CONTRACT_CHANGE: NOT_A_BOOLEAN}),
+    CacheMissCase(name="contract-change-a-string", change={CONTRACT_CHANGE: NOT_A_BOOLEAN_TEXT}),
+    CacheMissCase(name="not-json", text=NOT_JSON),
+)
+
+
+def malformed_cache(entry: Mapping[str, Any], case: CacheMissCase) -> str:
+    """The text of the cache file a CacheMissCase writes over the valid `entry`."""
+    if case.text is not None:
+        return case.text
+    kept = {name: value for name, value in entry[CACHE_RESULT].items() if name not in case.drop}
+    return json.dumps(obj={**entry, CACHE_RESULT: {**kept, **case.change}})
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=CACHE_MISS_CASES, ids=[case.name for case in CACHE_MISS_CASES])
+def test_a_malformed_cache_entry_misses_and_is_rewritten(
+    case: CacheMissCase, tmp_path: Path, recorder: GitRecorder
+) -> None:
+    """UB-3 (design D8: "Anything else is a miss", verifier R3): under the current key, a result without exactly the
+    six fields, with a text field that is not a string or with a `contract_change` that is not a boolean, and a cache
+    file that is not JSON, each miss: the check runs again, answers the checkout's FrameworkStale and rewrites the
+    entry in the valid form."""
+    root = tmp_path / "machine"
+    released_checkout(root=root, base=base_files(), releases={ORIGIN: contract_release()})
+    cache_dir = tmp_path / "cache"
+    cache = cache_dir / lib.FRAMEWORK_STALE_CACHE
+    version = lib.contract_version(project_dir=root, host=lib.CLAUDE)
+
+    def cached() -> object:
+        return lib.framework_stale_cached(project_dir=root, local_version=version, host=lib.CLAUDE, cache_dir=cache_dir)
+
+    first = cached()
+    assert isinstance(first, lib.FrameworkStale)
+    entry = json.loads(s=cache.read_text(encoding="utf-8"))
+    reached = len(recorder.calls)
+    assert cached() == first and len(recorder.calls) == reached, "the valid entry is answered from the cache"
+    write_text(path=cache, text=malformed_cache(entry=entry, case=case))
+    answer = cached()
+    assert len(recorder.calls) > reached, f"the {case.name} entry misses: the check runs again"
+    assert type(answer) is lib.FrameworkStale and answer == first
+    assert isinstance(answer.contract_change, bool)
+    rewritten = json.loads(s=cache.read_text(encoding="utf-8"))
+    assert rewritten[CACHE_KEY] == entry[CACHE_KEY], "the entry is rewritten under the same key"
+    assert rewritten[CACHE_RESULT] == dict(zip(STALE_FIELDS, first)), "the entry is rewritten in the valid form"
 
 
 # =====================================================================================================================
@@ -1673,7 +2064,7 @@ def checkout_state(checkout: Checkout) -> Tuple[str, str, str, str]:
     )
 
 
-@pytest.mark.parametrize("verdict_name", list(GATE_CASES))
+@pytest.mark.parametrize(argnames="verdict_name", argvalues=list(GATE_CASES))
 def test_session_start_prints_the_lag_and_the_verdict(verdict_name: str, tmp_path: Path, recorder: GitRecorder) -> None:
     """AC-2.2, AC-5.2: for each verdict, session start prints the lag report — both release tags, `no release tag`
     for a missing one, and `CONTRACT_VERSION <local> -> <trunk>` only when the contracts differ — then the verdict's
@@ -1705,7 +2096,7 @@ def test_session_start_prints_the_lag_and_the_verdict(verdict_name: str, tmp_pat
     assert [detail for detail in injected if verdict_logged in detail] != [], f"{verdict_logged!r} in {injected}"
 
 
-@pytest.mark.parametrize("case_name", list(REFUSAL_CASES))
+@pytest.mark.parametrize(argnames="case_name", argvalues=list(REFUSAL_CASES))
 def test_the_loop_gate_refuses_once_per_release(case_name: str, tmp_path: Path) -> None:
     """AC-2.3, UB-4: on FOLLOW, BLOCKED and DIVERGED the loop gate refuses the stop of a run that claimed work,
     naming the release and `framework-ack-<key>`, keyed on the trunk's tag, else on its contract. BLOCKED and DIVERGED
@@ -1765,6 +2156,21 @@ def test_a_linked_worktree_gets_the_lag_line_only(tmp_path: Path, recorder: GitR
     assert [detail for detail in keyed if any(named in detail for named in verdicts)] == [], "no verdict is logged"
 
 
+def test_a_recorded_single_run_spec_logs_the_verdict_and_the_key(tmp_path: Path) -> None:
+    """AC-5.2, design D6 (verifier R5): a session with no registered run beside a recorded single-run spec state,
+    `<config_dir>/agent-state/spec-conductor/workflow_state.md`, gets that state at session start and logs
+    UNREGISTERED_SINGLETON; in a stale main checkout that line carries the verdict and the key as well."""
+    root = tmp_path / "machine"
+    released_checkout(root=root, base=base_files(), releases={ORIGIN: tag_release()})
+    spec_state = root / lib.CLAUDE.config_dir / AGENT_STATE / lib.SINGLETON_DIRNAME / lib.STATE_FILENAME
+    StateTree(root=root, now=time.time()).state(path=spec_state, fields=spec_state_fields(session=SID), fresh=True)
+    started = session_start(root=root)
+    assert SINGLETON_RECORDED in started.stdout, f"session start restores the single-run spec state: {started.stdout}"
+    singleton = logged(root=root, hook=REINJECT_HOOK, decision=UNREGISTERED_SINGLETON)
+    verdict_logged = LOG_VERDICT.format(verdict=FOLLOW_NAME, key=TAG_NEW)
+    assert [detail for detail in singleton if verdict_logged in detail] != [], f"{verdict_logged!r} in {singleton}"
+
+
 def test_hold_only_logs_at_stop_and_names_the_runs(tmp_path: Path) -> None:
     """AC-3.6: on HOLD, session start says there is nothing to do and names the holding run. At every Stop the loop
     gate refuses nothing on account of the release, writes one FRAMEWORK_HOLD line naming the run and the key, and
@@ -1787,7 +2193,7 @@ def test_hold_only_logs_at_stop_and_names_the_runs(tmp_path: Path) -> None:
         assert acknowledgements(run_dir=run_dir) == [], "HOLD writes no acknowledgement"
 
 
-@pytest.mark.parametrize("failed_call", VERDICT_CALLS)
+@pytest.mark.parametrize(argnames="failed_call", argvalues=VERDICT_CALLS)
 def test_a_failed_verdict_call_is_unchecked(failed_call: str, tmp_path: Path, recorder: GitRecorder) -> None:
     """AC-4.3: a verdict call that answers a status git does not define for it (the recorder answers 128 for a
     `merge-base`, a `diff` or a `status`) gives UNCHECKED; the loop gate then refuses nothing on account of the
@@ -1808,7 +2214,7 @@ def test_a_failed_verdict_call_is_unchecked(failed_call: str, tmp_path: Path, re
     assert [detail for detail in unchecked if LOG_TRUNK.format(key=TAG_NEW) in detail] != [], unchecked
 
 
-@pytest.mark.parametrize("verdict_name", REFUSING_VERDICTS)
+@pytest.mark.parametrize(argnames="verdict_name", argvalues=REFUSING_VERDICTS)
 def test_at_cap_the_notice_auto_acks_and_falls_through(verdict_name: str, tmp_path: Path) -> None:
     """UB-4: at the block cap the loop gate writes the run's acknowledgement of the release itself, keyed on the
     trunk's tag, logs FRAMEWORK_AUTO_ACK and falls through to the brake, which stands down at the cap."""
@@ -1826,7 +2232,7 @@ def test_at_cap_the_notice_auto_acks_and_falls_through(verdict_name: str, tmp_pa
     assert logged(root=root, hook=LOOP_HOOK, decision=AUTO_ACK_DECISION) != []
 
 
-@pytest.mark.parametrize("verdict_name", list(GATE_CASES))
+@pytest.mark.parametrize(argnames="verdict_name", argvalues=list(GATE_CASES))
 def test_no_hook_moves_the_checkout(verdict_name: str, tmp_path: Path, recorder: GitRecorder) -> None:
     """UB-5 (pins today's behaviour): whatever the verdict, neither gate starts a git process that moves the
     checkout, its index or a ref, and HEAD, its branch, the trunk ref and `git status` are as they were."""

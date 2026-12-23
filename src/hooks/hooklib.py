@@ -462,7 +462,7 @@ def resolve_block_cap(raw: Optional[str]) -> int:
 
 
 def utc_stamp() -> str:
-    return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return dt.datetime.now(dt.timezone.utc).strftime(HEARTBEAT_FORMAT)
 
 
 def today_iso() -> str:
@@ -631,9 +631,9 @@ def _safe_token(value: str) -> str:
 
 
 def contract_version(project_dir: Path, host: Host = CLAUDE) -> str:
-    path = project_dir / host.hooks_dir / "CONTRACT_VERSION"
+    path = project_dir / host.hooks_dir / CONTRACT_FILENAME
     first = read_text(path).splitlines()[0] if path.is_file() and read_text(path).strip() else ""
-    return re.sub(r"\s+", "", first) or "unversioned"
+    return re.sub(r"\s+", "", first) or UNVERSIONED
 
 
 def contract_ack_file(run_dir: Path, version: str) -> Path:
@@ -1133,7 +1133,7 @@ def _changed_touched_paths(project_dir: Path, ref: str) -> List[bytes]:
     untracked — sorted, compared as bytes. `-z` paths are neither quoted nor munged; `--no-renames` lists one path
     per entry, and on the diff also a renamed file's old path, which the fast-forward deletes. `status` runs with
     `--no-optional-locks`, so the hook takes no `index.lock`. Raises GitCallError when either call fails."""
-    touched = _git_output(args=["diff", "--no-renames", "--name-only", "-z", "HEAD", ref], cwd=project_dir)
+    touched = _git_output(args=["diff", "--no-renames", "--name-only", "-z", "HEAD", ref, "--"], cwd=project_dir)
     entries = _git_output(
         args=["--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"],
         cwd=project_dir,

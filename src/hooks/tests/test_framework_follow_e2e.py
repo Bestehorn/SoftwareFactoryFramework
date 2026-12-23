@@ -306,7 +306,7 @@ class Machine:
 
     def assert_git_ready(self) -> None:
         """git on PATH, and new enough for the printed fast-forward (design § Operability). Never a skip."""
-        assert shutil.which(GIT) is not None, GIT_REQUIRED
+        assert shutil.which(cmd=GIT) is not None, GIT_REQUIRED
         said = self.git(repository=self.root, args=("--version",))
         version = GIT_VERSION_RE.search(said)
         assert version is not None, f"`git --version` printed no version: {said!r}"

@@ -126,7 +126,7 @@ applies decides:
 
 1. **DIVERGED.** `merge-base --is-ancestor HEAD <ref>` exits 1. git-scm.com `git-merge-base`: "exit with status 0
    if true, or with status 1 if not. Errors are signaled by a non-zero status that is not 1".
-2. **BLOCKED.** The touched paths are the output of `diff --no-renames --name-only -z HEAD <ref>`. The changed paths
+2. **BLOCKED.** The touched paths are the output of `diff --no-renames --name-only -z HEAD <ref> --`. The changed paths
    come from `--no-optional-locks status --porcelain -z --untracked-files=all --no-renames`, the global option
    before `status` so the hook takes no `index.lock` (git-scm.com `git-status` BACKGROUND REFRESH: "Scripts running
    status in the background should consider using git --no-optional-locks status"). Each entry is `XY path`, and
@@ -484,7 +484,7 @@ All are example tests in `test_framework_follow.py` unless another module is nam
   - a modified, a staged, a deleted and an untracked touched path each give BLOCKED naming it;
   - a trunk rename with a modified old path gives BLOCKED;
   - more changed paths than `BLOCKED_PATH_LIMIT` give that many and `more`;
-  - with a contract change and a live unparked run, a local commit gives DIVERGED and a modified touched path gives
+  - with a contract change and a live unparked run, a local commit gives DIVERGED and an untracked touched path gives
     BLOCKED;
   - a `merge-base` exit status other than 0 and 1 (from the recorder) gives UNCHECKED, no refusal and no
     `framework-ack-*` file;

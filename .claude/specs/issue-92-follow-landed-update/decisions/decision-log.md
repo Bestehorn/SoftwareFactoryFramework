@@ -125,3 +125,12 @@
 **Evidence:** review/*/iteration-03.md verdicts READY (five lanes); review/test-architect/tasks-iteration-01.md READY.
 **Supersedes:** none
 **Artifacts touched:** design.md (D10 test rows), tasks.md (wave 1 and 2 red expectations, T2 heading, T6 files, T8 cap bullet, T10 ledger step and pathspec)
+
+## DL-015 — 2026-12-23T22:02:33Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof-gate rework cycle 1: add tests for the uncovered error paths R1 to R5 and pin BLOCKED_PATH_LIMIT, name the arguments at the added test call sites (ST-V1-B1), end the touched-paths diff argv with `--` (SV1-1) with a red-first row, use the new constants in `utc_stamp` and `contract_version` (ST-V1-C1); route BP C1 to C3 to the ledger.
+**Driver:** evidence/verify/verifier-report.md REFUTED R1-R5 and W1-10; review/standards/verify-01.md ST-V1-B1; review/security/verify-01.md SV1-1 (reproduced exit 128).
+**Alternatives considered:** Leave SV1-1 and ST-V1-C1 as ledger rows: rejected, each is a few lines in code this change wrote (issue-filing-discipline branch 2).
+**Evidence:** the three review files and the verifier report named above.
+**Supersedes:** none
+**Artifacts touched:** design.md (D3 diff argv; AC-4.1 to AC-4.3 bullet per TA-V C1), the hook tests, src/hooks/hooklib.py, docs/findings-ledger.md
