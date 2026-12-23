@@ -1,0 +1,43 @@
+# mutant: github_api/commands/claim.py _refuse_held_claim_label lets --force start over a claim label naming ANOTHER claimer (start site only; a label naming no claimer still refused)
+diff --git a/src/payload/scripts/github_api/commands/claim.py b/src/payload/scripts/github_api/commands/claim.py
+index a08b6aa..3f48964 100644
+--- a/src/payload/scripts/github_api/commands/claim.py
++++ b/src/payload/scripts/github_api/commands/claim.py
+@@ -444,7 +444,7 @@ def _holder_text(*, label: ClaimLabel) -> str:
+     rendered with ``json.dumps`` so no control character of it reaches standard error."""
+     holder = label.holder
+     if holder is None:
+-        return f"no claimer (its description is {json.dumps(label.description)})"
++        return f"no claimer (its description is {json.dumps(obj=label.description)})"
+     return _claimer_text(claimer=holder)
+ 
+ 
+@@ -505,7 +505,7 @@ def _refuse_held_claim_label(*, args: argparse.Namespace, label: ClaimLabel, cla
+     """Raise when ``label`` names another claimer or none, ``--force`` or not, or names this claimer under
+     ``--strict`` (design D3 step 4); nothing has been written at this point."""
+     number = args.issue_number
+-    if label.holder != claimer:
++    if label.holder != claimer and not (args.force and label.holder is not None):
+         raise GitHubAPIError(
+             message=(
+                 f"Issue #{number} is claimed: its claim label {label.name} names {_holder_text(label=label)}, not this "
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py test/test_github_wrapper_fork_parity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [613 items]
+
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 93%]
+.....................................                                    [100%]
+======================= 613 passed in 110.40s (0:01:50) =======================
+exit=0

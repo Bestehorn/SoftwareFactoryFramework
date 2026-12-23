@@ -1,0 +1,342 @@
+# tasks: T15 (wave 3 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [190 items]
+
+.......................F................................................ [ 37%]
+.............................................................FFFFFFFFFFF [ 75%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............FFFF                           [100%]
+================================== FAILURES ===================================
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: issue release] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) does not name 'issue release'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md SELECT: issue start <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'issue start <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md SELECT: start-issue <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name 'start-issue <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md SELECT: records this machine's host name (the `--host` default)] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (SELECT) does not name "records this machine's host name (the `--host` default)"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/auto-work.md non-negotiable 3: issue start <N> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/auto-work.md (non-negotiable 3) does not name 'issue start <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 2: issue start <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 2) does not name 'issue start <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/auto-work.md non-negotiable 3: start-issue <N> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/auto-work.md (non-negotiable 3) does not name 'start-issue <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 2: start-issue <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 2) does not name 'start-issue <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/auto-work.md non-negotiable 3: issue start <N> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/auto-work.md (non-negotiable 3) does not name 'issue start <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 2: records this machine's host name (the `--host` default)] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 2) does not name "records this machine's host name (the `--host` default)"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/auto-work.md non-negotiable 3: start-issue <N> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/auto-work.md (non-negotiable 3) does not name 'start-issue <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md SELECT: issue start <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'issue start <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/rules/issue-tracking.md Claiming: issue start <iid> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/rules/issue-tracking.md (Claiming) does not name 'issue start <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md SELECT: start-issue <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name 'start-issue <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/rules/issue-tracking.md Claiming: start-issue <n> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/rules/issue-tracking.md (Claiming) does not name 'start-issue <n> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md SELECT: records this machine's host name (the `--host` default)] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (SELECT) does not name "records this machine's host name (the `--host` default)"
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md QUEUE: issue start <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (QUEUE) does not name 'issue start <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt issue-tracking Metadata bullet: issue start <iid> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (issue-tracking Metadata bullet) does not name 'issue start <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md QUEUE: start-issue <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (QUEUE) does not name 'start-issue <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt auto-work.kiro.hook prompt: issue start <N> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (auto-work.kiro.hook prompt) does not name 'issue start <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: start-issue <N> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) does not name 'start-issue <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: start-issue <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 8) does not name 'start-issue <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: issue start <iid> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 2) does not name 'issue start <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md QUEUE: start-issue <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (QUEUE) does not name 'start-issue <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: issue start <iid> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 2) does not name 'issue start <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md QUEUE: issue start <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (QUEUE) does not name 'issue start <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: start-issue <N> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 2) does not name 'start-issue <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/common/docs/delivery.md section 3: start-issue <issue> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 3) does not name 'start-issue <issue> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md FIX step 1: issue release <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (FIX step 1) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/common/docs/delivery.md section 3: issue start <issue> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 3) does not name 'issue start <issue> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md RESOLVE: issue release <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (RESOLVE) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md RESOLVE: issue release <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (RESOLVE) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/auto-work.md exit 2: issue release <N> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/auto-work.md (exit 2) does not name 'issue release <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Escalation and the ambiguous-issue path: issue release <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Escalation and the ambiguous-issue path) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/auto-work.md exit 2: issue release <N> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/auto-work.md (exit 2) does not name 'issue release <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: issue release <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 8) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md FIX step 1: issue release <X> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (FIX step 1) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: release-issue <N> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) does not name 'release-issue <N> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/rules/issue-tracking.md Claiming: issue release <iid> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/rules/issue-tracking.md (Claiming) does not name 'issue release <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: issue release <iid> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 6) does not name 'issue release <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 6: issue release <iid> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 6) does not name 'issue release <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt issue-tracking Metadata bullet: issue release <iid> --run-id <run id>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: prompts/setup-kiro.txt (issue-tracking Metadata bullet) does not name 'issue release <iid> --run-id <run id>'
+E   assert None is not None
+_ test_a_resolved_issue_is_released_after_its_close[clients/claude/commands/work-issue.md Step 8] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:695: in test_a_resolved_issue_is_released_after_its_close
+    assert any(position >= close.end() for position in releases), (
+E   AssertionError: clients/claude/commands/work-issue.md (Step 8): 'issue release <X> --run-id <run id>' at folded offsets [], none after the close 'via `update-issue`' at 3189
+E   assert False
+E    +  where False = any(<generator object test_a_resolved_issue_is_released_after_its_close.<locals>.<genexpr> at 0x000001C299765460>)
+_ test_a_resolved_issue_is_released_after_its_close[clients/kiro/agents/issue-work-orchestrator.md RESOLVE] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:695: in test_a_resolved_issue_is_released_after_its_close
+    assert any(position >= close.end() for position in releases), (
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (RESOLVE): 'issue release <X> --run-id <run id>' at folded offsets [], none after the close 'via `update-issue`' at 863
+E   assert False
+E    +  where False = any(<generator object test_a_resolved_issue_is_released_after_its_close.<locals>.<genexpr> at 0x000001C2997659A0>)
+__________ test_every_start_and_release_in_a_work_text_names_the_run __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:672: in test_every_start_and_release_in_a_work_text_names_the_run
+    assert not unnamed and not silent, (
+E   AssertionError: code spans that run a start or release verb without '--run-id': ['clients/claude/commands/work-issue.md: `issue start <X>`', 'clients/claude/commands/work-issue.md: `start-issue <X>`', 'clients/claude/commands/work-issue.md: `issue release <X>`', 'clients/claude/agents/issue-work-orchestrator.md: `issue start <X>`', 'clients/claude/agents/issue-work-orchestrator.md: `start-issue <X>`', 'clients/claude/agents/issue-work-orchestrator.md: `issue release <X>`', 'clients/claude/agents/issue-work-orchestrator.md: `start-issue <X>`', 'clients/claude/agents/issue-work-orchestrator.md: `issue start <X>`', 'clients/kiro/agents/issue-work-orchestrator.md: `issue start <X>`', 'clients/kiro/agents/issue-work-orchestrator.md: `start-issue <X>`', 'clients/kiro/agents/issue-work-orchestrator.md: `issue release <X>`', 'clients/kiro/agents/issue-work-orchestrator.md: `issue start <X>`', 'clients/kiro/agents/issue-work-orchestrator.md: `start-issue <X>`', 'clients/claude/commands/auto-work.md: `issue start <N>`', 'clients/claude/commands/auto-work.md: `start-issue <N>`', 'clients/claude/commands/auto-work.md: `issue release <N>`', 'clients/kiro/prompts/auto-work.md: `issue start <N>`', 'clients/kiro/prompts/auto-work.md: `start-issue <N>`', 'clients/kiro/prompts/auto-work.md: `issue release <N>`', 'clients/kiro/prompts/close-session.md: `issue start <iid>`', 'clients/kiro/prompts/close-session.md: `start-issue <N>`', 'clients/claude/rules/issue-tracking.md: `issue start <iid>`', 'clients/claude/rules/issue-tracking.md: `start-issue <n>`', 'clients/claude/rules/issue-tracking.md: `issue release <iid>`']; files where no code span runs a start or release verb with an argument: ['clients/claude/commands/close-session.md', 'clients/common/docs/delivery.md']
+E   assert (not ['clients/claude/commands/work-issue.md: `issue start <X>`', 'clients/claude/commands/work-issue.md: `start-issue <X>`...work-orchestrator.md: `start-issue <X>`', 'clients/claude/agents/issue-work-orchestrator.md: `issue release <X>`', ...])
+_ test_a_resolved_issue_is_released_after_its_close[clients/claude/agents/issue-work-orchestrator.md RESOLVE] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:695: in test_a_resolved_issue_is_released_after_its_close
+    assert any(position >= close.end() for position in releases), (
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (RESOLVE): 'issue release <X> --run-id <run id>' at folded offsets [], none after the close 'via `update-issue`' at 863
+E   assert False
+E    +  where False = any(<generator object test_a_resolved_issue_is_released_after_its_close.<locals>.<genexpr> at 0x000001AF31C51620>)
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: issue release]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md SELECT: issue start <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md SELECT: start-issue <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md SELECT: records this machine's host name (the `--host` default)]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/auto-work.md non-negotiable 3: issue start <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 2: issue start <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/auto-work.md non-negotiable 3: start-issue <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 2: start-issue <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/auto-work.md non-negotiable 3: issue start <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 2: records this machine's host name (the `--host` default)]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/auto-work.md non-negotiable 3: start-issue <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md SELECT: issue start <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/rules/issue-tracking.md Claiming: issue start <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md SELECT: start-issue <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/rules/issue-tracking.md Claiming: start-issue <n> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md SELECT: records this machine's host name (the `--host` default)]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md QUEUE: issue start <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt issue-tracking Metadata bullet: issue start <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md QUEUE: start-issue <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt auto-work.kiro.hook prompt: issue start <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: start-issue <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: start-issue <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 2: issue start <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md QUEUE: start-issue <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: issue start <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md QUEUE: issue start <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 2: start-issue <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/delivery.md section 3: start-issue <issue> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md FIX step 1: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/delivery.md section 3: issue start <issue> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md RESOLVE: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md RESOLVE: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/auto-work.md exit 2: issue release <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Escalation and the ambiguous-issue path: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/auto-work.md exit 2: issue release <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Step 8: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/agents/issue-work-orchestrator.md FIX step 1: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: release-issue <N> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/rules/issue-tracking.md Claiming: issue release <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/close-session.md Step 6: issue release <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/prompts/close-session.md Step 6: issue release <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[prompts/setup-kiro.txt issue-tracking Metadata bullet: issue release <iid> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_a_resolved_issue_is_released_after_its_close[clients/claude/commands/work-issue.md Step 8]
+FAILED test/test_wrapper_verb_instructions.py::test_a_resolved_issue_is_released_after_its_close[clients/kiro/agents/issue-work-orchestrator.md RESOLVE]
+FAILED test/test_wrapper_verb_instructions.py::test_every_start_and_release_in_a_work_text_names_the_run
+FAILED test/test_wrapper_verb_instructions.py::test_a_resolved_issue_is_released_after_its_close[clients/claude/agents/issue-work-orchestrator.md RESOLVE]
+======================= 46 failed, 144 passed in 27.03s =======================
+exit=1

@@ -24,7 +24,10 @@ positional: the option strings, and each argument's action kind, ``dest``, ``nar
 is left out of the fork's side only, so the product carrying it would still be a difference (UB-2.1). One deviation is
 named, in ``PARSER_DEVIATIONS``: issue #78's AC-5 sets ``wait-run``'s ``--timeout-seconds`` default to 540 where the
 fork's is 3600, so for that one attribute the test asserts the product's value is 540 instead of the fork's, and it
-still compares that argument's other attributes and every other argument as before (issue #78's UB-1).
+still compares that argument's other attributes and every other argument as before (issue #78's UB-1). The arguments
+the product adds on purpose are named in ``PARSER_ADDITIONS``: issue #101's D8 gives ``--host`` and ``--run-id`` to both
+start spellings and both release spellings (AC-1.5) and ``--claim-host`` to both release spellings, so the test asserts
+the product carries each and the fork does not, sets it aside, and compares every other argument as before (UB-2).
 
 Both the tag and the fixtures exist only in this repository, so this module lives in ``test/`` and is never installed
 into a project. No test opens a connection.
@@ -277,6 +280,43 @@ PARSER_DEVIATIONS: Tuple[ParserDeviation, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class ParserAddition:
+    """One argument the product's subparser adds on purpose and the fork's lacks: the spelling, the argument's key as
+    ``_parser_shape`` keys it, and the issue and acceptance criterion that add it."""
+
+    spelling: Tuple[str, ...]
+    argument: str
+    reason: str
+
+
+START_ISSUE_SPELLING = ("start-issue",)
+NESTED_START_SPELLING = (ISSUE_GROUP, "start")
+RELEASE_ISSUE_SPELLING = ("release-issue",)
+NESTED_RELEASE_SPELLING = (ISSUE_GROUP, "release")
+START_SPELLINGS: Tuple[Tuple[str, ...], ...] = (START_ISSUE_SPELLING, NESTED_START_SPELLING)
+RELEASE_SPELLINGS: Tuple[Tuple[str, ...], ...] = (RELEASE_ISSUE_SPELLING, NESTED_RELEASE_SPELLING)
+HOST_OPTION = "--host"
+RUN_ID_OPTION = "--run-id"
+CLAIM_HOST_OPTION = "--claim-host"
+CLAIMER_OPTIONS = (HOST_OPTION, RUN_ID_OPTION)
+CLAIMER_OPTIONS_REASON = "issue #101 AC-1.5: the start and release verbs take --host and --run-id"
+CLAIM_HOST_REASON = "issue #101 D8: the release verb takes --claim-host (AC-3.4, AC-3.5)"
+#: Every argument the product adds on purpose (issue #101's D8); every other argument of the same subparser is still
+#: compared with the fork's (UB-2).
+PARSER_ADDITIONS: Tuple[ParserAddition, ...] = (
+    *(
+        ParserAddition(spelling=spelling, argument=option, reason=CLAIMER_OPTIONS_REASON)
+        for spelling in (*START_SPELLINGS, *RELEASE_SPELLINGS)
+        for option in CLAIMER_OPTIONS
+    ),
+    *(
+        ParserAddition(spelling=spelling, argument=CLAIM_HOST_OPTION, reason=CLAIM_HOST_REASON)
+        for spelling in RELEASE_SPELLINGS
+    ),
+)
+
+
 def _subcommands(*, parser: argparse.ArgumentParser, wrapper: str, reached: str) -> Mapping[str, Any]:
     """The subparsers of ``parser``'s one subcommand set, by name."""
     found = [action for action in parser._actions if isinstance(action, argparse._SubParsersAction)]
@@ -384,6 +424,26 @@ def _set_deviations_aside(*, spelling: Tuple[str, ...], fork: ParserShape, produ
     return ParserShape(allow_abbrev=product.allow_abbrev, arguments=arguments)
 
 
+def _additions_of(*, spelling: Tuple[str, ...]) -> Tuple[ParserAddition, ...]:
+    """The ``PARSER_ADDITIONS`` of ``spelling``."""
+    return tuple(addition for addition in PARSER_ADDITIONS if addition.spelling == spelling)
+
+
+def _set_additions_aside(*, spelling: Tuple[str, ...], fork: ParserShape, product: ParserShape) -> ParserShape:
+    """``product`` with each addition of ``spelling`` asserted and then set aside: the product's subparser carries the
+    argument and the fork's does not, and the copy returned lacks it, so the comparison that follows still covers every
+    other argument (issue #101's D8, the pattern of ``_set_deviations_aside``)."""
+    arguments = dict(product.arguments)
+    for addition in _additions_of(spelling=spelling):
+        named = SPELLING_SEPARATOR.join((*spelling, addition.argument))
+        assert addition.argument in arguments, f"{named}: {PRODUCT_NAME} lacks the argument it adds ({addition.reason})"
+        assert addition.argument not in fork.arguments, (
+            f"{named}: {FORK_NAME} already has the argument the addition names ({addition.reason})"
+        )
+        del arguments[addition.argument]
+    return ParserShape(allow_abbrev=product.allow_abbrev, arguments=arguments)
+
+
 @pytest.mark.parametrize(argnames="spelling", argvalues=PARSER_SPELLINGS, ids=SPELLING_SEPARATOR.join)
 def test_the_parsers_match_option_by_option(
     spelling: Tuple[str, ...], fork_script: Path, monkeypatch: pytest.MonkeyPatch
@@ -391,14 +451,21 @@ def test_the_parsers_match_option_by_option(
     """UB-1.1 (P): the product's subparser for a caller-used subcommand or nested spelling takes the arguments the
     fork's takes, option by option and positional by positional, the fork's ``--token-stdin`` aside. Each
     ``PARSER_DEVIATIONS`` attribute is asserted at the product's own value instead (issue #78's AC-5: ``wait-run``'s
-    ``--timeout-seconds`` default is 540), and the rest of the argument is compared as before (issue #78's UB-1)."""
+    ``--timeout-seconds`` default is 540), and the rest of the argument is compared as before (issue #78's UB-1). Each
+    ``PARSER_ADDITIONS`` argument is asserted present in the product's subparser and absent from the fork's, then set
+    aside (issue #101's AC-1.5: ``--host``, ``--run-id`` and release's ``--claim-host``), and every other argument is
+    compared as before (issue #101's UB-2)."""
     fork = fx.load_script(path=fork_script, name=FORK_MODULE, monkeypatch=monkeypatch)
     product = fx.load_script(path=PRODUCT_SCRIPT, name=PRODUCT_MODULE, monkeypatch=monkeypatch)
     fork_parser = _subparser(parser=fork._build_parser(), spelling=spelling, wrapper=FORK_NAME)
     product_parser = _subparser(parser=product._build_parser(), spelling=spelling, wrapper=PRODUCT_NAME)
     fork_shape = _parser_shape(parser=fork_parser, excluded=FORK_ONLY_OPTIONS)
-    product_shape = _set_deviations_aside(
-        spelling=spelling, fork=fork_shape, product=_parser_shape(parser=product_parser, excluded=NO_OPTIONS)
+    product_shape = _set_additions_aside(
+        spelling=spelling,
+        fork=fork_shape,
+        product=_set_deviations_aside(
+            spelling=spelling, fork=fork_shape, product=_parser_shape(parser=product_parser, excluded=NO_OPTIONS)
+        ),
     )
     differences = _differences(fork=fork_shape, product=product_shape)
     named = SPELLING_SEPARATOR.join(spelling)

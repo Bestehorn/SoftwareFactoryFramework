@@ -32,8 +32,9 @@ six-reviewer design panel in waves of at most four.
    wait are the only self-initiated pauses, and both are recorded, not conversational.)
 3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**, before you fetch, branch, or write
    anything: take the local `.locks/issue-<N>.lock` (atomic `mkdir`), then claim on the
-   tracker with the fail-closed `issue start <N>` (GitHub wrapper: `start-issue <N>`),
-   which adds the in-progress label ADDITIVELY, assigns the working identity, re-reads to
+   tracker with the fail-closed `issue start <N> --run-id <run id>` (GitHub wrapper:
+   `start-issue <N> --run-id <run id>`; `<run id>` is the `RUN_ID:` of the run that claimed the
+   issue: this run's in its `resume_state.md`, or, resuming an earlier run's issue, that run's), which adds the in-progress label ADDITIVELY, assigns the working identity, re-reads to
    verify, and exits non-zero if the claim did not land. Other agents are working this
    same backlog in parallel — an unclaimed issue is duplicated work. Never hand-roll the
    claim via `update-issue --labels` (whole-set replace; it silently drops other labels).
@@ -172,7 +173,8 @@ already achieves:
    genuinely ambiguous conflict, an undiagnosable CI failure, a missing wrapper
    subcommand). Post the specifics ON the issue, record `AWAITING_USER: <reason>`, surface
    ONE clarity-first message — then keep working the other issues rather than idling. For
-   an ambiguous issue specifically: comment the question on the issue, `issue release <N>`,
+   an ambiguous issue specifically: comment the question on the issue,
+   `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`),
    drop the lock, remove the worktree, and move to the next issue.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason, then stop with the SESSION verdict,

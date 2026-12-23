@@ -51,8 +51,10 @@ No `config/delivery.json` = `direct` + `session`. Read the file at the PR step; 
    It nudges at most one due steward tick per call; the session never dispatches the steward or a deploy.
    - exit 0 `landed <sha>` → step 5.
    - exit 10 — returned, the reason printed (`queue-failed`, `queue-conflict`, dequeued, closed): the steward
-     released the claim, so re-claim the issue (`start-issue` / `issue start`), fix every cause in ONE pass (a conflict goes to
-     `code-merge-reviewer`), push once, PR CI green, enqueue again, wait again.
+     released the claim, so re-claim the issue (`start-issue <issue> --run-id <run id>` /
+     `issue start <issue> --run-id <run id>`, with the `RUN_ID:` of the run that claimed it as `<run id>`), fix every
+     cause in
+     ONE pass (a conflict goes to `code-merge-reviewer`), push once, PR CI green, enqueue again, wait again.
    - After 3 returns, or 3 hours of waiting: APPEND `AWAITING_USER: PR #<n> has not landed after 3 h — <queue
      state>` (or the return reason) and end with `SESSION: NEEDS YOU` (§7).
 5. Landed. `verification: none`: the landing verified and closed the issue → `Phase: DONE`.

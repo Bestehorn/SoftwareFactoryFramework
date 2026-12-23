@@ -1,0 +1,195 @@
+# mutant: github_api/commands/claim.py _refuse_held_claim_label lets --force start over a claim label naming another claimer or none
+warning: in the working copy of 'src/payload/scripts/github_api/commands/claim.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/github_api/commands/claim.py b/src/payload/scripts/github_api/commands/claim.py
+index a08b6aa..c5977d1 100644
+--- a/src/payload/scripts/github_api/commands/claim.py
++++ b/src/payload/scripts/github_api/commands/claim.py
+@@ -444,7 +444,7 @@ def _holder_text(*, label: ClaimLabel) -> str:
+     rendered with ``json.dumps`` so no control character of it reaches standard error."""
+     holder = label.holder
+     if holder is None:
+-        return f"no claimer (its description is {json.dumps(label.description)})"
++        return f"no claimer (its description is {json.dumps(obj=label.description)})"
+     return _claimer_text(claimer=holder)
+ 
+ 
+@@ -505,7 +505,7 @@ def _refuse_held_claim_label(*, args: argparse.Namespace, label: ClaimLabel, cla
+     """Raise when ``label`` names another claimer or none, ``--force`` or not, or names this claimer under
+     ``--strict`` (design D3 step 4); nothing has been written at this point."""
+     number = args.issue_number
+-    if label.holder != claimer:
++    if label.holder != claimer and not args.force:
+         raise GitHubAPIError(
+             message=(
+                 f"Issue #{number} is claimed: its claim label {label.name} names {_holder_text(label=label)}, not this "
+@@ -654,7 +654,7 @@ def _release_retires(*, args: argparse.Namespace, label: ClaimLabel) -> bool:
+         return holder is not None and holder.host == args.claim_host
+     number = args.issue_number
+     claimer = resolve_claimer(host=args.host, run_id=args.run_id)
+-    if label.holder != claimer:
++    if label.holder != claimer and not args.force:
+         raise GitHubAPIError(
+             message=(
+                 f"Issue #{number}'s claim label {label.name} names {_holder_text(label=label)}, not this claimer "
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py test/test_github_wrapper_fork_parity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [613 items]
+
+.....................................................................F.. [ 11%]
+.....................................................F.................. [ 23%]
+..............FFFFF.F................................................... [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+........................................................................ [ 93%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-a-label-naming-no-claimer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for POST https://api.github.com/repos/o/r/issues/5/labels
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-a-label-naming-no-claimer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for POST https://api.github.com/repos/o/r/issues/5/labels
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-claimers-label-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:134: in test_a_subcommand_matches_its_golden_case
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=case.argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:105: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:433: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:404: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:707: in cmd_release_issue
+    if not _release_retires(args=args, label=label):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:657: in _release_retires
+    if label.holder != claimer and not args.force:
+                                       ^^^^^^^^^^
+E   AttributeError: 'Namespace' object has no attribute 'force'
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-claimers-label-writes-nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:134: in test_a_subcommand_matches_its_golden_case
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=case.argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:105: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:433: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:404: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:707: in cmd_release_issue
+    if not _release_retires(args=args, label=label):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:657: in _release_retires
+    if label.holder != claimer and not args.force:
+                                       ^^^^^^^^^^
+E   AttributeError: 'Namespace' object has no attribute 'force'
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-run-of-this-host-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:134: in test_a_subcommand_matches_its_golden_case
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=case.argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:105: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:433: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:404: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:707: in cmd_release_issue
+    if not _release_retires(args=args, label=label):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:657: in _release_retires
+    if label.holder != claimer and not args.force:
+                                       ^^^^^^^^^^
+E   AttributeError: 'Namespace' object has no attribute 'force'
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-run-of-this-host-writes-nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:134: in test_a_subcommand_matches_its_golden_case
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=case.argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:105: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:433: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:404: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:707: in cmd_release_issue
+    if not _release_retires(args=args, label=label):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:657: in _release_retires
+    if label.holder != claimer and not args.force:
+                                       ^^^^^^^^^^
+E   AttributeError: 'Namespace' object has no attribute 'force'
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/label-naming-no-claimer-writes-nothing] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:134: in test_a_subcommand_matches_its_golden_case
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=case.argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:105: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:433: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:404: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:707: in cmd_release_issue
+    if not _release_retires(args=args, label=label):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:657: in _release_retires
+    if label.holder != claimer and not args.force:
+                                       ^^^^^^^^^^
+E   AttributeError: 'Namespace' object has no attribute 'force'
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/label-naming-no-claimer-writes-nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:134: in test_a_subcommand_matches_its_golden_case
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=case.argv)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:105: in run_main
+    result = main(argv=list(argv))
+             ^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:433: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_wrapper.py:404: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:707: in cmd_release_issue
+    if not _release_retires(args=args, label=label):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\scripts\github_api\commands\claim.py:657: in _release_retires
+    if label.holder != claimer and not args.force:
+                                       ^^^^^^^^^^
+E   AttributeError: 'Namespace' object has no attribute 'force'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-a-label-naming-no-claimer]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-a-label-naming-no-claimer]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-claimers-label-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-claimers-label-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/another-run-of-this-host-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/another-run-of-this-host-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/label-naming-no-claimer-writes-nothing]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/label-naming-no-claimer-writes-nothing]
+================== 8 failed, 605 passed in 106.43s (0:01:46) ==================
+exit=1

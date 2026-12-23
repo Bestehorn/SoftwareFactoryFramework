@@ -8,11 +8,6 @@ deleted from git; what changes is what a session loads.
 
 | Date | Subject | Finding | Evidence | Why not filed | Status |
 |---|---|---|---|---|---|
-| 2026-11-10 | issue-intake state | parallel intake runs write the same top-level state files; one resume_state.md was overwritten | 8 parallel intakes 2026-11-10 | no lost work; no measured damage | open |
-| 2026-11-10 | setup prompts | 4 prose spots name AWS/MCP rules unconditionally | issue-8 spec evidence/verify/refutation-report.md | outside #8's agent-body ask; no observed failure | open |
-| 2026-11-10 | test_mypy_baseline | an inline overrides table under [tool.mypy] passes the AC-1 scan | issue-7 spec evidence/verify/refutation-report.md O2 | spelling outside #7's AC-1; no such table exists | open |
-| 2026-11-10 | toolchain-promotion | next promotion lists github_api/* and its tests under not_installed | issue-17 design.md Residuals X4 | manifest lists unnamed src/payload sources; integrity test then needs them installed | open |
-| 2026-11-10 | toolchain-promotion | next promotion lists gitlab_api/* and its tests under not_installed | issue-13 design.md Residuals X4 | manifest lists unnamed src/payload sources; integrity test then needs them installed | open |
 | 2026-11-11 | hooklib task ids | CHECKED_TASK_RE parses 2.1 and F1 but not the F.n ids spec-phase-tasks.md prescribes | src/hooks/hooklib.py CHECKED_TASK_RE; issue-28 tasks review SR-C2 | no incident: specs leave F tasks unticked | open |
 | 2026-11-11 | github_api repos | get-commit, compare-commits print one page (two item keys) | issue-27 change.md Residuals | needs a record field; no failure seen | open |
 | 2026-11-11 | github_api call gate | git/delete-ref stays callable via call | issue-27 change.md UB-4; #28 Residuals | not AC-7's branch-writing class; no incident | open |
@@ -143,3 +138,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-20 | ci-capacity-ladder.md | Rung 2 search step names issue search | v2026.12.20 promotion; RUNG_2_LADDER rows | closes the 2026-12-19 #84 Residuals row | enforced test/test_wrapper_verb_instructions.py |
 | 2026-12-22 | text tests | A phrase-presence test misses a negation inserted before a pinned phrase | issue-98 spec evidence/REPORT.md R1 | inherent to presence tests; nothing observed | open |
 | 2026-12-22 | merge_steward after_red_train | interrupted culprit judgement may skip _return_issue's issue comment on resume | code reading, #97 task 1.3 | not reproduced; theoretical | open |
+| 2026-12-23 | gitlab_api issue claim | issue release unassigned every assignee; it now keeps the others | issue-101 design.md D4 | closes the 2026-12-04 row in part | enforced src/payload/test/test_gitlab_wrapper_compat.py |
+| 2026-12-23 | gitlab_api exceptions | raises pass the message positionally package-wide (coding-standards rule 4) | issue-101 review/standards/verify-iteration-01.md C1 | needs a package-wide message= pass | open |

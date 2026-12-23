@@ -1,0 +1,67 @@
+# mutant: test/forge/ephemeral.py _invoke_together stops no started process when a start or a communicate fails (_stop_processes(processes=[]))
+warning: in the working copy of 'test/forge/ephemeral.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index 74c67ae..bf95c1b 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -472,7 +472,7 @@ def _invoke_together(
+                 subprocess.CompletedProcess(args=current, returncode=process.returncode, stdout=stdout, stderr=stderr)
+             )
+     except (OSError, subprocess.SubprocessError) as exc:
+-        _stop_processes(processes=processes[len(answers) :])
++        _stop_processes(processes=[])
+         raise ForgeCommandError(
+             message=(
+                 f"`{' '.join(current)}` could not run in {directory}, started together with "
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_support.py test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [67 items]
+
+..................FF...........................................FF..      [100%]
+================================== FAILURES ===================================
+__________ test_a_process_that_cannot_start_stops_every_started_one ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_support.py:2003: in test_a_process_that_cannot_start_stops_every_started_one
+    _assert_killed_and_finished(recorder=recorder, processes=recorder.started())
+test\test_forge_support.py:1951: in _assert_killed_and_finished
+    assert EVENT_KILL in own, f"the started process {argv} was never killed: {own}"
+E   AssertionError: the started process ['forge-process', 'first'] was never killed: ['started']
+E   assert 'killed' in ['started']
+_________ test_a_process_outliving_the_bound_stops_every_started_one __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_support.py:2031: in test_a_process_outliving_the_bound_stops_every_started_one
+    _assert_killed_and_finished(recorder=recorder, processes=unfinished)
+test\test_forge_support.py:1951: in _assert_killed_and_finished
+    assert EVENT_KILL in own, f"the started process {argv} was never killed: {own}"
+E   AssertionError: the started process ['forge-process', 'second'] was never killed: ['started', 'communicate timed out']
+E   assert 'killed' in ['started', 'communicate timed out']
+_ test_run_together_kills_every_started_process_when_one_fails[a-start-raises-oserror] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2752: in test_run_together_kills_every_started_process_when_one_fails
+    assert killed == sorted(started), f"run_together killed {killed}, not every started process: {recorder.timeline}"
+E   AssertionError: run_together killed [], not every started process: [('start', 0, None), ('start', 1, None), ('refused start', 2, None)]
+E   assert [] == [0, 1]
+E     
+E     Right contains 2 more items, first extra item: [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_run_together_kills_every_started_process_when_one_fails[a-communicate-outlives-its-bound] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2752: in test_run_together_kills_every_started_process_when_one_fails
+    assert killed == sorted(started), f"run_together killed {killed}, not every started process: {recorder.timeline}"
+E   AssertionError: run_together killed [], not every started process: [('start', 0, None), ('start', 1, None), ('start', 2, None), ('communicate', 0, 300)]
+E   assert [] == [0, 1, 2]
+E     
+E     Right contains 3 more items, first extra item: [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_a_process_that_cannot_start_stops_every_started_one
+FAILED test/test_forge_support.py::test_a_process_outliving_the_bound_stops_every_started_one
+FAILED test/test_forge_gitlab_support.py::test_run_together_kills_every_started_process_when_one_fails[a-start-raises-oserror]
+FAILED test/test_forge_gitlab_support.py::test_run_together_kills_every_started_process_when_one_fails[a-communicate-outlives-its-bound]
+================== 4 failed, 63 passed in 141.43s (0:02:21) ===================
+exit=1

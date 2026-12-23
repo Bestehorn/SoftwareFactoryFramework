@@ -1,0 +1,212 @@
+# mutant: claimer_of reads a description with CLAIM_DESCRIPTION_RE.search instead of fullmatch (accepts text before/after the host=/run= form), in BOTH claim_label.py copies so the byte-identity test cannot kill it
+warning: in the working copy of 'src/payload/scripts/github_api/claim_label.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/payload/scripts/gitlab_api/claim_label.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/github_api/claim_label.py b/src/payload/scripts/github_api/claim_label.py
+index d05e8fe..2c56901 100644
+--- a/src/payload/scripts/github_api/claim_label.py
++++ b/src/payload/scripts/github_api/claim_label.py
+@@ -84,7 +84,7 @@ def claimer_of(*, description: str) -> Optional[Claimer]:
+     """The claimer the claim label's description ``description`` names, or ``None`` when it names none: the whole
+     description is not ``CLAIM_DESCRIPTION_RE``, or its host or run id is over its cap. Every claimer it answers is one
+     that ``claimer_host`` and ``claimer_run`` accept."""
+-    match = CLAIM_DESCRIPTION_RE.fullmatch(string=description)
++    match = CLAIM_DESCRIPTION_RE.search(string=description)
+     if match is None:
+         return None
+     host = match.group(GROUP_HOST)
+diff --git a/src/payload/scripts/gitlab_api/claim_label.py b/src/payload/scripts/gitlab_api/claim_label.py
+index d05e8fe..2c56901 100644
+--- a/src/payload/scripts/gitlab_api/claim_label.py
++++ b/src/payload/scripts/gitlab_api/claim_label.py
+@@ -84,7 +84,7 @@ def claimer_of(*, description: str) -> Optional[Claimer]:
+     """The claimer the claim label's description ``description`` names, or ``None`` when it names none: the whole
+     description is not ``CLAIM_DESCRIPTION_RE``, or its host or run id is over its cap. Every claimer it answers is one
+     that ``claimer_host`` and ``claimer_run`` accept."""
+-    match = CLAIM_DESCRIPTION_RE.fullmatch(string=description)
++    match = CLAIM_DESCRIPTION_RE.search(string=description)
+     if match is None:
+         return None
+     host = match.group(GROUP_HOST)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_claim_label.py test/test_github_api_claim_label_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [285 items]
+
+........................................................................ [ 25%]
+................FF.......F.......FFFFF...F.....F...F...........F........ [ 50%]
+........................................................................ [ 75%]
+...............................................................FF....    [100%]
+================================== FAILURES ===================================
+_ test_claimer_of_reads_no_claimer_from_another_description[a-space-in-the-run-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1 b2' is Claimer(host='ci-host-1', run_id='a1'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-space-in-the-run-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1 b2' is Claimer(host='ci-host-1', run_id='a1'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-leading-space-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of ' host=ci-host-1 run=a1b2c3d4' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-leading-space-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of ' host=ci-host-1 run=a1b2c3d4' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[text-after-the-run-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4 extra' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-trailing-space-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4 ' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[text-after-the-run-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4 extra' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-trailing-space-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4 ' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-second-run-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4 run=b2' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-second-run-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4 run=b2' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-trailing-line-feed-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4\n' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_claimer_of_reads_no_claimer_from_another_description[a-trailing-line-feed-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_claim_label.py:580: in test_claimer_of_reads_no_claimer_from_another_description
+    assert claimer is None, f"{MEMBER_CLAIMER_OF} of {example.text!r} is {claimer!r}, not None"
+E   AssertionError: claimer_of of 'host=ci-host-1 run=a1b2c3d4\n' is Claimer(host='ci-host-1', run_id='a1b2c3d4'), not None
+E   assert Claimer(host='ci-host-1', run_id='a1b2c3d4') is None
+_ test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer[gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\test\test_github_api_claim_label_properties.py", line 239, in test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer
+  |     # As for the properties above: the first example's load would count against a deadline as unreliable timing.
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\venv\Lib\site-packages\hypothesis\core.py", line 1730, in _raise_to_user
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\test\test_github_api_claim_label_properties.py", line 268, in test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer
+    |     assert claimer_of(description=as_run) is None, f"claimer_of({as_run!r}) names a claimer"
+    | AssertionError: claimer_of('host=a run=café') names a claimer
+    | assert Claimer(host='a', run_id='caf') is None
+    |  +  where Claimer(host='a', run_id='caf') = <function claimer_of at 0x000001B814483D70>(description='host=a run=café')
+    | (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+    | Failing explicit example: test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer(
+    |     claim_copy=ClaimLabelCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-101/src/payload/scripts/gitlab_api/claim_label.py'),
+    |      module='gitlab_claim_label_properties',
+    |      description='the claim label copy'),
+    |     bad='café',
+    |     host='a',
+    |     run_id='0',
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\test\test_github_api_claim_label_properties.py", line 266, in test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer
+    |     assert claimer_of(description=as_host) is None, f"claimer_of({as_host!r}) names a claimer"
+    | AssertionError: claimer_of('host=host=a run=0') names a claimer
+    | assert Claimer(host='a', run_id='0') is None
+    |  +  where Claimer(host='a', run_id='0') = <function claimer_of at 0x000001B814483D70>(description='host=host=a run=0')
+    | Failing explicit example: test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer(
+    |     claim_copy=ClaimLabelCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-101/src/payload/scripts/gitlab_api/claim_label.py'),
+    |      module='gitlab_claim_label_properties',
+    |      description='the claim label copy'),
+    |     bad='host=a',
+    |     host='a',
+    |     run_id='0',
+    | )
+    +------------------------------------
+_ test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer[github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\test\test_github_api_claim_label_properties.py", line 239, in test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer
+  |     # As for the properties above: the first example's load would count against a deadline as unreliable timing.
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\venv\Lib\site-packages\hypothesis\core.py", line 1730, in _raise_to_user
+  |     raise the_error_hypothesis_found
+  | ExceptionGroup: Hypothesis found 2 distinct failures in explicit examples. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\test\test_github_api_claim_label_properties.py", line 268, in test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer
+    |     assert claimer_of(description=as_run) is None, f"claimer_of({as_run!r}) names a claimer"
+    | AssertionError: claimer_of('host=a run=café') names a claimer
+    | assert Claimer(host='a', run_id='caf') is None
+    |  +  where Claimer(host='a', run_id='caf') = <function claimer_of at 0x00000217E3EE03B0>(description='host=a run=café')
+    | (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+    | Failing explicit example: test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer(
+    |     claim_copy=ClaimLabelCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-101/src/payload/scripts/github_api/claim_label.py'),
+    |      module='github_claim_label_properties',
+    |      description='the claim label copy'),
+    |     bad='café',
+    |     host='a',
+    |     run_id='0',
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\test\test_github_api_claim_label_properties.py", line 266, in test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer
+    |     assert claimer_of(description=as_host) is None, f"claimer_of({as_host!r}) names a claimer"
+    | AssertionError: claimer_of('host=host=a run=0') names a claimer
+    | assert Claimer(host='a', run_id='0') is None
+    |  +  where Claimer(host='a', run_id='0') = <function claimer_of at 0x00000217E3EE03B0>(description='host=host=a run=0')
+    | Failing explicit example: test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer(
+    |     claim_copy=ClaimLabelCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-101/src/payload/scripts/github_api/claim_label.py'),
+    |      module='github_claim_label_properties',
+    |      description='the claim label copy'),
+    |     bad='host=a',
+    |     host='a',
+    |     run_id='0',
+    | )
+    +------------------------------------
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-space-in-the-run-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-space-in-the-run-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-leading-space-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-leading-space-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[text-after-the-run-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-trailing-space-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[text-after-the-run-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-trailing-space-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-second-run-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-second-run-gitlab_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-trailing-line-feed-github_api]
+FAILED src/payload/test/test_github_api_claim_label.py::test_claimer_of_reads_no_claimer_from_another_description[a-trailing-line-feed-gitlab_api]
+FAILED test/test_github_api_claim_label_properties.py::test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer[gitlab_api]
+FAILED test/test_github_api_claim_label_properties.py::test_an_id_outside_the_pattern_is_refused_and_read_as_no_claimer[github_api]
+======================= 14 failed, 271 passed in 7.41s ========================
+exit=1

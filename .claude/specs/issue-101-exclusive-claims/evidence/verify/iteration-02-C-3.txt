@@ -1,0 +1,52 @@
+# mutant C-3: github_api/commands/claim.py _retire_claim_label treats any retire error as already retired (return False instead of raise)
+# head: 75d72e802fb445244a4e51f161a4f446412636d6
+diff --git a/src/payload/scripts/github_api/commands/claim.py b/src/payload/scripts/github_api/commands/claim.py
+index bc4b24d..8672e16 100644
+--- a/src/payload/scripts/github_api/commands/claim.py
++++ b/src/payload/scripts/github_api/commands/claim.py
+@@ -342,7 +342,7 @@ def _retire_claim_label(*, transport: Transport, owner: str, repo: str, issue_nu
+     except GitHubAPIError as error:
+         if error.status_code == STATUS_NOT_FOUND:
+             return False
+-        raise
++        return False
+     return True
+ 
+ 
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [361 items]
+
+........................................................................ [ 19%]
+........................................................................ [ 39%]
+....................F............................................F...... [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_subcommand_matches_its_golden_case[release-issue/exit-1/retire-refused-leaves-the-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:137: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3986: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: release-issue/exit-1/retire-refused-leaves-the-issue: exit code 0, the golden is 1; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "claimed": false,\n  "unassigned": []\n}\n'
+_ test_a_subcommand_matches_its_golden_case[issue/release/exit-1/retire-refused-leaves-the-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:137: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3986: in assert_outcome
+    assert outcome.exit_code == case.exit_code, (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/release/exit-1/retire-refused-leaves-the-issue: exit code 0, the golden is 1; stdout '{\n  "number": 5,\n  "labels": [\n    "enhancement",\n    "in-progress"\n  ],\n  "claimed": false,\n  "unassigned": []\n}\n'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[release-issue/exit-1/retire-refused-leaves-the-issue]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/release/exit-1/retire-refused-leaves-the-issue]
+======================= 2 failed, 359 passed in 25.72s ========================
+exit=1

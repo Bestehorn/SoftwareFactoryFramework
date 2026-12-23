@@ -1,0 +1,84 @@
+# mutant: gitlab_api/commands/issue.py _release_issue_step unassigns everyone (assignee_ids [0]) instead of keeping the other assignees
+diff --git a/src/payload/scripts/gitlab_api/commands/issue.py b/src/payload/scripts/gitlab_api/commands/issue.py
+index be89d68..6867ca0 100644
+--- a/src/payload/scripts/gitlab_api/commands/issue.py
++++ b/src/payload/scripts/gitlab_api/commands/issue.py
+@@ -375,14 +375,26 @@ def _refuse_legacy_claim(*, issue: Mapping[str, Any], iid: int, in_progress_labe
+     )
+ 
+ 
++def _retire_hint(*, label: ClaimLabel, iid: int) -> str:
++    """How a refusal tells the operator to free an abandoned claim, as GitHub's ``_retire_hint`` does: the
++    retire-by-host of the holder's host, or, for a label that names no claimer, its deletion by the read's ``id``."""
++    if label.claimer is None:
++        deletion = f"call {OP_DELETE_LABEL} --path {PATH_LABEL_ID}={label.label_id}"
++        return f"only deleting the label frees the issue (`{deletion}`)"
++    retire = f"{GROUP} release {iid} {OPTION_CLAIM_HOST} {label.claimer.host}"
++    return f"retire it, only when it is abandoned, with `{retire}`"
++
++
+ def _refuse_unless_named(*, label: ClaimLabel, iid: int, claimer: Claimer, outcome: str) -> None:
+     """Raise ``GitLabClaimError`` naming the holder unless the claim label names ``claimer``; ``outcome`` says what the
+-    refusal left behind."""
++    refusal left behind. A refused start, and a refused release of a label that names no claimer, end with how to
++    free the claim (``_retire_hint``)."""
+     if label.claimer == claimer:
+         return
++    hint = f"; {_retire_hint(label=label, iid=iid)}" if outcome == NOT_CLAIMED or label.claimer is None else ""
+     raise GitLabClaimError(
+         f"issue #{iid} is held elsewhere: {_label_names(label=label, iid=iid)}, not "
+-        f"{_claimer_text(claimer=claimer)}: {outcome}"
++        f"{_claimer_text(claimer=claimer)}: {outcome}{hint}"
+     )
+ 
+ 
+@@ -443,7 +455,7 @@ def _release_issue_step(*, transport: Transport, project: str, iid: int, in_prog
+         for person in _assignees(issue=issue)
+         if person.get(FIELD_ID) != me_id
+     ]
+-    changes = {FIELD_REMOVE_LABELS: in_progress_label, FIELD_ASSIGNEE_IDS: others or [UNASSIGN_ID]}
++    changes = {FIELD_REMOVE_LABELS: in_progress_label, FIELD_ASSIGNEE_IDS: [UNASSIGN_ID]}
+     return _update_issue(transport=transport, project=project, iid=iid, changes=changes)
+ 
+ 
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [123 items]
+
+................................F.......F............................... [ 58%]
+...................................................                      [100%]
+================================== FAILURES ===================================
+____________________ test_a_subcommand_form[issue-release] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...e_ids': [0]})] == [('GET', 'htt...': [99, 77]})]
+E     
+E     At index 3 diff: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mremove_labels[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33min-progress[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33massignee_ids[39;49;00m[33m'[39;49;00m: [[94m0[39;49;00m]})[90m[39;49;00m != [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+______ test_a_subcommand_form[issue-release-claim-host-retires-any-run] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1694: in test_a_subcommand_form
+    check_form(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_gitlab_wrapper_compat.py:1673: in check_form
+    assert recorded(fake=fake) == expected_requests(exchanges=case.exchanges), (
+E   AssertionError: the recorded requests: method, URL with its query, JSON body (design.md D6)
+E   assert [('GET', 'htt...e_ids': [0]})] == [('GET', 'htt..._ids': [99]})]
+E     
+E     At index 4 diff: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mremove_labels[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33min-progress[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33massignee_ids[39;49;00m[33m'[39;49;00m: [[94m0[39;49;00m]})[90m[39;49;00m != [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_subcommand_form[issue-release-claim-host-retires-any-run]
+======================= 2 failed, 121 passed in 17.19s ========================
+exit=1

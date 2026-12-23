@@ -13,7 +13,10 @@ the sweep are given ``RecordingWrapperRunner``, a ``WrapperRunner`` that records
 test's script. A provision is also given ``ScriptedGitRunner``, a ``GitRunner`` that records each argv, hands ``init``
 and ``remote`` to real local git in the clone and answers the rest (``fetch``, ``checkout``, the seed's reads) from the
 script without a process. ``remove_tree`` meets stand-ins for the ``shutil`` and ``time`` of ``ephemeral.py``, which
-refuse a removal and note a pause without waiting. No test opens a connection or needs a test credential file (UB-1).
+refuse a removal and note a pause without waiting. For issue #101 (D9 "Concurrency"), ``_invoke_together`` and
+``SubprocessWrapperRunner.run_together`` meet ``_PopenRecorder``, a ``subprocess.Popen`` that records each start, wait,
+kill and answer in one timeline and starts no process. No test opens a connection or needs a test credential file
+(UB-1).
 
 ``ephemeral.py`` is loaded by path from inside each test body through ``_ephemeral``, never at import and never in a
 fixture, and nothing at this module's level names one of its symbols: this file collects whatever ``ephemeral.py``
@@ -1712,3 +1715,357 @@ def test_a_removal_refused_every_time_fails_naming_the_path(tmp_path: Path, monk
         f"remove_tree paused {pauses.pauses} between its {attempts} attempts"
     )
     assert workspace.exists(), f"the workspace {workspace} is gone though every removal was refused"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Processes started together (issue #101 D9 "Concurrency")
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: The symbols the concurrency tests need of ``ephemeral.py`` (issue #101 D9).
+TOGETHER_SYMBOLS = ("_invoke_together", "ForgeCommandError", "SUBPROCESS_TIMEOUT_SECONDS")
+RUN_TOGETHER_ATTRIBUTE = "run_together"
+POPEN_ATTRIBUTE = "Popen"
+STDIN_KEYWORD = "stdin"
+STDOUT_KEYWORD = "stdout"
+STDERR_KEYWORD = "stderr"
+#: The ``Popen`` keywords that would decode the streams; D9's ``_invoke_together`` captures bytes.
+TEXT_MODE_KEYWORDS = ("text", "universal_newlines", "encoding", "errors")
+#: What ``_PopenRecorder`` notes in its timeline, per process.
+EVENT_START = "started"
+EVENT_START_REFUSED = "start refused"
+EVENT_RETURNED = "communicate returned"
+EVENT_TIMED_OUT = "communicate timed out"
+EVENT_KILL = "killed"
+EVENT_TERMINATE = "terminated"
+EVENT_WAIT = "waited for"
+COMMUNICATE_EVENTS = (EVENT_RETURNED, EVENT_TIMED_OUT)
+#: The exit code a scripted process that timed out answers once it is killed, as a killed POSIX process reports it.
+KILLED_RETURNCODE = -9
+#: The scripted process whose start raises ``OSError``, or whose ``communicate`` outlives the bound: the middle one,
+#: so a process is started before it and another is still to be started or waited for after it.
+FAILING_PROCESS = 1
+
+
+@dataclass(frozen=True)
+class _ProcessScript:
+    """What one scripted process does: the exit code and the two streams, as bytes, its ``communicate`` answers;
+    whether its start raises ``OSError``; whether its ``communicate`` raises ``TimeoutExpired`` until it is killed."""
+
+    returncode: int
+    stdout: bytes = b""
+    stderr: bytes = b""
+    refuses_start: bool = False
+    times_out: bool = False
+
+
+@dataclass(frozen=True)
+class _PopenEvent:
+    """One entry of ``_PopenRecorder``'s timeline: what happened to the process of the ``process``-th scripted argv,
+    and the ``timeout`` a ``communicate`` was given."""
+
+    kind: str
+    process: int
+    timeout: Optional[float] = None
+
+
+#: Three processes started together, each answering differently, so an answer in the wrong place is seen.
+TOGETHER_SCRIPTS: Tuple[Tuple[Tuple[str, ...], _ProcessScript], ...] = (
+    (("forge-process", "first"), _ProcessScript(returncode=0, stdout=b'{"claimed": 7}\n')),
+    (
+        ("forge-process", "second"),
+        _ProcessScript(returncode=1, stderr=b"ERROR: issue 7 is claimed by host=forge-host-1 run=forge-run-1\n"),
+    ),
+    (
+        ("forge-process", "third"),
+        _ProcessScript(returncode=2, stdout=b"partial\n", stderr=b"ERROR: the claim label sff-claim-7 exists\n"),
+    ),
+)
+
+#: The wrapper arguments ``run_together`` is given, each with what its process answers; the first answer's standard
+#: output holds a character outside ASCII, which only a UTF-8 decoding reads back.
+RUN_TOGETHER_CASES: Tuple[Tuple[Tuple[str, ...], _ProcessScript], ...] = (
+    (
+        ("start-issue", "7", "--host", "forge-host-1", "--run-id", "forge-run-1"),
+        _ProcessScript(returncode=0, stdout='{"title": "caf\u00e9"}\n'.encode(encoding=TEXT_ENCODING)),
+    ),
+    (
+        ("start-issue", "7", "--host", "forge-host-2", "--run-id", "forge-run-2"),
+        _ProcessScript(returncode=1, stderr=b"ERROR: issue 7 is claimed by host=forge-host-1 run=forge-run-1\n"),
+    ),
+)
+
+
+def _popen_argv(*, call: _SubprocessCall) -> List[str]:
+    """The argv one ``Popen`` call starts, each part as text; a call given none, or given a command string, fails the
+    test."""
+    given = call.keywords.get(ARGV_KEYWORD, call.positional[0] if call.positional else None)
+    assert given is not None, f"subprocess.Popen received no argv: {call}"
+    assert not isinstance(given, (str, bytes)), f"subprocess.Popen received a command string, not a list: {given!r}"
+    return [str(part) for part in given]
+
+
+class _RecordedProcess:
+    """A process ``_PopenRecorder`` started: it notes each ``communicate``, ``kill``, ``terminate`` and ``wait`` in the
+    recorder's timeline and answers from its script; ``__exit__`` notes a wait, as ``Popen.__exit__`` waits."""
+
+    def __init__(self, *, recorder: _PopenRecorder, index: int, argv: List[str]) -> None:
+        self.recorder = recorder
+        self.index = index
+        self.args = argv
+        self.returncode: Optional[int] = None
+        self.killed = False
+
+    def communicate(self, input: Optional[bytes] = None, timeout: Optional[float] = None) -> Tuple[bytes, bytes]:
+        """The script's two streams; a process scripted to time out raises ``TimeoutExpired`` until it is killed."""
+        script = self.recorder.scripts[self.index]
+        if script.times_out and not self.killed:
+            self.recorder.note(kind=EVENT_TIMED_OUT, process=self.index, timeout=timeout)
+            raise subprocess.TimeoutExpired(cmd=self.args, timeout=0.0 if timeout is None else timeout)
+        self.recorder.note(kind=EVENT_RETURNED, process=self.index, timeout=timeout)
+        self.returncode = KILLED_RETURNCODE if script.times_out else script.returncode
+        return script.stdout, script.stderr
+
+    def kill(self) -> None:
+        self.recorder.note(kind=EVENT_KILL, process=self.index)
+        self.killed = True
+
+    def terminate(self) -> None:
+        self.recorder.note(kind=EVENT_TERMINATE, process=self.index)
+
+    def wait(self, timeout: Optional[float] = None) -> Optional[int]:
+        self.recorder.note(kind=EVENT_WAIT, process=self.index, timeout=timeout)
+        return self.returncode
+
+    def poll(self) -> Optional[int]:
+        return self.returncode
+
+    def __enter__(self) -> _RecordedProcess:
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.recorder.note(kind=EVENT_WAIT, process=self.index)
+
+
+class _PopenRecorder:
+    """Stands in for ``subprocess.Popen``, as ``_fake_subprocess_run`` stands in for ``subprocess.run``: ``popen``
+    records each call in ``calls``; its argv must be one of the scripted ``argv_lists``, whose script decides whether
+    the start raises ``OSError`` or answers a ``_RecordedProcess``. Every start, refusal, ``communicate``, kill and
+    wait is noted in ``events``, in order. No process starts."""
+
+    def __init__(self, *, scripted: Sequence[Tuple[Sequence[str], _ProcessScript]]) -> None:
+        self.argv_lists = [list(argv) for argv, _ in scripted]
+        self.scripts = [script for _, script in scripted]
+        self.calls: List[_SubprocessCall] = []
+        self.events: List[_PopenEvent] = []
+
+    def note(self, *, kind: str, process: int, timeout: Optional[float] = None) -> None:
+        self.events.append(_PopenEvent(kind=kind, process=process, timeout=timeout))
+
+    def popen(self, *positional: Any, **keywords: Any) -> _RecordedProcess:
+        call = _SubprocessCall(positional=positional, keywords=dict(keywords))
+        self.calls.append(call)
+        argv = _popen_argv(call=call)
+        assert argv in self.argv_lists, f"subprocess.Popen was given an argv the test scripted no process for: {argv}"
+        index = self.argv_lists.index(argv)
+        if self.scripts[index].refuses_start:
+            self.note(kind=EVENT_START_REFUSED, process=index)
+            raise OSError(f"the test refused to start {argv}")
+        self.note(kind=EVENT_START, process=index)
+        return _RecordedProcess(recorder=self, index=index, argv=argv)
+
+    def started(self) -> List[int]:
+        """The scripted processes that started, in the order they started."""
+        return [event.process for event in self.events if event.kind == EVENT_START]
+
+    def kinds(self) -> List[str]:
+        return [event.kind for event in self.events]
+
+
+def _together_recorder(
+    *, monkeypatch: pytest.MonkeyPatch, forge: ModuleType, scripted: Sequence[Tuple[Sequence[str], _ProcessScript]]
+) -> _PopenRecorder:
+    """A ``_PopenRecorder`` of ``scripted``, put in place of the ``subprocess.Popen`` of ``forge`` through
+    ``monkeypatch``."""
+    recorder = _PopenRecorder(scripted=scripted)
+    monkeypatch.setattr(target=forge.subprocess, name=POPEN_ATTRIBUTE, value=recorder.popen)
+    return recorder
+
+
+def _failing_scripts(*, refuses_start: bool, times_out: bool) -> List[Tuple[Tuple[str, ...], _ProcessScript]]:
+    """``TOGETHER_SCRIPTS`` with the ``FAILING_PROCESS`` scripted to refuse its start or to outlive the bound."""
+    argv, script = TOGETHER_SCRIPTS[FAILING_PROCESS]
+    failing = _ProcessScript(
+        returncode=script.returncode,
+        stdout=script.stdout,
+        stderr=script.stderr,
+        refuses_start=refuses_start,
+        times_out=times_out,
+    )
+    scripted = list(TOGETHER_SCRIPTS)
+    scripted[FAILING_PROCESS] = (argv, failing)
+    return scripted
+
+
+def _assert_started_as_a_list(*, call: _SubprocessCall, directory: Path) -> None:
+    """D9: one ``Popen`` call starts its process as ``_invoke`` does: the argv as a list, never through a shell, with no
+    ``env`` and no standard input, in ``directory``; both streams are piped and captured as bytes."""
+    argv = _popen_argv(call=call)
+    assert len(call.positional) <= 1, f"subprocess.Popen received positional arguments past the argv: {call}"
+    assert ENV_KEYWORD not in call.keywords, f"subprocess.Popen received an env for {argv}"
+    assert not call.keywords.get(SHELL_KEYWORD, False), f"subprocess.Popen ran {argv} through a shell"
+    assert call.keywords.get(STDIN_KEYWORD) == subprocess.DEVNULL, f"subprocess.Popen gave {argv} a standard input"
+    piped = (call.keywords.get(STDOUT_KEYWORD), call.keywords.get(STDERR_KEYWORD))
+    assert piped == (subprocess.PIPE, subprocess.PIPE), f"subprocess.Popen piped {piped} for {argv}, not both streams"
+    decoding = [keyword for keyword in TEXT_MODE_KEYWORDS if call.keywords.get(keyword)]
+    assert decoding == [], f"subprocess.Popen decodes the streams of {argv} ({decoding}); D9 captures bytes"
+    working_directory = call.keywords.get(CWD_KEYWORD)
+    assert working_directory is not None and Path(working_directory).resolve() == directory.resolve(), (
+        f"{argv} ran in {working_directory}, not in {directory}"
+    )
+
+
+def _assert_started_before_waiting(*, recorder: _PopenRecorder) -> None:
+    """D9: no process starts, and no start is refused, after the first ``communicate`` of any process."""
+    kinds = recorder.kinds()
+    first_wait = next((position for position, kind in enumerate(kinds) if kind in COMMUNICATE_EVENTS), len(kinds))
+    late = [event for event in recorder.events[first_wait:] if event.kind in (EVENT_START, EVENT_START_REFUSED)]
+    assert late == [], f"a process started after the first communicate: {recorder.events}"
+
+
+def _assert_bounded(*, recorder: _PopenRecorder, bound: float) -> None:
+    """D9: every ``communicate`` before the first kill is given a timeout of more than 0 and at most ``bound``."""
+    kinds = recorder.kinds()
+    first_kill = kinds.index(EVENT_KILL) if EVENT_KILL in kinds else len(kinds)
+    waits = [event for event in recorder.events[:first_kill] if event.kind in COMMUNICATE_EVENTS]
+    assert waits, f"no process was waited for: {recorder.events}"
+    unbounded = [event for event in waits if event.timeout is None or not 0 < event.timeout <= bound]
+    assert unbounded == [], f"a communicate was not bounded by SUBPROCESS_TIMEOUT_SECONDS ({bound}): {unbounded}"
+
+
+def _assert_killed_and_finished(*, recorder: _PopenRecorder, processes: Sequence[int]) -> None:
+    """D9, the cleanup ``Popen.communicate`` documents after ``TimeoutExpired``: each of ``processes`` is killed and its
+    ``communicate()`` then finishes; no process is waited for with ``wait()``."""
+    for process in processes:
+        argv = recorder.argv_lists[process]
+        own = [event.kind for event in recorder.events if event.process == process]
+        assert EVENT_KILL in own, f"the started process {argv} was never killed: {own}"
+        assert EVENT_RETURNED in own[own.index(EVENT_KILL) :], (
+            f"the killed process {argv} had no communicate() finished after its kill: {own}"
+        )
+    waited = [event for event in recorder.events if event.kind == EVENT_WAIT]
+    assert waited == [], f"wait() was called, which the cleanup after TimeoutExpired must not call: {waited}"
+
+
+def test_processes_started_together_all_start_before_any_is_waited_for(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #101 AC-1.1 (D9 "Concurrency"): ``_invoke_together``, ``subprocess.Popen`` replaced by a recorder, starts
+    every argv as a list, never through a shell, with no ``env`` and no standard input, both streams captured as bytes,
+    in its directory, and every one before it waits for the first; each ``communicate`` is bounded by
+    ``SUBPROCESS_TIMEOUT_SECONDS``, and the answers come back in the argument order."""
+    forge = _ephemeral()
+    _require(module=forge, names=TOGETHER_SYMBOLS)
+    recorder = _together_recorder(monkeypatch=monkeypatch, forge=forge, scripted=TOGETHER_SCRIPTS)
+
+    answers = list(forge._invoke_together(argv_lists=[list(argv) for argv, _ in TOGETHER_SCRIPTS], directory=tmp_path))
+
+    expected = [(script.returncode, script.stdout, script.stderr) for _, script in TOGETHER_SCRIPTS]
+    answered = [(answer.returncode, answer.stdout, answer.stderr) for answer in answers]
+    assert answered == expected, f"_invoke_together answered {answered}, not the processes' answers in order"
+    assert len(recorder.calls) == len(TOGETHER_SCRIPTS), (
+        f"{len(TOGETHER_SCRIPTS)} argv lists started {len(recorder.calls)} processes"
+    )
+    assert sorted(recorder.started()) == list(range(len(TOGETHER_SCRIPTS))), (
+        f"the processes started were {recorder.started()}, not every argv list once"
+    )
+    for call in recorder.calls:
+        _assert_started_as_a_list(call=call, directory=tmp_path)
+    _assert_started_before_waiting(recorder=recorder)
+    _assert_bounded(recorder=recorder, bound=forge.SUBPROCESS_TIMEOUT_SECONDS)
+    communicated = sorted({event.process for event in recorder.events if event.kind == EVENT_RETURNED})
+    assert communicated == list(range(len(TOGETHER_SCRIPTS))), f"not every process was waited for: {recorder.events}"
+
+
+def test_a_process_that_cannot_start_stops_every_started_one(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #101 AC-1.1 (D9 "Concurrency"): when a start raises ``OSError``, ``_invoke_together`` kills every process
+    it started and finishes each one's ``communicate()``, calls no ``wait()``, then raises ``ForgeCommandError``."""
+    forge = _ephemeral()
+    _require(module=forge, names=TOGETHER_SYMBOLS)
+    scripted = _failing_scripts(refuses_start=True, times_out=False)
+    recorder = _together_recorder(monkeypatch=monkeypatch, forge=forge, scripted=scripted)
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError):
+        forge._invoke_together(argv_lists=[list(argv) for argv, _ in scripted], directory=tmp_path)
+
+    assert EVENT_START_REFUSED in recorder.kinds(), f"the refused start was never attempted: {recorder.events}"
+    assert recorder.started(), f"no process started before the refused one: {recorder.events}"
+    _assert_started_before_waiting(recorder=recorder)
+    _assert_killed_and_finished(recorder=recorder, processes=recorder.started())
+
+
+def test_a_process_outliving_the_bound_stops_every_started_one(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #101 AC-1.1 (D9 "Concurrency"): when a bounded ``communicate`` raises ``TimeoutExpired``,
+    ``_invoke_together`` kills every started process not yet finished, the one that timed out included, and finishes
+    each one's ``communicate()``, calls no ``wait()``, then raises ``ForgeCommandError``."""
+    forge = _ephemeral()
+    _require(module=forge, names=TOGETHER_SYMBOLS)
+    scripted = _failing_scripts(refuses_start=False, times_out=True)
+    recorder = _together_recorder(monkeypatch=monkeypatch, forge=forge, scripted=scripted)
+
+    with pytest.raises(expected_exception=forge.ForgeCommandError):
+        forge._invoke_together(argv_lists=[list(argv) for argv, _ in scripted], directory=tmp_path)
+
+    kinds = recorder.kinds()
+    assert EVENT_TIMED_OUT in kinds, (
+        f"the process scripted to outlive the bound was never waited for: {recorder.events}"
+    )
+    assert sorted(recorder.started()) == list(range(len(scripted))), (
+        f"the processes started were {recorder.started()}, not every argv list once"
+    )
+    _assert_started_before_waiting(recorder=recorder)
+    _assert_bounded(recorder=recorder, bound=forge.SUBPROCESS_TIMEOUT_SECONDS)
+    timed_out_at = kinds.index(EVENT_TIMED_OUT)
+    finished = {event.process for event in recorder.events[:timed_out_at] if event.kind == EVENT_RETURNED}
+    unfinished = [process for process in recorder.started() if process not in finished]
+    assert FAILING_PROCESS in unfinished, f"the process that timed out had finished before: {recorder.events}"
+    _assert_killed_and_finished(recorder=recorder, processes=unfinished)
+
+
+def test_run_together_starts_each_argument_list_as_run_does(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Issue #101 AC-1.1 (D9 "Concurrency"): ``SubprocessWrapperRunner.run_together`` starts each argument list as
+    ``run`` starts it, ``[sys.executable, "-X", <the product's TEST_MARKER_OPTION>, str(PRODUCT_WRAPPER),
+    *arguments]``, as a list with no shell and no ``env``, in the runner's directory, every one before it waits for the
+    first, and answers each process's UTF-8 streams as an ``Invocation``, in the argument order."""
+    forge = _ephemeral()
+    _require(module=forge, names=SUBPROCESS_RUNNER_SYMBOLS)
+    assert hasattr(forge.SubprocessWrapperRunner, RUN_TOGETHER_ATTRIBUTE), (
+        "SubprocessWrapperRunner defines no run_together (issue #101 D9)"
+    )
+    marker = str(_product_wrapper(monkeypatch=monkeypatch).TEST_MARKER_OPTION)
+    prefix = [sys.executable, INTERPRETER_OPTION, marker, str(forge.PRODUCT_WRAPPER)]
+    scripted = [([*prefix, *arguments], script) for arguments, script in RUN_TOGETHER_CASES]
+    recorder = _together_recorder(monkeypatch=monkeypatch, forge=forge, scripted=scripted)
+    directory = tmp_path / CLONE_NAME
+    directory.mkdir()
+
+    invocations = list(
+        forge.SubprocessWrapperRunner(directory=directory).run_together(
+            argument_lists=[list(arguments) for arguments, _ in RUN_TOGETHER_CASES]
+        )
+    )
+
+    not_invocations = [invocation for invocation in invocations if not isinstance(invocation, forge.Invocation)]
+    assert not_invocations == [], f"run_together answered {not_invocations}, no Invocation"
+    expected = [
+        (script.returncode, script.stdout.decode(encoding=TEXT_ENCODING), script.stderr.decode(encoding=TEXT_ENCODING))
+        for _, script in RUN_TOGETHER_CASES
+    ]
+    answered = [(invocation.returncode, invocation.stdout, invocation.stderr) for invocation in invocations]
+    assert answered == expected, f"run_together answered {answered}, not the processes' answers in order"
+    started_argv = sorted(_popen_argv(call=call) for call in recorder.calls)
+    assert started_argv == sorted(recorder.argv_lists), (
+        f"run_together started {started_argv}, not the interpreter, -X {marker}, the product wrapper and each list"
+    )
+    for call in recorder.calls:
+        _assert_started_as_a_list(call=call, directory=directory)
+    _assert_started_before_waiting(recorder=recorder)

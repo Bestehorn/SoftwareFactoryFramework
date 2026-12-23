@@ -1422,6 +1422,80 @@ USER_READ = StaticRouteSpec(
 )
 LABEL_MISSING = error_reply(status=404, message="Label does not exist")
 
+# The claim label (issue #101 design D1, D2): the repository label ``sff-claim-5`` a claim of issue 5 creates and never
+# applies to it, its description naming the claimer, and the claim record comment the claim posts. Every value is the
+# test's own literal, never the product's format, so a product text that drifts fails every case that carries it.
+OPTION_HOST = "--host"
+OPTION_RUN_ID = "--run-id"
+OPTION_CLAIM_HOST = "--claim-host"
+OPTION_FORCE = "--force"
+OPTION_STRICT = "--strict"
+CLAIM_HOST = "worker-a.example"
+CLAIM_RUN = "a1b2c3d4"
+OTHER_HOST = "worker-b"
+#: The claimer of every case that reaches it (design D8): ``--host`` and ``--run-id`` given, so no case depends on the
+#: test machine's host name.
+CLAIMER_OPTIONS = (OPTION_HOST, CLAIM_HOST, OPTION_RUN_ID, CLAIM_RUN)
+LABELS_PATH = f"/repos/{OWNER}/{REPOSITORY}/labels"
+CLAIM_LABEL_NAME = "sff-claim-5"
+CLAIM_LABEL_PATH = f"{LABELS_PATH}/{CLAIM_LABEL_NAME}"
+CLAIM_LABEL_6_PATH = f"{LABELS_PATH}/sff-claim-6"
+CLAIM_LABEL_ID = 7301
+#: The claim label's colour in the form ``issues/create-label`` takes it: hexadecimal, without a leading ``#``.
+CLAIM_LABEL_COLOR = "ededed"
+FIELD_COLOR = "color"
+#: The description of the claim label this claimer creates; of one another claimer created; of one another run of this
+#: host created; and two that name no claimer: free text, and a host without a run.
+CLAIM_DESCRIPTION = "host=worker-a.example run=a1b2c3d4"
+OTHER_CLAIMER_DESCRIPTION = "host=worker-b run=e5f6a7b8"
+ANOTHER_RUN_DESCRIPTION = "host=worker-a.example run=e5f6a7b8"
+NO_CLAIMER_DESCRIPTION = "Claimed by hand for the release"
+HOST_WITHOUT_A_RUN_DESCRIPTION = "host=worker-b"
+#: The run of the other claimer and of the other run of this host the descriptions above name.
+OTHER_RUN = "e5f6a7b8"
+#: A start refused over another claimer's label names that holder, its host and its run (AC-2.1); over another run of
+#: this host, that run.
+HOLDER_NAMED = LogExpectation(refusal=(rf"\b{re.escape(OTHER_HOST)}\b", rf"\b{OTHER_RUN}\b"), withheld=())
+ANOTHER_RUN_NAMED = LogExpectation(refusal=(rf"\b{OTHER_RUN}\b",), withheld=())
+#: The claim record comment this claimer posts, as ``issues/create-comment`` sends it: marked once (issue #97).
+CLAIM_RECORD_TEXT = "Claimed for host worker-a.example, run a1b2c3d4; claim label sff-claim-5."
+CLAIM_RECORD_MARKED = CLAIM_RECORD_TEXT + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+CLAIM_RECORD_ID = 9301
+COMMENTS_OF_5_PATH = f"{ISSUE_5_PATH}/comments"
+CLAIM_RECORD_POSTED = NonGetRequest(method=METHOD_POST, path=COMMENTS_OF_5_PATH, body={FIELD_BODY: CLAIM_RECORD_MARKED})
+CLAIM_RECORD_ROUTE = StaticRouteSpec(
+    method=METHOD_POST,
+    url=COMMENTS_OF_5_PATH,
+    replies=(
+        Reply(
+            status=CREATED,
+            body=comment_entry(comment_id=CLAIM_RECORD_ID, issue_number=CLAIM_NUMBER, body=CLAIM_RECORD_MARKED),
+        ),
+    ),
+)
+CLAIM_LABEL_RETIRED = NonGetRequest(method=METHOD_DELETE, path=CLAIM_LABEL_PATH)
+#: The create's answers but success: the name taken (``422``, ``errors[].code`` ``already_exists``, design D1), an
+#: answer lost after the create landed (a gateway's ``502``), and the create itself refused (``403``).
+LABEL_ALREADY_EXISTS = Reply(
+    status=422,
+    body={
+        FIELD_MESSAGE: "Validation Failed",
+        FIELD_ERRORS: [{FIELD_RESOURCE: "Label", FIELD_CODE: "already_exists", FIELD_FIELD: FIELD_NAME}],
+        FIELD_DOCUMENTATION_URL: DOCUMENTATION_URL,
+        FIELD_STATUS: "422",
+    },
+)
+CREATE_ANSWER_LOST = error_reply(status=502, message="Bad Gateway")
+CREATE_REFUSED = error_reply(status=403, message="Resource not accessible by personal access token")
+#: A claim label read failing other than with ``404`` (design D5, UB-1).
+LABEL_READ_FAILS = error_reply(status=500, message="Server Error")
+#: A claim label read answering a payload that is not a JSON object is refused naming the label (UB-6).
+LABEL_PAYLOAD_REFUSED = LogExpectation(
+    refusal=(rf"\b{re.escape(CLAIM_LABEL_NAME)}\b", r"\blabel payload\b", r"\bnot a JSON object\b"), withheld=()
+)
+#: A retire of the claim label refused other than with ``404``: a token that may not delete labels (AC-3.1, UB-6).
+RETIRE_REFUSED = error_reply(status=403, message="Resource not accessible by personal access token")
+
 
 def claim_entry(
     *, state: str = STATE_OPEN, labels: Sequence[str] = (), assignees: Sequence[str] = ()
@@ -1438,6 +1512,48 @@ def label_list(*, names: Sequence[str]) -> List[Dict[str, Any]]:
 def issue_reads(*, entries: Sequence[Mapping[str, Any]]) -> StaticRouteSpec:
     """``GET`` of issue 5, answered with ``entries`` in turn and the last repeated: the read, then the re-read."""
     return StaticRouteSpec(method=METHOD_GET, url=ISSUE_5_PATH, replies=tuple(Reply(body=entry) for entry in entries))
+
+
+def claim_label_entry(*, description: Optional[str]) -> Dict[str, Any]:
+    """Issue 5's claim label as ``issues/get-label`` and ``issues/create-label`` answer it, cut to a few fields, its
+    description ``description`` (``None``: a label created with none)."""
+    return {
+        FIELD_ID: CLAIM_LABEL_ID,
+        FIELD_NAME: CLAIM_LABEL_NAME,
+        FIELD_COLOR: CLAIM_LABEL_COLOR,
+        FIELD_DESCRIPTION: description,
+    }
+
+
+def label_held(*, description: Optional[str]) -> Reply:
+    """The answer to a read of issue 5's claim label while a label of ``description`` exists."""
+    return Reply(body=claim_label_entry(description=description))
+
+
+def claim_label_reads(*, replies: Sequence[Reply], url: str = CLAIM_LABEL_PATH) -> StaticRouteSpec:
+    """``GET`` of a claim label (``issues/get-label``; issue 5's unless ``url`` names another), answered with
+    ``replies`` in turn and the last repeated: the read that decides, a read after a create error, the re-read that
+    verifies."""
+    return StaticRouteSpec(method=METHOD_GET, url=url, replies=tuple(replies))
+
+
+def claim_label_create(*, reply: Reply) -> StaticRouteSpec:
+    """``POST`` of a repository label (``issues/create-label``), answered with ``reply``."""
+    return StaticRouteSpec(method=METHOD_POST, url=LABELS_PATH, replies=(reply,))
+
+
+def claim_label_retire(*, reply: Reply) -> StaticRouteSpec:
+    """``DELETE`` of issue 5's claim label (``issues/delete-label``), answered with ``reply``."""
+    return StaticRouteSpec(method=METHOD_DELETE, url=CLAIM_LABEL_PATH, replies=(reply,))
+
+
+def claim_label_created() -> NonGetRequest:
+    """The create of issue 5's claim label for this claimer, as ``issues/create-label`` sends it."""
+    return NonGetRequest(
+        method=METHOD_POST,
+        path=LABELS_PATH,
+        body={FIELD_NAME: CLAIM_LABEL_NAME, FIELD_COLOR: CLAIM_LABEL_COLOR, FIELD_DESCRIPTION: CLAIM_DESCRIPTION},
+    )
 
 
 def claim_check_verdict(
@@ -1471,13 +1587,14 @@ def start_verdict(*, labels: Sequence[str], assignees: Sequence[str]) -> str:
     )
 
 
-def release_verdict(*, labels: Sequence[str], unassigned: Sequence[str]) -> str:
-    """The fork's ``release-issue`` verdict on issue 5: its labels after the release and the logins it unassigned."""
+def release_verdict(*, labels: Sequence[str], unassigned: Sequence[str], claimed: bool = False) -> str:
+    """The fork's ``release-issue`` verdict on issue 5: its labels after the release and the logins it unassigned;
+    ``claimed`` true only when a claim label remains after it (design D4)."""
     return printed_json(
         value={
             FIELD_NUMBER: CLAIM_NUMBER,
             FIELD_LABELS: list(labels),
-            KEY_CLAIMED: False,
+            KEY_CLAIMED: claimed,
             KEY_UNASSIGNED: list(unassigned),
         }
     )
@@ -1497,7 +1614,14 @@ def _name_of(*, words: Tuple[str, ...]) -> str:
 
 
 def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repository: Project) -> Tuple[GoldenCase, ...]:
+    """``claim-check`` reads the issue and its claim label, a ``404`` meaning none (design D5): ``claimed`` is the claim
+    label, the ``in-progress`` label or any assignee, and exit 3 means open with none of the three (AC-4.1, P5). A case
+    with no claim label prints the fork's own verdict and stays a parity case; one with a claim label, or whose label
+    read fails (exit 1, UB-1) or answers a payload that is not a JSON object (exit 1, UB-6), prints what the fork does
+    not, so it is ``c_only``."""
     command = _name_of(words=words)
+    no_claim_label = claim_label_reads(replies=(NOT_FOUND,))
+    a_claim_label = claim_label_reads(replies=(label_held(description=OTHER_CLAIMER_DESCRIPTION),))
     return (
         GoldenCase(
             name=f"{command}/exit-3/open-and-unclaimed",
@@ -1510,10 +1634,10 @@ def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repositor
                 exit_code=EXIT_OPEN_AND_UNCLAIMED,
             ),
             exit_code=EXIT_OPEN_AND_UNCLAIMED,
-            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)),),
+            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)), no_claim_label),
         ),
         GoldenCase(
-            name=f"{command}/exit-0/claimed-by-the-label",
+            name=f"{command}/exit-0/claimed-by-the-in-progress-label",
             argv=(*words, "5"),
             stdout=claim_check_verdict(
                 state=STATE_OPEN,
@@ -1523,7 +1647,10 @@ def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repositor
                 exit_code=EXIT_OK,
             ),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS)),)),),
+            routes=(
+                issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS)),)),
+                no_claim_label,
+            ),
         ),
         GoldenCase(
             name=f"{command}/exit-0/claimed-by-an-assignee",
@@ -1532,21 +1659,88 @@ def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repositor
                 state=STATE_OPEN, labels=(), assignees=(OTHER_LOGIN,), claimed=True, exit_code=EXIT_OK
             ),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(claim_entry(assignees=(OTHER_LOGIN,)),)),),
+            routes=(issue_reads(entries=(claim_entry(assignees=(OTHER_LOGIN,)),)), no_claim_label),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/claimed-by-the-claim-label",
+            argv=(*words, "5"),
+            stdout=claim_check_verdict(
+                state=STATE_OPEN, labels=(LABEL_ENHANCEMENT,), assignees=(), claimed=True, exit_code=EXIT_OK
+            ),
+            exit_code=EXIT_OK,
+            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)), a_claim_label),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-0/closed-and-unclaimed",
             argv=(*words, "5"),
             stdout=claim_check_verdict(state=STATE_CLOSED, labels=(), assignees=(), claimed=False, exit_code=EXIT_OK),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(claim_entry(state=STATE_CLOSED),)),),
+            routes=(issue_reads(entries=(claim_entry(state=STATE_CLOSED),)), no_claim_label),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/closed-and-claimed-by-the-in-progress-label",
+            argv=(*words, "5"),
+            stdout=claim_check_verdict(
+                state=STATE_CLOSED, labels=(LABEL_IN_PROGRESS,), assignees=(), claimed=True, exit_code=EXIT_OK
+            ),
+            exit_code=EXIT_OK,
+            routes=(
+                issue_reads(entries=(claim_entry(state=STATE_CLOSED, labels=(LABEL_IN_PROGRESS,)),)),
+                no_claim_label,
+            ),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/closed-and-claimed-by-an-assignee",
+            argv=(*words, "5"),
+            stdout=claim_check_verdict(
+                state=STATE_CLOSED, labels=(), assignees=(OTHER_LOGIN,), claimed=True, exit_code=EXIT_OK
+            ),
+            exit_code=EXIT_OK,
+            routes=(issue_reads(entries=(claim_entry(state=STATE_CLOSED, assignees=(OTHER_LOGIN,)),)), no_claim_label),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/closed-and-claimed-by-the-claim-label",
+            argv=(*words, "5"),
+            stdout=claim_check_verdict(state=STATE_CLOSED, labels=(), assignees=(), claimed=True, exit_code=EXIT_OK),
+            exit_code=EXIT_OK,
+            routes=(issue_reads(entries=(claim_entry(state=STATE_CLOSED),)), a_claim_label),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/not-found",
             argv=(*words, "6"),
             stdout="",
             exit_code=EXIT_API_ERROR,
-            routes=(StaticRouteSpec(method=METHOD_GET, url=ISSUE_6_PATH, replies=(NOT_FOUND,)),),
+            routes=(
+                StaticRouteSpec(method=METHOD_GET, url=ISSUE_6_PATH, replies=(NOT_FOUND,)),
+                claim_label_reads(replies=(NOT_FOUND,), url=CLAIM_LABEL_6_PATH),
+            ),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/claim-label-read-fails",
+            argv=(*words, "5"),
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)),
+                claim_label_reads(replies=(LABEL_READ_FAILS,)),
+            ),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/claim-label-payload-not-an-object",
+            argv=(*words, "5"),
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)),
+                # A JSON array holding a label, not a label object: a wrapper that reads it as no claim label prints
+                # the issue open and unclaimed and exits 3, which the exit code and the standard output each refuse.
+                claim_label_reads(replies=(Reply(body=[claim_label_entry(description=OTHER_CLAIMER_DESCRIPTION)]),)),
+            ),
+            c_only=True,
+            log=LABEL_PAYLOAD_REFUSED,
         ),
         *_refusal_cases(
             command=command,
@@ -1559,7 +1753,19 @@ def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repositor
 
 
 def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Project) -> Tuple[GoldenCase, ...]:
+    """A start reads the issue, the login and the claim label, then writes (design D3). Every case past the open check
+    gives ``--host`` and ``--run-id``, which the fork does not take, so it is ``c_only`` (design D8). A claim label
+    naming this claimer is re-claimed with no create and no comment (AC-1.4), ``--strict`` refusing it; one naming
+    another claimer, or none, is refused with or without ``--force``, writing nothing whatever the issue carries: no
+    claim, this login's or another login's (AC-2.1). With no claim label, a legacy claim (the
+    ``in-progress`` label or any assignee) is refused unless ``--force`` (AC-2.2); otherwise the label is created, the
+    marked claim record comment posted, and the issue's two additive writes sent (AC-1.2, AC-1.3). A create error
+    re-reads the label: this claimer's is a lost answer (acquired), another's a lost race, none the create's own error.
+    A refusal writes nothing, a refused create aside (P2); an unverified claim exits 1 (UB-3)."""
     command = _name_of(words=words)
+    claim = (*words, "5", *CLAIMER_OPTIONS)
+    forced = (*words, "5", OPTION_FORCE, *CLAIMER_OPTIONS)
+    strict = (*words, "5", OPTION_STRICT, *CLAIMER_OPTIONS)
     labels_path = f"{ISSUE_5_PATH}/labels"
     assignees_path = f"{ISSUE_5_PATH}/assignees"
     unclaimed = claim_entry(labels=(LABEL_ENHANCEMENT,))
@@ -1567,6 +1773,13 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
     yours = claim_entry(labels=(LABEL_IN_PROGRESS,), assignees=(USER_LOGIN,))
     theirs = claim_entry(labels=(LABEL_IN_PROGRESS,), assignees=(OTHER_LOGIN,))
     taken_over = claim_entry(labels=(LABEL_IN_PROGRESS,), assignees=(OTHER_LOGIN, USER_LOGIN))
+    ours = label_held(description=CLAIM_DESCRIPTION)
+    held_by_another = claim_label_reads(replies=(label_held(description=OTHER_CLAIMER_DESCRIPTION),))
+    held_by_no_claimer = claim_label_reads(replies=(label_held(description=NO_CLAIMER_DESCRIPTION),))
+    held_by_you = claim_label_reads(replies=(ours,))
+    no_claim_label = claim_label_reads(replies=(NOT_FOUND,))
+    acquired = claim_label_reads(replies=(NOT_FOUND, ours))  # absent when read, this claimer's once created
+    created = claim_label_create(reply=Reply(status=CREATED, body=claim_label_entry(description=CLAIM_DESCRIPTION)))
     add_label = StaticRouteSpec(
         method=METHOD_POST,
         url=labels_path,
@@ -1575,58 +1788,217 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
     add_assignee = StaticRouteSpec(
         method=METHOD_POST, url=assignees_path, replies=(Reply(status=CREATED, body=claimed),)
     )
+    label_created = claim_label_created()
     label_added = NonGetRequest(method=METHOD_POST, path=labels_path, body={FIELD_LABELS: [LABEL_IN_PROGRESS]})
     you_assigned = NonGetRequest(method=METHOD_POST, path=assignees_path, body={FIELD_ASSIGNEES: [USER_LOGIN]})
+    acquiring = (label_created, CLAIM_RECORD_POSTED, label_added, you_assigned)
     return (
         GoldenCase(
             name=f"{command}/exit-0/open-and-unclaimed",
-            argv=(*words, "5"),
+            argv=claim,
             stdout=start_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,)),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(unclaimed, claimed)), USER_READ, add_label, add_assignee),
-            writes=(label_added, you_assigned),
+            routes=(
+                issue_reads(entries=(unclaimed, claimed)),
+                USER_READ,
+                acquired,
+                created,
+                CLAIM_RECORD_ROUTE,
+                add_label,
+                add_assignee,
+            ),
+            writes=acquiring,
+            c_only=True,
         ),
         GoldenCase(
-            name=f"{command}/exit-0/already-yours-writes-nothing",
-            argv=(*words, "5"),
+            name=f"{command}/exit-0/your-claim-re-claimed-writes-nothing",
+            argv=claim,
             stdout=start_verdict(labels=(LABEL_IN_PROGRESS,), assignees=(USER_LOGIN,)),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(yours,)), USER_READ),
+            routes=(issue_reads(entries=(yours,)), USER_READ, held_by_you),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/your-claim-completed-posts-nothing",
+            argv=claim,
+            stdout=start_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,)),
+            exit_code=EXIT_OK,
+            routes=(issue_reads(entries=(unclaimed, claimed)), USER_READ, held_by_you, add_label, add_assignee),
+            writes=(label_added, you_assigned),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/lost-answer-acquired",
+            argv=claim,
+            stdout=start_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,)),
+            exit_code=EXIT_OK,
+            routes=(
+                issue_reads(entries=(unclaimed, claimed)),
+                USER_READ,
+                acquired,
+                claim_label_create(reply=CREATE_ANSWER_LOST),
+                CLAIM_RECORD_ROUTE,
+                add_label,
+                add_assignee,
+            ),
+            writes=acquiring,
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-0/force-takes-over",
-            argv=(*words, "5", "--force"),
+            argv=forced,
             stdout=start_verdict(labels=(LABEL_IN_PROGRESS,), assignees=(OTHER_LOGIN, USER_LOGIN)),
             exit_code=EXIT_OK,
             routes=(
                 issue_reads(entries=(theirs, taken_over)),
                 USER_READ,
+                acquired,
+                created,
+                CLAIM_RECORD_ROUTE,
                 StaticRouteSpec(
                     method=METHOD_POST, url=assignees_path, replies=(Reply(status=CREATED, body=taken_over),)
                 ),
             ),
-            writes=(you_assigned,),
+            writes=(label_created, CLAIM_RECORD_POSTED, you_assigned),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/legacy-claim-refused",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(yours,)), USER_READ, no_claim_label),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/your-assignment-without-the-in-progress-label-refused",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(claim_entry(assignees=(USER_LOGIN,)),)), USER_READ, no_claim_label),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/assigned-to-another",
-            argv=(*words, "5"),
+            argv=claim,
             stdout="",
             exit_code=EXIT_API_ERROR,
-            routes=(issue_reads(entries=(claim_entry(assignees=(OTHER_LOGIN,)),)), USER_READ),
+            routes=(issue_reads(entries=(claim_entry(assignees=(OTHER_LOGIN,)),)), USER_READ, no_claim_label),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/label-without-an-assignee",
-            argv=(*words, "5"),
+            argv=claim,
             stdout="",
             exit_code=EXIT_API_ERROR,
-            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_IN_PROGRESS,)),)), USER_READ),
+            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_IN_PROGRESS,)),)), USER_READ, no_claim_label),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/strict-refuses-your-own-claim",
-            argv=(*words, "5", "--strict"),
+            argv=strict,
             stdout="",
             exit_code=EXIT_API_ERROR,
-            routes=(issue_reads(entries=(yours,)), USER_READ),
+            routes=(issue_reads(entries=(yours,)), USER_READ, held_by_you),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/another-claimers-label-refused",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(yours,)), USER_READ, held_by_another),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/another-run-of-this-host-refused",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(yours,)),
+                USER_READ,
+                claim_label_reads(replies=(label_held(description=ANOTHER_RUN_DESCRIPTION),)),
+            ),
+            c_only=True,
+            log=ANOTHER_RUN_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/force-leaves-another-claimers-label",
+            argv=forced,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(yours,)), USER_READ, held_by_another),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue",
+            argv=forced,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            # The issue's two additive writes routed, so that a start passing over the label under ``--force`` sends
+            # them and ``writes`` refuses it, whatever its re-read then decides.
+            routes=(issue_reads(entries=(unclaimed,)), USER_READ, held_by_another, add_label, add_assignee),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/force-leaves-another-claimers-label-on-another-logins-issue",
+            argv=forced,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            # ``--force`` passes the other login's assignment (UB-3) but never the label (AC-2.1): the assignment
+            # routed, so that a start taking the issue over sends it and ``writes`` refuses it.
+            routes=(issue_reads(entries=(theirs,)), USER_READ, held_by_another, add_assignee),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/label-naming-no-claimer-refused",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(unclaimed,)), USER_READ, held_by_no_claimer),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/force-leaves-a-label-naming-no-claimer",
+            argv=forced,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(unclaimed,)), USER_READ, held_by_no_claimer),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/lost-race-writes-only-the-create",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(unclaimed,)),
+                USER_READ,
+                claim_label_reads(replies=(NOT_FOUND, label_held(description=OTHER_CLAIMER_DESCRIPTION))),
+                claim_label_create(reply=LABEL_ALREADY_EXISTS),
+            ),
+            writes=(label_created,),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/create-error-label-absent",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(unclaimed,)),
+                USER_READ,
+                no_claim_label,
+                claim_label_create(reply=CREATE_REFUSED),
+            ),
+            writes=(label_created,),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/not-open",
@@ -1637,11 +2009,54 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
         ),
         GoldenCase(
             name=f"{command}/exit-1/claim-not-on-re-read",
-            argv=(*words, "5"),
+            argv=claim,
             stdout="",
             exit_code=EXIT_API_ERROR,
-            routes=(issue_reads(entries=(unclaimed,)), USER_READ, add_label, add_assignee),
-            writes=(label_added, you_assigned),
+            routes=(
+                issue_reads(entries=(unclaimed,)),
+                USER_READ,
+                acquired,
+                created,
+                CLAIM_RECORD_ROUTE,
+                add_label,
+                add_assignee,
+            ),
+            writes=acquiring,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/another-claimers-label-on-re-read",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(unclaimed, claimed)),
+                USER_READ,
+                claim_label_reads(replies=(NOT_FOUND, label_held(description=OTHER_CLAIMER_DESCRIPTION))),
+                created,
+                CLAIM_RECORD_ROUTE,
+                add_label,
+                add_assignee,
+            ),
+            writes=acquiring,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/claim-label-not-on-re-read",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(unclaimed, claimed)),
+                USER_READ,
+                no_claim_label,
+                created,
+                CLAIM_RECORD_ROUTE,
+                add_label,
+                add_assignee,
+            ),
+            writes=acquiring,
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/not-found",
@@ -1665,46 +2080,56 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
     whole-set ``PATCH`` of the issue, and its verdict lists the labels the ``DELETE`` answers (issue #78 AC-3): every
     such case is ``c_only``, as the fork replaces the label set with a ``PATCH``. No route answers a ``PATCH``, so a
     wrapper that sends one fails the case on an unrouted request. A ``DELETE`` answered with anything but a list of
-    labels is refused before the assignment is touched: exit 1, the payload named in the log."""
+    labels is refused before the assignment is touched: exit 1, the payload named in the log.
+
+    A release reads the claim label first (design D4). With none, the plain form runs today's issue step, so those
+    cases keep today's argv and stay parity cases where they are one. A plain release whose claim label exists gives
+    ``--host`` and ``--run-id`` (design D8): one naming this claimer is retired, then the issue step runs, the retire
+    written first (P3); one naming another claimer, another run of this host, or none, exits 1 writing nothing
+    (AC-3.2, P2); a retire answering ``404`` writes nothing more and exits 0 (AC-3.1), one answering any other error
+    writes nothing more and exits 1 (AC-3.1, UB-6). ``--claim-host H`` retires a
+    label naming host H whatever its run, then runs the issue step (AC-3.4); with no claim label, one of another host
+    or one naming none, it writes nothing and exits 0 (AC-3.5). The issue step drops only the login's own assignment
+    (UB-4). The verdict's ``claimed`` is true only when a claim label remains."""
     command = _name_of(words=words)
+    release = (*words, "5")
+    as_this_claimer = (*release, *CLAIMER_OPTIONS)
     assignees_path = f"{ISSUE_5_PATH}/assignees"
-    claim_label_path = f"{ISSUE_5_PATH}/labels/{LABEL_IN_PROGRESS}"
+    in_progress_path = f"{ISSUE_5_PATH}/labels/{LABEL_IN_PROGRESS}"
+    held = claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,))
     unassign_route = StaticRouteSpec(
         method=METHOD_DELETE, url=assignees_path, replies=(Reply(body=claim_entry(labels=(LABEL_ENHANCEMENT,))),)
     )
+    drop_in_progress = StaticRouteSpec(
+        method=METHOD_DELETE, url=in_progress_path, replies=(Reply(body=label_list(names=(LABEL_ENHANCEMENT,))),)
+    )
     you_unassigned = NonGetRequest(method=METHOD_DELETE, path=assignees_path, body={FIELD_ASSIGNEES: [USER_LOGIN]})
-    claim_label_dropped = NonGetRequest(method=METHOD_DELETE, path=claim_label_path)
+    in_progress_dropped = NonGetRequest(method=METHOD_DELETE, path=in_progress_path)
+    no_claim_label = claim_label_reads(replies=(NOT_FOUND,))
+    held_by_you = claim_label_reads(replies=(label_held(description=CLAIM_DESCRIPTION),))
+    held_by_another = claim_label_reads(replies=(label_held(description=OTHER_CLAIMER_DESCRIPTION),))
+    retired = claim_label_retire(reply=Reply(status=NO_CONTENT))
+    retire_then_clear = (CLAIM_LABEL_RETIRED, in_progress_dropped, you_unassigned)
     return (
         GoldenCase(
             name=f"{command}/exit-0/label-and-your-assignment-dropped",
-            argv=(*words, "5"),
+            argv=release,
             stdout=release_verdict(labels=(LABEL_ENHANCEMENT,), unassigned=(USER_LOGIN,)),
             exit_code=EXIT_OK,
-            routes=(
-                issue_reads(
-                    entries=(claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,)),)
-                ),
-                USER_READ,
-                StaticRouteSpec(
-                    method=METHOD_DELETE,
-                    url=claim_label_path,
-                    replies=(Reply(body=label_list(names=(LABEL_ENHANCEMENT,))),),
-                ),
-                unassign_route,
-            ),
-            writes=(claim_label_dropped, you_unassigned),
+            routes=(issue_reads(entries=(held,)), USER_READ, no_claim_label, drop_in_progress, unassign_route),
+            writes=(in_progress_dropped, you_unassigned),
             c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-0/not-claimed-writes-nothing",
-            argv=(*words, "5"),
+            argv=release,
             stdout=release_verdict(labels=(LABEL_ENHANCEMENT,), unassigned=()),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)),),
+            routes=(issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)), no_claim_label),
         ),
         GoldenCase(
             name=f"{command}/exit-0/another-assignee-kept",
-            argv=(*words, "5"),
+            argv=release,
             # The DELETE answers the labels the issue holds now, one of them added since the read: the verdict lists
             # those, not the read's labels less ``in-progress``.
             stdout=release_verdict(labels=(LABEL_ENHANCEMENT,), unassigned=()),
@@ -1712,47 +2137,184 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
             routes=(
                 issue_reads(entries=(claim_entry(labels=(LABEL_IN_PROGRESS,), assignees=(OTHER_LOGIN,)),)),
                 USER_READ,
-                StaticRouteSpec(
-                    method=METHOD_DELETE,
-                    url=claim_label_path,
-                    replies=(Reply(body=label_list(names=(LABEL_ENHANCEMENT,))),),
-                ),
+                no_claim_label,
+                drop_in_progress,
             ),
-            writes=(claim_label_dropped,),
+            writes=(in_progress_dropped,),
             c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-0/your-assignment-without-the-label",
-            argv=(*words, "5"),
+            argv=release,
             stdout=release_verdict(labels=(), unassigned=(USER_LOGIN,)),
             exit_code=EXIT_OK,
-            routes=(issue_reads(entries=(claim_entry(assignees=(USER_LOGIN,)),)), USER_READ, unassign_route),
+            routes=(
+                issue_reads(entries=(claim_entry(assignees=(USER_LOGIN,)),)),
+                USER_READ,
+                no_claim_label,
+                unassign_route,
+            ),
             writes=(you_unassigned,),
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/your-claim-retired-then-the-issue-cleared",
+            argv=as_this_claimer,
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT,), unassigned=(USER_LOGIN,)),
+            exit_code=EXIT_OK,
+            routes=(
+                issue_reads(
+                    entries=(
+                        claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(OTHER_LOGIN, USER_LOGIN)),
+                    )
+                ),
+                USER_READ,
+                held_by_you,
+                retired,
+                drop_in_progress,
+                unassign_route,
+            ),
+            writes=retire_then_clear,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/another-claimers-label-writes-nothing",
+            argv=as_this_claimer,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(issue_reads(entries=(held,)), USER_READ, held_by_another),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/another-run-of-this-host-writes-nothing",
+            argv=as_this_claimer,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                claim_label_reads(replies=(label_held(description=ANOTHER_RUN_DESCRIPTION),)),
+            ),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/label-naming-no-claimer-writes-nothing",
+            argv=as_this_claimer,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                # A label created with no description: GitHub answers its description as null.
+                claim_label_reads(replies=(label_held(description=None),)),
+            ),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/retire-answers-404-writes-nothing-more",
+            argv=as_this_claimer,
+            # Another release retired the label and clears the issue itself: this one prints the issue as read.
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), unassigned=()),
+            exit_code=EXIT_OK,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                held_by_you,
+                claim_label_retire(reply=NOT_FOUND),
+                # Routed so that a wrapper that goes on to the issue step is refused by ``writes``.
+                drop_in_progress,
+                unassign_route,
+            ),
+            writes=(CLAIM_LABEL_RETIRED,),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/retire-refused-leaves-the-issue",
+            argv=as_this_claimer,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                held_by_you,
+                claim_label_retire(reply=RETIRE_REFUSED),
+                # Routed so that a wrapper that takes the refused retire for one that landed, or for one another
+                # release made, and goes on, is refused by the exit code, the standard output or ``writes``.
+                drop_in_progress,
+                unassign_route,
+            ),
+            writes=(CLAIM_LABEL_RETIRED,),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/claim-host-retires-that-hosts-claim",
+            argv=(*release, OPTION_CLAIM_HOST, OTHER_HOST),
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT,), unassigned=(USER_LOGIN,)),
+            exit_code=EXIT_OK,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                held_by_another,
+                retired,
+                drop_in_progress,
+                unassign_route,
+            ),
+            writes=retire_then_clear,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/claim-host-of-another-host-writes-nothing",
+            argv=(*release, OPTION_CLAIM_HOST, CLAIM_HOST),
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), unassigned=(), claimed=True),
+            exit_code=EXIT_OK,
+            routes=(issue_reads(entries=(held,)), USER_READ, held_by_another),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/claim-host-without-a-claim-label-writes-nothing",
+            argv=(*release, OPTION_CLAIM_HOST, OTHER_HOST),
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), unassigned=()),
+            exit_code=EXIT_OK,
+            routes=(issue_reads(entries=(held,)), USER_READ, no_claim_label),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-0/claim-host-label-naming-no-claimer-writes-nothing",
+            argv=(*release, OPTION_CLAIM_HOST, OTHER_HOST),
+            stdout=release_verdict(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), unassigned=(), claimed=True),
+            exit_code=EXIT_OK,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                claim_label_reads(replies=(label_held(description=HOST_WITHOUT_A_RUN_DESCRIPTION),)),
+            ),
+            c_only=True,
         ),
         GoldenCase(
             name=f"{command}/exit-1/not-found",
             argv=(*words, "6"),
             stdout="",
             exit_code=EXIT_API_ERROR,
-            routes=(StaticRouteSpec(method=METHOD_GET, url=ISSUE_6_PATH, replies=(NOT_FOUND,)),),
+            routes=(
+                StaticRouteSpec(method=METHOD_GET, url=ISSUE_6_PATH, replies=(NOT_FOUND,)),
+                claim_label_reads(replies=(NOT_FOUND,), url=CLAIM_LABEL_6_PATH),
+            ),
         ),
         GoldenCase(
             name=f"{command}/exit-1/label-delete-not-a-list",
-            argv=(*words, "5"),
+            argv=release,
             stdout="",
             exit_code=EXIT_API_ERROR,
             routes=(
-                issue_reads(
-                    entries=(claim_entry(labels=(LABEL_ENHANCEMENT, LABEL_IN_PROGRESS), assignees=(USER_LOGIN,)),)
-                ),
+                issue_reads(entries=(held,)),
                 USER_READ,
+                no_claim_label,
                 # An empty JSON object, not a list of labels: a wrapper that does not refuse it reads it as no labels.
-                StaticRouteSpec(method=METHOD_DELETE, url=claim_label_path, replies=(Reply(body={}),)),
+                StaticRouteSpec(method=METHOD_DELETE, url=in_progress_path, replies=(Reply(body={}),)),
                 # Routed so that such a wrapper goes on to unassign you and exit 0 with a verdict, which the exit code,
                 # the standard output and ``writes`` each refuse.
                 unassign_route,
             ),
-            writes=(claim_label_dropped,),
+            writes=(in_progress_dropped,),
             c_only=True,
             log=LogExpectation(
                 refusal=(rf"#{CLAIM_NUMBER}\b", r"\blabel payload\b", r"\bnot a JSON array\b"),

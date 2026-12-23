@@ -1,0 +1,118 @@
+# mutant R-1: github_api/commands/claim.py _refuse_held_claim_label lets --force start over a claim label naming ANOTHER claimer (start site only)
+# head: 75d72e802fb445244a4e51f161a4f446412636d6
+diff --git a/src/payload/scripts/github_api/commands/claim.py b/src/payload/scripts/github_api/commands/claim.py
+index bc4b24d..3f48964 100644
+--- a/src/payload/scripts/github_api/commands/claim.py
++++ b/src/payload/scripts/github_api/commands/claim.py
+@@ -505,7 +505,7 @@ def _refuse_held_claim_label(*, args: argparse.Namespace, label: ClaimLabel, cla
+     """Raise when ``label`` names another claimer or none, ``--force`` or not, or names this claimer under
+     ``--strict`` (design D3 step 4); nothing has been written at this point."""
+     number = args.issue_number
+-    if label.holder != claimer:
++    if label.holder != claimer and not (args.force and label.holder is not None):
+         raise GitHubAPIError(
+             message=(
+                 f"Issue #{number} is claimed: its claim label {label.name} names {_holder_text(label=label)}, not this "
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [361 items]
+
+........................................................................ [ 19%]
+.........................................FFF.F.......................... [ 39%]
+........................................................................ [ 59%]
+........................................................................ [ 79%]
+........................................................................ [ 99%]
+.                                                                        [100%]
+================================== FAILURES ===================================
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:137: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3991: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:406 Claim on issue #5 did NOT land: re-read shows labels=['enhancement'], assignees=[], claim label sff-claim-5 naming host worker-b, run e5f6a7b8 (expected 'in-progress', 'octocat' and the claim label naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:408 Details: {
+  "number": 5,
+  "labels": [
+    "enhancement"
+  ],
+  "assignees": [],
+  "claim_label": "host=worker-b run=e5f6a7b8",
+  "verified": false
+}
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:137: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3991: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:406 Claim on issue #5 did NOT land: re-read shows labels=['enhancement'], assignees=[], claim label sff-claim-5 naming host worker-b, run e5f6a7b8 (expected 'in-progress', 'octocat' and the claim label naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:408 Details: {
+  "number": 5,
+  "labels": [
+    "enhancement"
+  ],
+  "assignees": [],
+  "claim_label": "host=worker-b run=e5f6a7b8",
+  "verified": false
+}
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-another-claimers-label-on-another-logins-issue] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:137: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3991: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/force-leaves-another-claimers-label-on-another-logins-issue: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:406 Claim on issue #5 did NOT land: re-read shows labels=['in-progress'], assignees=['hubot'], claim label sff-claim-5 naming host worker-b, run e5f6a7b8 (expected 'in-progress', 'octocat' and the claim label naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:408 Details: {
+  "number": 5,
+  "labels": [
+    "in-progress"
+  ],
+  "assignees": [
+    "hubot"
+  ],
+  "claim_label": "host=worker-b run=e5f6a7b8",
+  "verified": false
+}
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-another-claimers-label-on-another-logins-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\test_github_wrapper_compat.py:137: in test_a_subcommand_matches_its_golden_case
+    fx.assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101\src\payload\test\github_wrapper_fixtures.py:3991: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/force-leaves-another-claimers-label-on-another-logins-issue: the requests other than GET differ from the golden
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:406 Claim on issue #5 did NOT land: re-read shows labels=['in-progress'], assignees=['hubot'], claim label sff-claim-5 naming host worker-b, run e5f6a7b8 (expected 'in-progress', 'octocat' and the claim label naming host worker-a.example, run a1b2c3d4). Do NOT start work on an unverified claim.
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:408 Details: {
+  "number": 5,
+  "labels": [
+    "in-progress"
+  ],
+  "assignees": [
+    "hubot"
+  ],
+  "claim_label": "host=worker-b run=e5f6a7b8",
+  "verified": false
+}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/force-leaves-another-claimers-label-on-another-logins-issue]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/force-leaves-another-claimers-label-on-another-logins-issue]
+======================= 4 failed, 357 passed in 25.24s ========================
+exit=1

@@ -403,16 +403,22 @@ iteration's list (discipline A).
    remote.
 4. **CLAIM IT IMMEDIATELY on the tracker — mark issue X "in progress" NOW, before any
    other work — with the ONE deterministic, fail-closed command.** Run the wrapper's
-   claim: `issue start <X>` (GitHub `start-issue <X>`). This single call is idempotent
-   and self-verifying — it re-fetches issue X (aborting if it is not open or is already
-   assigned to someone else, i.e. the race was lost), adds the in-progress label
-   *additively*, assigns the working identity, then RE-READS and confirms both took
-   effect, **exiting non-zero if the claim did not land**. Do NOT hand-roll the claim
+   claim: `issue start <X> --run-id <run id>` (GitHub `start-issue <X> --run-id <run id>`),
+   where `<run id>` is the `RUN_ID` of the run that claimed the issue: this run's
+   registry-derived one (`run-identity.md`), or, when this session resumes an earlier run's
+   issue, that run's `RUN_ID:` from its `resume_state.md`, at every later claim and release
+   of the issue. The claim records this machine's host name (the `--host` default) and the run id, and refuses an
+   issue another host or run holds. This single call is idempotent for this run and
+   self-verifying — it re-fetches issue X (aborting if it is not open, is already assigned
+   to someone else, or is claimed by another host or run, i.e. the race was lost), adds the
+   in-progress label *additively*, assigns the working identity, then RE-READS and confirms
+   both took effect, **exiting non-zero if the claim did not land**. Do NOT hand-roll the claim
    with `issue update --labels` — a full-set replace silently drops other labels
    (**issue-tracking** rule).
-   - **If `issue start` exits non-zero** (closed/claimed in this window, or the claim
-     verification failed): RELEASE your local lock (`.locks/issue-<X>.lock`, as "Run registry &
-     locks" says) and return to step 1 for the next candidate. Never proceed
+   - **If `issue start` exits non-zero** (closed, or claimed by another host or run, in this
+     window, or the claim verification failed): RELEASE your local lock
+     (`.locks/issue-<X>.lock`, as "Run registry & locks" says) and return to step 1 for the
+     next candidate. Never proceed
      on an unverified claim.
    - **On success:** the in-progress label + assignee are set and verified. Then set the
      remaining metadata the claim command does not own, best-effort per the
@@ -509,8 +515,9 @@ large tangled merge at PR time, and it avoids overwriting work that landed meanw
    to derive testable acceptance criteria with evidence, post the clarifying question(s)
    ON the issue via `comment-issue` (per the issue-tracking rule — questions live on the
    issue), move issue X to the back of this run's `issue_queue.md`, RELEASE the claim
-   with the wrapper's `issue release <X>` (removes the in-progress label and unassigns so
-   others/you can pick it up once answered) AND release the local lock
+   with the wrapper's `issue release <X> --run-id <run id>` (retires this run's claim,
+   removes the in-progress label and unassigns so others/you can pick it up once answered)
+   AND release the local lock
    ("Run registry & locks"), tear down the worktree
    venv if any, remove the worktree (per keep-git-clean — no stale worktree), drop X from
    the session title ("Session title"), and SELECT the next issue rather than idling (do not guess). You do NOT need to set
@@ -641,7 +648,8 @@ descriptive message.
 3. **A single-issue run waits for the landing now:** `python scripts/<wrapper>.py wait-landed <PR>
    --timeout-seconds 540` in the FOREGROUND (Bash timeout 600000), re-issued while it exits 11; it nudges a
    due steward tick itself — never dispatch the steward or a deploy yourself. Exit 0 (`landed <sha>`) → HAND_OFF.
-   Exit 10 (returned — the reason is printed): re-claim the issue (`start-issue <X>` / `issue start <X>`; the steward released it),
+   Exit 10 (returned — the reason is printed): re-claim the issue (`start-issue <X> --run-id <run id>` /
+   `issue start <X> --run-id <run id>`; the steward released it),
    fix every cause in ONE pass in the worktree (a conflict goes to `code-merge-reviewer`), push once, PR CI
    green, enqueue again, wait again. After 3 returns, or 3 hours without a landing, APPEND
    `AWAITING_USER: PR #<n> has not landed after 3 h — <queue state>` (or the return reason) and end with
@@ -713,8 +721,11 @@ C, so it becomes a fix here, a ledger row, or ONE gated issue, never an automati
 follow-up). Closing X with items outstanding is not a smaller close, it is a wrong one, and
 `/close-session` will reopen X to finish them. Then **record the time spent** (elapsed from
 the start timestamp set at SELECT) in the host's time-tracking field if it has one, else in
-the closing comment, and close the issue via `update-issue` (state closed). Drop X from the
-session title ("Session title"). Mark it resolved in this run's `issue_queue.md`, release the issue's local lock if still held,
+the closing comment, and close the issue via `update-issue` (state closed). Once it is closed —
+never before, or another run could claim the open, finished issue — release the claim with
+`issue release <X> --run-id <run id>`, which retires this run's claim (closing the issue leaves it
+in place). Drop X from the session title ("Session title"). Mark it resolved in this run's
+`issue_queue.md`, release the issue's local lock if still held,
 update your registry entry, and append a `DL-NNN` entry. Confirm per keep-git-clean that
 this run left no stale worktree/branch/lock behind (and the shared local `main` was never
 moved). Then **immediately continue to the next iteration — do NOT stop here to report or

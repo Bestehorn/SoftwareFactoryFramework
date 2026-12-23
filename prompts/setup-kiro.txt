@@ -3167,12 +3167,12 @@ the log) — never treat a missing optional field as a blocker.
   user's answer MUST be recorded on the issue as a comment, verbatim, with context.
 - **Metadata (set what the host supports):** assignee (the in-progress claim), start
   date, time tracking (e.g. GitLab `/spend`), parent/epic link, state/labels. CLAIM
-  in-progress with the wrapper's single verified `issue start` (idempotent, fail-closed:
-  adds the label additively + assigns + re-reads + verifies); NEVER set the in-progress
-  label via a full `issue update --labels` replace — the plain `labels` field replaces
-  the whole set and silently drops other labels (this repeatedly caused duplicate work).
-  Use additive `issue label-add`/`issue label-remove` for label changes; `issue release`
-  to drop a claim you can't act on now.
+  in-progress with the wrapper's single verified `issue start <iid> --run-id <run id>`
+  (idempotent, fail-closed: adds the label additively + assigns + re-reads + verifies);
+  NEVER set the in-progress label via a full `issue update --labels` replace — the plain
+  `labels` field replaces the whole set and silently drops other labels (this repeatedly
+  caused duplicate work). Use additive `issue label-add`/`issue label-remove` for label
+  changes; `issue release <iid> --run-id <run id>` to drop a claim you can't act on now.
 - **Closing — every task item done is a PRECONDITION, not a nicety:** re-read the issue
   and COUNT its task list before closing (`- [ ]` vs `- [x]`; a tick you believe you wrote
   but cannot see is not ticked). An unticked item means the issue is not closeable, and
@@ -4452,8 +4452,9 @@ IDE has no `@prompt` invocation, so a `userTriggered` hook is the button.
   written — it is the full workflow definition, not a summary. Its five
   non-negotiables govern this run: never ask which issue to work on;
   never stop working (no intermediate summaries, no waiting for further
-  instruction); claim each issue with the fail-closed `issue start <N>`
-  the moment you pick it, before fetching or branching; always work on
+  instruction); claim each issue with the fail-closed
+  `issue start <N> --run-id <run id>` the moment you pick it, before
+  fetching or branching; always work on
   the latest code (Remote Sync at all six points, fresh issue list every
   iteration, every conflict delegated to `code-merge-reviewer`); one git
   worktree per issue under `.kiro/worktrees/issue-<N>/` with full

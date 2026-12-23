@@ -11,9 +11,10 @@ reads the test group, creates and seeds the project, and afterwards deletes it a
 clone", D9); and the two helpers the merge-request tests share (D10): ``push_branch``, which pushes a fresh branch with
 one new file from the clone, and ``wait_until_checked``, which reads a merge request until GitLab has decided its
 mergeability (D6 "Mergeability"). ``SubprocessWrapperRunner`` is the suite's one way out to the product wrapper, with
-the test marker and the bytes of its answer kept (D10); the teardown, the sweep and ``provision`` take a
-``WrapperRunner``, and ``provision`` a ``GitRunner`` too, so a test gives them doubles; so do ``push_branch`` and
-``wait_until_checked``.
+the test marker and the bytes of its answer kept (D10), and its ``run_together`` starts several product-wrapper
+processes at once for the claim race tests (``issue-101-exclusive-claims`` D9 "Concurrency"); the teardown, the sweep
+and ``provision`` take a ``WrapperRunner``, and ``provision`` a ``GitRunner`` too, so a test gives them doubles; so do
+``push_branch`` and ``wait_until_checked``.
 
 What issue #10 settled is reused, not copied (design.md Overview): ``test/forge/ephemeral.py`` is loaded by path under
 its own ``sys.modules`` key ``forge_ephemeral``, with the reuse rule of ``test/forge/conftest.py`` ``_load_ephemeral``,
@@ -327,14 +328,21 @@ class SubprocessWrapperRunner(WrapperRunner):
     ``Invocation.stdout.encode(encoding="utf-8", errors="surrogateescape")`` gives back the exact bytes the wrapper
     wrote, an archive ``print_bytes`` wrote included; the standard error is decoded with ``replace``. A process that
     cannot start, or outlives ``SUBPROCESS_TIMEOUT_SECONDS``, raises ``ForgeCommandError``.
+
+    ``run_together`` starts several such processes at once, through #10's ``_invoke_together``, and decodes each
+    answer as ``run`` does (``issue-101-exclusive-claims`` D9 "Concurrency").
     """
 
     def __init__(self, *, directory: Path) -> None:
         self.directory = directory
 
-    def run(self, *, arguments: Sequence[str]) -> Invocation:
+    def _argv(self, *, arguments: Sequence[str]) -> List[str]:
+        """The argv the product GitLab wrapper is started with for ``arguments``."""
         marker = str(product_wrapper().TEST_MARKER_OPTION)
-        argv = [sys.executable, INTERPRETER_OPTION, marker, str(PRODUCT_WRAPPER), *arguments]
+        return [sys.executable, INTERPRETER_OPTION, marker, str(PRODUCT_WRAPPER), *arguments]
+
+    def run(self, *, arguments: Sequence[str]) -> Invocation:
+        argv = self._argv(arguments=arguments)
         try:
             completed = subprocess.run(
                 args=argv,
@@ -346,11 +354,31 @@ class SubprocessWrapperRunner(WrapperRunner):
             )
         except (OSError, subprocess.SubprocessError) as exc:
             raise ForgeCommandError(message=f"`{' '.join(argv)}` could not run in {self.directory}: {exc}") from exc
-        return Invocation(
-            returncode=completed.returncode,
-            stdout=completed.stdout.decode(encoding=TEXT_ENCODING, errors=STDOUT_ERRORS),
-            stderr=completed.stderr.decode(encoding=TEXT_ENCODING, errors=STDERR_ERRORS),
+        return _invocation(returncode=completed.returncode, stdout=completed.stdout, stderr=completed.stderr)
+
+    def run_together(self, *, argument_lists: Sequence[Sequence[str]]) -> List[Invocation]:
+        """``issue-101-exclusive-claims`` D9 "Concurrency": the ``Invocation`` of each of ``argument_lists``, in their
+        order, the product GitLab wrapper started with each as ``run`` starts it and every process started before the
+        first is waited for (#10's ``_invoke_together``); each answer is decoded as ``run`` decodes it
+        (``_invocation``). A process that cannot start, or outlives ``SUBPROCESS_TIMEOUT_SECONDS``, raises
+        ``ForgeCommandError`` once every started one is stopped."""
+        completed = _REUSED._invoke_together(
+            argv_lists=[self._argv(arguments=arguments) for arguments in argument_lists], directory=self.directory
         )
+        return [
+            _invocation(returncode=answer.returncode, stdout=answer.stdout, stderr=answer.stderr)
+            for answer in completed
+        ]
+
+
+def _invocation(*, returncode: int, stdout: bytes, stderr: bytes) -> Invocation:
+    """D10: the ``Invocation`` of a process's exit code and its two captured streams: the standard output decoded as
+    UTF-8 with ``STDOUT_ERRORS``, the standard error with ``STDERR_ERRORS``."""
+    return Invocation(
+        returncode=returncode,
+        stdout=stdout.decode(encoding=TEXT_ENCODING, errors=STDOUT_ERRORS),
+        stderr=stderr.decode(encoding=TEXT_ENCODING, errors=STDERR_ERRORS),
+    )
 
 
 @dataclass(frozen=True)

@@ -9,8 +9,10 @@ and the leftover sweep (D9), and ``provision``, the context manager around one r
 token, prepares the clone, sweeps, creates and seeds the repository, and afterwards deletes it and removes the
 workspace (D3 "The clone", D9). The runners are its one way out to a process (D10): ``SubprocessWrapperRunner`` starts
 the product wrapper with the test marker, ``SubprocessGitRunner`` starts git, and the logic above takes a
-``WrapperRunner`` or ``GitRunner``, so a test gives it a double. ``push_branch`` pushes one branch of the clone with one
-new file for the pull-request tests, ``forge_subcommands.py`` and ``forge_issue_search.py`` (issue #84 D10).
+``WrapperRunner`` or ``GitRunner``, so a test gives it a double; ``SubprocessWrapperRunner.run_together`` starts several
+product-wrapper processes at once, through ``_invoke_together``, for the claim race tests (issue #101 D9
+"Concurrency"). ``push_branch`` pushes one branch of the clone with one new file for the pull-request tests,
+``forge_subcommands.py`` and ``forge_issue_search.py`` (issue #84 D10).
 
 Loaded by path, never imported by name and never collected: its name matches neither the default ``python_files`` nor
 the suite's ``forge_*.py``, and under ``--import-mode=importlib`` a test directory's utility module is not importable.
@@ -74,6 +76,10 @@ GIT_EXIT_OK = 0
 SECRET_NAME = "SFF_TEST_TOKEN"  # pragma: allowlist secret
 LINE_END = "\n"
 TEXT_ENCODING = "utf-8"
+#: The line ends ``subprocess.run`` in text mode, ``_invoke``'s capture, translates to ``LINE_END``
+#: (``Popen._translate_newlines``); ``run_together`` translates the bytes it captures the same way (issue #101 D9).
+WINDOWS_LINE_END = "\r\n"
+CARRIAGE_RETURN = "\r"
 #: The bound of every subprocess the suite starts.
 SUBPROCESS_TIMEOUT_SECONDS = 300
 
@@ -420,6 +426,68 @@ def _invoke(*, argv: List[str], directory: Optional[Path]) -> Invocation:
     return Invocation(returncode=completed.returncode, stdout=completed.stdout, stderr=completed.stderr)
 
 
+def _stop_processes(*, processes: Sequence[subprocess.Popen[bytes]]) -> None:
+    """Kills each of ``processes``, then finishes each one's ``communicate()``, which reads what is left of its pipes
+    and reaps it: the cleanup ``Popen.communicate`` documents after ``TimeoutExpired``
+    (docs.python.org/3/library/subprocess.html), never ``wait()``. A kill that raises ``OSError`` is logged, and the
+    others are still killed."""
+    for process in processes:
+        try:
+            process.kill()
+        except OSError as exc:
+            logger.debug("Could not kill `%s`: %s", " ".join(str(part) for part in process.args), exc)
+    for process in processes:
+        process.communicate()
+
+
+def _invoke_together(
+    *, argv_lists: Sequence[Sequence[str]], directory: Optional[Path]
+) -> List[subprocess.CompletedProcess[bytes]]:
+    """Issue #101 D9 "Concurrency": starts every argv of ``argv_lists`` as ``_invoke`` starts one, as a list, never
+    through a shell, in ``directory`` (the current one when ``None``), with no standard input and no ``env``, both
+    streams captured as bytes, and every one before it waits for the first; answers each process's exit code and
+    bytes, in the order of ``argv_lists``.
+
+    Each process's ``communicate`` is bounded by ``SUBPROCESS_TIMEOUT_SECONDS``, as ``_invoke`` bounds its process.
+    When a process cannot start, or outlives its bound, every started process not yet finished is stopped
+    (``_stop_processes``) and ``ForgeCommandError`` names the failing argv.
+    """
+    processes: List[subprocess.Popen[bytes]] = []
+    answers: List[subprocess.CompletedProcess[bytes]] = []
+    current: Sequence[str] = ()
+    try:
+        for current in argv_lists:
+            processes.append(
+                subprocess.Popen(
+                    args=current,
+                    cwd=directory,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+            )
+        for current, process in zip(argv_lists, processes):
+            stdout, stderr = process.communicate(timeout=SUBPROCESS_TIMEOUT_SECONDS)
+            answers.append(
+                subprocess.CompletedProcess(args=current, returncode=process.returncode, stdout=stdout, stderr=stderr)
+            )
+    except (OSError, subprocess.SubprocessError) as exc:
+        _stop_processes(processes=processes[len(answers) :])
+        raise ForgeCommandError(
+            message=(
+                f"`{' '.join(current)}` could not run in {directory}, started together with "
+                f"{len(argv_lists) - 1} other processes, which were stopped: {exc}"
+            )
+        ) from exc
+    return answers
+
+
+def _as_text(*, data: bytes) -> str:
+    """``data`` as ``_invoke``'s text-mode capture hands a stream back: decoded as UTF-8, strictly, with every
+    ``\\r\\n`` and ``\\r`` translated to ``\\n`` (``Popen._translate_newlines``)."""
+    return data.decode(encoding=TEXT_ENCODING).replace(WINDOWS_LINE_END, LINE_END).replace(CARRIAGE_RETURN, LINE_END)
+
+
 class WrapperRunner(ABC):
     """Runs the product wrapper with given arguments and answers with the process's ``Invocation``."""
 
@@ -431,15 +499,33 @@ class WrapperRunner(ABC):
 class SubprocessWrapperRunner(WrapperRunner):
     """The one place the suite starts the product wrapper: this interpreter, the test marker ``-X
     <TEST_MARKER_OPTION>``, ``PRODUCT_WRAPPER`` and the arguments, in ``directory`` (the clone, whose ``origin`` every
-    record targets)."""
+    record targets). ``run_together`` starts several such processes at once (issue #101 D9 "Concurrency")."""
 
     def __init__(self, *, directory: Path) -> None:
         self.directory = directory
 
-    def run(self, *, arguments: Sequence[str]) -> Invocation:
+    def _argv(self, *, arguments: Sequence[str]) -> List[str]:
+        """The argv the product wrapper is started with for ``arguments``."""
         marker = str(product_wrapper().TEST_MARKER_OPTION)
-        argv = [sys.executable, INTERPRETER_OPTION, marker, str(PRODUCT_WRAPPER), *arguments]
-        return _invoke(argv=argv, directory=self.directory)
+        return [sys.executable, INTERPRETER_OPTION, marker, str(PRODUCT_WRAPPER), *arguments]
+
+    def run(self, *, arguments: Sequence[str]) -> Invocation:
+        return _invoke(argv=self._argv(arguments=arguments), directory=self.directory)
+
+    def run_together(self, *, argument_lists: Sequence[Sequence[str]]) -> List[Invocation]:
+        """Issue #101 D9 "Concurrency": the ``Invocation`` of each of ``argument_lists``, in their order, the product
+        wrapper started with each as ``run`` starts it and every process started before the first is waited for
+        (``_invoke_together``); each stream reads as ``run`` reads it (``_as_text``). A process that cannot start, or
+        outlives ``SUBPROCESS_TIMEOUT_SECONDS``, raises ``ForgeCommandError`` once every started one is stopped."""
+        completed = _invoke_together(
+            argv_lists=[self._argv(arguments=arguments) for arguments in argument_lists], directory=self.directory
+        )
+        return [
+            Invocation(
+                returncode=answer.returncode, stdout=_as_text(data=answer.stdout), stderr=_as_text(data=answer.stderr)
+            )
+            for answer in completed
+        ]
 
 
 class GitRunner(ABC):

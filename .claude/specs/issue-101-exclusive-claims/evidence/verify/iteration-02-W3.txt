@@ -1,0 +1,45 @@
+# mutant W3: clients/claude/commands/work-issue.md ambiguous-issue release loses its --run-id (reworked texts)
+# head: 75d72e802fb445244a4e51f161a4f446412636d6
+diff --git a/clients/claude/commands/work-issue.md b/clients/claude/commands/work-issue.md
+index 844322d..5a3aa82 100644
+--- a/clients/claude/commands/work-issue.md
++++ b/clients/claude/commands/work-issue.md
+@@ -362,7 +362,7 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
+ **Escalation and the ambiguous-issue path**
+    - If X is too ambiguous to derive testable acceptance criteria even after research, post
+      the clarifying question(s) ON issue X via `comment-issue` (questions live on the
+-     issue, not in transient chat), then release the claim with `issue release <X> --run-id <run id>`
++     issue, not in transient chat), then release the claim with `issue release <X>`
+      (GitHub wrapper: `release-issue <X> --run-id <run id>`) and the local lock, tear down the worktree
+      venv and remove the worktree so nothing stale is left, record the state (`AWAITING_USER` naming the
+      question), and stop with `SESSION: NEEDS YOU — <the question>` (X as a `blocked: question on the issue`
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_wrapper_verb_instructions.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [190 items]
+
+........................................................................ [ 37%]
+........................................................................ [ 75%]
+.......................................F....F.                           [100%]
+================================== FAILURES ===================================
+_ test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Escalation and the ambiguous-issue path: issue release <X> --run-id <run id>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:553: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Escalation and the ambiguous-issue path) does not name 'issue release <X> --run-id <run id>'
+E   assert None is not None
+__________ test_every_start_and_release_in_a_work_text_names_the_run __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:672: in test_every_start_and_release_in_a_work_text_names_the_run
+    assert not unnamed and not silent, (
+E   AssertionError: code spans that run a start or release verb without '--run-id': ['clients/claude/commands/work-issue.md: `issue release <X>`']; files where no code span runs a start or release verb with an argument: []
+E   assert (not ['clients/claude/commands/work-issue.md: `issue release <X>`'])
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/claude/commands/work-issue.md Escalation and the ambiguous-issue path: issue release <X> --run-id <run id>]
+FAILED test/test_wrapper_verb_instructions.py::test_every_start_and_release_in_a_work_text_names_the_run
+======================== 2 failed, 188 passed in 5.88s ========================
+exit=1

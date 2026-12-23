@@ -44,8 +44,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   replaces an issue's label set (`commands/call.py` `DESTRUCTIVE_OPERATIONS`); under the forge suites' test marker a
   call whose `repo` is an `sff-test-*` repository is sent. The `ci` group (`commands/ci_group.py`) holds `ci runs`
   (the runs `--workflow`, `--branch`, `--sha`, `--event`, `--status`, `--actor` and the created range select, at most
-  `--limit`; `--sha` takes the full commit SHA, a short one exits 2) and `ci grep PATTERN [RUN_ID ...]` (the job-log lines a regular expression matches, with their job and
-  step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and `--max-bytes`), each printing one JSON document; their
+  `--limit`; `--sha` takes the full commit SHA, a short one exits 2) and `ci grep PATTERN [RUN_ID ...]` (the job-log
+  lines a regular expression matches, with their job and step, bounded by `--max-runs`, `--max-jobs`, `--max-hits` and
+  `--max-bytes`), each printing one JSON document; their
   parser, vocabulary and documents are `commands/_ci_contract.py`, byte-identical in `github_api/` and `gitlab_api/`,
   so both wrappers take the same arguments and print the same documents. `issue search QUERY`
   (`commands/_issue_search.py`) prints the issues and PRs, open and closed, whose title, body or comments match (with
@@ -87,6 +88,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   authorship; each `registry.send` appends it to the body of every comment write (`registry.py`
   `COMMENT_WRITE_OPERATIONS`, reached by `comment-issue`, `issue comment` and `call`), and the merge steward appends its
   own copy (`merge_steward.py` `COMMENT_MARKER`) to every comment it posts.
+- The claim label: `claim_label.py`, byte-identical in `github_api/` and `gitlab_api/`, names the repository or project
+  label `sff-claim-<N>` (never applied to an issue; description `host=<h> run=<r>`) whose atomic create is the arbiter
+  of a claim: `start-issue` / `issue start` take it with `--host` (default the machine name) and `--run-id`, refuse
+  another claimer's label even with `--force`, and `release-issue` / `issue release` retire it first (`--claim-host H`
+  retires only host H's claim); `claim-check` counts it and the merge steward deletes it before releasing a claim.
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,

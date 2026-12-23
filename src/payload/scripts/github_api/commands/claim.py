@@ -5,42 +5,82 @@ label-remove|assign`` in the nested ``issue`` group.
 The two spellings of a verb are one ``ClaimSubcommand`` (``CLAIM_SUBCOMMANDS``): ONE argument helper and ONE handler,
 so they can never accept different flags or behave differently, as the fork's ``ISSUE_GROUP_DISPATCH`` maps every
 nested verb onto its flat handler. ``register`` adds each flat subcommand and the ``issue`` group with the fork's
-arguments (``_add_start_issue_arguments``, ``_add_label_add_arguments``, ``_add_label_remove_arguments``,
-``_add_assign_arguments`` and the bare ``issue_number``), without ``--token-stdin`` (UB-1.1). Each subparser carries
-its handler as ``handler``, called as ``handler(transport=..., owner=..., repo=..., args=...)`` (D6). After the claim
-spellings, ``register`` adds the backlog search ``issue search`` to the same nested group with
-``_issue_search.add_search_verb`` (issue #84 design D1), which holds that verb's arguments and handler. A claim handler
-sends the fork handler's requests on the ``issues`` and ``users`` families' records through ``github_api.registry`` and
-writes the fork handler's indented-JSON standard output:
+arguments (``_add_start_issue_arguments``, ``_add_release_issue_arguments``, ``_add_label_add_arguments``,
+``_add_label_remove_arguments``, ``_add_assign_arguments`` and the bare ``issue_number``), without ``--token-stdin``
+(UB-1.1), and with the options issue #101 adds (its design D8): ``--host`` and ``--run-id`` on the start and release
+verbs and ``--claim-host`` on the release verb, each defaulting to ``None`` and checked by its ``claim_label`` type
+function (``claimer_host``, ``claimer_run``), so a value no claim can record is argparse's usage error (exit 2). Each
+subparser carries its handler as ``handler``, called as ``handler(transport=..., owner=..., repo=..., args=...)`` (D6).
+After the claim spellings, ``register`` adds the backlog search ``issue search`` to the same nested group with
+``_issue_search.add_search_verb`` (issue #84 design D1), which holds that verb's arguments and handler.
 
-- ``start-issue``: ``issues/get``, refusing an issue that is not open; ``users/get-authenticated`` for the working
-  identity; with ``--strict``, refusing any existing claim; refusing a claim held by another (another assignee, or the
-  ``in-progress`` label with nobody assigned) unless ``--force``; ``issues/add-labels`` and ``issues/add-assignees``,
-  each only when not yet satisfied; then a fresh ``issues/get`` that must show both, else exit 1.
-- ``release-issue``: ``issues/get``; ``users/get-authenticated`` only when the issue has assignees;
-  ``issues/remove-label`` of ``in-progress`` alone, as ``label-remove`` sends it (one ``DELETE``, never the fork's
-  whole-set ``PATCH``, so a label added since the read is kept), the verdict listing the labels it answers;
-  ``issues/remove-assignees`` for your own login only.
-- ``claim-check``: ``issues/get`` only, writing nothing; exit 3 when the issue is open and has neither the
-  ``in-progress`` label nor an assignee, else 0 — a contract the claim-before-worktree gate keys on.
+A claim is exclusive across hosts (issue #101): a claim of issue N creates the repository label ``sff-claim-<N>``
+(``claim_label.CLAIM_LABEL_PREFIX``) and never applies it to an issue. GitHub refuses a second label of one name, so
+that create orders concurrent claimers, and the label's description names the claimer: a host and a run, which
+``resolve_claimer`` resolves from ``--host`` (by default ``socket.gethostname()``) and ``--run-id`` (by default
+``claim_label.CLAIM_RUN_DEFAULT``). A claim is live exactly while its claim label exists. A claim handler sends the
+fork handler's requests on the ``issues`` and ``users`` families' records through ``github_api.registry``, and the
+claim label's, and writes the fork handler's indented-JSON standard output:
+
+- ``start-issue``: ``issues/get``, refusing an issue that is not open; the claimer, then ``users/get-authenticated``
+  for the working identity; refusing another login's assignment unless ``--force``; ``issues/get-label`` of the claim
+  label, a ``404`` meaning none. A claim label naming this claimer is re-claimed (``--strict`` refuses it); one naming
+  another claimer, or none, is refused, ``--force`` or not. With none, a claim made without one
+  (``carries_legacy_claim``: the ``in-progress`` label or any assignee) is refused unless ``--force``; else
+  ``issues/create-label`` creates the claim label, colour ``CLAIM_LABEL_COLOR``, and on any error re-reads it: naming
+  this claimer it was acquired (the create's answer was lost), naming another the race was lost (refused), absent the
+  create's error is raised. An acquired label is followed by the claim record comment (``issues/create-comment`` of
+  ``CLAIM_RECORD_FORMAT``, which ``registry.send`` marks once). Then ``issues/add-labels`` and
+  ``issues/add-assignees``, each only when not yet satisfied; then a fresh ``issues/get`` and ``issues/get-label``
+  that must show the label, the assignment and the claim label naming this claimer, else exit 1.
+- ``release-issue``: ``issues/get-label`` of the claim label, then ``issues/get``. A plain release resolves the
+  claimer only when the claim label exists: one naming this claimer is retired (``issues/delete-label``) before the
+  issue step; one naming another claimer, or none, is refused with nothing written. ``--claim-host H`` (``--host`` and
+  ``--run-id`` not read) retires a claim label naming host H, whatever its run, before the issue step, and writes
+  nothing otherwise, exit 0. A retire answering ``404`` means another release retired it and clears the issue itself:
+  nothing more is written, exit 0. The issue step, also run by a plain release with no claim label:
+  ``users/get-authenticated`` only when the issue has assignees; ``issues/remove-label`` of ``in-progress`` alone, as
+  ``label-remove`` sends it (one ``DELETE``, never the fork's whole-set ``PATCH``, so a label added since the read is
+  kept), the verdict listing the labels it answers; ``issues/remove-assignees`` for your own login only. The verdict's
+  ``claimed`` is true only while a claim label remains.
+- ``claim-check``: ``issues/get`` and ``issues/get-label``, writing nothing; exit 3 when the issue is open and has none
+  of the claim label, the ``in-progress`` label and an assignee, else 0 — a contract the claim-before-worktree gate
+  keys on.
 - ``label-add``: ``issues/add-labels``; ``label-remove``: ``issues/remove-label``, the name percent-encoded as one
   path segment; ``assign``: ``issues/add-assignees`` for ``--me`` (``users/get-authenticated``) or ``--user``, or for
   ``--unassign`` an ``issues/get`` and ``issues/remove-assignees`` of the current assignees.
 
-Every refusal raises ``GitHubAPIError`` (exit 1).
+Every refusal raises ``GitHubAPIError`` (exit 1), its message naming the claim's holder or the claim label.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
+import logging
+import socket
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from github_api import registry
-from github_api.commands._common import FIELD_LABELS, FIELD_NAME, FIELD_NUMBER, FIELD_STATE, print_json
+from github_api.claim_label import (
+    CLAIM_LABEL_PREFIX,
+    CLAIM_RECORD_FORMAT,
+    CLAIM_RUN_DEFAULT,
+    CLAIMER_HOST_MAX_LENGTH,
+    CLAIMER_RUN_MAX_LENGTH,
+    Claimer,
+    claimer_host,
+    claimer_of,
+    claimer_run,
+    description_of,
+)
+from github_api.commands._common import FIELD_BODY, FIELD_LABELS, FIELD_NAME, FIELD_NUMBER, FIELD_STATE, print_json
 from github_api.commands._issue_search import add_search_verb
 from github_api.errors import GitHubAPIError
 from github_api.transport import Transport
+
+logger = logging.getLogger(name=__name__)
 
 #: What a subparser's ``handler`` is: called with ``transport``, ``owner``, ``repo`` and ``args``; returns ``None`` or
 #: an exit code (D6).
@@ -54,6 +94,11 @@ OP_REMOVE_LABEL = "issues/remove-label"
 OP_ADD_ASSIGNEES = "issues/add-assignees"
 OP_REMOVE_ASSIGNEES = "issues/remove-assignees"
 OP_GET_AUTHENTICATED = "users/get-authenticated"
+# The claim label's records (issue #101 design D1) and the claim record comment's (D2).
+OP_GET_LABEL = "issues/get-label"
+OP_CREATE_LABEL = "issues/create-label"
+OP_DELETE_LABEL = "issues/delete-label"
+OP_CREATE_COMMENT = "issues/create-comment"
 
 PATH_OWNER = "owner"
 PATH_REPO = "repo"
@@ -62,6 +107,8 @@ PATH_LABEL_NAME = "name"
 
 FIELD_ASSIGNEES = "assignees"
 FIELD_LOGIN = "login"
+FIELD_COLOR = "color"
+FIELD_DESCRIPTION = "description"
 
 KEY_CLAIMED = "claimed"
 KEY_EXIT_CODE = "exit_code"
@@ -69,11 +116,18 @@ KEY_EXIT_CODE = "exit_code"
 KEY_VERIFIED = "verified"
 #: The logins a ``release-issue`` or ``assign --unassign`` verdict dropped.
 KEY_UNASSIGNED = "unassigned"
+#: The claim label a refusal's details name.
+KEY_CLAIM_LABEL = "claim_label"
 
 #: The canonical "someone is working this issue" label (the fork's ``LABEL_IN_PROGRESS``).
 LABEL_IN_PROGRESS = "in-progress"
 ISSUE_STATE_OPEN = "open"
 LABEL_SEPARATOR = ","
+#: The claim label's colour in the form ``issues/create-label`` takes it: hexadecimal, without a leading ``#``
+#: (``rest/issues.md`` "Create a label").
+CLAIM_LABEL_COLOR = "ededed"
+#: The status of a read or a retire that found no claim label.
+STATUS_NOT_FOUND = 404
 
 # ``claim-check``'s exit statuses, a contract with the claim-before-worktree gate: do not renumber them.
 EXIT_OK = 0
@@ -88,6 +142,7 @@ CMD_ASSIGN = "assign"
 CMD_ISSUE_GROUP = "issue"
 CMD_ISSUE_GROUP_START = "start"
 CMD_ISSUE_GROUP_RELEASE = "release"
+CMD_CALL = "call"
 #: The ``argparse`` ``dest`` of the verb chosen inside the nested group (the fork's ``DEST_ISSUE_SUBCOMMAND``).
 DEST_ISSUE_SUBCOMMAND = "issue_subcommand"
 
@@ -99,19 +154,31 @@ OPTION_LABEL = "--label"
 OPTION_ME = "--me"
 OPTION_USER = "--user"
 OPTION_UNASSIGN = "--unassign"
+# The claimer's options (issue #101 design D8).
+OPTION_HOST = "--host"
+OPTION_RUN_ID = "--run-id"
+OPTION_CLAIM_HOST = "--claim-host"
+OPTION_PATH = "--path"
 ACTION_STORE_TRUE = "store_true"
 
-# The fork's help texts.
+# The fork's help texts, and the claim label's (issue #101).
 CLAIM_CHECK_HELP = (
-    "READ-ONLY claim probe (writes nothing): exit 0 = claimed or not open, exit 3 = OPEN and "
-    "UNCLAIMED, exit 1 = API error. The claim-before-worktree gate blocks ONLY on exit 3."
+    "READ-ONLY claim probe (writes nothing): exit 0 = claimed (the claim label sff-claim-<N>, the 'in-progress' label "
+    "or an assignee) or not open, exit 3 = OPEN and UNCLAIMED, exit 1 = API error. The claim-before-worktree gate "
+    "blocks ONLY on exit 3."
 )
 START_ISSUE_HELP = (
-    "THE claim: idempotent AND fail-closed. Refuses a non-open or foreign-held issue, ADDS the "
-    "'in-progress' label additively, assigns you, then RE-READS to verify both landed (exit 1 if not)."
+    "THE claim: idempotent AND fail-closed, exclusive per claimer (--host, --run-id). Refuses a non-open issue, a "
+    "claim label sff-claim-<N> naming another host or run, and a claim without that label unless --force; CREATES the "
+    "claim label, posts the claim record, ADDS the 'in-progress' label additively, assigns you, then RE-READS to "
+    "verify all three landed (exit 1 if not)."
 )
-RELEASE_ISSUE_HELP = "Release a claim: REMOVE the 'in-progress' label AND your own assignment (inverts start-issue)"
-RELEASE_ALIAS_HELP = "Alias of release-issue: drop the label + your assignment"
+RELEASE_ISSUE_HELP = (
+    "Release a claim: RETIRE the claim label sff-claim-<N> when it names this claimer (or, with --claim-host H, host "
+    "H), then REMOVE the 'in-progress' label AND your own assignment (inverts start-issue); another claimer's claim "
+    "label is refused (exit 1)"
+)
+RELEASE_ALIAS_HELP = "Alias of release-issue: retire this claimer's claim label, then drop the label + your assignment"
 LABEL_ADD_HELP = (
     "ADD labels without touching the others (POST .../labels). Use this instead of "
     "'update-issue --labels', whose 'labels' field REPLACES the whole set and drops siblings."
@@ -122,11 +189,92 @@ ISSUE_GROUP_HELP = (
     "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>', and the backlog search "
     "'issue search QUERY'"
 )
+FORCE_HELP = (
+    "Claim an issue assigned to another login, or carrying a claim made without a claim label (a deliberate take-over; "
+    "refused without this); never a live claim label of another host or run"
+)
+STRICT_HELP = (
+    "Also refuse a claim this claimer ALREADY HOLDS (its claim label names you), demanding a fresh acquisition"
+)
+CLAIMER_ID_TEXT = "ASCII letters, digits, '.', '_' and '-', starting with a letter or digit"
+HOST_HELP = (
+    f"The claimer's host id, recorded in the claim label (default: this machine's host name): {CLAIMER_ID_TEXT}, at "
+    f"most {CLAIMER_HOST_MAX_LENGTH} characters"
+)
+RUN_ID_HELP = (
+    f"The claimer's run id, recorded in the claim label (default: '{CLAIM_RUN_DEFAULT}'; pass the run's "
+    f"registry-derived id): {CLAIMER_ID_TEXT}, at most {CLAIMER_RUN_MAX_LENGTH} characters"
+)
+CLAIM_HOST_HELP = (
+    "Retire the claim of host H whatever its run, then clear the issue; writes nothing and exits 0 when the claim "
+    f"label names another host or none. {OPTION_HOST} and {OPTION_RUN_ID} are not read"
+)
+
+
+@dataclass(frozen=True)
+class ClaimLabel:
+    """An issue's claim label as ``issues/get-label`` answered it: its name and its description (``None`` when it has
+    none, or one that is not text)."""
+
+    name: str
+    description: Optional[str]
+
+    @property
+    def holder(self) -> Optional[Claimer]:
+        """The claimer the description names; ``None`` when it names none (``claim_label.claimer_of``)."""
+        if self.description is None:
+            return None
+        return claimer_of(description=self.description)
 
 
 def _issue_params(*, owner: str, repo: str, issue_number: int) -> Dict[str, Any]:
     """The path parameters of an issue-level record."""
     return {PATH_OWNER: owner, PATH_REPO: repo, PATH_ISSUE_NUMBER: issue_number}
+
+
+def _repository_params(*, owner: str, repo: str) -> Dict[str, Any]:
+    """The path parameters of a repository-level record."""
+    return {PATH_OWNER: owner, PATH_REPO: repo}
+
+
+def claim_label_name(*, issue_number: int) -> str:
+    """The name of issue ``issue_number``'s claim label: ``CLAIM_LABEL_PREFIX`` and the number, no caller text."""
+    return f"{CLAIM_LABEL_PREFIX}{issue_number}"
+
+
+def _claim_label_params(*, owner: str, repo: str, issue_number: int) -> Dict[str, Any]:
+    """The path parameters of issue ``issue_number``'s claim label (``issues/get-label``, ``issues/delete-label``)."""
+    return {**_repository_params(owner=owner, repo=repo), PATH_LABEL_NAME: claim_label_name(issue_number=issue_number)}
+
+
+def resolve_claimer(*, host: Optional[str] = None, run_id: Optional[str] = None) -> Claimer:
+    """The claimer of a start or a plain release (issue #101 design D2): ``host``, by default this machine's host name
+    (``socket.gethostname()``), and ``run_id``, by default ``CLAIM_RUN_DEFAULT``. A host or run id that no claim can
+    record raises ``GitHubAPIError`` naming its option (exit 1); nothing is written either way."""
+    resolved_host = socket.gethostname() if host is None else host
+    try:
+        checked_host = claimer_host(value=resolved_host)
+    except argparse.ArgumentTypeError as error:
+        source = "this machine's host name" if host is None else f"the {OPTION_HOST} value"
+        raise GitHubAPIError(
+            message=f"Cannot claim as {source}: {error}. Pass {OPTION_HOST} with a claimer id; nothing was written."
+        ) from None
+    if run_id is None:
+        return Claimer(host=checked_host, run_id=CLAIM_RUN_DEFAULT)
+    try:
+        checked_run = claimer_run(value=run_id)
+    except argparse.ArgumentTypeError as error:
+        raise GitHubAPIError(
+            message=f"Cannot claim as the {OPTION_RUN_ID} value: {error}. Pass {OPTION_RUN_ID} with a claimer id; "
+            "nothing was written."
+        ) from None
+    return Claimer(host=checked_host, run_id=checked_run)
+
+
+def carries_legacy_claim(*, labels: Sequence[str], assignees: Sequence[str], in_progress_label: str) -> bool:
+    """Whether an issue carries a claim of the kind made before claim labels (design D3): ``in_progress_label`` or
+    any assignee. Read when the issue has no claim label."""
+    return in_progress_label in labels or bool(assignees)
 
 
 def _fetch_issue(*, transport: Transport, owner: str, repo: str, issue_number: int) -> Dict[str, Any]:
@@ -140,6 +288,76 @@ def _fetch_issue(*, transport: Transport, owner: str, repo: str, issue_number: i
     if not isinstance(issue, dict):
         raise GitHubAPIError(message=f"Unexpected issue payload for #{issue_number}: not a JSON object.", details=issue)
     return issue
+
+
+def _read_claim_label(*, transport: Transport, owner: str, repo: str, issue_number: int) -> Optional[ClaimLabel]:
+    """One fresh read of issue ``issue_number``'s claim label (``issues/get-label``): ``None`` when it answers ``404``
+    (no claim); any other error is raised, as is a response that is not a JSON object."""
+    try:
+        label = registry.call(
+            transport=transport,
+            operation_id=OP_GET_LABEL,
+            path_params=_claim_label_params(owner=owner, repo=repo, issue_number=issue_number),
+        )
+    except GitHubAPIError as error:
+        if error.status_code == STATUS_NOT_FOUND:
+            return None
+        raise
+    if not isinstance(label, dict):
+        raise GitHubAPIError(
+            message=f"Unexpected label payload for {claim_label_name(issue_number=issue_number)}: not a JSON object.",
+            details=label,
+        )
+    description = label.get(FIELD_DESCRIPTION)
+    return ClaimLabel(
+        name=claim_label_name(issue_number=issue_number),
+        description=description if isinstance(description, str) else None,
+    )
+
+
+def _create_claim_label(*, transport: Transport, owner: str, repo: str, issue_number: int, claimer: Claimer) -> Any:
+    """Create issue ``issue_number``'s claim label naming ``claimer`` (``issues/create-label``); a name that exists
+    answers ``422`` (design D1), raised as every error is."""
+    return registry.call(
+        transport=transport,
+        operation_id=OP_CREATE_LABEL,
+        path_params=_repository_params(owner=owner, repo=repo),
+        body={
+            FIELD_NAME: claim_label_name(issue_number=issue_number),
+            FIELD_COLOR: CLAIM_LABEL_COLOR,
+            FIELD_DESCRIPTION: description_of(claimer=claimer),
+        },
+    )
+
+
+def _retire_claim_label(*, transport: Transport, owner: str, repo: str, issue_number: int) -> bool:
+    """Delete issue ``issue_number``'s claim label (``issues/delete-label``): ``True`` when this call deleted it,
+    ``False`` when it answered ``404`` (another release retired it first); any other error is raised."""
+    try:
+        registry.call(
+            transport=transport,
+            operation_id=OP_DELETE_LABEL,
+            path_params=_claim_label_params(owner=owner, repo=repo, issue_number=issue_number),
+        )
+    except GitHubAPIError as error:
+        if error.status_code == STATUS_NOT_FOUND:
+            return False
+        raise
+    return True
+
+
+def _post_claim_record(*, transport: Transport, owner: str, repo: str, issue_number: int, claimer: Claimer) -> Any:
+    """Post the claim record comment naming ``claimer`` and the claim label (``issues/create-comment``, which
+    ``registry.send`` marks once); its time is the comment's own creation time on GitHub."""
+    text = CLAIM_RECORD_FORMAT.format(
+        host=claimer.host, run=claimer.run_id, label=claim_label_name(issue_number=issue_number)
+    )
+    return registry.call(
+        transport=transport,
+        operation_id=OP_CREATE_COMMENT,
+        path_params=_issue_params(owner=owner, repo=repo, issue_number=issue_number),
+        body={FIELD_BODY: text},
+    )
 
 
 def _names_of(*, labels: Sequence[Mapping[str, Any]]) -> List[str]:
@@ -210,23 +428,49 @@ def _remove_label(*, transport: Transport, owner: str, repo: str, issue_number: 
 
 
 def _issue_is_claimed(*, issue: Mapping[str, Any]) -> bool:
-    """The one "is somebody already working this?" test: the ``in-progress`` label OR any assignee."""
-    return LABEL_IN_PROGRESS in _label_names(issue=issue) or bool(_assignee_logins(issue=issue))
+    """Whether the issue itself carries a claim: the ``in-progress`` label OR any assignee."""
+    return carries_legacy_claim(
+        labels=_label_names(issue=issue), assignees=_assignee_logins(issue=issue), in_progress_label=LABEL_IN_PROGRESS
+    )
 
 
-def _claim_is_held_by_another(*, labels: List[str], assignees: List[str], me: str) -> bool:
-    """Would claiming take over somebody else's claim? Another login assigned is theirs; the label with nobody
-    assigned has no establishable holder, so it counts as held (fail-closed); the label with ``me`` assigned is mine."""
-    if any(login != me for login in assignees):
-        return True
-    return LABEL_IN_PROGRESS in labels and me not in assignees
+def _claimer_text(*, claimer: Claimer) -> str:
+    """How a message names ``claimer``."""
+    return f"host {claimer.host}, run {claimer.run_id}"
+
+
+def _holder_text(*, label: ClaimLabel) -> str:
+    """How a message names the holder of ``label``: its claimer, or no claimer and the description as GitHub gave it,
+    rendered with ``json.dumps`` so no control character of it reaches standard error."""
+    holder = label.holder
+    if holder is None:
+        return f"no claimer (its description is {json.dumps(obj=label.description)})"
+    return _claimer_text(claimer=holder)
+
+
+def _retire_hint(*, issue_number: int, label: ClaimLabel) -> str:
+    """How a refusal tells the operator to free an abandoned claim: the retire-by-host of its holder's host, or, for a
+    label that names no claimer, its deletion."""
+    holder = label.holder
+    if holder is None:
+        deletion = f"{CMD_CALL} {OP_DELETE_LABEL} {OPTION_PATH} {PATH_LABEL_NAME}={label.name}"
+        return f"only deleting the label frees the issue ('{deletion}')"
+    retire = f"{CMD_RELEASE_ISSUE} {issue_number} {OPTION_CLAIM_HOST} {holder.host}"
+    return f"retire it, only when it is abandoned, with '{retire}'"
+
+
+def _label_details(*, issue_number: int, label: ClaimLabel) -> Dict[str, Any]:
+    """The details of a refusal naming ``label``."""
+    return {FIELD_NUMBER: issue_number, KEY_CLAIM_LABEL: label.name, FIELD_DESCRIPTION: label.description}
 
 
 def cmd_claim_check(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> int:
-    """Print the issue's claim verdict and return 3 when it is open and unclaimed, else 0; writes nothing."""
+    """Print the issue's claim verdict and return 3 when it is open and unclaimed (no claim label, no ``in-progress``
+    label, no assignee), else 0; writes nothing."""
     issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=args.issue_number)
+    label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=args.issue_number)
     state = issue.get(FIELD_STATE)
-    claimed = _issue_is_claimed(issue=issue)
+    claimed = label is not None or _issue_is_claimed(issue=issue)
     exit_code = EXIT_OPEN_AND_UNCLAIMED if state == ISSUE_STATE_OPEN and not claimed else EXIT_OK
     print_json(
         value={
@@ -241,34 +485,122 @@ def cmd_claim_check(*, transport: Transport, owner: str, repo: str, args: argpar
     return exit_code
 
 
-def _refuse_foreign_or_strict_claim(
-    *, args: argparse.Namespace, labels: List[str], assignees: List[str], me: str
-) -> None:
-    """Raise when ``--strict`` meets any existing claim, or when the claim is held by another and ``--force`` was not
-    given; nothing has been written at this point."""
+def _refuse_another_assignee(*, args: argparse.Namespace, assignees: List[str], me: str) -> None:
+    """Raise when another login is assigned and ``--force`` was not given (design D3 step 3); nothing has been
+    written at this point."""
     number = args.issue_number
-    if args.strict and (LABEL_IN_PROGRESS in labels or assignees):
+    if args.force or all(login == me for login in assignees):
+        return
+    raise GitHubAPIError(
+        message=(
+            f"Issue #{number} is assigned to another login (assignees={assignees}; you are '{me}') — not starting; "
+            f"nothing was written and no claim label {claim_label_name(issue_number=number)} was created. "
+            f"Pass {OPTION_FORCE} only to deliberately take it over."
+        ),
+        details={FIELD_NUMBER: number, FIELD_ASSIGNEES: assignees},
+    )
+
+
+def _refuse_held_claim_label(*, args: argparse.Namespace, label: ClaimLabel, claimer: Claimer) -> None:
+    """Raise when ``label`` names another claimer or none, ``--force`` or not, or names this claimer under
+    ``--strict`` (design D3 step 4); nothing has been written at this point."""
+    number = args.issue_number
+    if label.holder != claimer:
         raise GitHubAPIError(
             message=(
-                f"Issue #{number} already carries a claim ('{LABEL_IN_PROGRESS}' label and/or an assignee) — "
-                "strict claim rejected; nothing was written."
+                f"Issue #{number} is claimed: its claim label {label.name} names {_holder_text(label=label)}, not this "
+                f"claimer ({_claimer_text(claimer=claimer)}) — not starting; nothing was written. {OPTION_FORCE} never "
+                f"takes over a live claim; {_retire_hint(issue_number=number, label=label)}."
             ),
-            details={FIELD_NUMBER: number, FIELD_LABELS: labels, FIELD_ASSIGNEES: assignees},
+            details=_label_details(issue_number=number, label=label),
         )
-    if _claim_is_held_by_another(labels=labels, assignees=assignees, me=me) and not args.force:
+    if args.strict:
         raise GitHubAPIError(
             message=(
-                f"Issue #{number} is already claimed by another worker "
-                f"(labels={labels}, assignees={assignees}; you are '{me}') — not starting. "
-                f"Pass {OPTION_FORCE} only to deliberately take it over."
+                f"Issue #{number} is already claimed by this claimer ({_claimer_text(claimer=claimer)}; claim label "
+                f"{label.name}) — strict claim rejected; nothing was written."
             ),
-            details={FIELD_NUMBER: number, FIELD_LABELS: labels, FIELD_ASSIGNEES: assignees},
+            details=_label_details(issue_number=number, label=label),
         )
+
+
+def _refuse_legacy_claim(*, args: argparse.Namespace, labels: List[str], assignees: List[str]) -> None:
+    """Raise when the issue, with no claim label, carries a claim made without one and ``--force`` was not given
+    (design D3 step 4); nothing has been written at this point."""
+    number = args.issue_number
+    if args.force or not carries_legacy_claim(labels=labels, assignees=assignees, in_progress_label=LABEL_IN_PROGRESS):
+        return
+    raise GitHubAPIError(
+        message=(
+            f"Issue #{number} carries a claim made without a claim label ('{LABEL_IN_PROGRESS}' label and/or an "
+            f"assignee: labels={labels}, assignees={assignees}) and no claim label "
+            f"{claim_label_name(issue_number=number)} exists — not starting; nothing was written. "
+            f"Pass {OPTION_FORCE} only to deliberately take it over."
+        ),
+        details={FIELD_NUMBER: number, FIELD_LABELS: labels, FIELD_ASSIGNEES: assignees},
+    )
+
+
+def _acquire_claim_label(*, transport: Transport, owner: str, repo: str, issue_number: int, claimer: Claimer) -> None:
+    """Create the claim label for ``claimer`` (design D3 step 5). On any error, read it once more: naming ``claimer``
+    it was acquired (the create's answer was lost); naming another claimer, or none, the race was lost and the start is
+    refused; absent, the create's own error is raised."""
+    try:
+        _create_claim_label(transport=transport, owner=owner, repo=repo, issue_number=issue_number, claimer=claimer)
+    except GitHubAPIError as create_error:
+        label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=issue_number)
+        if label is None:
+            raise create_error
+        if label.holder != claimer:
+            raise GitHubAPIError(
+                message=(
+                    f"Issue #{issue_number} was claimed by another start: creating its claim label {label.name} "
+                    f"failed ({create_error}) and a re-read shows it names {_holder_text(label=label)}, not this "
+                    f"claimer ({_claimer_text(claimer=claimer)}) — not starting; only the refused create was sent."
+                ),
+                details=_label_details(issue_number=issue_number, label=label),
+            ) from create_error
+        logger.warning(
+            "Creating claim label %s answered an error (%s), but a re-read shows it names this claimer: acquired.",
+            label.name,
+            create_error,
+        )
+
+
+def _verify_claim(
+    *, transport: Transport, owner: str, repo: str, issue_number: int, claimer: Claimer, me: str
+) -> Dict[str, Any]:
+    """Re-read the issue and the claim label (design D3 step 8) and return the issue; raise unless the issue carries
+    the ``in-progress`` label and ``me``'s assignment and the claim label names ``claimer``."""
+    verified = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=issue_number)
+    label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=issue_number)
+    labels_after = _label_names(issue=verified)
+    assignees_after = _assignee_logins(issue=verified)
+    if LABEL_IN_PROGRESS in labels_after and me in assignees_after and label is not None and label.holder == claimer:
+        return verified
+    shown = "absent" if label is None else f"naming {_holder_text(label=label)}"
+    raise GitHubAPIError(
+        message=(
+            f"Claim on issue #{issue_number} did NOT land: re-read shows labels={labels_after}, "
+            f"assignees={assignees_after}, claim label {claim_label_name(issue_number=issue_number)} {shown} "
+            f"(expected '{LABEL_IN_PROGRESS}', '{me}' and the claim label naming {_claimer_text(claimer=claimer)}). "
+            "Do NOT start work on an unverified claim."
+        ),
+        details={
+            FIELD_NUMBER: issue_number,
+            FIELD_LABELS: labels_after,
+            FIELD_ASSIGNEES: assignees_after,
+            KEY_CLAIM_LABEL: None if label is None else label.description,
+            KEY_VERIFIED: False,
+        },
+    )
 
 
 def cmd_start_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
-    """Claim the issue: refuse one that is not open or is held by another, add the label and assign the working
-    identity where not yet done, then raise unless a fresh re-read shows both; print the verified verdict."""
+    """Claim the issue (design D3): refuse one that is not open, assigned to another login, held by another claimer's
+    claim label, or carrying a claim made without one; create the claim label and post the claim record when it is
+    absent; add the label and assign the working identity where not yet done; then raise unless a fresh re-read shows
+    all three; print the verified verdict."""
     number = args.issue_number
     issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
     state = issue.get(FIELD_STATE)
@@ -277,49 +609,67 @@ def cmd_start_issue(*, transport: Transport, owner: str, repo: str, args: argpar
             message=f"Issue #{number} is not open (state={state}) — refusing to claim work that is not outstanding.",
             details={FIELD_NUMBER: number, FIELD_STATE: state},
         )
+    claimer = resolve_claimer(host=args.host, run_id=args.run_id)
     me = _authenticated_login(transport=transport)
     labels_before = _label_names(issue=issue)
     assignees_before = _assignee_logins(issue=issue)
-    _refuse_foreign_or_strict_claim(args=args, labels=labels_before, assignees=assignees_before, me=me)
+    _refuse_another_assignee(args=args, assignees=assignees_before, me=me)
+    label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=number)
+    if label is None:
+        _refuse_legacy_claim(args=args, labels=labels_before, assignees=assignees_before)
+        _acquire_claim_label(transport=transport, owner=owner, repo=repo, issue_number=number, claimer=claimer)
+        _post_claim_record(transport=transport, owner=owner, repo=repo, issue_number=number, claimer=claimer)
+    else:
+        _refuse_held_claim_label(args=args, label=label, claimer=claimer)
     if LABEL_IN_PROGRESS not in labels_before:
         _add_labels(transport=transport, owner=owner, repo=repo, issue_number=number, labels=[LABEL_IN_PROGRESS])
     if me not in assignees_before:
         _add_assignees(transport=transport, owner=owner, repo=repo, issue_number=number, assignees=[me])
-    verified = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
-    labels_after = _label_names(issue=verified)
-    assignees_after = _assignee_logins(issue=verified)
-    if LABEL_IN_PROGRESS not in labels_after or me not in assignees_after:
-        raise GitHubAPIError(
-            message=(
-                f"Claim on issue #{number} did NOT land: re-read shows labels={labels_after}, "
-                f"assignees={assignees_after} (expected '{LABEL_IN_PROGRESS}' and '{me}'). "
-                "Do NOT start work on an unverified claim."
-            ),
-            details={
-                FIELD_NUMBER: number,
-                FIELD_LABELS: labels_after,
-                FIELD_ASSIGNEES: assignees_after,
-                KEY_VERIFIED: False,
-            },
-        )
+    verified = _verify_claim(transport=transport, owner=owner, repo=repo, issue_number=number, claimer=claimer, me=me)
     print_json(
         value={
             FIELD_NUMBER: number,
             FIELD_STATE: state,
-            FIELD_LABELS: labels_after,
-            FIELD_ASSIGNEES: assignees_after,
+            FIELD_LABELS: _label_names(issue=verified),
+            FIELD_ASSIGNEES: _assignee_logins(issue=verified),
             KEY_CLAIMED: True,
             KEY_VERIFIED: True,
         }
     )
 
 
-def cmd_release_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
-    """Drop the ``in-progress`` label (one ``issues/remove-label``, every other label untouched) and your own
-    assignment, and print the release verdict, its labels those the ``DELETE`` answers; an issue with neither to drop
-    is reported and not written."""
+def _print_release_verdict(*, issue_number: int, labels: List[str], claimed: bool, unassigned: List[str]) -> None:
+    """The release verdict: the issue's labels, whether a claim label remains, and the logins unassigned."""
+    print_json(
+        value={FIELD_NUMBER: issue_number, FIELD_LABELS: labels, KEY_CLAIMED: claimed, KEY_UNASSIGNED: unassigned}
+    )
+
+
+def _release_retires(*, args: argparse.Namespace, label: ClaimLabel) -> bool:
+    """Whether this release retires ``label`` (design D4): with ``--claim-host H``, when it names host H whatever its
+    run (``--host`` and ``--run-id`` not read); plainly, when it names this claimer, the release being refused with
+    nothing written when it names another claimer or none."""
+    if args.claim_host is not None:
+        holder = label.holder
+        return holder is not None and holder.host == args.claim_host
     number = args.issue_number
-    issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
+    claimer = resolve_claimer(host=args.host, run_id=args.run_id)
+    if label.holder != claimer:
+        raise GitHubAPIError(
+            message=(
+                f"Issue #{number}'s claim label {label.name} names {_holder_text(label=label)}, not this claimer "
+                f"({_claimer_text(claimer=claimer)}) — not releasing; nothing was written; "
+                f"{_retire_hint(issue_number=number, label=label)}."
+            ),
+            details=_label_details(issue_number=number, label=label),
+        )
+    return True
+
+
+def _clear_issue(*, transport: Transport, owner: str, repo: str, issue_number: int, issue: Mapping[str, Any]) -> None:
+    """The release's issue step: drop the ``in-progress`` label (one ``issues/remove-label``, every other label
+    untouched) and your own assignment, and print the release verdict, its labels those the ``DELETE`` answers; an
+    issue with neither to drop is reported and not written."""
     before = _label_names(issue=issue)
     assignees = _assignee_logins(issue=issue)
     mine: List[str] = []
@@ -327,21 +677,43 @@ def cmd_release_issue(*, transport: Transport, owner: str, repo: str, args: argp
         me = _authenticated_login(transport=transport)
         mine = [login for login in assignees if login == me]
     if LABEL_IN_PROGRESS not in before and not mine:
-        print_json(value={FIELD_NUMBER: number, FIELD_LABELS: before, KEY_CLAIMED: False, KEY_UNASSIGNED: []})
+        _print_release_verdict(issue_number=issue_number, labels=before, claimed=False, unassigned=[])
         return
     after = before
     if LABEL_IN_PROGRESS in before:
         remaining = _remove_label(
-            transport=transport, owner=owner, repo=repo, issue_number=number, name=LABEL_IN_PROGRESS
+            transport=transport, owner=owner, repo=repo, issue_number=issue_number, name=LABEL_IN_PROGRESS
         )
         if not isinstance(remaining, list):
             raise GitHubAPIError(
-                message=f"Unexpected label payload for #{number}: not a JSON array.", details=remaining
+                message=f"Unexpected label payload for #{issue_number}: not a JSON array.", details=remaining
             )
         after = _names_of(labels=remaining)
     if mine:
-        _remove_assignees(transport=transport, owner=owner, repo=repo, issue_number=number, assignees=mine)
-    print_json(value={FIELD_NUMBER: number, FIELD_LABELS: after, KEY_CLAIMED: False, KEY_UNASSIGNED: mine})
+        _remove_assignees(transport=transport, owner=owner, repo=repo, issue_number=issue_number, assignees=mine)
+    _print_release_verdict(issue_number=issue_number, labels=after, claimed=False, unassigned=mine)
+
+
+def cmd_release_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
+    """Release the claim (design D4): read the claim label, then the issue. A claim label this release retires (its
+    own claimer's, or with ``--claim-host H`` host H's) is retired first, then the issue is cleared, unless the retire
+    answers ``404`` (another release retired it and clears the issue): then nothing more is written. A plain release
+    refuses another claimer's claim label; ``--claim-host`` writes nothing when it retires none. With no claim label,
+    a plain release clears the issue."""
+    number = args.issue_number
+    label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=number)
+    issue = _fetch_issue(transport=transport, owner=owner, repo=repo, issue_number=number)
+    if label is not None:
+        if not _release_retires(args=args, label=label):
+            _print_release_verdict(issue_number=number, labels=_label_names(issue=issue), claimed=True, unassigned=[])
+            return
+        if not _retire_claim_label(transport=transport, owner=owner, repo=repo, issue_number=number):
+            _print_release_verdict(issue_number=number, labels=_label_names(issue=issue), claimed=False, unassigned=[])
+            return
+    elif args.claim_host is not None:
+        _print_release_verdict(issue_number=number, labels=_label_names(issue=issue), claimed=False, unassigned=[])
+        return
+    _clear_issue(transport=transport, owner=owner, repo=repo, issue_number=number, issue=issue)
 
 
 def cmd_label_add(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
@@ -375,23 +747,30 @@ def cmd_assign(*, transport: Transport, owner: str, repo: str, args: argparse.Na
 
 
 def _add_issue_number_argument(*, parser: argparse.ArgumentParser) -> None:
-    """The bare ``issue_number`` positional of ``claim-check`` and ``release-issue``."""
+    """The bare ``issue_number`` positional, all of ``claim-check``'s arguments."""
     parser.add_argument(ARG_ISSUE_NUMBER, type=int)
 
 
+def _add_claimer_arguments(*, parser: argparse.ArgumentParser) -> None:
+    """``--host`` and ``--run-id`` (issue #101 design D8): defaulting to ``None``, which no ``type`` sees, so the
+    handler resolves the defaults (``resolve_claimer``) and no parser's shape depends on the machine."""
+    parser.add_argument(OPTION_HOST, type=claimer_host, default=None, help=HOST_HELP)
+    parser.add_argument(OPTION_RUN_ID, type=claimer_run, default=None, help=RUN_ID_HELP)
+
+
 def _add_start_issue_arguments(*, parser: argparse.ArgumentParser) -> None:
-    """``start-issue``'s arguments (the fork's ``_add_start_issue_arguments``)."""
+    """``start-issue``'s arguments (the fork's ``_add_start_issue_arguments``), and the claimer's."""
     _add_issue_number_argument(parser=parser)
-    parser.add_argument(
-        OPTION_FORCE,
-        action=ACTION_STORE_TRUE,
-        help="Claim even when another worker holds it (deliberate take-over; refused without this)",
-    )
-    parser.add_argument(
-        OPTION_STRICT,
-        action=ACTION_STORE_TRUE,
-        help="Also refuse a claim that is ALREADY YOURS, demanding a fresh acquisition (as on claim-issue)",
-    )
+    parser.add_argument(OPTION_FORCE, action=ACTION_STORE_TRUE, help=FORCE_HELP)
+    parser.add_argument(OPTION_STRICT, action=ACTION_STORE_TRUE, help=STRICT_HELP)
+    _add_claimer_arguments(parser=parser)
+
+
+def _add_release_issue_arguments(*, parser: argparse.ArgumentParser) -> None:
+    """``release-issue``'s arguments: the fork's bare ``issue_number``, the claimer's, and ``--claim-host``."""
+    _add_issue_number_argument(parser=parser)
+    _add_claimer_arguments(parser=parser)
+    parser.add_argument(OPTION_CLAIM_HOST, type=claimer_host, default=None, help=CLAIM_HOST_HELP)
 
 
 def _add_label_add_arguments(*, parser: argparse.ArgumentParser) -> None:
@@ -452,7 +831,7 @@ CLAIM_SUBCOMMANDS: Tuple[ClaimSubcommand, ...] = (
         nested_name=CMD_ISSUE_GROUP_RELEASE,
         flat_help=RELEASE_ISSUE_HELP,
         nested_help=RELEASE_ALIAS_HELP,
-        add_arguments=_add_issue_number_argument,
+        add_arguments=_add_release_issue_arguments,
         handler=cmd_release_issue,
     ),
     ClaimSubcommand(
