@@ -1,0 +1,55 @@
+# tasks: T2 (wave 2 red: the lock-pair rows against the unchanged module)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [17 items]
+
+..........FFFFF..                                                        [100%]
+================================== FAILURES ===================================
+________________ test_the_lock_pair_is_public_and_keyword_only ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:788: in test_the_lock_pair_is_public_and_keyword_only
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+________________ test_try_lock_on_windows_uses_msvcrt_locking _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:798: in test_try_lock_on_windows_uses_msvcrt_locking
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+__________________ test_try_lock_elsewhere_uses_fcntl_flock ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:815: in test_try_lock_elsewhere_uses_fcntl_flock
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+______________ test_the_slots_and_holders_lock_through_the_pair _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:834: in test_the_slots_and_holders_lock_through_the_pair
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+______________ test_a_held_lock_refuses_another_process_at_once _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:864: in test_a_held_lock_refuses_another_process_at_once
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_lock_pair_is_public_and_keyword_only
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_on_windows_uses_msvcrt_locking
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_elsewhere_uses_fcntl_flock
+FAILED src/payload/test/test_suite_semaphore.py::test_the_slots_and_holders_lock_through_the_pair
+FAILED src/payload/test/test_suite_semaphore.py::test_a_held_lock_refuses_another_process_at_once
+======================== 5 failed, 12 passed in 6.89s =========================
+exit=1

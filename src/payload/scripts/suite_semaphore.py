@@ -26,6 +26,10 @@ USAGE
     python scripts/suite_semaphore.py status          # who holds which slot
     python scripts/suite_semaphore.py selftest        # prove the exclusion works on this host
 
+    from suite_semaphore import try_lock, unlock      # the non-blocking cross-platform lock any host lock reuses
+    The pair locks the first byte of an open file: msvcrt.locking on Windows, fcntl.flock elsewhere. On Windows
+    that lock is mandatory for other handles, so lock only a dedicated lock file, never a file another process reads.
+
 THE CAP
     max(1, cpu_count // 4) slots by default — 2 on an 8-vCPU host — matching run_tests.py's per-process
     worker bound, so the two together allow about one pytest worker per two vCPUs machine-wide. Override with
@@ -90,8 +94,12 @@ def configured_cap(lock_dir: Path, cpu_count: int | None = None) -> int:
     return int(text) if text.isdecimal() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count)
 
 
-def _try_lock(fd: int) -> bool:
-    """One non-blocking attempt on the first byte of the open file; False when another process holds it."""
+def try_lock(*, fd: int) -> bool:
+    """One non-blocking attempt on the first byte of the open file; False when another process holds it.
+
+    Public, so every host-wide lock reuses this one cross-platform primitive. On Windows the lock is mandatory for
+    other handles, so lock only a dedicated lock file, never a file another process reads.
+    """
     if sys.platform == "win32":
         import msvcrt  # noqa: PLC0415 — platform-conditional
 
@@ -110,7 +118,8 @@ def _try_lock(fd: int) -> bool:
     return True
 
 
-def _unlock(fd: int) -> None:
+def unlock(*, fd: int) -> None:
+    """Release the first byte that try_lock took; an OSError (nothing held) is swallowed."""
     if sys.platform == "win32":
         import msvcrt  # noqa: PLC0415
 
@@ -159,7 +168,7 @@ class SuiteSlot:
         self.lock_dir.mkdir(parents=True, exist_ok=True)
         for index in range(self.cap):
             fd = os.open(str(self._lock_path(index)), os.O_RDWR | os.O_CREAT)
-            if _try_lock(fd):
+            if try_lock(fd=fd):
                 self.index, self._fd = index, fd
                 self._write_info(index)
                 return True
@@ -198,7 +207,7 @@ class SuiteSlot:
                 self._info_path(index).unlink()
         except OSError:
             pass
-        _unlock(fd)
+        unlock(fd=fd)
         os.close(fd)
 
     def __enter__(self) -> "SuiteSlot":
@@ -241,8 +250,8 @@ def holders(lock_dir: Path, cap: int) -> list[tuple[int, dict | None]]:
             continue
         fd = os.open(str(lock_path), os.O_RDWR | os.O_CREAT)
         try:
-            if _try_lock(fd):
-                _unlock(fd)
+            if try_lock(fd=fd):
+                unlock(fd=fd)
                 result.append((index, None))
                 continue
         finally:

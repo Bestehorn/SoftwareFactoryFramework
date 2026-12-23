@@ -10,11 +10,17 @@ Isolation: every lock directory lives under ``tmp_path``. An autouse fixture rep
 ``sys.executable`` run through ``subprocess.run`` within ``CHILD_TIMEOUT_SECONDS``. The waiter's rhythm is asserted
 under a fake clock with scripted refusals, so no test sleeps through a poll interval.
 
+The lock-pair rows (AC-3.1 to AC-3.4, AC-4.1, AC-5.4) read ``try_lock`` and ``unlock`` only after asserting that the
+module defines them. Both platform branches are asserted on every platform: a fake ``msvcrt`` and a fake ``fcntl``
+sit in ``sys.modules`` while ``sys.platform`` is patched, and only for the calls under test. The AC-4.1 child is
+started with ``Popen``, gives up by itself at ``CHILD_TIMEOUT_SECONDS``, and is killed and reaped in a ``finally``.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_suite_semaphore.py``.
 """
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import importlib.util
 import inspect
@@ -28,7 +34,7 @@ from collections.abc import Callable, Iterator, Sequence
 from datetime import datetime
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import Any, get_type_hints
 
 import pytest
 
@@ -171,6 +177,85 @@ EVENT_WRITE = "write"
 EVENT_FLUSH = "flush"
 EVENT_SLEEP = "sleep"
 
+#: AC-3.1: the public lock pair, the private pair it replaces, and the signature both share.
+ATTRIBUTE_TRY_LOCK = "try_lock"
+ATTRIBUTE_UNLOCK = "unlock"
+LOCK_PAIR: tuple[str, ...] = (ATTRIBUTE_TRY_LOCK, ATTRIBUTE_UNLOCK)
+PRIVATE_LOCK_PAIR: tuple[str, ...] = ("_try_lock", "_unlock")
+PARAMETER_FD = "fd"
+RETURN_HINT = "return"
+EXPECTED_LOCK_PAIR_PARAMETERS: tuple[tuple[str, object, object], ...] = ((PARAMETER_FD, KEYWORD_ONLY, EMPTY),)
+EXPECTED_LOCK_PAIR_HINTS: dict[str, dict[str, object]] = {
+    ATTRIBUTE_TRY_LOCK: {PARAMETER_FD: int, RETURN_HINT: bool},
+    ATTRIBUTE_UNLOCK: {PARAMETER_FD: int, RETURN_HINT: type(None)},
+}
+
+#: AC-3.2, AC-3.3, AC-5.4: the platform seam, `sys.platform` and the lock module the pair imports at each call.
+ATTRIBUTE_PLATFORM = "platform"
+PLATFORM_WINDOWS = "win32"
+#: `sys.platform` values other than Windows; each one takes the `fcntl` branch.
+OTHER_PLATFORMS: tuple[str, ...] = ("linux", "darwin", "cygwin")
+MSVCRT_MODULE = "msvcrt"
+FCNTL_MODULE = "fcntl"
+#: The fakes' flag values. None equals the real module's value, so a literal written in place of the constant fails.
+FAKE_LK_UNLCK = 100
+FAKE_LK_LOCK = 101
+FAKE_LK_NBLCK = 102
+FAKE_LK_RLCK = 103
+FAKE_LK_NBRLCK = 104
+FAKE_LOCK_SH = 0x100
+FAKE_LOCK_EX = 0x200
+FAKE_LOCK_NB = 0x400
+FAKE_LOCK_UN = 0x800
+FAKE_REFUSAL = "the fake lock module refuses this call"
+LOCKED_BYTES = 1
+LOCK_START = 0
+PAIR_LOCK_FILENAME = "pair.lock"
+#: The probe lock file's content, and the offset past its start that its descriptor is moved to before each call.
+PAST_START_CONTENT = b"bytes before and after the locked one"
+PAST_START_POSITION = 5
+#: `try_lock` and then `unlock`, each with the fake accepting and then refusing: taken, refused, and two unlocks
+#: that return None whether or not the fake raises.
+EXPECTED_PAIR_OUTCOMES: tuple[object, ...] = (True, False, None, None)
+
+#: AC-3.4: the calls only the pair may make, and the owner of a call made outside every function.
+LOCK_CALL_NAMES = frozenset({"locking", "flock"})
+MODULE_LEVEL_OWNER = "<module>"
+EXPECTED_LOCK_CALL_OWNERS = frozenset((owner, callee) for owner in LOCK_PAIR for callee in LOCK_CALL_NAMES)
+
+#: AC-4.1: another process's refusal returns within this bound. It is below the one-second retry period documented
+#: for `msvcrt.LK_LOCK`, so a blocking Windows lock fails the row; a blocking `flock` never prints at all.
+NON_BLOCKING_BOUND_SECONDS = 0.5
+RELEASE_FILENAME = "parent-unlocked.signal"
+PROBE_STDOUT_FILENAME = "probe.stdout"
+PROBE_STDERR_FILENAME = "probe.stderr"
+PROBE_LOCKED = "locked"
+PROBE_SECONDS = "seconds"
+PROBE_LINES = 2
+#: The AC-4.1 child. argv: the scripts directory, the lock file, the release file, its bound in seconds. It times one
+#: `try_lock` on the held file and prints the result, waits (bounded) for the release file, then prints one more.
+HELD_LOCK_PROBE = "\n".join(
+    (
+        "import json, os, sys, time",
+        "from pathlib import Path",
+        "sys.path.insert(0, sys.argv[1])",
+        "import suite_semaphore",
+        "fd = os.open(sys.argv[2], os.O_RDWR | os.O_CREAT)",
+        "started = time.monotonic()",
+        "locked = suite_semaphore.try_lock(fd=fd)",
+        "seconds = time.monotonic() - started",
+        f"print(json.dumps({{{PROBE_LOCKED!r}: locked, {PROBE_SECONDS!r}: seconds}}), flush=True)",
+        "deadline = time.monotonic() + float(sys.argv[4])",
+        "while not Path(sys.argv[3]).exists() and time.monotonic() < deadline:",
+        f"    time.sleep({WAIT_POLL_SECONDS!r})",
+        "locked = suite_semaphore.try_lock(fd=fd)",
+        f"print(json.dumps({{{PROBE_LOCKED!r}: locked}}), flush=True)",
+        "if locked:",
+        "    suite_semaphore.unlock(fd=fd)",
+        "os.close(fd)",
+    )
+)
+
 
 # ---------------------------------------------------------------------------------------------------------
 # Helpers
@@ -307,6 +392,165 @@ def _resolve(*, dotted: str) -> Any:
     for part in dotted.split("."):
         target = getattr(target, part)
     return target
+
+
+class FakeLockModule(ModuleType):
+    """A platform lock module for `sys.modules`: it records every lock call, and raises `OSError` while `refusing`."""
+
+    def __init__(self, *, name: str) -> None:
+        super().__init__(name=name)
+        self.calls: list[tuple[int, ...]] = []
+        self.refusing = False
+
+    def _record(self, *, call: tuple[int, ...]) -> None:
+        self.calls.append(call)
+        if self.refusing:
+            raise OSError(FAKE_REFUSAL)
+
+
+class FakeMsvcrt(FakeLockModule):
+    """`msvcrt` for the Windows branch: `locking` records (fd, mode, nbytes, the descriptor's position at the call)."""
+
+    LK_UNLCK = FAKE_LK_UNLCK
+    LK_LOCK = FAKE_LK_LOCK
+    LK_NBLCK = FAKE_LK_NBLCK
+    LK_RLCK = FAKE_LK_RLCK
+    LK_NBRLCK = FAKE_LK_NBRLCK
+
+    def __init__(self) -> None:
+        super().__init__(name=MSVCRT_MODULE)
+
+    def locking(self, fd: int, mode: int, nbytes: int, /) -> None:
+        self._record(call=(fd, mode, nbytes, os.lseek(fd, 0, os.SEEK_CUR)))
+
+
+class FakeFcntl(FakeLockModule):
+    """`fcntl` for every other platform: `flock` records (fd, operation)."""
+
+    LOCK_SH = FAKE_LOCK_SH
+    LOCK_EX = FAKE_LOCK_EX
+    LOCK_NB = FAKE_LOCK_NB
+    LOCK_UN = FAKE_LOCK_UN
+
+    def __init__(self) -> None:
+        super().__init__(name=FCNTL_MODULE)
+
+    def flock(self, fd: int, operation: int, /) -> None:
+        self._record(call=(fd, operation))
+
+
+def _inject_lock_modules(*, patch: pytest.MonkeyPatch, platform: str) -> tuple[FakeMsvcrt, FakeFcntl]:
+    """Both fakes in `sys.modules`, and `sys.platform` set to `platform`, until `patch` is undone."""
+    msvcrt, fcntl = FakeMsvcrt(), FakeFcntl()
+    patch.setitem(dic=sys.modules, name=MSVCRT_MODULE, value=msvcrt)
+    patch.setitem(dic=sys.modules, name=FCNTL_MODULE, value=fcntl)
+    patch.setattr(target=sys, name=ATTRIBUTE_PLATFORM, value=platform)
+    return msvcrt, fcntl
+
+
+def _past_start_descriptor(*, path: Path) -> int:
+    """A real read-write descriptor on a new file at `path`, which holds enough bytes to sit past its start."""
+    fd = os.open(path=str(path), flags=os.O_RDWR | os.O_CREAT)
+    os.write(fd, PAST_START_CONTENT)
+    return fd
+
+
+def _exercise_the_pair(*, fake: FakeLockModule, fd: int) -> tuple[object, ...]:
+    """`try_lock`, then `unlock`, on `fd`: each with `fake` accepting and then refusing, and with `fd` moved past its
+    start before every call. Returns each call's result, or the `OSError` that escaped it."""
+    outcomes: list[object] = []
+    for call in (semaphore.try_lock, semaphore.unlock):
+        for refusing in (False, True):
+            fake.refusing = refusing
+            os.lseek(fd, PAST_START_POSITION, os.SEEK_SET)
+            try:
+                outcomes.append(call(fd=fd))
+            except OSError as error:
+                outcomes.append(error)
+    fake.refusing = False
+    return tuple(outcomes)
+
+
+class LockPairSpy:
+    """Stands in for the module's `try_lock` and `unlock`: each call is recorded as (name, fd, result) and delegated
+    to the real function. Both take `fd` by keyword only, as the pair does, so a positional call fails."""
+
+    def __init__(self, *, try_lock: Callable[..., Any], unlock: Callable[..., Any]) -> None:
+        self.real_try_lock = try_lock
+        self.real_unlock = unlock
+        self.calls: list[tuple[str, int, object]] = []
+
+    def try_lock(self, *, fd: int) -> bool:
+        locked = self.real_try_lock(fd=fd)
+        self.calls.append((ATTRIBUTE_TRY_LOCK, fd, locked))
+        return locked
+
+    def unlock(self, *, fd: int) -> None:
+        self.calls.append((ATTRIBUTE_UNLOCK, fd, self.real_unlock(fd=fd)))
+
+    def take(self) -> list[tuple[str, int, object]]:
+        """The calls recorded since the previous `take`."""
+        taken, self.calls = self.calls, []
+        return taken
+
+
+def _spy_on_the_lock_pair(*, monkeypatch: pytest.MonkeyPatch) -> LockPairSpy:
+    """Replaces the module's `try_lock` and `unlock` with a spy on the real pair until the test ends."""
+    spy = LockPairSpy(try_lock=semaphore.try_lock, unlock=semaphore.unlock)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_TRY_LOCK, value=spy.try_lock)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_UNLOCK, value=spy.unlock)
+    return spy
+
+
+def _callee_name(*, func: ast.expr) -> str | None:
+    """The called name: `x` for `x(...)` and for `m.x(...)`; None for any other callee."""
+    if isinstance(func, ast.Attribute):
+        return func.attr
+    if isinstance(func, ast.Name):
+        return func.id
+    return None
+
+
+def _lock_call_owners(*, source: str) -> set[tuple[str, str]]:
+    """(the innermost enclosing function, the callee) for every call of a `LOCK_CALL_NAMES` name in `source`."""
+    owners: set[tuple[str, str]] = set()
+    pending: list[tuple[ast.AST, str]] = [(ast.parse(source=source, filename=str(SCRIPT)), MODULE_LEVEL_OWNER)]
+    while pending:
+        node, owner = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            owner = node.name
+        if isinstance(node, ast.Call):
+            callee = _callee_name(func=node.func)
+            if callee is not None and callee in LOCK_CALL_NAMES:
+                owners.add((owner, callee))
+        pending.extend((child, owner) for child in ast.iter_child_nodes(node))
+    return owners
+
+
+@contextlib.contextmanager
+def _spawned(
+    *, args: Sequence[str], cwd: Path, stdout_path: Path, stderr_path: Path
+) -> Iterator[subprocess.Popen[bytes]]:
+    """`sys.executable` with `args`, running, its output going to the two files. On exit a child still running is
+    killed, and the child is reaped within `CHILD_TIMEOUT_SECONDS`."""
+    with stdout_path.open(mode="wb") as stdout, stderr_path.open(mode="wb") as stderr:
+        child = subprocess.Popen(args=[sys.executable, *args], stdout=stdout, stderr=stderr, cwd=cwd)
+        try:
+            yield child
+        finally:
+            if child.poll() is None:
+                child.kill()
+            child.wait(timeout=CHILD_TIMEOUT_SECONDS)
+
+
+def _text(*, path: Path) -> str:
+    """A child's output file, read whatever bytes it holds."""
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
+def _complete_lines(*, path: Path) -> list[str]:
+    """The lines of `path` that end in a line break; a line still being written is left out."""
+    return _text(path=path).split("\n")[:-1]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -532,3 +776,121 @@ def test_run_tests_imports_suite_slot(tmp_path: Path) -> None:
     assert probe[PROBE_ERROR] == "", probe[PROBE_ERROR]
     assert probe[PROBE_SAME] is True, "run_tests.suite_slot is not suite_semaphore.suite_slot"
     assert Path(probe[PROBE_SOURCE]).resolve() == SCRIPT
+
+
+# ---------------------------------------------------------------------------------------------------------
+# AC-3.1 to AC-3.4, AC-4.1, AC-5.4: the public lock pair
+# ---------------------------------------------------------------------------------------------------------
+
+
+def test_the_lock_pair_is_public_and_keyword_only() -> None:
+    for name in LOCK_PAIR:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+        function = getattr(semaphore, name)
+        assert _parameters(function=function) == EXPECTED_LOCK_PAIR_PARAMETERS, name
+        assert get_type_hints(obj=function) == EXPECTED_LOCK_PAIR_HINTS[name], name
+    for name in PRIVATE_LOCK_PAIR:
+        assert not hasattr(semaphore, name), f"suite_semaphore still defines {name}"
+
+
+def test_try_lock_on_windows_uses_msvcrt_locking(tmp_path: Path) -> None:
+    for name in LOCK_PAIR:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+    fd = _past_start_descriptor(path=tmp_path / PAIR_LOCK_FILENAME)
+    try:
+        with pytest.MonkeyPatch.context() as patch:
+            msvcrt, fcntl = _inject_lock_modules(patch=patch, platform=PLATFORM_WINDOWS)
+            outcomes = _exercise_the_pair(fake=msvcrt, fd=fd)
+    finally:
+        os.close(fd=fd)
+    lock = (fd, FAKE_LK_NBLCK, LOCKED_BYTES, LOCK_START)
+    unlock = (fd, FAKE_LK_UNLCK, LOCKED_BYTES, LOCK_START)
+    assert outcomes == EXPECTED_PAIR_OUTCOMES
+    assert msvcrt.calls == [lock, lock, unlock, unlock]
+    assert fcntl.calls == [], "the Windows branch called fcntl"
+
+
+def test_try_lock_elsewhere_uses_fcntl_flock(tmp_path: Path) -> None:
+    for name in LOCK_PAIR:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+    observed: dict[str, tuple[tuple[object, ...], list[tuple[int, ...]], list[tuple[int, ...]]]] = {}
+    fd = _past_start_descriptor(path=tmp_path / PAIR_LOCK_FILENAME)
+    try:
+        for platform in OTHER_PLATFORMS:
+            with pytest.MonkeyPatch.context() as patch:
+                msvcrt, fcntl = _inject_lock_modules(patch=patch, platform=platform)
+                outcomes = _exercise_the_pair(fake=fcntl, fd=fd)
+            observed[platform] = (outcomes, fcntl.calls, msvcrt.calls)
+    finally:
+        os.close(fd=fd)
+    lock = (fd, FAKE_LOCK_EX | FAKE_LOCK_NB)
+    unlock = (fd, FAKE_LOCK_UN)
+    for platform in OTHER_PLATFORMS:
+        assert observed[platform] == (EXPECTED_PAIR_OUTCOMES, [lock, lock, unlock, unlock], []), platform
+
+
+def test_the_slots_and_holders_lock_through_the_pair(monkeypatch: pytest.MonkeyPatch, lock_dir: Path) -> None:
+    for name in LOCK_PAIR:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+    owners = _lock_call_owners(source=SCRIPT.read_text(encoding="utf-8"))
+    assert owners == EXPECTED_LOCK_CALL_OWNERS, "msvcrt.locking or fcntl.flock is called outside try_lock and unlock"
+    spy = _spy_on_the_lock_pair(monkeypatch=monkeypatch)
+    slot = semaphore.SuiteSlot(label=SLOT_LABEL, lock_dir=lock_dir, cap=1)
+    try:
+        acquired = slot.try_acquire()
+        acquire_calls = spy.take()
+        held = semaphore.holders(lock_dir=lock_dir, cap=1)
+        held_probe_calls = spy.take()
+    finally:
+        slot.release()
+    release_calls = spy.take()
+    free = semaphore.holders(lock_dir=lock_dir, cap=1)
+    free_probe_calls = spy.take()
+    assert acquired is True
+    assert [(call, result) for call, _, result in acquire_calls] == [(ATTRIBUTE_TRY_LOCK, True)], "try_acquire"
+    assert held[0][1] is not None, "holders did not see the held slot"
+    assert [(call, result) for call, _, result in held_probe_calls] == [(ATTRIBUTE_TRY_LOCK, False)], "holders, held"
+    assert release_calls == [(ATTRIBUTE_UNLOCK, acquire_calls[0][1], None)], "release"
+    assert free == [(0, None)]
+    assert [(call, result) for call, _, result in free_probe_calls] == [
+        (ATTRIBUTE_TRY_LOCK, True),
+        (ATTRIBUTE_UNLOCK, None),
+    ], "holders, free"
+    assert len({fd for _, fd, _ in free_probe_calls}) == 1, "holders unlocked a descriptor other than the one it locked"
+
+
+def test_a_held_lock_refuses_another_process_at_once(tmp_path: Path) -> None:
+    for name in LOCK_PAIR:
+        assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+    lock_path, release = tmp_path / PAIR_LOCK_FILENAME, tmp_path / RELEASE_FILENAME
+    stdout_path, stderr_path = tmp_path / PROBE_STDOUT_FILENAME, tmp_path / PROBE_STDERR_FILENAME
+    args = [
+        PYTHON_PROGRAM_FLAG,
+        HELD_LOCK_PROBE,
+        str(SCRIPTS_DIR),
+        str(lock_path),
+        str(release),
+        str(CHILD_TIMEOUT_SECONDS),
+    ]
+    fd = os.open(path=str(lock_path), flags=os.O_RDWR | os.O_CREAT)
+    try:
+        assert semaphore.try_lock(fd=fd) is True, "the parent could not take a free lock"
+        with _spawned(args=args, cwd=tmp_path, stdout_path=stdout_path, stderr_path=stderr_path) as child:
+            _wait_until(
+                condition=lambda: bool(_complete_lines(path=stdout_path)) or child.poll() is not None,
+                what="the child's first try_lock",
+            )
+            first = _complete_lines(path=stdout_path)
+            assert first, f"the child exited {child.poll()} before printing: {_text(path=stderr_path)}"
+            refused = json.loads(s=first[0])
+            assert refused[PROBE_LOCKED] is False, "another process's try_lock took the held lock"
+            assert refused[PROBE_SECONDS] < NON_BLOCKING_BOUND_SECONDS, f"the refusal took {refused[PROBE_SECONDS]}s"
+            semaphore.unlock(fd=fd)
+            release.touch()
+            exit_code = child.wait(timeout=CHILD_TIMEOUT_SECONDS)
+    finally:
+        os.close(fd=fd)
+    assert exit_code == 0, _text(path=stderr_path)
+    lines = _complete_lines(path=stdout_path)
+    assert len(lines) == PROBE_LINES, lines
+    assert json.loads(s=lines[1]) == {PROBE_LOCKED: True}, "after the unlock, another process was still refused"
