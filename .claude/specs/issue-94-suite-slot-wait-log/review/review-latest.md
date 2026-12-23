@@ -23,3 +23,13 @@ Not applied, with reasons:
 - standards C1 (`pathlib` in place of `os.stat`/`os.replace`): the rule bans `os.path`. The design works on descriptors and goes through the module's `os` seam, so it keeps `os.*` and says why in one sentence.
 - standards C3 (literal keys in `_write_info`): resolved by leaving `_write_info` untouched. It no longer takes `UTC_STAMP_FORMAT`, so this change does not touch the `.info` writer.
 - standards C6 (the public `False` result as a sentinel): rejected. A refused attempt is the ask's own contract (issue AC-4), and the private pair's semantics carry over unchanged under UB-1. It is not an error signal.
+
+## Iteration 2 — delta review of commit 26e9111
+
+| Lane | Verdict | Iteration-1 findings | New A/B |
+|---|---|---|---|
+| test-architect | READY | 13 closed | 0 (1 C, 1 D, applied by the orchestrator) |
+| standards | READY | 6 closed, 3 ruled | 0 |
+| devops | READY | 4 closed | 0 |
+
+The other three lanes were READY at iteration 1, with no material findings. The spec is approved at iteration 2 with 0 A and 0 B. Residuals: design.md § Residuals.

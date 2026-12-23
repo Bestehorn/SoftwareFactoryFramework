@@ -64,7 +64,7 @@ T2 rows fail on their `hasattr` assertions or on a child's exit code, and every 
   - `test_the_lock_pair_is_public_and_keyword_only`.
   - `test_try_lock_on_windows_uses_msvcrt_locking` and `test_try_lock_elsewhere_uses_fcntl_flock`: both run on every
     platform, with the fake module injected as design § Testing Strategy states.
-  - `test_the_slots_holders_and_log_lock_through_the_pair`: the spies see `try_acquire`, `release` and `holders`,
+  - `test_the_slots_and_holders_lock_through_the_pair`: the spies see `try_acquire`, `release` and `holders`,
     plus the AST scan of `SCRIPT`.
   - `test_a_held_lock_refuses_another_process_at_once`: a subprocess row, measured against the test constant
     `NON_BLOCKING_BOUND_SECONDS`.

@@ -26,3 +26,12 @@
 **Evidence:** Grep of the worktree for _try_lock (suite_semaphore.py only); design.md D1 to D6. Brief 7 evidence corrected by the author: the not_installed pattern src/payload/test/test_github_api_*.py covers the comment-marker test, so whether the new test module is installed is the next promotion's call (design.md Residuals).
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md, tasks.md
+
+## DL-004 — 2026-12-23T07:25:35Z — issue-work-orchestrator — phase:SPEC_REVIEW
+
+**Decision:** Start wave 1 (the characterization pins of T1) while the iteration-2 delta review runs.
+**Driver:** parallel-by-default.md; T1 pins only unchanged behaviour (UB-1 to UB-5, AC-5.1, AC-5.2), which no open finding touches.
+**Alternatives considered:** Wait for approval, rejected: idles the run for the review's duration with no risk reduced.
+**Evidence:** review/review-latest.md iteration 1 (no finding changes a UB clause); tasks.md Wave 1.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_suite_semaphore.py

@@ -261,7 +261,8 @@ Example tests, except where marked subprocess.
   - when `waits.jsonl` is a directory, a waited `acquire` still returns slot 0 and a timed-out one still raises
     `SuiteSlotTimeout`; and, with `waits.lock` a directory, a waited `acquire` returns slot 0 and `waits.jsonl` holds
     the record
-  - exactly one warning record from `suite_semaphore` names `waits.jsonl`, and stdout is empty
+  - in each `waits.jsonl`-directory case, exactly one warning record from `suite_semaphore` names `waits.jsonl`,
+    and stdout is empty
   - when `replace` raises, there is one warning naming `waits.jsonl`, and the record is in `waits.jsonl`
 - **AC-1.9:** `__doc__` holds `WAIT LOG`, the three file names (`waits.jsonl` matched where `.1` does not follow it),
   the five fields, the three outcomes and the word `skip`.
@@ -338,7 +339,7 @@ them until K10 (#122).
 | AC-3.1 | `try_lock`, `unlock` | `test_the_lock_pair_is_public_and_keyword_only` |
 | AC-3.2 | `try_lock`, `unlock` | `test_try_lock_on_windows_uses_msvcrt_locking` |
 | AC-3.3 | `try_lock`, `unlock` | `test_try_lock_elsewhere_uses_fcntl_flock` |
-| AC-3.4 | `try_acquire`, `release`, `holders`, `_append_wait_record` | `test_the_slots_holders_and_log_lock_through_the_pair`, `test_appends_lock_waits_lock_and_never_the_log` |
+| AC-3.4 | `try_acquire`, `release`, `holders`, `_append_wait_record` | `test_the_slots_and_holders_lock_through_the_pair`, `test_appends_lock_waits_lock_and_never_the_log` |
 | AC-4.1 | `try_lock`, `unlock` | `test_a_held_lock_refuses_another_process_at_once` |
 | AC-5.1 | the pins | the wave 1 rows of `tasks.md` |
 | AC-5.2 | `selftest` | `test_selftest_passes` |
