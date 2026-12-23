@@ -519,7 +519,8 @@ test script, in a clone that X1's shared fixture installs the framework into. Sc
 with e2e_*.py files, so pyproject's testpaths do not pull them into the default suite, and `run_checks.py --group e2e`
 runs them in a new ubuntu-latest CI job. The job writes both forge test credentials (the GitHub one the forge job uses
 and the GitLab one the forge-gitlab job uses) into credentials files, so later GitHub and GitLab scenarios need no
-workflow edit. Follows X1, which builds the fixture and first edits ci.yml.
+workflow edit. Follows X1, which builds the fixture; X1's job is its own workflow, so F6 is the first issue to edit
+ci.yml.
 
 Implements: §5.8.
 
@@ -528,7 +529,7 @@ Where:
 - test/e2e/ (new: pytest.ini collecting e2e_*.py, conftest.py, fake_claude.py)
 - test/fleet_support/installed_clone.py (X1's fixture, reused)
 - src/payload/scripts/run_checks.py (existing e2e group, which runs test/e2e; unchanged)
-- .github/workflows/ci.yml (new e2e job, after X1's job)
+- .github/workflows/ci.yml (new e2e job beside them)
 
 Acceptance criteria:
 
@@ -968,7 +969,8 @@ clone.
 ### K5 — Pause the host on shared failures and back off per issue
 
 Tier M (The keeper's error policy across several failure categories, with a design choice in pause kinds.) · Subject
-product · M1 One headless worker on one Windows host · Wave 3 · Depends on: K4, K8.
+product · M1 One headless worker on one Windows host · Wave 3 · Depends on: K4, K8, K9 (its `--bare` probe; added
+2026-12-22).
 
 Map the runtime's error classes to the §3 policy through an exit handler registered with K4. Two legs failing in one
 category, or a failing `--bare` credential probe, set a host PAUSE that probes with a capped backoff and consumes no
@@ -1116,9 +1118,12 @@ status run (null OS adapter, fake client).
 Tier S (One command text that calls existing fleet.py verbs; no new interface.) · Subject product · M1 One headless
 worker on one Windows host · Wave 3 · Depends on: K9, F5.
 
-In a project the host keeper serves, /auto-work ensures the keeper is installed and running (starting it through the
-installed autostart, or running `fleet.py install` when the project is not yet installed on this host), prints `fleet.py
-status` and ends without claiming an issue. In any other project today's backlog loop is unchanged.
+In a fleet-enabled project, /auto-work ensures the keeper is installed and running (starting it through the installed
+autostart, or running `fleet.py install` when the project is not yet installed on this host), prints `fleet.py status`
+and ends without claiming an issue. In any other project today's backlog loop is unchanged. A project is fleet-enabled
+when its committed project settings switch the fleet on (off by default; a `fleet.*` key of config/framework.json once
+#91 lands, until then beside the delivery settings), so the operator enables it by a commit, as config/delivery.json
+selects the steward.
 
 Implements: §1 (one entry point); §5.6 (auto-work fleet mode); D1.
 
@@ -1132,9 +1137,10 @@ Acceptance criteria:
 - When /auto-work runs in a project a live keeper serves, the session shall print the fleet status and end without
   claiming an issue.
 - When the keeper is not running, the session shall start it through the installed autostart and then print the status.
-- If the project is not installed on this host, then the session shall run `fleet.py install` and print the selftest
-  result.
-- When the project is not fleet-enabled, /auto-work shall run today's backlog loop unchanged, as a text test pins.
+- If a fleet-enabled project is not installed on this host, then the session shall run `fleet.py install` and print the
+  selftest result.
+- When the project's committed settings do not switch the fleet on, /auto-work shall run today's backlog loop
+  unchanged, as a text test pins.
 
 E2E: E2E: through X3 (the pilot runs /auto-work in a fleet-enabled clone and asserts it prints the status and claims
 nothing).
@@ -1581,7 +1587,7 @@ start in one clone (research §2 item 7). Derive Kiro's run from the session its
 convert the framework's object-form V2 agent hooks to V3 and pin the V3 harness; whether Kiro's hook payload carries a
 session id is settled in the spec. A client-contract test in X1's suite records whether a Stop-hook block holds a
 headless V3 Kiro turn, and its verdict sets Kiro's gate coverage and so whether V1 applies to Kiro legs. It follows V2
-on setup-kiro.txt and, through V2 and S1, G2 on the Kiro orchestrator and A3 on ci.yml. The CI runner's kiro-cli login
+on setup-kiro.txt and, through V2 and S1, G2 on the Kiro orchestrator. The CI runner's kiro-cli login
 is operator setup, asked when KR1 starts.
 
 Implements: §5.9 (Kiro deterministic run identity); §8 need 4 (Kiro hook adapter); §8 client Kiro CLI (pin V3, convert
@@ -1594,7 +1600,7 @@ Where:
 - clients/kiro/agents/*.json (hooks), clients/kiro/agents/issue-work-orchestrator.md (Run identity and registry)
 - prompts/setup-kiro.txt
 - test/client_contract/ (new Kiro headless contract test)
-- .github/workflows/ci.yml (kiro-cli on the client-contract job)
+- .github/workflows/client-contract.yml (X1's; kiro-cli on its job)
 
 Acceptance criteria:
 
@@ -1885,8 +1891,9 @@ Codex CLI worker · Wave 8 · Depends on: N2, R4.
 Add codex_hooks.py, one entry point that runs the framework's gates for Codex's events with its Stop-block and
 PreToolUse-deny conventions. Install the hooks as managed hooks, because new or changed hooks are otherwise skipped
 until trusted and a toolchain promotion would disarm the gates. Hook errors fail open in Codex, so selftest must catch a
-dead gate and a contract test must show the gates firing in a real headless run. The CI runner's Codex login is operator
-setup, asked when CX1 starts.
+dead gate and a contract test must show the gates firing in a real headless run. The CI runner's Codex login and, on
+each Linux or macOS Codex host, the root write of /etc/codex/requirements.toml that declares the managed hooks are
+operator setup, asked when CX1 starts; the CI job already runs as root (§11).
 
 Implements: §8 need 4 (Codex); §8 client Codex CLI (managed hooks, fail-open hook errors).
 
@@ -1896,7 +1903,7 @@ Where:
 - src/hooks/hooklib.py (Codex host)
 - templates/ (new: Codex managed-hook configuration)
 - src/hooks/tests/test_codex_hooks.py (new), test/client_contract/ (Codex hook contract test)
-- .github/workflows/ci.yml (Codex CLI on the client-contract job)
+- .github/workflows/client-contract.yml (X1's; Codex CLI on its job)
 
 Acceptance criteria:
 
@@ -1978,13 +1985,21 @@ E2E: F6's e2e job runs a fake codex through admit, park and finish.
 - Giving the client-contract CI job a kiro-cli installation and login for KR1's Kiro contract test, and a Codex CLI
   login for CX1's. This is operator setup, asked once when each issue starts. Like the Bedrock credential, each is
   written by the job into a credentials file and never exported in a shell.
+- Declaring Codex's managed hooks on each Codex host: Codex reads them from its system requirements.toml and managed_dir
+  (/etc/codex on Linux and macOS, which needs root; %ProgramData%\OpenAI\Codex on Windows). This is per-host operator
+  setup that the Codex setup prompt names (CX1, CX2), like the per-host logins above.
+- For the GitLab fleet watch (GL), per project: a project access token in a masked protected FILE variable
+  (STEWARD_TOKEN where the steward already runs) and a CI/CD pipeline schedule, as the GitLab delivery template's
+  header already requires for the steward. The template header, fleet-gitlab.md and the setup prompt name it.
 - A second GitHub login for ACC's forge test. None is needed: whether a comment counts depends on the configured
   answerers and fleet login, so one test login exercises both acceptance and refusal (ACC acceptance 5).
 - Creating the optional fleet machine account and one fine-grained token per owner (Decision 3). This is operator setup
   at fleet.py install; ACC uses the token.
 - The per-project and per-machine settings filled in at install: account mode, answerers, caps on or off and their
   values, stop-all on or off, lease_hours, wip_limit, answer_hold_hours, and which machines run the fleet (the Decision
-  3/6/8/10/12/14 table in §9). These are configuration, not work.
+  3/6/8/10/12/14 table in §9). These are configuration, not work. The per-project switches that other hosts or the
+  fleet-watch workflow read (the fleet on or off, the caps and stop-all, lease_hours) are committed project settings,
+  not host-local install settings (C1, CAP and W1 as revised on 2026-12-22).
 - Adopting the merge steward in this repository (config/delivery.json and the steward workflows, through the steward
   bootstrap of prompts/update.txt) before it runs more than one worker (Decision 8). This is a per-project adoption done
   at or after the first fleet release's promotion; K10 keeps a direct-mode project at one worker across hosts until
@@ -2353,6 +2368,20 @@ S1's conditional "If GL moves into M2" was removed, because Q2 settled it. KR2's
 reads #136. The two title findings were rejected: H1 and F5 asked to restore the plan's longer headings, but the intake
 template keeps titles to about 70 characters, and both bodies carry the full wording.
 
+**The readiness check (2026-12-22).** Before workers start, every issue was re-read through the wrapper and compared
+with this table: 49 open, 48 sub-issues of #89, every Blocked-by line equal to the native edges, every body within
+4,000 bytes. Then six batch checkers, one cross-cutting checker and five adversarial verifiers judged each body against
+the repository, the design note and this plan. Of 27 must-fix findings, 21 were confirmed or partly confirmed and
+applied, and 6 were refuted. Of the 30 minor findings no other fix already covered, all were confirmed or partly
+confirmed: 29 were applied, and the one
+on SEL (#98), which a worker had already claimed, went onto that issue as a comment. The revisions touch 33 bodies. The
+fixes include the stale ci.yml paths of F6, KR1 and CX1, X1's unpinned Claude Code install, the operator setup that ST1,
+GL, V2, CX1 and CX2 need, K3's admission order and lost-claim signal, V1's corroboration by released phase, X3 on the
+Linux runner, and the new edge K5←K9 (K9 builds the `--bare` probe K5 uses). One choice was decided rather than asked,
+because it is reversible and the committed delivery and cap settings set the precedent: a project is fleet-enabled
+when its committed project settings switch the fleet on, off by default (C1). Where an issue and this plan differ, the
+issue is the record.
+
 In the table, "wave start" marks the edges that carry a wave's start condition (§3) rather than a dependency of the
 section.
 
@@ -2378,7 +2407,7 @@ section.
 | A1 | #111 | 3 | M1 One headless worker on one Windows host | K1 #107, K8 #109 |
 | K3 | #112 | 3 | M1 One headless worker on one Windows host | K2 #110, F3 #101, F5 #105, SEL #98 |
 | K4 | #113 | 3 | M1 One headless worker on one Windows host | K3 #112, G2 #108, K8 #109 |
-| K5 | #115 | 3 | M1 One headless worker on one Windows host | K4 #113, K8 #109 |
+| K5 | #115 | 3 | M1 One headless worker on one Windows host | K4 #113, K8 #109, K9 #114 |
 | K6 | #117 | 3 | M1 One headless worker on one Windows host | G1 #106, K4 #113, K8 #109 |
 | K7 | #118 | 3 | M1 One headless worker on one Windows host | K4 #113, K8 #109 |
 | K9 | #114 | 3 | M1 One headless worker on one Windows host | K2 #110, K8 #109, A1 #111 |
@@ -2630,7 +2659,7 @@ credential.
   session of `sff-codebuild-runner-role`; and one `claude -p` call with the settings file below and `--max-turns 1`,
   whose `result` event must carry `is_error` false.
 - Builds run as root (`id -u` prints 0), and Claude Code refuses `--dangerously-skip-permissions` as root. The suite
-  therefore runs as a user the job creates, with the pinned Claude Code installed for that user (the native installer
+  therefore runs as a user the job creates, with Claude Code installed for that user (the native installer
   writes ~/.local/bin), and that one command passes through exactly the `AWS_CONTAINER_` variables the probe lists
   and `AWS_REGION`; `sudo` and `env -i` drop them unless they are named, the hazard chess guards against by keeping
   `AWS_CONTAINER_*` when it scrubs `AWS_*` from its CDK subprocesses. If one of them names a token file, that user
@@ -2647,8 +2676,9 @@ credential.
   passing it.
 - Run `actions/setup-python` before claude. The hooks in `.claude/settings.json` run `python`, and `claude -p` runs
   settings-file hooks in a folder that was never trusted (code.claude.com/docs/en/permissions).
-- Pin the Claude Code version at install. Judge the stream-json `result` event (`is_error` false, subtype `success`),
-  not only the exit code.
+- Install the current Claude Code release and record its version; the autoupdater stays off for the run, and no
+  version is pinned (Decision 10). Judge the stream-json `result` event (`is_error` false, subtype `success`), not only
+  the exit code.
 
 **Not verified.**
 
