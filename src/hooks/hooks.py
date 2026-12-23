@@ -477,12 +477,12 @@ def _is_framework_entry(entry: Any) -> bool:
     """A settings.json hook entry that launches THIS dispatcher (the launcher, or an older `hooks.py` form)."""
     if not isinstance(entry, dict):
         return False
-    for hook in entry.get("hooks", []) if isinstance(entry.get("hooks"), list) else []:
+    for hook in entry.get(FIELD_HOOKS, []) if isinstance(entry.get(FIELD_HOOKS), list) else []:
         if not isinstance(hook, dict):
             continue
-        raw_args = hook.get("args")
+        raw_args = hook.get(FIELD_ARGS)
         args = raw_args if isinstance(raw_args, list) else []
-        text = " ".join([str(hook.get("command", "")), *[str(a) for a in args]])
+        text = " ".join([str(hook.get(FIELD_COMMAND, "")), *[str(a) for a in args]])
         if LAUNCHER in args or "hooks.py" in text:
             return True
     return False
@@ -550,9 +550,9 @@ def registration_check(project_dir: Path) -> Tuple[int, str]:
         return 2, f"{path}: not readable JSON ({exc})\n"
     if not isinstance(data, dict):
         return 2, f"{path}: the top level is not an object\n"
-    raw_actual = data.get("hooks")
+    raw_actual = data.get(FIELD_HOOKS)
     actual = raw_actual if isinstance(raw_actual, dict) else {}
-    expected = json.loads(registration_block())["hooks"]
+    expected = json.loads(s=registration_block())[FIELD_HOOKS]
     differences: List[str] = []
     for key in sorted(set(expected) | set(actual)):
         raw_entries = actual.get(key)
@@ -615,7 +615,7 @@ def _read_local_settings(path: Path) -> Dict[str, Any]:
     if not path.exists():
         return {}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(s=path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise LocalSettingsError(message=f"{path}: not readable JSON ({exc})") from exc
     if not isinstance(data, dict):
@@ -672,7 +672,7 @@ def _add_per_host_entries(settings: Dict[str, Any], name: str) -> List[str]:
     -> the events an entry was appended to."""
     if name == SHARED_INTERPRETER:
         return []
-    block = json.loads(registration_block(interpreter=name))[FIELD_HOOKS]
+    block = json.loads(s=registration_block(interpreter=name))[FIELD_HOOKS]
     hooks_object = settings.setdefault(FIELD_HOOKS, {})
     for key, entries in block.items():
         hooks_object.setdefault(key, []).extend(entries)
@@ -680,7 +680,7 @@ def _add_per_host_entries(settings: Dict[str, Any], name: str) -> List[str]:
 
 
 def _canonical(data: Any) -> str:
-    return json.dumps(data, sort_keys=True)
+    return json.dumps(obj=data, sort_keys=True)
 
 
 def local_registration(project_dir: Path, interpreter: lib.HookInterpreter) -> Tuple[int, str]:
@@ -696,7 +696,7 @@ def local_registration(project_dir: Path, interpreter: lib.HookInterpreter) -> T
         original = _read_local_settings(path=path)
     except LocalSettingsError as exc:
         return 2, f"{exc} — left untouched; correct or remove it, then run `{_remedy(interpreter=interpreter)}`\n"
-    updated = copy.deepcopy(original)
+    updated = copy.deepcopy(x=original)
     removed = _remove_per_host_hooks(settings=updated)
     added = _add_per_host_entries(settings=updated, name=interpreter.name)
     if _canonical(data=updated) == _canonical(data=original):
@@ -754,7 +754,7 @@ def per_host_check(project_dir: Path, interpreter: lib.HookInterpreter) -> Tuple
     except LocalSettingsError as exc:
         return False, f"{exc} — correct it, then run `{remedy}`\n"
     shared = interpreter.name == SHARED_INTERPRETER
-    expected = {} if shared else json.loads(registration_block(interpreter=interpreter.name))[FIELD_HOOKS]
+    expected = {} if shared else json.loads(s=registration_block(interpreter=interpreter.name))[FIELD_HOOKS]
     actual = _per_host_entries(settings=settings)
     differences: List[str] = []
     for key in sorted(set(expected) | set(actual)):

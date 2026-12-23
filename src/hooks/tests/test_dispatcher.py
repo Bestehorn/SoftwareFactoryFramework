@@ -394,6 +394,12 @@ def _assert_interpreter_lines(lines: Dict[str, Tuple[str, str]], name: str, repo
     assert [_mark(lines=lines, label=label) for label in expected] == ["PASS", "PASS"], report
 
 
+def _assert_no_failure(lines: Dict[str, Tuple[str, str]], report: str) -> None:
+    """Every line of a self-test run passes or warns, and the run exits 0: today's checks hold on this host too."""
+    failed = [label for label, (mark, _detail) in lines.items() if mark == "FAIL"]
+    assert not failed and report.startswith("exit 0\n"), f"no self-test line may FAIL; got {failed}\n{report}"
+
+
 class _WhichCallFinder(ast.NodeVisitor):
     """Every `shutil.which(...)` call of one module outside `hook_interpreter`, as `<file>:<line>:<col> in <scope>`."""
 
@@ -544,7 +550,7 @@ def test_launcher_fails_open_without_a_dispatcher_and_decides_with_one(tmp_path:
     missing_per_host = _spawn_args(args=per_host_args, payload=payload, project=empty)
     assert missing_per_host.returncode == 0, missing_per_host.stderr
     project = tmp_path / "project"
-    _install(project)
+    _install(target=project)
     installed = _spawn("pre-tool-use", payload, project)
     assert installed.returncode == 2 and "forbidden" in installed.stderr
 
@@ -626,7 +632,7 @@ def test_registration_check_tolerates_the_projects_own_hooks(tmp_path: Path) -> 
 
 def test_registration_check_runs_from_the_command_line(tmp_path: Path, restricted_paths: RestrictedPaths) -> None:
     project = tmp_path / "project"
-    _install(project)
+    _install(target=project)
     # The python-only PATH: the per-host half of --check asks the resolver, whose answer must not depend on the
     # PATH of the host that runs the suite.
     env = restricted_paths.get(names=PYTHON_ONLY).env(project=project)
@@ -702,13 +708,18 @@ def test_the_per_host_block_differs_only_by_command_and_marker() -> None:
 
 def _local_settings_before(shared: Dict[str, Any]) -> Dict[str, Any]:
     """A local settings file a project already has: the `env` block `scoped-temp-init` writes, permissions, a
-    project entry whose args name a `*hooks.py` script, and a pasted copy of the shared entry."""
+    project entry whose args name a `*hooks.py` script, a project hook whose args end with the marker but hold no
+    launcher, an entry that is not an object, an entry whose `hooks` is not an array, and a pasted copy of the
+    shared entry. None of them is a per-host hook, so `registration --local` keeps every one (AC-1.5)."""
     return {
         FIELD_ENV: dict(TEMP_ENV_BLOCK),
         FIELD_PERMISSIONS: {"allow": ["Bash(git status)"]},
         FIELD_HOOKS: {
             PRE_TOOL_USE: [
                 {FIELD_MATCHER: "Write|Edit", FIELD_HOOKS: [dict(PROJECT_HOOK)]},
+                {FIELD_MATCHER: "Bash", FIELD_HOOKS: [{**PROJECT_HOOK, FIELD_ARGS: ["scripts/own_gate.py", MARKER]}]},
+                "an entry that is not an object",
+                {FIELD_MATCHER: "Read", FIELD_HOOKS: "not an array"},
                 copy.deepcopy(shared[PRE_TOOL_USE][0]),
             ]
         },
@@ -744,6 +755,8 @@ def _check_writes_then_removes(project: Path, python3: Any, python: Any, monkeyp
         expected[FIELD_HOOKS].setdefault(key, []).extend(copy.deepcopy(entries))
     assert written == expected, "AC-1.1/AC-1.5: one per-host entry per event appended, everything else as it was"
     assert list(written) == list(before), "the other keys keep their place"
+    ok, report = hooks.per_host_check(project_dir=project, interpreter=python3)
+    assert ok, f"AC-1.4: the project's own hooks and malformed entries are not per-host hooks: {report}"
     _assert_a_second_run_changes_nothing(project=project, interpreter=python3, local=local, monkeypatch=monkeypatch)
 
     # A project hook added to a per-host entry survives the removal of the per-host hook beside it.
@@ -769,6 +782,18 @@ def _check_rejections(project: Path, answers: Tuple[Any, ...]) -> None:
             code, message = hooks.local_registration(project_dir=project, interpreter=answer)
             assert code == 2 and LOCAL_SETTINGS in message, f"{kind} ({answer.name}): exit {code}: {message}"
             assert local.read_bytes() == content, f"{kind} ({answer.name}): the rejected file was changed"
+
+
+def _check_emptied_hooks_object_is_dropped(project: Path, python3: Any, python: Any) -> None:
+    """A file that held no hooks before `registration --local` holds none after the per-host hooks are removed: the
+    emptied event arrays and `hooks` object go too, and the other keys stay as they were."""
+    local = _local_file(project=project)
+    before = {FIELD_ENV: dict(TEMP_ENV_BLOCK)}
+    _write_json(path=local, data=before)
+    for answer in (python3, python):
+        code, message = hooks.local_registration(project_dir=project, interpreter=answer)
+        assert code == 0, f"{answer.name}: {message}"
+    assert json.loads(local.read_text(encoding="utf-8")) == before, "D3: an emptied `hooks` object is dropped"
 
 
 def _check_failed_write(project: Path, python3: Any, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -803,15 +828,16 @@ def test_local_registration_writes_removes_and_preserves(
     python3 = lib.HookInterpreter(name=PER_HOST_NAME, path=PYTHON3_PATH)
     python = lib.HookInterpreter(name=SHARED_NAME, path=PYTHON_PATH)
     _check_writes_then_removes(
-        project=_project(tmp_path / "written"), python3=python3, python=python, monkeypatch=monkeypatch
+        project=_project(path=tmp_path / "written"), python3=python3, python=python, monkeypatch=monkeypatch
     )
-    absent = _project(tmp_path / "absent")
+    absent = _project(path=tmp_path / "absent")
     code, message = hooks.local_registration(project_dir=absent, interpreter=python)
     assert code == 0, message
     assert not _local_file(project=absent).exists(), "AC-2.2: a shared host without a local settings file gets none"
-    _check_rejections(project=_project(tmp_path / "rejected"), answers=(python3, python))
-    _check_failed_write(project=_project(tmp_path / "unwritable"), python3=python3, monkeypatch=monkeypatch)
-    _check_resolver_error(project=_project(tmp_path / "unresolved"), monkeypatch=monkeypatch, capsys=capsys)
+    _check_rejections(project=_project(path=tmp_path / "rejected"), answers=(python3, python))
+    _check_emptied_hooks_object_is_dropped(project=_project(path=tmp_path / "emptied"), python3=python3, python=python)
+    _check_failed_write(project=_project(path=tmp_path / "unwritable"), python3=python3, monkeypatch=monkeypatch)
+    _check_resolver_error(project=_project(path=tmp_path / "unresolved"), monkeypatch=monkeypatch, capsys=capsys)
 
 
 def _check_per_host_drift(project: Path, python3: Any, python: Any) -> None:
@@ -827,6 +853,12 @@ def _check_per_host_drift(project: Path, python3: Any, python: Any) -> None:
     ok, report = hooks.per_host_check(project_dir=project, interpreter=python)
     assert not ok and REMEDY.format(name=SHARED_NAME) in report, f"present on a shared host: {report}"
     data = json.loads(local.read_text(encoding="utf-8"))
+    duplicated = copy.deepcopy(data)
+    duplicated[FIELD_HOOKS][PRE_TOOL_USE].append(copy.deepcopy(duplicated[FIELD_HOOKS][PRE_TOOL_USE][-1]))
+    _write_json(path=local, data=duplicated)
+    ok, report = hooks.per_host_check(project_dir=project, interpreter=python3)
+    assert not ok and REMEDY.format(name=PER_HOST_NAME) in report, f"duplicated: {report}"
+    _write_json(path=local, data=data)
     stale = _per_host_hooks(settings=data, key=PRE_TOOL_USE)
     assert stale, data
     stale[0][FIELD_TIMEOUT] = 1
@@ -853,6 +885,21 @@ def _check_the_check_command(
     assert code == 1 and "registration --local" in out + err, (
         f"python, per-host entries present: exit {code}: {out}{err}"
     )
+    error = lib.HookInterpreterNotFoundError(message=NOT_FOUND, details={SHARED_NAME: None, PER_HOST_NAME: None})
+    monkeypatch.setattr(hooks.lib, RESOLVER, _raising(error=error))
+    code, out, err = _main(argv=CHECK_ARGV, capsys=capsys)
+    assert code == 1 and NOT_FOUND in out + err, f"D5: a resolver error fails --check: exit {code}: {out}{err}"
+
+
+def _check_unreadable_files_fail(project: Path, answers: Tuple[Any, ...]) -> None:
+    """AC-1.4: a local settings file `registration --local` refuses cannot pass the per-host check either."""
+    local = _local_file(project=project)
+    local.parent.mkdir(parents=True, exist_ok=True)
+    for kind, text in REJECTED_LOCAL_SETTINGS.items():
+        local.write_bytes(text.encode("utf-8"))
+        for answer in answers:
+            ok, report = hooks.per_host_check(project_dir=project, interpreter=answer)
+            assert not ok and LOCAL_SETTINGS in report, f"{kind} ({answer.name}): {report}"
 
 
 def test_registration_check_reports_per_host_drift(
@@ -865,9 +912,14 @@ def test_registration_check_reports_per_host_drift(
     assert hasattr(lib, RESOLVER), "hooklib.hook_interpreter is not defined yet"
     python3 = lib.HookInterpreter(name=PER_HOST_NAME, path=PYTHON3_PATH)
     python = lib.HookInterpreter(name=SHARED_NAME, path=PYTHON_PATH)
-    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+    _check_per_host_drift(project=_project(path=tmp_path / "judged"), python3=python3, python=python)
+    _check_unreadable_files_fail(project=_project(path=tmp_path / "unreadable"), answers=(python3, python))
     _check_the_check_command(
-        project=_project(tmp_path / "checked"), python3=python3, python=python, monkeypatch=monkeypatch, capsys=capsys
+        project=_project(path=tmp_path / "checked"),
+        python3=python3,
+        python=python,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
     )
 
 
@@ -907,7 +959,7 @@ def test_without_the_library_the_per_host_commands_refuse(
 ) -> None:
     """AC-3.5: without the library `registration --local` and `interpreter` exit 2 naming the library error, and
     `--check` keeps the shared file's code and says the per-host half was not checked."""
-    project = _project(tmp_path / "project")
+    project = _project(path=tmp_path / "project")
     local = project / ".claude" / LOCAL_SETTINGS
     monkeypatch.setattr(hooks, "lib", None)
     monkeypatch.setattr(hooks, "LIB_ERROR", LIB_ERROR_TEXT)
@@ -931,7 +983,7 @@ def test_a_python3_only_path_starts_the_per_host_entry(tmp_path: Path, restricte
     """AC-1.2, AC-5.1: `registration --local` run with the PATH's `python3` writes an entry that blocks."""
     path = restricted_paths.get(names=PYTHON3_ONLY)
     project = tmp_path / "project"
-    _install(project)
+    _install(target=project)
     shared_hook = json.loads(hooks.registration_block())[FIELD_HOOKS][PRE_TOOL_USE][0][FIELD_HOOKS][0]
     assert path.which(command=shared_hook[FIELD_COMMAND]) is None, "the shared entry's command must not resolve"
     written = _run_hooks_py(path=path, command=PER_HOST_NAME, project=project, args=LOCAL_ARGV[1:])
@@ -948,7 +1000,7 @@ def test_a_python_only_path_starts_the_shared_entry(tmp_path: Path, restricted_p
     """AC-5.2: on a python-only PATH the shared entry blocks the same command."""
     path = restricted_paths.get(names=PYTHON_ONLY)
     project = tmp_path / "project"
-    _install(project)
+    _install(target=project)
     assert path.which(command=PER_HOST_NAME) is None, "a python-only PATH"
     shared = json.loads(hooks.registration_block())[FIELD_HOOKS][PRE_TOOL_USE][0][FIELD_HOOKS][0]
     blocked = _spawn_entry(hook=shared, payload=BYPASS_PAYLOAD, project=project, path=path)
@@ -959,7 +1011,7 @@ def test_a_per_host_entry_steps_aside_on_a_both_path(tmp_path: Path, restricted_
     """AC-2.3, AC-5.2: where `python` resolves, a per-host entry exits 0 with no output and writes no file."""
     path = restricted_paths.get(names=BOTH)
     project = tmp_path / "project"
-    _install(project)
+    _install(target=project)
     path.executable(command=SHARED_NAME)
     _require_interpreter_keyword()
     per_host = json.loads(hooks.registration_block(interpreter=PER_HOST_NAME))[FIELD_HOOKS][PRE_TOOL_USE][0]
@@ -976,7 +1028,7 @@ def test_the_selftest_judges_the_per_host_record(tmp_path: Path, restricted_path
     this host, and judges the per-host record."""
     python3_only = restricted_paths.get(names=PYTHON3_ONLY)
     project = tmp_path / "python3-host"
-    _install(project)
+    _install(target=project)
     lines, report = _selftest(path=python3_only, command=PER_HOST_NAME, project=project)
     _assert_interpreter_lines(lines=lines, name=PER_HOST_NAME, report=report)
     assert _mark(lines=lines, label=LABEL_BLOCKS) == "PASS", report
@@ -986,9 +1038,12 @@ def test_the_selftest_judges_the_per_host_record(tmp_path: Path, restricted_path
     assert written.returncode == 0, written.stdout + written.stderr
     lines, report = _selftest(path=python3_only, command=PER_HOST_NAME, project=project)
     assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", report
+    _assert_no_failure(lines=lines, report=report)
 
     shared_host = tmp_path / "python-host"
-    _install(shared_host)
+    _install(target=shared_host)
     lines, report = _selftest(path=restricted_paths.get(names=PYTHON_ONLY), command=SHARED_NAME, project=shared_host)
     _assert_interpreter_lines(lines=lines, name=SHARED_NAME, report=report)
+    assert _mark(lines=lines, label=LABEL_BLOCKS) == "PASS", report
     assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", report
+    _assert_no_failure(lines=lines, report=report)

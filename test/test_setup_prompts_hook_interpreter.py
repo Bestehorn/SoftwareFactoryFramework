@@ -76,9 +76,11 @@ INTERPRETER_COMMAND = "hooks.py interpreter"
 MACOS = "macOS"
 LINUX = "Linux"
 KIRO_AGENTS_MKDIR = "mkdir -p .kiro/agents"
-STOP_RE = re.compile(pattern=r"(?<![\w-])stops?(?![\w-])", flags=re.IGNORECASE)
+# The instruction itself, so a sentence that merely names a stop (the Windows one: "the check would stop that host")
+# cannot stand in for it.
+STOP_RE = re.compile(pattern=r"(?<![\w-])stop the install(?![\w-])", flags=re.IGNORECASE)
 REMEDY_RE = re.compile(pattern=r"mak(?:e|ing) `?python`? resolve")
-STOP_ITEM = "a stop"
+STOP_ITEM = "the instruction to stop the install"
 REMEDY_ITEM = "the remedy of making `python` resolve"
 
 # The claim AC-4.3 retires, in both spellings the shipped texts carry, and the sites that may no longer carry it.

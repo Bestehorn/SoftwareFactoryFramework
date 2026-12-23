@@ -1,0 +1,14 @@
+# tasks: rework-1 (VERIFY findings: standards B1 B2, devops B1 B2, test-architect B1, verifier M2.8 M2.11 M2.12 M2.23 M2.24 M2.26 M3.18)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py src/hooks/tests/test_hook_interpreter.py test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py test/test_layout.py test/test_instruction_corpus_budget.py test/test_mypy_baseline.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [111 items]
+
+........................................................................ [ 64%]
+.......................................                                  [100%]
+============================ 111 passed in 18.40s =============================
+exit=0

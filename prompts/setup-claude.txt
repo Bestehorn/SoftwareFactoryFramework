@@ -2287,8 +2287,9 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
    entries (a second `"hooks"` key replaces rather than merges), that all THREE
    SessionStart hooks are registered, that the `StopFailure` entry
    `hooks.py registration` prints is present (`python .claude/hooks/hooks.py registration
-   --check` exits 0; 1 prints the differing events, or the per-host report on a host
-   without `python`), and that `hooklib.py` /
+   --check`, started with `python3` on a host without `python` and run with the project's
+   venv NOT active as Part 6.2 says, exits 0; 1 prints the differing events, or the
+   per-host report), and that `hooklib.py` /
    `red_for_right_reason.py` / `CONTRACT_VERSION` are present on disk but registered as
    hooks NOWHERE.
 7a. Gate reachability — do not assume it, observe it. Start a fresh session and confirm
@@ -2746,8 +2747,9 @@ self-test that proves the REGISTERED launch form executes on this machine. The b
 Part 12.2 names `python` and is shared by every machine, so on every machine the self-test
 follows `python .claude/hooks/hooks.py registration --local` (on a host without `python`
 start both with `python3`: `python3 .claude/hooks/hooks.py registration --local`), which
-records that host's `python3` entries in the local settings file (Part 6.2). Only those two
-`hooks.py` commands run with the project's venv NOT active — they need only the standard
+records that host's `python3` entries in the local settings file (Part 6.2). Those two
+`hooks.py` commands, like `registration --check` in the Part 11 checklist, run with the
+project's venv NOT active — they need only the standard
 library, the command judges the PATH of the shell that runs it, the hooks start with Claude
 Code's own environment, and a venv's `bin` always holds a `python`; the pytest line may
 still need the venv:
