@@ -17,3 +17,12 @@
 **Evidence:** `src/payload/scripts/suite_semaphore.py` `default_lock_dir` (per user, shared by every project); fleet-keeper design §4 (one L per host).
 **Supersedes:** none
 **Artifacts touched:** none
+
+## DL-003 — 2026-12-23T07:03:36Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The design brief cited as brief 1 to brief 7: a keyword-only public try_lock/unlock pair; the waits.jsonl record fields; appends serialized on waits.lock with a bounded retry; one rotated generation at 1 MiB; write failures logged as warnings; the WAIT LOG docstring as the contract; no config/toolchain.json edit.
+**Driver:** Issue #94 AC-1 to AC-5; coding-standards.md rules 1, 3, 4; DL-002.
+**Alternatives considered:** Keeping _try_lock/_unlock as aliases, rejected: no caller outside the module. An unbounded log, rejected: a host-local file with no reader until #122 must not grow without limit.
+**Evidence:** Grep of the worktree for _try_lock (suite_semaphore.py only); design.md D1 to D6. Brief 7 evidence corrected by the author: the not_installed pattern src/payload/test/test_github_api_*.py covers the comment-marker test, so whether the new test module is installed is the next promotion's call (design.md Residuals).
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md, tasks.md
