@@ -62,8 +62,9 @@ docstring drops "resolves on PATH on every machine" (AC-4.3).
 
 `local_settings_file` returns `<root>/.claude/settings.local.json`. `<root>` is `project_dir` on Windows, or when
 `<project>/.git` is not a file. Otherwise it is the parent of the resolved common dir, when that directory is named
-`.git` and differs from the git dir the `.git` file names: the main checkout of a linked worktree (code.claude.com
-settings, "Where Claude Code keeps the local file in a git repository"). `_git_common_dir_noexec` already reads,
+`.git` and differs from the resolved git dir the `.git` file names: the main checkout of a linked worktree
+(code.claude.com settings, "Where Claude Code keeps the local file in a git repository"). `_git_common_dir_noexec`
+already reads,
 without starting a process, the `gitdir:` line (relative to the directory holding `.git`) and the `commondir` file
 (relative to the worktree's git dir, gitrepository-layout); its git-dir half becomes `_git_dir_noexec(project_dir)`,
 which both call, so `refs_fingerprint` is unchanged. A `None` answer, or any other layout (a bare repository, a
@@ -99,8 +100,9 @@ and passes the answer, so tests call `local_registration` with a fixed answer.
 3. If the answer is not `SHARED_INTERPRETER`, append the per-host block's entry to each of its events (AC-1.1).
 4. Write only when the content changed, through `lib.write_json_atomic(path=..., data=..., sort_keys=False)`: the
    helper gains a `sort_keys: bool = True` keyword (its callers unchanged) and removes its temp file when the write
-   fails, as `gate_scoped_temp` does. A `False` return exits 2 naming the file, which stays as it was (the exit 0 of
-   AC-1.1 follows a write); otherwise exit 0, the message naming the interpreter, the file and what changed.
+   fails, as `gate_scoped_temp` does. A `False` return exits 2 naming the file, which stays as it was (AC-1.1's exit
+   0 reports a write that happened or was not needed); otherwise exit 0, the message naming the interpreter, the file
+   and what changed.
 
 ### D4 — The step-aside (AC-2.3)
 
@@ -140,14 +142,17 @@ on that host (Residuals).
 
 ### D7 — The texts (AC-4)
 
-- `prompts/setup-claude.txt` Part 6.2, before "run it after installing, on every machine", Part 12.1, before its
-  `selftest` command, and Part 12.2, where the block replaces the `hooks` object: the block names `python` and is
-  shared; on every machine run `python .claude/hooks/hooks.py registration --local` (on a host without `python`,
-  `python3 .claude/hooks/hooks.py registration --local`) and then `selftest`; on a host without `python` it records
-  `python3` entries in the local settings file.
+- `prompts/setup-claude.txt` Part 6.2, before the sentence holding `hooks.py selftest`, Part 12.1, before the
+  `selftest` command line of its bash block, and Part 12.2, where the block replaces the `hooks` object: the block
+  names `python` and is shared; on every machine run `python .claude/hooks/hooks.py registration --local` (on a host
+  without `python`, `python3 .claude/hooks/hooks.py registration --local`) and then `selftest`, both without
+  activating the project's venv first (they need only the standard library): the command judges the PATH of the
+  shell that runs it, the hooks start with Claude Code's own environment, and a venv's `bin` always holds a `python`;
+  on a host without `python` it records `python3` entries in the local settings file.
 - `prompts/update.txt`: item 6 ("The hooks are Python."), where the block is re-pasted, gives the same reason and
   says the command runs at step 9. Step 9 runs it in the main checkout after the fast-forward and before that step's
-  `selftest`. On every machine it runs after that machine's fast-forward, including the PR's single post-merge step.
+  `selftest`, both without the venv activated, as setup-claude.txt says. On every machine it runs after that
+  machine's fast-forward, including the PR's single post-merge step.
   It never runs in the update worktree: run from a linked worktree on macOS or Linux it writes the main checkout's
   local settings file, whose running sessions reload it at once while their dispatcher is the previous release. Item
   8 ("Prove it.") adds that on a host without `python` the self-test's per-host line and the per-host half of
@@ -176,15 +181,17 @@ D1 rows (`test_hook_interpreter.py`):
 - AC-3.1, AC-3.2, UB-3 — `test_the_resolver_prefers_python_then_python3`: a fake `which` per case — both, only
   python3, the Store alias for python, a `.bat` hit on Windows, neither (raises; the message names both).
 - D1 — `test_the_local_settings_file_of_a_linked_worktree`: a scratch repository with a linked worktree; the main
-  checkout's file on POSIX, the worktree's own on Windows; an unreadable `.git` file and a common dir not named
-  `.git` fall back to the project's own file.
+  checkout's file on POSIX, the worktree's own on Windows; an unreadable `.git` file, a common dir not named `.git`
+  and a main checkout made by `git init --separate-git-dir <dir>/.git` keep the project's own file; the worktree's
+  `refs_fingerprint` is not `None` and equals the main checkout's.
 - UB-4 — `test_python_interpreter_is_unchanged`: the venv interpreter when present, else `sys.executable`.
 
 Dispatcher rows (`test_dispatcher.py`):
 
 - AC-3.1 — `test_only_the_resolver_looks_an_interpreter_up`: an AST scan of the top-level `*.py` of the hooks
-  directory (`HERE.glob("*.py")`, as `_install` copies), leaving out project gates (`hooks._is_project_gate`), finds
-  no `shutil.which` call outside `hook_interpreter`.
+  directory (`HOOKS_DIR.glob("*.py")`, as `_install` copies), leaving out project gates (`hooks._is_project_gate`),
+  finds no `shutil.which` call outside `hook_interpreter`. `tests/` is left out: its spawn helper resolves the
+  harness's `command` with `shutil.which`, as AC-5.1 requires, and is not a hook.
 - AC-2.1, AC-3.3, UB-1 — `test_registration_block_is_the_launcher_in_exec_form` unchanged, plus
   `test_the_per_host_block_differs_only_by_command_and_marker`, which also asserts
   `registration_block(interpreter='python') == registration_block()`,
@@ -225,9 +232,11 @@ Text rows (`test/`):
 
 - AC-3.4 — `test/test_kiro_hook_commands.py`: every `clients/kiro/agents/*.json` hook command equals
   `kiro_command(event)`.
-- AC-4.1..AC-4.3 — `test/test_setup_prompts_hook_interpreter.py`: in `setup-claude.txt` Part 6.2 and Part 12.1 and
-  in `update.txt` step 9, `python3 .claude/hooks/hooks.py registration --local` precedes that part's `selftest`, and
-  Part 12.2 and step 9 hold it too, step 9 naming `every machine`; in `setup-kiro.txt` the paragraph holding
+- AC-4.1..AC-4.3 — `test/test_setup_prompts_hook_interpreter.py`:
+  `python3 .claude/hooks/hooks.py registration --local` precedes the sentence holding `hooks.py selftest` in
+  `setup-claude.txt` Part 6.2, the `selftest` command
+  line of Part 12.1's bash block and the `selftest` of `update.txt` step 9; Part 12.2 holds it; step 9 names
+  `every machine`; Part 6.2 and step 9 name `venv`; in `setup-kiro.txt` the paragraph holding
   `hooks.py interpreter` names `macOS` and `Linux` and precedes the `mkdir -p .kiro/agents` of 8A.1; no prompt and
   neither module docstring holds "resolves on PATH on every machine" or "`python` resolves on PATH".
 
@@ -251,8 +260,8 @@ both PATH; they run in CI's `verify` job (`.github/workflows/ci.yml`, `run_check
 - On macOS and Linux every checkout of a clone shares one per-host record, while the block derives its matchers from
   the gates of the checkout that wrote it. A worktree whose gates or release differ fails `per_host_check`, and its
   `registration --local` remedy, run there, rewrites the record for every checkout. A checkout whose dispatcher lacks
-  an event the record holds exits 2 on it (`main`'s unknown-event branch), and so does one rolled back to such a
-  release.
+  an event the record holds exits 2 on it (`main`'s unknown-event branch), which Claude Code reads as a block on
+  every event that can block (code.claude.com hooks, exit code 2), and so does one rolled back to such a release.
 - Claude Code before v2.1.211, and the home-directory and file-ownership cases its documentation lists, keep the
   local file in the starting directory; `local_settings_file` does not model them, so there `selftest` and `--check`
   judge a file Claude Code does not load, in the ownership case another user's. Hook loading from the main checkout's
