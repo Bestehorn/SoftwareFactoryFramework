@@ -113,7 +113,7 @@ def settings_file(arena: Path, source: str) -> Path:
     return arena / (PROJECT_FILE if source == FRAMEWORK_FORM else LEGACY_FILE)
 
 
-def write_delivery(arena: Path, source: str, delivery: Dict[str, str]) -> Path:
+def write_delivery(arena: Path, source: str, delivery: Dict[str, object]) -> Path:
     """Write the delivery object in the form `source` names: nested under `delivery` in config/framework.json, or
     flat in config/delivery.json."""
     path = settings_file(arena=arena, source=source)
@@ -261,6 +261,12 @@ def test_delivery_settings_reads_through_the_accessor(arena: Path, tmp_path: Pat
     write_delivery(arena=legacy, source=LEGACY_FORM, delivery={MERGE: "  steward ", TRUNK: " develop "})
     stripped = lib.delivery_settings(project_dir=legacy)
     assert stripped == {**TODAYS_DELIVERY_DEFAULTS, MERGE: STEWARD, TRUNK: DEVELOP}, stripped
+    # A legacy value reaches the reader unchecked (AC-5.2): one that is not a string, or blank, gives the default.
+    unchecked = tmp_path / "unchecked"
+    install_accessor(arena=unchecked)
+    write_delivery(arena=unchecked, source=LEGACY_FORM, delivery={MERGE: 5, TRUNK: "  "})
+    defaults = lib.delivery_settings(project_dir=unchecked)
+    assert defaults == TODAYS_DELIVERY_DEFAULTS, defaults
 
 
 @pytest.mark.parametrize(

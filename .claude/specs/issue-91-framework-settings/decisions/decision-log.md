@@ -114,3 +114,12 @@
 **Evidence:** `python -m ruff check src/payload/test test/test_gitlab_api_call_properties.py` gives `All checks passed!` after the rewrite.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_gitlab_api_*.py, test/test_gitlab_api_call_properties.py, src/payload/test/test_gitlab_wrapper_compat.py
+
+## DL-014 — 2026-12-23T14:02:29Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Fix both VERIFY B findings in one batch. `_write_atomically` retries `os.replace` on `PermissionError` (`_replace`, five attempts, half a second of pauses in all). update.txt step 5 and the Settings section's item 1 say the copy of `config/gitlab.json` is one shell `cp`. Apply all four C findings. Route the single-replace writers outside this diff to a ledger row.
+**Driver:** BP4-B1: a `set` intermittently failed with `Access is denied` locally. SE4-B1: a Read/Write copy puts the token into the session. Also SE4-C1, ST4-C1, TA4-C1 and BP4-C1.
+**Alternatives considered:** Fix hooklib.write_json_atomic and gate_scoped_temp here too: rejected as outside the ask (scope freeze), with no failure observed in those writers.
+**Evidence:** review/best-practice/iteration-04.md#BP4-B1; review/security/iteration-04.md#SE4-B1; evidence/red/verify-rework.txt (3 failed against 42f3a58 for the right reason).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/framework_settings.py, src/payload/test/test_framework_settings.py, src/hooks/tests/test_delivery_gates.py, prompts/update.txt, prompts/setup-claude.txt, prompts/setup-kiro.txt, design.md (D1), docs/findings-ledger.md

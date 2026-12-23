@@ -96,7 +96,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int
 
 - `Settings.value` and `Settings.origin` raise a settings error for a key the schema does not hold, and for a key
   outside the namespaces that were read. A wrong call therefore fails loudly and never answers with a default.
-- `SettingsError` is the only exception class. Its message names the source and the key. Its `details` is the list
+- `SettingsError` is the base exception class; its one subclass, `TokenMissingError`, is "no token" (D7), which
+  `migrate` catches as no token. Its message names the source and the key. Its `details` is the list
   of every problem found, which the CLI prints one per line (`coding-standards.md` rules 5 and 6).
 - JSON members are read through module constants (`COMMENT_MEMBER = "_comment"`, `TOKEN_MEMBER = "token"`, the
   namespace and key names), never through literals at the use site (`coding-standards.md` rule 1). The readers pass

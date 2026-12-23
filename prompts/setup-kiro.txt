@@ -1565,7 +1565,8 @@ What each piece guarantees — keep all of them; each closes a measured failure:
 - **The token and the host:** the wrapper's delivery verbs (`steward_delegate`, pinned by
   `test/test_wrapper_delivery.py`) pass the wrapper's token with `--token-stdin`; without one the
   steward reads the wrapper's token file (`credentials/github-pat.txt` or
-  `credentials/gitlab-pat.txt`) and never a token from a tracked file, sends
+  `credentials/gitlab-pat.txt`, kept untracked by the `credentials/` line of `.gitignore`; a
+  legacy GitLab settings file's token only while git ignores that file), sends
   `delivery.steward.cookie_file` for an authenticating proxy, derives the API root from the
   remote, and refuses delivery verbs on a host other than `delivery.host` (a read-only archive).
   `delivery.steward.reference_keywords` sets the words that make `<word> #N` a reference (never a

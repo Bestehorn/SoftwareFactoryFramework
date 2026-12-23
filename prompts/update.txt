@@ -51,8 +51,9 @@ reason, not delegated to a person.
    classify it against its canonical source in the export: up-to-date, missing, outdated,
    locally customized, relocated (the framework moved it), or obsolete (the framework no
    longer has it). Keep the table; it goes into the PR.
-5. First copy `config/gitlab.json` and hold every write of `config/framework.json` and
-   `credentials/gitlab-pat.txt` until `migrate`, per the "Settings" section's item 1. Apply the
+5. First copy `config/gitlab.json` with one shell `cp` (it holds the token: never a Read and a
+   Write) and hold every write of `config/framework.json` and `credentials/gitlab-pat.txt` until
+   `migrate`, per the "Settings" section's item 1. Apply the
    setup prompt with the delta as your worklist. Its migration-aware merge rule is
    the update procedure: project-specific values and content are preserved, conflicts are
    flagged, relocated assets are installed at the new location before the old copy is
@@ -358,9 +359,11 @@ moves to them in this update:
 
 1. In the update worktree, before step 5 writes any file, the main checkout's gitignored
    `config/gitlab.json`, when there is one, is copied into the worktree, where it is gitignored
-   too. A linked worktree holds only tracked files, so without the copy `migrate` would lose the
-   GitLab project keys. Step 5 installs the accessor and its readers like any asset: the hooks,
-   `scripts/framework_settings.py`, the installed wrappers and `scripts/merge_steward.py`. Where
+   too. The copy is one shell `cp`, never a Read and a Write: the file holds the token, which
+   must not enter the session. A linked worktree holds only tracked files, so without the copy
+   `migrate` would lose the GitLab project keys. Step 5 installs the accessor and its readers
+   like any asset: the hooks, `scripts/framework_settings.py`, the installed wrappers and
+   `scripts/merge_steward.py`. Where
    the worktree then holds `config/delivery.json` or `config/gitlab.json`, nothing writes
    `config/framework.json` or `credentials/gitlab-pat.txt` until
    `python scripts/framework_settings.py migrate` has run: no template copy, no Part 5.3 (Kiro:

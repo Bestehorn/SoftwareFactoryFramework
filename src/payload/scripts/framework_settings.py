@@ -50,6 +50,7 @@ import re
 import subprocess  # nosec B404  # git with a fixed argv (cat-file, check-ignore), never a shell
 import sys
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Callable, Dict, FrozenSet, List, Optional, Sequence, Tuple
 
@@ -122,6 +123,10 @@ TEXT_ENCODING = "utf-8"
 LINE_END = "\n"
 TEMPORARY_PREFIX = ".framework-settings-"
 TEMPORARY_SUFFIX = ".tmp"
+# The replace of a written file is tried this often, pausing REPLACE_PAUSE_SECONDS times the attempt number after a
+# PermissionError (half a second in all), before the refusal is reported (`_replace`).
+REPLACE_ATTEMPTS = 5
+REPLACE_PAUSE_SECONDS = 0.05
 JSON_INDENT = 2
 PLACEHOLDER_PREFIX = "PASTE_"
 
@@ -572,8 +577,11 @@ def _json_of(*, text: str, name: str) -> object:
     try:
         return json.loads(s=text)
     except json.JSONDecodeError as error:
-        position = f"{error.msg} at line {error.lineno}, column {error.colno}"
-    raise SettingsError(message=f"{name}: not valid JSON: {position}")
+        problem = f"{error.msg} at line {error.lineno}, column {error.colno}"
+    except (ValueError, RecursionError) as error:
+        # An integer over the interpreter's digit limit, or nesting deeper than the recursion limit.
+        problem = type(error).__name__
+    raise SettingsError(message=f"{name}: not valid JSON: {problem}")
 
 
 def _utf8(*, text: str, name: str) -> bytes:
@@ -1173,9 +1181,22 @@ def _fill(*, descriptor: int, data: bytes) -> None:
         os.close(descriptor)
 
 
+def _replace(*, temporary: str, path: Path) -> None:
+    """`os.replace` of `temporary` onto `path`, retried after a short pause on `PermissionError`: on Windows the
+    replace is refused while another process holds the target open (CPython issue 90161), which passes. The last
+    attempt's error propagates."""
+    for attempt in range(1, REPLACE_ATTEMPTS):
+        try:
+            os.replace(src=temporary, dst=str(path))
+            return
+        except PermissionError:
+            time.sleep(REPLACE_PAUSE_SECONDS * attempt)
+    os.replace(src=temporary, dst=str(path))
+
+
 def _write_atomically(*, path: Path, data: bytes, name: str) -> None:
     """`data` into `path` through a `tempfile.mkstemp` file beside it (owner-only where the OS honours a mode), fsync,
-    close and `os.replace`; a failure removes the temporary file and raises, naming `name`."""
+    close and `os.replace` (`_replace`); a failure removes the temporary file and raises, naming `name`."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         descriptor, temporary = tempfile.mkstemp(prefix=TEMPORARY_PREFIX, suffix=TEMPORARY_SUFFIX, dir=str(path.parent))
@@ -1184,7 +1205,7 @@ def _write_atomically(*, path: Path, data: bytes, name: str) -> None:
         raise SettingsError(message=f"{name}: cannot be written: {reason}") from None
     try:
         _fill(descriptor=descriptor, data=data)
-        os.replace(src=temporary, dst=str(path))
+        _replace(temporary=temporary, path=path)
     except OSError as error:
         _remove_quietly(path=Path(temporary))
         reason = _reason(error=error)
@@ -1238,9 +1259,12 @@ def _parse_string(*, key: Key, text: str) -> object:
 
 
 def _parse_integer(*, key: Key, text: str) -> object:
-    if INTEGER_TEXT.fullmatch(string=text) is None:
-        raise SettingsError(message=f"{key.name}: {text!r} is not an integer")
-    return int(text)
+    if INTEGER_TEXT.fullmatch(string=text) is not None:
+        try:
+            return int(text)
+        except ValueError:  # more digits than the interpreter converts
+            pass
+    raise SettingsError(message=f"{key.name}: {text!r} is not an integer")
 
 
 def _parse_boolean(*, key: Key, text: str) -> object:
@@ -1252,7 +1276,7 @@ def _parse_boolean(*, key: Key, text: str) -> object:
 def _parse_string_list(*, key: Key, text: str) -> object:
     try:
         parsed: object = json.loads(s=text)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # JSONDecodeError, or a value json.loads cannot convert
         parsed = None
     if not _is_string_list(value=parsed):
         raise SettingsError(message=f'{key.name}: {text!r} is not a JSON array of strings, such as ["refs"]')

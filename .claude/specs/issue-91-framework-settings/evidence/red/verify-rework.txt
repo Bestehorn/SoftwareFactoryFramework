@@ -1,0 +1,64 @@
+# tasks: VERIFY rework BP4-B1, BP4-C1 (red: the new tests against the accessor at 42f3a58)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py -k replace_refusal or cannot_convert
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [3 items]
+
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+_________________ test_set_reports_a_lasting_replace_refusal __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1336: in test_set_reports_a_lasting_replace_refusal
+    assert len(calls) == REPLACE_ATTEMPTS, calls
+E   AssertionError: [1]
+E   assert 1 == 5
+E    +  where 1 = len([1])
+________________ test_set_retries_a_transient_replace_refusal _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1320: in test_set_retries_a_transient_replace_refusal
+    accessor.set_value(root=tmp_path, key=KEY_TRUNK, text=BRANCH_DEVELOP)
+src\payload\scripts\framework_settings.py:1302: in set_value
+    _write_atomically(path=target_path, data=_document_bytes(document=document, name=target.name), name=target.name)
+src\payload\scripts\framework_settings.py:1191: in _write_atomically
+    raise SettingsError(message=f"{name}: cannot be written: {reason}") from None
+E   framework_settings_under_test_0.SettingsError: config/framework.json: cannot be written: the target is open in another process
+_____________ test_values_json_cannot_convert_are_settings_errors _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1353: in test_values_json_cannot_convert_are_settings_errors
+    accessor.read_settings(root=tmp_path)
+src\payload\scripts\framework_settings.py:1109: in read_settings
+    return _read(
+src\payload\scripts\framework_settings.py:1077: in _read
+    reading = _project_reading(
+src\payload\scripts\framework_settings.py:859: in _project_reading
+    document = _checked_document(source=project, machine=False, problems=reading.problems)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:783: in _checked_document
+    document = source.document()
+               ^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:611: in document
+    return _json_of(text=_text_of(data=self.data(), name=self.name), name=self.name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:573: in _json_of
+    return json.loads(s=text)
+           ^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\decoder.py:361: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_set_reports_a_lasting_replace_refusal
+FAILED src/payload/test/test_framework_settings.py::test_set_retries_a_transient_replace_refusal
+FAILED src/payload/test/test_framework_settings.py::test_values_json_cannot_convert_are_settings_errors
+============================== 3 failed in 3.47s ==============================
+exit=1

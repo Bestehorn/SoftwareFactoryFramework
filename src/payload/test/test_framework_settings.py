@@ -36,6 +36,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, FrozenSet, Iterator, List, Mapping, Optional, Sequence, Tuple
@@ -130,7 +131,17 @@ GIT_CONFIG_PREFIXES = ("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")
 ATTRIBUTE_RUN = "run"
 ATTRIBUTE_POPEN = "Popen"
 ATTRIBUTE_REPLACE = "replace"
+ATTRIBUTE_SLEEP = "sleep"
 ATTRIBUTE_MKSTEMP = "mkstemp"
+# A replace that Windows refuses while another process holds the target open (CPython issue 90161): how often it is
+# refused before it succeeds, how often the accessor tries it in all, and the text of the refusal.
+TRANSIENT_REFUSALS = 2
+REPLACE_ATTEMPTS = 5
+REPLACE_REFUSED = "the target is open in another process"
+# Inputs `json.loads` and `int` refuse with ValueError or RecursionError rather than a JSONDecodeError: more digits
+# than the interpreter's default limit of 4300, and nesting deeper than its recursion limit.
+HUGE_DIGITS = 5000
+DEEP_NESTING = 200_000
 ATTRIBUTE_READ_SETTINGS = "read_settings"
 KWARG_ARGS = "args"
 KWARG_INPUT = "input"
@@ -1280,6 +1291,73 @@ def test_set_replaces_the_file_atomically_and_runs_no_git(tmp_path: Path) -> Non
     assert processes.git_processes() == [], processes.git_processes()
     assert [run.argv for run in processes.runs] == []
     assert read_json(path=project) == nested(pairs={KEY_MERGE: MODE_STEWARD, KEY_TRUNK: BRANCH_DEVELOP})
+
+
+def refusing_replace(*, monkeypatch: pytest.MonkeyPatch, refusals: int) -> List[int]:
+    """Make `os.replace` raise PermissionError, as Windows does while another process holds the target open, for its
+    first `refusals` calls, then delegate; `time.sleep` returns at once. The list counts the calls."""
+    original_replace = os.replace
+    calls: List[int] = []
+
+    def fake_replace(*args: Any, **kwargs: Any) -> None:
+        calls.append(len(calls) + 1)
+        if len(calls) <= refusals:
+            raise PermissionError(REPLACE_REFUSED)
+        original_replace(*args, **kwargs)
+
+    monkeypatch.setattr(target=os, name=ATTRIBUTE_REPLACE, value=fake_replace)
+    monkeypatch.setattr(target=time, name=ATTRIBUTE_SLEEP, value=lambda seconds: None)
+    return calls
+
+
+def test_set_retries_a_transient_replace_refusal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-3.3, AC-3.6 on Windows: a replace refused while another process holds the target open is tried again; the
+    value lands and no temporary file is left."""
+    accessor = load_accessor()
+    project = tmp_path / PROJECT_FILE
+    write_json(path=project, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    calls = refusing_replace(monkeypatch=monkeypatch, refusals=TRANSIENT_REFUSALS)
+    accessor.set_value(root=tmp_path, key=KEY_TRUNK, text=BRANCH_DEVELOP)
+    assert len(calls) == TRANSIENT_REFUSALS + 1, calls
+    assert read_json(path=project) == nested(pairs={KEY_MERGE: MODE_STEWARD, KEY_TRUNK: BRANCH_DEVELOP})
+    assert sorted(path.name for path in project.parent.iterdir()) == [project.name]
+
+
+def test_set_reports_a_lasting_replace_refusal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-3.6: a replace refused on every attempt is a settings error naming the file; the target keeps its bytes and
+    no temporary file is left."""
+    accessor = load_accessor()
+    project = tmp_path / PROJECT_FILE
+    write_json(path=project, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    before = project.read_bytes()
+    calls = refusing_replace(monkeypatch=monkeypatch, refusals=REPLACE_ATTEMPTS)
+    with pytest.raises(accessor.SettingsError) as raised:
+        accessor.set_value(root=tmp_path, key=KEY_TRUNK, text=BRANCH_DEVELOP)
+    assert len(calls) == REPLACE_ATTEMPTS, calls
+    assert PROJECT_FILE in str(raised.value) and REPLACE_REFUSED in str(raised.value), raised.value
+    assert project.read_bytes() == before
+    assert sorted(path.name for path in project.parent.iterdir()) == [project.name]
+
+
+def test_values_json_cannot_convert_are_settings_errors(tmp_path: Path) -> None:
+    """AC-3.1, AC-3.7: a settings file holding an integer past the interpreter's default digit limit or nesting past
+    its recursion limit, and an over-long integer or array given to `set`, are settings errors, not tracebacks."""
+    accessor = load_accessor()
+    project = tmp_path / PROJECT_FILE
+    huge = "9" * HUGE_DIGITS
+    deep = "[" * DEEP_NESTING + "]" * DEEP_NESTING
+    huge_member = json.dumps(obj=nested(pairs={KEY_MERGE: MODE_STEWARD})).replace(f'"{MODE_STEWARD}"', huge)
+    for text in (huge_member, deep):
+        write_bytes(path=project, data=text.encode(TEXT_ENCODING))
+        with pytest.raises(accessor.SettingsError) as raised:
+            accessor.read_settings(root=tmp_path)
+        assert PROJECT_FILE in str(raised.value), raised.value
+    project.unlink()
+    for key, text in ((KEY_BATCH_SIZE, huge), (KEY_REFERENCE_KEYWORDS, deep)):
+        with pytest.raises(accessor.SettingsError) as raised:
+            accessor.set_value(root=tmp_path, key=key, text=text)
+        assert key in str(raised.value), raised.value
+    assert not project.exists()
 
 
 def test_the_exit_codes_and_no_traceback(tmp_path: Path) -> None:
