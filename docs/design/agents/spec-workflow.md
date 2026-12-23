@@ -320,6 +320,9 @@ Then register the hooks in `.claude/settings.json`:
 Paste the block that `python .claude/hooks/hooks.py registration` prints: one exec-form `python` entry per
 event, each running the LAUNCHER (`python -I -X utf8 -c <LAUNCHER> <event>`) — an isolated interpreter, UTF-8 I/O, the dispatcher located
 through `CLAUDE_PROJECT_DIR`, and a missing dispatcher failing OPEN instead of python's exit 2 (a block).
+On a host without `python`, also run `python3 .claude/hooks/hooks.py registration --local`: it records the same
+entries naming `python3` in `.claude/settings.local.json` (on macOS and Linux in a linked worktree, the main
+checkout's), which `hooks.py selftest` and `hooks.py registration --check` judge.
 
 | Event | Dispatcher event | Gates it runs (discovered from `gate_*.py`, in `ORDER`) |
 |---|---|---|

@@ -1,0 +1,131 @@
+# tasks: T4, T7 (wave 3 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+FFFFFFFFFFFFFF                                                           [100%]
+================================== FAILURES ===================================
+_ test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:117: in test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+    assert hasattr(kiro_hooks, ATTR_KIRO_COMMAND), f"kiro_hooks defines no {ATTR_KIRO_COMMAND}"
+E   AssertionError: kiro_hooks defines no kiro_command
+E   assert False
+E    +  where False = hasattr(<module 'kiro_hooks' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-96\\src\\hooks\\kiro_hooks.py'>, 'kiro_command')
+_________ test_the_kiro_launcher_is_the_program_the_descriptors_carry _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:97: in test_the_kiro_launcher_is_the_program_the_descriptors_carry
+    assert hasattr(kiro_hooks, ATTR_KIRO_LAUNCHER), f"kiro_hooks defines no {ATTR_KIRO_LAUNCHER}"
+E   AssertionError: kiro_hooks defines no KIRO_LAUNCHER
+E   assert False
+E    +  where False = hasattr(<module 'kiro_hooks' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-96\\src\\hooks\\kiro_hooks.py'>, 'KIRO_LAUNCHER')
+____ test_part_6_2_gives_the_python3_command_before_the_selftest_sentence _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:204: in test_part_6_2_gives_the_python3_command_before_the_selftest_sentence
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 6.2 does not give `python3 .claude/hooks/hooks.py registration --local` before the sentence holding `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="### Part 6.2 \u2014 Event-driven automation \u2192 settings.json `hooks` Kiro's `fileEdited` / `preToolUse` / `postToolUse` / `... worktree was deleted. With the launcher a missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127). ", phrase='python3 .claude/hooks/hooks.py registration --local')
+______ test_part_12_1_gives_the_python3_command_before_the_selftest_line ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:212: in test_part_12_1_gives_the_python3_command_before_the_selftest_line
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 12.1 does not give `python3 .claude/hooks/hooks.py registration --local` before the `hooks.py selftest` command line of its bash block
+E   assert False
+E    +  where False = _holds(text="### Part 12.1 — What gets installed From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/comm...nch form executes on this machine: ```bash python -m pytest .claude/hooks/tests -q -p no:cacheprovider # every module ", phrase='python3 .claude/hooks/hooks.py registration --local')
+__________________ test_part_12_2_gives_the_python3_command ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:227: in test_part_12_2_gives_the_python3_command
+    assert _holds(text=_folded(text=part.text), phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 12.2 does not give `python3 .claude/hooks/hooks.py registration --local`
+E   assert False
+E    +  where False = _holds(text='### Part 12.2 — Wire the TDD/evidence gates into settings.json Replace the `hooks` block of `.claude/settings.json` w...t all resolves as `UNREGISTERED` and every gate is a deliberate no-op for it, so ordinary sessions are not disturbed. ', phrase='python3 .claude/hooks/hooks.py registration --local')
+E    +    where '### Part 12.2 — Wire the TDD/evidence gates into settings.json Replace the `hooks` block of `.claude/settings.json` w...t all resolves as `UNREGISTERED` and every gate is a deliberate no-op for it, so ordinary sessions are not disturbed. ' = _folded(text='### Part 12.2 — Wire the TDD/evidence gates into settings.json\n\nReplace the `hooks` block of `.claude/settings.json...resolves as `UNREGISTERED` and every gate is a deliberate\n  no-op for it, so ordinary sessions are not disturbed.\n\n')
+E    +      where '### Part 12.2 — Wire the TDD/evidence gates into settings.json\n\nReplace the `hooks` block of `.claude/settings.json...resolves as `UNREGISTERED` and every gate is a deliberate\n  no-op for it, so ordinary sessions are not disturbed.\n\n' = Section(begin=182139, text='### Part 12.2 — Wire the TDD/evidence gates into settings.json\n\nReplace the `hooks` bloc...esolves as `UNREGISTERED` and every gate is a deliberate\n  no-op for it, so ordinary sessions are not disturbed.\n\n').text
+__________ test_every_descriptor_hook_command_is_the_builders_string __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:102: in test_every_descriptor_hook_command_is_the_builders_string
+    assert hasattr(kiro_hooks, ATTR_KIRO_COMMAND), f"kiro_hooks defines no {ATTR_KIRO_COMMAND}"
+E   AssertionError: kiro_hooks defines no kiro_command
+E   assert False
+E    +  where False = hasattr(<module 'kiro_hooks' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-96\\src\\hooks\\kiro_hooks.py'>, 'kiro_command')
+____________ test_update_step_9_runs_the_command_on_every_machine _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:233: in test_update_step_9_runs_the_command_on_every_machine
+    assert _holds(text=_folded(text=_update_step_9().text), phrase=EVERY_MACHINE), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not name `every machine`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. ", phrase='every machine')
+E    +    where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. " = _folded(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n")
+E    +      where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n" = Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n').text
+E    +        where Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n') = _update_step_9()
+______ test_update_step_9_gives_the_python3_command_before_the_selftest _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:220: in test_update_step_9_gives_the_python3_command_before_the_selftest
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not give `python3 .claude/hooks/hooks.py registration --local` before the step's `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan... record that as the single post-merge step in the PR and say so in your final message. Then run `python .claude/hooks/", phrase='python3 .claude/hooks/hooks.py registration --local')
+__________ test_part_6_2_names_the_venv_before_the_selftest_sentence __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:243: in test_part_6_2_names_the_venv_before_the_selftest_sentence
+    assert _holds(text=before, phrase=VENV), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 6.2 does not name `venv` before the sentence holding `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="### Part 6.2 \u2014 Event-driven automation \u2192 settings.json `hooks` Kiro's `fileEdited` / `preToolUse` / `postToolUse` / `... worktree was deleted. With the launcher a missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127). ", phrase='venv')
+______________________ test_update_step_9_names_the_venv ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:249: in test_update_step_9_names_the_venv
+    assert _holds(text=_folded(text=_update_step_9().text), phrase=VENV), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not name `venv`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. ", phrase='venv')
+E    +    where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. " = _folded(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n")
+E    +      where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n" = Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n').text
+E    +        where Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n') = _update_step_9()
+________ test_setup_kiro_checks_the_interpreter_before_the_descriptors ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:263: in test_setup_kiro_checks_the_interpreter_before_the_descriptors
+    assert holding, (
+E   AssertionError: AC-4.2: no paragraph of prompts/setup-kiro.txt before the `mkdir -p .kiro/agents` of 8A.1 holds `hooks.py interpreter`
+E   assert []
+_____ test_no_text_says_python_resolves_everywhere[src/hooks/hooklib.py] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:280: in test_no_text_says_python_resolves_everywhere
+    assert not hits, f"AC-4.3: {site} still says that `python` resolves on PATH everywhere: {hits}"
+E   AssertionError: AC-4.3: src/hooks/hooklib.py still says that `python` resolves on PATH everywhere: ["src/hooks/hooklib.py module docstring: 'resolves on PATH on every machine'"]
+E   assert not ["src/hooks/hooklib.py module docstring: 'resolves on PATH on every machine'"]
+____________ test_no_text_says_python_resolves_everywhere[prompts] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:280: in test_no_text_says_python_resolves_everywhere
+    assert not hits, f"AC-4.3: {site} still says that `python` resolves on PATH everywhere: {hits}"
+E   AssertionError: AC-4.3: prompts still says that `python` resolves on PATH everywhere: ["prompts/setup-kiro.txt: 'resolves on PATH on every machine'"]
+E   assert not ["prompts/setup-kiro.txt: 'resolves on PATH on every machine'"]
+____ test_no_text_says_python_resolves_everywhere[src/hooks/kiro_hooks.py] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:280: in test_no_text_says_python_resolves_everywhere
+    assert not hits, f"AC-4.3: {site} still says that `python` resolves on PATH everywhere: {hits}"
+E   AssertionError: AC-4.3: src/hooks/kiro_hooks.py still says that `python` resolves on PATH everywhere: ["src/hooks/kiro_hooks.py module docstring: '`python` resolves on PATH'"]
+E   assert not ["src/hooks/kiro_hooks.py module docstring: '`python` resolves on PATH'"]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_hook_commands.py::test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+FAILED test/test_kiro_hook_commands.py::test_the_kiro_launcher_is_the_program_the_descriptors_carry
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_6_2_gives_the_python3_command_before_the_selftest_sentence
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_12_1_gives_the_python3_command_before_the_selftest_line
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_12_2_gives_the_python3_command
+FAILED test/test_kiro_hook_commands.py::test_every_descriptor_hook_command_is_the_builders_string
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_runs_the_command_on_every_machine
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_gives_the_python3_command_before_the_selftest
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_6_2_names_the_venv_before_the_selftest_sentence
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_names_the_venv
+FAILED test/test_setup_prompts_hook_interpreter.py::test_setup_kiro_checks_the_interpreter_before_the_descriptors
+FAILED test/test_setup_prompts_hook_interpreter.py::test_no_text_says_python_resolves_everywhere[src/hooks/hooklib.py]
+FAILED test/test_setup_prompts_hook_interpreter.py::test_no_text_says_python_resolves_everywhere[prompts]
+FAILED test/test_setup_prompts_hook_interpreter.py::test_no_text_says_python_resolves_everywhere[src/hooks/kiro_hooks.py]
+============================= 14 failed in 5.98s ==============================
+exit=1

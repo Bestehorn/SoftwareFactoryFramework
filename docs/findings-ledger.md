@@ -140,3 +140,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-22 | merge_steward after_red_train | interrupted culprit judgement may skip _return_issue's issue comment on resume | code reading, #97 task 1.3 | not reproduced; theoretical | open |
 | 2026-12-23 | gitlab_api issue claim | issue release unassigned every assignee; it now keeps the others | issue-101 design.md D4 | closes the 2026-12-04 row in part | enforced src/payload/test/test_gitlab_wrapper_compat.py |
 | 2026-12-23 | gitlab_api exceptions | raises pass the message positionally package-wide (coding-standards rule 4) | issue-101 review/standards/verify-iteration-01.md C1 | needs a package-wide message= pass | open |
+| 2026-12-23 | kiro hooks | python3-only macOS/Linux host runs no Kiro gate: no per-host layer | .claude/specs/issue-96-python3-only-hosts/decisions/decision-log.md DL-003 | deferred: #96 AC-1; setup-kiro.txt stops that install | open |

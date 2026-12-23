@@ -3806,6 +3806,19 @@ prompt repository, targeting the project root (the same convention as the
 disk, skip PART 8A and note it in the migration report — the rest of the setup is
 unaffected.
 
+Before anything is copied, check the host when it runs macOS or Linux: from the prompt
+repository, run `python3 src/hooks/hooks.py interpreter`, or the same with `python` in
+place of `python3` — whichever of the two the host has (`src/hooks/hooks.py` is the
+dispatcher 8A.2 installs). It prints the hook interpreter of this host as `<name> <path>`,
+and the name must be `python`. If it prints `python3`, or exits 2 because it found no
+interpreter, stop the install and report it: the descriptors start every hook with
+`python`, and Kiro has no per-host layer for an agent's hooks, so on that host no gate
+would start. The remedy is to make `python` resolve on PATH to a Python 3 — the
+distribution's `python-is-python3` package, or a `python` link to `python3` in a directory
+on PATH — then rerun the check and continue only when it prints `python`. Windows is not
+checked: there the Python install manager's `python` alias starts the hooks, and the check
+would stop that host.
+
 > **Kiro CLI fact check (researched against kiro.dev/docs/cli):** project agents live
 > in `.kiro/agents/<name>.json`; the filename (minus `.json`) is the agent's `name`. A
 > `prompt` value of `file://<name>.md` is resolved relative to the agent JSON's own
@@ -3951,7 +3964,8 @@ Why `python`: registered as bash scripts, the hooks depended on a `bash` the hos
 and on a Windows host the first `bash` on PATH was the WSL launcher alias, which exited 1
 with no distribution installed — a non-blocking error, so every gate was inert (MEASURED on
 the Claude Code twins: 399,278 of 400,015 recorded hook runs). Python is already a
-dependency of every project this prompt sets up and resolves on PATH on every machine. One
+dependency of every project this prompt sets up; the descriptors name `python`, and the host
+check at the start of this part confirms, on macOS and Linux, that the host resolves it. One
 interpreter per event also replaces up to three script starts per shell command with one.
 
 What each event runs (`python .kiro/hooks-bin/kiro_hooks.py <event>`):
