@@ -3127,13 +3127,17 @@ licence to skip this classification.
   clone, a run NEVER `git checkout main`s or fast-forwards local `main`. Fetch and
   base new worktrees on `origin/<main>`, and verify merges with
   `git merge-base --is-ancestor <sha> origin/<main>` instead of advancing local `main`.
-  **The one sanctioned move:** when Remote Sync finds the fetched trunk changed the
-  framework (`.kiro/steering`, `.kiro/agents`, `.kiro/hooks-bin`) relative to the
-  checkout, and `git status --porcelain` in the checkout prints nothing, and HEAD is an
-  ancestor of the trunk ref, run `git merge --ff-only <remote>/<main>` there. A
-  fast-forward of a clean, strictly-behind checkout is reversible via the reflog and moves
-  no one else's branch; it is how the steering, agents and hooks every session on this
-  machine reads become current. If either condition fails, ask the operator instead.
+  **The one sanctioned move:** when a hook reports the framework STALE (the fetched
+  trunk's `.kiro/FRAMEWORK_COMMIT` names a newer release, or its
+  `.kiro/hooks-bin/CONTRACT_VERSION` is newer) with the verdict FOLLOW (the checkout is
+  strictly behind the trunk ref, no path the fast-forward touches is modified, staged or
+  untracked, and for a release that changes `CONTRACT_VERSION` no other registered run of
+  this clone is live and not parked), run the printed fast-forward,
+  `git merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/<remote>/<main>`,
+  in the checkout. It is reversible via the reflog, moves no one else's branch and refuses
+  unchanged if that stopped being true; it is how the steering, agents and hooks every
+  session on this machine reads become current. On HOLD, wait; on BLOCKED or DIVERGED
+  nothing is forced: ask the operator, and report it once on the update issue.
 - Never leave a detached HEAD, half-finished rebase/merge, or orphaned worktree.
 
 ## Concurrency-safe maintenance

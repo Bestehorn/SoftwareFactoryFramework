@@ -92,12 +92,20 @@ reason, not delegated to a person.
    is the PR's single post-merge step. The update that INSTALLS the steward merges directly
    (see "Delivery" below).
 9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout
-   has no uncommitted changes and its HEAD is an ancestor of the merged trunk, run
-   `git -C <main checkout> merge --ff-only <remote>/<default>` — the one sanctioned move of
-   local main (keep-git-clean.md): reversible through the reflog, and it is what makes every
-   session on this machine read the new hooks, rules and agents from its next event. If the
-   checkout holds work, record that as the single post-merge step in the PR and say so in
-   your final message. After the fast-forward, run `python scripts/framework_settings.py migrate`
+   is strictly behind the merged trunk (`git -C <main checkout> merge-base --is-ancestor HEAD
+   refs/remotes/<remote>/<default>` exits 0), no path the fast-forward touches is modified,
+   staged or untracked, and, for a release that changes `CONTRACT_VERSION`, no other registered
+   run of this clone is live and not parked (a HOLD verdict from its hooks says one is; hooks
+   too old to print a verdict leave this condition out), run
+   `git -C <main checkout> merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/<remote>/<default>`
+   — the one sanctioned move of local main (keep-git-clean.md): reversible through the reflog,
+   it refuses and changes nothing if the checkout diverged or a touched path changed, and it is
+   what makes every session on this machine read the new hooks, rules and agents from its next
+   event. Otherwise record the fast-forward as the single post-merge step in the PR and say so
+   in your final message. Where an issue titled `Framework update to <release tag>` tracks this
+   update, the update issue closes when its PR has landed; every other machine follows on its
+   own and reports its own lag at session start. After the fast-forward, run
+   `python scripts/framework_settings.py migrate`
    in the main checkout (`python3` on a host without `python`; the "Settings" section's item 2):
    it moves this machine's GitLab token from `config/gitlab.json` into `credentials/gitlab-pat.txt`
    and its `token_type` into `config/framework.local.json`, then deletes `config/gitlab.json`, and

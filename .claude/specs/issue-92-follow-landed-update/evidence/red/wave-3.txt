@@ -1,0 +1,222 @@
+# tasks: T7 (red) â€” python scripts/run_tests.py test src/hooks/tests/test_crlf_hygiene.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test src/hooks/tests/test_crlf_hygiene.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-92
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1526 items]
+
+.....................................................F........F.....F... [  4%]
+..F.....F............................................................... [  9%]
+........................................................................ [ 14%]
+........................................................................ [ 18%]
+.............FFFFFFFFFFFFFFFF........................................... [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+..............                                                           [100%]
+================================== FAILURES ===================================
+_ test_both_orchestrators_compare_the_marker_with_diff_quiet[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:342: in test_both_orchestrators_compare_the_marker_with_diff_quiet
+    assert not gaps, f"AC-2.5: {section.where} does not detect a release as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.5: clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b does not detect a release as D10 states:
+E     no `diff --quiet HEAD refs/remotes/<remote>/<main> -- <marker> <contract>` naming ('.claude/FRAMEWORK_COMMIT', '.claude/hooks/CONTRACT_VERSION'); its `diff --quiet HEAD <trunk> --` forms: [DiffForm(trunk='origin/<main>', paths=('.claude/hooks/CONTRACT_VERSION', 'exits'))]
+E   assert not ["no `diff --quiet HEAD refs/remotes/<remote>/<main> -- <marker> <contract>` naming ('.claude/FRAMEWORK_COMMIT', '.cla... --quiet HEAD <trunk> --` forms: [DiffForm(trunk='origin/<main>', paths=('.claude/hooks/CONTRACT_VERSION', 'exits'))]"]
+_ test_both_orchestrators_compare_the_marker_with_diff_quiet[clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:342: in test_both_orchestrators_compare_the_marker_with_diff_quiet
+    assert not gaps, f"AC-2.5: {section.where} does not detect a release as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.5: clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b does not detect a release as D10 states:
+E     no `diff --quiet HEAD refs/remotes/<remote>/<main> -- <marker> <contract>` naming ('.kiro/FRAMEWORK_COMMIT', '.kiro/hooks-bin/CONTRACT_VERSION'); its `diff --quiet HEAD <trunk> --` forms: []
+E   assert not ["no `diff --quiet HEAD refs/remotes/<remote>/<main> -- <marker> <contract>` naming ('.kiro/FRAMEWORK_COMMIT', '.kiro/hooks-bin/CONTRACT_VERSION'); its `diff --quiet HEAD <trunk> --` forms: []"]
+_______________ test_the_kiro_orchestrator_names_the_loop_gate ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:350: in test_the_kiro_orchestrator_names_the_loop_gate
+    assert not gaps, f"AC-2.4: {REMOTE_SYNC_KIRO.where} does not name the loop gate:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b does not name the loop gate:
+E     does not say 'the loop gate enforces this once per release if you skip it'
+E     still says 'Kiro has no Stop-time handshake'
+E   assert not ["does not say 'the loop gate enforces this once per release if you skip it'", "still says 'Kiro has no Stop-time handshake'"]
+_______ test_migration_md_says_a_contract_change_bumps_contract_version _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:356: in test_migration_md_says_a_contract_change_bumps_contract_version
+    assert not gaps, f"AC-3.7: {MIGRATION_SECTION_3.where} does not hold the D2 sentence:\n" + "\n".join(gaps)
+E   AssertionError: AC-3.7: src/hooks/MIGRATION.md section 3 does not hold the D2 sentence:
+E     does not say 'A release that changes the contract (state fields, gate vocabulary) bumps `CONTRACT_VERSION`, and its release notes say so: every machine then holds that release while another registered run there is live and not parked (§3b).'
+E   assert not ["does not say 'A release that changes the contract (state fields, gate vocabulary) bumps `CONTRACT_VERSION`, and its ...notes say so: every machine then holds that release while another registered run there is live and not parked (§3b).'"]
+____ test_update_step_9_closes_on_landing_and_each_machine_reports_its_lag ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:362: in test_update_step_9_closes_on_landing_and_each_machine_reports_its_lag
+    assert not gaps, f"AC-5.3: {UPDATE_STEP_9.where} does not hold the D10 sentence:\n" + "\n".join(gaps)
+E   AssertionError: AC-5.3: prompts/update.txt step 9 does not hold the D10 sentence:
+E     does not say 'the update issue closes when its PR has landed'
+E     does not say 'every other machine follows on its own and reports its own lag at session start'
+E   assert not ["does not say 'the update issue closes when its PR has landed'", "does not say 'every other machine follows on its own and reports its own lag at session start'"]
+_ test_every_text_states_the_follow_precondition[clients/claude/rules/keep-git-clean.md The one sanctioned move] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/claude/rules/keep-git-clean.md The one sanctioned move does not state the follow precondition:
+E     does not say 'strictly behind'
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': 'merge --ff-only <remote>/<main> there. A fast-forward of a clean, strictly-behind checkout'
+E   assert not ["does not say 'strictly behind'", "does not say 'no path the fast-forward touches is modified, staged or untracked'",...utostash refs/remotes/': 'merge --ff-only <remote>/<main> there. A fast-forward of a clean, strictly-behind checkout'"]
+_ test_every_text_states_the_follow_precondition[prompts/setup-kiro.txt 8.29 The one sanctioned move] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: prompts/setup-kiro.txt 8.29 The one sanctioned move does not state the follow precondition:
+E     does not say 'strictly behind'
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': 'merge --ff-only <remote>/<main> there. A fast-forward of a clean, strictly-behind checkout'
+E   assert not ["does not say 'strictly behind'", "does not say 'no path the fast-forward touches is modified, staged or untracked'",...utostash refs/remotes/': 'merge --ff-only <remote>/<main> there. A fast-forward of a clean, strictly-behind checkout'"]
+_ test_every_text_states_the_follow_precondition[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b does not state the follow precondition:
+E     does not say 'strictly behind'
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': "merge --ff-only origin/<main> (reversible via the reflog; moves no one else's branch), the"
+E     `merge-base --is-ancestor HEAD` names the trunk 'origin/<main>', not one under 'refs/remotes/': 'merge-base --is-ancestor HEAD origin/<main> holds, run git -C <checkout> merge --ff-only o'
+E     `diff --quiet HEAD` names the trunk 'origin/<main>', not one under 'refs/remotes/': 'diff --quiet HEAD origin/<main> -- .claude/hooks/CONTRACT_VERSION exits non-zero; no ref:p'
+E   assert not ["does not say 'strictly behind'", "does not say 'no path the fast-forward touches is modified, staged or untracked'",...e under 'refs/remotes/': 'diff --quiet HEAD origin/<main> -- .claude/hooks/CONTRACT_VERSION exits non-zero; no ref:p'"]
+_ test_every_text_states_the_follow_precondition[clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b does not state the follow precondition:
+E     does not say 'strictly behind'
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': "merge --ff-only origin/<main> (reversible via the reflog; moves no one else's branch), the"
+E     `merge-base --is-ancestor HEAD` names the trunk 'origin/<main>', not one under 'refs/remotes/': 'merge-base --is-ancestor HEAD origin/<main> holds, run git -C <checkout> merge --ff-only o'
+E   assert not ["does not say 'strictly behind'", "does not say 'no path the fast-forward touches is modified, staged or untracked'",...e under 'refs/remotes/': 'merge-base --is-ancestor HEAD origin/<main> holds, run git -C <checkout> merge --ff-only o'"]
+_ test_every_text_states_the_follow_precondition[src/hooks/MIGRATION.md section 3b] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: src/hooks/MIGRATION.md section 3b does not state the follow precondition:
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': "merge --ff-only <remote>/<main>. Reversible via the reflog; moves no one else's branch; ev"
+E   assert not ["does not say 'no path the fast-forward touches is modified, staged or untracked'", "does not say 'live and not parke...ostash refs/remotes/\': "merge --ff-only <remote>/<main>. Reversible via the reflog; moves no one else\'s branch; ev"']
+_ test_every_text_states_the_follow_precondition[prompts/setup-claude.txt Part 12.1 REVISION_NOTICE.md bullet FRESHNESS paragraph] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: prompts/setup-claude.txt Part 12.1 REVISION_NOTICE.md bullet FRESHNESS paragraph does not state the follow precondition:
+E     does not say 'strictly behind'
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': 'merge --ff-only <remote>/<main>, the one sanctioned move of local main per keep-git-clean.'
+E   assert not ["does not say 'strictly behind'", "does not say 'no path the fast-forward touches is modified, staged or untracked'",...utostash refs/remotes/': 'merge --ff-only <remote>/<main>, the one sanctioned move of local main per keep-git-clean.'"]
+_ test_every_text_states_the_follow_precondition[prompts/setup-claude.txt Part 12.2b item 4 Other machines] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: prompts/setup-claude.txt Part 12.2b item 4 Other machines does not state the follow precondition:
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E   assert not ["does not say 'no path the fast-forward touches is modified, staged or untracked'", "does not say 'live and not parked'"]
+__ test_every_text_states_the_follow_precondition[prompts/update.txt step 9] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:324: in test_every_text_states_the_follow_precondition
+    assert not gaps, f"AC-2.4: {section.where} does not state the follow precondition:\n" + "\n".join(gaps)
+E   AssertionError: AC-2.4: prompts/update.txt step 9 does not state the follow precondition:
+E     does not say 'strictly behind'
+E     does not say 'no path the fast-forward touches is modified, staged or untracked'
+E     does not say 'live and not parked'
+E     a fast-forward not in the form 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/': 'merge --ff-only <remote>/<default> — the one sanctioned move of local main (keep-git-clean'
+E   assert not ["does not say 'strictly behind'", "does not say 'no path the fast-forward touches is modified, staged or untracked'",...utostash refs/remotes/': 'merge --ff-only <remote>/<default> — the one sanctioned move of local main (keep-git-clean'"]
+_ test_no_text_keeps_the_clean_checkout_precondition[clients/claude/rules/keep-git-clean.md The one sanctioned move] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: clients/claude/rules/keep-git-clean.md The one sanctioned move still states the clean-checkout precondition: ['prints nothing', 'clean, strictly-behind']
+E   assert not ['prints nothing', 'clean, strictly-behind']
+_ test_no_text_keeps_the_clean_checkout_precondition[prompts/setup-kiro.txt 8.29 The one sanctioned move] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: prompts/setup-kiro.txt 8.29 The one sanctioned move still states the clean-checkout precondition: ['prints nothing', 'clean, strictly-behind']
+E   assert not ['prints nothing', 'clean, strictly-behind']
+_ test_no_text_keeps_the_clean_checkout_precondition[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b still states the clean-checkout precondition: ['prints nothing']
+E   assert not ['prints nothing']
+_ test_no_text_keeps_the_clean_checkout_precondition[clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b still states the clean-checkout precondition: ['prints nothing']
+E   assert not ['prints nothing']
+_ test_no_text_keeps_the_clean_checkout_precondition[src/hooks/MIGRATION.md section 3b] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: src/hooks/MIGRATION.md section 3b still states the clean-checkout precondition: ['prints nothing', 'clean and strictly behind']
+E   assert not ['prints nothing', 'clean and strictly behind']
+_ test_no_text_keeps_the_clean_checkout_precondition[prompts/setup-claude.txt Part 12.1 REVISION_NOTICE.md bullet FRESHNESS paragraph] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: prompts/setup-claude.txt Part 12.1 REVISION_NOTICE.md bullet FRESHNESS paragraph still states the clean-checkout precondition: ['clean, strictly-behind']
+E   assert not ['clean, strictly-behind']
+_ test_no_text_keeps_the_clean_checkout_precondition[prompts/setup-claude.txt Part 12.2b item 4 Other machines] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: prompts/setup-claude.txt Part 12.2b item 4 Other machines still states the clean-checkout precondition: ['clean, strictly-behind', 'clean and strictly behind']
+E   assert not ['clean, strictly-behind', 'clean and strictly behind']
+_ test_no_text_keeps_the_clean_checkout_precondition[prompts/update.txt step 9] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_follow_texts.py:331: in test_no_text_keeps_the_clean_checkout_precondition
+    assert not kept, f"AC-2.4: {section.where} still states the clean-checkout precondition: {kept}"
+E   AssertionError: AC-2.4: prompts/update.txt step 9 still states the clean-checkout precondition: ['no uncommitted changes']
+E   assert not ['no uncommitted changes']
+=========================== short test summary info ===========================
+FAILED test/test_framework_follow_texts.py::test_both_orchestrators_compare_the_marker_with_diff_quiet[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b]
+FAILED test/test_framework_follow_texts.py::test_both_orchestrators_compare_the_marker_with_diff_quiet[clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b]
+FAILED test/test_framework_follow_texts.py::test_the_kiro_orchestrator_names_the_loop_gate
+FAILED test/test_framework_follow_texts.py::test_migration_md_says_a_contract_change_bumps_contract_version
+FAILED test/test_framework_follow_texts.py::test_update_step_9_closes_on_landing_and_each_machine_reports_its_lag
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[clients/claude/rules/keep-git-clean.md The one sanctioned move]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[prompts/setup-kiro.txt 8.29 The one sanctioned move]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[src/hooks/MIGRATION.md section 3b]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[prompts/setup-claude.txt Part 12.1 REVISION_NOTICE.md bullet FRESHNESS paragraph]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[prompts/setup-claude.txt Part 12.2b item 4 Other machines]
+FAILED test/test_framework_follow_texts.py::test_every_text_states_the_follow_precondition[prompts/update.txt step 9]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[clients/claude/rules/keep-git-clean.md The one sanctioned move]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[prompts/setup-kiro.txt 8.29 The one sanctioned move]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[clients/claude/agents/issue-work-orchestrator.md Remote Sync 1b]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[clients/kiro/agents/issue-work-orchestrator.md Remote Sync 1b]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[src/hooks/MIGRATION.md section 3b]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[prompts/setup-claude.txt Part 12.1 REVISION_NOTICE.md bullet FRESHNESS paragraph]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[prompts/setup-claude.txt Part 12.2b item 4 Other machines]
+FAILED test/test_framework_follow_texts.py::test_no_text_keeps_the_clean_checkout_precondition[prompts/update.txt step 9]
+================= 21 failed, 1505 passed in 356.60s (0:05:56) =================
+exit=1
