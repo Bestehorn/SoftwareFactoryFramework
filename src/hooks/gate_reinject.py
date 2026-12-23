@@ -87,7 +87,8 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
         ctx.project_dir, ctx.contract_version, ctx.host, cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME
     )
     if stale is not None:
-        ref, version = stale
+        ref = stale.ref
+        version = stale.trunk_contract
         out.append(
             f"FRAMEWORK STALE: {ref} carries framework {version}; this checkout runs {ctx.contract_version}. The "
             f"rules,\n"

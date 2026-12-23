@@ -38,13 +38,15 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess  # nosec B404  # fixed argv to git and the project's wrapper, never a shell (see _git)
 import sys
 import tempfile
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
-from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
+from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
 # ---------------------------------------------------------------------------------------------------------
 # Constants. Callers may rely on these names and on the functions below; nothing else.
@@ -564,6 +566,15 @@ def find_run_dir_by_session(base: Path, session: str) -> Optional[Path]:
     return None
 
 
+def declared_run_dir(*, state_dir: str) -> str:
+    """A registry entry's declared `state_dir` as a run directory relative to the orchestrator subtree, its trailing
+    `/` removed, or "" when it does not name a run INSIDE that subtree (it must start with `runs/` and hold no
+    `..`). The one rule `resolve_run_dir` and `live_unparked_runs` both apply."""
+    if not RUNS_RELATIVE_RE.match(state_dir) or ".." in state_dir:
+        return ""
+    return state_dir.rstrip("/")
+
+
 def resolve_run_dir(base: Path, session: str) -> Tuple[str, Optional[Path]]:
     """-> (verdict, run_dir). Rungs, all session-keyed: the registry's declared state_dir; runs/<sid8>/; a
     runs/*/ recording this SESSION_ID. A registered session that resolves nothing is BROKEN."""
@@ -575,10 +586,7 @@ def resolve_run_dir(base: Path, session: str) -> Tuple[str, Optional[Path]]:
         # session's id appears as a KEY in the raw text, the session IS a registered run whose state cannot be
         # resolved — BROKEN, which fails closed — rather than an ordinary session the gates ignore.
         registered = bool(re.search(r'"' + re.escape(session) + r'"\s*:', read_text(orch / "registry.json")))
-    # A declared state_dir must name a run INSIDE the orchestrator subtree.
-    if not RUNS_RELATIVE_RE.match(declared) or ".." in declared:
-        declared = ""
-    declared = declared.rstrip("/")
+    declared = declared_run_dir(state_dir=declared)
     if declared and (orch / declared / RESUME_FILENAME).is_file():
         return OWNED, orch / declared
     if session and (orch / "runs" / session[:8] / RESUME_FILENAME).is_file():
@@ -675,18 +683,108 @@ def _git(args: List[str], cwd: Path, stdin: Optional[str] = None, timeout: float
     return completed.stdout if completed.returncode == 0 else None
 
 
-def framework_stale(project_dir: Path, local_version: str, host: Host = CLAUDE) -> Optional[Tuple[str, str]]:  # noqa: C901 — one pass over the batch output
-    """-> ("<remote>/<branch>", version) when a FETCHED trunk carries a newer CONTRACT_VERSION than this
-    checkout. Reads local tracking refs only (no network); scans every remote, because a project may push to
-    `gitlab` and keep `origin` as a frozen archive. The trunk of a remote is what its `HEAD` symref names
-    (`refs/remotes/<remote>/HEAD`, written by clone and by `git remote set-head`); only a remote WITHOUT that
-    symref falls back to `main` then `master`. The object spec goes to `cat-file --batch` on STDIN, so no
-    shell can rewrite a `ref:path` argument. THREE git calls, whatever the number of remotes: a Stop event
-    pays this on every turn-end of a working run, and one git start costs about half a second on a measured
-    Windows host."""
-    if _git(["rev-parse", "--git-dir"], project_dir) is None:
+#: The framework's release marker beside the hooks: one line `<sha> <YYYY-MM-DD> <release tag>`, written per project
+#: by `prompts/update.txt`, read at `<host.config_dir>/FRAMEWORK_COMMIT` (issue #92, design D1).
+MARKER_FILENAME = "FRAMEWORK_COMMIT"
+#: A release tag, `vYYYY.MM.DD` or `vYYYY.MM.DD.N`; always used with `fullmatch`.
+RELEASE_TAG_RE = re.compile(r"v([0-9]{4})\.([0-9]{2})\.([0-9]{2})(?:\.([0-9]+))?", re.ASCII)
+CONTRACT_FILENAME = "CONTRACT_VERSION"
+#: What `contract_version` answers for a checkout without the file; the freshness check reads it as "".
+UNVERSIONED = "unversioned"
+GIT_EXECUTABLE = "git"
+GIT_TIMEOUT_SECONDS = 10.0
+GIT_ERROR_ARGV = "argv"  # the GitCallError details key naming the failed call
+REMOTE_REFS_ROOT = "refs/remotes"
+REMOTE_REFS_PREFIX = REMOTE_REFS_ROOT + "/"
+REMOTE_HEAD_SUFFIX = "/HEAD"
+#: The trunk of a remote without a `HEAD` symref, in order of preference.
+TRUNK_FALLBACK_BRANCHES = ("main", "master")
+#: The marker line's field that holds the release tag (0-based).
+MARKER_TAG_FIELD = 2
+WHITESPACE_RE = re.compile(r"\s+")
+
+
+class GitCallError(Exception):
+    """git could not be started, did not finish within its timeout, or exited with a status its caller cannot read
+    (`_git_bytes`, `_git_output`). `details` names the argv."""
+
+    def __init__(self, message: str, details: Optional[Dict[str, str]] = None) -> None:
+        super().__init__(message)
+        self.details = details
+
+
+def _git_bytes(
+    args: List[str], cwd: Path, stdin: Optional[bytes] = None, timeout: float = GIT_TIMEOUT_SECONDS
+) -> Tuple[int, bytes]:
+    """The sibling of `_git` for bytes: the same fixed argv and no shell, `stdin` given as bytes, -> (exit status,
+    stdout bytes). Raises GitCallError when git cannot be started or does not finish within `timeout`."""
+    try:
+        completed = subprocess.run(  # nosec B603 B607  # git, fixed argv, no shell
+            args=[GIT_EXECUTABLE, *args],
+            cwd=str(cwd),
+            input=stdin,
+            capture_output=True,
+            timeout=timeout,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError) as error:
+        raise GitCallError(
+            message=f"git {' '.join(args)} could not run: {error}", details={GIT_ERROR_ARGV: " ".join(args)}
+        ) from error
+    return completed.returncode, completed.stdout
+
+
+def _git_output(args: List[str], cwd: Path) -> bytes:
+    """The stdout of a git call that must exit 0; GitCallError for any other status, or when git cannot run."""
+    status, output = _git_bytes(args=args, cwd=cwd)
+    if status != 0:
+        raise GitCallError(message=f"git {' '.join(args)} exited {status}", details={GIT_ERROR_ARGV: " ".join(args)})
+    return output
+
+
+class FrameworkStale(NamedTuple):
+    """A fetched trunk ref that carries a newer framework than this checkout (design D1). The first two fields sit
+    where the 2-tuple this replaced held the ref and the trunk's version."""
+
+    ref: str  # "<remote>/<branch>"
+    trunk_contract: str  # the trunk's CONTRACT_VERSION; "" when the trunk has none
+    local_contract: str  # the checkout's, as contract_version() reads it
+    trunk_tag: str  # "" when the trunk's marker has no release tag
+    local_tag: str  # "" when the checkout's marker is missing or has none
+    contract_change: bool  # the trunk has a CONTRACT_VERSION and it differs from the checkout's (design D2)
+
+
+def release_tag_key(tag: str) -> Optional[Tuple[int, int, int, int]]:
+    """`(year, month, day, N)` as integers for a release tag, N = 0 when absent, so `v2026.12.21.10` orders after
+    `v2026.12.21.2`; None when `tag` is not a release tag."""
+    match = RELEASE_TAG_RE.fullmatch(string=tag)
+    if match is None:
         return None
-    listing = _git(["for-each-ref", "--format=%(refname) %(symref)", "refs/remotes"], project_dir) or ""
+    year, month, day, counter = match.groups()
+    return int(year), int(month), int(day), int(counter or 0)
+
+
+def marker_tag(line: str) -> str:
+    """The release tag of a marker line, its third whitespace-separated field; "" when that is no release tag."""
+    fields = line.split()
+    if len(fields) <= MARKER_TAG_FIELD or release_tag_key(tag=fields[MARKER_TAG_FIELD]) is None:
+        return ""
+    return fields[MARKER_TAG_FIELD]
+
+
+def local_marker(project_dir: Path, host: Host = CLAUDE) -> str:
+    """The first line of the checkout's marker, `<project_dir>/<host.config_dir>/FRAMEWORK_COMMIT`, stripped, read
+    from the WORKING TREE (not HEAD); "" when the file is absent or empty. A file read: no process starts."""
+    path = project_dir / host.config_dir / MARKER_FILENAME
+    lines = read_text(path=path).splitlines() if path.is_file() else []
+    return lines[0].strip() if lines else ""
+
+
+def _trunk_refs(project_dir: Path) -> List[str]:
+    """The trunk ref of every remote, in remote-name order, from ONE `for-each-ref`: what the remote's `HEAD` symref
+    names (`refs/remotes/<remote>/HEAD`, written by clone and by `git remote set-head`), else `main`, else
+    `master`. A remote with none of them has no trunk."""
+    listing = _git(args=["for-each-ref", "--format=%(refname) %(symref)", REMOTE_REFS_ROOT], cwd=project_dir) or ""
     heads: Dict[str, str] = {}
     present: Set[str] = set()
     for line in listing.splitlines():
@@ -694,49 +792,118 @@ def framework_stale(project_dir: Path, local_version: str, host: Host = CLAUDE) 
         if not parts:
             continue
         present.add(parts[0])
-        if parts[0].endswith("/HEAD") and len(parts) > 1:
-            heads[parts[0][: -len("/HEAD")]] = parts[1]
-    remotes = {r.split("/")[2] for r in present if r.count("/") >= 3}
+        if parts[0].endswith(REMOTE_HEAD_SUFFIX) and len(parts) > 1:
+            heads[parts[0][: -len(REMOTE_HEAD_SUFFIX)]] = parts[1]
+    remotes = {name.split("/")[2] for name in present if name.count("/") >= 3}
     refs: List[str] = []
     for remote in sorted(remotes):
-        prefix = f"refs/remotes/{remote}"
+        prefix = REMOTE_REFS_PREFIX + remote
         if prefix in heads:
             refs.append(heads[prefix])
             continue
-        for branch in ("main", "master"):
+        for branch in TRUNK_FALLBACK_BRANCHES:
             if f"{prefix}/{branch}" in present:
                 refs.append(f"{prefix}/{branch}")
                 break
+    return refs
+
+
+def _batch_answers(output: bytes, count: int) -> List[bytes]:
+    """The contents of each of the first `count` answers of `git cat-file --batch`, in input order: b"" for an
+    object that is missing, ambiguous or no blob, and for an answer the output does not hold. Each header is read,
+    then the contents by the size the header gives (`<oid> SP <type> SP <size> LF <contents> LF`, or
+    `<object> SP missing LF`; git-scm.com `git-cat-file`, BATCH OUTPUT), so a CRLF or multi-line blob cannot shift
+    the answers that follow it."""
+    answers: List[bytes] = []
+    position = 0
+    while len(answers) < count:
+        end = output.find(b"\n", position)
+        if end < 0:
+            break
+        header = output[position:end].split()
+        position = end + 1
+        if len(header) == 3 and header[2].isdigit():
+            size = int(header[2])
+            answers.append(output[position : position + size] if header[1] == b"blob" else b"")
+            position += size + 1
+        else:
+            answers.append(b"")
+    return answers + [b""] * (count - len(answers))
+
+
+def _first_line(blob: bytes) -> str:
+    lines = blob.decode(encoding="utf-8", errors="replace").splitlines()
+    return lines[0] if lines else ""
+
+
+def _trunk_is_newer(
+    trunk_key: Optional[Tuple[int, int, int, int]],
+    trunk_contract: str,
+    local_key: Optional[Tuple[int, int, int, int]],
+    local_contract: str,
+) -> bool:
+    """A trunk is newer when its release tag is newer than the checkout's (a checkout without one is older than
+    any tagged trunk), or its CONTRACT_VERSION is greater in string order (the rule before release tags, UB-2)."""
+    newer_tag = trunk_key is not None and (local_key is None or trunk_key > local_key)
+    return newer_tag or (bool(trunk_contract) and trunk_contract > local_contract)
+
+
+def framework_stale(project_dir: Path, local_version: str, host: Host = CLAUDE) -> Optional[FrameworkStale]:
+    """A FrameworkStale for the fetched trunk that carries the newest framework newer than this checkout's — by
+    the release tag of `<host.config_dir>/FRAMEWORK_COMMIT` or by `<host.hooks_dir>/CONTRACT_VERSION` — else None.
+    The checkout's side is `local_version` and its marker as the working tree holds it.
+
+    Reads local tracking refs only (no network); scans every remote, because a project may push to `gitlab` and
+    keep `origin` as a frozen archive. Every trunk's two object names go to ONE `cat-file --batch` on STDIN, so no
+    shell can rewrite a `ref:path` argument. THREE git calls, whatever the number of remotes: a Stop event pays
+    this on every turn-end of a working run, and one git start costs about half a second on a measured Windows
+    host. Among the stale trunks the greatest (tag, contract) wins; a tie goes to the first remote by name."""
+    if _git(args=["rev-parse", "--git-dir"], cwd=project_dir) is None:
+        return None
+    refs = _trunk_refs(project_dir=project_dir)
     if not refs:
         return None
-    local = "" if local_version == "unversioned" else local_version
-    spec = "".join(f"{ref}:{host.hooks_dir}/CONTRACT_VERSION\n" for ref in refs)
-    lines = (_git(["cat-file", "--batch"], project_dir, stdin=spec) or "").splitlines()
-    # Batch output: per spec either `<spec> missing` or `<sha> blob <size>` followed by the blob's lines.
-    versions: Dict[str, str] = {}
-    i = 0
-    order = 0
-    while i < len(lines):
-        header = lines[i].split()
-        i += 1
-        if len(header) == 3 and header[1] == "blob":
-            value = lines[i].strip() if i < len(lines) else ""
-            size = int(header[2]) if header[2].isdigit() else 0
-            consumed = 0
-            while i < len(lines) and consumed < size:
-                consumed += len(lines[i].encode("utf-8")) + 1
-                i += 1
-            if i < len(lines) and lines[i] == "":
-                i += 1
-            if order < len(refs):
-                versions[refs[order]] = value
-        order += 1
-    best: Optional[Tuple[str, str]] = None
-    for ref in refs:
-        remote_version = versions.get(ref, "")
-        if remote_version and remote_version > local and (best is None or remote_version > best[1]):
-            best = (ref[len("refs/remotes/") :], remote_version)
+    local = "" if local_version == UNVERSIONED else local_version
+    local_tag = marker_tag(line=local_marker(project_dir=project_dir, host=host))
+    local_key = release_tag_key(tag=local_tag)
+    paths = (f"{host.hooks_dir}/{CONTRACT_FILENAME}", f"{host.config_dir}/{MARKER_FILENAME}")
+    names = [f"{ref}:{path}" for ref in refs for path in paths]
+    try:
+        status, output = _git_bytes(
+            args=["cat-file", "--batch"],
+            cwd=project_dir,
+            stdin="".join(f"{name}\n" for name in names).encode(encoding="utf-8"),
+        )
+    except GitCallError:
+        status, output = -1, b""
+    answers = _batch_answers(output=output if status == 0 else b"", count=len(names))
+    best: Optional[FrameworkStale] = None
+    best_rank: Tuple[Tuple[int, ...], str] = ((), "")
+    for index, ref in enumerate(refs):
+        trunk_contract = WHITESPACE_RE.sub(repl="", string=_first_line(blob=answers[len(paths) * index]))
+        trunk_tag = marker_tag(line=_first_line(blob=answers[len(paths) * index + 1]))
+        trunk_key = release_tag_key(tag=trunk_tag)
+        stale = _trunk_is_newer(
+            trunk_key=trunk_key, trunk_contract=trunk_contract, local_key=local_key, local_contract=local
+        )
+        rank: Tuple[Tuple[int, ...], str] = (trunk_key or (), trunk_contract)
+        if stale and (best is None or rank > best_rank):
+            best_rank = rank
+            best = FrameworkStale(
+                ref=ref[len(REMOTE_REFS_PREFIX) :],
+                trunk_contract=trunk_contract,
+                local_contract=local_version,
+                trunk_tag=trunk_tag,
+                local_tag=local_tag,
+                contract_change=bool(trunk_contract) and trunk_contract != local,
+            )
     return best
+
+
+def framework_ack_key(stale: FrameworkStale) -> str:
+    """What a run's framework acknowledgement is keyed on: the trunk's release tag, so one refusal covers one
+    release (UB-4); the trunk's CONTRACT_VERSION when the trunk has no tag, as before release tags."""
+    return stale.trunk_tag or stale.trunk_contract
 
 
 FRAMEWORK_STALE_CACHE = ".framework-stale.json"
@@ -832,32 +999,379 @@ def refs_fingerprint(project_dir: Path) -> Optional[str]:
     return digest.hexdigest()
 
 
+#: The cache entry (design D8): `{"key": {...}, "result": {...} | null, "checked_at": ...}`.
+CACHE_ENTRY_KEY = "key"
+CACHE_ENTRY_RESULT = "result"
+CACHE_ENTRY_CHECKED_AT = "checked_at"
+CACHE_KEY_FINGERPRINT = "fingerprint"
+CACHE_KEY_HOOKS_DIR = "hooks_dir"
+CACHE_KEY_LOCAL = "local"
+CACHE_KEY_MARKER = "marker"
+#: The FrameworkStale fields as the cache stores them, one JSON member each.
+STALE_REF = "ref"
+STALE_TRUNK_CONTRACT = "trunk_contract"
+STALE_LOCAL_CONTRACT = "local_contract"
+STALE_TRUNK_TAG = "trunk_tag"
+STALE_LOCAL_TAG = "local_tag"
+STALE_CONTRACT_CHANGE = "contract_change"
+STALE_TEXT_FIELDS = (STALE_REF, STALE_TRUNK_CONTRACT, STALE_LOCAL_CONTRACT, STALE_TRUNK_TAG, STALE_LOCAL_TAG)
+
+
+def _stale_to_json(stale: FrameworkStale) -> Dict[str, object]:
+    return {
+        STALE_REF: stale.ref,
+        STALE_TRUNK_CONTRACT: stale.trunk_contract,
+        STALE_LOCAL_CONTRACT: stale.local_contract,
+        STALE_TRUNK_TAG: stale.trunk_tag,
+        STALE_LOCAL_TAG: stale.local_tag,
+        STALE_CONTRACT_CHANGE: stale.contract_change,
+    }
+
+
+def _cached_answer(entry: object, key: Dict[str, str]) -> Tuple[bool, Optional[FrameworkStale]]:
+    """(True, the answer) when the cache `entry` answers `key`: its key matches and its result is `null`, or an
+    object holding exactly the six FrameworkStale fields with string values and a boolean `contract_change`.
+    (False, None) for anything else — a miss, so the check runs and the entry is rewritten. An entry of the
+    earlier form (no `marker` in its key, a two-element result) never matches."""
+    if not isinstance(entry, dict) or entry.get(CACHE_ENTRY_KEY) != key or CACHE_ENTRY_RESULT not in entry:
+        return False, None
+    result = entry[CACHE_ENTRY_RESULT]
+    if result is None:
+        return True, None
+    if not isinstance(result, dict) or set(result) != {*STALE_TEXT_FIELDS, STALE_CONTRACT_CHANGE}:
+        return False, None
+    if not all(isinstance(result[name], str) for name in STALE_TEXT_FIELDS):
+        return False, None
+    if not isinstance(result[STALE_CONTRACT_CHANGE], bool):
+        return False, None
+    return True, FrameworkStale(
+        ref=result[STALE_REF],
+        trunk_contract=result[STALE_TRUNK_CONTRACT],
+        local_contract=result[STALE_LOCAL_CONTRACT],
+        trunk_tag=result[STALE_TRUNK_TAG],
+        local_tag=result[STALE_LOCAL_TAG],
+        contract_change=result[STALE_CONTRACT_CHANGE],
+    )
+
+
 def framework_stale_cached(
     project_dir: Path, local_version: str, host: Host = CLAUDE, cache_dir: Optional[Path] = None
-) -> Optional[Tuple[str, str]]:
+) -> Optional[FrameworkStale]:
     """`framework_stale`, answered from `<cache_dir>/.framework-stale.json` while nothing it reads has changed.
     Measured: the three git calls cost about 1.5 s of a loaded Windows host per Stop event, 485 turn-ends a
     day across one machine's sessions, for an answer that changes only when a fetch moves a tracking ref.
-    The key is the refs fingerprint plus the checkout's own version and the hooks dir, so a moved ref, a
-    bumped CONTRACT_VERSION or another host all miss. Without a fingerprint (not a checkout root) or a cache
-    dir, this IS the uncached call."""
-    fingerprint = refs_fingerprint(project_dir)
+    The key is the refs fingerprint, the checkout's own version, the hooks dir and the checkout's marker line (a
+    file read, no process), so a moved ref, a bumped CONTRACT_VERSION, a fast-forward or another host all miss.
+    Without a fingerprint (not a checkout root) or a cache dir, this IS the uncached call."""
+    fingerprint = refs_fingerprint(project_dir=project_dir)
     if fingerprint is None or cache_dir is None:
-        return framework_stale(project_dir, local_version, host)
-    key = {"fingerprint": fingerprint, "hooks_dir": host.hooks_dir, "local": local_version}
+        return framework_stale(project_dir=project_dir, local_version=local_version, host=host)
+    key = {
+        CACHE_KEY_FINGERPRINT: fingerprint,
+        CACHE_KEY_HOOKS_DIR: host.hooks_dir,
+        CACHE_KEY_LOCAL: local_version,
+        CACHE_KEY_MARKER: local_marker(project_dir=project_dir, host=host),
+    }
     cache = cache_dir / FRAMEWORK_STALE_CACHE
     try:
-        data = json.loads(read_text(cache) or "{}")
-    except ValueError:
-        data = {}
-    if isinstance(data, dict) and data.get("key") == key:
-        cached = data.get("result")
-        if isinstance(cached, list) and len(cached) == 2:
-            return (str(cached[0]), str(cached[1]))
-        return None
-    result = framework_stale(project_dir, local_version, host)
-    write_json_atomic(cache, {"key": key, "result": list(result) if result else None, "checked_at": utc_stamp()})
+        entry = json.loads(s=read_text(path=cache) or "{}")
+    except (ValueError, RecursionError):
+        entry = {}
+    hit, answer = _cached_answer(entry=entry, key=key)
+    if hit:
+        return answer
+    result = framework_stale(project_dir=project_dir, local_version=local_version, host=host)
+    write_json_atomic(
+        path=cache,
+        data={
+            CACHE_ENTRY_KEY: key,
+            CACHE_ENTRY_RESULT: None if result is None else _stale_to_json(stale=result),
+            CACHE_ENTRY_CHECKED_AT: utc_stamp(),
+        },
+    )
     return result
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Following a landed framework update (issue #92): the verdict for a stale main checkout, the runs that hold a
+# contract change, and the words both gates print. No hook moves the checkout; the agent runs the printed command.
+# ---------------------------------------------------------------------------------------------------------
+
+FOLLOW = "FOLLOW"  # strictly behind, no touched path changed, nothing holds the release: run the printed command
+HOLD = "HOLD"  # a contract change while another run of this clone is live and not parked: nothing to do yet
+BLOCKED = "BLOCKED"  # a path the fast-forward touches is modified, staged or untracked here
+DIVERGED = "DIVERGED"  # HEAD is not an ancestor of the trunk ref
+UNCHECKED = "UNCHECKED"  # a verdict git call failed: cannot tell, nothing forced, no refusal
+BLOCKED_PATH_LIMIT = 10
+#: `git merge-base --is-ancestor`: "exit with status 0 if true, or with status 1 if not. Errors are signaled by a
+#: non-zero status that is not 1" (git-scm.com `git-merge-base`).
+MERGE_BASE_IS_ANCESTOR = 0
+MERGE_BASE_NOT_ANCESTOR = 1
+#: A `status --porcelain -z` entry is `XY path`: the path starts after the two status letters and a space.
+STATUS_PATH_OFFSET = 3
+#: The fast-forward the hooks print (design D5); git 2.27 or later, the first with `merge --no-autostash`.
+FOLLOW_MOVE = "merge --ff-only --no-overwrite-ignore --no-autostash"
+REVISION_NOTICE_FILENAME = "REVISION_NOTICE.md"
+
+
+class FollowVerdict(NamedTuple):
+    """What a stale main checkout can do about the release (design D3)."""
+
+    verdict: str  # FOLLOW | HOLD | BLOCKED | DIVERGED | UNCHECKED
+    paths: Tuple[str, ...]  # BLOCKED: the changed touched paths, sorted, at most BLOCKED_PATH_LIMIT
+    more: int  # BLOCKED: how many further changed touched paths exist
+    runs: Tuple[str, ...]  # HOLD: the run ids that hold the release
+
+
+def is_main_checkout(project_dir: Path) -> bool:
+    """True for a main checkout, whose `.git` is a directory; a linked worktree's `.git` is a file (DL-008)."""
+    return (project_dir / GIT_DIRNAME).is_dir()
+
+
+def _changed_touched_paths(project_dir: Path, ref: str) -> List[bytes]:
+    """The paths the fast-forward to `ref` touches that have any status entry here — modified, staged, deleted or
+    untracked — sorted, compared as bytes. `-z` paths are neither quoted nor munged; `--no-renames` lists one path
+    per entry, and on the diff also a renamed file's old path, which the fast-forward deletes. `status` runs with
+    `--no-optional-locks`, so the hook takes no `index.lock`. Raises GitCallError when either call fails."""
+    touched = _git_output(args=["diff", "--no-renames", "--name-only", "-z", "HEAD", ref], cwd=project_dir)
+    entries = _git_output(
+        args=["--no-optional-locks", "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames"],
+        cwd=project_dir,
+    )
+    changed = {entry[STATUS_PATH_OFFSET:] for entry in entries.split(b"\0") if len(entry) > STATUS_PATH_OFFSET}
+    return sorted({path for path in touched.split(b"\0") if path} & changed)
+
+
+def framework_follow_verdict(*, project_dir: Path, stale: FrameworkStale, session: str) -> FollowVerdict:
+    """The verdict for a stale main checkout, decided in the order DIVERGED, BLOCKED, HOLD, FOLLOW (design D3),
+    against `refs/remotes/<stale.ref>`. It reads the working tree, so it is never cached. A git call that cannot run
+    or exits with a status it cannot read gives UNCHECKED. At most three git processes, none of them a move."""
+    ref = REMOTE_REFS_PREFIX + stale.ref
+    try:
+        ancestor, _ = _git_bytes(args=["merge-base", "--is-ancestor", "HEAD", ref], cwd=project_dir)
+        blocked = _changed_touched_paths(project_dir=project_dir, ref=ref) if ancestor == MERGE_BASE_IS_ANCESTOR else []
+    except GitCallError:
+        return FollowVerdict(verdict=UNCHECKED, paths=(), more=0, runs=())
+    if ancestor == MERGE_BASE_NOT_ANCESTOR:
+        return FollowVerdict(verdict=DIVERGED, paths=(), more=0, runs=())
+    if ancestor != MERGE_BASE_IS_ANCESTOR:
+        return FollowVerdict(verdict=UNCHECKED, paths=(), more=0, runs=())
+    if blocked:
+        shown = tuple(path.decode(encoding="utf-8", errors="replace") for path in blocked[:BLOCKED_PATH_LIMIT])
+        return FollowVerdict(verdict=BLOCKED, paths=shown, more=len(blocked) - len(shown), runs=())
+    if stale.contract_change:
+        runs = live_unparked_runs(project_dir=project_dir, session=session)
+        if runs:
+            return FollowVerdict(verdict=HOLD, paths=(), more=0, runs=runs)
+    return FollowVerdict(verdict=FOLLOW, paths=(), more=0, runs=())
+
+
+#: The registries and run state a contract change consults (design D4), one tree per host.
+AGENT_STATE_DIRNAME = "agent-state"
+RUNS_DIRNAME = "runs"
+REGISTRY_FILENAME = "registry.json"
+REGISTRY_HEARTBEAT = "last_heartbeat"
+REGISTRY_STATE_DIR = "state_dir"
+REGISTRY_RUN_ID = "run_id"
+HEARTBEAT_FORMAT = "%Y-%m-%dT%H:%M:%SZ"  # utc_stamp's format, read as UTC
+#: `Phase: PARKED` is #104's value, read here ahead of it.
+PARKED_PHASES = frozenset({"PARKED"})
+#: The longest a working run goes without writing is a queued PR's `wait-landed`, which the loop gate's brake
+#: bounds with "Not landed after 3 hours".
+LIVE_WINDOW_SECONDS = 3 * 60 * 60
+HOSTS = (CLAUDE, KIRO)
+#: The state fields the parked test reads, as `parse_state` keys them (upper-cased).
+STATE_STATUS = "STATUS"
+STATE_PHASE = "PHASE"
+STATE_AWAITING = "AWAITING_USER"
+STATE_MODE = "MODE"
+STATE_SESSION_ID = "SESSION_ID"
+
+
+def _mtime(path: Path) -> Optional[float]:
+    """The modification time of `path`; None when it does not exist."""
+    try:
+        return path.stat().st_mtime if path.is_file() else None
+    except OSError:
+        return None
+
+
+def _heartbeat_time(value: object) -> Optional[float]:
+    """A registry `last_heartbeat` as seconds since the epoch, read as UTC; None when absent or unparseable."""
+    if not isinstance(value, str):
+        return None
+    try:
+        stamp = dt.datetime.strptime(value.strip(), HEARTBEAT_FORMAT)
+    except ValueError:
+        return None
+    return stamp.replace(tzinfo=dt.timezone.utc).timestamp()
+
+
+def _newest_within_window(signs: Iterable[Optional[float]], now: float) -> bool:
+    present = [sign for sign in signs if sign is not None]
+    return bool(present) and abs(now - max(present)) <= LIVE_WINDOW_SECONDS
+
+
+def _phase_is_parked(fields: Dict[str, str]) -> bool:
+    return fields.get(STATE_PHASE, "").strip().upper() in PARKED_PHASES
+
+
+def _fields_released(fields: Dict[str, str]) -> bool:
+    return run_is_released(
+        status=fields.get(STATE_STATUS, ""),
+        phase=fields.get(STATE_PHASE, ""),
+        awaiting=fields.get(STATE_AWAITING, ""),
+        mode=fields.get(STATE_MODE, ""),
+    )
+
+
+def _run_is_parked(resume: Path, workflow: Path) -> bool:
+    """Parked (DL-012): `run_is_released` holds for each state file that exists — the workflow state judged on its
+    own Status and Phase, with AWAITING_USER and MODE from resume_state.md, else its own — or either file records a
+    Phase in PARKED_PHASES."""
+    own = parse_state(text=read_text(path=resume))
+    judged = [own]
+    if workflow.is_file():
+        flow = parse_state(text=read_text(path=workflow))
+        judged.append(
+            {
+                **flow,
+                STATE_AWAITING: own.get(STATE_AWAITING, "") or flow.get(STATE_AWAITING, ""),
+                STATE_MODE: own.get(STATE_MODE, "") or flow.get(STATE_MODE, ""),
+            }
+        )
+    if any(_phase_is_parked(fields=fields) for fields in judged):
+        return True
+    return all(_fields_released(fields=fields) for fields in judged)
+
+
+def _registry_entries(registry: Path) -> Dict[str, object]:
+    """The entries of a registry; none when it is absent, cannot be read, or is not a JSON object (design D4)."""
+    if not registry.is_file():
+        return {}
+    try:
+        data = json.loads(s=read_text(path=registry))
+    except (ValueError, RecursionError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _registered_runs_holding(orch: Path, session: str, now: float) -> List[str]:
+    """The run ids of the live, unparked runs of one registry, the entry of `session` and non-object entries
+    skipped. A run's state is in its declared `state_dir`, else `runs/<key[:8]>`; a run without resume_state.md
+    holds nothing. Live: the newest of `last_heartbeat` and both state files' mtimes is within the window."""
+    held: List[str] = []
+    for key, entry in _registry_entries(registry=orch / REGISTRY_FILENAME).items():
+        if key == session or not isinstance(entry, dict):
+            continue
+        state_dir = entry.get(REGISTRY_STATE_DIR)
+        declared = declared_run_dir(state_dir=state_dir) if isinstance(state_dir, str) else ""
+        run_dir = orch / declared if declared else orch / RUNS_DIRNAME / key[:8]
+        resume = run_dir / RESUME_FILENAME
+        workflow = run_dir / STATE_FILENAME
+        if not resume.is_file():
+            continue
+        signs = (_heartbeat_time(value=entry.get(REGISTRY_HEARTBEAT)), _mtime(path=resume), _mtime(path=workflow))
+        if _newest_within_window(signs=signs, now=now) and not _run_is_parked(resume=resume, workflow=workflow):
+            run_id = entry.get(REGISTRY_RUN_ID)
+            held.append(run_id.strip() if isinstance(run_id, str) and run_id.strip() else key[:8])
+    return held
+
+
+def _spec_state_holds(state: Path, session: str, now: float) -> bool:
+    """A single-run spec state holds (DL-013) while it is not released, not parked, modified within the window,
+    and its SESSION_ID does not name `session`; a file without a SESSION_ID line is judged on the rest."""
+    if not state.is_file():
+        return False
+    fields = parse_state(text=read_text(path=state))
+    if session and fields.get(STATE_SESSION_ID, "") == session:
+        return False
+    if _phase_is_parked(fields=fields) or _fields_released(fields=fields):
+        return False
+    return _newest_within_window(signs=(_mtime(path=state),), now=now)
+
+
+def live_unparked_runs(*, project_dir: Path, session: str, now: Optional[float] = None) -> Tuple[str, ...]:
+    """The runs of this clone that hold a contract change (design D4): for each host, the live, unparked entries of
+    `<config_dir>/agent-state/issue-work-orchestrator/registry.json` other than `session`'s, and `spec-conductor`
+    when that host's single-run spec state holds. Sorted, without repeats. The registry `status` is not read:
+    every session is seeded `starting` and nothing writes `active` (DL-007)."""
+    moment = time.time() if now is None else now
+    held: Set[str] = set()
+    for host in HOSTS:
+        state_root = project_dir / host.config_dir / AGENT_STATE_DIRNAME
+        held.update(_registered_runs_holding(orch=state_root / ORCHESTRATOR_DIRNAME, session=session, now=moment))
+        if _spec_state_holds(state=state_root / SINGLETON_DIRNAME / STATE_FILENAME, session=session, now=moment):
+            held.add(SINGLETON_DIRNAME)
+    return tuple(sorted(held))
+
+
+#: The title of a release's update issue, exactly (design D7).
+UPDATE_ISSUE_TITLE = "Framework update to {tag}"
+#: What the messages name when the project has no git wrapper under scripts/.
+WRAPPER_PLACEHOLDER = "scripts/<wrapper>.py"
+
+
+def wrapper_text(project_dir: Path) -> str:
+    """The project's git wrapper as the messages name it, relative to the project and with `/` separators;
+    WRAPPER_PLACEHOLDER when there is none."""
+    wrapper = project_wrapper(project_dir=project_dir)
+    return wrapper.relative_to(project_dir).as_posix() if wrapper else WRAPPER_PLACEHOLDER
+
+
+def _cannot_follow_lines(stale: FrameworkStale, verdict: str, wrapper: str) -> List[str]:
+    """What BLOCKED and DIVERGED add: nothing is forced, ask the operator; with a trunk tag, report once on the
+    update issue. The comment names the host and the verdict, never a path (DL-010)."""
+    lines = ["Nothing is forced. Ask the operator in the five-line shape to bring the checkout forward."]
+    tag = stale.trunk_tag
+    if not tag:
+        return lines
+    hostname = socket.gethostname()
+    title = UPDATE_ISSUE_TITLE.format(tag=tag)
+    return [
+        *lines,
+        f'Then report it once on the update issue: run `python {wrapper} issue search "{title}" --kind issue`.',
+        f"On an issue whose title is exactly that, open or closed, add one comment `{hostname}: cannot follow {tag}: "
+        f"{verdict}`, unless a comment naming `{hostname}` and `{tag}` is already there. With no such issue, do "
+        "nothing.",
+    ]
+
+
+def framework_follow_lines(
+    *, project_dir: Path, stale: FrameworkStale, verdict: FollowVerdict, host: Host, wrapper: str
+) -> List[str]:
+    """The words of each verdict, one list element per line, shared by session start and the loop gate (design
+    D6). `wrapper` is `wrapper_text(project_dir)`. Raises ValueError for a verdict that is none of the five."""
+    ref = REMOTE_REFS_PREFIX + stale.ref
+    if verdict.verdict == FOLLOW:
+        held = ", and no other registered run of this clone is live and not parked" if stale.contract_change else ""
+        return [
+            f"The checkout is strictly behind `{ref}` and no path the fast-forward touches is modified, staged or "
+            f"untracked{held}. Run:",
+            f'    git -C "{project_dir}" {FOLLOW_MOVE} {ref}',
+            "It is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that "
+            "stopped being true.",
+            f"Then read `{host.hooks_dir}/{REVISION_NOTICE_FILENAME}`.",
+        ]
+    if verdict.verdict == HOLD:
+        return [
+            f"This release changes CONTRACT_VERSION, and runs `{', '.join(verdict.runs)}` of this clone are live and "
+            "not parked.",
+            "Nothing to do: the checkout follows once they finish, park or fall silent.",
+        ]
+    if verdict.verdict == UNCHECKED:
+        return ["The checkout's state could not be read, so no move is offered. Nothing is forced."]
+    if verdict.verdict == BLOCKED:
+        more = f" and {verdict.more} more" if verdict.more else ""
+        head = (
+            "The fast-forward touches paths that are modified, staged or untracked here: "
+            f"`{', '.join(verdict.paths)}`{more}."
+        )
+    elif verdict.verdict == DIVERGED:
+        head = f"HEAD is not an ancestor of `{ref}`: this checkout holds commits the trunk does not."
+    else:
+        raise ValueError(f"unknown follow verdict {verdict.verdict!r}")
+    return [head, *_cannot_follow_lines(stale=stale, verdict=verdict.verdict, wrapper=wrapper)]
 
 
 def counter_path(base: Path, name: str, session: str) -> Path:

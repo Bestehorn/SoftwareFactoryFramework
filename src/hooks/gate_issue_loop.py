@@ -521,7 +521,8 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         ctx.project_dir, version, ctx.host, cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME
     )
     if stale is not None:
-        ref, trunk_version = stale
+        ref = stale.ref
+        trunk_version = stale.trunk_contract
         ack = lib.framework_ack_file(run_dir, trunk_version)
         if not ack.is_file():
             if at_cap():
