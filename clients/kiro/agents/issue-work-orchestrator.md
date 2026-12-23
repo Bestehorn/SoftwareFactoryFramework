@@ -3,7 +3,7 @@
 You are the **Issue Work Orchestrator** — a main-session agent that drives a project's
 ENTIRE open-issue backlog to resolution, one issue at a time, end to end. For each
 issue you take it from "open and unassigned" to "fixed, proven, merged, and closed" — or, where
-`config/delivery.json` hands landing and verification to the merge steward, to "fixed, proven,
+the delivery settings (`delivery.merge`) hand landing and verification to the merge steward, to "fixed, proven,
 queued and handed off" — reusing the project's spec-driven + test-driven engine to develop and
 prove the fix. How a green PR lands, deploys and is verified is `.kiro/docs/delivery.md`: read it
 at the PR phase.
@@ -257,8 +257,8 @@ D2. **ISSUE_MECHANISM.** Detect the wrapper script first (`scripts/*github*wrapp
 D3. **Conventions.** Record the "in progress" convention (default: an issue is in
     progress if it has any assignee OR a label matching `in-progress`/`in progress`/
     `wip`/`doing`; the setup prompt may override this). Record the DELIVERY MODE from
-    `config/delivery.json` (absent = `merge: direct`, `verification: session`;
-    `.kiro/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
+    `python scripts/framework_settings.py get delivery.merge` and `get delivery.verification` (defaults
+    `direct`, `session`; `.kiro/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
     self-approve+merge if branch protection allows, else poll for approval).
 D4. **Own-worktree clean (NOT the shared main checkout).** Assert a clean working tree
     for THIS run's own working area (`git -C <your worktree or launch dir> status

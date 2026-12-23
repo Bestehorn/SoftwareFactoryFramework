@@ -35,6 +35,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "src" / "payload" / "scripts"
 ENTRY_SCRIPT = SCRIPTS_DIR / "github_wrapper.py"
 PACKAGE = "github_api"
+# The shipped settings accessor beside the entry script (issue 91); its own standard-library scan is
+# test/test_framework_settings_readers.py::test_the_accessor_imports_only_the_standard_library.
+SETTINGS_ACCESSOR = "framework_settings"
 PACKAGE_DIR = SCRIPTS_DIR / PACKAGE
 FAMILIES = "families"
 FAMILIES_PACKAGE = f"{PACKAGE}.{FAMILIES}"
@@ -731,7 +734,8 @@ def test_a_graphql_record_id_is_its_own(declared: Sequence[tuple[str, str]], exp
 @pytest.mark.usefixtures("scripts_on_path")
 def test_the_wrapper_imports_only_the_standard_library() -> None:
     """UB-2.2: every top-level import name of the entry script and of every module under ``github_api/`` is
-    ``github_api`` or in ``sys.stdlib_module_names`` (X1: CI's Python 3.10 has it).
+    ``github_api``, the settings accessor ``framework_settings`` (issue 91; scanned for the standard library only by
+    its own test), or in ``sys.stdlib_module_names`` (X1: CI's Python 3.10 has it).
 
     The scan must cover the package the wrapper runs: every ``github_api`` module imported here — the registry, the
     families it discovers, the GraphQL capability module — is one of the scanned files, so an absent, partial or
@@ -753,7 +757,7 @@ def test_the_wrapper_imports_only_the_standard_library() -> None:
         f"{path.relative_to(SCRIPTS_DIR).as_posix()}:{line}: {name}"
         for path in scanned
         for line, name in _top_level_imports(path=path)
-        if name != PACKAGE and name not in stdlib_names
+        if name not in (PACKAGE, SETTINGS_ACCESSOR) and name not in stdlib_names
     ]
 
     assert not foreign, "imports outside the standard library and the package:\n" + "\n".join(foreign)

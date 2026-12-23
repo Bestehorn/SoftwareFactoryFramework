@@ -1,5 +1,5 @@
 ---
-description: End-of-session close-out — confirm the assigned work is actually complete (landed and closed, or landed with only its post-deploy check handed off per config/delivery.json) INCLUDING every task item on its issue (reopening an issue closed over unfinished items), wait out the PR's own running CI in the foreground, clean up this session's own files, temp residue, worktree/branch/lock and claim markers, record a terminal Phase, then report the SESSION verdict over one fixed nine-row table — and archive only after it.
+description: End-of-session close-out — confirm the assigned work is actually complete (landed and closed, or landed with only its post-deploy check handed off per the delivery settings) INCLUDING every task item on its issue (reopening an issue closed over unfinished items), wait out the PR's own running CI in the foreground, clean up this session's own files, temp residue, worktree/branch/lock and claim markers, record a terminal Phase, then report the SESSION verdict over one fixed nine-row table — and archive only after it.
 argument-hint: "[nothing]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion, CronList, CronDelete, mcp__ccd_session_mgmt__archive_session, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
@@ -61,8 +61,8 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    (issue updated, spec artifacts committed, docs touched where the change requires it —
    the issue's own task items are Step 2's subject and are checked there, mechanically).
    Read the issue and `runs/<run-id>/resume_state.md` rather than trusting recall.
-   - **Landed and handed off is done — for this session.** Where `config/delivery.json` says
-     `verification: watcher`, an issue whose PR LANDED (the `merge-steward: landed` line is on it) and for
+   - **Landed and handed off is done — for this session.** Where `delivery.verification` is
+     `watcher`, an issue whose PR LANDED (the `merge-steward: landed` line is on it) and for
      which `python scripts/<wrapper>.py check-handoff <N>` exits 0 (every queued PR landed, every open item
      `(post-deploy)`) has met the session's definition of done: the deploy and the post-deploy check belong to
      the verdict watcher. A PR that is still QUEUED is NOT done: wait for it now (`wait-landed <PR>

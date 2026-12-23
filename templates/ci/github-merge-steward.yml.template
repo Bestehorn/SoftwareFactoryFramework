@@ -1,4 +1,4 @@
-# Merge steward — the ONLY writer of the trunk (config/delivery.json: "merge": "steward").
+# Merge steward — the ONLY writer of the trunk (delivery.merge = steward in config/framework.json)
 # Installed from templates/ci/github-merge-steward.yml.template to .github/workflows/merge-steward.yml.
 #
 # One run is one TICK of scripts/merge_steward.py: finish the batch in flight (land the longest green train by

@@ -30,9 +30,11 @@ operation record:
   in ``TRANSPORT_HEADER_NAMES`` (ignoring case) and a value ``registry.check_header_value`` refuses (CR, LF or NUL)
   raise ``ValueError`` before anything is sent (issue #63 D5).
 
-The token never enters a URL, a log record or an exception message. It comes from ``config/gitlab.json`` through
-``Transport.from_config`` (the config keys are the ``FIELD_*`` constants below); nothing here reads the process
-environment. Standard library only; Python 3.9.
+The token never enters a URL, a log record or an exception message. It reaches ``Transport.from_config`` in the
+mapping ``gitlab_wrapper._load_config`` builds (its keys are the ``FIELD_*`` constants below): the token from
+``credentials/gitlab-pat.txt``, and the host and the token type from the settings ``gitlab.hostname`` and
+``gitlab.token_type``, which the entry script reads through ``scripts/framework_settings.py`` (issue #91 design D9);
+nothing here reads the process environment or a settings file. Standard library only; Python 3.9.
 """
 
 from __future__ import annotations
@@ -61,7 +63,9 @@ LOGGER = logging.getLogger(__name__)
 
 # --- Constants ----------------------------------------------------------------------------------------------------
 
-# The keys of config/gitlab.json (templates/config/gitlab.json.template; design.md D7).
+# The keys of the mapping `gitlab_wrapper._load_config` builds and `Transport.from_config` reads (issue #91 design D9):
+# the settings gitlab.hostname, gitlab.project_id, gitlab.token_type and gitlab.in_progress_label by their last part,
+# and the token of credentials/gitlab-pat.txt.
 FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 FIELD_TOKEN = "token"  # nosec B105 — a config field name, not a secret
@@ -173,7 +177,7 @@ LIST_SEPARATOR = ", "
 
 
 class TokenType(Enum):
-    """The configured ``token_type`` (``config/gitlab.json``): which one header carries the token (AC-2.1)."""
+    """The setting ``gitlab.token_type``, the mapping's ``token_type``: which one header carries the token (AC-2.1)."""
 
     PRIVATE = "private"
     BEARER = "bearer"
@@ -632,7 +636,8 @@ class Transport:
 
     @classmethod
     def from_config(cls, *, config: Mapping[str, Any]) -> Transport:
-        """The transport of a loaded ``config/gitlab.json``; an absent or empty ``token_type`` is ``private``."""
+        """The transport of the mapping ``gitlab_wrapper._load_config`` builds (``hostname``, ``token`` and
+        ``token_type``); an absent or empty ``token_type`` is ``private``."""
         return cls(
             host=str(config[FIELD_HOSTNAME]),
             token=str(config[FIELD_TOKEN]),

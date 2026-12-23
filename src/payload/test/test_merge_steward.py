@@ -14,6 +14,12 @@ steward reads back carries the comment marker as its last line.
 The claim label (issue #101): both adapters' ``issue_release_claim`` delete the claim label ``sff-claim-<N>`` first,
 then send today's requests in today's order.
 
+The settings (issue #91): the steward reads its delivery settings through the settings accessor
+``framework_settings.py`` beside it. Every ``World``, and every row that loads a configuration, writes its delivery
+object as ``{"delivery": {...}}`` to a ``framework.json``, the project file ``load_settings`` is given. The legacy rows
+write the same object as a ``delivery.json`` beside an absent ``framework.json``, which the accessor reads in its place
+for one release.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -23,11 +29,13 @@ import copy
 import datetime as dt
 import importlib.util
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Type
 
 import pytest
@@ -69,6 +77,91 @@ def git(cwd: Path, *args: str) -> str:
     if done.returncode != 0:
         raise AssertionError(f"git {' '.join(args)} failed: {done.stderr}")
     return done.stdout.strip()
+
+
+# ------------------------------------------------------------------------------------------- the settings
+
+#: The project file `load_settings` is given, the legacy file the accessor reads beside it while that project file is
+#: absent (issue #91, design D3 and D7), the namespace the steward reads and its steward prefix, written here.
+PROJECT_FILE_NAME = "framework.json"
+LEGACY_DELIVERY_FILE_NAME = "delivery.json"
+DELIVERY_NAMESPACE = "delivery"
+STEWARD_PREFIX = "delivery.steward."
+#: The settings accessor beside the steward, loaded by path and never registered in `sys.modules`, and the steward.
+ACCESSOR_SCRIPT = ROOT / "scripts" / "framework_settings.py"
+ACCESSOR_MODULE_NAME = "framework_settings_beside_the_steward_under_test"
+MISSING_ACCESSOR = f"{ACCESSOR_SCRIPT} does not exist: the settings accessor framework_settings.py is not written yet"
+STEWARD_SCRIPT = ROOT / "scripts" / "merge_steward.py"
+#: The two forms of the delivery settings: the `delivery` object of a `framework.json`, or a legacy `delivery.json`
+#: beside an absent `framework.json`.
+FORM_FRAMEWORK = "framework-json"
+FORM_LEGACY = "legacy-delivery-json"
+#: Today's `merge_steward.STEWARD_DEFAULTS`, copied literally: the oracle the derived dict and the schema's
+#: `delivery.steward.*` defaults are held to (AC-7.4).
+TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
+    "queue_label": "queue",
+    "failed_label": "queue-failed",
+    "conflict_label": "queue-conflict",
+    "retried_label": "queue-retried",
+    "hold_label": "do-not-merge",
+    "rework_label": "needs-rework",
+    "awaiting_label": "awaiting-verification",
+    "verified_label": "verified",
+    "verification_failed_label": "verification-failed",
+    "closeout_label": "needs-closeout",
+    "reverify_label": "reverify",
+    "in_progress_label": "in-progress",
+    "batch_size": 4,
+    "parallel_trains": True,
+    "train_prefix": "steward/train-",
+    "require_pr_ci": True,
+    "require_approval": False,
+    "retry_culprit_once": True,
+    "ci_workflow": "ci.yml",
+    "deploy_workflow": "",
+    "steward_workflow": "merge-steward.yml",
+    "dispatch_grace_minutes": 10,
+    "train_timeout_minutes": 240,
+    "git_user_name": "merge-steward",
+    "git_user_email": "merge-steward@noreply.invalid",
+    "github_api": "",
+    "gitlab_url": "",
+    "gitlab_project": "",
+    "cookie_file": "",
+    "status_label": "delivery-status",
+    "landing_grace_minutes": 3,
+    "reference_keywords": ["refs", "references"],
+}
+
+
+def write_settings(*, directory: Path, form: str, delivery: Dict[str, Any]) -> Path:
+    """The project file `load_settings` is given for the delivery object `delivery` in `form`. In the framework form
+    `delivery` is the `delivery` object of `directory/framework.json`; in the legacy form it is all of
+    `directory/delivery.json`, and the `framework.json` returned beside it does not exist."""
+    directory.mkdir(parents=True, exist_ok=True)
+    project = directory / PROJECT_FILE_NAME
+    if form == FORM_FRAMEWORK:
+        project.write_text(json.dumps({DELIVERY_NAMESPACE: delivery}), encoding="utf-8")
+        return project
+    assert form == FORM_LEGACY, f"unknown settings form {form!r}"
+    (directory / LEGACY_DELIVERY_FILE_NAME).write_text(json.dumps(delivery), encoding="utf-8")
+    assert not project.exists(), f"{project} exists: the legacy form needs the project file absent"
+    return project
+
+
+def typed(*, values: Dict[str, Any]) -> Dict[str, Tuple[str, Any]]:
+    """Each value with its type's name, so that `True` and `1`, or `"2"` and `2`, never compare equal."""
+    return {key: (type(value).__name__, value) for key, value in values.items()}
+
+
+def load_accessor() -> ModuleType:
+    """The settings accessor beside the steward, loaded by path afresh and not registered in `sys.modules`."""
+    assert ACCESSOR_SCRIPT.exists(), MISSING_ACCESSOR
+    spec = importlib.util.spec_from_file_location(name=ACCESSOR_MODULE_NAME, location=ACCESSOR_SCRIPT)
+    assert spec is not None and spec.loader is not None, f"{ACCESSOR_SCRIPT} cannot be loaded"
+    module = importlib.util.module_from_spec(spec=spec)
+    spec.loader.exec_module(module=module)
+    return module
 
 
 # -------------------------------------------------------------------------------------- the comment marker
@@ -303,7 +396,8 @@ def build_seed(base: Path) -> Path:
 
 class World:
     """origin (bare) + a developer clone that makes PR branches + the CI clone the steward runs in, with the tracker
-    `host_class` builds (`FakeHost`, or `MarkingHost` for the comment marker)."""
+    `host_class` builds (`FakeHost`, or `MarkingHost` for the comment marker) and the steward's settings read from the
+    `delivery` object of the world's `framework.json`."""
 
     def __init__(
         self,
@@ -326,9 +420,7 @@ class World:
         self.ci = tmp / "ci"
         delivery: Dict[str, Any] = {"merge": "steward", "verification": verification, "trunk": "main", "host": "github"}
         delivery["steward"] = {"retry_culprit_once": False, **(steward_settings or {})}
-        path = tmp / "delivery.json"
-        path.write_text(json.dumps(delivery), encoding="utf-8")
-        self.settings = ms.load_settings(path)
+        self.settings = ms.load_settings(path=write_settings(directory=tmp, form=FORM_FRAMEWORK, delivery=delivery))
         self.host = host_class(origin=self.origin)
         self.git = ms.Git(self.ci, "merge-steward", "steward@example.invalid")
 
@@ -785,10 +877,10 @@ def test_reference_keywords_are_the_projects(make_world, monkeypatch) -> None:
 
 
 def test_a_closing_keyword_is_never_a_reference_keyword(tmp_path: Path) -> None:
-    path = tmp_path / "delivery.json"
-    path.write_text(json.dumps({"steward": {"reference_keywords": ["refs", "fixes"]}}), encoding="utf-8")
-    with pytest.raises(ms.ConfigError, match="closing keywords"):
-        ms.load_settings(path)
+    delivery = {"steward": {"reference_keywords": ["refs", "fixes"]}}
+    project = write_settings(directory=tmp_path, form=FORM_FRAMEWORK, delivery=delivery)
+    with pytest.raises(expected_exception=ms.ConfigError, match="closing keywords"):
+        ms.load_settings(path=project)
 
 
 def test_the_deploy_guard_admits_only_the_trunk_tip(world: World, tmp_path: Path) -> None:
@@ -935,10 +1027,8 @@ def test_check_handoff_refuses_an_issue_with_no_landing(world: World) -> None:
 
 
 def test_a_direct_project_tick_is_green_and_lands_nothing(world: World, tmp_path: Path) -> None:
-    path = tmp_path / "direct.json"
     config = {"merge": "direct", "verification": "watcher", "trunk": "main", "host": "github"}
-    path.write_text(json.dumps(config), encoding="utf-8")
-    world.settings = ms.load_settings(path)
+    world.settings = ms.load_settings(path=write_settings(directory=tmp_path, form=FORM_FRAMEWORK, delivery=config))
     world.pr(1, "a.txt", "a changed\n")
     before = world.main()
     assert ms.Steward(world.settings, world.git, world.host, ms.Report()).tick() == ms.EXIT_OK
@@ -1417,7 +1507,17 @@ def test_the_github_api_root_is_derived_from_the_remote() -> None:
     assert ms.github_api_root("https://ghe.corp.example") == "https://ghe.corp.example/api/v3"
 
 
+#: The token file the accessor reads before `config/gitlab.json` (design D7), a fake token in it, and the ignore
+#: rules of a project that keeps both files out of git.
+TOKEN_FILE = Path("credentials") / "gitlab-pat.txt"
+TOKEN_FILE_TOKEN = "glpat-test-only-2222"  # pragma: allowlist secret
+IGNORED_TOKEN_SOURCES = "config/gitlab.json\ncredentials/\n"
+
+
 def test_a_token_is_never_read_from_a_tracked_file(monkeypatch, tmp_path: Path) -> None:
+    """For host gitlab without a token option, the token comes from the accessor's `gitlab_token` only (AC-6.3): the
+    token of a `config/gitlab.json` git does not ignore is refused, that token is taken once git ignores the file, and
+    the token file's token is taken before it once the token file holds one."""
     root = tmp_path / "project"
     git(tmp_path, "init", "-b", "main", root.as_posix())
     (root / "config").mkdir()
@@ -1430,6 +1530,11 @@ def test_a_token_is_never_read_from_a_tracked_file(monkeypatch, tmp_path: Path) 
         ms.read_token(args, settings)
     (root / ".gitignore").write_text("config/gitlab.json\n", encoding="utf-8")
     assert ms.read_token(args, settings) == "glpat-x"
+    token_file = root / TOKEN_FILE
+    token_file.parent.mkdir()
+    token_file.write_text(TOKEN_FILE_TOKEN + "\n", encoding="utf-8")
+    (root / ".gitignore").write_text(IGNORED_TOKEN_SOURCES, encoding="utf-8")
+    assert ms.read_token(args, settings) == TOKEN_FILE_TOKEN, f"the token in {TOKEN_FILE.as_posix()} is not taken first"
 
 
 def test_checklist_counts_ignore_fenced_examples() -> None:
@@ -1491,20 +1596,144 @@ def test_claim_started_reads_a_marked_hand_off_note(comments: List[str], started
     assert ms.claim_started(comments=marked) == ms.claim_started(comments=comments) == started
 
 
-@pytest.mark.parametrize(
-    "config",
-    [
-        {"merge": "steward", "steward": {"batch_sise": 3}},
-        {"merge": "queue"},
-        {"verification": "maybe"},
-        {"steward": {"train_prefix": "trains"}},
-    ],
-)
-def test_the_configuration_is_validated(tmp_path: Path, config: Dict[str, object]) -> None:
-    path = tmp_path / "delivery.json"
-    path.write_text(json.dumps(config), encoding="utf-8")
-    with pytest.raises(ms.ConfigError):
-        ms.load_settings(path)
+#: Today's refused delivery objects, each with its case id and the name its refusal holds (UB-4, AC-7.4). An unknown
+#: host (R10) is refused by the accessor in the framework form and, its legacy value passed as held (AC-5.2), by
+#: `_refuse_modes` in the legacy form; an empty `reference_keywords` (R11) passes the accessor's string-list check in
+#: both forms and is refused by `_refuse_steward_shapes`.
+REFUSED_DELIVERY_OBJECTS: List[Tuple[str, Dict[str, object], str]] = [
+    ("unknown-steward-setting", {"merge": "steward", "steward": {"batch_sise": 3}}, "batch_sise"),
+    ("unknown-merge-mode", {"merge": "queue"}, "queue"),
+    ("unknown-verification-mode", {"verification": "maybe"}, "maybe"),
+    ("train-prefix-without-a-dash", {"steward": {"train_prefix": "trains"}}, "train_prefix"),
+    ("unknown-host", {"merge": "steward", "host": "bitbucket"}, "bitbucket"),
+    ("empty-reference-keywords", {"merge": "steward", "steward": {"reference_keywords": []}}, "reference_keywords"),
+]
+#: The legacy form's own case: a `steward` that is not an object, which the accessor lists in `Settings.ignored` and
+#: the steward refuses with today's message (design D7, D9).
+LEGACY_REFUSED_DELIVERY_OBJECTS: List[Tuple[str, Dict[str, object], str]] = [
+    ("steward-not-an-object", {"steward": "x"}, "'steward' must be an object"),
+]
+CONFIGURATION_CASES = [
+    pytest.param(form, config, named, id=f"{form}-{case}")
+    for form, cases in (
+        (FORM_FRAMEWORK, REFUSED_DELIVERY_OBJECTS),
+        (FORM_LEGACY, REFUSED_DELIVERY_OBJECTS + LEGACY_REFUSED_DELIVERY_OBJECTS),
+    )
+    for case, config, named in cases
+]
+
+
+@pytest.mark.parametrize(argnames=("form", "config", "named"), argvalues=CONFIGURATION_CASES)
+def test_the_configuration_is_validated(tmp_path: Path, form: str, config: Dict[str, object], named: str) -> None:
+    """Today's refused delivery objects stay refused in both forms (AC-7.4, UB-4): as the `delivery` object of the
+    `framework.json` `load_settings` is given, and as a `delivery.json` beside it while it is absent (AC-5.6), where
+    `batch_sise` and a `steward` that is not an object are refused through `Settings.ignored`, and a host the steward
+    does not know (verifier R10) and an empty `reference_keywords` (verifier R11) by the steward's own checks."""
+    project = write_settings(directory=tmp_path, form=form, delivery=config)
+    with pytest.raises(expected_exception=ms.ConfigError, match=re.escape(named)):
+        ms.load_settings(path=project)
+
+
+#: The unset hosts the steward reads as github (UB-4, UB-2): an empty one in either form, and a null one in a legacy
+#: `delivery.json`, whose value the accessor passes as held (AC-5.2). The framework form refuses a null host itself.
+UNSET_HOST_CASES = [
+    pytest.param(FORM_LEGACY, None, id=f"{FORM_LEGACY}-null-host"),
+    pytest.param(FORM_LEGACY, "", id=f"{FORM_LEGACY}-empty-host"),
+    pytest.param(FORM_FRAMEWORK, "", id=f"{FORM_FRAMEWORK}-empty-host"),
+]
+HOST_GITHUB_LITERAL = "github"
+
+
+@pytest.mark.parametrize(argnames=("form", "host"), argvalues=UNSET_HOST_CASES)
+def test_an_unset_host_reads_as_github(tmp_path: Path, form: str, host: Optional[str]) -> None:
+    """A steward configuration whose `host` is empty, or null in a legacy `delivery.json`, loads with host github
+    instead of being refused (UB-4, verifier R9)."""
+    project = write_settings(directory=tmp_path, form=form, delivery={"merge": "steward", "host": host})
+    try:
+        settings = ms.load_settings(path=project)
+    except ms.ConfigError as error:
+        raise AssertionError(f"an unset host {host!r} is refused instead of read as github: {error}") from error
+    assert settings.host == HOST_GITHUB_LITERAL, f"an unset host {host!r} read as {settings.host!r}, not github"
+
+
+#: A legacy `config/delivery.json` with a value off the default for every top-level key, a `_comment` at both levels
+#: and three steward keys, `batch_size` as a string the schema would refuse and today's steward takes as held.
+LEGACY_DELIVERY: Dict[str, Any] = {
+    "_comment": "the delivery settings of a project that has not migrated yet",
+    "merge": "steward",
+    "verification": "watcher",
+    "trunk": "develop",
+    "host": "gitlab",
+    "remote": "upstream",
+    "steward": {
+        "_comment": "the steward's own settings",
+        "batch_size": "2",
+        "parallel_trains": False,
+        "reference_keywords": ["refs", "issue"],
+    },
+}
+#: What today's `load_settings` reads from `LEGACY_DELIVERY`: merge, verification, trunk, host and remote, and the
+#: steward values that override `TODAYS_STEWARD_DEFAULTS`.
+LEGACY_TOP_LEVEL = ("steward", "watcher", "develop", "gitlab", "upstream")
+LEGACY_STEWARD_VALUES: Dict[str, Any] = {
+    "batch_size": "2",
+    "parallel_trains": False,
+    "reference_keywords": ["refs", "issue"],
+}
+
+
+def test_a_legacy_delivery_json_is_read_as_today(tmp_path: Path) -> None:
+    """While the `framework.json` `load_settings` is given is absent, the `delivery.json` beside it is read as today
+    (AC-5.6, AC-7.4): every value as the file holds it, unchecked by the schema, and each `_comment` skipped."""
+    project = write_settings(directory=tmp_path, form=FORM_LEGACY, delivery=LEGACY_DELIVERY)
+    settings = ms.load_settings(path=project)
+    read = (settings.merge, settings.verification, settings.trunk, settings.host, settings.remote)
+    assert read == LEGACY_TOP_LEVEL, f"the delivery.json beside the absent {PROJECT_FILE_NAME} is not read"
+    assert typed(values=settings.steward) == typed(values={**TODAYS_STEWARD_DEFAULTS, **LEGACY_STEWARD_VALUES})
+
+
+def test_the_steward_defaults_are_the_schemas() -> None:
+    """`merge_steward.STEWARD_DEFAULTS` equals the schema's `delivery.steward.*` defaults and today's dict (AC-7.4)."""
+    accessor = load_accessor()
+    assert hasattr(accessor, "defaults_under"), f"{ACCESSOR_SCRIPT} defines no defaults_under"
+    schema_defaults = accessor.defaults_under(prefix=STEWARD_PREFIX)
+    assert typed(values=dict(ms.STEWARD_DEFAULTS)) == typed(values=TODAYS_STEWARD_DEFAULTS)
+    assert typed(values=dict(ms.STEWARD_DEFAULTS)) == typed(values=dict(schema_defaults))
+
+
+#: A delivery member the schema does not know and its key (UB-4), the placeholder an unfilled token file holds, the
+#: exit code of a refused configuration, the prefix of the steward's refusals, and the bound on the child.
+UNKNOWN_DELIVERY_MEMBER = "speed"
+UNKNOWN_DELIVERY_KEY = "delivery.speed"
+PLACEHOLDER_TOKEN = "PASTE_YOUR_TOKEN_HERE"  # pragma: allowlist secret
+EXIT_CONFIGURATION_REFUSED = 2
+STEWARD_REFUSAL_PREFIX = "merge_steward:"
+TRACEBACK_MARK = "Traceback"
+CHILD_TIMEOUT_SECONDS = 120
+
+
+def test_a_settings_error_exits_2(tmp_path: Path) -> None:
+    """`merge_steward.py --config <framework.json holding delivery.speed> status`, run as a child, exits 2 and names
+    the key after `merge_steward:` on stderr, with no traceback (UB-4). The child is given a token file holding the
+    placeholder, so a steward that missed the settings error refuses the token instead and never reaches a host."""
+    project = write_settings(directory=tmp_path, form=FORM_FRAMEWORK, delivery={UNKNOWN_DELIVERY_MEMBER: 1})
+    placeholder = tmp_path / "token.txt"
+    placeholder.write_text(PLACEHOLDER_TOKEN + "\n", encoding="utf-8")
+    done = subprocess.run(
+        [sys.executable, str(STEWARD_SCRIPT), "--config", str(project), "--token-file", str(placeholder), "status"],
+        cwd=str(tmp_path),
+        env=ms.isolated_git_env(),
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
+        check=False,
+        stdin=subprocess.DEVNULL,
+        timeout=CHILD_TIMEOUT_SECONDS,
+    )
+    assert done.returncode == EXIT_CONFIGURATION_REFUSED, f"exit {done.returncode}: {done.stdout}{done.stderr}"
+    assert STEWARD_REFUSAL_PREFIX in done.stderr, done.stderr
+    assert UNKNOWN_DELIVERY_KEY in done.stderr, f"the refusal does not name {UNKNOWN_DELIVERY_KEY}: {done.stderr}"
+    assert TRACEBACK_MARK not in done.stderr, done.stderr
 
 
 def test_an_absent_configuration_is_todays_behaviour(tmp_path: Path) -> None:

@@ -1,5 +1,5 @@
-# The `steward-wake` job — APPEND it to the project's CI workflow (the one config/delivery.json names as
-# `steward.ci_workflow`, e.g. .github/workflows/ci.yml), under `jobs:`, and list every other job of that workflow in
+# The `steward-wake` job — APPEND it to the CI workflow `delivery.steward.ci_workflow` names (in
+# config/framework.json, e.g. .github/workflows/ci.yml), under `jobs:`, and list every other job of that workflow in
 # its `needs:`. Installed from templates/ci/github-steward-wake.yml.template.
 #
 # Why: the merge steward starts every train's CI with GITHUB_TOKEN, and GitHub starts no workflow from an event that

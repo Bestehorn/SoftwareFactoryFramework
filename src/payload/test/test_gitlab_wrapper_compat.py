@@ -1,21 +1,23 @@
 """Tests for ``scripts/gitlab_wrapper.py``, the GitLab wrapper's entry script, and the subcommands it serves.
 
-What is pinned (issue #13, ``design.md`` D3 and D7; UB-1, UB-2): ``_load_config`` refuses, with ``GitLabAPIError``, a
-missing ``config/gitlab.json``, an absent, empty or ``PASTE_`` value of ``hostname``, ``project_id`` or ``token``, a
-``token`` holding any character outside ``!`` to ``~`` (the message names the key, and neither it nor ``details``
-holds the value) and a ``token_type`` other than ``private``, ``bearer`` and ``job``; ``main(argv=...)`` hands a
-delivery verb to ``steward_delegate`` with the rest of argv unparsed and returns the steward's exit code; the script
-exits 2 on a usage error; and a fresh interpreter loads the file by path with
-``importlib.util.spec_from_file_location``, which the import bootstrap keeps possible once the entry script imports
-``gitlab_api`` (D3).
+What is pinned (issue #13, ``design.md`` D3 and D7; UB-1, UB-2; issue #91 D7 and D9, AC-6.3, AC-7.3): ``_load_config``
+refuses, with ``GitLabAPIError``, no settings at all and an absent, empty or ``PASTE_`` value of ``gitlab.hostname`` or
+``gitlab.project_id``, naming the key and its origin; a missing, empty or ``PASTE_`` token, naming
+``credentials/gitlab-pat.txt``; a token holding any character outside ``!`` to ``~``, naming its file (the token file,
+or for a trailing line feed a ``config/gitlab.json`` git ignores, with ``U+000A``), and neither the message nor
+``details`` holds the value; and a ``gitlab.token_type`` other than ``private``, ``bearer`` and ``job`` in the machine
+file, naming the key and the file. ``main(argv=...)`` hands a delivery verb to ``steward_delegate`` with the rest of
+argv unparsed and returns the steward's exit code; the script exits 2 on a usage error; and a fresh interpreter loads
+the file by path with ``importlib.util.spec_from_file_location``, which the import bootstrap keeps possible once the
+entry script imports ``gitlab_api`` (D3).
 
 The ``issue`` subcommands (D6; UB-1, UB-2): ``test_a_subcommand_form`` holds one case per argv form and flag — each
 pins the exact requests the fake host records (method, URL with its query, JSON body), the JSON on standard output and
 the exit code; ``claim-check`` exits 0 when claimed or not open and 3 when open and unclaimed; ``issue start`` exits 1
 with no PUT for a closed issue or one assigned to another user, and 1 when the re-read does not confirm the claim;
 ``issue reopen`` of an open issue sends no PUT; a config holding only the template's keys sends ``PRIVATE-TOKEN`` and
-claims with ``in-progress``; a token in the process environment is never sent; and the script without
-``config/gitlab.json`` exits 1 naming the file.
+claims with ``in-progress``; a token in the process environment is never sent; and the script with no settings exits 1
+naming ``gitlab.hostname``.
 
 The claim verbs and the claim label (issue #101, design.md D1 to D5 and D8): ``issue start`` reads the issue, the
 token's user and the claim label ``sff-claim-7`` by title (``include_ancestor_groups=false``); it acquires an absent
@@ -42,12 +44,25 @@ the skeleton's verdicts — 0 success, 10 for each status it ends on without suc
 ``main``, and from ``gitlab_api.commands.pipeline.pipeline_wait`` on a ``Transport`` whose clock moves only by the
 pauses its ``sleep`` records, so no real time passes.
 
-The in-process tests write ``config/gitlab.json`` into ``tmp_path``, the working directory by ``monkeypatch.chdir``,
-load the entry script by path as ``test_wrapper_delivery.load`` does and call ``main(argv=...)``; the exit code is the
-return value or the ``SystemExit`` code. The fake GitLab host and the socket guard (``gitlab_wrapper_fixtures.py``,
-loaded by path) are installed for every test. The subprocess tests run ``sys.executable`` with ``cwd=tmp_path``.
+The settings and the token (issue #91, design D3, D7, D9; AC-5.6, AC-6.3, AC-7.3): the wrapper takes its token from
+``credentials/gitlab-pat.txt`` when that file holds one, with or without ``config/framework.json``, and never sends the
+token of a ``config/gitlab.json`` beside it; a legacy ``config/gitlab.json`` that git ignores still serves, its
+``token_type`` included, and one whose ``token_type`` is none of the three exits 1 naming ``gitlab.token_type`` and
+the file, sending nothing (UB-5, verifier refutation R8); a settings error (an unknown ``gitlab.speed``) exits 1
+naming the key and the file; and ``gitlab.token_type`` in ``config/framework.local.json`` selects the credential
+header.
 
-Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_compat.py`` (no network).
+The in-process tests write their config with ``gitlab_wrapper_fixtures.write_config`` into ``tmp_path``, the working
+directory by ``monkeypatch.chdir``: ``hostname``, ``project_id`` and ``in_progress_label`` under ``gitlab`` in
+``config/framework.json``, ``token_type`` in ``config/framework.local.json``, the token in
+``credentials/gitlab-pat.txt``. A test that writes a legacy ``config/gitlab.json`` holding a token makes ``tmp_path`` a
+git repository of its own whose ``.gitignore`` names the file (``ignored_project``): outside one, ``git check-ignore``
+answers from whatever repository encloses ``tmp_path``. The tests load the entry script by path as
+``test_wrapper_delivery.load`` does and call ``main(argv=...)``; the exit code is the return value or the
+``SystemExit`` code. The fake GitLab host and the socket guard (``gitlab_wrapper_fixtures.py``, loaded by path) are
+installed for every test. The subprocess tests run ``sys.executable`` with ``cwd=tmp_path``. Every token is a fake.
+
+Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_compat.py`` (needs git on PATH; no network).
 """
 
 from __future__ import annotations
@@ -56,6 +71,7 @@ import importlib
 import importlib.util
 import inspect
 import json
+import os
 import re
 import socket
 import subprocess
@@ -81,17 +97,42 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 CONFIG_DIR = "config"
 CONFIG_FILE_NAME = "gitlab.json"
-DELIVERY_FILE_NAME = "delivery.json"
 TEXT_ENCODING = "utf-8"
 
-# The keys of config/gitlab.json (templates/config/gitlab.json.template, design.md D7) and of config/delivery.json.
+# The files the wrapper reads since issue #91 (design D3, D7), relative to the project root and POSIX-style, as its
+# refusals name them: the project file, the machine file, the token file, and the legacy config/gitlab.json.
+PROJECT_FILE = f"{CONFIG_DIR}/framework.json"
+MACHINE_FILE = f"{CONFIG_DIR}/framework.local.json"
+TOKEN_FILE = "credentials/gitlab-pat.txt"
+LEGACY_FILE = f"{CONFIG_DIR}/{CONFIG_FILE_NAME}"
+NAMESPACE_DELIVERY = "delivery"
+NAMESPACE_GITLAB = "gitlab"
+# The dotted keys a refusal names (design D2, D4, D9) and the origin of a value no file sets (D3); a refusal of an
+# incomplete setting names its origin in parentheses (D9 `_refuse_incomplete`).
+KEY_GITLAB_HOSTNAME = "gitlab.hostname"
+KEY_GITLAB_PROJECT_ID = "gitlab.project_id"
+KEY_GITLAB_TOKEN_TYPE = "gitlab.token_type"
+ORIGIN_DEFAULT = "default"
+# An unknown member of the project file's gitlab object, and the dotted name a settings error gives it (D4 step 4).
+UNKNOWN_MEMBER = "speed"
+KEY_GITLAB_UNKNOWN = "gitlab.speed"
+# The code point the character refusal names for a trailing line feed (design D7, D9 `_refuse_token_characters`).
+LINE_FEED_CODE_POINT = "U+000A"
+# A message names a file POSIX-style or with the platform's separator; the check reads it with `/`.
+BACKSLASH = "\\"
+SLASH = "/"
+# The delivery settings `test_delivery_verb_through_main` merges into the project file (issue #91 tasks T4).
+MERGE_STEWARD = "steward"
+HOST_GITLAB = "gitlab"
+FIELD_MERGE = "merge"
+FIELD_HOST = "host"
+
+# The keys of config/gitlab.json as gitlab_wrapper_fixtures.write_config takes them (gitlab.* and the token).
 FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 FIELD_TOKEN = "token"  # a config key name, not a secret
 FIELD_TOKEN_TYPE = "token_type"
 FIELD_IN_PROGRESS_LABEL = "in_progress_label"
-FIELD_MERGE = "merge"
-FIELD_HOST = "host"
 REQUIRED_KEYS = (FIELD_HOSTNAME, FIELD_PROJECT_ID, FIELD_TOKEN)
 PLACEHOLDER_MARKER = "PASTE_"
 
@@ -109,6 +150,8 @@ TOKEN_REFUSED_RUN = "[^!-~]+"
 ZERO_WIDTH_SPACE = chr(0x200B)
 DELETE = chr(0x7F)
 E_ACUTE = chr(0xE9)
+# The token of a legacy config/gitlab.json beside a token file that holds TOKEN: never sent (issue #91 AC-6.3).
+LEGACY_TOKEN = "glpat-test-only-0000"  # pragma: allowlist secret
 
 STEWARD_SCRIPT_SUFFIX = "scripts/merge_steward.py"
 STEWARD_TOKEN_FLAG = "--token-stdin"
@@ -117,6 +160,38 @@ EXIT_USAGE = 2
 USAGE_PREFIX = "usage:"
 TRACEBACK = "Traceback"
 CHILD_TIMEOUT_SECONDS = 120
+
+# A project that is a git repository of its own, whose .gitignore names config/gitlab.json, the machine file and
+# credentials/ (issue #91 design § Testing Strategy): `git init -b main` with `test_merge_steward.py`'s IDENTITY
+# options, hooks off, and the variables that point git at another repository removed from its environment.
+GIT_PROGRAM = "git"
+TRUNK_BRANCH = "main"
+GIT_TIMEOUT_SECONDS = 60
+GITIGNORE_FILE = ".gitignore"
+GITLAB_IGNORED = (LEGACY_FILE, MACHINE_FILE, "credentials/")
+NO_HOOKS_DIR_NAME = "gitlab-wrapper-compat-no-hooks"
+#: The variables with which a parent git process points its children at its own repository (`git rev-parse
+#: --local-env-vars`), as `merge_steward.GIT_LOCAL_ENV` lists them.
+GIT_LOCAL_ENV = (
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_COMMON_DIR",
+    "GIT_CONFIG",
+    "GIT_CONFIG_COUNT",
+    "GIT_CONFIG_PARAMETERS",
+    "GIT_DIR",
+    "GIT_GRAFT_FILE",
+    "GIT_IMPLICIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_INTERNAL_SUPER_PREFIX",
+    "GIT_NAMESPACE",
+    "GIT_NO_REPLACE_OBJECTS",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_PREFIX",
+    "GIT_REPLACE_REF_BASE",
+    "GIT_SHALLOW_FILE",
+    "GIT_WORK_TREE",
+)
+GIT_CONFIG_PREFIXES = ("GIT_CONFIG_KEY_", "GIT_CONFIG_VALUE_")
 
 # A fresh interpreter's program: load the entry script from the absolute path in argv[1] the way
 # test_wrapper_delivery.load does; nothing puts the scripts directory on sys.path but the script itself (D3).
@@ -172,6 +247,67 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.chdir(tmp_path)
     (tmp_path / CONFIG_DIR).mkdir()
     return tmp_path
+
+
+def git_env() -> Dict[str, str]:
+    """This process's environment without the variables that point git at another repository."""
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name not in GIT_LOCAL_ENV and not name.startswith(GIT_CONFIG_PREFIXES)
+    }
+
+
+def identity(*, no_hooks: Path) -> List[str]:
+    """``test_merge_steward.py``'s IDENTITY options, the hooks directory ``no_hooks``, an empty one."""
+    return [
+        "-c",
+        f"core.hooksPath={no_hooks}",
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.invalid",
+        "-c",
+        "commit.gpgsign=false",
+        "-c",
+        "init.defaultBranch=main",
+    ]
+
+
+def git(*, cwd: Path, args: Sequence[str], no_hooks: Path) -> None:
+    done = subprocess.run(
+        [GIT_PROGRAM, *identity(no_hooks=no_hooks), *args],
+        cwd=str(cwd),
+        env=git_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+        stdin=subprocess.DEVNULL,
+        timeout=GIT_TIMEOUT_SECONDS,
+    )
+    if done.returncode != 0:
+        raise AssertionError(f"git {' '.join(args)} failed in {cwd}: {done.stderr}")
+
+
+def init_ignoring_repository(*, root: Path, no_hooks: Path) -> None:
+    """``root`` initialised as its own git repository whose ``.gitignore`` names ``GITLAB_IGNORED``."""
+    git(cwd=root, args=["init", "-q", "-b", TRUNK_BRANCH], no_hooks=no_hooks)
+    ignored = "".join(f"{name}\n" for name in GITLAB_IGNORED)
+    (root / GITIGNORE_FILE).write_bytes(data=ignored.encode(encoding=TEXT_ENCODING))
+
+
+@pytest.fixture(scope="session")
+def no_hooks(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """An empty hooks directory for every git call: a machine-wide hooks directory would otherwise run."""
+    return tmp_path_factory.mktemp(basename=NO_HOOKS_DIR_NAME)
+
+
+@pytest.fixture
+def ignored_project(project: Path, no_hooks: Path) -> Path:
+    """``project`` as a git repository of its own whose ``.gitignore`` names config/gitlab.json: the wrapper takes a
+    token from that file only where git ignores it (issue #91 design D7)."""
+    init_ignoring_repository(root=project, no_hooks=no_hooks)
+    return project
 
 
 def load_wrapper() -> ModuleType:
@@ -236,45 +372,94 @@ def printable_pieces(*, value: str) -> List[str]:
     return [piece for piece in re.split(pattern=TOKEN_REFUSED_RUN, string=value) if piece]
 
 
+class Refusal(NamedTuple):
+    """One refusal of ``_load_config``: the config ``fixtures.write_config`` writes (``None``: no file at all), or with
+    ``legacy`` the object written as ``config/gitlab.json`` in a project git ignores it in; the texts the message
+    names, each read with ``/`` as the separator; the value nothing reported may contain (``None``: not pinned)."""
+
+    config: Optional[Dict[str, Any]]
+    named: Tuple[str, ...]
+    hidden: Optional[str] = None
+    legacy: bool = False
+
+
+def shown_origin(*, origin: str) -> str:
+    """``origin`` as a refusal of an incomplete setting names it: in parentheses (issue #91 design D9)."""
+    return f"({origin})"
+
+
 def refusal_cases() -> List[Any]:
-    """One case per refusal rule of ``_load_config`` (design.md D7): the config written (``None``: no file), the
-    text the message names (``None``: not pinned), the value nothing reported may contain (``None``: not pinned)."""
-    cases = [pytest.param(None, str(Path(CONFIG_DIR) / CONFIG_FILE_NAME), None, id="file-missing")]
+    """One case per refusal rule of ``_load_config`` (issue #13 design.md D7, issue #91 D7 and D9): a setting named by
+    its dotted key and its origin (``default`` where no file sets it), a token by the token file, a token character by
+    its file, a refused ``gitlab.token_type`` by the key and the machine file. ``token-trailing-newline`` is the legacy
+    form: in the token file a trailing line feed ends the line, in a ``config/gitlab.json`` the token is taken as held
+    and refused, naming ``U+000A``, which only the character refusal names (issue #91 § Testing Strategy)."""
+    unset_hostname = (KEY_GITLAB_HOSTNAME, shown_origin(origin=ORIGIN_DEFAULT))
+    cases = [pytest.param(Refusal(config=None, named=unset_hostname), id="file-missing")]
+    dotted = {FIELD_HOSTNAME: KEY_GITLAB_HOSTNAME, FIELD_PROJECT_ID: KEY_GITLAB_PROJECT_ID}
     for key in REQUIRED_KEYS:
         placeholder = f"{PLACEHOLDER_MARKER}YOUR_{key.upper()}_HERE"
-        cases.append(pytest.param(config_with(removed=(key,)), key, None, id=f"{key}-absent"))
-        cases.append(pytest.param(config_with(changes={key: ""}), key, None, id=f"{key}-empty"))
-        cases.append(pytest.param(config_with(changes={key: placeholder}), key, None, id=f"{key}-placeholder"))
+        absent: Tuple[str, ...] = (TOKEN_FILE,)
+        written: Tuple[str, ...] = (TOKEN_FILE,)
+        if key in dotted:
+            absent = (dotted[key], shown_origin(origin=ORIGIN_DEFAULT))
+            written = (dotted[key], shown_origin(origin=PROJECT_FILE))
+        forms = [
+            ("absent", config_with(removed=(key,)), absent),
+            ("empty", config_with(changes={key: ""}), written),
+            ("placeholder", config_with(changes={key: placeholder}), written),
+        ]
+        for form_id, config, named in forms:
+            cases.append(pytest.param(Refusal(config=config, named=named), id=f"{key}-{form_id}"))
+    legacy_newline = f"{TOKEN}\n"
+    cases.append(
+        pytest.param(
+            Refusal(
+                config=config_with(changes={FIELD_TOKEN: legacy_newline}),
+                named=(LINE_FEED_CODE_POINT, LEGACY_FILE),
+                hidden=legacy_newline,
+                legacy=True,
+            ),
+            id="token-trailing-newline",
+        )
+    )
     refused_tokens = [
-        ("token-trailing-newline", f"{TOKEN}\n"),
         ("token-zero-width-space", f"{TOKEN_HEAD}{ZERO_WIDTH_SPACE}{TOKEN_TAIL}"),
         ("token-space", f"{TOKEN_HEAD} {TOKEN_TAIL}"),  # U+0020, just below `!`
         ("token-delete", f"{TOKEN_HEAD}{DELETE}{TOKEN_TAIL}"),  # U+007F, just above `~`
         ("token-non-ascii", f"{TOKEN_HEAD}{E_ACUTE}{TOKEN_TAIL}"),
     ]
     for case, token in refused_tokens:
-        cases.append(pytest.param(config_with(changes={FIELD_TOKEN: token}), FIELD_TOKEN, token, id=case))
-    cases.append(pytest.param(config_with(changes={FIELD_TOKEN_TYPE: "oauth"}), None, None, id="token_type-unknown"))
+        refusal = Refusal(config=config_with(changes={FIELD_TOKEN: token}), named=(TOKEN_FILE,), hidden=token)
+        cases.append(pytest.param(refusal, id=case))
+    unknown_type = Refusal(
+        config=config_with(changes={FIELD_TOKEN_TYPE: "oauth"}), named=(KEY_GITLAB_TOKEN_TYPE, MACHINE_FILE)
+    )
+    cases.append(pytest.param(unknown_type, id="token_type-unknown"))
     return cases
 
 
-@pytest.mark.parametrize(("config", "named", "hidden"), refusal_cases())
-def test_load_config_refusals(
-    config: Optional[Dict[str, Any]], named: Optional[str], hidden: Optional[str], project: Path
-) -> None:
-    if config is not None:
-        write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=config)
+@pytest.mark.parametrize("refusal", refusal_cases())
+def test_load_config_refusals(refusal: Refusal, project: Path, no_hooks: Path) -> None:
+    """Issue #91 AC-6.3, AC-7.3: each refusal names the dotted key and its origin, or the token's file, and never the
+    token."""
+    if refusal.legacy:
+        init_ignoring_repository(root=project, no_hooks=no_hooks)
+        write_json(path=project / LEGACY_FILE, content=refusal.config or {})
+    elif refusal.config is not None:
+        fixtures.write_config(root=project, config=refusal.config)
     wrapper = load_wrapper()
-    with pytest.raises(wrapper.GitLabAPIError) as refusal:
+    with pytest.raises(wrapper.GitLabAPIError) as refused:
         wrapper._load_config()
-    message = str(refusal.value)
-    if named is not None:
-        assert named in message, f"the refusal names {named!r}: {message!r}"
-    if hidden is not None:
-        details = refusal.value.details
+    message = str(refused.value)
+    shown = message.replace(BACKSLASH, SLASH)
+    for text in refusal.named:
+        assert text in shown, f"the refusal names {text!r}: {message!r}"
+    if refusal.hidden is not None:
+        details = refused.value.details
         reported = message if details is None else f"{message}\n{details}"
-        for piece in printable_pieces(value=hidden):
-            assert piece not in reported, "a refused token is named by its key, never echoed (design.md D7)"
+        for piece in printable_pieces(value=refusal.hidden):
+            assert piece not in reported, "a refused token is named by its file, never echoed (issue #91 design D9)"
 
 
 @pytest.mark.parametrize(
@@ -296,8 +481,11 @@ def test_delivery_verb_through_main(
     monkeypatch: pytest.MonkeyPatch,
     fake_gitlab: Any,
 ) -> None:
-    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
-    write_json(path=project / CONFIG_DIR / DELIVERY_FILE_NAME, content={FIELD_MERGE: "steward", FIELD_HOST: "gitlab"})
+    # Issue #91 AC-7.3, tasks T4: the delivery settings merged into the project file write_config returns.
+    project_file = fixtures.write_config(root=project, config=TEMPLATE_CONFIG)
+    settings: Dict[str, Any] = json.loads(s=project_file.read_text(encoding=TEXT_ENCODING))
+    settings[NAMESPACE_DELIVERY] = {FIELD_MERGE: MERGE_STEWARD, FIELD_HOST: HOST_GITLAB}
+    write_json(path=project_file, content=settings)
     seen = capture_steward(monkeypatch=monkeypatch, code=STEWARD_EXIT_REFUSED)
     wrapper = load_wrapper()
     assert main_exit_code(wrapper=wrapper, argv=[verb, *args]) == STEWARD_EXIT_REFUSED, (
@@ -308,7 +496,7 @@ def test_delivery_verb_through_main(
     assert command[1].replace("\\", "/").endswith(STEWARD_SCRIPT_SUFFIX)
     assert command[2:] == [STEWARD_TOKEN_FLAG, steward_verb, *args], "the rest of argv reaches the steward unparsed"
     assert TOKEN not in " ".join(command), "the token never reaches argv"
-    assert str(seen.get(SEEN_INPUT, "")).startswith(TOKEN), "the token of config/gitlab.json goes on stdin"
+    assert str(seen.get(SEEN_INPUT, "")).startswith(TOKEN), f"the token of {TOKEN_FILE} goes on stdin"
     assert fake_gitlab.requests == [], "a delivery verb sends no GitLab request of its own"
 
 
@@ -338,8 +526,8 @@ def test_script_loads_by_path(tmp_path: Path) -> None:
 
 # --- The subcommands (design.md D6; UB-1, UB-2) ---------------------------------------------------------------------
 
-# This repository's config template (templates/config/gitlab.json.template; UB-2).
-TEMPLATE_FILE = Path(__file__).resolve().parents[3] / "templates" / "config" / "gitlab.json.template"
+# This repository's settings template (templates/config/framework.json.template, issue #91 design D8; UB-2).
+TEMPLATE_FILE = Path(__file__).resolve().parents[3] / "templates" / "config" / "framework.json.template"
 
 REST_BASE = fixtures.REST_BASE
 PROJECT_ID = TEMPLATE_CONFIG[FIELD_PROJECT_ID]
@@ -1762,10 +1950,22 @@ def check_form(
     capsys: pytest.CaptureFixture[str],
     caplog: Optional[pytest.LogCaptureFixture] = None,
 ) -> None:
-    """Run ``case`` through ``main`` with ``config`` as config/gitlab.json; assert its exit code, its exact requests and
-    its standard output, in that order, then that the logged diagnostics name each of ``case.logged``. A
-    ``TextOutput`` checks the text; any other ``printed`` is the JSON value."""
-    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=config)
+    """Run ``case`` through ``main`` with ``config`` written by ``fixtures.write_config`` (the gitlab.* settings, the
+    machine file's token type and the token file, issue #91); assert as ``run_form`` does."""
+    fixtures.write_config(root=project, config=config)
+    run_form(case=case, fake=fake, capsys=capsys, caplog=caplog)
+
+
+def run_form(
+    *,
+    case: FormCase,
+    fake: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: Optional[pytest.LogCaptureFixture] = None,
+) -> None:
+    """Run ``case`` through ``main`` with whatever settings the working directory holds; assert its exit code, its
+    exact requests and its standard output, in that order, then that the logged diagnostics name each of
+    ``case.logged``. A ``TextOutput`` checks the text; any other ``printed`` is the JSON value."""
     script_exchanges(fake=fake, exchanges=case.exchanges)
     code = main_exit_code(wrapper=load_wrapper(), argv=case.argv)
     captured = capsys.readouterr()
@@ -1988,7 +2188,7 @@ def test_issue_start_refusals(
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
+    fixtures.write_config(root=project, config=TEMPLATE_CONFIG)
     fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=refusal.before)
     # Served whenever the handler resolves the token's user, reads the claim label or writes; not every refusal does.
     fake_gitlab.script(method=METHOD_GET, url=user_url(), body=ME)
@@ -2053,7 +2253,7 @@ def test_a_bad_claimer_value_is_a_usage_error(
 ) -> None:
     """UB-6, AC-1.5: argparse refuses the value through the option's ``type``, exits 2 naming the option, and nothing
     is sent."""
-    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
+    fixtures.write_config(root=project, config=TEMPLATE_CONFIG)
     code = main_exit_code(wrapper=load_wrapper(), argv=argv)
     captured = capsys.readouterr()
     assert code == EXIT_USAGE, f"main({list(argv)}) exits {EXIT_USAGE}, got {code}; stderr:\n{captured.err}"
@@ -2110,7 +2310,7 @@ def test_a_defaulted_host_outside_the_grammar_is_refused(
     with pytest.raises(claim_error) as refusal:
         resolve_claimer(host=None, run_id=None)
     assert OPTION_HOST in str(refusal.value), f"the refusal names {OPTION_HOST}: {refusal.value}"
-    write_json(path=project / CONFIG_DIR / CONFIG_FILE_NAME, content=TEMPLATE_CONFIG)
+    fixtures.write_config(root=project, config=TEMPLATE_CONFIG)
     fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record(labels=(OTHER_LABEL,)))
     fake_gitlab.script(method=METHOD_GET, url=user_url(), body=ME)
     fake_gitlab.script(method=METHOD_GET, url=claim_label_url(), status=NOT_FOUND, body=LABEL_NOT_FOUND)
@@ -2169,12 +2369,16 @@ def test_issue_reopen_of_open_issue(project: Path, fake_gitlab: Any, capsys: pyt
 
 
 def template_config(*, removed: Sequence[str]) -> Dict[str, Any]:
-    """templates/config/gitlab.json.template with its `PASTE_` placeholders filled and the ``removed`` keys left out."""
+    """The ``gitlab`` object of templates/config/framework.json.template, its `PASTE_` placeholders filled and the
+    token added from ``TEMPLATE_FILLED``, the ``removed`` keys left out: the keys write_config takes."""
     template = json.loads(TEMPLATE_FILE.read_text(encoding=TEXT_ENCODING))
-    assert FIELD_TOKEN_TYPE not in template, "the template leaves token_type out, so `private` is the default (UB-2)"
+    assert NAMESPACE_GITLAB in template, f"{TEMPLATE_FILE.name} has no {NAMESPACE_GITLAB} object (design D8)"
+    gitlab = template[NAMESPACE_GITLAB]
+    assert FIELD_TOKEN_TYPE not in gitlab, "the template leaves token_type out, so `private` is the default (UB-2)"
+    assert FIELD_TOKEN not in gitlab, "the template holds no token: the token lives in credentials/gitlab-pat.txt"
     filled = {
         key: TEMPLATE_FILLED[key] if str(value).startswith(PLACEHOLDER_MARKER) else value
-        for key, value in template.items()
+        for key, value in {**gitlab, FIELD_TOKEN: TEMPLATE_FILLED[FIELD_TOKEN]}.items()
         if key not in removed
     }
     assert not any(str(value).startswith(PLACEHOLDER_MARKER) for value in filled.values()), filled
@@ -2231,7 +2435,7 @@ def test_environment_token_ignored(
     )
     check_form(case=case, config=config, project=project, fake=fake_gitlab, capsys=capsys)
     for request in fake_gitlab.requests:
-        assert request.header(name=HEADER_PRIVATE_TOKEN) == TOKEN, "the token comes from config/gitlab.json only"
+        assert request.header(name=HEADER_PRIVATE_TOKEN) == TOKEN, f"the token comes from {TOKEN_FILE} only"
         sent_text = " ".join(
             [request.url, *request.headers.values(), (request.body or b"").decode(TEXT_ENCODING, errors="replace")]
         )
@@ -2240,13 +2444,163 @@ def test_environment_token_ignored(
 
 
 def test_script_without_config_exits_1(tmp_path: Path) -> None:
+    """Issue #91 § Testing Strategy: with no settings file at all, the child's refusal names ``gitlab.hostname``, the
+    first setting ``_load_config`` checks (design D9)."""
     completed = run_child(args=[sys.executable, str(WRAPPER_FILE), "issue", "show", str(IID)], cwd=tmp_path)
-    config_file = str(Path(CONFIG_DIR) / CONFIG_FILE_NAME)
     assert completed.returncode == EXIT_API_ERROR, (
-        f"a missing {config_file} exits {EXIT_API_ERROR}, got {completed.returncode}; stderr:\n{completed.stderr}"
+        f"no settings exits {EXIT_API_ERROR}, got {completed.returncode}; stderr:\n{completed.stderr}"
     )
-    assert config_file in completed.stderr, f"the refusal names {config_file}:\n{completed.stderr}"
+    assert KEY_GITLAB_HOSTNAME in completed.stderr, f"the refusal names {KEY_GITLAB_HOSTNAME}:\n{completed.stderr}"
     assert TRACEBACK not in completed.stderr, f"a missing config is a refusal, not a crash:\n{completed.stderr}"
+
+
+# --- The settings and the token (issue #91 design D3, D7, D9; AC-5.6, AC-6.3, AC-7.3) -----------------------------
+
+TOKEN_TYPE_BEARER = "bearer"  # a token_type value, not a secret
+TOKEN_TYPE_JOB = "job"  # a token_type value, not a secret
+TOKEN_TYPE_UNKNOWN = "oauth"  # a token_type value none of the three, not a secret
+BEARER_PREFIX = "Bearer "
+CredentialHeaders = Tuple[Optional[str], Optional[str], Optional[str]]
+# What each token type sends in PRIVATE-TOKEN, Authorization and JOB-TOKEN, in that order (issue #13 design.md D4
+# "Credentials"): exactly one of them carries the token.
+SENT_CREDENTIALS: Dict[str, CredentialHeaders] = {
+    TOKEN_TYPE_PRIVATE: (TOKEN, None, None),
+    TOKEN_TYPE_BEARER: (None, BEARER_PREFIX + TOKEN, None),
+    TOKEN_TYPE_JOB: (None, None, TOKEN),
+}
+
+
+def credentials_sent(*, request: Any) -> CredentialHeaders:
+    """The values of the three credential headers ``request`` carried; ``None`` for each it did not carry."""
+    return (
+        request.header(name=HEADER_PRIVATE_TOKEN),
+        request.header(name=HEADER_AUTHORIZATION),
+        request.header(name=HEADER_JOB_TOKEN),
+    )
+
+
+def everything_sent(*, request: Any) -> str:
+    """Everything ``request`` sent, as text: its URL, its header values and its body."""
+    body = (request.body or b"").decode(encoding=TEXT_ENCODING, errors="replace")
+    return " ".join([request.url, *request.headers.values(), body])
+
+
+def issue_show_case() -> FormCase:
+    """``issue show 7``: one read of the issue, which is printed."""
+    shown = issue_record()
+    return FormCase(
+        argv=("issue", "show", str(IID)),
+        exchanges=(Exchange(method=METHOD_GET, url=issue_url(), answer=shown),),
+        printed=shown,
+    )
+
+
+@pytest.mark.parametrize(
+    "project_file",
+    [pytest.param(True, id="beside-the-project-file"), pytest.param(False, id="in-legacy-mode")],
+)
+def test_the_token_comes_from_the_token_file(
+    project_file: bool, ignored_project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-6.3, AC-6.1 (design D7, D9): the token of credentials/gitlab-pat.txt is the one sent, whether or not
+    config/framework.json exists, and the token of a config/gitlab.json beside it, which git ignores, never is."""
+    if project_file:
+        fixtures.write_config(root=ignored_project, config=TEMPLATE_CONFIG)
+    else:
+        fixtures.write_token(root=ignored_project, token=TOKEN)
+    write_json(path=ignored_project / LEGACY_FILE, content=config_with(changes={FIELD_TOKEN: LEGACY_TOKEN}))
+    run_form(case=issue_show_case(), fake=fake_gitlab, capsys=capsys)
+    for request in fake_gitlab.requests:
+        assert credentials_sent(request=request) == SENT_CREDENTIALS[TOKEN_TYPE_PRIVATE], (
+            f"{request.method} {request.url} carries the token of {TOKEN_FILE} as PRIVATE-TOKEN, and no other"
+        )
+        assert LEGACY_TOKEN not in everything_sent(request=request), (
+            f"the token of {LEGACY_FILE} reached {request.method} {request.url}"
+        )
+
+
+@pytest.mark.parametrize(
+    "token_type",
+    [pytest.param(None, id="template-keys"), pytest.param(TOKEN_TYPE_BEARER, id="with-its-token-type")],
+)
+def test_a_legacy_gitlab_json_still_serves(
+    token_type: Optional[str], ignored_project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-5.6 (design D3, D7): with neither config/framework.json nor a token file, a config/gitlab.json that git
+    ignores serves as it does today: its hostname, its project_id and its token, sent as its token_type says."""
+    changes: Dict[str, Any] = {} if token_type is None else {FIELD_TOKEN_TYPE: token_type}
+    write_json(path=ignored_project / LEGACY_FILE, content=config_with(changes=changes))
+    run_form(case=issue_show_case(), fake=fake_gitlab, capsys=capsys)
+    expected = SENT_CREDENTIALS[token_type or TOKEN_TYPE_PRIVATE]
+    for request in fake_gitlab.requests:
+        assert credentials_sent(request=request) == expected, (
+            f"{request.method} {request.url} carries the token of {LEGACY_FILE} as its token_type {token_type!r} says"
+        )
+
+
+def test_a_legacy_gitlab_json_with_an_unknown_token_type_exits_1(
+    ignored_project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    """Verifier refutation R8, AC-5.6, UB-5 (design D3, D7, D9 `_token_type`): in legacy mode a config/gitlab.json that
+    git ignores and whose ``token_type`` is none of ``private``, ``bearer`` and ``job`` is refused as it is today:
+    exit 1, no request sent (so its token goes nowhere) and nothing printed, and the log names ``gitlab.token_type``
+    and config/gitlab.json, never the token."""
+    write_json(path=ignored_project / LEGACY_FILE, content=config_with(changes={FIELD_TOKEN_TYPE: TOKEN_TYPE_UNKNOWN}))
+    # Answered, so a request the refusal must not send is recorded and named here, not raised by the fake host.
+    fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record())
+    code = main_exit_code(wrapper=load_wrapper(), argv=["issue", "show", str(IID)])
+    captured = capsys.readouterr()
+    assert code == EXIT_API_ERROR, (
+        f"a legacy token_type {TOKEN_TYPE_UNKNOWN!r} exits {EXIT_API_ERROR}, got {code}; stderr:\n{captured.err}"
+    )
+    assert [(request.method, request.url) for request in fake_gitlab.requests] == [], (
+        f"a refused token_type of {LEGACY_FILE} sends no request, so its token reaches no header"
+    )
+    assert captured.out == "", f"a refusal prints nothing on standard output:\n{captured.out}"
+    logged = caplog.text.replace(BACKSLASH, SLASH)
+    for text in (KEY_GITLAB_TOKEN_TYPE, LEGACY_FILE):
+        assert text in logged, f"the logged refusal names {text!r}:\n{caplog.text}"
+    assert TOKEN not in caplog.text, "the logged refusal never holds the token"
+
+
+def test_a_settings_error_exits_1(
+    project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str], caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-7.3 (design D4, D9): an unknown ``gitlab.speed`` in config/framework.json is a settings error: exit 1,
+    nothing sent and nothing printed, and the log names the key and the file, never the token."""
+    fixtures.write_config(root=project, config=config_with(changes={UNKNOWN_MEMBER: 1}))
+    code = main_exit_code(wrapper=load_wrapper(), argv=["issue", "show", str(IID)])
+    captured = capsys.readouterr()
+    assert code == EXIT_API_ERROR, f"a settings error exits {EXIT_API_ERROR}, got {code}; stderr:\n{captured.err}"
+    assert fake_gitlab.requests == [], "a settings error sends no request"
+    assert captured.out == "", f"a refusal prints nothing on standard output:\n{captured.out}"
+    logged = caplog.text.replace(BACKSLASH, SLASH)
+    for text in (KEY_GITLAB_UNKNOWN, PROJECT_FILE):
+        assert text in logged, f"the logged settings error names {text!r}:\n{caplog.text}"
+    assert TOKEN not in caplog.text, "the logged settings error never holds the token"
+
+
+@pytest.mark.parametrize(
+    "token_type",
+    [
+        pytest.param(TOKEN_TYPE_BEARER, id="bearer"),
+        pytest.param(TOKEN_TYPE_JOB, id="job"),
+        pytest.param(TOKEN_TYPE_PRIVATE, id="private"),
+    ],
+)
+def test_the_machine_file_sets_the_token_type(
+    token_type: str, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-7.3 (design D2, D3, D9): ``gitlab.token_type`` in config/framework.local.json, the machine file, says how the
+    token of credentials/gitlab-pat.txt is sent: ``bearer`` as ``Authorization: Bearer``, ``job`` as ``JOB-TOKEN``,
+    ``private`` as ``PRIVATE-TOKEN``."""
+    fixtures.write_config(root=project, config=TEMPLATE_CONFIG)
+    write_json(path=project / MACHINE_FILE, content={NAMESPACE_GITLAB: {FIELD_TOKEN_TYPE: token_type}})
+    run_form(case=issue_show_case(), fake=fake_gitlab, capsys=capsys)
+    for request in fake_gitlab.requests:
+        assert credentials_sent(request=request) == SENT_CREDENTIALS[token_type], (
+            f"{request.method} {request.url} carries the token as {MACHINE_FILE}'s token_type {token_type!r} says"
+        )
 
 
 # AC-4.1 (issue #41): what design.md D7's usage lines give the entry script's docstring for the operation call.

@@ -569,7 +569,7 @@ def _delivered_by_queue(ctx: lib.Context, issue: str) -> bool:
     "done" single-issue run must have landed its PR and left only (post-deploy) items open."""
     if lib.is_placeholder(issue) or not re.search(r"\d", issue or ""):
         return False
-    settings = lib.delivery_settings(ctx.project_dir)
+    settings = lib.delivery_settings(project_dir=ctx.project_dir)
     return settings.get("merge") == "steward" or settings.get("verification") == "watcher"
 
 

@@ -1,0 +1,24 @@
+# tasks: VERIFY rework BP4-B1, BP4-C1, SE4-B1, SE4-C1, TA4-C1 (green: the accessor, its e2e, the delivery gates, the texts and every prompt phrase test)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py src/payload/test/test_framework_settings_e2e.py src/hooks/tests/test_delivery_gates.py test/test_framework_settings_texts.py test/test_framework_settings_readers.py test/test_layout.py test/test_wrapper_verb_instructions.py test/test_setup_prompts_gitlab_wrapper.py test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitignore.py test/test_setup_prompts_hook_interpreter.py test/test_release_install_instructions.py test/test_selection_dependencies.py test/test_agent_rule_references.py test/test_instruction_corpus_budget.py test/test_mypy_baseline.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [847 items]
+
+........................................................................ [  8%]
+........................................................................ [ 17%]
+........................................................................ [ 25%]
+........................................................................ [ 34%]
+........................................................................ [ 42%]
+........................................................................ [ 51%]
+........................................................................ [ 59%]
+........................................................................ [ 68%]
+........................................................................ [ 76%]
+........................................................................ [ 85%]
+........................................................................ [ 93%]
+.......................................................                  [100%]
+============================ 847 passed in 56.09s =============================
+exit=0

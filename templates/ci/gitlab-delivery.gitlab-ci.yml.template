@@ -1,11 +1,11 @@
 # Delivery for a GitLab project: the merge steward, the train pipelines, deploy supersession and the verdict.
-# Installed from templates/ci/gitlab-delivery.gitlab-ci.yml.template; merge these jobs and rules into the
-# project's .gitlab-ci.yml (keep its own stages and jobs). config/delivery.json selects the modes.
+# Installed from templates/ci/gitlab-delivery.gitlab-ci.yml.template; merge these jobs and rules into the project's
+# .gitlab-ci.yml (keep its own stages and jobs). `delivery.merge` and `delivery.verification` select the modes.
 #
 # PREFER GitLab's own merge trains when the instance licenses them (Premium/Ultimate: Settings > Merge requests >
 # "Enable merged results pipelines" + "Enable merge trains"): then `enqueue-pr` adds the MR to the train
-# ("merge when pipeline succeeds"), the `merge-steward` job below is not installed, and config/delivery.json
-# keeps "merge": "steward" so the merge-steward gate still keeps agents off the trunk. Everything else in this
+# ("merge when pipeline succeeds"), the `merge-steward` job below is not installed, and `delivery.merge` keeps
+# `steward` so the merge-steward gate still keeps agents off the trunk. Everything else in this
 # file — deploy supersession and the verdict job — applies either way.
 #
 # THE TOKEN. The steward pushes train branches and fast-forwards the trunk, which the job token cannot do. Create

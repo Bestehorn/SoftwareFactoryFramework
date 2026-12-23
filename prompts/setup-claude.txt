@@ -116,7 +116,7 @@
 #     busiest project (merge-velocity-chess-2026-10-25.md: about 24 merges a day, a 55-minute CI)
 #     each merge cancelled the trunk run of the one before (29 of 34 in a day), the deploy queued
 #     for a median 4.7 h, and 40 percent of the PRs were post-merge evidence or ledger follow-ups.
-#     So `config/delivery.json` selects a delivery mode (Part 7.1). Under `merge: steward` a worker
+#     So `delivery.merge` selects a delivery mode (Part 7.1). Under `steward` a worker
 #     whose PR CI is green ENQUEUES it and hands off (`Phase: HANDED_OFF`, which releases a
 #     single-issue run only); `scripts/merge_steward.py`, run by CI as the only writer of the trunk,
 #     tests the exact merged state in trains and lands a green train by fast-forward; the deploy
@@ -406,7 +406,7 @@ Apply Rule 1. Create only what is missing. Never delete existing dirs (Rule 0).
 Project source layout (shared with the Kiro standard — create only if missing):
 ```
 cdk/               # AWS CDK infrastructure (AWS projects)
-config/            # Config files (incl. gitlab.json, aws_accounts.json)
+config/            # Config files (incl. framework.json, aws_accounts.json)
 credentials/       # Git host credential files (gitignored, except .template)
 docs/              # Project documentation
 scripts/           # CLI tools and utilities
@@ -623,6 +623,7 @@ Kiro standard, ADD the Claude Code entries:
 # Sensitive config
 config/aws_accounts.json
 config/gitlab.json
+config/framework.local.json
 
 # Git host credentials (allow templates and README)
 credentials/*
@@ -745,7 +746,12 @@ the template as reference; do not overwrite the existing implementation.
 
 ### Part 5.3 — Git repository wrapper scripts
 
-Identical to the Kiro standard. Detect the host from `.git/config` remote
+Identical to the Kiro standard. Copy `src/payload/scripts/framework_settings.py` to
+`scripts/framework_settings.py` whether or not a wrapper is installed: it is the settings
+accessor through which the hooks, the wrappers and the steward read `config/framework.json`
+(tracked) and `config/framework.local.json` (gitignored), and
+`python scripts/framework_settings.py schema` lists every key with its default and meaning.
+Detect the host from `.git/config` remote
 origin. For GitHub, copy `src/payload/scripts/github_wrapper.py` to
 `scripts/github_wrapper.py` and `src/payload/scripts/github_api/` to
 `scripts/github_api/` (the package the entry script imports; the two are
@@ -753,8 +759,13 @@ copied together), and stub `credentials/github-pat.txt(.template)`.
 For GitLab, copy `src/payload/scripts/gitlab_wrapper.py` to
 `scripts/gitlab_wrapper.py` and `src/payload/scripts/gitlab_api/` to
 `scripts/gitlab_api/` (the package the entry script imports; the two are
-copied together), and stub `config/gitlab.json(.template)`. Verify
-with a read-only command once a real token is pasted
+copied together), and stub `credentials/gitlab-pat.txt` (gitignored) and
+`credentials/gitlab-pat.txt.template` (checked in), one line
+`PASTE_YOUR_GITLAB_TOKEN_HERE` each. Then set the project's GitLab keys in
+`config/framework.json`: `python scripts/framework_settings.py set gitlab.hostname <host>`
+(`gitlab.com` or the self-hosted instance) and
+`python scripts/framework_settings.py set gitlab.project_id <id or namespace/path>`.
+Verify with a read-only command once a real token is pasted
 (`python scripts/github_wrapper.py list-workflows`).
 
 NOTE on `gh`/`glab`: the Kiro standard forbids `gh`/`glab` because of its
@@ -829,7 +840,7 @@ defining `register(subparsers)`. The minimum set:
   description and write it back with `call plan#update-an-issue`. (See
   `src/payload/scripts/github_api/` for GitHub and the wrapper docstrings for
   GitLab.)
-- Delivery (REQUIRED where `config/delivery.json` says `"merge": "steward"`, Part 7.1):
+- Delivery (REQUIRED where `delivery.merge` is `steward`, Part 7.1):
   `enqueue-pr <n>`, `dequeue-pr <n> --reason "..."`, `queue-status [--json]`, `wait-landed <n>
   --timeout-seconds 540` (the session's bounded wait for its PR to LAND: 0 landed, 10 returned with the
   reason, 11 still queued — re-issue), `check-handoff <issue>` (0 when every PR the issue queued has
@@ -854,8 +865,8 @@ progress" (being worked elsewhere) so it skips them. Default convention: an
 issue is in progress if it has ANY assignee OR a label matching `in-progress`/
 `in progress`/`wip`/`doing`. State the project's actual convention here if it
 differs (it is read from `environment.md` by the agent). The in-progress label
-name the wrapper's `issue start`/`claim-check` use is read from
-`config/gitlab.json` key `in_progress_label` (default `in-progress`).
+name the wrapper's `issue start`/`claim-check` use is the key
+`gitlab.in_progress_label` (default `in-progress`).
 
 Deterministic claim (fixes the "dropped in-progress label → duplicate work"
 failure). Setting the claim must be ONE idempotent, self-verifying wrapper
@@ -1109,7 +1120,7 @@ it is as load-bearing as the steps). Nine steps, and the early ones can change t
    green for the merged SHA, cited from the CI run per `ci-owns-the-test-suite.md`, no
    skip/xfail dodges), documented (issue updated, spec artifacts committed). Anything
    missing is FINISHED NOW with `continue-work` semantics, not reported and handed back.
-   Under `config/delivery.json`'s watcher mode, a HANDED-OFF issue — its PR LANDED and
+   Where `delivery.verification` is `watcher`, a HANDED-OFF issue — its PR LANDED and
    `check-handoff` passes (only `(post-deploy)` items open) — has met the SESSION's definition of
    done: the deploy and the post-deploy check belong to the verdict watcher (Part 7.1). A PR still
    queued is NOT done (the close-out waits for its landing), and one the queue returned
@@ -1372,8 +1383,8 @@ The gates the PreToolUse dispatcher runs (all ship in `src/hooks/`):
   claim (Part 5.3): an agent that skipped `issue start` is stopped at the moment
   it tries to start work. Install it for projects that use the
   issue-work-orchestrator.
-- `merge-steward` (`gate_merge_steward.py`): active only where `config/delivery.json` says
-  `"merge": "steward"` (Part 7.1). It refuses the wrapper's `merge-pr` / `mr merge`, a
+- `merge-steward` (`gate_merge_steward.py`): active only where `delivery.merge` is
+  `steward` (Part 7.1). It refuses the wrapper's `merge-pr` / `mr merge`, a
   `gh`/`glab` merge, a REST merge call, an agent running the steward's own `tick`/`verdict`,
   and any push that writes the trunk (refspecs, `--all`, `--mirror`, `HEAD` while the trunk is
   checked out), naming `enqueue-pr` instead — only the steward lands the trunk, so the state
@@ -1465,42 +1476,51 @@ is green, and on a busy trunk the default shape breaks. Measured on a project wi
 merges a day and a 55-minute CI (the framework's `docs/reports/merge-velocity-chess-2026-10-25.md`):
 each merge cancelled the trunk run of the merge before it (29 of 34 in one day), the deploy that
 only a green trunk tip could start queued for a median 4.7 h, and sessions sat watching for a
-deploy of their own commit that supersession never produced. `config/delivery.json` selects the
-remedy per project; `.claude/docs/delivery.md` (Part 12.1) is the agent-facing contract:
+deploy of their own commit that supersession never produced. The delivery settings in
+`config/framework.json` (`delivery.merge`, `delivery.verification`) select the remedy per
+project; `.claude/docs/delivery.md` (Part 12.1) is the agent-facing contract:
 
-| `merge` | `verification` | Use it when |
+| `delivery.merge` | `delivery.verification` | Use it when |
 |---|---|---|
 | `steward` | `watcher` | the project deploys and more than one worker merges — the recommended shape |
 | `steward` | `none` | nothing deploys: the landing is the final verdict |
 | `direct` | `watcher` | sessions should stop waiting for deploys, but the queue is not wanted yet |
-| `direct` | `session` | a solo, low-traffic repo — and the behaviour when the file is ABSENT |
+| `direct` | `session` | a solo, low-traffic repo — and the behaviour when both keys are UNSET (the defaults) |
 
 ```bash
 cp src/payload/scripts/merge_steward.py       scripts/merge_steward.py
 cp src/payload/test/test_merge_steward.py  test/test_merge_steward.py
-cp templates/config/delivery.json.template          config/delivery.json   # TRACKED: fill host, trunk, workflows
+cp templates/config/framework.json.template config/framework.json # TRACKED: fill delivery.host, the workflows
 ```
 
-1. **`config/delivery.json`** — `host` (`github`/`gitlab`), `trunk`, and under `steward` the
-   CI workflow file (`ci_workflow`), the deploy workflow (`deploy_workflow`) and the batch shape
+1. **`config/framework.json`** (tracked; where it exists — Part 5.3's `set` may have written
+   it — merge the template's keys into it, Rule 1) — `delivery.host` (`github`/`gitlab`),
+   `delivery.trunk`, and under `delivery.steward` the CI workflow file
+   (`delivery.steward.ci_workflow`), the deploy workflow (`deploy_workflow`) and the batch shape
    (`batch_size` 4; `parallel_trains` true for elastic runners such as CodeBuild-hosted ones —
-   false tests one PR per round, the fewest runner minutes).
+   false tests one PR per round, the fewest runner minutes). Change a value with
+   `python scripts/framework_settings.py set <key> <value>` and validate the files with
+   `python scripts/framework_settings.py check`; `schema` lists every key, its default and its
+   meaning. Machine-only values (`gitlab.token_type`) go in `config/framework.local.json`
+   (gitignored), and the template's `gitlab` object stays only on a GitLab project.
    An unknown key is an error, never a silent default; a label name is changed through its
-   `*_label` key. `reference_keywords` (default `refs`, `references`) are the words that make
-   `<word> #N` a reference the steward acts on — never a closing keyword; `cookie_file` names a
+   `delivery.steward.<name>_label` key. `reference_keywords` (default `refs`, `references`) are
+   the words that make `<word> #N` a reference the steward acts on — never a closing keyword;
+   `cookie_file` names a
    gitignored Netscape cookie file for an authenticating proxy in front of the host (sent with every
    API call and git push; a sign-in page in place of JSON is a host error that names this key);
    `github_api`, `gitlab_url` and `gitlab_project` are empty by default and derived from the remote
-   (GitHub Enterprise: `<host>/api/v3`), so the file names no API host. `host` is the ONE host the
-   queue lives on: a second host kept as a read-only archive or mirror gets no steward, no labels and
-   no delivery workflow, and its wrapper's delivery verbs refuse.
+   (GitHub Enterprise: `<host>/api/v3`), so the file names no API host. `delivery.host` is the ONE
+   host the queue lives on: a second host kept as a read-only archive or mirror gets no steward, no
+   labels and no delivery workflow, and its wrapper's delivery verbs refuse.
    **The token.** The wrapper's delivery verbs (`steward_delegate` in the wrapper template, pinned by
    `src/payload/test/test_wrapper_delivery.py` → `test/test_wrapper_delivery.py`) hand the
    wrapper's own token to the steward with `--token-stdin`; CI passes its token on stdin (GitHub) or
-   as a FILE variable (`--token-file`, GitLab). Without a token option the steward reads
-   `credentials/github-pat.txt`, or the `token` of `config/gitlab.json` only while git ignores that
-   file — never a tracked file. It runs git without any inherited `GIT_DIR`-style variable, so a
-   steward started from a git hook acts on its own clone.
+   as a FILE variable (`--token-file`, GitLab). Without a token option the steward reads the
+   wrapper's token file, `credentials/github-pat.txt` or `credentials/gitlab-pat.txt`, which the
+   `credentials/` line of `.gitignore` keeps untracked; a legacy GitLab settings file's token it
+   takes only while git ignores that file. It runs git without any inherited `GIT_DIR`-style
+   variable, so a steward started from a git hook acts on its own clone.
 2. **The steward's CI, event-driven.** GitHub: `templates/ci/github-merge-steward.yml.template`
    → `.github/workflows/merge-steward.yml`; the `steward-wake` job is appended to the project's CI
    workflow with `{{EVERY_OTHER_CI_JOB}}` = that workflow's other job ids and `{{STEWARD_WORKFLOW_FILE}}` =
@@ -1541,7 +1561,7 @@ cp templates/config/delivery.json.template          config/delivery.json   # TRA
    replaces an extended list. `delivery-verdict` counts a deploy job that failed but that the jobs
    API reports as allowed to fail (`allow_failure: true`) as passed, as the pipeline counts it; on gitlab.com shared runners, put the steward jobs on the project's own
    runner (compute quota). A Premium/Ultimate instance may use GitLab's own merge trains
-   instead of the steward job; `"merge": "steward"` then still keeps agents off the trunk.
+   instead of the steward job; `delivery.merge` `steward` then still keeps agents off the trunk.
 3. **One writer of the trunk; trunk CI is never cancelled.** Branch protection lets the
    steward's identity push the trunk — a fast-forward to a tested train, never a force push —
    and the `merge-steward` PreToolUse gate (Part 6.2) refuses an agent's `merge-pr`, `gh`/`glab`
@@ -1595,12 +1615,14 @@ cp templates/config/delivery.json.template          config/delivery.json   # TRA
    the CI workflow's `workflow_dispatch` trigger and the labels, and merges DIRECTLY: a steward
    is not live until its workflow is on the default branch. (The deploy changes of item 4 may
    ride in either PR: the template's trunk-push trigger keeps a directly merged trunk deploying.)
-   Its `config/delivery.json` says `"merge": "direct"` and `"verification": "session"`
-   — today's behaviour — with `host`, `trunk` and the workflow names filled in, because the tick
-   reads them (an absent file defaults the host to GitHub); under `direct` a tick only serves
+   It keeps `delivery.merge` and `delivery.verification` at their defaults, `direct` and
+   `session` — today's behaviour — with `delivery.host`, `delivery.trunk` and the workflow keys
+   set in `config/framework.json`, because the tick reads them (unset, `delivery.host` reads as
+   GitHub); under `direct` a tick only serves
    `reverify`, lands nothing and runs green. The SECOND PR, once a tick has run green on the
-   default branch (`python scripts/merge_steward.py status`), sets `"merge": "steward"` and the
-   verification the project wants (`watcher` where it deploys, else `none`) and, on GitHub,
+   default branch (`python scripts/merge_steward.py status`), switches with
+   `python scripts/framework_settings.py set delivery.merge steward` and
+   `set delivery.verification watcher` (`none` where nothing deploys) and, on GitHub,
    takes the template's deploy triggers if the first PR did not; it is the last PR merged directly. From then on the `merge-steward` gate refuses direct merges and trunk
    pushes; before it, the gate allows everything, so nothing is blocked in between.
 7. **Prove it.** `python scripts/run_tests.py test/test_merge_steward.py -o addopts=` passes (it
@@ -1745,9 +1767,9 @@ five-line entry with an `Enforced-by` line, compiled after six weeks; `no-guessi
 carries NO violation log inside the rule (an append-only ledger in the always-loaded
 corpus grew one rule to 85 KB); `always-test-e2e.md` requires the end-to-end check to be
 an automated script run by the pipeline's post-deploy stage and forbids any human step
-in a test — and, since 2026-10-26, says that where `config/delivery.json` names the verdict
-watcher, the post-deploy run on the first deployed commit that CONTAINS the landing is the
-end-to-end evidence, judged by the deploy's last job, which ticks the `(post-deploy)` items
+in a test — and, since 2026-10-26, says that where `delivery.verification` is `watcher` (the
+verdict watcher), the post-deploy run on the first deployed commit that CONTAINS the landing is
+the end-to-end evidence, judged by the deploy's last job, which ticks the `(post-deploy)` items
 and closes the issue (a red one returns to the issue as `needs-rework`; the worker never
 waits for the deploy). The other two were changed so that the AFFECTED tests run locally and the FULL
 suite verdict comes from CI. A ported body that still says "run all tests: `pytest test/`"
@@ -2308,7 +2330,7 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
     checklist items) and the tick (GitHub `checklist <n> --tick`; GitLab
     `call plan#update-an-issue` with the edited description). A `NotImplementedError`
     from either means the gate can count unticked items but cannot fix them. Where
-    `config/delivery.json` says `steward`, `enqueue-pr`, `dequeue-pr`, `queue-status`, `wait-landed`,
+    `delivery.merge` is `steward`, `enqueue-pr`, `dequeue-pr`, `queue-status`, `wait-landed`,
     `check-handoff` and `check-landed` are implemented too (Part 5.3) — without them a worker cannot queue a PR or
     see it land.
 11. Coexistence (Kiro projects) — `.kiro/` is byte-for-byte unchanged; both
@@ -2365,8 +2387,9 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
     printf '%s' '{"tool_name":"Bash","tool_input":{"command":"python scripts/github_wrapper.py list-issues"}}' \
       | python .claude/hooks/hooks.py pre-tool-use; echo "expect 0, got $?"
     ```
-14. Delivery (Part 7.1) — `config/delivery.json` parses (`python scripts/merge_steward.py
-    status` exits 0) and names the mode the report states; with `merge: steward`:
+14. Delivery (Part 7.1) — `python scripts/framework_settings.py check` exits 0,
+    `python scripts/framework_settings.py get delivery.merge` names the mode the report states
+    and `python scripts/merge_steward.py status` exits 0; with `delivery.merge` `steward`:
     `python scripts/run_tests.py test/test_merge_steward.py -o addopts=` passes, the steward
     workflow triggers on `schedule` + `workflow_dispatch` only, the CI workflow accepts
     `workflow_dispatch`, no trunk-push run can be cancelled by a later push, the deploy
@@ -2532,7 +2555,8 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
   on demand by registered runs before their first state write —
   `agent-state-convention.md` §1a is what sends them there. Its incident narratives live in
   `hooks/MIGRATION.md` §Incident record, not in any always-loaded file. And `delivery.md` —
-  how a green PR lands, deploys and is verified (the modes of `config/delivery.json`, what the
+  how a green PR lands, deploys and is verified (the modes of the delivery settings in
+  `config/framework.json`, what the
   PR carries before its push, the queue, the bounded wait for the landing and the hand-off with its
   machine-read lines, the events after it, the red-streak rule, how returned work is picked up, the
   labels, and the SESSION verdict that ends every work run); read at the PR phase, never auto-loaded.
@@ -2624,7 +2648,7 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     enforcement of the deterministic claim (Part 5.3 / 6.2). It asks the tracker a question
     rather than resolving run identity, and fails open on any infrastructure trouble.
   - `gate_merge_steward.py` — `merge-steward` (PreToolUse/Bash, ORDER 35): where
-    `config/delivery.json` says `"merge": "steward"`, refuses every agent path to the trunk —
+    `delivery.merge` is `steward`, refuses every agent path to the trunk —
     wrapper and `gh`/`glab` merges, REST merge calls, trunk pushes, the steward's own
     `tick`/`verdict` — and names `enqueue-pr` (Part 6.2, Part 7.1). Reads config, not run
     state; fails open on a broken config.
@@ -3168,7 +3192,7 @@ What to know here:
    gives both the one-command check and the manual seed (a `runs/<sid8>/resume_state.md` carrying
    a plain `SESSION_ID:` line) that migrates such a session without restarting it. Do NOT respond
    by making `UNREGISTERED` block — that would refuse every ordinary session in the project.
-6. **The delivery revision (2026-10-26) changes nothing until `config/delivery.json` says so.**
+6. **The delivery revision (2026-10-26) changes nothing until `delivery.merge` says so.**
    `MIGRATION.md` §9 gives the order: copy the files and re-paste the registration (it now
    carries `StopFailure` — without the paste the recorder never runs), bootstrap the steward in
    two PRs (Part 7.1), create the labels. A live session learns the new contract through the
@@ -3234,8 +3258,8 @@ This part installs a top-level agent that works the project's ENTIRE open-issue
 backlog end to end: it selects the highest-priority not-in-progress issue, develops
 and PROVES a fix through the Part 12 spec/TDD engine, opens a PR, drives its CI green,
 hands it to the merge steward or merges it (self-approving if branch protection allows) per
-`config/delivery.json` (Part 7.1), cleans up, closes or hands off the issue, and repeats —
-fully resumable. It is the autonomous-delivery layer above the spec workflow.
+the delivery settings in `config/framework.json` (Part 7.1), cleans up, closes or hands off the
+issue, and repeats — fully resumable. It is the autonomous-delivery layer above the spec workflow.
 Every run ends with the agent's fixed SESSION verdict — a head that answers "can I close this
 session?" (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`) over a per-issue table of where each issue
 is now, task arithmetic, PR and who acts next, and nothing after it (the `session-verdict` gate
@@ -3508,7 +3532,7 @@ PROOF_GATE → DOCUMENT (BEFORE the push: the fix writeup on the issue, the chec
 `(post-deploy)` items marked, the ledger rows committed with the change) → PR (Remote Sync the
 worktree, rebase on origin/main with line-by-line conflict resolution, push once, open the PR
 with `Refs #X`, wait for its CI in the FOREGROUND, bounded, fix every failure in one pass) →
-then by `config/delivery.json`: **QUEUE** (`merge: steward`: `enqueue-pr`, `Phase: QUEUED`; a single
+then by `delivery.merge`: **QUEUE** (`steward`: `enqueue-pr`, `Phase: QUEUED`; a single
 issue waits until it lands with `wait-landed`, a loop records it in `QUEUED_PRS` and waits for all of them
 before DONE) → **HAND_OFF** once landed (`merge: direct` + `verification: watcher`: merge, then
 `merge_steward.py record-landing`; `check-handoff`, the hand-off note, tear down the worktree and local
@@ -3682,7 +3706,8 @@ expected outcome, not a sign that something was missed.
 | `.claude/commands/*.md` | slash commands (≈ userTriggered hooks) |
 | `.claude/agents/*.md` | custom subagents (≈ .kiro/agents) |
 | `.claude/docs/*.md` | on-demand reference docs (the run-identity contract, the delivery contract, agent drafting templates) — read by agents when needed, never auto-loaded |
-| `config/delivery.json` | the delivery mode: merge steward or direct, verification watcher / session / none (Part 7.1) |
+| `config/framework.json` | the framework settings: the delivery mode (`delivery.merge` steward or direct, `delivery.verification` watcher / session / none, Part 7.1) and the GitLab keys; `python scripts/framework_settings.py schema` lists every key |
+| `config/framework.local.json` | this machine's settings (`gitlab.token_type`; gitignored) |
 | `.claude/hooks/` | hook scripts + `hooklib.py` + `CONTRACT_VERSION` (checked in) |
 | `.claude/agent-state/` | long-running-agent state (gitignored) |
 | `.claude/agent-state/<agent>/runs/<run-id>/` | ONE run's state; `<run-id>` is registry-derived (Part 12.2a) |
@@ -3713,7 +3738,7 @@ expected outcome, not a sign that something was missed.
   CI-OUTAGE MODE is declared),
   `pre-commit-config.yaml.template` (its `stages:` keys are what decide
   commit vs push vs manual),
-  `config/gitlab.json.template`, `config/delivery.json.template` (→ `config/delivery.json`),
+  `config/framework.json.template` (→ `config/framework.json`, Part 7.1),
   `ci/github-merge-steward.yml.template`, `ci/github-deploy.yml.template` and
   `ci/gitlab-delivery.gitlab-ci.yml.template` (Part 7.1)
 
@@ -3725,6 +3750,8 @@ expected outcome, not a sign that something was missed.
   `scripts/run_checks.py` (every check, every failure, one pass — each CI job calls it,
   Part 7),
   `scripts/ci_outage_mode.py` (the shared CI-outage marker the pre-push hook reads),
+  `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and
+  the steward read through, Part 5.3),
   `scripts/gitlab_wrapper.py` and its package `scripts/gitlab_api/` (copied
   together, Part 5.3), `scripts/github_wrapper.py` and its package
   `scripts/github_api/` (copied together, Part 5.3),

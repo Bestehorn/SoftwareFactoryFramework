@@ -83,6 +83,13 @@ GET_ISSUE_1 = ("get-issue", "1")
 ISSUE_1_PATH = f"{fx.ISSUES_PATH}/1"
 STEWARD_DELEGATE_PARAMETERS = ["verb", "args", "token", "host"]
 
+# UB-5 (issue #91 design D9): only the delivery verbs read a setting, so a project file the settings accessor refuses
+# leaves every other verb as it was.
+FRAMEWORK_CONFIG = "config/framework.json"
+NAMESPACE_DELIVERY = "delivery"
+HOST_REFUSED = "bitbucket"  # not one of the values `delivery.host` allows ("", github, gitlab)
+REFUSED_FRAMEWORK_SETTINGS = json.dumps({NAMESPACE_DELIVERY: {FIELD_HOST: HOST_REFUSED}})
+
 
 @pytest.fixture(autouse=True)
 def _no_network(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -211,6 +218,25 @@ def test_a_delivery_verb_delegates_to_the_steward(
     assert run_main(wrapper=wrapper, argv=argv) == wrapper.EXIT_DELIVERY_ELSEWHERE
     assert steward.calls == [], "a host that is not the queue's never runs the steward"
     assert host.requests == [], "a delivery verb sends no API request of its own"
+
+
+def test_the_other_verbs_read_no_setting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """UB-5 (issue #91 design D9): ``get-issue 1`` through ``main``, beside a ``config/framework.json`` that the
+    settings accessor refuses (``delivery.host`` is ``bitbucket``), exits 0 and sends its one request: a verb other
+    than the delivery verbs reads no setting."""
+    issue_1 = fx.StaticRouteSpec(method=fx.METHOD_GET, url=ISSUE_1_PATH, replies=(fx.Reply(body=fx.ISSUE_5),))
+    project = fx.Project(files=((FRAMEWORK_CONFIG, REFUSED_FRAMEWORK_SETTINGS),))
+    host = fx.enter_project(project=project, root=tmp_path, monkeypatch=monkeypatch, routes=(issue_1,))
+
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=GET_ISSUE_1)
+
+    captured = capsys.readouterr()
+    assert exit_code == fx.EXIT_OK, f"exit {exit_code}; stderr {captured.err!r}"
+    sent = [(request.method, request.path) for request in host.requests]
+    assert sent == [(fx.METHOD_GET, ISSUE_1_PATH)], f"the requests sent: {sent}"
+    host.assert_every_request_routed()
 
 
 def test_the_script_runs_by_path(tmp_path: Path) -> None:

@@ -61,9 +61,9 @@ Usage:
     python scripts/gitlab_wrapper.py mr get <mr_iid>
     python scripts/gitlab_wrapper.py mr checks <mr_iid>
     python scripts/gitlab_wrapper.py mr approve <mr_iid>
-    python scripts/gitlab_wrapper.py mr merge <mr_iid>            # "merge": "direct" only
+    python scripts/gitlab_wrapper.py mr merge <mr_iid>            # delivery.merge direct only
     python scripts/gitlab_wrapper.py delete-branch <branch>
-    python scripts/gitlab_wrapper.py enqueue-pr <mr_iid>          # "merge": "steward": hand the MR to the queue
+    python scripts/gitlab_wrapper.py enqueue-pr <mr_iid>          # delivery.merge steward: hand the MR to the queue
     python scripts/gitlab_wrapper.py dequeue-pr <mr_iid> --reason "..."
     python scripts/gitlab_wrapper.py queue-status [--json]
     python scripts/gitlab_wrapper.py wait-landed <mr_iid> --timeout-seconds 540     # 0 landed, 10 returned, 11 re-issue
@@ -129,30 +129,38 @@ Usage:
         #   Query cost introspection: graphql#queryComplexity
         # graphql#workItemCreate and graphql#workItemsCsvImport are refused before any request: exit 2.
 
-Exit codes: 0 done; 1 a GitLab API error, a refused claim or a refused config/gitlab.json (the reason on standard
+Exit codes: 0 done; 1 a GitLab API error, a refused claim, or a refused setting or token (the reason on standard
 error); 2 a usage error, a refused `call`, or a project the test marker refuses: while the interpreter runs with
-`-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with it), a config/gitlab.json whose
-project_id is not a <namespace>/sff-test-* path is refused before any request or steward, the reason on standard
-error; 3 `issue claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The delivery verbs
-(`enqueue-pr` to `check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit code (0
-accepted, 4 refused with the reason printed); on a host that is not the queue's (config/delivery.json `host`) they
-refuse with 2. Results go to standard output (JSON, or the job traces of `pipeline log`); diagnostics go to standard
-error.
+`-X sff_test_marker` (the GitLab forge suite starts every wrapper it runs with it), a gitlab.project_id that is not a
+<namespace>/sff-test-* path is refused before any request or steward, the reason on standard error; 3 `issue
+claim-check` on an open, unclaimed issue; 10 and 11 `pipeline wait` (above). The delivery verbs (`enqueue-pr` to
+`check-landed`) run the merge steward, scripts/merge_steward.py, and return its exit code (0 accepted, 4 refused with
+the reason printed); on a host that is not the queue's (the setting delivery.host, unset github) they refuse with 2,
+and a refused delivery setting exits 1. Results go to standard output (JSON, or the job traces of `pipeline log`);
+diagnostics go to standard error.
 The `ci` verbs (above) add 5 (`ci runs` and `ci grep`: a value GitLab cannot express) and 10 (`ci grep`: no match).
 Exit code 10 is also `issue search` with no hit (above).
 
-Credentials: config/gitlab.json (gitignored; copy config/gitlab.json.template and fill in real values), and nothing
-else: no environment variable is read. Its keys:
-    hostname           the GitLab host: gitlab.com or a self-hosted instance
-    project_id         the project: its numeric ID (Settings > General) or its <namespace>/<path> path; only the
-                       path, an sff-test-* one, while the test marker is set (Exit codes, above)
-    token              the access token, with at least the 'api' scope; printable ASCII without the space ('!' to
-                       '~'), so a pasted space, line break or invisible character is refused, by key, never echoed
-    token_type         optional, how the token is sent: "private" (the default; a personal, project or group access
-                       token, as PRIVATE-TOKEN), "bearer" (an OAuth 2.0 access token, as Authorization: Bearer) or
-                       "job" (a CI/CD job token, as JOB-TOKEN; GitLab accepts it on a few endpoints only). The merge
-                       steward the delivery verbs run sends every token as PRIVATE-TOKEN.
-    in_progress_label  optional: the label `issue start` adds and verifies (default "in-progress")
+Credentials and settings: read through the settings accessor beside this script, scripts/framework_settings.py, and
+nothing else: no environment variable is read. `python scripts/framework_settings.py schema` lists every key, and
+`python scripts/framework_settings.py set KEY VALUE` writes one into its file. The keys this wrapper reads:
+    gitlab.hostname           the GitLab host: gitlab.com or a self-hosted instance; unset, every subcommand refuses
+    gitlab.project_id         the project: its numeric ID (Settings > General) or its <namespace>/<path> path; only the
+                              path, an sff-test-* one, while the test marker is set (Exit codes, above); unset, every
+                              subcommand refuses
+    gitlab.in_progress_label  optional: the label `issue start` adds and verifies (default "in-progress")
+    gitlab.token_type         optional and machine-scoped, so it lives in config/framework.local.json (gitignored): how
+                              the token is sent: "private" (the default; a personal, project or group access token, as
+                              PRIVATE-TOKEN), "bearer" (an OAuth 2.0 access token, as Authorization: Bearer) or "job" (a
+                              CI/CD job token, as JOB-TOKEN; GitLab accepts it on a few endpoints only). The merge
+                              steward the delivery verbs run sends every token as PRIVATE-TOKEN.
+The project-scoped keys live in config/framework.json, the committed project file. The token is no key: it is the one
+line of credentials/gitlab-pat.txt (gitignored), with at least the 'api' scope, its outer white space stripped;
+printable ASCII without the space ('!' to '~'), so a space, a second line or an invisible character pasted into it is
+refused, naming the file, never echoed. For one release an old config/gitlab.json still serves: while
+config/framework.json does not exist it answers the project-scoped gitlab.* keys, and while credentials/gitlab-pat.txt
+holds no token its token_type answers below the machine file's and its `token`, taken as held, is the token, but only
+while git ignores config/gitlab.json. `python scripts/framework_settings.py migrate` moves it to the new files.
 
 This wrapper is the project's mandated entry point for all GitLab API operations (the use-git-wrapper-scripts rule,
 in .claude/rules/ or .kiro/steering/). Direct use of `glab`, `gh`, raw curl, or requests against the GitLab API is
@@ -174,14 +182,16 @@ import pkgutil
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 # The import bootstrap (design.md D3): `python scripts/gitlab_wrapper.py` puts this directory first on sys.path, a test
-# loading the file with importlib.util.spec_from_file_location does not; either way gitlab_api imports absolutely.
+# loading the file with importlib.util.spec_from_file_location does not; either way gitlab_api imports absolutely, and
+# so does the settings accessor beside it, scripts/framework_settings.py (issue #91 design D1, D9).
 SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+import framework_settings  # noqa: E402
 import gitlab_api.commands  # noqa: E402
 from gitlab_api.commands._common import (  # noqa: E402
     EPHEMERAL_PROJECT_PREFIX,
@@ -201,12 +211,15 @@ from gitlab_api.transport import (  # noqa: E402
     token_type_of,
 )
 
-CONFIG_FILE = Path("config") / "gitlab.json"
 PLACEHOLDER_MARKER = "PASTE_"
-REQUIRED_KEYS = (FIELD_HOSTNAME, FIELD_PROJECT_ID, FIELD_TOKEN)
+# The settings `_load_config` refuses when unset, empty or a `PASTE_` placeholder, in the order it checks them; the
+# token, which is no setting, is checked after them (issue #91 design D9).
+REQUIRED_SETTINGS = (framework_settings.KEY_GITLAB_HOSTNAME, framework_settings.KEY_GITLAB_PROJECT_ID)
+# How a refusal of an unset setting tells the operator to set it: `<SET_COMMAND> <key> <value>`.
+SET_COMMAND = f"python scripts/{framework_settings.PROGRAM} {framework_settings.CMD_SET}"
 DEFAULT_IN_PROGRESS_LABEL = "in-progress"
 # The characters a token may hold: printable ASCII without the space. A pasted line break, space or zero-width space
-# is refused at load, named by its key and never echoed.
+# is refused at load, named by the file the token came from and never echoed.
 PRINTABLE_FIRST = "!"
 PRINTABLE_LAST = "~"
 # The test marker, `TEST_MARKER_OPTION` and `EPHEMERAL_PROJECT_PREFIX`, imported above from
@@ -214,7 +227,7 @@ PRINTABLE_LAST = "~"
 # `-X sff_test_marker`, which the GitLab forge suite starts every wrapper it runs with. While it is set, only a
 # configured `project_id` that is a `<namespace>/sff-test-*` path is served (`_refuse_unless_ephemeral`).
 
-# This wrapper's host as config/delivery.json names it (`steward_delegate`'s `host`).
+# This wrapper's host as the setting `delivery.host` names it (`steward_delegate`'s `host`).
 DELIVERY_HOST = "gitlab"
 TEXT_ENCODING = "utf-8"
 STREAM_ERRORS = "replace"
@@ -234,70 +247,95 @@ PRIVATE_MODULE_PREFIX = "_"
 logger = logging.getLogger("gitlab_wrapper")
 
 
-# --- config/gitlab.json -------------------------------------------------------------------------------------------
+# --- The settings and the token -------------------------------------------------------------------------------------
 
 
-def _read_config() -> Dict[str, Any]:
-    """The JSON object of config/gitlab.json; a missing file, invalid JSON or another top-level value raises."""
-    if not CONFIG_FILE.is_file():
-        raise GitLabAPIError(
-            f"Missing credentials file: {CONFIG_FILE}. Copy config/gitlab.json.template and fill in real values."
-        )
+def _read_settings() -> framework_settings.Settings:
+    """The `gitlab.*` settings of the project in the working directory, read through the settings accessor (issue #91
+    design D3, D7). The accessor's `SettingsError`, which names the file and the key and never the token, is raised
+    as a `GitLabAPIError` with its message."""
     try:
-        config = json.loads(s=CONFIG_FILE.read_text(encoding=TEXT_ENCODING))
-    except json.JSONDecodeError as error:
-        # The position only: the error's text never quotes the file, which holds the token.
-        raise GitLabAPIError(
-            f"{CONFIG_FILE} is not valid JSON: {error.msg} at line {error.lineno}, column {error.colno}."
-        ) from None
-    if not isinstance(config, dict):
-        raise GitLabAPIError(f"{CONFIG_FILE} must hold one JSON object.")
-    return config
+        return framework_settings.read_settings(root=Path.cwd(), namespaces=(framework_settings.NAMESPACE_GITLAB,))
+    except framework_settings.SettingsError as error:
+        raise GitLabAPIError(message=str(error)) from None
 
 
-def _refuse_incomplete(*, config: Dict[str, Any]) -> None:
-    """An absent, empty or `PASTE_` value of `hostname`, `project_id` or `token` raises, naming the key."""
-    for key in REQUIRED_KEYS:
-        value = config.get(key)
+def _refuse_incomplete(*, settings: framework_settings.Settings) -> None:
+    """An empty or `PASTE_` value of `gitlab.hostname` or `gitlab.project_id` (unset, each is empty) raises, naming
+    the key, where its value came from (`default` or a file) and the command that sets it."""
+    for key in REQUIRED_SETTINGS:
+        value = settings.value(key=key)
         if not value or str(value).startswith(PLACEHOLDER_MARKER):
-            raise GitLabAPIError(f"{CONFIG_FILE} is incomplete: fill in '{key}'.")
+            raise GitLabAPIError(
+                message=f"{key} is not set ({settings.origin(key=key)}): run {SET_COMMAND} {key} <value>"
+            )
 
 
-def _refuse_token_characters(*, token: str) -> None:
-    """A token holding a character outside `!` to `~` raises, naming the key and the character's code point, never
-    the token's value (design.md D7)."""
+def _shown_path(*, path: Path) -> str:
+    """`path` as a refusal names it: relative to the working directory and POSIX-style when it lies under it, else as
+    given, POSIX-style."""
+    try:
+        return path.relative_to(Path.cwd()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
+def _load_token() -> Tuple[str, Path]:
+    """The GitLab token and the file it came from, `framework_settings.gitlab_token` (issue #91 design D7): the token
+    file, credentials/gitlab-pat.txt, when it holds a token, else for one release the `token` of a config/gitlab.json
+    that git ignores. A refusal is a `GitLabAPIError` that names the file, never the token."""
+    try:
+        return framework_settings.gitlab_token(root=Path.cwd())
+    except framework_settings.SettingsError as error:
+        raise GitLabAPIError(message=str(error)) from None
+
+
+def _refuse_token_characters(*, token: str, source: Path = framework_settings.TOKEN_FILE) -> None:
+    """A token holding a character outside `!` to `~` raises, naming `source`, the file the token came from (the
+    token file unless given), and the character's code point, never the token's value (issue #13 design.md D7, issue
+    #91 design D9)."""
     refused = next((character for character in token if not PRINTABLE_FIRST <= character <= PRINTABLE_LAST), None)
     if refused is not None:
         raise GitLabAPIError(
-            f"{CONFIG_FILE}: '{FIELD_TOKEN}' holds the character U+{ord(refused):04X}, and a token holds printable "
-            f"ASCII without the space only ('{PRINTABLE_FIRST}' to '{PRINTABLE_LAST}'): paste it again without spaces, "
-            "line breaks or invisible characters."
+            message=f"{_shown_path(path=source)}: the token holds the character U+{ord(refused):04X}, and a token "
+            f"holds printable ASCII without the space only ('{PRINTABLE_FIRST}' to '{PRINTABLE_LAST}'): paste it "
+            "again without spaces, line breaks or invisible characters."
         )
 
 
-def _token_type(*, config: Dict[str, Any]) -> TokenType:
-    """The configured `token_type`: absent or empty is `private` (as `Transport.from_config` reads it); a value other
-    than `private`, `bearer` and `job` raises."""
-    configured = config.get(FIELD_TOKEN_TYPE)
+def _token_type(*, settings: framework_settings.Settings) -> TokenType:
+    """The setting `gitlab.token_type`: `None` or empty is `private` (as `Transport.from_config` reads it); a value
+    other than `private`, `bearer` and `job` raises, naming the key and where the value came from. The accessor has
+    already refused such a value in its own files; this check is the one a legacy config/gitlab.json still gets."""
+    key = framework_settings.KEY_GITLAB_TOKEN_TYPE
+    configured = settings.value(key=key)
     if configured is None or configured == "":
         return TokenType.PRIVATE
     try:
-        return token_type_of(value=configured)
+        return token_type_of(value=str(configured))
     except GitLabAPIError as refusal:
-        raise GitLabAPIError(f"{CONFIG_FILE}: {refusal}") from None
+        raise GitLabAPIError(message=f"{settings.origin(key=key)}: {key}: {refusal}") from None
 
 
 def _load_config() -> Dict[str, Any]:
-    """config/gitlab.json, checked, with `token_type` and `in_progress_label` filled in (design.md D7).
+    """The mapping `Transport.from_config` and the handlers read, built from the `gitlab.*` settings and the token
+    (issue #91 design D9): `FIELD_HOSTNAME`, `FIELD_PROJECT_ID`, `FIELD_TOKEN`, `FIELD_TOKEN_TYPE` and
+    `FIELD_IN_PROGRESS_LABEL`, the last two filled in when unset.
 
-    It is the only source of the credential: nothing reads an environment variable, and `token` stays the key
-    `merge_steward.read_token` reads. Every refusal is a `GitLabAPIError` that names the key."""
-    config = _read_config()
-    _refuse_incomplete(config=config)
-    _refuse_token_characters(token=str(config[FIELD_TOKEN]))
-    config[FIELD_TOKEN_TYPE] = _token_type(config=config).value
-    config[FIELD_IN_PROGRESS_LABEL] = str(config.get(FIELD_IN_PROGRESS_LABEL) or DEFAULT_IN_PROGRESS_LABEL)
-    return config
+    The checks run in the order hostname, project_id, then the token. Nothing reads an environment variable. Every
+    refusal is a `GitLabAPIError` that names the key and its origin, or the token's file, and never the token."""
+    settings = _read_settings()
+    _refuse_incomplete(settings=settings)
+    token, source = _load_token()
+    _refuse_token_characters(token=token, source=source)
+    label = settings.value(key=framework_settings.KEY_GITLAB_IN_PROGRESS_LABEL)
+    return {
+        FIELD_HOSTNAME: settings.value(key=framework_settings.KEY_GITLAB_HOSTNAME),
+        FIELD_PROJECT_ID: settings.value(key=framework_settings.KEY_GITLAB_PROJECT_ID),
+        FIELD_TOKEN: token,
+        FIELD_TOKEN_TYPE: _token_type(settings=settings).value,
+        FIELD_IN_PROGRESS_LABEL: str(label or DEFAULT_IN_PROGRESS_LABEL),
+    }
 
 
 # --- The test marker and the project guard ------------------------------------------------------------------------
@@ -311,15 +349,15 @@ _is_ephemeral_project = is_ephemeral_project
 
 def _refuse_unless_ephemeral(*, project_id: Any) -> None:
     """Raise `GitLabProjectRefusedError` when the test marker is set and `project_id`, the configured one, is not an
-    `sff-test-*` project path (`_is_ephemeral_project`); return at once without the marker. It reads no other key of
-    the config, so no credential reaches the message."""
+    `sff-test-*` project path (`_is_ephemeral_project`); return at once without the marker. It reads no other setting
+    and not the token, so no credential reaches the message."""
     if not _test_marker_set() or _is_ephemeral_project(project_id=project_id):
         return
     raise GitLabProjectRefusedError(
         message=(
-            f"The test marker (-X {TEST_MARKER_OPTION}) is set and {CONFIG_FILE} names the project "
-            f"{json.dumps(obj=project_id)}, which is not a <namespace>/{EPHEMERAL_PROJECT_PREFIX}* path; nothing was "
-            "sent"
+            f"The test marker (-X {TEST_MARKER_OPTION}) is set and {framework_settings.KEY_GITLAB_PROJECT_ID} names "
+            f"the project {json.dumps(obj=project_id)}, which is not a <namespace>/{EPHEMERAL_PROJECT_PREFIX}* path; "
+            "nothing was sent"
         )
     )
 
@@ -352,7 +390,7 @@ def _refuse_unless_ephemeral(*, project_id: Any) -> None:
 # The delivery verbs (`enqueue-pr`, `dequeue-pr`, `queue-status`) — a REFERENCE IMPLEMENTATION, wired as-is in
 # main(); test/test_wrapper_delivery.py (src/payload/test/test_wrapper_delivery.py) pins it.
 STEWARD_SCRIPT = Path("scripts") / "merge_steward.py"
-DELIVERY_CONFIG = Path("config") / "delivery.json"
+HOST_GITHUB = "github"  # the queue's host while `delivery.host` is unset
 DELIVERY_VERBS = {
     "enqueue-pr": "enqueue",
     "dequeue-pr": "dequeue",
@@ -368,17 +406,25 @@ EXIT_PROJECT_REFUSED = 2  # a project the test marker refuses (`_refuse_unless_e
 def steward_delegate(verb: str, args: list[str], token: str, host: str) -> int:
     """Run the project's merge steward for one delivery verb and return its exit code (0 accepted, 4 refused
     with the reason printed, 1 host error, 2 usage). This wrapper's own token goes to the steward on STDIN —
-    never in argv, a URL, an environment variable or a second credential file. The queue lives on ONE host
-    (`config/delivery.json` `host`): on any other — a host kept as a read-only archive or mirror — every
-    delivery verb refuses, because no PR lands there."""
-    primary = "github"
-    if DELIVERY_CONFIG.is_file():
-        primary = str(json.loads(DELIVERY_CONFIG.read_text(encoding="utf-8")).get("host") or "github")
+    never in argv, a URL, an environment variable or a second credential file. The queue lives on ONE host, the
+    setting `delivery.host` (unset: github), read through scripts/framework_settings.py: on any other — a host kept
+    as a read-only archive or mirror — every delivery verb refuses, because no PR lands there. A settings error is
+    logged, naming the verb, and returns `EXIT_API_ERROR`; the steward is not run."""
+    try:
+        settings = framework_settings.read_settings(
+            root=Path.cwd(), namespaces=(framework_settings.NAMESPACE_DELIVERY,)
+        )
+    except framework_settings.SettingsError as exc:
+        logger.error("%s: %s", verb, exc)
+        return EXIT_API_ERROR
+    primary = str(settings.value(key=framework_settings.KEY_DELIVERY_HOST) or HOST_GITHUB)
     if primary != host:
         logger.error(
-            "%s: the merge queue lives on %s (config/delivery.json), not on this %s host; enqueue the PR there",
+            "%s: the merge queue lives on %s (%s, %s), not on this %s host; enqueue the PR there",
             verb,
             primary,
+            framework_settings.KEY_DELIVERY_HOST,
+            settings.origin(key=framework_settings.KEY_DELIVERY_HOST),
             host,
         )
         return EXIT_DELIVERY_ELSEWHERE

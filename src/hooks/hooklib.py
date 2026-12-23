@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import importlib.util
 import json
 import os
 import re
@@ -42,6 +43,7 @@ import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import ModuleType
 from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 # ---------------------------------------------------------------------------------------------------------
@@ -154,8 +156,13 @@ WATCHDOG_PROMPT = (
 )
 #: Where the stop-failure gate leaves a resume request for the host supervisor (.claude/hooks/supervisor.py).
 RESUME_REQUESTS_DIRNAME = ".resume-requests"
-#: The delivery modes (.claude/docs/delivery.md); the absent file is today's behaviour.
-DELIVERY_CONFIG = Path("config") / "delivery.json"
+#: The delivery modes (.claude/docs/delivery.md) are the `delivery.*` settings, read through the project's settings
+#: accessor: loaded by path from the project under a private name, never entered in `sys.modules` (a hook runs under
+#: `python -I` with only the hooks directory on `sys.path`, so it cannot import from `scripts/`).
+SETTINGS_SCRIPT = Path("scripts") / "framework_settings.py"
+SETTINGS_MODULE_NAME = "_sff_framework_settings"
+#: The built-in delivery values, equal to the schema's defaults: the answer whenever the accessor cannot give one,
+#: which is today's direct-merge behaviour.
 DELIVERY_DEFAULTS = {"merge": "direct", "verification": "session", "trunk": "main", "host": ""}  # host "" = not set
 
 # Runner-summary predicates, anchored on a NON-ZERO COUNTER, never a bare word: a test NAMED
@@ -362,30 +369,57 @@ def run_is_released(status: str, phase: str, awaiting: str, mode: str) -> bool:
     return is_substantive_escalation(awaiting)
 
 
-def delivery_settings(project_dir: Path) -> Dict[str, str]:
-    """`config/delivery.json`'s merge / verification / trunk / host, defaults for whatever is absent or unreadable
-    (host "" = not set). A gate that reads this FAILS OPEN on a broken file: the defaults are today's behaviour."""
-    settings = dict(DELIVERY_DEFAULTS)
-    path = project_dir / DELIVERY_CONFIG
+#: The settings accessors loaded so far, by resolved path, for the life of the process: loaded modules only, so a
+#: load that failed is tried again by the next call.
+_SETTINGS_MODULES: Dict[Path, ModuleType] = {}
+
+
+def _settings_module(project_dir: Path) -> Optional[ModuleType]:
+    """The project's settings accessor, `<project_dir>/scripts/framework_settings.py`, loaded by path under
+    SETTINGS_MODULE_NAME and never entered in `sys.modules` (the accessor never imports itself); None when the file
+    is absent. An exception the load raises propagates to the caller, and nothing is cached for it."""
+    path = project_dir / SETTINGS_SCRIPT
     if not path.is_file():
-        return settings
+        return None
+    resolved = path.resolve()
+    cached = _SETTINGS_MODULES.get(resolved)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(name=SETTINGS_MODULE_NAME, location=str(resolved))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"{resolved} cannot be loaded as a module")
+    module = importlib.util.module_from_spec(spec=spec)
+    spec.loader.exec_module(module=module)
+    _SETTINGS_MODULES[resolved] = module
+    return module
+
+
+def delivery_settings(project_dir: Path) -> Dict[str, str]:
+    """The settings `delivery.merge`, `delivery.verification`, `delivery.trunk` and `delivery.host` (host "" = not
+    set), by their names after `delivery.`, read through the project's settings accessor: each value that is a
+    non-blank string, stripped, and DELIVERY_DEFAULTS for every other. A gate that reads this FAILS OPEN: no accessor,
+    one that cannot load, and any error of its read (a broken or refused settings file included) give
+    DELIVERY_DEFAULTS, today's behaviour, and print nothing."""
+    settings = dict(DELIVERY_DEFAULTS)
     try:
-        data = json.loads(read_text(path) or "{}")
-    except ValueError:
+        module = _settings_module(project_dir=project_dir)
+        if module is None:
+            return settings
+        resolved = module.read_settings(root=project_dir, namespaces=(module.NAMESPACE_DELIVERY,))
+        values = {name: resolved.value(key=module.PREFIX_DELIVERY + name) for name in DELIVERY_DEFAULTS}
+    except Exception:  # noqa: BLE001 — the accessor is project code: any failure reads as the defaults, by design
         return settings
-    if isinstance(data, dict):
-        for key in DELIVERY_DEFAULTS:
-            value = data.get(key)
-            if isinstance(value, str) and value.strip():
-                settings[key] = value.strip()
+    for name, value in values.items():
+        if isinstance(value, str) and value.strip():
+            settings[name] = value.strip()
     return settings
 
 
 def project_wrapper(project_dir: Path) -> Optional[Path]:
-    """The project's git wrapper: `scripts/<host>_wrapper.py` for the host `config/delivery.json` names, else the
-    first of `scripts/gitlab_wrapper.py`, `scripts/github_wrapper.py` that exists. A project kept on two hosts (the
-    second a read-only archive) has both wrappers; the queue's host decides which one answers."""
-    host = delivery_settings(project_dir).get("host", "").strip().lower()
+    """The project's git wrapper: `scripts/<host>_wrapper.py` for the host the `delivery.host` setting names, else
+    the first of `scripts/gitlab_wrapper.py`, `scripts/github_wrapper.py` that exists. A project kept on two hosts
+    (the second a read-only archive) has both wrappers; the queue's host decides which one answers."""
+    host = delivery_settings(project_dir=project_dir).get("host", "").strip().lower()
     names = ["gitlab_wrapper.py", "github_wrapper.py"]
     if host in ("github", "gitlab"):
         names.insert(0, f"{host}_wrapper.py")

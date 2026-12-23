@@ -1,6 +1,6 @@
 ---
 name: issue-work-orchestrator
-description: "Main-session orchestrator that autonomously works a project's entire open-issue backlog end to end. Run as `claude --agent issue-work-orchestrator`. In a loop it retrieves open issues via the project's git wrapper script, discards in-progress ones, picks the highest impact/urgency/severity issue, creates a git worktree + branch, develops and PROVES a fix through the embedded spec-driven/test-driven cycle (reusing the spec-workflow leaf agents and phase fragments), reviews the proof until it is sufficient, documents the fix on the issue, opens a pull/merge request, drives its CI to green, then queues it with the merge steward and sees it LAND (or self-approves and merges when the project merges directly) per config/delivery.json, cleans up its worktree and branch, leaves only the post-deploy verification to the verdict watcher (or verifies post-merge CI on the trunk itself when the project says so), closes or hands off the issue, then refreshes and repeats until no not-in-progress open issues remain, and ends with the one-glance SESSION verdict. It is main-checkout-free (works off origin/main, never moves the shared local main), keeps per-run state under runs/<run-id>/ with a session-keyed registry and per-issue locks so multiple runs can work one clone without colliding, and delegates every merge conflict to code-merge-reviewer. Every step is checkpointed so it is fully resumable by 'continue the work on the existing issues'. It delegates the fix work to the existing spec-workflow subagents; it never spawns nested orchestrators."
+description: "Main-session orchestrator that autonomously works a project's entire open-issue backlog end to end. Run as `claude --agent issue-work-orchestrator`. In a loop it retrieves open issues via the project's git wrapper script, discards in-progress ones, picks the highest impact/urgency/severity issue, creates a git worktree + branch, develops and PROVES a fix through the embedded spec-driven/test-driven cycle (reusing the spec-workflow leaf agents and phase fragments), reviews the proof until it is sufficient, documents the fix on the issue, opens a pull/merge request, drives its CI to green, then queues it with the merge steward and sees it LAND (or self-approves and merges when the project merges directly) per the delivery settings (`delivery.merge`), cleans up its worktree and branch, leaves only the post-deploy verification to the verdict watcher (or verifies post-merge CI on the trunk itself when the project says so), closes or hands off the issue, then refreshes and repeats until no not-in-progress open issues remain, and ends with the one-glance SESSION verdict. It is main-checkout-free (works off origin/main, never moves the shared local main), keeps per-run state under runs/<run-id>/ with a session-keyed registry and per-issue locks so multiple runs can work one clone without colliding, and delegates every merge conflict to code-merge-reviewer. Every step is checkpointed so it is fully resumable by 'continue the work on the existing issues'. It delegates the fix work to the existing spec-workflow subagents; it never spawns nested orchestrators."
 tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion, CronCreate, CronDelete, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
 ---
 
@@ -33,7 +33,7 @@ Files are read, searched and written with Read, Grep, Glob, Write and Edit — n
 runs AFTER the unblocked work, in the FOREGROUND and bounded (`parallel-by-default.md`); a suite goes
 through `scripts/run_tests.py`, which holds a host-wide suite slot
 (`.claude/rules/native-tools-over-shell.md`, always loaded). How a green PR lands, deploys and is verified is
-`.claude/docs/delivery.md` — read it at the PR phase; `config/delivery.json` selects the mode.
+`.claude/docs/delivery.md` — read it at the PR phase; the delivery settings (`delivery.merge`) select the mode.
 "PR" means a GitLab merge request on GitLab, and `#n` its `!iid` (the steward's machine lines keep the literal `PR #<n>` form on both hosts).
 
 ## Per-run state (CRITICAL — never share state files between runs)
@@ -243,8 +243,8 @@ D2. **ISSUE_MECHANISM.** Detect the wrapper script first (`scripts/*github*wrapp
 D3. **Conventions.** Record the "in progress" convention (default: an issue is in
     progress if it has any assignee OR a label matching `in-progress`/`in progress`/
     `wip`/`doing`; the setup prompt may override this). Record the DELIVERY MODE from
-    `config/delivery.json` (absent = `merge: direct`, `verification: session`;
-    `.claude/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
+    `python scripts/framework_settings.py get delivery.merge` and `get delivery.verification` (defaults
+    `direct`, `session`; `.claude/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
     self-approve+merge if branch protection allows, else poll for approval). Arm the run watchdog
     once in this process (`continuous-work.md`; the session-start context prints the exact `CronCreate`);
     `CronDelete` it when the run releases — at a single issue's hand-off, at DONE, at close-out.
