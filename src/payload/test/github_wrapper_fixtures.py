@@ -1457,6 +1457,11 @@ OTHER_RUN = "e5f6a7b8"
 #: this host, that run.
 HOLDER_NAMED = LogExpectation(refusal=(rf"\b{re.escape(OTHER_HOST)}\b", rf"\b{OTHER_RUN}\b"), withheld=())
 ANOTHER_RUN_NAMED = LogExpectation(refusal=(rf"\b{OTHER_RUN}\b",), withheld=())
+#: A start whose create answers that the name is taken while the re-read cannot show the label yet (another claimer's
+#: create landed a moment before) is a claim refusal naming the claim label, not the create's own error.
+LABEL_TAKEN_NAMED = LogExpectation(
+    refusal=(rf"\b{re.escape(CLAIM_LABEL_NAME)}\b", r"\balready exists\b", r"\bstart-issue 5\b"), withheld=()
+)
 #: The claim record comment this claimer posts, as ``issues/create-comment`` sends it: marked once (issue #97).
 CLAIM_RECORD_TEXT = "Claimed for host worker-a.example, run a1b2c3d4; claim label sff-claim-5."
 CLAIM_RECORD_MARKED = CLAIM_RECORD_TEXT + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
@@ -1985,6 +1990,21 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
             writes=(label_created,),
             c_only=True,
             log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/name-taken-label-not-yet-readable-is-a-refusal",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(unclaimed,)),
+                USER_READ,
+                no_claim_label,
+                claim_label_create(reply=LABEL_ALREADY_EXISTS),
+            ),
+            writes=(label_created,),
+            c_only=True,
+            log=LABEL_TAKEN_NAMED,
         ),
         GoldenCase(
             name=f"{command}/exit-1/create-error-label-absent",

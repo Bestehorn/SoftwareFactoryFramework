@@ -131,3 +131,17 @@ reversible alternative; squash-merge — loses the spec-before-code commit histo
 **Evidence:** git log --format=%s f975a98..dce489d (88 and 86 characters).
 **Supersedes:** none
 **Artifacts touched:** the branch and pull request only
+
+## DL-010 — 2026-12-23T06:27:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Fix inside this change the claim race CI run 51264321515 surfaced: a start whose create answers 422
+already_exists while the re-read still finds no label is a claim refusal naming the claim label, not the raw error.
+**Driver:** CI run 51264321515, job forge: test/forge/forge_claim_race.py::test_concurrent_claimers_leave_one_holder
+(1 failed, 33 passed; the report job fails on that conclusion alone); issue-filing-discipline.md branch 1 (blocking).
+**Alternatives considered:** a bounded re-read loop until the label shows — a sleep in the claim path, with no
+documented bound on GitHub's lag; the same change to the GitLab twin — not observed there, a findings-ledger row.
+**Evidence:** evidence/red/rework-2.txt (2 failed: the transport's HTTP 422 logged); evidence/green/rework-2.txt
+(412 passed); src/payload/scripts/github_api/commands/claim.py _acquire_claim_label, _names_taken.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/github_api/commands/claim.py, src/payload/test/github_wrapper_fixtures.py,
+docs/findings-ledger.md

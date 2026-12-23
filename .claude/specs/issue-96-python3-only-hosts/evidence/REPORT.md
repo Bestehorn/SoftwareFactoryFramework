@@ -50,6 +50,8 @@ Other lanes: security and best practice CLEAN; standards 3 B (named arguments in
 fixed; two commit subjects over 72 characters, reworded on a new branch, DL-009); devops 2 B (the venv condition on
 the `--check` checklist item and the Kiro host check, fixed); test coverage 1 B (AC-2.4, fixed).
 
+Rework 2 (DL-010): CI run 51264321515 on the first head of PR 149 failed one forge case, `forge_claim_race.py::test_concurrent_claimers_leave_one_holder`: a lost claim race logged the create's raw `HTTP 422` because the re-read did not show the winner's label yet. The golden case `start-issue/exit-1/name-taken-label-not-yet-readable-is-a-refusal` reproduces it (red/rework-2: 2 failed on the logged refusal), and the fix makes that start a claim refusal naming the claim label (green/rework-2: 412 passed).
+
 Local checks: lint, format, types and security clean (`run_checks.py --group lint --group types --group security`,
 5 passed). CI: run 51255355982 on dce489d success; the run on the final head and the trunk run after the merge are
 named in the issue's closing comment. Deferred, recorded on the issue at decision time: the python3-only Kiro host

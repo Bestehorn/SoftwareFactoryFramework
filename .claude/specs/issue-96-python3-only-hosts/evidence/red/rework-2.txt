@@ -1,0 +1,61 @@
+# tasks: rework-2 (CI run 51264321515: forge_claim_race lost race surfaced as the create's 422) — red
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py -k name-taken or lost-race or create-error
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+...FF.                                                                   [100%]
+================================== FAILURES ===================================
+_ test_a_subcommand_matches_its_golden_case[start-issue/exit-1/name-taken-label-not-yet-readable-is-a-refusal] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96\src\payload\test\test_github_wrapper_compat.py:140: in test_a_subcommand_matches_its_golden_case
+    fx.assert_log(case=case, records=caplog.records, stderr=captured.err)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96\src\payload\test\github_wrapper_fixtures.py:4024: in assert_log
+    assert any(all(pattern.search(message) for pattern in patterns) for message in messages), (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: start-issue/exit-1/name-taken-label-not-yet-readable-is-a-refusal: no log record matches every one of ['\\bsff\\-claim\\-5\\b', '\\balready exists\\b', '\\bstart-issue 5\\b']: ['GitHub API POST "https://api.github.com/repos/o/r/labels" failed: HTTP 422', 'Details: {\n  "message": "Validation Failed",\n  "errors": [\n    {\n      "resource": "Label",\n      "code": "already_exists",\n      "field": "name"\n    }\n  ],\n  "documentation_url": "https://docs.github.com/rest",\n  "status": "422"\n}']
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:406 GitHub API POST "https://api.github.com/repos/o/r/labels" failed: HTTP 422
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:408 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "Label",
+      "code": "already_exists",
+      "field": "name"
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+_ test_a_subcommand_matches_its_golden_case[issue/start/exit-1/name-taken-label-not-yet-readable-is-a-refusal] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96\src\payload\test\test_github_wrapper_compat.py:140: in test_a_subcommand_matches_its_golden_case
+    fx.assert_log(case=case, records=caplog.records, stderr=captured.err)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96\src\payload\test\github_wrapper_fixtures.py:4024: in assert_log
+    assert any(all(pattern.search(message) for pattern in patterns) for message in messages), (
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue/start/exit-1/name-taken-label-not-yet-readable-is-a-refusal: no log record matches every one of ['\\bsff\\-claim\\-5\\b', '\\balready exists\\b', '\\bstart-issue 5\\b']: ['GitHub API POST "https://api.github.com/repos/o/r/labels" failed: HTTP 422', 'Details: {\n  "message": "Validation Failed",\n  "errors": [\n    {\n      "resource": "Label",\n      "code": "already_exists",\n      "field": "name"\n    }\n  ],\n  "documentation_url": "https://docs.github.com/rest",\n  "status": "422"\n}']
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:406 GitHub API POST "https://api.github.com/repos/o/r/labels" failed: HTTP 422
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:408 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "Label",
+      "code": "already_exists",
+      "field": "name"
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[start-issue/exit-1/name-taken-label-not-yet-readable-is-a-refusal]
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_subcommand_matches_its_golden_case[issue/start/exit-1/name-taken-label-not-yet-readable-is-a-refusal]
+========================= 2 failed, 4 passed in 3.99s =========================
+exit=1

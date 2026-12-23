@@ -141,3 +141,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-23 | gitlab_api issue claim | issue release unassigned every assignee; it now keeps the others | issue-101 design.md D4 | closes the 2026-12-04 row in part | enforced src/payload/test/test_gitlab_wrapper_compat.py |
 | 2026-12-23 | gitlab_api exceptions | raises pass the message positionally package-wide (coding-standards rule 4) | issue-101 review/standards/verify-iteration-01.md C1 | needs a package-wide message= pass | open |
 | 2026-12-23 | kiro hooks | python3-only macOS/Linux host runs no Kiro gate: no per-host layer | .claude/specs/issue-96-python3-only-hosts/decisions/decision-log.md DL-003 | deferred: #96 AC-1; setup-kiro.txt stops that install | open |
+| 2026-12-23 | gitlab claim | issue start: name-taken create + unreadable re-read raises the create error; GitHub twin fixed | #96 DL-010; gitlab_api/commands/issue.py _acquire | not observed on GitLab | open |
