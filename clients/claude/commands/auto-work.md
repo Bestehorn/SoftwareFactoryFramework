@@ -26,8 +26,9 @@ issue, probably several, in less time than a human takes to answer one question.
    the only self-initiated pauses, and both are recorded, not conversational.
 3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**, before you fetch, branch, or write
    anything: take the local `.locks/issue-<N>.lock` (atomic `mkdir`), then claim on the
-   tracker with the fail-closed `issue start <N>` (GitHub wrapper: `start-issue <N>`) —
-   additive labels only, never a hand-rolled `update-issue --labels` whole-set write
+   tracker with the fail-closed `issue start <N> --run-id <run id>` (GitHub wrapper:
+   `start-issue <N> --run-id <run id>`; `<run id>` is this run's registry-derived `RUN_ID:` in
+   `resume_state.md`) — additive labels only, never a hand-rolled `update-issue --labels` whole-set write
    (binding: `.claude/rules/issue-tracking.md`). Other agents are working this same
    backlog in parallel — an unclaimed issue is duplicated work. If the claim fails,
    release the lock and select the next candidate.
@@ -180,7 +181,8 @@ already achieves:
    subcommand). Post the specifics ON the issue, APPEND an `AWAITING_USER` line naming the
    ACTUAL reason (not the literal `<reason>` — a placeholder is rejected), surface
    ONE clarity-first message — then keep working the other issues rather than idling. For
-   an ambiguous issue specifically: comment the question on the issue, `issue release <N>`,
+   an ambiguous issue specifically: comment the question on the issue,
+   `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`),
    drop the lock, remove the worktree, and move to the next issue.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason in prose, then stop with the SESSION verdict,

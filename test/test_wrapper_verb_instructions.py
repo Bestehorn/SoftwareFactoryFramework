@@ -27,6 +27,15 @@ one spelling on both wrappers, instead of a listing (AC-7.1), and keep their ope
 branches (UB-4). Each host's list in the setup prompts' wrapper parts and in the orchestrators' "Subcommands you rely
 on" names the verb (AC-7.2).
 
+Issue #101 adds rows of the same kind (AC-5.1, AC-5.2): each site its design's D10 names runs the start or release
+verb with the run id (``--run-id <run id>``), and each claim AC-5.1 names says the claim records this machine's host
+name, the wrapper's ``--host`` default. Close-session's Step 6 now names the release verb, which takes ``--run-id``, so
+the row barring that option from it goes. ``test_every_start_and_release_in_a_work_text_names_the_run`` asserts that no
+code span of the D10 files under ``clients/`` runs a start verb, or a release verb other than the retire-by-host form
+(``--claim-host``), with an argument and no ``--run-id``; ``test_a_resolved_issue_is_released_after_its_close`` that
+where an issue is closed as resolved the release with the run id stands after the close (``update-issue``), by
+position, as the housekeeping order test orders its steps.
+
 Run: ``python scripts/run_tests.py test/test_wrapper_verb_instructions.py``.
 """
 
@@ -59,6 +68,9 @@ SETUP_KIRO = "prompts/setup-kiro.txt"
 TEMPLATES_README = "templates/README.md"
 MERGE_STEWARD = "src/payload/scripts/merge_steward.py"
 GITLAB_WRAPPER = "src/payload/scripts/gitlab_wrapper.py"
+AUTO_WORK_CLAUDE = "clients/claude/commands/auto-work.md"
+AUTO_WORK_KIRO = "clients/kiro/prompts/auto-work.md"
+TRACKING_RULE = "clients/claude/rules/issue-tracking.md"
 
 # A Kiro agent descriptor carries its instructions as one JSON string.
 FIELD_PROMPT = "prompt"
@@ -246,11 +258,71 @@ STEWARD_DOCSTRING = ModuleDocstringSection(path=MERGE_STEWARD, label="module doc
 README = Section(path=TEMPLATES_README, label="whole file")
 GITLAB_WRAPPER_FILE = Section(path=GITLAB_WRAPPER, label="whole file")
 
+# Issue #101 (D10): the parts that claim, re-claim or release an issue. work-issue: Step 2, the claim; its last part,
+# the ambiguous-issue release, which runs to the end of the file.
+WORK_ISSUE_STEP_2 = Section(path=WORK_ISSUE, label="Step 2", start="**Step 2:", end=STEP_END_RE)
+WORK_ISSUE_ESCALATION = Section(
+    path=WORK_ISSUE,
+    label="Escalation and the ambiguous-issue path",
+    start="**Escalation and the ambiguous-issue path**",
+)
+# The orchestrator (both): SELECT (its step 4 claims), FIX step 1 (the ambiguous-issue release), QUEUE (the steward
+# re-claim) and RESOLVE (the close, then the release).
+SELECT_HEAD = "## SELECT"
+FIX_STEP_1_HEAD = "1. **Synthesize the prompt.**"
+QUEUE_HEAD = "## QUEUE (`merge: steward`)"
+RESOLVE_HEAD = "## RESOLVE"
+SELECT_CLAUDE = Section(path=ORCHESTRATOR_CLAUDE, label="SELECT", start=SELECT_HEAD, end=H2_END_RE)
+SELECT_KIRO = Section(path=ORCHESTRATOR_KIRO, label="SELECT", start=SELECT_HEAD, end=H2_END_RE)
+FIX_STEP_1_CLAUDE = Section(
+    path=ORCHESTRATOR_CLAUDE, label="FIX step 1", start=FIX_STEP_1_HEAD, end=NUMBERED_ITEM_END_RE
+)
+FIX_STEP_1_KIRO = Section(path=ORCHESTRATOR_KIRO, label="FIX step 1", start=FIX_STEP_1_HEAD, end=NUMBERED_ITEM_END_RE)
+QUEUE_CLAUDE = Section(path=ORCHESTRATOR_CLAUDE, label="QUEUE", start=QUEUE_HEAD, end=H2_END_RE)
+QUEUE_KIRO = Section(path=ORCHESTRATOR_KIRO, label="QUEUE", start=QUEUE_HEAD, end=H2_END_RE)
+RESOLVE_CLAUDE = Section(path=ORCHESTRATOR_CLAUDE, label="RESOLVE", start=RESOLVE_HEAD, end=H2_END_RE)
+RESOLVE_KIRO = Section(path=ORCHESTRATOR_KIRO, label="RESOLVE", start=RESOLVE_HEAD, end=H2_END_RE)
+# auto-work (both): non-negotiable 3, the claim on pick; exit 2, the escalation with its ambiguous-issue release.
+CLAIM_ON_PICK_HEAD = "3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**"
+ESCALATION_EXIT_HEAD = "2. **A single batched escalation**"
+CLAIM_ON_PICK_CLAUDE = Section(
+    path=AUTO_WORK_CLAUDE, label="non-negotiable 3", start=CLAIM_ON_PICK_HEAD, end=NUMBERED_ITEM_END_RE
+)
+CLAIM_ON_PICK_KIRO = Section(
+    path=AUTO_WORK_KIRO, label="non-negotiable 3", start=CLAIM_ON_PICK_HEAD, end=NUMBERED_ITEM_END_RE
+)
+ESCALATION_EXIT_CLAUDE = Section(
+    path=AUTO_WORK_CLAUDE, label="exit 2", start=ESCALATION_EXIT_HEAD, end=NUMBERED_ITEM_END_RE
+)
+ESCALATION_EXIT_KIRO = Section(
+    path=AUTO_WORK_KIRO, label="exit 2", start=ESCALATION_EXIT_HEAD, end=NUMBERED_ITEM_END_RE
+)
+# The issue-tracking rule's Claiming bullet, its copy in the Kiro setup prompt's steering (the Metadata bullet), and
+# that prompt's `auto-work.kiro.hook` prompt.
+CLAIMING_RULE = Section(
+    path=TRACKING_RULE, label="Claiming", start="- **Claiming (DETERMINISTIC, fail-closed):**", end=BULLET_END_RE
+)
+METADATA_SETUP_KIRO = Section(
+    path=SETUP_KIRO,
+    label="issue-tracking Metadata bullet",
+    start="- **Metadata (set what the host supports):**",
+    end=BULLET_END_RE,
+)
+AUTO_WORK_HOOK_SETUP_KIRO = Section(
+    path=SETUP_KIRO,
+    label="auto-work.kiro.hook prompt",
+    start='- prompt: "Switch to the `issue-work-orchestrator` agent.',
+    end=PARAGRAPH_END_RE,
+)
+
+# What AC-5.1's claims say the claim records beside the run id: the host id, the wrapper's `--host` default.
+HOST_ID_STATEMENT = "records this machine's host name (the `--host` default)"
+
 # Each wrong phrase, by the AC-1 site that carries it (the numbers are AC-1's items).
 ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
-    # 1. No product wrapper has `remove-label` (it is `label-remove`) or a `--run-id` option.
+    # 1. No product wrapper has `remove-label` (it is `label-remove`). Since issue #101 the release verb Step 6 runs
+    # takes `--run-id`, so Step 6 may name that option.
     (STEP_6_CLAUDE, "remove-label"),
-    (STEP_6_CLAUDE, "--run-id"),
     (STEP_6_CLAUDE, "removal guard"),
     (STEP_6_KIRO, "removal guard"),
     # 2. No wrapper has a variable verb.
@@ -295,8 +367,8 @@ ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
 
 # Each verb or `call` record AC-1 names, by the site that must name it.
 PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
-    # 1.
-    (STEP_6_CLAUDE, "issue label-remove"),
+    # 1. Step 6 removes a claim with the release verb (issue #101, AC-5.2).
+    (STEP_6_CLAUDE, "issue release"),
     # 2.
     (RUNG_1_LADDER, "call actions/get-repo-variable"),
     (RUNG_1_LADDER, "call verify#retrieve-a-single-variable"),
@@ -413,6 +485,53 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (RUNG_2_LADDER, "closed-as-done"),
     (RUNG_2_LADDER, "closed-as-rejected"),
     (RUNG_2_LADDER, "If an open issue exists"),
+    # Issue #101, AC-5.1: the claim of work-issue and of the orchestrator's SELECT passes the run id and says the claim
+    # records the host id.
+    (WORK_ISSUE_STEP_2, "issue start <X> --run-id <run id>"),
+    (WORK_ISSUE_STEP_2, "start-issue <X> --run-id <run id>"),
+    (WORK_ISSUE_STEP_2, HOST_ID_STATEMENT),
+    (SELECT_CLAUDE, "issue start <X> --run-id <run id>"),
+    (SELECT_CLAUDE, "start-issue <X> --run-id <run id>"),
+    (SELECT_CLAUDE, HOST_ID_STATEMENT),
+    (SELECT_KIRO, "issue start <X> --run-id <run id>"),
+    (SELECT_KIRO, "start-issue <X> --run-id <run id>"),
+    (SELECT_KIRO, HOST_ID_STATEMENT),
+    # Issue #101, AC-5.2: every other claim passes the same run id ...
+    (CLAIM_ON_PICK_CLAUDE, "issue start <N> --run-id <run id>"),
+    (CLAIM_ON_PICK_CLAUDE, "start-issue <N> --run-id <run id>"),
+    (CLAIM_ON_PICK_KIRO, "issue start <N> --run-id <run id>"),
+    (CLAIM_ON_PICK_KIRO, "start-issue <N> --run-id <run id>"),
+    (CLAIMING_RULE, "issue start <iid> --run-id <run id>"),
+    (CLAIMING_RULE, "start-issue <n> --run-id <run id>"),
+    (METADATA_SETUP_KIRO, "issue start <iid> --run-id <run id>"),
+    (AUTO_WORK_HOOK_SETUP_KIRO, "issue start <N> --run-id <run id>"),
+    # ... and every re-claim ...
+    (WORK_ISSUE_STEP_8, "start-issue <X> --run-id <run id>"),
+    (QUEUE_CLAUDE, "start-issue <X> --run-id <run id>"),
+    (QUEUE_CLAUDE, "issue start <X> --run-id <run id>"),
+    (QUEUE_KIRO, "issue start <X> --run-id <run id>"),
+    (QUEUE_KIRO, "start-issue <X> --run-id <run id>"),
+    (STEP_2_CLAUDE, "start-issue <N> --run-id <run id>"),
+    (STEP_2_CLAUDE, "issue start <iid> --run-id <run id>"),
+    (STEP_2_KIRO, "issue start <iid> --run-id <run id>"),
+    (STEP_2_KIRO, "start-issue <N> --run-id <run id>"),
+    (DELIVERY_SECTION_3, "start-issue <issue> --run-id <run id>"),
+    (DELIVERY_SECTION_3, "issue start <issue> --run-id <run id>"),
+    # ... and each site that removes a claim, or closes a resolved issue, releases it with the release verb and the run
+    # id.
+    (WORK_ISSUE_ESCALATION, "issue release <X> --run-id <run id>"),
+    (WORK_ISSUE_STEP_8, "issue release <X> --run-id <run id>"),
+    (FIX_STEP_1_CLAUDE, "issue release <X> --run-id <run id>"),
+    (FIX_STEP_1_KIRO, "issue release <X> --run-id <run id>"),
+    (RESOLVE_CLAUDE, "issue release <X> --run-id <run id>"),
+    (RESOLVE_KIRO, "issue release <X> --run-id <run id>"),
+    (ESCALATION_EXIT_CLAUDE, "issue release <N> --run-id <run id>"),
+    (ESCALATION_EXIT_KIRO, "issue release <N> --run-id <run id>"),
+    (STEP_6_CLAUDE, "release-issue <N> --run-id <run id>"),
+    (STEP_6_CLAUDE, "issue release <iid> --run-id <run id>"),
+    (STEP_6_KIRO, "issue release <iid> --run-id <run id>"),
+    (CLAIMING_RULE, "issue release <iid> --run-id <run id>"),
+    (METADATA_SETUP_KIRO, "issue release <iid> --run-id <run id>"),
 )
 
 
@@ -493,3 +612,87 @@ def test_the_housekeeping_agent_allows_a_cli_only_where_the_project_does(
     text = sub_steps[_cli_step_position(section=section, sub_steps=sub_steps, step=step)]
     stated = [condition for condition in conditions if _phrase_re(phrase=condition).search(string=text)]
     assert stated, f"{section.path} ({section.label}): the {step} step says none of {conditions!r}: {text}"
+
+
+# Issue #101, AC-5.2: in the D10 files under `clients/`, each code span that runs a start verb, or a release verb other
+# than the retire-by-host form, with an argument passes the run id.
+D10_CLIENT_FILES = (
+    WORK_ISSUE,
+    ORCHESTRATOR_CLAUDE,
+    ORCHESTRATOR_KIRO,
+    AUTO_WORK_CLAUDE,
+    AUTO_WORK_KIRO,
+    CLOSE_SESSION_CLAUDE,
+    CLOSE_SESSION_KIRO,
+    DELIVERY_DOC,
+    TRACKING_RULE,
+)
+# A fenced block holds no code span, and its backticks would pair with the spans around it, so it goes first.
+FENCED_BLOCK_RE = re.compile(r"^[ \t]*```[^\n]*\n.*?^[ \t]*```[ \t]*$", re.MULTILINE | re.DOTALL)
+# A code span (CommonMark): a run of backticks, text within one paragraph, then a run of the same length.
+CODE_SPAN_RE = re.compile(r"(?<!`)(`+)(?!`)((?:(?!\n[ \t]*\n).)+?)(?<!`)\1(?!`)", re.DOTALL)
+# A verb run with an argument: the verb as a whole token, a space, then something other than a space.
+START_CALL_RE = re.compile(TOKEN_HEAD + r"(?:start-issue|issue start)" + TOKEN_TAIL + r" \S")
+RELEASE_CALL_RE = re.compile(TOKEN_HEAD + r"(?:release-issue|issue release)" + TOKEN_TAIL + r" \S")
+RUN_ID_OPTION = "--run-id"
+CLAIM_HOST_OPTION = "--claim-host"
+
+
+def _code_spans(text: str) -> list[str]:
+    """Each code span of ``text`` outside its fenced blocks, whitespace folded."""
+    unfenced = FENCED_BLOCK_RE.sub(repl="\n\n", string=text)
+    return [_collapsed(text=match.group(2)).strip() for match in CODE_SPAN_RE.finditer(string=unfenced)]
+
+
+def _runs_a_claim_verb(span: str) -> bool:
+    """Whether ``span`` runs a start or a release verb with an argument."""
+    return START_CALL_RE.search(string=span) is not None or RELEASE_CALL_RE.search(string=span) is not None
+
+
+def _runs_without_the_run(span: str) -> bool:
+    """Whether ``span`` runs a start verb, or a release verb without ``--claim-host``, and gives no ``--run-id``."""
+    if _phrase_re(phrase=RUN_ID_OPTION).search(string=span) is not None:
+        return False
+    if START_CALL_RE.search(string=span) is not None:
+        return True
+    retires_by_host = _phrase_re(phrase=CLAIM_HOST_OPTION).search(string=span) is not None
+    return RELEASE_CALL_RE.search(string=span) is not None and not retires_by_host
+
+
+def test_every_start_and_release_in_a_work_text_names_the_run() -> None:
+    calls = {
+        path: [span for span in _code_spans(text=_read(path=ROOT / path)) if _runs_a_claim_verb(span=span)]
+        for path in D10_CLIENT_FILES
+    }
+    unnamed = [
+        f"{path}: `{span}`" for path, spans in calls.items() for span in spans if _runs_without_the_run(span=span)
+    ]
+    # Each of these files runs a claim, a re-claim or a release, so a file with none means the spans were misread.
+    silent = [path for path, spans in calls.items() if not spans]
+    assert not unnamed and not silent, (
+        f"code spans that run a start or release verb without {RUN_ID_OPTION!r}: {unnamed}; "
+        f"files where no code span runs a start or release verb with an argument: {silent}"
+    )
+
+
+# Issue #101, AC-5.2: where a resolved issue is closed, the release with the run id stands after the close, by position
+# in the section's folded text (these sections have no numbered steps to order).
+CLOSE_PHRASE = "via `update-issue`"
+RELEASE_AFTER_CLOSE = "issue release <X> --run-id <run id>"
+CLOSING_SECTIONS: tuple[Section, ...] = (WORK_ISSUE_STEP_8, RESOLVE_CLAUDE, RESOLVE_KIRO)
+
+
+def _section_ids(sections: tuple[Section, ...]) -> list[str]:
+    return [f"{section.path} {section.label}" for section in sections]
+
+
+@pytest.mark.parametrize("section", CLOSING_SECTIONS, ids=_section_ids(sections=CLOSING_SECTIONS))
+def test_a_resolved_issue_is_released_after_its_close(section: Section) -> None:
+    text = section.text()
+    close = _phrase_re(phrase=CLOSE_PHRASE).search(string=text)
+    assert close is not None, f"{section.path} ({section.label}) does not close the issue {CLOSE_PHRASE!r}"
+    releases = [match.start() for match in _phrase_re(phrase=RELEASE_AFTER_CLOSE).finditer(string=text)]
+    assert any(position >= close.end() for position in releases), (
+        f"{section.path} ({section.label}): {RELEASE_AFTER_CLOSE!r} at folded offsets {releases}, "
+        f"none after the close {CLOSE_PHRASE!r} at {close.start()}"
+    )

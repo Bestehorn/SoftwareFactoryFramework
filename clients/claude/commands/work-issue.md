@@ -113,8 +113,11 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      `.git` pointer no longer resolves AND its `resume_state` is terminal), archiving the
      stale contents first.
    - Then claim on the tracker with the ONE deterministic, fail-closed command:
-     `issue start <X>` (GitHub wrapper: `start-issue <X>`). It is idempotent and
-     self-verifying — it re-fetches X, aborts if X is not open or is assigned to someone
+     `issue start <X> --run-id <run id>` (GitHub wrapper: `start-issue <X> --run-id <run id>`),
+     `<run id>` being this run's registry-derived `RUN_ID:` in `resume_state.md`
+     (`.claude/docs/run-identity.md`). The claim records this machine's host name (the `--host` default)
+     and the run id in X's claim label `sff-claim-<X>`, and refuses an issue another host or run holds.
+     It is idempotent and self-verifying — it re-fetches X, aborts if X is not open or is assigned to someone
      else, adds the in-progress label ADDITIVELY, assigns the working identity, then
      re-reads to confirm both landed, exiting non-zero if the claim did not take.
    - NEVER hand-roll the claim with `update-issue --labels` — that field is a whole-set
@@ -123,8 +126,15 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
    - **If `issue start` exits non-zero** (X was closed or claimed in this window, or the
      verification failed): release your local lock (below) and STOP with the quoted
      output. Unlike `/issues-work`, do NOT silently move to a different issue — the user
-     named this one. If X is in progress under someone else, say who holds it and ask
-     whether to take it over; take over only on an explicit go-ahead.
+     named this one. If X is in progress under another host or run, say who holds it (the
+     refusal names the holder) and ask whether to take it over; take over only on an explicit
+     go-ahead, by the kind of claim. A claim label: first `release-issue <X> --claim-host <host>`
+     (GitLab `issue release <X> --claim-host <host>`), `<host>` spelled exactly as the refusal names
+     it (another spelling matches nothing and writes nothing), then the claim above; a label that
+     names no claimer goes only by deleting it (`call issues/delete-label`, GitLab
+     `call plan#delete-a-project-label`). A legacy claim (the in-progress label or an assignee, and
+     no claim label): GitHub `start-issue <X> --force --run-id <run id>`; GitLab
+     `issue release <X> --run-id <run id>` and then the claim above.
    - On success: note the wall-clock start time for time-spent at closure, set the
      parent/epic link if X has one, add X to the session title (Step 0), append a `DL-NNN` entry, and
      checkpoint. This verified
@@ -293,9 +303,10 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      trunk). Post the queued note on X with the two `merge-steward:` lines verbatim (the claim time from Step
      2) and APPEND `Phase: QUEUED`. Then wait: `python scripts/<wrapper>.py wait-landed <PR> --timeout-seconds
      540` in the FOREGROUND (Bash timeout 600000), re-issued while it exits 11; never dispatch the steward or a
-     deploy yourself. Exit 10 (returned, reason printed): re-claim X (`start-issue`), fix every cause in ONE
-     pass, push once, PR CI green, enqueue again, wait again; after 3 returns or 3 hours without a landing,
-     APPEND `AWAITING_USER: PR #<n> has not landed after 3 h — <queue state>` and end `SESSION: NEEDS YOU`.
+     deploy yourself. Exit 10 (returned, reason printed): re-claim X (`start-issue <X> --run-id <run id>`,
+     GitLab `issue start <X> --run-id <run id>`), fix every cause in ONE pass, push once, PR CI green, enqueue
+     again, wait again; after 3 returns or 3 hours without a landing, APPEND `AWAITING_USER: PR #<n> has not
+     landed after 3 h — <queue state>` and end `SESSION: NEEDS YOU`.
      Exit 0 (`landed <sha>`): under `verification: none` the landing verified and closed X — APPEND `Phase:
      DONE` + `Status: COMPLETED`. Under `verification: watcher` run `python scripts/<wrapper>.py check-handoff
      <X>`: exit 4 lists what is still open — finish every item that is not `(post-deploy)` now, never hand it
@@ -318,10 +329,11 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      PR and the evidence, checklist fully ticked — re-read X and COUNT its `- [ ]` / `- [x]` lines, then
      finish any item still open rather than closing over it (only an item whose deferral was already
      recorded on the issue may stay unticked, routed per `issue-filing-discipline.md`) — time spent recorded
-     (elapsed from the Step 2 start time), then close X via `update-issue`, and append `Status: COMPLETED`
-     and `Phase: DONE`. **The terminal or hand-off value is what releases the Stop gate** — it must be the
-     WHOLE value of the field (`Phase: DONE`, never `Phase: DONE (was IMPLEMENT)`); `HANDED_OFF` releases only
-     after `check-handoff` passes.
+     (elapsed from the Step 2 start time), then close X via `update-issue`, release its claim with
+     `issue release <X> --run-id <run id>` (GitHub wrapper: `release-issue <X> --run-id <run id>`), and append
+     `Status: COMPLETED` and `Phase: DONE`. **The terminal or hand-off value is what releases the Stop gate**
+     — it must be the WHOLE value of the field (`Phase: DONE`, never `Phase: DONE (was IMPLEMENT)`);
+     `HANDED_OFF` releases only after `check-handoff` passes.
    - **Drop X from the session title** the moment it is closed or handed off (Step 0) — `Issue X — done`
      when no other issue of this session is open — before the close-out, never after the SESSION verdict.
    - **Close out — every mode, at once, without asking.** Run the `/close-session` checks
@@ -332,7 +344,7 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      issue-<X>-<slug>`; the PR has landed, so its REMOTE branch goes too (the host's delete-on-merge setting,
      else `delete-remote-branch` / `delete-branch`) — a PR whose landing you could not wait for (NEEDS YOU) keeps
      it, because deleting a PR's head branch closes the GitHub PR and closes the GitLab MR; verify with
-     `git worktree list`; the reaper; under `verification: session` remove the tracker's in-progress marker
+     `git worktree list`; the reaper; under `verification: session` the claim's release after the close comes
      BEFORE releasing the local lock (`.locks/issue-<X>.lock`, as Step 2 says); under hand-off keep the
      tracker claim and release only the lock; `CronDelete` the run watchdog. Never keep this session alive to
      watch the deploy or another issue: a `reverify` or a note on X is the whole follow-up.
@@ -349,11 +361,11 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
 **Escalation and the ambiguous-issue path**
    - If X is too ambiguous to derive testable acceptance criteria even after research, post
      the clarifying question(s) ON issue X via `comment-issue` (questions live on the
-     issue, not in transient chat), then release the claim with `issue release <X>` and the
-     local lock, tear down the worktree venv and remove the worktree so nothing stale is
-     left, record the state (`AWAITING_USER` naming the question), and stop with `SESSION: NEEDS YOU — <the
-     question>` (X as a `blocked: question on the issue` row). Do not guess, and do not silently substitute
-     a different issue.
+     issue, not in transient chat), then release the claim with `issue release <X> --run-id <run id>`
+     (GitHub wrapper: `release-issue <X> --run-id <run id>`) and the local lock, tear down the worktree
+     venv and remove the worktree so nothing stale is left, record the state (`AWAITING_USER` naming the
+     question), and stop with `SESSION: NEEDS YOU — <the question>` (X as a `blocked: question on the issue`
+     row). Do not guess, and do not silently substitute a different issue.
    - Otherwise escalate ONCE, batched, only when genuinely blocked (proof gate exhausted, a
      genuinely ambiguous conflict, an undiagnosable CI failure, a missing wrapper
      subcommand): post the specifics to the issue, record the blocked state with

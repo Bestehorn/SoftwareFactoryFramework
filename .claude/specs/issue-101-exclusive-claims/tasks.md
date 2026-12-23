@@ -108,7 +108,7 @@ test/test_session_title.py test/test_selection_dependencies.py test/test_release
 test/test_post_activity_prompts.py test/test_no_ai_attribution_rule.py test/test_agent_rule_references.py
 test/test_setup_prompts_gitignore.py`.
 
-- [ ] T15 TEST: a `PRESENT_ROWS` row per D10 site naming its verb with `--run-id` (start at the claim and re-claim
+- [x] T15 TEST: a `PRESENT_ROWS` row per D10 site naming its verb with `--run-id` (start at the claim and re-claim
   sites, the `auto-work.kiro.hook` prompt included; release at the ambiguous-issue, RESOLVE, work-issue Step 8,
   close-session Step 6 and issue-tracking sites, the `setup-kiro.txt` Metadata bullet included); a row at each AC-5.1
   site for the host-id statement; `ABSENT_ROWS` loses `(STEP_6_CLAUDE, "--run-id")` and `PRESENT_ROWS`'
@@ -116,18 +116,18 @@ test/test_setup_prompts_gitignore.py`.
   files runs a start verb, or a release verb without `--claim-host`, with an argument and no `--run-id`; a test that
   at RESOLVE (both orchestrators) and work-issue Step 8 the release with `--run-id` stands after `update-issue` —
   Files: `test/test_wrapper_verb_instructions.py` — Depends: none — Validates: AC-5.1, AC-5.2
-- [ ] T16 IMPL: D10's `work-issue.md` Step 2 (claim, host-id statement, refusal, takeover by claim kind), Step 8 and
+- [x] T16 IMPL: D10's `work-issue.md` Step 2 (claim, host-id statement, refusal, takeover by claim kind), Step 8 and
   "Escalation and the ambiguous-issue path"; both `auto-work.md` — Files: `clients/claude/commands/work-issue.md`,
   `clients/claude/commands/auto-work.md`, `clients/kiro/prompts/auto-work.md` — Depends: T13, T14, T15 — Validates:
   AC-5.1, AC-5.2
-- [ ] T17 IMPL: D10's orchestrator sites: SELECT step 4, the ambiguous-issue release, the steward re-claim, RESOLVE's
+- [x] T17 IMPL: D10's orchestrator sites: SELECT step 4, the ambiguous-issue release, the steward re-claim, RESOLVE's
   release after the close — Files: `clients/claude/agents/issue-work-orchestrator.md`,
   `clients/kiro/agents/issue-work-orchestrator.md` — Depends: T13, T14, T15 — Validates: AC-5.1, AC-5.2
-- [ ] T18 IMPL: D10's `close-session.md` sites (Step 2 re-claim; Step 6 with the release verb instead of
+- [x] T18 IMPL: D10's `close-session.md` sites (Step 2 re-claim; Step 6 with the release verb instead of
   `label-remove` and `assign`) and `delivery.md` (steward re-claim) — Files: `clients/claude/commands/close-session.md`,
   `clients/kiro/prompts/close-session.md`, `clients/common/docs/delivery.md` — Depends: T13, T14, T15 — Validates:
   AC-5.2
-- [ ] T19 IMPL: D10's Claiming text of `issue-tracking.md`, and in `setup-kiro.txt` the issue-tracking Metadata bullet
+- [x] T19 IMPL: D10's Claiming text of `issue-tracking.md`, and in `setup-kiro.txt` the issue-tracking Metadata bullet
   and the `auto-work.kiro.hook` prompt — Files: `clients/claude/rules/issue-tracking.md`, `prompts/setup-kiro.txt` —
   Depends: T13, T14, T15 — Validates: AC-5.2
 
