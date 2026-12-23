@@ -1,0 +1,5 @@
+{
+  "_comment": "Copy to config/framework.json (TRACKED). Only the values this project changes; every key, its default and its meaning: python scripts/framework_settings.py schema. Change a value with python scripts/framework_settings.py set <key> <value>; validate with check. Machine-only values (gitlab.token_type) go in config/framework.local.json (gitignored), the GitLab token in credentials/gitlab-pat.txt. Keep the gitlab object only on a GitLab project.",
+  "delivery": {"host": "{{HOST}}", "steward": {"deploy_workflow": "{{DEPLOY_WORKFLOW_FILE}}"}},
+  "gitlab": {"hostname": "gitlab.com", "project_id": "PASTE_YOUR_PROJECT_ID_HERE"}
+}

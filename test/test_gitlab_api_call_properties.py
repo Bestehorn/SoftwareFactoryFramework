@@ -104,7 +104,7 @@ FIXTURES_FILE = ROOT / "src" / "payload" / "test" / "gitlab_wrapper_fixtures.py"
 FIXTURES_MODULE = "gitlab_wrapper_fixtures"
 WRAPPER_MODULE = "gitlab_wrapper_call_properties_under_test"
 PROJECT_DIR_NAME = "gitlab-call-refusal-property"
-#: The keys of ``config/gitlab.json`` (templates/config/gitlab.json.template) and a numeric configured project.
+#: The keys of ``config/gitlab.json`` as fixtures.write_config takes them, and a numeric configured project.
 FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 FIELD_TOKEN = "token"  # a config key name, not a secret

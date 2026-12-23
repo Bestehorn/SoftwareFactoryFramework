@@ -1,0 +1,467 @@
+# tasks: T7 (wave 3 red: test/ and src/payload/test/test_gitlab_wrapper_compat.py before T8, T9, T10)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test src/payload/test/test_gitlab_wrapper_compat.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1625 items]
+
+..................................................................F..... [  4%]
+.......F.......FF....................................................... [  8%]
+........................................................................ [ 13%]
+.....................................................FFFFFFFFFFFFFFFFFFF [ 17%]
+FFFFFFFF................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 39%]
+........................................................................ [ 44%]
+........................................................................ [ 48%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 79%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+......................................................FF................ [ 93%]
+.......................................................................F [ 97%]
+.........................................                                [100%]
+================================== FAILURES ===================================
+__ test_the_gitignore_blocks_ignore_the_machine_file[prompts/setup-kiro.txt] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:608: in test_the_gitignore_blocks_ignore_the_machine_file
+    assert not missing, f"{prompt}: the PART 3 `.gitignore` block has no line {missing}"
+E   AssertionError: prompts/setup-kiro.txt: the PART 3 `.gitignore` block has no line ['config/framework.local.json']
+E   assert not ['config/framework.local.json']
+_______ test_update_runs_migrate_in_the_worktree_and_the_main_checkout ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:674: in test_update_runs_migrate_in_the_worktree_and_the_main_checkout
+    assert not gaps, "the update does not migrate the settings as design D8 states:\n" + "\n".join(gaps)
+E   AssertionError: the update does not migrate the settings as design D8 states:
+E     prompts/update.txt: 0 `## Settings` headings in column 1, expected one
+E     prompts/update.txt step 5: no sentence names all of ('config/gitlab.json', 'config/framework.json', 'credentials/gitlab-pat.txt', 'migrate')
+E     prompts/update.txt step 9: 'python scripts/framework_settings.py migrate' at plain offsets [], none after 'merge --ff-only' at 197 and before 'python .claude/hooks/hooks.py selftest' at 1228
+E   assert not ['prompts/update.txt: 0 `## Settings` headings in column 1, expected one', "prompts/update.txt step 5: no sentence nam... at plain offsets [], none after 'merge --ff-only' at 197 and before 'python .claude/hooks/hooks.py selftest' at 1228"]
+_______________________ test_the_old_templates_are_gone _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:682: in test_the_old_templates_are_gone
+    assert not present, f"retired templates still present (design D8): {present}"
+E   AssertionError: retired templates still present (design D8): ['templates/config/delivery.json.template', 'templates/config/gitlab.json.template']
+E   assert not ['templates/config/delivery.json.template', 'templates/config/gitlab.json.template']
+___________________ test_the_template_validates_once_filled ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:687: in test_the_template_validates_once_filled
+    assert template.is_file(), f"{NEW_TEMPLATE} does not exist"
+E   AssertionError: templates/config/framework.json.template does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/templates/config/framework.json.template').is_file
+________________ test_no_live_text_names_an_old_settings_file _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:389: in test_no_live_text_names_an_old_settings_file
+    assert not hits, (
+E   AssertionError: live texts that still name config/delivery.json or config/gitlab.json outside the migration text of prompts/update.txt and the PART 3 `.gitignore` line (name the key or the delivery settings in config/framework.json instead):
+E     clients/claude/README.md:78: config/delivery.json
+E     clients/claude/agents/issue-work-orchestrator.md:3: config/delivery.json
+E     clients/claude/agents/issue-work-orchestrator.md:36: config/delivery.json
+E     clients/claude/agents/issue-work-orchestrator.md:246: config/delivery.json
+E     clients/claude/commands/auto-work.md:74: config/delivery.json
+E     clients/claude/commands/close-session.md:2: config/delivery.json
+E     clients/claude/commands/close-session.md:64: config/delivery.json
+E     clients/claude/commands/continue-work.md:119: config/delivery.json
+E     clients/claude/commands/issues-work.md:2: config/delivery.json
+E     clients/claude/commands/issues-work.md:55: config/delivery.json
+E     clients/claude/commands/work-issue.md:2: config/delivery.json
+E     clients/claude/commands/work-issue.md:272: config/delivery.json
+E     clients/claude/rules/parallel-by-default.md:33: config/delivery.json
+E     clients/common/docs/delivery.md:9: config/delivery.json
+E     clients/common/docs/delivery.md:18: config/delivery.json
+E     clients/common/docs/delivery.md:117: config/delivery.json
+E     clients/common/docs/delivery.md:121: config/delivery.json
+E     clients/common/phases/spec-phase-implement.md:75: config/delivery.json
+E     clients/kiro/agents/issue-work-orchestrator.json:3: config/delivery.json
+E     clients/kiro/agents/issue-work-orchestrator.md:6: config/delivery.json
+E     clients/kiro/agents/issue-work-orchestrator.md:260: config/delivery.json
+E     clients/kiro/prompts/auto-work.md:74: config/delivery.json
+E     clients/kiro/prompts/close-session.md:63: config/delivery.json
+E     clients/kiro/prompts/continue-work.md:64: config/delivery.json
+E     prompts/setup-claude.txt:119: config/delivery.json
+E     prompts/setup-claude.txt:756: config/gitlab.json
+E     prompts/setup-claude.txt:832: config/delivery.json
+E     prompts/setup-claude.txt:858: config/gitlab.json
+E     prompts/setup-claude.txt:1112: config/delivery.json
+E     prompts/setup-claude.txt:1375: config/delivery.json
+E     prompts/setup-claude.txt:1468: config/delivery.json
+E     prompts/setup-claude.txt:1481: config/delivery.json
+E     prompts/setup-claude.txt:1481: config/delivery.json
+E     prompts/setup-claude.txt:1484: config/delivery.json
+E     prompts/setup-claude.txt:1501: config/gitlab.json
+E     prompts/setup-claude.txt:1598: config/delivery.json
+E     prompts/setup-claude.txt:1748: config/delivery.json
+E     prompts/setup-claude.txt:2311: config/delivery.json
+E     prompts/setup-claude.txt:2368: config/delivery.json
+E     prompts/setup-claude.txt:2535: config/delivery.json
+E     prompts/setup-claude.txt:2627: config/delivery.json
+E     prompts/setup-claude.txt:3171: config/delivery.json
+E     prompts/setup-claude.txt:3237: config/delivery.json
+E     prompts/setup-claude.txt:3511: config/delivery.json
+E     prompts/setup-claude.txt:3685: config/delivery.json
+E     prompts/setup-claude.txt:3716: config/gitlab.json
+E     prompts/setup-claude.txt:3716: config/delivery.json
+E     prompts/setup-claude.txt:3716: config/delivery.json
+E     prompts/setup-kiro.txt:63: config/delivery.json
+E     prompts/setup-kiro.txt:1048: config/gitlab.json
+E     prompts/setup-kiro.txt:1070: config/gitlab.json
+E     prompts/setup-kiro.txt:1071: config/gitlab.json
+E     prompts/setup-kiro.txt:1072: config/gitlab.json
+E     prompts/setup-kiro.txt:1129: config/gitlab.json
+E     prompts/setup-kiro.txt:1136: config/delivery.json
+E     prompts/setup-kiro.txt:1147: config/gitlab.json
+E     prompts/setup-kiro.txt:1180: config/gitlab.json
+E     prompts/setup-kiro.txt:1479: config/delivery.json
+E     prompts/setup-kiro.txt:1486: config/delivery.json
+E     prompts/setup-kiro.txt:1486: config/delivery.json
+E     prompts/setup-kiro.txt:1562: config/delivery.json
+E     prompts/setup-kiro.txt:2324: config/delivery.json
+E     prompts/setup-kiro.txt:2607: config/gitlab.json
+E     prompts/setup-kiro.txt:3696: config/delivery.json
+E     prompts/setup-kiro.txt:4002: config/delivery.json
+E     prompts/setup-kiro.txt:4971: config/delivery.json
+E     prompts/setup-kiro.txt:5192: config/gitlab.json
+E     prompts/update.txt:86: config/delivery.json
+E     prompts/update.txt:293: config/delivery.json
+E     prompts/update.txt:306: config/delivery.json
+E     templates/README.md:21: config/gitlab.json
+E     templates/README.md:21: config/gitlab.json
+E     templates/README.md:22: config/delivery.json
+E     templates/README.md:22: config/delivery.json
+E     templates/ci/github-merge-steward.yml.template:1: config/delivery.json
+E     templates/ci/github-steward-wake.yml.template:1: config/delivery.json
+E     templates/ci/gitlab-delivery.gitlab-ci.yml.template:3: config/delivery.json
+E     templates/ci/gitlab-delivery.gitlab-ci.yml.template:7: config/delivery.json
+E     templates/config/delivery.json.template:2: config/delivery.json
+E     templates/config/gitlab.json.template:2: config/gitlab.json
+E   assert not ['clients/claude/README.md:78: config/delivery.json', 'clients/claude/agents/issue-work-orchestrator.md:3: config/deli...mmands/auto-work.md:74: config/delivery.json', 'clients/claude/commands/close-session.md:2: config/delivery.json', ...]
+_ test_agents_are_told_to_run_the_accessor[clients/claude/agents/issue-work-orchestrator.md D3. Conventions: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (D3. Conventions) does not say 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text='D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ...nts the exact CronCreate); CronDelete it when the run releases — at a single issue\'s hand-off, at DONE, at close-out.', phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where 'D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ...nts the exact CronCreate); CronDelete it when the run releases — at a single issue\'s hand-off, at DONE, at close-out.' = plain()
+E    +      where plain = Section(path='clients/claude/agents/issue-work-orchestrator.md', label='D3. Conventions', start='D3. **Conventions.**', end=re.compile('^D\\d+\\. ', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/claude/agents/issue-work-orchestrator.md D3. Conventions: get delivery.verification] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md (D3. Conventions) does not say 'get delivery.verification'
+E   assert False
+E    +  where False = _names(text='D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ...nts the exact CronCreate); CronDelete it when the run releases — at a single issue\'s hand-off, at DONE, at close-out.', phrase='get delivery.verification')
+E    +    where 'D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ...nts the exact CronCreate); CronDelete it when the run releases — at a single issue\'s hand-off, at DONE, at close-out.' = plain()
+E    +      where plain = Section(path='clients/claude/agents/issue-work-orchestrator.md', label='D3. Conventions', start='D3. **Conventions.**', end=re.compile('^D\\d+\\. ', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/kiro/agents/issue-work-orchestrator.md D3. Conventions: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (D3. Conventions) does not say 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text='D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ... merge: direct, the merge authority (default: self-approve+merge if branch protection allows, else poll for approval).', phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where 'D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ... merge: direct, the merge authority (default: self-approve+merge if branch protection allows, else poll for approval).' = plain()
+E    +      where plain = Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='D3. Conventions', start='D3. **Conventions.**', end=re.compile('^D\\d+\\. ', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/kiro/agents/issue-work-orchestrator.md D3. Conventions: get delivery.verification] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (D3. Conventions) does not say 'get delivery.verification'
+E   assert False
+E    +  where False = _names(text='D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ... merge: direct, the merge authority (default: self-approve+merge if branch protection allows, else poll for approval).', phrase='get delivery.verification')
+E    +    where 'D3. **Conventions.** Record the "in progress" convention (default: an issue is in progress if it has any assignee OR ... merge: direct, the merge authority (default: self-approve+merge if branch protection allows, else poll for approval).' = plain()
+E    +      where plain = Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='D3. Conventions', start='D3. **Conventions.**', end=re.compile('^D\\d+\\. ', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/claude/commands/work-issue.md Step 7: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 7) does not say 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text='**Step 7: PR \u2192 its CI green (ONE push, ONE run per fix batch)** - Read config/delivery.json (absent = merge: direct, ...NCE and re-monitor. Fixing one failure and re-pushing to discover the next is forbidden. Never abandon a red pipeline.', phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where '**Step 7: PR \u2192 its CI green (ONE push, ONE run per fix batch)** - Read config/delivery.json (absent = merge: direct, ...NCE and re-monitor. Fixing one failure and re-pushing to discover the next is forbidden. Never abandon a red pipeline.' = plain()
+E    +      where plain = Section(path='clients/claude/commands/work-issue.md', label='Step 7', start='**Step 7:', end=re.compile('^\\*\\*', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/claude/commands/work-issue.md Step 7: get delivery.verification] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/work-issue.md (Step 7) does not say 'get delivery.verification'
+E   assert False
+E    +  where False = _names(text='**Step 7: PR \u2192 its CI green (ONE push, ONE run per fix batch)** - Read config/delivery.json (absent = merge: direct, ...NCE and re-monitor. Fixing one failure and re-pushing to discover the next is forbidden. Never abandon a red pipeline.', phrase='get delivery.verification')
+E    +    where '**Step 7: PR \u2192 its CI green (ONE push, ONE run per fix batch)** - Read config/delivery.json (absent = merge: direct, ...NCE and re-monitor. Fixing one failure and re-pushing to discover the next is forbidden. Never abandon a red pipeline.' = plain()
+E    +      where plain = Section(path='clients/claude/commands/work-issue.md', label='Step 7', start='**Step 7:', end=re.compile('^\\*\\*', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/claude/commands/issues-work.md The lifecycle to run: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/issues-work.md (The lifecycle to run) does not say 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text='## The lifecycle to run Run the lifecycle from issue-work-orchestrator.md: Discovery (venv, ISSUE_MECHANISM via the w...ed state files (appending, never editing in place), escalate only once when genuinely blocked, and never touch .kiro/.', phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where '## The lifecycle to run Run the lifecycle from issue-work-orchestrator.md: Discovery (venv, ISSUE_MECHANISM via the w...ed state files (appending, never editing in place), escalate only once when genuinely blocked, and never touch .kiro/.' = plain()
+E    +      where plain = Section(path='clients/claude/commands/issues-work.md', label='The lifecycle to run', start='## The lifecycle to run', end=re.compile('^#{1,2} ', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/claude/commands/auto-work.md Setup, then the loop: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/auto-work.md (Setup, then the loop) does not say 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text="# Setup, then the loop Run Discovery D0–D5 from the agent definition: establish identity as above; resume THIS run's ...ith the rest of the backlog; the SESSION verdict rows it not started: blocked by #<M> or not started: tracking parent.", phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where "# Setup, then the loop Run Discovery D0–D5 from the agent definition: establish identity as above; resume THIS run's ...ith the rest of the backlog; the SESSION verdict rows it not started: blocked by #<M> or not started: tracking parent." = plain()
+E    +      where plain = Section(path='clients/claude/commands/auto-work.md', label='Setup, then the loop', start='# Setup, then the loop', end=re.compile('^# ', re.MULTILINE)).plain
+_ test_agents_are_told_to_run_the_accessor[clients/kiro/prompts/auto-work.md Setup, then the loop: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:430: in test_agents_are_told_to_run_the_accessor
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/kiro/prompts/auto-work.md (Setup, then the loop) does not say 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text='# Setup, then the loop Run Discovery D0–D5 from the agent definition: establish identity from .kiro/agent-state/issue...the rest of the backlog, as a not started: blocked by #<M> or not started: tracking parent row of the SESSION verdict.', phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where '# Setup, then the loop Run Discovery D0–D5 from the agent definition: establish identity from .kiro/agent-state/issue...the rest of the backlog, as a not started: blocked by #<M> or not started: tracking parent row of the SESSION verdict.' = plain()
+E    +      where plain = Section(path='clients/kiro/prompts/auto-work.md', label='Setup, then the loop', start='# Setup, then the loop', end=re.compile('^# ', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/claude/commands/close-session.md Step 1: delivery.verification is watcher] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/close-session.md (Step 1) does not say 'delivery.verification is watcher'
+E   assert False
+E    +  where False = _names(text='**Step 1 — Is the work actually DONE? (gate: nothing else runs until this passes)** For every issue this session was ..."), and it is recorded as an AWAITING_USER line naming the ACTUAL reason (checked for SUBSTANCE — run-identity.md §5).', phrase='delivery.verification is watcher')
+E    +    where '**Step 1 — Is the work actually DONE? (gate: nothing else runs until this passes)** For every issue this session was ..."), and it is recorded as an AWAITING_USER line naming the ACTUAL reason (checked for SUBSTANCE — run-identity.md §5).' = plain()
+E    +      where plain = Section(path='clients/claude/commands/close-session.md', label='Step 1', start='**Step 1 —', end=re.compile('^\\*\\*', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/kiro/prompts/close-session.md Step 1: delivery.verification is watcher] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/kiro/prompts/close-session.md (Step 1) does not say 'delivery.verification is watcher'
+E   assert False
+E    +  where False = _names(text='**Step 1 — Is the work actually DONE? (gate: nothing else runs until this passes)** For every issue this session was ...e single batched Questions block (see "Asking"), and it is recorded as an AWAITING_USER line naming the ACTUAL reason.', phrase='delivery.verification is watcher')
+E    +    where '**Step 1 — Is the work actually DONE? (gate: nothing else runs until this passes)** For every issue this session was ...e single batched Questions block (see "Asking"), and it is recorded as an AWAITING_USER line naming the ACTUAL reason.' = plain()
+E    +      where plain = Section(path='clients/kiro/prompts/close-session.md', label='Step 1', start='**Step 1 —', end=re.compile('^\\*\\*', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/claude/commands/continue-work.md Then continue the recorded phase: delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/continue-work.md (Then continue the recorded phase) does not say 'delivery.merge'
+E   assert False
+E    +  where False = _names(text='**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ry material decision, and no AI attribution anywhere. Never touch .kiro/. Do not stop to report that you have resumed.', phrase='delivery.merge')
+E    +    where '**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ry material decision, and no AI attribution anywhere. Never touch .kiro/. Do not stop to report that you have resumed.' = plain()
+E    +      where plain = Section(path='clients/claude/commands/continue-work.md', label='Then continue the recorded phase', start='**Then continue the recorded phase', end=re.compile('^[ \\t]*$', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/claude/commands/continue-work.md Then continue the recorded phase: delivery.verification] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/claude/commands/continue-work.md (Then continue the recorded phase) does not say 'delivery.verification'
+E   assert False
+E    +  where False = _names(text='**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ry material decision, and no AI attribution anywhere. Never touch .kiro/. Do not stop to report that you have resumed.', phrase='delivery.verification')
+E    +    where '**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ry material decision, and no AI attribution anywhere. Never touch .kiro/. Do not stop to report that you have resumed.' = plain()
+E    +      where plain = Section(path='clients/claude/commands/continue-work.md', label='Then continue the recorded phase', start='**Then continue the recorded phase', end=re.compile('^[ \\t]*$', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/kiro/prompts/continue-work.md Then continue the recorded phase: delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/kiro/prompts/continue-work.md (Then continue the recorded phase) does not say 'delivery.merge'
+E   assert False
+E    +  where False = _names(text='**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ts), clean git (keep-git-clean), the issue as the live record (issue-tracking), no AI attribution (no-ai-attribution).', phrase='delivery.merge')
+E    +    where '**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ts), clean git (keep-git-clean), the issue as the live record (issue-tracking), no AI attribution (no-ai-attribution).' = plain()
+E    +      where plain = Section(path='clients/kiro/prompts/continue-work.md', label='Then continue the recorded phase', start='**Then continue the recorded phase', end=re.compile('^[ \\t]*$', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/kiro/prompts/continue-work.md Then continue the recorded phase: delivery.verification] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/kiro/prompts/continue-work.md (Then continue the recorded phase) does not say 'delivery.verification'
+E   assert False
+E    +  where False = _names(text='**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ts), clean git (keep-git-clean), the issue as the live record (issue-tracking), no AI attribution (no-ai-attribution).', phrase='delivery.verification')
+E    +    where '**Then continue the recorded phase to a terminal state.** Never restart completed work and never redo a step the evid...ts), clean git (keep-git-clean), the issue as the live record (issue-tracking), no AI attribution (no-ai-attribution).' = plain()
+E    +      where plain = Section(path='clients/kiro/prompts/continue-work.md', label='Then continue the recorded phase', start='**Then continue the recorded phase', end=re.compile('^[ \\t]*$', re.MULTILINE)).plain
+_ test_mode_conditional_texts_name_the_key[clients/common/phases/spec-phase-implement.md The end-to-end check runs in CI: delivery.verification is watcher] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:462: in test_mode_conditional_texts_name_the_key
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not say {phrase!r}"
+E   AssertionError: clients/common/phases/spec-phase-implement.md (The end-to-end check runs in CI) does not say 'delivery.verification is watcher'
+E   assert False
+E    +  where False = _names(text='## The end-to-end check runs in CI Where the project deploys, the E2E script committed in the final wave runs in the ...esh worktree (or a revert if the fix is not immediate). For a local-only project the E2E is run_checks.py --group e2e.', phrase='delivery.verification is watcher')
+E    +    where '## The end-to-end check runs in CI Where the project deploys, the E2E script committed in the final wave runs in the ...esh worktree (or a revert if the fix is not immediate). For a local-only project the E2E is run_checks.py --group e2e.' = plain()
+E    +      where plain = Section(path='clients/common/phases/spec-phase-implement.md', label='The end-to-end check runs in CI', start='## The end-to-end check runs in CI', end=re.compile('^#{1,2} ', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 1 heading: delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 1 heading) does not name 'delivery.merge'
+E   assert False
+E    +  where False = _names(text='## 1. The modes (config/delivery.json)', phrase='delivery.merge')
+E    +    where '## 1. The modes (config/delivery.json)' = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='section 1 heading', start='## 1.', end=re.compile('$', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 1 heading: delivery.verification] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 1 heading) does not name 'delivery.verification'
+E   assert False
+E    +  where False = _names(text='## 1. The modes (config/delivery.json)', phrase='delivery.verification')
+E    +    where '## 1. The modes (config/delivery.json)' = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='section 1 heading', start='## 1.', end=re.compile('$', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 1: python scripts/framework_settings.py get delivery.merge] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 1) does not name 'python scripts/framework_settings.py get delivery.merge'
+E   assert False
+E    +  where False = _names(text="## 1. The modes (config/delivery.json) | merge | verification | After PR CI is green the worker… | Who merges | Who v...ab merge request on GitLab, and #n its !iid (the steward's machine lines keep the literal PR #<n> form on both hosts).", phrase='python scripts/framework_settings.py get delivery.merge')
+E    +    where "## 1. The modes (config/delivery.json) | merge | verification | After PR CI is green the worker… | Who merges | Who v...ab merge request on GitLab, and #n its !iid (the steward's machine lines keep the literal PR #<n> form on both hosts)." = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='section 1', start='## 1.', end=re.compile('^#{1,2} ', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 2: delivery.steward.reference_keywords] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 2) does not name 'delivery.steward.reference_keywords'
+E   assert False
+E    +  where False = _names(text='## 2. What the worker does before the push (everything the PR must carry) - The evidence (evidence/REPORT.md, the wav...carries one merge-steward: queued PR #<n> line per PR; the watcher verifies it only when every one of them has landed.', phrase='delivery.steward.reference_keywords')
+E    +    where '## 2. What the worker does before the push (everything the PR must carry) - The evidence (evidence/REPORT.md, the wav...carries one merge-steward: queued PR #<n> line per PR; the watcher verifies it only when every one of them has landed.' = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='section 2', start='## 2.', end=re.compile('^#{1,2} ', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 5: delivery.host] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 5) does not name 'delivery.host'
+E   assert False
+E    +  where False = _names(text="## 5. Picking work back up /issues-work and /auto-work take issues labelled needs-rework or needs-closeout FIRST (the... has no queue: its wrapper's delivery verbs refuse (exit 2), and a PR is opened and enqueued on the primary host only.", phrase='delivery.host')
+E    +    where "## 5. Picking work back up /issues-work and /auto-work take issues labelled needs-rework or needs-closeout FIRST (the... has no queue: its wrapper's delivery verbs refuse (exit 2), and a PR is opened and enqueued on the primary host only." = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='section 5', start='## 5.', end=re.compile('^#{1,2} ', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 6 heading: delivery.steward.<name>_label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (section 6 heading) does not name 'delivery.steward.<name>_label'
+E   assert False
+E    +  where False = _names(text='## 6. Labels (created once per repository; names configurable under steward in config/delivery.json)', phrase='delivery.steward.<name>_label')
+E    +    where '## 6. Labels (created once per repository; names configurable under steward in config/delivery.json)' = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='section 6 heading', start='## 6.', end=re.compile('$', re.MULTILINE)).plain
+_ test_delivery_md_names_the_keys[clients/common/docs/delivery.md whole file: schema] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:487: in test_delivery_md_names_the_keys
+    assert _names(text=section.plain(), phrase=phrase), f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/delivery.md (whole file) does not name 'schema'
+E   assert False
+E    +  where False = _names(text='# Delivery — how a change lands, deploys and is verified (the contract after "PR CI is green") Installed at .claude/d...t; in the Claude desktop app the wrap_up recap repeats the SESSION line verbatim and the closing message IS the block.', phrase='schema')
+E    +    where '# Delivery — how a change lands, deploys and is verified (the contract after "PR CI is green") Installed at .claude/d...t; in the Claude desktop app the wrap_up recap repeats the SESSION line verbatim and the closing message IS the block.' = plain()
+E    +      where plain = Section(path='clients/common/docs/delivery.md', label='whole file', start='', end=None).plain
+_ test_the_setup_prompts_install_the_accessor_and_the_template[prompts/setup-claude.txt] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:554: in test_the_setup_prompts_install_the_accessor_and_the_template
+    assert not gaps, "the setup prompt does not install the settings accessor and its files:\n" + "\n".join(gaps)
+E   AssertionError: the setup prompt does not install the settings accessor and its files:
+E     prompts/setup-claude.txt (Part 5.3) does not name 'credentials/gitlab-pat.txt'
+E     prompts/setup-claude.txt (Part 5.3) does not name 'credentials/gitlab-pat.txt.template'
+E     prompts/setup-claude.txt (Part 5.3) does not name 'PASTE_YOUR_GITLAB_TOKEN_HERE'
+E     prompts/setup-claude.txt (Part 5.3) does not name 'gitlab.hostname'
+E     prompts/setup-claude.txt (Part 5.3) does not name 'gitlab.project_id'
+E     prompts/setup-claude.txt (Part 5.3): no sentence copies 'src/payload/scripts/framework_settings.py' 'whether or not a wrapper is installed'
+E     prompts/setup-claude.txt does not name 'templates/config/framework.json.template'
+E     prompts/setup-claude.txt (Templates referenced) does not list 'config/framework.json.template'
+E     prompts/setup-claude.txt (Shipped Python) does not list 'scripts/framework_settings.py'
+E   assert not ["prompts/setup-claude.txt (Part 5.3) does not name 'credentials/gitlab-pat.txt'", "prompts/setup-claude.txt (Part 5.3...art 5.3): no sentence copies 'src/payload/scripts/framework_settings.py' 'whether or not a wrapper is installed'", ...]
+_ test_the_setup_prompts_install_the_accessor_and_the_template[prompts/setup-kiro.txt] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:554: in test_the_setup_prompts_install_the_accessor_and_the_template
+    assert not gaps, "the setup prompt does not install the settings accessor and its files:\n" + "\n".join(gaps)
+E   AssertionError: the setup prompt does not install the settings accessor and its files:
+E     prompts/setup-kiro.txt (Part 6.2) does not name 'credentials/gitlab-pat.txt'
+E     prompts/setup-kiro.txt (Part 6.2) does not name 'credentials/gitlab-pat.txt.template'
+E     prompts/setup-kiro.txt (Part 6.2) does not name 'PASTE_YOUR_GITLAB_TOKEN_HERE'
+E     prompts/setup-kiro.txt (Part 6.2) does not name 'gitlab.hostname'
+E     prompts/setup-kiro.txt (Part 6.2) does not name 'gitlab.project_id'
+E     prompts/setup-kiro.txt (Part 6.2): no sentence copies 'src/payload/scripts/framework_settings.py' 'whether or not a wrapper is installed'
+E     prompts/setup-kiro.txt does not name 'templates/config/framework.json.template'
+E     prompts/setup-kiro.txt (Templates referenced) does not list 'config/framework.json.template'
+E     prompts/setup-kiro.txt (Shipped Python) does not list 'scripts/framework_settings.py'
+E   assert not ["prompts/setup-kiro.txt (Part 6.2) does not name 'credentials/gitlab-pat.txt'", "prompts/setup-kiro.txt (Part 6.2) do...art 6.2): no sentence copies 'src/payload/scripts/framework_settings.py' 'whether or not a wrapper is installed'", ...]
+_ test_the_gitignore_blocks_ignore_the_machine_file[prompts/setup-claude.txt] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_texts.py:608: in test_the_gitignore_blocks_ignore_the_machine_file
+    assert not missing, f"{prompt}: the PART 3 `.gitignore` block has no line {missing}"
+E   AssertionError: prompts/setup-claude.txt: the PART 3 `.gitignore` block has no line ['config/framework.local.json']
+E   assert not ['config/framework.local.json']
+___________ test_template_config_sends_private_token[template-keys] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\test\test_gitlab_wrapper_compat.py:2393: in test_template_config_sends_private_token
+    config = template_config(removed=removed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\test\test_gitlab_wrapper_compat.py:2372: in template_config
+    template = json.loads(TEMPLATE_FILE.read_text(encoding=TEXT_ENCODING))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-91\\templates\\config\\framework.json.template'
+_____ test_template_config_sends_private_token[in_progress_label-omitted] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\test\test_gitlab_wrapper_compat.py:2393: in test_template_config_sends_private_token
+    config = template_config(removed=removed)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\test\test_gitlab_wrapper_compat.py:2372: in template_config
+    template = json.loads(TEMPLATE_FILE.read_text(encoding=TEXT_ENCODING))
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:787: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\pathlib\__init__.py:771: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-91\\templates\\config\\framework.json.template'
+____________ test_every_framework_path_named_in_a_live_file_exists ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_layout.py:87: in test_every_framework_path_named_in_a_live_file_exists
+    assert not missing, "framework paths that do not exist:\n" + "\n".join(missing)
+E   AssertionError: framework paths that do not exist:
+E     src/payload/test/test_gitlab_wrapper_compat.py:527: templates/config/framework.json.template
+E     src/payload/test/test_gitlab_wrapper_compat.py:2370: templates/config/framework.json.template
+E   assert not ['src/payload/test/test_gitlab_wrapper_compat.py:527: templates/config/framework.json.template', 'src/payload/test/test_gitlab_wrapper_compat.py:2370: templates/config/framework.json.template']
+=========================== short test summary info ===========================
+FAILED test/test_framework_settings_texts.py::test_the_gitignore_blocks_ignore_the_machine_file[prompts/setup-kiro.txt]
+FAILED test/test_framework_settings_texts.py::test_update_runs_migrate_in_the_worktree_and_the_main_checkout
+FAILED test/test_framework_settings_texts.py::test_the_old_templates_are_gone
+FAILED test/test_framework_settings_texts.py::test_the_template_validates_once_filled
+FAILED test/test_framework_settings_texts.py::test_no_live_text_names_an_old_settings_file
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/claude/agents/issue-work-orchestrator.md D3. Conventions: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/claude/agents/issue-work-orchestrator.md D3. Conventions: get delivery.verification]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/kiro/agents/issue-work-orchestrator.md D3. Conventions: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/kiro/agents/issue-work-orchestrator.md D3. Conventions: get delivery.verification]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/claude/commands/work-issue.md Step 7: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/claude/commands/work-issue.md Step 7: get delivery.verification]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/claude/commands/issues-work.md The lifecycle to run: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/claude/commands/auto-work.md Setup, then the loop: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_agents_are_told_to_run_the_accessor[clients/kiro/prompts/auto-work.md Setup, then the loop: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/claude/commands/close-session.md Step 1: delivery.verification is watcher]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/kiro/prompts/close-session.md Step 1: delivery.verification is watcher]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/claude/commands/continue-work.md Then continue the recorded phase: delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/claude/commands/continue-work.md Then continue the recorded phase: delivery.verification]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/kiro/prompts/continue-work.md Then continue the recorded phase: delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/kiro/prompts/continue-work.md Then continue the recorded phase: delivery.verification]
+FAILED test/test_framework_settings_texts.py::test_mode_conditional_texts_name_the_key[clients/common/phases/spec-phase-implement.md The end-to-end check runs in CI: delivery.verification is watcher]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 1 heading: delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 1 heading: delivery.verification]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 1: python scripts/framework_settings.py get delivery.merge]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 2: delivery.steward.reference_keywords]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 5: delivery.host]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md section 6 heading: delivery.steward.<name>_label]
+FAILED test/test_framework_settings_texts.py::test_delivery_md_names_the_keys[clients/common/docs/delivery.md whole file: schema]
+FAILED test/test_framework_settings_texts.py::test_the_setup_prompts_install_the_accessor_and_the_template[prompts/setup-claude.txt]
+FAILED test/test_framework_settings_texts.py::test_the_setup_prompts_install_the_accessor_and_the_template[prompts/setup-kiro.txt]
+FAILED test/test_framework_settings_texts.py::test_the_gitignore_blocks_ignore_the_machine_file[prompts/setup-claude.txt]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_template_config_sends_private_token[template-keys]
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_template_config_sends_private_token[in_progress_label-omitted]
+FAILED test/test_layout.py::test_every_framework_path_named_in_a_live_file_exists
+================= 34 failed, 1591 passed in 334.35s (0:05:34) =================
+exit=1

@@ -110,7 +110,7 @@ PARENT_SEGMENTS = frozenset({"issues", "merge_requests"})
 COMMENT_SEGMENTS = frozenset({"notes", "discussions"})
 PATH_SEPARATOR = "/"
 
-# The keys of config/gitlab.json (templates/config/gitlab.json.template).
+# The keys of config/gitlab.json as gitlab_wrapper_fixtures.write_config takes them (gitlab.* and the token).
 FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 FIELD_TOKEN = "token"  # a config key name, not a secret

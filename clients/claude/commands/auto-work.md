@@ -71,8 +71,8 @@ test command (`python scripts/run_tests.py` — bounded workers, no fail-fast; n
 one CI runs); apply the one-time concurrency-safe git config
 (`gc.auto 0`, `maintenance.auto false`, `gc.autoDetach false`); detect `ISSUE_MECHANISM`
 (the wrapper script — its absence is fatal: exit 3 below); record the in-progress
-convention, the delivery mode (`config/delivery.json`; absent = direct merge, session
-verification) and, for direct merge, the merge authority; arm the run watchdog
+convention, the delivery mode (`python scripts/framework_settings.py get delivery.merge`; default
+direct merge, session verification) and, for direct merge, the merge authority; arm the run watchdog
 (`continuous-work.md`); then `git fetch origin --prune --no-auto-gc`.
 
 Set `MODE: AUTO`, `Status: IN_PROGRESS`, `AWAITING_USER: none`, and

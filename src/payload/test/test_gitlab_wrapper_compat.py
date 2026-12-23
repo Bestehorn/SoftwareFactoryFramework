@@ -122,15 +122,15 @@ SLASH = "/"
 # The delivery settings `test_delivery_verb_through_main` merges into the project file (issue #91 tasks T4).
 MERGE_STEWARD = "steward"
 HOST_GITLAB = "gitlab"
+FIELD_MERGE = "merge"
+FIELD_HOST = "host"
 
-# The keys of config/gitlab.json (templates/config/gitlab.json.template, design.md D7) and of config/delivery.json.
+# The keys of config/gitlab.json as gitlab_wrapper_fixtures.write_config takes them (gitlab.* and the token).
 FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 FIELD_TOKEN = "token"  # a config key name, not a secret
 FIELD_TOKEN_TYPE = "token_type"
 FIELD_IN_PROGRESS_LABEL = "in_progress_label"
-FIELD_MERGE = "merge"
-FIELD_HOST = "host"
 REQUIRED_KEYS = (FIELD_HOSTNAME, FIELD_PROJECT_ID, FIELD_TOKEN)
 PLACEHOLDER_MARKER = "PASTE_"
 
@@ -524,8 +524,8 @@ def test_script_loads_by_path(tmp_path: Path) -> None:
 
 # --- The subcommands (design.md D6; UB-1, UB-2) ---------------------------------------------------------------------
 
-# This repository's config template (templates/config/gitlab.json.template; UB-2).
-TEMPLATE_FILE = Path(__file__).resolve().parents[3] / "templates" / "config" / "gitlab.json.template"
+# This repository's settings template (templates/config/framework.json.template, issue #91 design D8; UB-2).
+TEMPLATE_FILE = Path(__file__).resolve().parents[3] / "templates" / "config" / "framework.json.template"
 
 REST_BASE = fixtures.REST_BASE
 PROJECT_ID = TEMPLATE_CONFIG[FIELD_PROJECT_ID]
@@ -2367,12 +2367,16 @@ def test_issue_reopen_of_open_issue(project: Path, fake_gitlab: Any, capsys: pyt
 
 
 def template_config(*, removed: Sequence[str]) -> Dict[str, Any]:
-    """templates/config/gitlab.json.template with its `PASTE_` placeholders filled and the ``removed`` keys left out."""
+    """The ``gitlab`` object of templates/config/framework.json.template, its `PASTE_` placeholders filled and the
+    token added from ``TEMPLATE_FILLED``, the ``removed`` keys left out: the keys write_config takes."""
     template = json.loads(TEMPLATE_FILE.read_text(encoding=TEXT_ENCODING))
-    assert FIELD_TOKEN_TYPE not in template, "the template leaves token_type out, so `private` is the default (UB-2)"
+    assert NAMESPACE_GITLAB in template, f"{TEMPLATE_FILE.name} has no {NAMESPACE_GITLAB} object (design D8)"
+    gitlab = template[NAMESPACE_GITLAB]
+    assert FIELD_TOKEN_TYPE not in gitlab, "the template leaves token_type out, so `private` is the default (UB-2)"
+    assert FIELD_TOKEN not in gitlab, "the template holds no token: the token lives in credentials/gitlab-pat.txt"
     filled = {
         key: TEMPLATE_FILLED[key] if str(value).startswith(PLACEHOLDER_MARKER) else value
-        for key, value in template.items()
+        for key, value in {**gitlab, FIELD_TOKEN: TEMPLATE_FILLED[FIELD_TOKEN]}.items()
         if key not in removed
     }
     assert not any(str(value).startswith(PLACEHOLDER_MARKER) for value in filled.values()), filled

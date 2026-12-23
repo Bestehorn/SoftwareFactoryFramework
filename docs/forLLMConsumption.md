@@ -27,6 +27,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - `clients/claude/`, `clients/kiro/` — per-client assets, laid out like a project's `.claude/` and `.kiro/`.
 - `src/hooks/` — the agent hook runtime (dispatcher `hooks.py`, `hooklib.py`, discovered `gate_*.py`) and its suite.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
+- `src/payload/scripts/framework_settings.py` — the settings accessor (schema, `get`/`list`/`set`/`check`/`migrate`)
+  over `config/framework.json` and the gitignored `config/framework.local.json`, read by the hooks, wrappers and steward.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

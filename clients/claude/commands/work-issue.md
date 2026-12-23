@@ -1,5 +1,5 @@
 ---
-description: Work ONE specific issue end to end — claim it in-progress on the tracker FIRST, sync from remote, develop the fix in its own git worktree via the spec/TDD engine (spec artifacts committed before implementation), open a PR and drive its CI green, then queue it with the merge steward and wait until it LANDS (or merge it and verify it, per config/delivery.json), hand only the post-deploy check to the verdict watcher, close out the session, end with the one-glance SESSION verdict, and stop. Single issue only; never continues into the backlog.
+description: Work ONE specific issue end to end — claim it in-progress on the tracker FIRST, sync from remote, develop the fix in its own git worktree via the spec/TDD engine (spec artifacts committed before implementation), open a PR and drive its CI green, then queue it with the merge steward and wait until it LANDS (or merge it and verify it, per the delivery settings, delivery.merge), hand only the post-deploy check to the verdict watcher, close out the session, end with the one-glance SESSION verdict, and stop. Single issue only; never continues into the backlog.
 argument-hint: "[issue number or ID, e.g. 77 or PROJ-123]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion, CronCreate, CronDelete, mcp__ccd_session_mgmt__archive_session, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
@@ -269,8 +269,8 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      check, and the steward refuses the PR).
 
 **Step 7: PR → its CI green (ONE push, ONE run per fix batch)**
-   - Read `config/delivery.json` (absent = `merge: direct`, `verification: session`) and
-     `.claude/docs/delivery.md`; the mode decides Step 8.
+   - Run `python scripts/framework_settings.py get delivery.merge` and `get delivery.verification` (defaults
+     `direct`, `session`), then read `.claude/docs/delivery.md`; the mode decides Step 8.
    - Remote Sync the worktree once more, rebase on the latest `origin/<main>`, delegate any
      conflict to `code-merge-reviewer`, and re-run the AFFECTED tests after integrating.
    - Ensure everything that belongs is committed (`git -C <worktree> status`). Optionally

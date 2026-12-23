@@ -1,5 +1,5 @@
 ---
-description: Autonomously work the open-issue backlog end to end — select the highest-priority not-in-progress issue, fix it via the spec/TDD cycle with proof, open a PR, drive its CI green, queue it with the merge steward until it lands (or merge it, per config/delivery.json), hand only the post-deploy check to the verdict watcher, clean up, repeat, and end with the one-glance SESSION verdict. Resumable.
+description: Autonomously work the open-issue backlog end to end — select the highest-priority not-in-progress issue, fix it via the spec/TDD cycle with proof, open a PR, drive its CI green, queue it with the merge steward until it lands (or merge it, per the delivery settings, delivery.merge), hand only the post-deploy check to the verdict watcher, clean up, repeat, and end with the one-glance SESSION verdict. Resumable.
 argument-hint: "[optional: a specific issue number to start with, or blank to work the whole backlog]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, CronCreate, CronDelete, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
@@ -52,8 +52,8 @@ and the no-claim release is never a way out of an issue you have already claimed
 ## The lifecycle to run
 
 Run the lifecycle from `issue-work-orchestrator.md`: Discovery (venv, ISSUE_MECHANISM
-via the wrapper script, in-progress convention, the delivery mode from `config/delivery.json`
-and — for direct merge — the merge authority, the run watchdog, clean tree) → the outer
+via the wrapper script, in-progress convention, the delivery mode from
+`python scripts/framework_settings.py get delivery.merge` and — for direct merge — the merge authority, the run watchdog, clean tree) → the outer
 loop LOAD_ISSUES → SELECT (returned `needs-rework` work first) → PREPARE (worktree + branch)
 → CLASSIFY (tier S/M/L; every open question asked now, in one batch) → FIX (embedded spec/TDD
 core, proof with evidence) → PROOF_GATE → DOCUMENT (before the push) → PR (rebase,

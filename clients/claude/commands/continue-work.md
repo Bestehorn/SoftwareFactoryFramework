@@ -116,8 +116,8 @@ under `.stop-gate-counters/`.
 
 **Then continue the recorded phase to a terminal state.** Never restart completed work and
 never redo a step the evidence shows is done. If an issue is in flight, drive it to its
-definition of done — merged and closed, or, under `config/delivery.json`'s steward or watcher
-mode, LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed,
+definition of done — merged and closed, or, under the steward or watcher mode (`delivery.merge` is
+`steward`, or `delivery.verification` is `watcher`), LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed,
 tests green with captured evidence, the PR landed, `check-handoff` passed, worktree and local branch torn
 down, the hand-off note posted), then the SESSION verdict. Honor the agent definition's mandates
 throughout: complete command output (`no-output-shortening.md`), evidence for every claim and

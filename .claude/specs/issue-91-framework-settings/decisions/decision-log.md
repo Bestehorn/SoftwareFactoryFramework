@@ -105,3 +105,12 @@
 **Evidence:** test/test_framework_settings_readers.py test_the_accessor_imports_only_the_standard_library; design.md D9.
 **Supersedes:** none
 **Artifacts touched:** test/test_gitlab_api_properties.py, test/test_github_wrapper_coverage.py
+
+## DL-013 — 2026-12-23T13:05:48Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** D8's replacement comment line ends `(gitlab.* and the token).` instead of `(the gitlab.* settings and the token).`, and the call-properties `#:` line names `fixtures.write_config`, so each fits 120 columns.
+**Driver:** `ruff check` E501 on all 30 rewritten lines (122 and 123 columns) with D8's wording verbatim.
+**Alternatives considered:** Wrap the line over two comment lines: rejected, the one-line form keeps each module's diff to one line, as D8 intends.
+**Evidence:** `python -m ruff check src/payload/test test/test_gitlab_api_call_properties.py` gives `All checks passed!` after the rewrite.
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_gitlab_api_*.py, test/test_gitlab_api_call_properties.py, src/payload/test/test_gitlab_wrapper_compat.py

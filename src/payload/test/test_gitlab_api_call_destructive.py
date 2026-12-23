@@ -97,7 +97,7 @@ ENTRY_REASON = "reason"
 ENTRY_SUBCOMMAND = "subcommand"
 ENTRY_MEMBERS = "members"
 
-# The keys of config/gitlab.json (templates/config/gitlab.json.template; #13 design.md D7).
+# The keys of config/gitlab.json as gitlab_wrapper_fixtures.write_config takes them (gitlab.* and the token).
 FIELD_HOSTNAME = "hostname"
 FIELD_PROJECT_ID = "project_id"
 FIELD_TOKEN = "token"  # a config key name, not a secret

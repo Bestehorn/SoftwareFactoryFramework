@@ -18,8 +18,7 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `githooks/pre-push` | `.githooks/pre-push` | Always (tracked hook: type check; suite only during a declared CI outage) |
 | `setup-hooks.sh.template` | `scripts/setup-hooks.sh` | Always (ENABLES the tracked hooks per clone) |
 | `pre-commit-config.yaml.template` | `.pre-commit-config.yaml` | Always |
-| `config/gitlab.json.template` | `config/gitlab.json.template` | GitLab-hosted projects |
-| `config/delivery.json.template` | `config/delivery.json` | Projects with several agents merging to one trunk (selects `merge: steward` / `direct` and `verification: watcher` / `session` / `none`; absent = direct + session, today's behaviour) |
+| `config/framework.json.template` | `config/framework.json` | Always |
 | `ci/github-merge-steward.yml.template` | `.github/workflows/merge-steward.yml` | GitHub + steward (the tick, started by dispatches only — no `workflow_run`, which a GITHUB_TOKEN-started train can never fire; a weak 30-minute schedule as the safety net; never cancelled) |
 | `ci/github-steward-wake.yml.template` | a job appended to the project's CI workflow | GitHub + steward (`steward-wake`: when a train's CI is done, it dispatches the steward with the run's GITHUB_TOKEN — the one event that token may start) |
 | `ci/github-deploy.yml.template` | `.github/workflows/deploy.yml` (or merged into the existing deploy) | GitHub + steward or watcher (the deploy job's FIRST step admits only the trunk's tip, read from the event file and checked from the default branch, so a re-run of that job alone checks again — no `env:` maps; one deploy per environment at a time, `cancel-in-progress: false`, the newest pending deploy supersedes; the verdict job last). Under the steward its ADMISSION must accept the steward's dispatch: a trunk push by `GITHUB_TOKEN` starts no workflow |
@@ -33,13 +32,14 @@ table. `docs/` holds the one document shipped verbatim ([`docs/README.md`](docs/
 | `scripts/suite_semaphore.py` | Always (the host-wide cap on concurrent suites: `max(1, cores // 4)` slots per user, OS file locks the kernel releases on exit; `run_tests.py` takes a slot, a synth or `npm test` runs under `python scripts/suite_semaphore.py run -- <cmd>`; `selftest` proves it on the host) |
 | `scripts/run_checks.py` | Always (runs every check, reports every failure; CI calls this) |
 | `scripts/ci_outage_mode.py` | Always (declares/clears the CI-outage marker the pre-push hook reads) |
+| `scripts/framework_settings.py` | Always (the settings accessor; the hooks, the wrappers and the steward read through it) |
 | `scripts/github_wrapper.py` | GitHub-hosted projects (includes the REQUIRED blocking `wait-run`, and `enqueue-pr` / `dequeue-pr` / `queue-status` delegating to the merge steward) |
 | `scripts/gitlab_wrapper.py` | GitLab-hosted projects (includes the REQUIRED blocking `pipeline wait`, and the same three queue subcommands) |
 | `test/test_instruction_corpus_budget.py` | Always (caps the always-loaded corpus and the memory docs; the mechanical half of the token budget) |
 | `scripts/memory_compile.py` | Always (report budgets; archive aged ledger rows and lessons; drop the exact duplicate rows a `union` merge can carry; move incident text out of rules — run by `/compile-memory`) |
 | `scripts/reap_agent_temp.py` | Always (bounded removal of the session-scoped temp and of known agent-tooling residue in the shared OS temp; `/close-session` runs it) |
 | `test/test_reap_agent_temp.py` | With the reaper |
-| `scripts/merge_steward.py` | With `delivery.json` (the merge queue, the train builder and the post-deploy verdict; run by CI; an agent session runs `enqueue` / `dequeue` / `status` / `wait-landed` / `check-handoff` / `check-landed` through the wrapper's delivery verbs, and `check-pr` only as `python scripts/merge_steward.py check-pr <pr>`) |
+| `scripts/merge_steward.py` | With the delivery settings (the merge queue, the train builder and the post-deploy verdict; run by CI; an agent session runs `enqueue` / `dequeue` / `status` / `wait-landed` / `check-handoff` / `check-landed` through the wrapper's delivery verbs, and `check-pr` only as `python scripts/merge_steward.py check-pr <pr>`) |
 | `test/test_merge_steward.py` | With the steward (drives it against a real bare git origin and a fake host) |
 | `test/test_wrapper_delivery.py` | With the steward (pins the wrapper's delivery verbs: the token on stdin, the exit code passed through, an archive host refusing) |
 

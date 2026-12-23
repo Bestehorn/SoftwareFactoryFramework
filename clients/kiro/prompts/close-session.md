@@ -60,8 +60,8 @@ the deciding number).
    spec artifacts committed, docs touched where the change requires it — the issue's own task
    items are Step 2's subject and are checked there, mechanically). Read the issue and this
    run's `resume_state.md` rather than trusting recall.
-   - **Landed and handed off is done — for this session.** Where `config/delivery.json` says
-     `verification: watcher`, an issue whose PR LANDED (the `merge-steward: landed` line is on it) and
+   - **Landed and handed off is done — for this session.** Where `delivery.verification` is
+     `watcher`, an issue whose PR LANDED (the `merge-steward: landed` line is on it) and
      for which `python scripts/<wrapper>.py check-handoff <N>` exits 0 (every queued PR landed, every open
      item `(post-deploy)`) has met the session's definition of done: the deploy and the post-deploy check
      belong to the verdict watcher. A PR that is still QUEUED is NOT done: wait for it now (`wait-landed
