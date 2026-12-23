@@ -1,0 +1,254 @@
+# tasks: T3 (wave 2 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..........FFF.FF.FFFF                                                    [100%]
+================================== FAILURES ===================================
+_________ test_the_per_host_block_differs_only_by_command_and_marker __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:685: in test_the_per_host_block_differs_only_by_command_and_marker
+    assert hasattr(hooks, "SHARED_INTERPRETER"), "hooks.SHARED_INTERPRETER is not defined yet"
+E   AssertionError: hooks.SHARED_INTERPRETER is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'SHARED_INTERPRETER')
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:798: in test_local_registration_writes_removes_and_preserves
+    assert hasattr(hooks, "local_registration"), "hooks.local_registration is not defined yet"
+E   AssertionError: hooks.local_registration is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'local_registration')
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:862: in test_registration_check_reports_per_host_drift
+    assert hasattr(hooks, "per_host_check"), "hooks.per_host_check is not defined yet"
+E   AssertionError: hooks.per_host_check is not defined yet
+E   assert False
+E    +  where False = hasattr(hooks, 'per_host_check')
+_______________ test_only_the_resolver_looks_an_interpreter_up ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:667: in test_only_the_resolver_looks_an_interpreter_up
+    assert not found, f"only hooklib.hook_interpreter may look an interpreter up on PATH; found {found}"
+E   AssertionError: only hooklib.hook_interpreter may look an interpreter up on PATH; found ['hooks.py:641:13 in _selftest_checks', 'hooks.py:641:39 in _selftest_checks']
+E   assert not ['hooks.py:641:13 in _selftest_checks', 'hooks.py:641:39 in _selftest_checks']
+_____________ test_a_python3_only_path_starts_the_per_host_entry ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:940: in test_a_python3_only_path_starts_the_per_host_entry
+    assert local.is_file(), f"`registration --local` wrote no {local}: {written.stdout}{written.stderr}"
+E   AssertionError: `registration --local` wrote no D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-233\popen-gw1\test_a_python3_only_path_start0\project\.claude\settings.local.json: {
+E       "hooks": {
+E         "SessionStart": [
+E           {
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "session-start"
+E                 ],
+E                 "timeout": 30
+E               }
+E             ]
+E           }
+E         ],
+E         "PreToolUse": [
+E           {
+E             "matcher": "Bash|executeBash|execute_bash|execute_cmd|mcp__ccd_session_mgmt__archive_session|shell",
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "pre-tool-use"
+E                 ],
+E                 "timeout": 60
+E               }
+E             ]
+E           }
+E         ],
+E         "Stop": [
+E           {
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "stop"
+E                 ],
+E                 "timeout": 60
+E               }
+E             ]
+E           }
+E         ],
+E         "StopFailure": [
+E           {
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "stop-failure"
+E                 ],
+E                 "timeout": 30
+E               }
+E             ]
+E           }
+E         ]
+E       }
+E     }
+E     
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-233/popen-gw1/test_a_python3_only_path_start0/project/.claude/settings.local.json').is_file
+______________ test_a_per_host_entry_steps_aside_on_a_both_path _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:964: in test_a_per_host_entry_steps_aside_on_a_both_path
+    _require_interpreter_keyword()
+src\hooks\tests\test_dispatcher.py:276: in _require_interpreter_keyword
+    assert "interpreter" in parameters, f"registration_block takes no `interpreter` keyword yet: {list(parameters)}"
+E   AssertionError: registration_block takes no `interpreter` keyword yet: ['project_dir_placeholder']
+E   assert 'interpreter' in mappingproxy(OrderedDict({'project_dir_placeholder': <Parameter "project_dir_placeholder: 'str' = '${CLAUDE_PROJECT_DIR}'">}))
+_______________ test_a_host_without_an_interpreter_is_reported ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:892: in test_a_host_without_an_interpreter_is_reported
+    assert label in lines, f"no `{label}` line in {[line[0] for line in results]}"
+E   AssertionError: no `the hook interpreter `python or python3` resolves on PATH` line in ['hooklib.py imports', '`python` resolves on PATH', '`python` on PATH is a working interpreter', 'a MISSING dispatcher fails open (exit 0), not as a block', 'SessionStart exits 0', 'SessionStart injects the contract', 'SessionStart writes a decision-log line', 'PreToolUse blocks `git commit --no-verify`', 'PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8', 'PreToolUse refuses a foreground `sleep 300` poll', 'PreToolUse allows the same wait as a background task', 'PreToolUse leaves a non-shell tool to its own gates', 'Stop refuses a run recording unfinished work', 'StopFailure exits 0 and queues a resume for unfinished work', 'Stop refuses a turn that ends to wait for a notification', 'Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does']
+E   assert 'the hook interpreter `python or python3` resolves on PATH' in {'hooklib.py imports': ('hooklib.py imports', True, 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\...ils open (exit 0), not as a block': ('a MISSING dispatcher fails open (exit 0), not as a block', True, 'exit 0 '), ...}
+____________ test_without_the_library_the_per_host_commands_refuse ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:917: in test_without_the_library_the_per_host_commands_refuse
+    assert code == 2 and LIB_ERROR_TEXT in out + err, f"{' '.join(argv)}: exit {code}: {out}{err}"
+E   AssertionError: hooks.py registration --local: exit 0: {
+E       "hooks": {
+E         "SessionStart": [
+E           {
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "session-start"
+E                 ],
+E                 "timeout": 30
+E               }
+E             ]
+E           }
+E         ],
+E         "PreToolUse": [
+E           {
+E             "matcher": "Bash",
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "pre-tool-use"
+E                 ],
+E                 "timeout": 60
+E               }
+E             ]
+E           }
+E         ],
+E         "Stop": [
+E           {
+E             "hooks": [
+E               {
+E                 "type": "command",
+E                 "command": "python",
+E                 "args": [
+E                   "-I",
+E                   "-X",
+E                   "utf8",
+E                   "-c",
+E                   "import os,sys,runpy;p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+E                   "stop"
+E                 ],
+E                 "timeout": 60
+E               }
+E             ]
+E           }
+E         ]
+E       }
+E     }
+E     
+E   assert (0 == 2)
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:981: in test_the_selftest_judges_the_per_host_record
+    _assert_interpreter_lines(lines=lines, name=PER_HOST_NAME, report=report)
+src\hooks\tests\test_dispatcher.py:393: in _assert_interpreter_lines
+    assert found == expected, f"the interpreter lines must name `{name}`; got {found}\n{report}"
+E   AssertionError: the interpreter lines must name `python3`; got []
+E     exit 0
+E       PASS  hooklib.py imports
+E       PASS  `python` resolves on PATH
+E       PASS  `python` on PATH is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-233\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing — paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 16 passed, 0 failed, 1 warning(s)
+E     
+E   assert [] == ['the hook in... interpreter']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mthe hook interpreter `python3` resolves on PATH[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_per_host_block_differs_only_by_command_and_marker
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+FAILED src\hooks\tests\test_dispatcher.py::test_only_the_resolver_looks_an_interpreter_up
+FAILED src\hooks\tests\test_dispatcher.py::test_a_python3_only_path_starts_the_per_host_entry
+FAILED src\hooks\tests\test_dispatcher.py::test_a_per_host_entry_steps_aside_on_a_both_path
+FAILED src\hooks\tests\test_dispatcher.py::test_a_host_without_an_interpreter_is_reported
+FAILED src\hooks\tests\test_dispatcher.py::test_without_the_library_the_per_host_commands_refuse
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 9 failed, 12 passed in 9.64s =========================
+exit=1
