@@ -76,3 +76,17 @@ Claude Code reads on macOS/Linux (spec-review C4).
 code.claude.com/docs/en/settings ("When edits take effect"); docs.python.org/3/using/windows.html.
 **Supersedes:** DL-004 (the reason of its first alternative only)
 **Artifacts touched:** requirements.md, design.md
+
+## DL-006 — 2026-12-23T04:11:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design iteration 03 resolved: in the update worktree the per-host FAIL and `--check` exit 1 are expected
+and their remedy waits for step 9, which runs on every machine after its fast-forward; the step-aside's file list
+leaves out `__pycache__`; `local_settings_file` also refuses a separate git dir named `.git`; setup-claude Part 12.1
+gains the command; AC-1.5's write-failure clause is withdrawn (scope freeze), the exit 2 stays a D3 detail of AC-1.1.
+**Driver:** review/devops/iteration-03.md#B1 #B2, review/spec-review/iteration-03.md#B1 #B2 #C1 #C2,
+review/test-architect/iteration-03.md#B1, review/security/iteration-03.md#C1.
+**Alternatives considered:** best-practice iteration-03 C1 (lead with `python`) applied in D7 wording only.
+**Evidence:** `prompts/update.txt` steps 8-9; docs.python.org/3/using/cmdline.html (`-I`); `src/hooks/hooklib.py`
+`_git_common_dir_noexec`.
+**Supersedes:** DL-005 (its AC-1.5 clause only)
+**Artifacts touched:** requirements.md, design.md, tasks.md
