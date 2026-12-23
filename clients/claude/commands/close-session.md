@@ -119,7 +119,8 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
      paragraph of the reply. Then, in order:
      1. Reopen it via the wrapper (`reopen-issue <N>` / `issue reopen <iid>`) and re-claim
         it (`start-issue <N> --run-id <run id>` / `issue start <iid> --run-id <run id>`, with
-        this run's registry-derived id as `<run id>`) — an issue you are working is an issue you
+        the `RUN_ID:` of the run that claimed it as `<run id>`: this run's registry-derived one,
+        or an earlier run's this session resumed) — an issue you are working is an issue you
         hold. Re-acquire its local lock if you released one.
      2. **Re-arm the brake in the same breath:** APPEND to this run's `resume_state.md`
         `Status: IN_PROGRESS`, the `Phase` you are resuming, and `CURRENT_ISSUE: <N>`.
@@ -226,8 +227,9 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    `.locks/issue-<N>.lock` owner records, its registry entry, its `issue_queue.md` — **never
    from topical adjacency** (an issue split out of yours, or one whose title resembles yours,
    is not yours to unclaim). For each issue in that set, remove the claim with the release verb,
-   `release-issue <N> --run-id <run id>` / `issue release <iid> --run-id <run id>` (this run's
-   registry-derived id as `<run id>`): it retires the issue's claim label, then removes the
+   `release-issue <N> --run-id <run id>` / `issue release <iid> --run-id <run id>` (the
+   `RUN_ID:` of the run that claimed it as `<run id>`: this run's registry-derived one, or an
+   earlier run's this session resumed): it retires the issue's claim label, then removes the
    in-progress label and this login's assignment. Never remove the in-progress label and the
    assignee by hand instead — that would leave the claim label live and the issue refused to every
    other claimer — and never write a whole-set `labels`. Remove the marker BEFORE removing that

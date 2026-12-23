@@ -1451,6 +1451,12 @@ OTHER_CLAIMER_DESCRIPTION = "host=worker-b run=e5f6a7b8"
 ANOTHER_RUN_DESCRIPTION = "host=worker-a.example run=e5f6a7b8"
 NO_CLAIMER_DESCRIPTION = "Claimed by hand for the release"
 HOST_WITHOUT_A_RUN_DESCRIPTION = "host=worker-b"
+#: The run of the other claimer and of the other run of this host the descriptions above name.
+OTHER_RUN = "e5f6a7b8"
+#: A start refused over another claimer's label names that holder, its host and its run (AC-2.1); over another run of
+#: this host, that run.
+HOLDER_NAMED = LogExpectation(refusal=(rf"\b{re.escape(OTHER_HOST)}\b", rf"\b{OTHER_RUN}\b"), withheld=())
+ANOTHER_RUN_NAMED = LogExpectation(refusal=(rf"\b{OTHER_RUN}\b",), withheld=())
 #: The claim record comment this claimer posts, as ``issues/create-comment`` sends it: marked once (issue #97).
 CLAIM_RECORD_TEXT = "Claimed for host worker-a.example, run a1b2c3d4; claim label sff-claim-5."
 CLAIM_RECORD_MARKED = CLAIM_RECORD_TEXT + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
@@ -1881,6 +1887,7 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
             exit_code=EXIT_API_ERROR,
             routes=(issue_reads(entries=(yours,)), USER_READ, held_by_another),
             c_only=True,
+            log=HOLDER_NAMED,
         ),
         GoldenCase(
             name=f"{command}/exit-1/another-run-of-this-host-refused",
@@ -1893,6 +1900,7 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
                 claim_label_reads(replies=(label_held(description=ANOTHER_RUN_DESCRIPTION),)),
             ),
             c_only=True,
+            log=ANOTHER_RUN_NAMED,
         ),
         GoldenCase(
             name=f"{command}/exit-1/force-leaves-another-claimers-label",
@@ -1901,6 +1909,7 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
             exit_code=EXIT_API_ERROR,
             routes=(issue_reads(entries=(yours,)), USER_READ, held_by_another),
             c_only=True,
+            log=HOLDER_NAMED,
         ),
         GoldenCase(
             name=f"{command}/exit-1/label-naming-no-claimer-refused",
@@ -1931,6 +1940,7 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
             ),
             writes=(label_created,),
             c_only=True,
+            log=HOLDER_NAMED,
         ),
         GoldenCase(
             name=f"{command}/exit-1/create-error-label-absent",
@@ -1962,6 +1972,23 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
                 issue_reads(entries=(unclaimed,)),
                 USER_READ,
                 acquired,
+                created,
+                CLAIM_RECORD_ROUTE,
+                add_label,
+                add_assignee,
+            ),
+            writes=acquiring,
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/another-claimers-label-on-re-read",
+            argv=claim,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(unclaimed, claimed)),
+                USER_READ,
+                claim_label_reads(replies=(NOT_FOUND, label_held(description=OTHER_CLAIMER_DESCRIPTION))),
                 created,
                 CLAIM_RECORD_ROUTE,
                 add_label,

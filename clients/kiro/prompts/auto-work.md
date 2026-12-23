@@ -33,8 +33,8 @@ six-reviewer design panel in waves of at most four.
 3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**, before you fetch, branch, or write
    anything: take the local `.locks/issue-<N>.lock` (atomic `mkdir`), then claim on the
    tracker with the fail-closed `issue start <N> --run-id <run id>` (GitHub wrapper:
-   `start-issue <N> --run-id <run id>`; `<run id>` is this run's `RUN_ID:` in its
-   `resume_state.md`), which adds the in-progress label ADDITIVELY, assigns the working identity, re-reads to
+   `start-issue <N> --run-id <run id>`; `<run id>` is the `RUN_ID:` of the run that claimed the
+   issue: this run's in its `resume_state.md`, or, resuming an earlier run's issue, that run's), which adds the in-progress label ADDITIVELY, assigns the working identity, re-reads to
    verify, and exits non-zero if the claim did not land. Other agents are working this
    same backlog in parallel — an unclaimed issue is duplicated work. Never hand-roll the
    claim via `update-issue --labels` (whole-set replace; it silently drops other labels).

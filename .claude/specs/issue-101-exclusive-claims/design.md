@@ -59,7 +59,9 @@ Evidence that the create is exclusive:
   validation (`render_validation_error!`) or by the index, with another status, and
   `docs/api-reference/gitlab/rest/plan.md` "Project labels API" lists no statuses, so D3 does not depend on the status
   (it re-reads on any error). A project label may share its title with an ancestor group's label (merge request
-  274391), hence `include_ancestor_groups=false`.
+  274391), hence `include_ancestor_groups=false`. The create's own title lookup includes ancestor groups
+  (`available_labels_for` defaults `include_ancestor_groups: true`), so a group label `sff-claim-<N>` refuses every
+  create with `409` while the read answers `404`, and the start exits 1 with the create's error (fail-closed).
 
 Permissions: GitHub fine-grained tokens manage labels with Issues write, the permission the claim uses today
 (docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens;
@@ -125,8 +127,9 @@ socket.html) and `run_id` to `CLAIM_RUN_DEFAULT`; a defaulted host outside `CLAI
 package's claim error naming `--host` (`GitHubAPIError`, `GitLabClaimError`: exit 1). Nothing is written either way
 (AC-1.5).
 
-The run id the texts pass is the run's registry-derived id (`RUN_ID:` seeded into `resume_state.md` by
-`gate_session_register.py`, `.claude/docs/run-identity.md`).
+The run id the texts pass is the registry-derived id of the run that claimed the issue (`RUN_ID:` seeded into
+`resume_state.md` by `gate_session_register.py`, `.claude/docs/run-identity.md`), which a session resuming that
+run's issue reads from the earlier run's `resume_state.md`.
 
 Rejected: the time in the description (every golden body would need a clock seam, and hosts' clocks differ); a JSON
 description (longer, same content); the process id as the run default (a re-run would be a new claimer, against

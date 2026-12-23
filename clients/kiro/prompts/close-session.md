@@ -117,8 +117,9 @@ the deciding number).
      and, compressed, on the issue's line in the report's Issues block — not into a paragraph
      of the reply. Then, in order:
      1. Reopen it via the wrapper (`issue reopen <iid>` / `reopen-issue <N>`) and re-claim it
-        (`issue start <iid> --run-id <run id>` / `start-issue <N> --run-id <run id>`, with this
-        run's registry-derived id as `<run id>`) — an issue you are working is an issue you
+        (`issue start <iid> --run-id <run id>` / `start-issue <N> --run-id <run id>`, with the
+        `RUN_ID:` of the run that claimed it as `<run id>`: this run's registry-derived one, or an
+        earlier run's this session resumed) — an issue you are working is an issue you
         hold. Re-acquire its local lock if you released one.
      2. **Re-arm the brake in the same breath:** APPEND to this run's `resume_state.md`
         `Status: IN_PROGRESS`, `WORKABLE_ISSUES_REMAIN: yes`, `AWAITING_USER: none`, plus
@@ -227,8 +228,9 @@ the deciding number).
    `.locks/issue-<N>.lock` owner records, its registry entry, its `issue_queue.md` — **never
    from topical adjacency** (an issue split out of yours, or one whose title resembles yours,
    is not yours to unclaim). For each issue in that set, remove the claim with the release verb,
-   `issue release <iid> --run-id <run id>` / `release-issue <N> --run-id <run id>` (this run's
-   registry-derived id as `<run id>`): it retires the issue's claim label, then removes the
+   `issue release <iid> --run-id <run id>` / `release-issue <N> --run-id <run id>` (the
+   `RUN_ID:` of the run that claimed it as `<run id>`: this run's registry-derived one, or an
+   earlier run's this session resumed): it retires the issue's claim label, then removes the
    in-progress label and this login's assignment. Never `issue label-remove` and
    `issue assign --unassign` instead — they would leave the claim label live and the issue refused
    to every other claimer — and never a whole-set `labels` write. Remove the marker BEFORE

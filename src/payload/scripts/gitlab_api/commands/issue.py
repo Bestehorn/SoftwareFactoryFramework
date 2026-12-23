@@ -375,14 +375,26 @@ def _refuse_legacy_claim(*, issue: Mapping[str, Any], iid: int, in_progress_labe
     )
 
 
+def _retire_hint(*, label: ClaimLabel, iid: int) -> str:
+    """How a refusal tells the operator to free an abandoned claim, as GitHub's ``_retire_hint`` does: the
+    retire-by-host of the holder's host, or, for a label that names no claimer, its deletion by the read's ``id``."""
+    if label.claimer is None:
+        deletion = f"call {OP_DELETE_LABEL} --path {PATH_LABEL_ID}={label.label_id}"
+        return f"only deleting the label frees the issue (`{deletion}`)"
+    retire = f"{GROUP} release {iid} {OPTION_CLAIM_HOST} {label.claimer.host}"
+    return f"retire it, only when it is abandoned, with `{retire}`"
+
+
 def _refuse_unless_named(*, label: ClaimLabel, iid: int, claimer: Claimer, outcome: str) -> None:
     """Raise ``GitLabClaimError`` naming the holder unless the claim label names ``claimer``; ``outcome`` says what the
-    refusal left behind."""
+    refusal left behind. A refused start, and a refused release of a label that names no claimer, end with how to
+    free the claim (``_retire_hint``)."""
     if label.claimer == claimer:
         return
+    hint = f"; {_retire_hint(label=label, iid=iid)}" if outcome == NOT_CLAIMED or label.claimer is None else ""
     raise GitLabClaimError(
         f"issue #{iid} is held elsewhere: {_label_names(label=label, iid=iid)}, not "
-        f"{_claimer_text(claimer=claimer)}: {outcome}"
+        f"{_claimer_text(claimer=claimer)}: {outcome}{hint}"
     )
 
 

@@ -1,0 +1,48 @@
+# re-confirm green after every mutant was restored (tree = 9b0d08a plus the conductor's uncommitted edits)
+warning: in the working copy of '.claude/specs/issue-101-exclusive-claims/decisions/decision-log.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of '.claude/specs/issue-101-exclusive-claims/design.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/findings-ledger.md', LF will be replaced by CRLF the next time Git touches it
+ .../decisions/decision-log.md                      |  9 ++++++++
+ .claude/specs/issue-101-exclusive-claims/design.md |  9 +++++---
+ clients/claude/agents/issue-work-orchestrator.md   |  6 +++--
+ clients/claude/commands/auto-work.md               |  5 ++--
+ clients/claude/commands/close-session.md           |  8 ++++---
+ clients/claude/commands/work-issue.md              |  5 ++--
+ clients/common/docs/delivery.md                    |  3 ++-
+ clients/kiro/agents/issue-work-orchestrator.md     |  6 +++--
+ clients/kiro/prompts/auto-work.md                  |  4 ++--
+ clients/kiro/prompts/close-session.md              | 10 ++++----
+ docs/findings-ledger.md                            |  1 +
+ src/payload/scripts/github_api/commands/claim.py   |  2 +-
+ src/payload/scripts/gitlab_api/commands/issue.py   | 16 +++++++++++--
+ src/payload/test/github_wrapper_fixtures.py        | 27 ++++++++++++++++++++++
+ src/payload/test/test_gitlab_wrapper_compat.py     |  8 +++++--
+ 15 files changed, 93 insertions(+), 26 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_wrapper_compat.py src/payload/test/test_gitlab_wrapper_compat.py test/test_github_wrapper_fork_parity.py test/test_wrapper_verb_instructions.py src/payload/test/test_github_api_claim_label.py test/test_github_api_claim_label_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1211 items]
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 71%]
+........................................................................ [ 77%]
+........................................................................ [ 83%]
+........................................................................ [ 89%]
+........................................................................ [ 95%]
+...........................................................              [100%]
+======================= 1211 passed in 93.75s (0:01:33) =======================
+exit=0

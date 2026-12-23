@@ -444,7 +444,7 @@ def _holder_text(*, label: ClaimLabel) -> str:
     rendered with ``json.dumps`` so no control character of it reaches standard error."""
     holder = label.holder
     if holder is None:
-        return f"no claimer (its description is {json.dumps(label.description)})"
+        return f"no claimer (its description is {json.dumps(obj=label.description)})"
     return _claimer_text(claimer=holder)
 
 

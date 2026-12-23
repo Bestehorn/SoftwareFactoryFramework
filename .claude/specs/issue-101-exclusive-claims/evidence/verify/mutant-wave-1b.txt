@@ -1,0 +1,69 @@
+# mutant: merge_steward.py GitHubAPI and GitLabAPI issue_release_claim skip the claim label DELETE /labels/sff-claim-<N>
+warning: in the working copy of 'src/payload/scripts/merge_steward.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/src/payload/scripts/merge_steward.py b/src/payload/scripts/merge_steward.py
+index e3a22e4..b6652e4 100644
+--- a/src/payload/scripts/merge_steward.py
++++ b/src/payload/scripts/merge_steward.py
+@@ -890,7 +890,6 @@ class GitHubAPI:
+         self._call("PATCH", f"/issues/{number}", {"state": "closed", "state_reason": "completed"})
+ 
+     def issue_release_claim(self, number: int, in_progress_label: str) -> None:
+-        self._call(method="DELETE", path=f"/labels/{CLAIM_LABEL_PREFIX}{number}")  # a 404 (none) is success
+         data = self._call("GET", f"/issues/{number}")
+         self.issue_remove_label(number, in_progress_label)
+         logins = [str(a["login"]) for a in data.get("assignees", [])]
+@@ -1093,7 +1092,6 @@ class GitLabAPI:
+         self._call("PUT", f"/issues/{number}", {"state_event": "close"})
+ 
+     def issue_release_claim(self, number: int, in_progress_label: str) -> None:
+-        self._call(method="DELETE", path=f"/labels/{CLAIM_LABEL_PREFIX}{number}")  # a 404 (none) is success
+         self._call("PUT", f"/issues/{number}", {"remove_labels": in_progress_label, "assignee_ids": [0]})
+ 
+     def trigger_ci(self, branch: str) -> None:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-101
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [129 items]
+
+........................................................................ [ 55%]
+......................FFF................................                [100%]
+================================== FAILURES ===================================
+_ test_the_steward_release_retires_the_claim_label_first[GitHubAPI-assigned] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1405: in test_the_steward_release_retires_the_claim_label_first
+    assert sent == expected
+E   AssertionError: assert [('GET', '/is...orker-two']})] == [('DELETE', '...orker-two']})]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/issues/5[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/labels/sff-claim-5[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Right contains one more item: [0m([33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/issues/5/assignees[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33massignees[39;49;00m[33m'[39;49;00m: ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_steward_release_retires_the_claim_label_first[GitHubAPI-unassigned] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1405: in test_the_steward_release_retires_the_claim_label_first
+    assert sent == expected
+E   AssertionError: assert [('GET', '/is...gress', None)] == [('DELETE', '...gress', None)]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/issues/5[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/labels/sff-claim-5[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Right contains one more item: [0m([33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/issues/5/labels/in-progress[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_steward_release_retires_the_claim_label_first[GitLabAPI] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1405: in test_the_steward_release_retires_the_claim_label_first
+    assert sent == expected
+E   AssertionError: assert [('PUT', '/is...e_ids': [0]})] == [('DELETE', '...e_ids': [0]})]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/issues/5[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mremove_labels[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33min-progress[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33massignee_ids[39;49;00m[33m'[39;49;00m: [[94m0[39;49;00m]})[90m[39;49;00m != [0m([33m'[39;49;00m[33mDELETE[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m/labels/sff-claim-5[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Right contains one more item: [0...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_the_steward_release_retires_the_claim_label_first[GitHubAPI-assigned]
+FAILED src/payload/test/test_merge_steward.py::test_the_steward_release_retires_the_claim_label_first[GitHubAPI-unassigned]
+FAILED src/payload/test/test_merge_steward.py::test_the_steward_release_retires_the_claim_label_first[GitLabAPI]
+================== 3 failed, 126 passed in 739.60s (0:12:19) ==================
+exit=1

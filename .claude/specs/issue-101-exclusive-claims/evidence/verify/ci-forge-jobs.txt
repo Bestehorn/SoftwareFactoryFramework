@@ -1,0 +1,33 @@
+# wave 4 (T20, T21): the forge race tests in CI run 51222660857 (head 9b0d08ac7379d260929abeb01223ff5f17a1c2f8)
+# read with: python scripts/github_wrapper.py ci grep "forge_claim_race|passed|failed|skipped|deselected|SKIP|XFAIL|error" 51222660857 --job "^forge"
+# and:       python scripts/github_wrapper.py ci grep "forge_claim_race\.py::|PASSED|FAILED|SKIPPED|XFAIL|ERROR|collected|short test summary" 51222660857 --job "^forge$" --context 2
+
+## job forge-gitlab (158216248298), step "Run python scripts/run_tests.py --workers 1 test/forge_gitlab"
+line 411: run_tests: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python -m pytest -ra --tb=short --continue-on-collection-errors test/forge_gitlab
+line 431: test/forge_gitlab/forge_claim_race.py::test_concurrent_claimers_leave_one_holder PASSED [ 29%]
+line 432: test/forge_gitlab/forge_claim_race.py::test_the_holder_reclaims_and_others_are_refused PASSED [ 32%]
+line 433: test/forge_gitlab/forge_claim_race.py::test_retire_by_host PASSED        [ 35%]
+line 434: test/forge_gitlab/forge_claim_race.py::test_claim_check_counts_the_claim_label PASSED [ 38%]
+line 477: ======================== 34 passed in 158.47s (0:02:38) ========================
+
+## job forge (158216248630), step "Run python scripts/run_tests.py --workers 1 test/forge" (live log: PASSED follows each test's log lines)
+line 411: run_tests: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python -m pytest -ra --tb=short --continue-on-collection-errors test/forge
+line 435: test/forge/forge_claim_race.py::test_concurrent_claimers_leave_one_holder
+line 437: INFO     forge_claim_race:forge_claim_race.py:244 Created the issue #1 for the claim tests
+line 438: INFO     forge_claim_race:forge_claim_race.py:443 Issue #1 went to the claimer host forge-host-3, run forge-run-3
+line 440: INFO     forge_claim_race:forge_claim_race.py:443 Issue #2 went to the claimer host forge-host-2, run forge-run-2
+line 442: INFO     forge_claim_race:forge_claim_race.py:443 Issue #3 went to the claimer host forge-host-1, run forge-run-1
+line 443: PASSED                                                                   [ 41%]
+line 444: test/forge/forge_claim_race.py::test_the_holder_reclaims_and_others_are_refused
+line 446: INFO     forge_claim_race:forge_claim_race.py:244 Created the issue #4 for the claim tests
+line 447: PASSED                                                                   [ 44%]
+line 448: test/forge/forge_claim_race.py::test_retire_by_host
+line 450: INFO     forge_claim_race:forge_claim_race.py:244 Created the issue #5 for the claim tests
+line 451: PASSED                                                                   [ 47%]
+line 452: test/forge/forge_claim_race.py::test_claim_check_counts_the_claim_label
+line 454: INFO     forge_claim_race:forge_claim_race.py:244 Created the issue #6 for the claim tests
+line 455: PASSED                                                                   [ 50%]
+line 486: ======================== 34 passed in 124.83s (0:02:04) ========================
+
+# No SKIPPED, XFAIL, deselected or FAILED hit in either job's test step.
+exit=0

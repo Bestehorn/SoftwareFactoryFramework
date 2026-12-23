@@ -178,3 +178,21 @@
 **Alternatives considered:** a second tasks iteration (the cap allows it; it would re-check edits worded by the reviewers themselves).
 **Evidence:** review/review-latest.md (tasks iteration 01); tasks.md T9, T10, T12, T23
 **Artifacts touched:** tasks.md, review/review-latest.md
+
+## DL-023 — 2026-12-23T02:16:08Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Reject standards VERIFY B2 (the 84-character subject of commit 9cf2c6b): the pushed history is not rewritten.
+**Driver:** review/standards/verify-iteration-01.md#B2; rewording needs a force push of the pushed branch (continuous-work.md Proven Exception 1) for a cosmetic gain.
+**Alternatives considered:** force-push the reworded commit; squash-merge the PR (departs from the merge-commit convention of PR 146).
+**Evidence:** git log 9e52239..9b0d08a (eleven other subjects 32-70 characters); no hook enforces the length.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-024 — 2026-12-23T02:26:59Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Proof INSUFFICIENT: reopen the test tasks of waves 2 for R-1, R-2 and C-1..C-5 (tests only, no code change), apply the panel B/C findings in one pass.
+**Driver:** evidence/verify/verifier-report.md (REFUTED R-1 R-2 C-1..C-5); review/test-architect B1, C2; review/devops B1, C1; review/standards B1; review/best-practice C1.
+**Alternatives considered:** none (PROOF_GATE requires VERIFIED).
+**Evidence:** evidence/verify/mutant-wave-2b.txt, mutant-wave-2d.txt, coverage-claim-verbs.txt
+**Supersedes:** none
+**Artifacts touched:** design.md D1 D2; the clients/ run-id definitions; claim.py; issue.py; both compat suites

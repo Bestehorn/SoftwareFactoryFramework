@@ -447,6 +447,10 @@ OTHER_CLAIM_RUN = "run-0002"
 OTHER_HOST_DESCRIPTION = "host=other-host-2 run=run-0002"
 OTHER_RUN_DESCRIPTION = "host=build-host-1 run=run-0002"
 NO_CLAIMER_DESCRIPTION = "host=build-host-1 run=run-0001 (by hand)"
+# How a refused start says to free an abandoned claim, as GitHub's does: retire the holder's host, or delete a label
+# that names no claimer.
+RETIRE_OTHER_HOST_HINT = "issue release 7 --claim-host other-host-2"
+DELETE_LABEL_HINT = "call plan#delete-a-project-label --path label_id="
 # The defaults (D8): `socket.gethostname` answers FIXED_HOST_NAME; the run defaults to `unnamed`.
 FIXED_HOST_NAME = "fixed-test-host"
 DEFAULT_RUN = "unnamed"
@@ -895,7 +899,7 @@ def issue_start_cases() -> List[Any]:
             exchanges=(*held_reads, claim_label_read(description=OTHER_HOST_DESCRIPTION)),
             printed=None,
             exit_code=EXIT_API_ERROR,
-            logged=(OTHER_CLAIM_HOST, OTHER_CLAIM_RUN),
+            logged=(OTHER_CLAIM_HOST, OTHER_CLAIM_RUN, RETIRE_OTHER_HOST_HINT),
         ),
         form(
             case_id="issue-start-another-run-refused",
@@ -912,7 +916,7 @@ def issue_start_cases() -> List[Any]:
             exchanges=(*reads, claim_label_read(description=NO_CLAIMER_DESCRIPTION)),
             printed=None,
             exit_code=EXIT_API_ERROR,
-            logged=(CLAIM_LABEL,),
+            logged=(CLAIM_LABEL, DELETE_LABEL_HINT),
         ),
         # D3 step 5, the race lost: the create answers 409 and the re-read names the holder; no comment, no PUT.
         form(

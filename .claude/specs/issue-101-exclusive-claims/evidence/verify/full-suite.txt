@@ -1,0 +1,23 @@
+# whole-suite verdict: PR #147 CI run 51222660857, read through scripts/github_wrapper.py (main checkout)
+$ python scripts/github_wrapper.py get-run 51222660857   (excerpt)
+  "head_branch": "issue-101-exclusive-claims",
+  "head_sha": "9b0d08ac7379d260929abeb01223ff5f17a1c2f8",  # pragma: allowlist secret
+  "event": "pull_request",
+$ git -C .claude/worktrees/issue-101 rev-parse HEAD
+9b0d08ac7379d260929abeb01223ff5f17a1c2f8
+$ python scripts/github_wrapper.py wait-run 51222660857 --timeout-seconds 540
+{"run_id": 51222660857, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51222660857"}
+wait-exit=0
+$ python scripts/github_wrapper.py get-jobs 51222660857
+158216248298   completed    success      forge-gitlab
+158216248578   completed    success      verify (types)
+158216248592   completed    success      verify (tests)
+158216248630   completed    success      forge
+158216248717   completed    success      verify (lint)
+158216248754   completed    success      verify (security)
+158218330796   completed    success      report
+$ python scripts/github_wrapper.py ci grep "(passed|failed|skipped|xfail|xpassed|deselected|error)s? in [0-9.]+s|^SKIPPED|^XFAIL|^FAILED|^ERROR|FAILED CHECKS|=== .* ===" 51222660857 --job "^verify|^report"   (hits)
+verify (tests) line 765: ======================= 6151 passed in 172.44s (0:02:52) =======================
+verify (tests) line 783: 1055 passed in 6.94s
+(no SKIPPED, XFAIL, FAILED, ERROR or "FAILED CHECKS" line in any verify or report job)
+exit=0

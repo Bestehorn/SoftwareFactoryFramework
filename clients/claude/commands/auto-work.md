@@ -27,8 +27,9 @@ issue, probably several, in less time than a human takes to answer one question.
 3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**, before you fetch, branch, or write
    anything: take the local `.locks/issue-<N>.lock` (atomic `mkdir`), then claim on the
    tracker with the fail-closed `issue start <N> --run-id <run id>` (GitHub wrapper:
-   `start-issue <N> --run-id <run id>`; `<run id>` is this run's registry-derived `RUN_ID:` in
-   `resume_state.md`) — additive labels only, never a hand-rolled `update-issue --labels` whole-set write
+   `start-issue <N> --run-id <run id>`; `<run id>` is the `RUN_ID:` of the run that claimed the
+   issue: this run's registry-derived one in `resume_state.md`, or, resuming an earlier run's issue,
+   that run's) — additive labels only, never a hand-rolled `update-issue --labels` whole-set write
    (binding: `.claude/rules/issue-tracking.md`). Other agents are working this same
    backlog in parallel — an unclaimed issue is duplicated work. If the claim fails,
    release the lock and select the next candidate.

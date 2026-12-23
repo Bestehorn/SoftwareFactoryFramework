@@ -114,8 +114,9 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      stale contents first.
    - Then claim on the tracker with the ONE deterministic, fail-closed command:
      `issue start <X> --run-id <run id>` (GitHub wrapper: `start-issue <X> --run-id <run id>`),
-     `<run id>` being this run's registry-derived `RUN_ID:` in `resume_state.md`
-     (`.claude/docs/run-identity.md`). The claim records this machine's host name (the `--host` default)
+     `<run id>` being the `RUN_ID:` of the run that claimed X: this run's registry-derived one in
+     `resume_state.md` (`.claude/docs/run-identity.md`), or, when this session resumes an earlier run's
+     issue, that run's `RUN_ID:` from its `resume_state.md`, at every later claim and release of X. The claim records this machine's host name (the `--host` default)
      and the run id in X's claim label `sff-claim-<X>`, and refuses an issue another host or run holds.
      It is idempotent and self-verifying — it re-fetches X, aborts if X is not open or is assigned to someone
      else, adds the in-progress label ADDITIVELY, assigns the working identity, then

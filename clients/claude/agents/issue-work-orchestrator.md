@@ -404,8 +404,10 @@ iteration's list (discipline A).
 4. **CLAIM IT IMMEDIATELY on the tracker — mark issue X "in progress" NOW, before any
    other work — with the ONE deterministic, fail-closed command.** Run the wrapper's
    claim: `issue start <X> --run-id <run id>` (GitHub `start-issue <X> --run-id <run id>`),
-   where `<run id>` is this run's registry-derived `RUN_ID` (`run-identity.md`). The claim
-   records this machine's host name (the `--host` default) and the run id, and refuses an
+   where `<run id>` is the `RUN_ID` of the run that claimed the issue: this run's
+   registry-derived one (`run-identity.md`), or, when this session resumes an earlier run's
+   issue, that run's `RUN_ID:` from its `resume_state.md`, at every later claim and release
+   of the issue. The claim records this machine's host name (the `--host` default) and the run id, and refuses an
    issue another host or run holds. This single call is idempotent for this run and
    self-verifying — it re-fetches issue X (aborting if it is not open, is already assigned
    to someone else, or is claimed by another host or run, i.e. the race was lost), adds the
