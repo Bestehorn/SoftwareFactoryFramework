@@ -1,0 +1,52 @@
+# tasks: T1 (wave 1 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+.FF.FF                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:119: in test_the_resolver_prefers_python_then_python3
+    assert hasattr(lib, name), f"hooklib defines `{name}` (design D1)"
+E   AssertionError: hooklib defines `HOOK_INTERPRETERS` (design D1)
+E   assert False
+E    +  where False = hasattr(lib, 'HOOK_INTERPRETERS')
+___________ test_write_json_atomic_keeps_insertion_order_when_asked ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:293: in test_write_json_atomic_keeps_insertion_order_when_asked
+    assert "sort_keys" in inspect.signature(lib.write_json_atomic).parameters, (
+E   AssertionError: write_json_atomic takes a `sort_keys` keyword (design D3)
+E   assert 'sort_keys' in mappingproxy(OrderedDict({'path': <Parameter "path: 'Path'">, 'data': <Parameter "data: 'object'">}))
+E    +  where mappingproxy(OrderedDict({'path': <Parameter "path: 'Path'">, 'data': <Parameter "data: 'object'">})) = <Signature (path: 'Path', data: 'object') -> 'bool'>.parameters
+E    +    where <Signature (path: 'Path', data: 'object') -> 'bool'> = <function signature at 0x00000200D71C09E0>(<function write_json_atomic at 0x00000200DB4B16F0>)
+E    +      where <function signature at 0x00000200D71C09E0> = inspect.signature
+E    +      and   <function write_json_atomic at 0x00000200DB4B16F0> = lib.write_json_atomic
+______________ test_the_local_settings_file_of_a_linked_worktree ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:246: in test_the_local_settings_file_of_a_linked_worktree
+    assert hasattr(lib, "local_settings_file"), "hooklib defines `local_settings_file` (design D1)"
+E   AssertionError: hooklib defines `local_settings_file` (design D1)
+E   assert False
+E    +  where False = hasattr(lib, 'local_settings_file')
+_____ test_write_json_atomic_removes_its_temp_file_when_the_replace_fails _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:334: in test_write_json_atomic_removes_its_temp_file_when_the_replace_fails
+    assert left == [target.name], f"no temp file is left beside the target, found {left}"
+E   AssertionError: no temp file is left beside the target, found ['settings.local.json', 'tmpkjb_vz65']
+E   assert ['settings.lo...'tmpkjb_vz65'] == ['settings.local.json']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mtmpkjb_vz65[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+FAILED src\hooks\tests\test_hook_interpreter.py::test_write_json_atomic_keeps_insertion_order_when_asked
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_local_settings_file_of_a_linked_worktree
+FAILED src\hooks\tests\test_hook_interpreter.py::test_write_json_atomic_removes_its_temp_file_when_the_replace_fails
+========================= 4 failed, 2 passed in 3.97s =========================
+exit=1
