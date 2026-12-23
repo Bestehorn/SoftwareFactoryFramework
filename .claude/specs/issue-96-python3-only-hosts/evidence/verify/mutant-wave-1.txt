@@ -1,0 +1,384 @@
+### BASELINE (restored tree, HEAD dce489d): paired tests src/hooks/tests/test_hook_interpreter.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+......                                                                   [100%]
+============================== 6 passed in 3.70s ==============================
+exit=0
+RESULT BASELINE: GREEN
+
+### MUTANT M1.1: HOOK_INTERPRETERS order swapped (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:120: in test_the_resolver_prefers_python_then_python3
+    assert lib.HOOK_INTERPRETERS == (PYTHON, PYTHON3), "the order is the preference; [0] is the shared interpreter"
+E   AssertionError: the order is the preference; [0] is the shared interpreter
+E   assert ('python3', 'python') == ('python', 'python3')
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+========================= 1 failed, 5 passed in 4.21s =========================
+exit=1
+RESULT M1.1: KILLED
+
+### MUTANT M1.2: the .exe suffix dropped on Windows (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:144: in test_the_resolver_prefers_python_then_python3
+    _check_found(label=label, answers=answers, name=name, path=path)
+src\hooks\tests\test_hook_interpreter.py:88: in _check_found
+    answer = lib.hook_interpreter(which=fake)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:1428: in hook_interpreter
+    raise HookInterpreterNotFoundError(
+E   hooklib.HookInterpreterNotFoundError: no hook interpreter on this PATH (`python` -> not found, `python3` -> not found): install Python 3.9 or later so that `python` or `python3` resolves to a real executable ahead of any Microsoft Store alias
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+========================= 1 failed, 5 passed in 4.16s =========================
+exit=1
+RESULT M1.2: KILLED
+
+### MUTANT M1.3: is_store_alias inverted (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:125: in test_the_resolver_prefers_python_then_python3
+    assert lib.is_store_alias(path=STORE_PYTHON) is True, "the WindowsApps path is the Store alias"
+E   AssertionError: the WindowsApps path is the Store alias
+E   assert False is True
+E    +  where False = <function is_store_alias at 0x000001EDEE64EAE0>(path='C:\\Users\\x\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe')
+E    +    where <function is_store_alias at 0x000001EDEE64EAE0> = lib.is_store_alias
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+========================= 1 failed, 5 passed in 3.84s =========================
+exit=1
+RESULT M1.3: KILLED
+
+### MUTANT M1.4: the resolver accepts the Store alias (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:144: in test_the_resolver_prefers_python_then_python3
+    _check_found(label=label, answers=answers, name=name, path=path)
+src\hooks\tests\test_hook_interpreter.py:89: in _check_found
+    assert answer.name == name, f"{label}: the hook interpreter is `{name}`, got `{answer.name}`"
+E   AssertionError: python is the Store alias: the hook interpreter is `python3`, got `python`
+E   assert 'python' == 'python3'
+E     
+E     [0m[91m- python3[39;49;00m[90m[39;49;00m
+E     ?       -[90m[39;49;00m
+E     [92m+ python[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+========================= 1 failed, 5 passed in 3.93s =========================
+exit=1
+RESULT M1.4: KILLED
+
+### MUTANT M1.5: the resolver error carries no details (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:158: in test_the_resolver_prefers_python_then_python3
+    _check_missing(label=label, answers=answers, details=details)
+src\hooks\tests\test_hook_interpreter.py:104: in _check_missing
+    assert error.details == details, f"{label}: `details` maps each name to what it resolved to, got {error.details}"
+E   AssertionError: neither resolves: `details` maps each name to what it resolved to, got None
+E   assert None == {'python': None, 'python3': None}
+E    +  where None = HookInterpreterNotFoundError('no hook interpreter on this PATH (`python` -> not found, `python3` -> not found): install Python 3.9 or later so that `python` or `python3` resolves to a real executable ahead of any Microsoft Store alias').details
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+========================= 1 failed, 5 passed in 3.99s =========================
+exit=1
+RESULT M1.5: KILLED
+
+### MUTANT M1.6: the resolver message omits what each name resolved to (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_the_resolver_prefers_python_then_python3 ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:158: in test_the_resolver_prefers_python_then_python3
+    _check_missing(label=label, answers=answers, details=details)
+src\hooks\tests\test_hook_interpreter.py:110: in _check_missing
+    assert resolved in message, f"{label}: the message names what was found, {resolved!r}: {message!r}"
+E   AssertionError: only the Store alias of python resolves: the message names what was found, 'C:\\Users\\x\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe': 'no hook interpreter on this PATH (nothing usable): install Python 3.9 or later so that `python` or `python3` resolves to a real executable ahead of any Microsoft Store alias'
+E   assert 'C:\\Users\\x\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe' in 'no hook interpreter on this PATH (nothing usable): install Python 3.9 or later so that `python` or `python3` resolves to a real executable ahead of any Microsoft Store alias'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_resolver_prefers_python_then_python3
+========================= 1 failed, 5 passed in 3.84s =========================
+exit=1
+RESULT M1.6: KILLED
+
+### MUTANT M1.7: local_settings_file: the Windows rule dropped (POSIX rule applied on Windows) (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+______________ test_the_local_settings_file_of_a_linked_worktree ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:249: in test_the_local_settings_file_of_a_linked_worktree
+    assert lib.local_settings_file(project_dir=linked).resolve() == _settings_of(root=expected), (
+E   AssertionError: a linked worktree: its own file on Windows, the main checkout's on macOS and Linux
+E   assert WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/main/.claude/settings.local.json') == WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/linked/.claude/settings.local.json')
+E    +  where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/main/.claude/settings.local.json') = resolve()
+E    +    where resolve = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/main/.claude/settings.local.json').resolve
+E    +      where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/main/.claude/settings.local.json') = <function local_settings_file at 0x0000023416B468D0>(project_dir=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/linked'))
+E    +        where <function local_settings_file at 0x0000023416B468D0> = lib.local_settings_file
+E    +  and   WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/linked/.claude/settings.local.json') = _settings_of(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-259/popen-gw0/test_the_local_settings_file_o0/linked'))
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_local_settings_file_of_a_linked_worktree
+========================= 1 failed, 5 passed in 4.22s =========================
+exit=1
+RESULT M1.7: KILLED
+
+### MUTANT M1.8: local_settings_file: always the main checkout (POSIX-only branch) (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+......                                                                   [100%]
+============================== 6 passed in 3.74s ==============================
+exit=0
+RESULT M1.8: SURVIVED
+
+### MUTANT M1.9: _git_dir_noexec answers None for a gitdir file (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+______________ test_the_local_settings_file_of_a_linked_worktree ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:242: in test_the_local_settings_file_of_a_linked_worktree
+    assert fingerprint is not None, "a linked worktree has a refs fingerprint"
+E   AssertionError: a linked worktree has a refs fingerprint
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_the_local_settings_file_of_a_linked_worktree
+========================= 1 failed, 5 passed in 3.88s =========================
+exit=1
+RESULT M1.9: KILLED
+
+### MUTANT M1.10: write_json_atomic ignores sort_keys (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+..F...                                                                   [100%]
+================================== FAILURES ===================================
+___________ test_write_json_atomic_keeps_insertion_order_when_asked ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:299: in test_write_json_atomic_keeps_insertion_order_when_asked
+    assert text == json.dumps(UNSORTED, indent=2) + "\n", "the same format as the sorted write, keys unsorted"
+E   AssertionError: the same format as the sorted write, keys unsorted
+E   assert '{\n  "alpha"...zeta": 1\n}\n' == '{\n  "zeta":...: 3\n  }\n}\n'
+E     
+E     [0m[90m [39;49;00m {[90m[39;49;00m
+E     [91m-   "zeta": 1,[39;49;00m[90m[39;49;00m
+E     [90m [39;49;00m   "alpha": {[90m[39;49;00m
+E     [91m-     "yankee": 2,[39;49;00m[90m[39;49;00m
+E     [91m-     "bravo": 3[39;49;00m[90m[39;49;00m
+E     [92m+     "bravo": 3,[39;49;00m[90m[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_write_json_atomic_keeps_insertion_order_when_asked
+========================= 1 failed, 5 passed in 3.67s =========================
+exit=1
+RESULT M1.10: KILLED
+
+### MUTANT M1.11: write_json_atomic defaults to unsorted (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+.....F                                                                   [100%]
+================================== FAILURES ===================================
+________________ test_write_json_atomic_sorts_keys_by_default _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:310: in test_write_json_atomic_sorts_keys_by_default
+    assert text == json.dumps(UNSORTED, indent=2, sort_keys=True) + "\n"
+E   assert '{\n  "zeta":...: 3\n  }\n}\n' == '{\n  "alpha"...zeta": 1\n}\n'
+E     
+E     [0m[90m [39;49;00m {[90m[39;49;00m
+E     [92m+   "zeta": 1,[39;49;00m[90m[39;49;00m
+E     [90m [39;49;00m   "alpha": {[90m[39;49;00m
+E     [91m-     "bravo": 3,[39;49;00m[90m[39;49;00m
+E     [91m-     "yankee": 2[39;49;00m[90m[39;49;00m
+E     [92m+     "yankee": 2,[39;49;00m[90m[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_write_json_atomic_sorts_keys_by_default
+========================= 1 failed, 5 passed in 3.88s =========================
+exit=1
+RESULT M1.11: KILLED
+
+### MUTANT M1.12: write_json_atomic leaves its temp file on a failed replace (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+...F..                                                                   [100%]
+================================== FAILURES ===================================
+_____ test_write_json_atomic_removes_its_temp_file_when_the_replace_fails _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:334: in test_write_json_atomic_removes_its_temp_file_when_the_replace_fails
+    assert left == [target.name], f"no temp file is left beside the target, found {left}"
+E   AssertionError: no temp file is left beside the target, found ['settings.local.json', 'tmppof8es4q']
+E   assert ['settings.lo...'tmppof8es4q'] == ['settings.local.json']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mtmppof8es4q[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_write_json_atomic_removes_its_temp_file_when_the_replace_fails
+========================= 1 failed, 5 passed in 4.01s =========================
+exit=1
+RESULT M1.12: KILLED
+
+### MUTANT M1.13: UB-4: python_interpreter prefers the POSIX venv layout (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+.F....                                                                   [100%]
+================================== FAILURES ===================================
+____________________ test_python_interpreter_is_unchanged _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_hook_interpreter.py:279: in test_python_interpreter_is_unchanged
+    assert lib.python_interpreter(project_dir=project) == str(project / chosen), label
+E   AssertionError: both-venv-layouts
+E   assert 'D:\\Users\\b...\\bin\\python' == 'D:\\Users\\b...s\\python.exe'
+E     
+E     Skipping 118 identical leading characters in diff, use -v to show
+E     [0m[91m- outs\venv\Scripts\python.exe[39;49;00m[90m[39;49;00m
+E     ?           ^^^ ^^^       ----[90m[39;49;00m
+E     [92m+ outs\venv\bin\python[39;49;00m[90m[39;49;00m
+E     ?           ^ ^[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_hook_interpreter.py::test_python_interpreter_is_unchanged
+========================= 1 failed, 5 passed in 3.89s =========================
+exit=1
+RESULT M1.13: KILLED
+
+### BASELINE (restored tree, HEAD dce489d): paired tests src/hooks/tests/test_hook_interpreter.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+......                                                                   [100%]
+============================== 6 passed in 3.71s ==============================
+exit=0
+RESULT BASELINE: GREEN
+

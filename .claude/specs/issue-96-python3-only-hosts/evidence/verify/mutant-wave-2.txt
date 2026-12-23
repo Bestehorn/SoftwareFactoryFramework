@@ -1,0 +1,1414 @@
+### BASELINE (restored tree, HEAD dce489d): paired tests src/hooks/tests/test_dispatcher.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 17.87s =============================
+exit=0
+RESULT BASELINE: GREEN
+
+### MUTANT M2.1: the step-aside dropped (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..................F..                                                    [100%]
+================================== FAILURES ===================================
+______________ test_a_per_host_entry_steps_aside_on_a_both_path _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:968: in test_a_per_host_entry_steps_aside_on_a_both_path
+    assert (stepped.returncode, stepped.stdout, stepped.stderr) == (0, "", ""), (
+E   AssertionError: exit 2: spec-tdd-gate: 'git commit --no-verify'/-n is forbidden. The pre-commit hook is lint + security only and takes about a second � there is nothing to save by skipping it, and a bypass is how a secret or a lint regression reaches the remote. Fix the reported issue instead.
+E     
+E   assert (2, '', 'spec...e instead.\n') == (0, '', '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_a_per_host_entry_steps_aside_on_a_both_path
+======================== 1 failed, 20 passed in 16.92s ========================
+exit=1
+RESULT M2.1: KILLED
+
+### MUTANT M2.2: the step-aside unconditional (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.................F..F                                                    [100%]
+================================== FAILURES ===================================
+_____________ test_a_python3_only_path_starts_the_per_host_entry ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:944: in test_a_python3_only_path_starts_the_per_host_entry
+    assert blocked.returncode == 2 and "forbidden" in blocked.stderr, f"exit {blocked.returncode}: {blocked.stderr}"
+E   AssertionError: exit 0: 
+E   assert (0 == 2)
+E    +  where 0 = CompletedProcess(args=['D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-269\\popen-gw0\\path-python3...sfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use', '--per-host'], returncode=0, stdout='', stderr='').returncode
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:982: in test_the_selftest_judges_the_per_host_record
+    assert _mark(lines=lines, label=LABEL_BLOCKS) == "PASS", report
+E   AssertionError: exit 1
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       FAIL  SessionStart injects the contract
+E             
+E       FAIL  SessionStart writes a decision-log line
+E             []
+E       FAIL  PreToolUse blocks `git commit --no-verify`
+E             exit 0
+E       FAIL  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E             exit 0 
+E       FAIL  PreToolUse refuses a foreground `sleep 300` poll
+E             exit 0 
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       FAIL  Stop refuses a run recording unfinished work
+E             exit 0 
+E       FAIL  StopFailure exits 0 and queues a resume for unfinished work
+E             exit 0 request=False 
+E       FAIL  Stop refuses a turn that ends to wait for a notification
+E             exit 0 
+E       FAIL  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E             prose exit 0, block exit 0 
+E       FAIL  the registered hooks start on this host
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-269\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E               PreToolUse: no per-host entry
+E               SessionStart: no per-host entry
+E               Stop: no per-host entry
+E               StopFailure: no per-host entry
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-269\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 7 passed, 10 failed, 1 warning(s)
+E     
+E   assert 'FAIL' == 'PASS'
+E     
+E     [0m[91m- PASS[39;49;00m[90m[39;49;00m
+E     [92m+ FAIL[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_a_python3_only_path_starts_the_per_host_entry
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 2 failed, 19 passed in 9.97s =========================
+exit=1
+RESULT M2.2: KILLED
+
+### MUTANT M2.3: the step-aside looks python up itself (shutil.which) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+................F....                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_only_the_resolver_looks_an_interpreter_up ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:667: in test_only_the_resolver_looks_an_interpreter_up
+    assert not found, f"only hooklib.hook_interpreter may look an interpreter up on PATH; found {found}"
+E   AssertionError: only hooklib.hook_interpreter may look an interpreter up on PATH; found ['hooks.py:835:15 in _steps_aside']
+E   assert not ['hooks.py:835:15 in _steps_aside']
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_only_the_resolver_looks_an_interpreter_up
+======================== 1 failed, 20 passed in 17.13s ========================
+exit=1
+RESULT M2.3: KILLED
+
+### MUTANT M2.4: registration_block(interpreter='python') differs from the shared block (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..........F..........                                                    [100%]
+================================== FAILURES ===================================
+_________ test_the_per_host_block_differs_only_by_command_and_marker __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:691: in test_the_per_host_block_differs_only_by_command_and_marker
+    assert hooks.registration_block(interpreter="python") == hooks.registration_block()
+E   assert '{\n  "hooks"...  ]\n  }\n}\n' == '{\n  "hooks"...  ]\n  }\n}\n'
+E     
+E     Skipping 483 identical leading characters in diff, use -v to show
+E     [0m[91m- ion-start"[39;49;00m[90m[39;49;00m
+E     [92m+ ion-start",[39;49;00m[90m[39;49;00m
+E     ?           +[90m[39;49;00m
+E     [92m+               "--per-host"[39;49;00m[90m[39;49;00m
+E     [90m [39;49;00m             ],[90m[39;49;00m...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_per_host_block_differs_only_by_command_and_marker
+======================== 1 failed, 20 passed in 16.88s ========================
+exit=1
+RESULT M2.4: KILLED
+
+### MUTANT M2.5: PER_HOST_MARKER placed before the event (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..........FFF....FF.F                                                    [100%]
+================================== FAILURES ===================================
+_________ test_the_per_host_block_differs_only_by_command_and_marker __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:700: in test_the_per_host_block_differs_only_by_command_and_marker
+    assert per_host[key] == [_as_per_host(entry=shared[key][0], interpreter=PER_HOST_NAME)], key
+E   AssertionError: SessionStart
+E   assert [{'hooks': [{...meout': 30}]}] == [{'hooks': [{...meout': 30}]}]
+E     
+E     At index 0 diff: [0m{[33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mtype[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mpython3[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33margs[39;49;00m[33m'[39;49;00m: [[33m'[39;49;00m[33m-I[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m-X[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mutf8[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m-c[39;49;00m[33m'...
+E     
+E     ...Full output truncated, use '-vv' to show
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:747: in _check_writes_then_removes
+    _assert_a_second_run_changes_nothing(project=project, interpreter=python3, local=local, monkeypatch=monkeypatch)
+src\hooks\tests\test_dispatcher.py:727: in _assert_a_second_run_changes_nothing
+    assert spy.calls == 0, f"a second run with the answer `{interpreter.name}` wrote the file again"
+E   AssertionError: a second run with the answer `python3` wrote the file again
+E   assert 1 == 0
+E    +  where 1 = <test_dispatcher._WriteSpy object at 0x000002706A77D7F0>.calls
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:826: in _check_per_host_drift
+    assert ok, f"equal: {report}"
+E   AssertionError: equal: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-272\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E       PreToolUse: no per-host entry
+E       SessionStart: no per-host entry
+E       Stop: no per-host entry
+E       StopFailure: no per-host entry
+E     
+E   assert False
+_____________ test_a_python3_only_path_starts_the_per_host_entry ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:942: in test_a_python3_only_path_starts_the_per_host_entry
+    assert len(per_host) == 1 and per_host[0][FIELD_COMMAND] == PER_HOST_NAME, per_host
+E   AssertionError: []
+E   assert (0 == 1)
+E    +  where 0 = len([])
+______________ test_a_per_host_entry_steps_aside_on_a_both_path _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:968: in test_a_per_host_entry_steps_aside_on_a_both_path
+    assert (stepped.returncode, stepped.stdout, stepped.stderr) == (0, "", ""), (
+E   AssertionError: exit 2: hooks.py: unknown event '--per-host' (expected session-start | pre-tool-use | post-tool-use | stop | stop-failure | selftest | registration | registration --check | registration --local | interpreter | version)
+E     
+E   assert (2, '', 'hook...| version)\n') == (0, '', '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:988: in test_the_selftest_judges_the_per_host_record
+    assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", report
+E   AssertionError: exit 1
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       FAIL  the registered hooks start on this host
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-272\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E               PreToolUse: no per-host entry
+E               SessionStart: no per-host entry
+E               Stop: no per-host entry
+E               StopFailure: no per-host entry
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-272\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 16 passed, 1 failed, 1 warning(s)
+E     
+E   assert 'FAIL' == 'PASS'
+E     
+E     [0m[91m- PASS[39;49;00m[90m[39;49;00m
+E     [92m+ FAIL[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_per_host_block_differs_only_by_command_and_marker
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+FAILED src\hooks\tests\test_dispatcher.py::test_a_python3_only_path_starts_the_per_host_entry
+FAILED src\hooks\tests\test_dispatcher.py::test_a_per_host_entry_steps_aside_on_a_both_path
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 6 failed, 15 passed in 12.95s ========================
+exit=1
+RESULT M2.5: KILLED
+
+### MUTANT M2.6: PER_HOST_MARKER value changed (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..........FFF....F...                                                    [100%]
+================================== FAILURES ===================================
+_________ test_the_per_host_block_differs_only_by_command_and_marker __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:689: in test_the_per_host_block_differs_only_by_command_and_marker
+    assert hooks.PER_HOST_MARKER == MARKER
+E   AssertionError: assert '--host-local' == '--per-host'
+E     
+E     [0m[91m- --per-host[39;49;00m[90m[39;49;00m
+E     [92m+ --host-local[39;49;00m[90m[39;49;00m
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:751: in _check_writes_then_removes
+    assert _is_per_host_hook(hook=written[FIELD_HOOKS][PRE_TOOL_USE][-1][FIELD_HOOKS][0]), written
+E   AssertionError: {'env': {'TMPDIR': '/scratch/tmp/os-temp', 'TEMP': '/scratch/tmp/os-temp', 'TMP': '/scratch/tmp/os-temp'}, 'permission...meout': 60}]}], 'StopFailure': [{'hooks': [{'type': 'command', 'command': 'python3', 'args': [...], 'timeout': 30}]}]}}
+E   assert False
+E    +  where False = _is_per_host_hook(hook={'type': 'command', 'command': 'python3', 'args': ['-I', '-X', 'utf8', '-c', "import os,sys,runpy;p=os.path.join(os.en...rgv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use', ...], 'timeout': 60})
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:831: in _check_per_host_drift
+    assert stale, data
+E   AssertionError: {'hooks': {'SessionStart': [{'hooks': [{'type': 'command', 'command': 'python3', 'args': [...], 'timeout': 30}]}], 'Pr...meout': 60}]}], 'StopFailure': [{'hooks': [{'type': 'command', 'command': 'python3', 'args': [...], 'timeout': 30}]}]}}
+E   assert []
+_____________ test_a_python3_only_path_starts_the_per_host_entry ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:942: in test_a_python3_only_path_starts_the_per_host_entry
+    assert len(per_host) == 1 and per_host[0][FIELD_COMMAND] == PER_HOST_NAME, per_host
+E   AssertionError: []
+E   assert (0 == 1)
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_per_host_block_differs_only_by_command_and_marker
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+FAILED src\hooks\tests\test_dispatcher.py::test_a_python3_only_path_starts_the_per_host_entry
+======================== 4 failed, 17 passed in 17.61s ========================
+exit=1
+RESULT M2.6: KILLED
+
+### MUTANT M2.7: _is_per_host_hook ignores the marker (removes shared/pasted hooks too) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:745: in _check_writes_then_removes
+    assert written == expected, "AC-1.1/AC-1.5: one per-host entry per event appended, everything else as it was"
+E   AssertionError: AC-1.1/AC-1.5: one per-host entry per event appended, everything else as it was
+E   assert {'env': {'TMP...out': 30}]}]}} == {'env': {'TMP...out': 30}]}]}}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: {[33m'[39;49;00m[33mPreToolUse[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mmatcher[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mWrite|Edit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mtype[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mpython[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 16.40s ========================
+exit=1
+RESULT M2.7: KILLED
+
+### MUTANT M2.8: _is_per_host_hook ignores the launcher (removes a project hook ending with the marker) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 17.43s =============================
+exit=0
+RESULT M2.8: SURVIVED
+
+### MUTANT M2.9: an entry the removal empties is kept (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:747: in _check_writes_then_removes
+    _assert_a_second_run_changes_nothing(project=project, interpreter=python3, local=local, monkeypatch=monkeypatch)
+src\hooks\tests\test_dispatcher.py:727: in _assert_a_second_run_changes_nothing
+    assert spy.calls == 0, f"a second run with the answer `{interpreter.name}` wrote the file again"
+E   AssertionError: a second run with the answer `python3` wrote the file again
+E   assert 1 == 0
+E    +  where 1 = <test_dispatcher._WriteSpy object at 0x000001891B24CD70>.calls
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 16.30s ========================
+exit=1
+RESULT M2.9: KILLED
+
+### MUTANT M2.10: an event array the removal empties is kept (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:758: in _check_writes_then_removes
+    assert json.loads(local.read_text(encoding="utf-8")) == kept, "AC-2.2: only the per-host hooks are removed"
+E   AssertionError: AC-2.2: only the per-host hooks are removed
+E   assert {'env': {'TMP...Failure': []}} == {'env': {'TMP...out': 10}]}]}}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: {[33m'[39;49;00m[33mPreToolUse[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mmatcher[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mWrite|Edit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mtype[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mpython[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 16.78s ========================
+exit=1
+RESULT M2.10: KILLED
+
+### MUTANT M2.11: a hooks object the removal empties is kept (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 16.60s =============================
+exit=0
+RESULT M2.11: SURVIVED
+
+### MUTANT M2.12: an entry that is not an object, or whose hooks is not an array, is dropped (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 16.90s =============================
+exit=0
+RESULT M2.12: SURVIVED
+
+### MUTANT M2.13: a local settings file holding a list is accepted (overwritten) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:812: in test_local_registration_writes_removes_and_preserves
+    _check_rejections(project=_project(tmp_path / "rejected"), answers=(python3, python))
+src\hooks\tests\test_dispatcher.py:770: in _check_rejections
+    assert code == 2 and LOCAL_SETTINGS in message, f"{kind} ({answer.name}): exit {code}: {message}"
+E   AssertionError: a list (python3): exit 0: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-280\popen-gw0\test_local_registration_writes0\rejected\.claude\settings.local.json: recorded for the hook interpreter `python3`: added a per-host entry to SessionStart, PreToolUse, Stop, StopFailure
+E     
+E   assert (0 == 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 17.23s ========================
+exit=1
+RESULT M2.13: KILLED
+
+### MUTANT M2.14: a hooks array is accepted (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:812: in test_local_registration_writes_removes_and_preserves
+    _check_rejections(project=_project(tmp_path / "rejected"), answers=(python3, python))
+src\hooks\tests\test_dispatcher.py:769: in _check_rejections
+    code, message = hooks.local_registration(project_dir=project, interpreter=answer)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooks.py:701: in local_registration
+    added = _add_per_host_entries(settings=updated, name=interpreter.name)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooks.py:678: in _add_per_host_entries
+    hooks_object.setdefault(key, []).extend(entries)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'setdefault'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 16.30s ========================
+exit=1
+RESULT M2.14: KILLED
+
+### MUTANT M2.15: an event object is accepted (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:812: in test_local_registration_writes_removes_and_preserves
+    _check_rejections(project=_project(tmp_path / "rejected"), answers=(python3, python))
+src\hooks\tests\test_dispatcher.py:770: in _check_rejections
+    assert code == 2 and LOCAL_SETTINGS in message, f"{kind} ({answer.name}): exit {code}: {message}"
+E   AssertionError: an event object (python3): exit 0: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-282\popen-gw0\test_local_registration_writes0\rejected\.claude\settings.local.json: recorded for the hook interpreter `python3`: added a per-host entry to SessionStart, PreToolUse, Stop, StopFailure
+E     
+E   assert (0 == 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 17.07s ========================
+exit=1
+RESULT M2.15: KILLED
+
+### MUTANT M2.16: unreadable JSON is accepted (overwritten) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:812: in test_local_registration_writes_removes_and_preserves
+    _check_rejections(project=_project(tmp_path / "rejected"), answers=(python3, python))
+src\hooks\tests\test_dispatcher.py:770: in _check_rejections
+    assert code == 2 and LOCAL_SETTINGS in message, f"{kind} ({answer.name}): exit {code}: {message}"
+E   AssertionError: unreadable JSON (python3): exit 0: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-283\popen-gw0\test_local_registration_writes0\rejected\.claude\settings.local.json: recorded for the hook interpreter `python3`: added a per-host entry to SessionStart, PreToolUse, Stop, StopFailure
+E     
+E   assert (0 == 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 17.24s ========================
+exit=1
+RESULT M2.16: KILLED
+
+### MUTANT M2.17: the file is written even when nothing changed (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:747: in _check_writes_then_removes
+    _assert_a_second_run_changes_nothing(project=project, interpreter=python3, local=local, monkeypatch=monkeypatch)
+src\hooks\tests\test_dispatcher.py:727: in _assert_a_second_run_changes_nothing
+    assert spy.calls == 0, f"a second run with the answer `{interpreter.name}` wrote the file again"
+E   AssertionError: a second run with the answer `python3` wrote the file again
+E   assert 1 == 0
+E    +  where 1 = <test_dispatcher._WriteSpy object at 0x0000021A23FACD70>.calls
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 17.45s ========================
+exit=1
+RESULT M2.17: KILLED
+
+### MUTANT M2.18: a failed write exits 0 (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:813: in test_local_registration_writes_removes_and_preserves
+    _check_failed_write(project=_project(tmp_path / "unwritable"), python3=python3, monkeypatch=monkeypatch)
+src\hooks\tests\test_dispatcher.py:781: in _check_failed_write
+    assert code == 2 and LOCAL_SETTINGS in message, f"a failed write: exit {code}: {message}"
+E   AssertionError: a failed write: exit 0: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-285\popen-gw0\test_local_registration_writes0\unwritable\.claude\settings.local.json: the write failed; the file is as it was
+E     
+E   assert (0 == 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 16.65s ========================
+exit=1
+RESULT M2.18: KILLED
+
+### MUTANT M2.19: a shared host gets entries appended (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F.........                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:758: in _check_writes_then_removes
+    assert json.loads(local.read_text(encoding="utf-8")) == kept, "AC-2.2: only the per-host hooks are removed"
+E   AssertionError: AC-2.2: only the per-host hooks are removed
+E   assert {'env': {'TMP...out': 30}]}]}} == {'env': {'TMP...out': 10}]}]}}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: {[33m'[39;49;00m[33mPreToolUse[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mmatcher[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mWrite|Edit[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mtype[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mpython[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+======================== 1 failed, 20 passed in 18.97s ========================
+exit=1
+RESULT M2.19: KILLED
+
+### MUTANT M2.20: per_host_check accepts a stale entry (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+............F........                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:835: in _check_per_host_drift
+    assert not ok and REMEDY.format(name=PER_HOST_NAME) in report, f"stale: {report}"
+E   AssertionError: stale: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-287\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: the per-host hook entries equal what `python3 .claude/hooks/hooks.py registration --local` writes
+E     
+E   assert (not True)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+======================== 1 failed, 20 passed in 16.99s ========================
+exit=1
+RESULT M2.20: KILLED
+
+### MUTANT M2.21: per_host_check accepts per-host entries on a shared host (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+............F........                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:828: in _check_per_host_drift
+    assert not ok and REMEDY.format(name=SHARED_NAME) in report, f"present on a shared host: {report}"
+E   AssertionError: present on a shared host: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-288\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: no per-host hook entry, as the hook interpreter `python` needs
+E     
+E   assert (not True)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+======================== 1 failed, 20 passed in 16.77s ========================
+exit=1
+RESULT M2.21: KILLED
+
+### MUTANT M2.22: per_host_check accepts a missing entry (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+............F.......F                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:820: in _check_per_host_drift
+    assert not ok and REMEDY.format(name=PER_HOST_NAME) in report and LOCAL_SETTINGS in report, f"missing: {report}"
+E   AssertionError: missing: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-289\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: the per-host hook entries equal what `python3 .claude/hooks/hooks.py registration --local` writes
+E     
+E   assert (not True)
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:984: in test_the_selftest_judges_the_per_host_record
+    assert mark == "FAIL" and "registration --local" in detail, report
+E   AssertionError: exit 0
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       PASS  the registered hooks start on this host
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-289\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 17 passed, 0 failed, 1 warning(s)
+E     
+E   assert ('PASS' == 'FAIL'
+E     
+E     [0m[91m- FAIL[39;49;00m[90m[39;49;00m
+E     [92m+ PASS[39;49;00m[90m[39;49;00m)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 2 failed, 19 passed in 9.71s =========================
+exit=1
+RESULT M2.22: KILLED
+
+### MUTANT M2.23: per_host_check accepts duplicate per-host hooks (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 16.59s =============================
+exit=0
+RESULT M2.23: SURVIVED
+
+### MUTANT M2.24: per_host_check passes a malformed local settings file (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 16.61s =============================
+exit=0
+RESULT M2.24: SURVIVED
+
+### MUTANT M2.25: --check does not turn 0 into 1 on a per-host failure (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+............F........                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:869: in test_registration_check_reports_per_host_drift
+    _check_the_check_command(
+src\hooks\tests\test_dispatcher.py:845: in _check_the_check_command
+    assert code == 1 and "registration --local" in out + err, f"python3, no per-host entries: exit {code}: {out}{err}"
+E   AssertionError: python3, no per-host entries: exit 0: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-292\popen-gw0\test_registration_check_report0\checked\.claude\settings.json: the framework's hook entries equal `hooks.py registration`
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-292\popen-gw0\test_registration_check_report0\checked\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E       PreToolUse: no per-host entry
+E       SessionStart: no per-host entry
+E       Stop: no per-host entry
+E       StopFailure: no per-host entry
+E     
+E   assert (0 == 1)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+======================== 1 failed, 20 passed in 16.67s ========================
+exit=1
+RESULT M2.25: KILLED
+
+### MUTANT M2.26: --check passes when the resolver raises (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 16.79s =============================
+exit=0
+RESULT M2.26: SURVIVED
+
+### MUTANT M2.27: --check without the library fails (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..............F......                                                    [100%]
+================================== FAILURES ===================================
+____________ test_without_the_library_the_per_host_commands_refuse ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:921: in test_without_the_library_the_per_host_commands_refuse
+    assert code == 0 and "per-host" in out + err and "not checked" in out + err, f"--check: exit {code}: {out}{err}"
+E   AssertionError: --check: exit 1: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-294\popen-gw0\test_without_the_library_the_p0\project\.claude\settings.json: the framework's hook entries equal `hooks.py registration`
+E     per-host registration: not checked � the hook library cannot be loaded (ImportError: hooklib.py is truncated (set by the test))
+E     
+E   assert (1 == 0)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_without_the_library_the_per_host_commands_refuse
+======================== 1 failed, 20 passed in 17.24s ========================
+exit=1
+RESULT M2.27: KILLED
+
+### MUTANT M2.28: --local exits 0 on a resolver error (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+...........F..F......                                                    [100%]
+================================== FAILURES ===================================
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:814: in test_local_registration_writes_removes_and_preserves
+    _check_resolver_error(project=_project(tmp_path / "unresolved"), monkeypatch=monkeypatch, capsys=capsys)
+src\hooks\tests\test_dispatcher.py:790: in _check_resolver_error
+    assert code == 2, f"a resolver error: exit {code}: {out}{err}"
+E   AssertionError: a resolver error: exit 0: hooks.py registration --local: neither python nor python3 resolves to an executable on PATH (raised by the test's resolver); nothing written
+E     
+E   assert 0 == 2
+____________ test_without_the_library_the_per_host_commands_refuse ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:917: in test_without_the_library_the_per_host_commands_refuse
+    assert code == 2 and LIB_ERROR_TEXT in out + err, f"{' '.join(argv)}: exit {code}: {out}{err}"
+E   AssertionError: hooks.py registration --local: exit 0: hooks.py registration --local: the hook library cannot be loaded (ImportError: hooklib.py is truncated (set by the test)); nothing written
+E     
+E   assert (0 == 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+FAILED src\hooks\tests\test_dispatcher.py::test_without_the_library_the_per_host_commands_refuse
+======================== 2 failed, 19 passed in 16.76s ========================
+exit=1
+RESULT M2.28: KILLED
+
+### MUTANT M2.29: interpreter prints the name only (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.............F.......                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_a_host_without_an_interpreter_is_reported ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:902: in test_a_host_without_an_interpreter_is_reported
+    assert code == 0 and out.strip() == f"{PER_HOST_NAME} {PYTHON3_PATH}", f"a fixed answer: exit {code}: {out}{err}"
+E   AssertionError: a fixed answer: exit 0: python3
+E     
+E   assert (0 == 0 and 'python3' == 'python3 /opt...n/bin/python3'
+E     
+E     [0m[91m- python3 /opt/python/bin/python3[39;49;00m[90m[39;49;00m
+E     [92m+ python3[39;49;00m[90m[39;49;00m)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_a_host_without_an_interpreter_is_reported
+======================== 1 failed, 20 passed in 16.48s ========================
+exit=1
+RESULT M2.29: KILLED
+
+### MUTANT M2.30: interpreter exits 0 on a resolver error (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.............FF......                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_a_host_without_an_interpreter_is_reported ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:898: in test_a_host_without_an_interpreter_is_reported
+    assert code == 2 and NOT_FOUND in err, f"no interpreter: exit {code}: {out}{err}"
+E   AssertionError: no interpreter: exit 0: hooks.py interpreter: neither python nor python3 resolves to an executable on PATH (raised by the test's resolver)
+E     
+E   assert (0 == 2)
+____________ test_without_the_library_the_per_host_commands_refuse ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:917: in test_without_the_library_the_per_host_commands_refuse
+    assert code == 2 and LIB_ERROR_TEXT in out + err, f"{' '.join(argv)}: exit {code}: {out}{err}"
+E   AssertionError: hooks.py interpreter: exit 0: hooks.py interpreter: the hook library cannot be loaded (ImportError: hooklib.py is truncated (set by the test))
+E     
+E   assert (0 == 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_a_host_without_an_interpreter_is_reported
+FAILED src\hooks\tests\test_dispatcher.py::test_without_the_library_the_per_host_commands_refuse
+======================== 2 failed, 19 passed in 17.06s ========================
+exit=1
+RESULT M2.30: KILLED
+
+### MUTANT M2.31: the self-test resolves as before (which python or python3, named python) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..............F...F.F                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_only_the_resolver_looks_an_interpreter_up ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:667: in test_only_the_resolver_looks_an_interpreter_up
+    assert not found, f"only hooklib.hook_interpreter may look an interpreter up on PATH; found {found}"
+E   AssertionError: only hooklib.hook_interpreter may look an interpreter up on PATH; found ['hooks.py:981:62 in _selftest_checks', 'hooks.py:981:88 in _selftest_checks']
+E   assert not ['hooks.py:981:62 in _selftest_checks', 'hooks.py:981:88 in _selftest_checks']
+_______________ test_a_host_without_an_interpreter_is_reported ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:892: in test_a_host_without_an_interpreter_is_reported
+    assert label in lines, f"no `{label}` line in {[line[0] for line in results]}"
+E   AssertionError: no `the hook interpreter `python or python3` resolves on PATH` line in ['hooklib.py imports', 'the hook interpreter `python` resolves on PATH', 'the hook interpreter `python` is a working interpreter', 'a MISSING dispatcher fails open (exit 0), not as a block', 'SessionStart exits 0', 'SessionStart injects the contract', 'SessionStart writes a decision-log line', 'PreToolUse blocks `git commit --no-verify`', 'PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8', 'PreToolUse refuses a foreground `sleep 300` poll', 'PreToolUse allows the same wait as a background task', 'PreToolUse leaves a non-shell tool to its own gates', 'Stop refuses a run recording unfinished work', 'StopFailure exits 0 and queues a resume for unfinished work', 'Stop refuses a turn that ends to wait for a notification', 'Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does']
+E   assert 'the hook interpreter `python or python3` resolves on PATH' in {'hooklib.py imports': ('hooklib.py imports', True, 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\...ils open (exit 0), not as a block': ('a MISSING dispatcher fails open (exit 0), not as a block', True, 'exit 0 '), ...}
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:981: in test_the_selftest_judges_the_per_host_record
+    _assert_interpreter_lines(lines=lines, name=PER_HOST_NAME, report=report)
+src\hooks\tests\test_dispatcher.py:393: in _assert_interpreter_lines
+    assert found == expected, f"the interpreter lines must name `{name}`; got {found}\n{report}"
+E   AssertionError: the interpreter lines must name `python3`; got ['the hook interpreter `python` resolves on PATH', 'the hook interpreter `python` is a working interpreter']
+E     exit 0
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python` resolves on PATH
+E       PASS  the hook interpreter `python` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       PASS  the registered hooks start on this host
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-298\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 17 passed, 0 failed, 1 warning(s)
+E     
+E   assert ['the hook in... interpreter'] == ['the hook in... interpreter']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mthe hook interpreter `python` resolves on PATH[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mthe hook interpreter `python3` resolves on PATH[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_only_the_resolver_looks_an_interpreter_up
+FAILED src\hooks\tests\test_dispatcher.py::test_a_host_without_an_interpreter_is_reported
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 3 failed, 18 passed in 11.01s ========================
+exit=1
+RESULT M2.31: KILLED
+
+### MUTANT M2.32: the self-test spawns without the per-host marker (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 16.83s =============================
+exit=0
+RESULT M2.32: SURVIVED
+
+### MUTANT M2.33: the hooks-start line always PASS (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+....................F                                                    [100%]
+================================== FAILURES ===================================
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:984: in test_the_selftest_judges_the_per_host_record
+    assert mark == "FAIL" and "registration --local" in detail, report
+E   AssertionError: exit 0
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       PASS  the registered hooks start on this host
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-300\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 17 passed, 0 failed, 1 warning(s)
+E     
+E   assert ('PASS' == 'FAIL'
+E     
+E     [0m[91m- FAIL[39;49;00m[90m[39;49;00m
+E     [92m+ PASS[39;49;00m[90m[39;49;00m)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 1 failed, 20 passed in 9.55s =========================
+exit=1
+RESULT M2.33: KILLED
+
+### MUTANT M2.34: the hooks-start line omitted (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+....................F                                                    [100%]
+================================== FAILURES ===================================
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:984: in test_the_selftest_judges_the_per_host_record
+    assert mark == "FAIL" and "registration --local" in detail, report
+E   AssertionError: exit 0
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-301\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 16 passed, 0 failed, 1 warning(s)
+E     
+E   assert ('ABSENT' == 'FAIL'
+E     
+E     [0m[91m- FAIL[39;49;00m[90m[39;49;00m
+E     [92m+ ABSENT[39;49;00m[90m[39;49;00m)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 1 failed, 20 passed in 9.85s =========================
+exit=1
+RESULT M2.34: KILLED
+
+### MUTANT M2.35: the Store-alias remedy is never named (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.............F.......                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_a_host_without_an_interpreter_is_reported ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:895: in test_a_host_without_an_interpreter_is_reported
+    assert all(text in detail for text in present), f"{details}: {detail}"
+E   AssertionError: {'python': 'C:\\Users\\someone\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe', 'python3': None}: no python on PATH � exec-form registration cannot start
+E   assert False
+E    +  where False = all(<generator object test_a_host_without_an_interpreter_is_reported.<locals>.<genexpr> at 0x0000026EF0322A40>)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_a_host_without_an_interpreter_is_reported
+======================== 1 failed, 20 passed in 17.01s ========================
+exit=1
+RESULT M2.35: KILLED
+
+### MUTANT M2.36: _launch_event reads the last argument (as before) (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 18.37s =============================
+exit=0
+RESULT M2.36: SURVIVED
+
+### MUTANT M2.37: _per_host_entries drops the matcher (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+............F.......F                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:826: in _check_per_host_drift
+    assert ok, f"equal: {report}"
+E   AssertionError: equal: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-304\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E       PreToolUse: matcher is None; `registration --local` writes 'Bash|executeBash|execute_bash|execute_cmd|mcp__ccd_session_mgmt__archive_session|shell'
+E     
+E   assert False
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:988: in test_the_selftest_judges_the_per_host_record
+    assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", report
+E   AssertionError: exit 1
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       FAIL  the registered hooks start on this host
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-304\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E               PreToolUse: matcher is None; `registration --local` writes 'Bash|executeBash|execute_bash|execute_cmd|mcp__ccd_session_mgmt__archive_session|shell'
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-304\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 16 passed, 1 failed, 1 warning(s)
+E     
+E   assert 'FAIL' == 'PASS'
+E     
+E     [0m[91m- PASS[39;49;00m[90m[39;49;00m
+E     [92m+ FAIL[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 2 failed, 19 passed in 15.64s ========================
+exit=1
+RESULT M2.37: KILLED
+
+### MUTANT M2.38: the per-host block names python (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+..........FFF....FF.F                                                    [100%]
+================================== FAILURES ===================================
+_________ test_the_per_host_block_differs_only_by_command_and_marker __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:700: in test_the_per_host_block_differs_only_by_command_and_marker
+    assert per_host[key] == [_as_per_host(entry=shared[key][0], interpreter=PER_HOST_NAME)], key
+E   AssertionError: SessionStart
+E   assert [{'hooks': [{...meout': 30}]}] == [{'hooks': [{...meout': 30}]}]
+E     
+E     At index 0 diff: [0m{[33m'[39;49;00m[33mhooks[39;49;00m[33m'[39;49;00m: [{[33m'[39;49;00m[33mtype[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcommand[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mpython[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33margs[39;49;00m[33m'[39;49;00m: [[33m'[39;49;00m[33m-I[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m-X[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mutf8[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m-c[39;49;00m[33m'...
+E     
+E     ...Full output truncated, use '-vv' to show
+____________ test_local_registration_writes_removes_and_preserves _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:805: in test_local_registration_writes_removes_and_preserves
+    _check_writes_then_removes(
+src\hooks\tests\test_dispatcher.py:747: in _check_writes_then_removes
+    _assert_a_second_run_changes_nothing(project=project, interpreter=python3, local=local, monkeypatch=monkeypatch)
+src\hooks\tests\test_dispatcher.py:727: in _assert_a_second_run_changes_nothing
+    assert spy.calls == 0, f"a second run with the answer `{interpreter.name}` wrote the file again"
+E   AssertionError: a second run with the answer `python3` wrote the file again
+E   assert 1 == 0
+E    +  where 1 = <test_dispatcher._WriteSpy object at 0x0000028A832CD7F0>.calls
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:826: in _check_per_host_drift
+    assert ok, f"equal: {report}"
+E   AssertionError: equal: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-305\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E       PreToolUse: no per-host entry
+E       SessionStart: no per-host entry
+E       Stop: no per-host entry
+E       StopFailure: no per-host entry
+E     
+E   assert False
+_____________ test_a_python3_only_path_starts_the_per_host_entry ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:942: in test_a_python3_only_path_starts_the_per_host_entry
+    assert len(per_host) == 1 and per_host[0][FIELD_COMMAND] == PER_HOST_NAME, per_host
+E   AssertionError: []
+E   assert (0 == 1)
+E    +  where 0 = len([])
+______________ test_a_per_host_entry_steps_aside_on_a_both_path _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:968: in test_a_per_host_entry_steps_aside_on_a_both_path
+    assert (stepped.returncode, stepped.stdout, stepped.stderr) == (0, "", ""), (
+E   AssertionError: exit 2: spec-tdd-gate: 'git commit --no-verify'/-n is forbidden. The pre-commit hook is lint + security only and takes about a second � there is nothing to save by skipping it, and a bypass is how a secret or a lint regression reaches the remote. Fix the reported issue instead.
+E     
+E   assert (2, '', 'spec...e instead.\n') == (0, '', '')
+E     
+E     At index 0 diff: [0m[94m2[39;49;00m[90m[39;49;00m != [0m[94m0[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________ test_the_selftest_judges_the_per_host_record _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:988: in test_the_selftest_judges_the_per_host_record
+    assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", report
+E   AssertionError: exit 1
+E       PASS  hooklib.py imports
+E       PASS  the hook interpreter `python3` resolves on PATH
+E       PASS  the hook interpreter `python3` is a working interpreter
+E       PASS  a MISSING dispatcher fails open (exit 0), not as a block
+E       PASS  SessionStart exits 0
+E       PASS  SessionStart injects the contract
+E       PASS  SessionStart writes a decision-log line
+E       PASS  PreToolUse blocks `git commit --no-verify`
+E       PASS  PreToolUse reads a quoted, non-ASCII, lower-case command in UTF-8
+E       PASS  PreToolUse refuses a foreground `sleep 300` poll
+E       PASS  PreToolUse allows the same wait as a background task
+E       PASS  PreToolUse leaves a non-shell tool to its own gates
+E       PASS  Stop refuses a run recording unfinished work
+E       PASS  StopFailure exits 0 and queues a resume for unfinished work
+E       PASS  Stop refuses a turn that ends to wait for a notification
+E       PASS  Stop refuses a finished work run that does not end with its SESSION verdict, allows one that does
+E       FAIL  the registered hooks start on this host
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-305\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python3 .claude/hooks/hooks.py registration --local`:
+E               PreToolUse: no per-host entry
+E               SessionStart: no per-host entry
+E               Stop: no per-host entry
+E               StopFailure: no per-host entry
+E       WARN  settings.json registers exactly what `hooks.py registration` prints
+E             D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-305\popen-gw1\test_the_selftest_judges_the_p0\python3-host\.claude\settings.json: missing � paste the block `python .claude/hooks/hooks.py registration` prints
+E     hooks selftest (2026.10.26-python-6): 16 passed, 1 failed, 1 warning(s)
+E     
+E   assert 'FAIL' == 'PASS'
+E     
+E     [0m[91m- PASS[39;49;00m[90m[39;49;00m
+E     [92m+ FAIL[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_the_per_host_block_differs_only_by_command_and_marker
+FAILED src\hooks\tests\test_dispatcher.py::test_local_registration_writes_removes_and_preserves
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+FAILED src\hooks\tests\test_dispatcher.py::test_a_python3_only_path_starts_the_per_host_entry
+FAILED src\hooks\tests\test_dispatcher.py::test_a_per_host_entry_steps_aside_on_a_both_path
+FAILED src\hooks\tests\test_dispatcher.py::test_the_selftest_judges_the_per_host_record
+======================== 6 failed, 15 passed in 14.69s ========================
+exit=1
+RESULT M2.38: KILLED
+
+### MUTANT M2.39: the remedy names python whatever the interpreter (src/hooks/hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+............F........                                                    [100%]
+================================== FAILURES ===================================
+_______________ test_registration_check_reports_per_host_drift ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_dispatcher.py:868: in test_registration_check_reports_per_host_drift
+    _check_per_host_drift(project=_project(tmp_path / "judged"), python3=python3, python=python)
+src\hooks\tests\test_dispatcher.py:820: in _check_per_host_drift
+    assert not ok and REMEDY.format(name=PER_HOST_NAME) in report and LOCAL_SETTINGS in report, f"missing: {report}"
+E   AssertionError: missing: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-306\popen-gw0\test_registration_check_report0\judged\.claude\settings.local.json: the per-host hook entries differ from what this host needs (its hook interpreter is `python3`) � run `python .claude/hooks/hooks.py registration --local`:
+E       PreToolUse: no per-host entry
+E       SessionStart: no per-host entry
+E       Stop: no per-host entry
+E       StopFailure: no per-host entry
+E     
+E   assert (not False and 'python3 .claude/hooks/hooks.py registration --local' in 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-306\\popen-gw0\\test_registration_check_report0\\ju...e: no per-host entry\n  SessionStart: no per-host entry\n  Stop: no per-host entry\n  StopFailure: no per-host entry\n')
+E    +  where 'python3 .claude/hooks/hooks.py registration --local' = <built-in method format of str object at 0x0000023DCBB6D110>(name='python3')
+E    +    where <built-in method format of str object at 0x0000023DCBB6D110> = '{name} .claude/hooks/hooks.py registration --local'.format
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_dispatcher.py::test_registration_check_reports_per_host_drift
+======================== 1 failed, 20 passed in 18.91s ========================
+exit=1
+RESULT M2.39: KILLED
+
+### BASELINE (restored tree, HEAD dce489d): paired tests src/hooks/tests/test_dispatcher.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [21 items]
+
+.....................                                                    [100%]
+============================= 21 passed in 17.80s =============================
+exit=0
+RESULT BASELINE: GREEN
+

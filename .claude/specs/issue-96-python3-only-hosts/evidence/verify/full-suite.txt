@@ -1,0 +1,145 @@
+# whole-suite verdict: CI run 51255355982 for the issue-96 head
+# tree HEAD (git -C .claude/worktrees/issue-96 rev-parse HEAD):
+dce489d09a44ca27c6b2d347808707b25820fa53  (pragma: allowlist secret)
+# run head_sha (get-run 51255355982, field head_sha):
+dce489d09a44ca27c6b2d347808707b25820fa53  (pragma: allowlist secret)
+$ python scripts/github_wrapper.py wait-run 51255355982 --timeout-seconds 540
+{"run_id": 51255355982, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51255355982"}
+exit=0
+$ python scripts/github_wrapper.py get-jobs 51255355982
+158324334335   completed    success      forge-gitlab
+158324334692   completed    success      verify (lint)
+158324334753   completed    success      verify (tests)
+158324334775   completed    success      verify (types)
+158324334850   completed    success      verify (security)
+158324334887   completed    success      forge
+158326122590   completed    success      report
+exit=0
+$ python scripts/github_wrapper.py ci grep "run_tests:|platform linux|testpaths|workers \[| passed| skipped|SKIPPED|xfail|XFAIL|deselected|--- (RUN|PASS|FAIL)" 51255355982 --job "verify \(tests\)" --max-hits 50
+{
+  "hits": [
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 395,
+      "text": "--- RUN  tests/pytest: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 396,
+      "text": "run_tests: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python -m pytest -ra --tb=short --continue-on-collection-errors -n auto --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 398,
+      "text": "platform linux -- Python 3.10.22, pytest-9.2.0, pluggy-1.7.0",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 401,
+      "text": "testpaths: src/hooks/tests, src/payload/test, test",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 404,
+      "text": "4 workers [6200 items]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 495,
+      "text": "_______________ coverage: platform linux, python 3.10.22-final-0 _______________",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 768,
+      "text": "======================= 6200 passed in 165.97s (0:02:45) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 769,
+      "text": "--- PASS tests/pytest (167.1s, exit 0)",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 770,
+      "text": "--- RUN  tests/hook-suite: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 786,
+      "text": "1055 passed in 7.10s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 787,
+      "text": "--- PASS tests/hook-suite (7.4s, exit 0)",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51255355982,
+      "job_id": 158324334753,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 791,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0

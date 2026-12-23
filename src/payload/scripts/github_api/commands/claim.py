@@ -28,9 +28,11 @@ claim label's, and writes the fork handler's indented-JSON standard output:
   another claimer, or none, is refused, ``--force`` or not. With none, a claim made without one
   (``carries_legacy_claim``: the ``in-progress`` label or any assignee) is refused unless ``--force``; else
   ``issues/create-label`` creates the claim label, colour ``CLAIM_LABEL_COLOR``, and on any error re-reads it: naming
-  this claimer it was acquired (the create's answer was lost), naming another the race was lost (refused), absent the
-  create's error is raised. An acquired label is followed by the claim record comment (``issues/create-comment`` of
-  ``CLAIM_RECORD_FORMAT``, which ``registry.send`` marks once). Then ``issues/add-labels`` and
+  this claimer it was acquired (the create's answer was lost), naming another the race was lost (refused); absent
+  after a create that answered the name is taken (``422`` ``already_exists``), the race was lost to a create the read
+  does not show yet (refused, naming the claim label); absent otherwise the create's error is raised. An acquired
+  label is followed by the claim record comment (``issues/create-comment`` of ``CLAIM_RECORD_FORMAT``, which
+  ``registry.send`` marks once). Then ``issues/add-labels`` and
   ``issues/add-assignees``, each only when not yet satisfied; then a fresh ``issues/get`` and ``issues/get-label``
   that must show the label, the assignment and the claim label naming this claimer, else exit 1.
 - ``release-issue``: ``issues/get-label`` of the claim label, then ``issues/get``. A plain release resolves the
@@ -128,6 +130,12 @@ LABEL_SEPARATOR = ","
 CLAIM_LABEL_COLOR = "ededed"
 #: The status of a read or a retire that found no claim label.
 STATUS_NOT_FOUND = 404
+#: What ``issues/create-label`` answers when the name is taken (design D1): ``422`` with an ``errors[]`` entry whose
+#: ``code`` is ``already_exists`` (``rest/issues.md`` "Create a label").
+STATUS_UNPROCESSABLE = 422
+FIELD_ERRORS = "errors"
+FIELD_CODE = "code"
+ERROR_CODE_ALREADY_EXISTS = "already_exists"
 
 # ``claim-check``'s exit statuses, a contract with the claim-before-worktree gate: do not renumber them.
 EXIT_OK = 0
@@ -541,15 +549,45 @@ def _refuse_legacy_claim(*, args: argparse.Namespace, labels: List[str], assigne
     )
 
 
+def _names_taken(*, error: GitHubAPIError) -> bool:
+    """Whether a create error is GitHub's answer that the label's name is taken: ``422`` with an ``errors[]`` entry
+    whose ``code`` is ``already_exists``."""
+    if error.status_code != STATUS_UNPROCESSABLE or not isinstance(error.details, dict):
+        return False
+    entries = error.details.get(FIELD_ERRORS)
+    return isinstance(entries, list) and any(
+        isinstance(entry, dict) and entry.get(FIELD_CODE) == ERROR_CODE_ALREADY_EXISTS for entry in entries
+    )
+
+
+def _refuse_unreadable_taken_label(*, issue_number: int) -> GitHubAPIError:
+    """The refusal of a start whose create answered that the name is taken while the re-read cannot show the label
+    yet: another claimer's create landed a moment before, and the read does not reflect it. The holder is unknown, so
+    the refusal names the claim label and the re-run that reads it."""
+    name = claim_label_name(issue_number=issue_number)
+    return GitHubAPIError(
+        message=(
+            f"Issue #{issue_number} is claimed: creating its claim label {name} answered that the name already exists, "
+            f"but a re-read does not show the label yet, so its holder is unknown — not starting; only the refused "
+            f"create was sent. Run '{CMD_START_ISSUE} {issue_number}' again: it reads the label, and re-claims it if "
+            f"it names this claimer."
+        ),
+        details={FIELD_NUMBER: issue_number, KEY_CLAIM_LABEL: name},
+    )
+
+
 def _acquire_claim_label(*, transport: Transport, owner: str, repo: str, issue_number: int, claimer: Claimer) -> None:
     """Create the claim label for ``claimer`` (design D3 step 5). On any error, read it once more: naming ``claimer``
     it was acquired (the create's answer was lost); naming another claimer, or none, the race was lost and the start is
-    refused; absent, the create's own error is raised."""
+    refused; absent after a create that answered the name is taken, the race was lost to a create the read does not
+    show yet and the start is refused naming the label; absent otherwise, the create's own error is raised."""
     try:
         _create_claim_label(transport=transport, owner=owner, repo=repo, issue_number=issue_number, claimer=claimer)
     except GitHubAPIError as create_error:
         label = _read_claim_label(transport=transport, owner=owner, repo=repo, issue_number=issue_number)
         if label is None:
+            if _names_taken(error=create_error):
+                raise _refuse_unreadable_taken_label(issue_number=issue_number) from create_error
             raise create_error
         if label.holder != claimer:
             raise GitHubAPIError(

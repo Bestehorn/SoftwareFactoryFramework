@@ -1,0 +1,761 @@
+### BASELINE (restored tree, HEAD dce489d): paired tests test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+..............                                                           [100%]
+============================= 14 passed in 3.19s ==============================
+exit=0
+RESULT BASELINE: GREEN
+
+### MUTANT M3.1: KIRO_LAUNCHER path altered (src/hooks/kiro_hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.........F.F..                                                           [100%]
+================================== FAILURES ===================================
+_________ test_the_kiro_launcher_is_the_program_the_descriptors_carry _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:98: in test_the_kiro_launcher_is_the_program_the_descriptors_carry
+    assert kiro_hooks.KIRO_LAUNCHER == EXPECTED_KIRO_LAUNCHER
+E   assert "import os,sy...e='__main__')" == "import os,sy...e='__main__')"
+E     
+E     Skipping 51 identical leading characters in diff, use -v to show
+E     Skipping 98 identical trailing characters in diff, use -v to show
+E     [0m[91m- ro','hooks-bin','kir[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+E     [92m+ ro','hooks_bin','kir[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+__________ test_every_descriptor_hook_command_is_the_builders_string __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:113: in test_every_descriptor_hook_command_is_the_builders_string
+    assert not mismatches, "descriptor hook commands that are not kiro_command(<event>):\n" + "\n".join(mismatches)
+E   AssertionError: descriptor hook commands that are not kiro_command(<event>):
+E     dead-code-removal-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     doc-reviewer-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-housekeeping-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-intake-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     issue-work-orchestrator.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     product-management-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-conductor.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     spec-implementer.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-implementer.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks_bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E   assert not ['dead-code-removal-agent.json hooks.preToolUse:\n  carries \'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join...y\\\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\\\'__main__\\\')" preToolUse\'', ...]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_hook_commands.py::test_the_kiro_launcher_is_the_program_the_descriptors_carry
+FAILED test/test_kiro_hook_commands.py::test_every_descriptor_hook_command_is_the_builders_string
+======================== 2 failed, 12 passed in 3.22s =========================
+exit=1
+RESULT M3.1: KILLED
+
+### MUTANT M3.2: kiro_command drops the interpreter flags (src/hooks/kiro_hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.F.......F....                                                           [100%]
+================================== FAILURES ===================================
+_ test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:123: in test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+    assert command.startswith(SHARED_INTERPRETER + WORD_SEPARATOR + INTERPRETER_FLAGS + WORD_SEPARATOR), (
+E   AssertionError: agentSpawn: 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn' does not carry -I -X utf8 after the interpreter
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x000001D76C891C50>(((('python' + ' ') + '-I -X utf8') + ' '))
+E    +    where <built-in method startswith of str object at 0x000001D76C891C50> = 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'.startswith
+__________ test_every_descriptor_hook_command_is_the_builders_string __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:113: in test_every_descriptor_hook_command_is_the_builders_string
+    assert not mismatches, "descriptor hook commands that are not kiro_command(<event>):\n" + "\n".join(mismatches)
+E   AssertionError: descriptor hook commands that are not kiro_command(<event>):
+E     dead-code-removal-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     doc-reviewer-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-housekeeping-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-intake-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     issue-work-orchestrator.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     product-management-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-conductor.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     spec-implementer.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-implementer.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E   assert not ['dead-code-removal-agent.json hooks.preToolUse:\n  carries \'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join...y\\\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\\\'__main__\\\')" preToolUse\'', ...]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_hook_commands.py::test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+FAILED test/test_kiro_hook_commands.py::test_every_descriptor_hook_command_is_the_builders_string
+======================== 2 failed, 12 passed in 3.52s =========================
+exit=1
+RESULT M3.2: KILLED
+
+### MUTANT M3.3: kiro_command reverses the interpreter flags (src/hooks/kiro_hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.F.......F....                                                           [100%]
+================================== FAILURES ===================================
+_ test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:123: in test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+    assert command.startswith(SHARED_INTERPRETER + WORD_SEPARATOR + INTERPRETER_FLAGS + WORD_SEPARATOR), (
+E   AssertionError: agentSpawn: 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn' does not carry -I -X utf8 after the interpreter
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x000001E11E88E530>(((('python' + ' ') + '-I -X utf8') + ' '))
+E    +    where <built-in method startswith of str object at 0x000001E11E88E530> = 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'.startswith
+__________ test_every_descriptor_hook_command_is_the_builders_string __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:113: in test_every_descriptor_hook_command_is_the_builders_string
+    assert not mismatches, "descriptor hook commands that are not kiro_command(<event>):\n" + "\n".join(mismatches)
+E   AssertionError: descriptor hook commands that are not kiro_command(<event>):
+E     dead-code-removal-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     doc-reviewer-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-housekeeping-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-intake-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     issue-work-orchestrator.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     product-management-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-conductor.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     spec-implementer.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-implementer.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python utf8 -X -I -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E   assert not ['dead-code-removal-agent.json hooks.preToolUse:\n  carries \'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join...y\\\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\\\'__main__\\\')" preToolUse\'', ...]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_hook_commands.py::test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+FAILED test/test_kiro_hook_commands.py::test_every_descriptor_hook_command_is_the_builders_string
+======================== 2 failed, 12 passed in 3.31s =========================
+exit=1
+RESULT M3.3: KILLED
+
+### MUTANT M3.4: kiro_command defaults to python3 (src/hooks/kiro_hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.F.......F....                                                           [100%]
+================================== FAILURES ===================================
+_ test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:122: in test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+    assert command.startswith(SHARED_INTERPRETER + WORD_SEPARATOR), f"{event}: {command!r}"
+E   AssertionError: agentSpawn: 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x000001F7578BA530>(('python' + ' '))
+E    +    where <built-in method startswith of str object at 0x000001F7578BA530> = 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'.startswith
+__________ test_every_descriptor_hook_command_is_the_builders_string __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:113: in test_every_descriptor_hook_command_is_the_builders_string
+    assert not mismatches, "descriptor hook commands that are not kiro_command(<event>):\n" + "\n".join(mismatches)
+E   AssertionError: descriptor hook commands that are not kiro_command(<event>):
+E     dead-code-removal-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     doc-reviewer-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-housekeeping-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-intake-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     issue-work-orchestrator.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     issue-work-orchestrator.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     product-management-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-conductor.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E     spec-conductor.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E     spec-implementer.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E     spec-implementer.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder 'python3 -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E   assert not ['dead-code-removal-agent.json hooks.preToolUse:\n  carries \'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join...y\\\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\\\'__main__\\\')" preToolUse\'', ...]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_hook_commands.py::test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags
+FAILED test/test_kiro_hook_commands.py::test_every_descriptor_hook_command_is_the_builders_string
+======================== 2 failed, 12 passed in 3.15s =========================
+exit=1
+RESULT M3.4: KILLED
+
+### MUTANT M3.5: kiro_command leaves the launcher unquoted (src/hooks/kiro_hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+..........F...                                                           [100%]
+================================== FAILURES ===================================
+__________ test_every_descriptor_hook_command_is_the_builders_string __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_kiro_hook_commands.py:113: in test_every_descriptor_hook_command_is_the_builders_string
+    assert not mismatches, "descriptor hook commands that are not kiro_command(<event>):\n" + "\n".join(mismatches)
+E   AssertionError: descriptor hook commands that are not kiro_command(<event>):
+E     dead-code-removal-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     doc-reviewer-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     issue-housekeeping-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     issue-intake-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     issue-work-orchestrator.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') agentSpawn"
+E     issue-work-orchestrator.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     issue-work-orchestrator.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') stop"
+E     product-management-agent.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     spec-conductor.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') agentSpawn"
+E     spec-conductor.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E     spec-conductor.json hooks.stop:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" stop'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') stop"
+E     spec-implementer.json hooks.agentSpawn:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" agentSpawn'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') agentSpawn"
+E     spec-implementer.json hooks.preToolUse:
+E       carries 'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join(os.getcwd(),\'.kiro\',\'hooks-bin\',\'kiro_hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')" preToolUse'
+E       builder "python -I -X utf8 -c import os,sys,runpy;p=os.path.join(os.getcwd(),'.kiro','hooks-bin','kiro_hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__') preToolUse"
+E   assert not ['dead-code-removal-agent.json hooks.preToolUse:\n  carries \'python -I -X utf8 -c "import os,sys,runpy;p=os.path.join..._hooks.py\');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\') preToolUse"', ...]
+=========================== short test summary info ===========================
+FAILED test/test_kiro_hook_commands.py::test_every_descriptor_hook_command_is_the_builders_string
+======================== 1 failed, 13 passed in 3.05s =========================
+exit=1
+RESULT M3.5: KILLED
+
+### MUTANT M3.6: kiro_hooks docstring says `python` resolves on PATH again (src/hooks/kiro_hooks.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.............F                                                           [100%]
+================================== FAILURES ===================================
+____ test_no_text_says_python_resolves_everywhere[src/hooks/kiro_hooks.py] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:280: in test_no_text_says_python_resolves_everywhere
+    assert not hits, f"AC-4.3: {site} still says that `python` resolves on PATH everywhere: {hits}"
+E   AssertionError: AC-4.3: src/hooks/kiro_hooks.py still says that `python` resolves on PATH everywhere: ["src/hooks/kiro_hooks.py module docstring: '`python` resolves on PATH'"]
+E   assert not ["src/hooks/kiro_hooks.py module docstring: '`python` resolves on PATH'"]
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_no_text_says_python_resolves_everywhere[src/hooks/kiro_hooks.py]
+======================== 1 failed, 13 passed in 3.11s =========================
+exit=1
+RESULT M3.6: KILLED
+
+### MUTANT M3.7: hooklib docstring says it resolves on PATH on every machine again (src/hooks/hooklib.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.............F                                                           [100%]
+================================== FAILURES ===================================
+_____ test_no_text_says_python_resolves_everywhere[src/hooks/hooklib.py] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:280: in test_no_text_says_python_resolves_everywhere
+    assert not hits, f"AC-4.3: {site} still says that `python` resolves on PATH everywhere: {hits}"
+E   AssertionError: AC-4.3: src/hooks/hooklib.py still says that `python` resolves on PATH everywhere: ["src/hooks/hooklib.py module docstring: 'resolves on PATH on every machine'"]
+E   assert not ["src/hooks/hooklib.py module docstring: 'resolves on PATH on every machine'"]
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_no_text_says_python_resolves_everywhere[src/hooks/hooklib.py]
+======================== 1 failed, 13 passed in 3.12s =========================
+exit=1
+RESULT M3.7: KILLED
+
+### MUTANT M3.8: setup-claude Part 6.2: the python3 command removed (prompts/setup-claude.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+........F.....                                                           [100%]
+================================== FAILURES ===================================
+____ test_part_6_2_gives_the_python3_command_before_the_selftest_sentence _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:204: in test_part_6_2_gives_the_python3_command_before_the_selftest_sentence
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 6.2 does not give `python3 .claude/hooks/hooks.py registration --local` before the sentence holding `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="### Part 6.2 \u2014 Event-driven automation \u2192 settings.json `hooks` Kiro's `fileEdited` / `preToolUse` / `postToolUse` / `...s none and removes any it recorded before. The self-test and `registration --check` report a missing or stale record. ", phrase='python3 .claude/hooks/hooks.py registration --local')
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_6_2_gives_the_python3_command_before_the_selftest_sentence
+======================== 1 failed, 13 passed in 3.25s =========================
+exit=1
+RESULT M3.8: KILLED
+
+### MUTANT M3.9: setup-claude Part 6.2: the selftest sentence moved before the command (prompts/setup-claude.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+......F..F....                                                           [100%]
+================================== FAILURES ===================================
+____ test_part_6_2_gives_the_python3_command_before_the_selftest_sentence _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:204: in test_part_6_2_gives_the_python3_command_before_the_selftest_sentence
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 6.2 does not give `python3 .claude/hooks/hooks.py registration --local` before the sentence holding `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="### Part 6.2 \u2014 Event-driven automation \u2192 settings.json `hooks` Kiro's `fileEdited` / `preToolUse` / `postToolUse` / `... worktree was deleted. With the launcher a missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127). ", phrase='python3 .claude/hooks/hooks.py registration --local')
+__________ test_part_6_2_names_the_venv_before_the_selftest_sentence __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:243: in test_part_6_2_names_the_venv_before_the_selftest_sentence
+    assert _holds(text=before, phrase=VENV), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 6.2 does not name `venv` before the sentence holding `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="### Part 6.2 \u2014 Event-driven automation \u2192 settings.json `hooks` Kiro's `fileEdited` / `preToolUse` / `postToolUse` / `... worktree was deleted. With the launcher a missing dispatcher exits 0 (fail open, as the bash hooks did at exit 127). ", phrase='venv')
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_6_2_gives_the_python3_command_before_the_selftest_sentence
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_6_2_names_the_venv_before_the_selftest_sentence
+======================== 2 failed, 12 passed in 3.27s =========================
+exit=1
+RESULT M3.9: KILLED
+
+### MUTANT M3.10: setup-claude Part 6.2: the venv reason removed (prompts/setup-claude.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.........F....                                                           [100%]
+================================== FAILURES ===================================
+__________ test_part_6_2_names_the_venv_before_the_selftest_sentence __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:243: in test_part_6_2_names_the_venv_before_the_selftest_sentence
+    assert _holds(text=before, phrase=VENV), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 6.2 does not name `venv` before the sentence holding `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="### Part 6.2 \u2014 Event-driven automation \u2192 settings.json `hooks` Kiro's `fileEdited` / `preToolUse` / `postToolUse` / `...s none and removes any it recorded before. The self-test and `registration --check` report a missing or stale record. ", phrase='venv')
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_6_2_names_the_venv_before_the_selftest_sentence
+======================== 1 failed, 13 passed in 3.11s =========================
+exit=1
+RESULT M3.10: KILLED
+
+### MUTANT M3.11: setup-claude Part 12.1: the python3 command removed (prompts/setup-claude.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.........F....                                                           [100%]
+================================== FAILURES ===================================
+______ test_part_12_1_gives_the_python3_command_before_the_selftest_line ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:212: in test_part_12_1_gives_the_python3_command_before_the_selftest_line
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 12.1 does not give `python3 .claude/hooks/hooks.py registration --local` before the `hooks.py selftest` command line of its bash block
+E   assert False
+E    +  where False = _holds(text="### Part 12.1 � What gets installed From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/comm... project's venv is active python .claude/hooks/hooks.py registration --local # `python3 �` on a host without `python` ", phrase='python3 .claude/hooks/hooks.py registration --local')
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_12_1_gives_the_python3_command_before_the_selftest_line
+======================== 1 failed, 13 passed in 3.01s =========================
+exit=1
+RESULT M3.11: KILLED
+
+### MUTANT M3.12: setup-claude Part 12.2: the python3 command removed (prompts/setup-claude.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.........F....                                                           [100%]
+================================== FAILURES ===================================
+__________________ test_part_12_2_gives_the_python3_command ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:227: in test_part_12_2_gives_the_python3_command
+    assert _holds(text=_folded(text=part.text), phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/setup-claude.txt Part 12.2 does not give `python3 .claude/hooks/hooks.py registration --local`
+E   assert False
+E    +  where False = _holds(text='### Part 12.2 � Wire the TDD/evidence gates into settings.json Replace the `hooks` block of `.claude/settings.json` w...t all resolves as `UNREGISTERED` and every gate is a deliberate no-op for it, so ordinary sessions are not disturbed. ', phrase='python3 .claude/hooks/hooks.py registration --local')
+E    +    where '### Part 12.2 � Wire the TDD/evidence gates into settings.json Replace the `hooks` block of `.claude/settings.json` w...t all resolves as `UNREGISTERED` and every gate is a deliberate no-op for it, so ordinary sessions are not disturbed. ' = _folded(text='### Part 12.2 � Wire the TDD/evidence gates into settings.json\n\nReplace the `hooks` block of `.claude/settings.json...resolves as `UNREGISTERED` and every gate is a deliberate\n  no-op for it, so ordinary sessions are not disturbed.\n\n')
+E    +      where '### Part 12.2 � Wire the TDD/evidence gates into settings.json\n\nReplace the `hooks` block of `.claude/settings.json...resolves as `UNREGISTERED` and every gate is a deliberate\n  no-op for it, so ordinary sessions are not disturbed.\n\n' = Section(begin=184256, text='### Part 12.2 � Wire the TDD/evidence gates into settings.json\n\nReplace the `hooks` bloc...esolves as `UNREGISTERED` and every gate is a deliberate\n  no-op for it, so ordinary sessions are not disturbed.\n\n').text
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_part_12_2_gives_the_python3_command
+======================== 1 failed, 13 passed in 3.07s =========================
+exit=1
+RESULT M3.12: KILLED
+
+### MUTANT M3.13: update step 9: the python3 command removed (prompts/update.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+...........F..                                                           [100%]
+================================== FAILURES ===================================
+______ test_update_step_9_gives_the_python3_command_before_the_selftest _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:220: in test_update_step_9_gives_the_python3_command_before_the_selftest
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not give `python3 .claude/hooks/hooks.py registration --local` before the step's `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan...nning sessions reload it at once while their dispatcher is still the previous release. Then run `python .claude/hooks/", phrase='python3 .claude/hooks/hooks.py registration --local')
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_gives_the_python3_command_before_the_selftest
+======================== 1 failed, 13 passed in 3.05s =========================
+exit=1
+RESULT M3.13: KILLED
+
+### MUTANT M3.14: update step 9: every machine dropped (prompts/update.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.........F....                                                           [100%]
+================================== FAILURES ===================================
+____________ test_update_step_9_runs_the_command_on_every_machine _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:233: in test_update_step_9_runs_the_command_on_every_machine
+    assert _holds(text=_folded(text=_update_step_9().text), phrase=EVERY_MACHINE), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not name `every machine`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. ", phrase='every machine')
+E    +    where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. " = _folded(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n")
+E    +      where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n" = Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n').text
+E    +        where Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n') = _update_step_9()
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_runs_the_command_on_every_machine
+======================== 1 failed, 13 passed in 3.40s =========================
+exit=1
+RESULT M3.14: KILLED
+
+### MUTANT M3.15: update step 9: the venv dropped (prompts/update.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+.........F....                                                           [100%]
+================================== FAILURES ===================================
+______________________ test_update_step_9_names_the_venv ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:249: in test_update_step_9_names_the_venv
+    assert _holds(text=_folded(text=_update_step_9().text), phrase=VENV), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not name `venv`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. ", phrase='venv')
+E    +    where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan....log` gains a line stamped after the merge; say in the final message that lines from live sessions are still to come. " = _folded(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n")
+E    +      where "9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout\n   has no uncommitted ... a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n" = Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n').text
+E    +        where Section(begin=6696, text='9. Bring THIS machine\'s main checkout forward. After the merge, fetch; when the main checko...a line\n   stamped after the merge; say in the final message that lines from live sessions are still\n   to come.\n\n') = _update_step_9()
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_names_the_venv
+======================== 1 failed, 13 passed in 3.10s =========================
+exit=1
+RESULT M3.15: KILLED
+
+### MUTANT M3.16: update step 9: the selftest put before the command (prompts/update.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+...........F..                                                           [100%]
+================================== FAILURES ===================================
+______ test_update_step_9_gives_the_python3_command_before_the_selftest _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:220: in test_update_step_9_gives_the_python3_command_before_the_selftest
+    assert _holds(text=before, phrase=PYTHON3_REGISTRATION), (
+E   AssertionError: AC-4.1: prompts/update.txt ## Task step 9 does not give `python3 .claude/hooks/hooks.py registration --local` before the step's `hooks.py selftest`
+E   assert False
+E    +  where False = _holds(text="9. Bring THIS machine's main checkout forward. After the merge, fetch; when the main checkout has no uncommitted chan... single post-merge step in the PR and say so in your final message. After the fast-forward, run `python .claude/hooks/", phrase='python3 .claude/hooks/hooks.py registration --local')
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_update_step_9_gives_the_python3_command_before_the_selftest
+======================== 1 failed, 13 passed in 3.09s =========================
+exit=1
+RESULT M3.16: KILLED
+
+### MUTANT M3.17: setup-kiro: the hooks.py interpreter check removed (prompts/setup-kiro.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+............F.                                                           [100%]
+================================== FAILURES ===================================
+________ test_setup_kiro_checks_the_interpreter_before_the_descriptors ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:263: in test_setup_kiro_checks_the_interpreter_before_the_descriptors
+    assert holding, (
+E   AssertionError: AC-4.2: no paragraph of prompts/setup-kiro.txt before the `mkdir -p .kiro/agents` of 8A.1 holds `hooks.py interpreter`
+E   assert []
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_setup_kiro_checks_the_interpreter_before_the_descriptors
+======================== 1 failed, 13 passed in 3.12s =========================
+exit=1
+RESULT M3.17: KILLED
+
+### MUTANT M3.18: setup-kiro: the stop inverted to continue (prompts/setup-kiro.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+..............                                                           [100%]
+============================= 14 passed in 3.10s ==============================
+exit=0
+RESULT M3.18: SURVIVED
+
+### MUTANT M3.19: setup-kiro: the remedy removed (prompts/setup-kiro.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+............F.                                                           [100%]
+================================== FAILURES ===================================
+________ test_setup_kiro_checks_the_interpreter_before_the_descriptors ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:267: in test_setup_kiro_checks_the_interpreter_before_the_descriptors
+    assert [] in gaps, (
+E   AssertionError: AC-4.2: each paragraph of prompts/setup-kiro.txt holding `hooks.py interpreter` before 8A.1 lacks something: [['the remedy of making `python` resolve']]
+E   assert [] in [['the remedy of making `python` resolve']]
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_setup_kiro_checks_the_interpreter_before_the_descriptors
+======================== 1 failed, 13 passed in 3.31s =========================
+exit=1
+RESULT M3.19: KILLED
+
+### MUTANT M3.20: setup-kiro: the macOS/Linux scope removed (prompts/setup-kiro.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+............F.                                                           [100%]
+================================== FAILURES ===================================
+________ test_setup_kiro_checks_the_interpreter_before_the_descriptors ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_setup_prompts_hook_interpreter.py:267: in test_setup_kiro_checks_the_interpreter_before_the_descriptors
+    assert [] in gaps, (
+E   AssertionError: AC-4.2: each paragraph of prompts/setup-kiro.txt holding `hooks.py interpreter` before 8A.1 lacks something: [['`macOS`', '`Linux`']]
+E   assert [] in [['`macOS`', '`Linux`']]
+=========================== short test summary info ===========================
+FAILED test/test_setup_prompts_hook_interpreter.py::test_setup_kiro_checks_the_interpreter_before_the_descriptors
+======================== 1 failed, 13 passed in 3.14s =========================
+exit=1
+RESULT M3.20: KILLED
+
+### BASELINE (restored tree, HEAD dce489d): paired tests test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_kiro_hook_commands.py test/test_setup_prompts_hook_interpreter.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [14 items]
+
+..............                                                           [100%]
+============================= 14 passed in 3.47s ==============================
+exit=0
+RESULT BASELINE: GREEN
+

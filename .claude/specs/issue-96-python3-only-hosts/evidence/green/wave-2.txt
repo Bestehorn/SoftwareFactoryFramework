@@ -1,0 +1,15 @@
+# tasks: T3, T5 (wave 2 green, after the test's type annotation)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_dispatcher.py src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_tdd_gate.py src/hooks/tests/test_round3.py src/hooks/tests/test_hook_interpreter.py src/hooks/tests/test_hook_state_lib.py test/test_mypy_baseline.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-96
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [201 items]
+
+........................................................................ [ 35%]
+........................................................................ [ 71%]
+.........................................................                [100%]
+============================ 201 passed in 24.87s =============================
+exit=0

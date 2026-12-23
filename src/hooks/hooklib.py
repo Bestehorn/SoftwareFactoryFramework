@@ -10,8 +10,10 @@ gate was inert (MEASURED: 399,278 of 400,015 recorded hook runs in one clone). A
 would have fixed the resolution but would have made every gate depend on a Git Bash installation and pay
 its start-up cost; `jq` was absent on every measured host, and the shell fallbacks could not read a command
 containing a quote (99.5 percent of commands). Python is already a dependency of every project the
-framework sets up, resolves on PATH on every machine, parses JSON correctly, and starts in a fraction of a
-second. Each event now runs ONE interpreter for all of its gates (`hooks.py <event>`).
+framework sets up, parses JSON correctly, and starts in a fraction of a second. Which interpreter name a
+hook starts on a host is decided by `hook_interpreter`: `python`, then `python3` (`HOOK_INTERPRETERS`), the
+first that resolves on PATH to an executable other than the Microsoft Store alias. Each event now runs ONE
+interpreter for all of its gates (`hooks.py <event>`).
 
 DESIGN RULES, each from a measured incident (the record is MIGRATION.md):
   1. IDENTITY IS SESSION-DERIVED, NEVER MTIME-DERIVED. No rung of `resolve_run_dir` looks at modification
@@ -34,12 +36,13 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess  # nosec B404  # fixed argv to git and the project's wrapper, never a shell (see _git)
 import sys
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Set, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 # ---------------------------------------------------------------------------------------------------------
 # Constants. Callers may rely on these names and on the functions below; nothing else.
@@ -703,31 +706,70 @@ def framework_stale(project_dir: Path, local_version: str, host: Host = CLAUDE) 
 
 
 FRAMEWORK_STALE_CACHE = ".framework-stale.json"
+GIT_DIRNAME = ".git"
+GITDIR_PREFIX = "gitdir:"
+COMMONDIR_FILENAME = "commondir"
+LOCAL_SETTINGS_FILENAME = "settings.local.json"
+
+
+def _git_dir_noexec(project_dir: Path) -> Optional[Path]:
+    """The checkout's own git dir read from `.git` WITHOUT spawning git: the `.git` directory, or the target of
+    the `gitdir: <path>` line of a `.git` file (a linked worktree, a `--separate-git-dir` checkout), resolved
+    against project_dir when relative. None when project_dir holds no `.git`, or a `.git` file without that line."""
+    dot = project_dir / GIT_DIRNAME
+    if dot.is_dir():
+        return dot
+    if not dot.is_file():
+        return None
+    text = read_text(path=dot).strip()
+    if not text.startswith(GITDIR_PREFIX):
+        return None
+    gitdir = Path(text[len(GITDIR_PREFIX) :].strip())
+    return gitdir if gitdir.is_absolute() else project_dir / gitdir
 
 
 def _git_common_dir_noexec(project_dir: Path) -> Optional[Path]:
-    """The repository's common git dir resolved from `.git` WITHOUT spawning git: the `.git` directory, or
-    the `gitdir: <path>` file of a worktree (whose `commondir` file points back at the shared repository).
-    None when project_dir is not itself the top of a checkout; the caller then takes the uncached path."""
-    dot = project_dir / ".git"
-    if dot.is_dir():
-        gitdir = dot
-    elif dot.is_file():
-        text = read_text(dot).strip()
-        if not text.startswith("gitdir:"):
-            return None
-        gitdir = Path(text[len("gitdir:") :].strip())
-        if not gitdir.is_absolute():
-            gitdir = project_dir / gitdir
-    else:
+    """The repository's common git dir resolved from `.git` WITHOUT spawning git: the git dir `_git_dir_noexec`
+    names, or the shared repository its `commondir` file points back at (a linked worktree). None when
+    project_dir is not itself the top of a checkout; the caller then takes the uncached path."""
+    gitdir = _git_dir_noexec(project_dir=project_dir)
+    if gitdir is None:
         return None
     common = gitdir
-    pointer = gitdir / "commondir"
+    pointer = gitdir / COMMONDIR_FILENAME
     if pointer.is_file():
-        rel = read_text(pointer).strip()
+        rel = read_text(path=pointer).strip()
         if rel:
             common = Path(rel) if Path(rel).is_absolute() else gitdir / rel
     return common if common.is_dir() else None
+
+
+def _local_settings_root(project_dir: Path) -> Path:
+    """The directory whose `.claude/settings.local.json` Claude Code reads for project_dir: the main checkout of a
+    linked worktree on macOS and Linux (a `.git` file whose resolved common dir is named `.git` and is not the
+    resolved git dir itself), project_dir on Windows and for every other layout or an unreadable one."""
+    if os.name == "nt":
+        return project_dir
+    try:
+        if not (project_dir / GIT_DIRNAME).is_file():
+            return project_dir
+        gitdir = _git_dir_noexec(project_dir=project_dir)
+        common = _git_common_dir_noexec(project_dir=project_dir)
+        if gitdir is None or common is None:
+            return project_dir
+        resolved_common = common.resolve()
+        if resolved_common.name == GIT_DIRNAME and resolved_common != gitdir.resolve():
+            return resolved_common.parent
+    except OSError:
+        return project_dir
+    return project_dir
+
+
+def local_settings_file(project_dir: Path) -> Path:
+    """`<root>/.claude/settings.local.json`, the local settings file Claude Code reads for project_dir (design D1 of
+    issue #96): `<root>` is the main checkout for a linked worktree on macOS and Linux, else project_dir. Computed
+    without starting a process."""
+    return _local_settings_root(project_dir=project_dir) / CLAUDE.config_dir / LOCAL_SETTINGS_FILENAME
 
 
 def refs_fingerprint(project_dir: Path) -> Optional[str]:
@@ -1326,16 +1368,95 @@ def python_interpreter(project_dir: Path) -> Optional[str]:
     return sys.executable or None
 
 
-def write_json_atomic(path: Path, data: object) -> bool:
+# ---------------------------------------------------------------------------------------------------------
+# The hook interpreter: the name a hook registration starts on THIS host (exec form, looked up on PATH).
+# ---------------------------------------------------------------------------------------------------------
+
+#: The order is the preference; [0] is the interpreter the shared registration names.
+HOOK_INTERPRETERS = ("python", "python3")
+#: The directory of the Microsoft Store alias: it resolves and spawns, then exits without running anything.
+STORE_ALIAS_MARK = "WindowsApps"
+#: Exec form starts only a real executable on Windows, and a bare-name lookup also matches a `.bat`/`.cmd` shim.
+WINDOWS_EXECUTABLE_SUFFIX = ".exe"
+
+
+@dataclass(frozen=True)
+class HookInterpreter:
+    name: str  # what a registration names as `command`
+    path: str  # the executable that name resolved to on this PATH
+
+
+class HookInterpreterError(Exception):
+    """The base of the hook-interpreter errors."""
+
+    def __init__(self, message: str, details: Optional[Dict[str, Optional[str]]] = None) -> None:
+        super().__init__(message)
+        self.details = details
+
+
+class HookInterpreterNotFoundError(HookInterpreterError):
+    """Neither name of HOOK_INTERPRETERS resolves to an executable other than the Store alias; `details` maps each
+    name to what it resolved to (None when nothing)."""
+
+
+def is_store_alias(path: str) -> bool:
+    """True for the Microsoft Store alias (`...\\WindowsApps\\python.exe`)."""
+    return STORE_ALIAS_MARK in path
+
+
+def _interpreter_lookup_name(name: str) -> str:
+    return name + WINDOWS_EXECUTABLE_SUFFIX if os.name == "nt" else name
+
+
+def _describe_resolution(path: Optional[str]) -> str:
+    if path is None:
+        return "not found"
+    return f"{path} (the Microsoft Store alias)" if is_store_alias(path=path) else path
+
+
+def hook_interpreter(which: Callable[[str], Optional[str]] = shutil.which) -> HookInterpreter:
+    """The first name of HOOK_INTERPRETERS that resolves (`<name>.exe` on Windows) to a path that is not the Store
+    alias. Looks names up only and never starts a process, so it is cheap at every hook start. Raises
+    HookInterpreterNotFoundError naming both names and what each resolved to."""
+    resolved: Dict[str, Optional[str]] = {}
+    for name in HOOK_INTERPRETERS:
+        path = which(_interpreter_lookup_name(name=name))
+        resolved[name] = path
+        if path is not None and not is_store_alias(path=path):
+            return HookInterpreter(name=name, path=path)
+    found = ", ".join(f"`{name}` -> {_describe_resolution(path=path)}" for name, path in resolved.items())
+    raise HookInterpreterNotFoundError(
+        message=(
+            f"no hook interpreter on this PATH ({found}): install Python 3.9 or later so that `python` or `python3` "
+            "resolves to a real executable ahead of any Microsoft Store alias"
+        ),
+        details=resolved,
+    )
+
+
+def _remove_quietly(path: Path) -> None:
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+def write_json_atomic(path: Path, data: object, sort_keys: bool = True) -> bool:
+    """Write `data` as indented JSON through a temp file beside `path` and an atomic replace; False on OSError. A
+    failed write removes its temp file (measured on Windows: a refused replace left it behind in the project)."""
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
-        handle = tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=str(path.parent), delete=False)
+        handle = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=str(path.parent), delete=False)
         try:
-            json.dump(data, handle, indent=2, sort_keys=True)
-            handle.write("\n")
-        finally:
-            handle.close()
-        os.replace(handle.name, str(path))
+            try:
+                json.dump(obj=data, fp=handle, indent=2, sort_keys=sort_keys)
+                handle.write("\n")
+            finally:
+                handle.close()
+            os.replace(src=handle.name, dst=str(path))
+        except BaseException:
+            _remove_quietly(path=Path(handle.name))
+            raise
     except OSError:
         return False
     return True

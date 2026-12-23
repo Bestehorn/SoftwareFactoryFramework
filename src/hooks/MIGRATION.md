@@ -179,8 +179,12 @@ at session start and never refused.
    hooks.config.json and the tests/ modules it added stay; a framework gate the project
    modified is merged on top, never replaced blind.
 2. Copy rules/continuous-work.md into <project>/.claude/rules/ and reference it from CLAUDE.md.
-3. Register the three exec-form `python` entries in <project>/.claude/settings.json
-   (prompts/setup-claude.txt Part 12.2), replacing every `"command": "bash"` entry.
+3. Register the exec-form `python` entries `hooks.py registration` prints in
+   <project>/.claude/settings.json (prompts/setup-claude.txt Part 12.2), replacing every
+   `"command": "bash"` entry. On a host without `python`, then run
+   `python3 .claude/hooks/hooks.py registration --local`: it records the same entries naming
+   `python3` in the local settings file (on macOS and Linux in a linked worktree, the main
+   checkout's).
 4. Run the suites and the self-test (§7). Do NOTHING to the running sessions.
 ```
 
@@ -363,8 +367,8 @@ reach. So the evidence class of each load-bearing claim is stated explicitly.
 
 ```bash
 # 1. The REGISTERED launch form executes on THIS machine and every event decides. This is the check
-#    that would have caught the WSL-launcher incident: it resolves `python` on PATH as the harness
-#    does and spawns the dispatcher with no shell.
+#    that would have caught the WSL-launcher incident: it resolves the hook interpreter on PATH as
+#    the harness does (`python`, else `python3`) and spawns the dispatcher with no shell.
 python .claude/hooks/hooks.py selftest
 
 # 2. Both Stop gates load their library and reach a decision.
@@ -583,8 +587,11 @@ Contract `2026.10.26-delivery-5` (amended 2026-10-30: `2026.10.30-delivery-6`, i
    project gate on `Write`/`Edit` widens it — and a project test that pins it to exactly `Bash`
    then fails: assert the derived value instead. `python .claude/hooks/hooks.py registration
    --check` proves the paste: exit 0 when `.claude/settings.json`'s hooks block equals what
-   `registration` prints, 1 with a short diff of the differing events, 2 when the settings file
-   is missing or does not parse; `hooks.py selftest` reports it as one WARN line.
+   `registration` prints and the local settings file's per-host record matches this host (on a
+   host without `python`, the entries `registration --local` writes; elsewhere none), 1 with a
+   short diff of the differing events, 2 when the settings file is missing or does not parse;
+   `hooks.py selftest` reports a differing paste as one WARN line and, on a host without
+   `python`, a differing per-host record as one FAIL line.
 2. **Nothing changes until `config/delivery.json` exists.** Absent, the mode is `merge: direct` +
    `verification: session` — today's behaviour — and the `merge-steward` gate allows everything.
    A broken file fails OPEN the same way (the steward's own CLI refuses it with exit 2).
