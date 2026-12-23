@@ -32,6 +32,18 @@ QUEUED_PHASES = frozenset({"QUEUED"})
 #: of these instead of HANDED_OFF goes through the same check-handoff; ABANDONED / ESCALATED / CANCELLED are honest
 #: non-completions and are not checked. A closed, fully ticked issue passes check-handoff anyway.
 COMPLETION_VALUES = frozenset({"DONE", "COMPLETE", "COMPLETED", "FINISHED", "CLOSED"})
+#: The FRAMEWORK FRESHNESS block's hook decision-log entries (issue #92, design D6): `FRAMEWORK_HOLD`,
+#: `FRAMEWORK_UNCHECKED`, and the acknowledgement the gate writes itself at the cap.
+FRAMEWORK_DECISION = "FRAMEWORK_{verdict}"
+FRAMEWORK_AUTO_ACK = "FRAMEWORK_AUTO_ACK"
+FRAMEWORK_BLOCK_REASON = "framework stale"
+#: The verdicts on which the loop gate only logs and falls through to the brake: HOLD has nothing to do yet, and
+#: UNCHECKED cannot tell (DL-011). Neither writes an acknowledgement, so the run is told once the verdict clears.
+LOGGED_ONLY_VERDICTS = frozenset({lib.HOLD, lib.UNCHECKED})
+#: The verdicts under which nothing is forced, so the refusal has the run record its wait for the operator.
+CANNOT_FOLLOW_VERDICTS = frozenset({lib.BLOCKED, lib.DIVERGED})
+#: How the run records that wait, keyed as its acknowledgement is (design D6).
+AWAITING_CHECKOUT = "AWAITING_USER: waiting for the checkout to be updated to framework {key}"
 
 CONTRACT_TEXT = """THE CONTRACT, in force from now on for this run:
 
@@ -115,33 +127,40 @@ Then RESUME the task. Do not end the turn to report having read this.
 """
 
 
-def _freshness_message(ctx: lib.Context, run_dir: Path, ref: str, trunk_version: str) -> str:
-    proj = ctx.project_dir
-    hooks_rel = ctx.host.hooks_dir
-    return f"""{HOOK}: REFUSING the stop — {ref} carries FRAMEWORK REVISION {trunk_version}; this checkout runs
-{ctx.contract_version}. The rules, phase fragments, agents and hooks this session works under were REPLACED
-on the trunk, and they are read from this checkout, which nobody has moved.
-
-UPDATE THE CHECKOUT NOW, then continue the work:
-
-  1. The sanctioned move — when BOTH of these hold:
-         git -C "{proj}" status --porcelain                          # prints nothing: no work to disturb
-         git -C "{proj}" merge-base --is-ancestor HEAD {ref}    # strictly behind: nothing to lose
-     run
-         git -C "{proj}" merge --ff-only {ref}
-     A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
-     moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
-     is on the new framework from that moment. This is the ONE case in which a run may move the shared
-     local main (keep-git-clean.md).
-  2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
-     shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
-     {trunk_version}` to this run's resume_state.md, and continue every part of the work that does not depend on it.
-  3. Then read {hooks_rel}/REVISION_NOTICE.md and act on it, and create this file so this message does
-     not repeat:
-         {lib.framework_ack_file(run_dir, trunk_version)}
-
-Do not end the turn to report having read this.
-"""
+def _freshness_message(ctx: lib.Context, run_dir: Path, stale: lib.FrameworkStale, verdict: lib.FollowVerdict) -> str:
+    """The refusal of a run whose main checkout a newer release has passed (design D6): the release, the verdict's
+    lines as `hooklib.framework_follow_lines` words them, the wait to record when nothing can be forced, and the
+    acknowledgement, keyed on the release, that stops the repeat."""
+    key = lib.framework_ack_key(stale=stale)
+    lines = [
+        f"{HOOK}: REFUSING the stop — {lib.REMOTE_REFS_PREFIX}{stale.ref} carries FRAMEWORK REVISION {key}; this "
+        f"checkout runs {stale.local_tag or stale.local_contract}.",
+        "The rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they",
+        "are read from this checkout, which nobody has moved.",
+        "",
+        *lib.framework_follow_lines(
+            project_dir=ctx.project_dir,
+            stale=stale,
+            verdict=verdict,
+            host=ctx.host,
+            wrapper=lib.wrapper_text(project_dir=ctx.project_dir),
+        ),
+        "",
+    ]
+    if verdict.verdict in CANNOT_FOLLOW_VERDICTS:
+        lines += [
+            f"Append `{AWAITING_CHECKOUT.format(key=key)}` to",
+            f"    {run_dir / lib.RESUME_FILENAME}",
+            "and continue every part of the work that does not depend on it.",
+            "",
+        ]
+    lines += [
+        "Then create this file so this message does not repeat:",
+        f"    {lib.framework_ack_file(run_dir=run_dir, version=key)}",
+        "",
+        "Do not end the turn to report having read this.",
+    ]
+    return "\n".join(lines) + "\n"
 
 
 def _first_number(value: str) -> str:
@@ -426,7 +445,9 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         return block_or_stand_down(
             f"run={sid[:8]} {recorded} refused: {said.splitlines()[0][:160] if said else ''}",
             "hand-off refused",
-            _handoff_message(state, issue, ctx.field(state, "PR"), said, _wrapper_text(ctx.project_dir), recorded),
+            _handoff_message(
+                state, issue, ctx.field(state, "PR"), said, lib.wrapper_text(project_dir=ctx.project_dir), recorded
+            ),
         )
 
     def checked_landing(recorded: str, numbers: List[str]) -> lib.Decision:
@@ -450,7 +471,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
         return block_or_stand_down(
             f"run={sid[:8]} {recorded} refused: queued PRs {numbers} not all landed",
             "queued PRs not landed",
-            _landed_message(state, recorded, numbers, said, _wrapper_text(ctx.project_dir)),
+            _landed_message(state, recorded, numbers, said, lib.wrapper_text(project_dir=ctx.project_dir)),
         )
 
     if lib.status_is_idle(status):
@@ -515,32 +536,52 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
                 _contract_message(ctx, run_dir, version),
             )
 
-    # FRAMEWORK FRESHNESS — a fetched trunk carries a newer framework than this checkout. Same shape. Cached
-    # on the tracking refs' fingerprint: three git calls per turn-end was the measured cost of asking anew.
-    stale = lib.framework_stale_cached(
-        ctx.project_dir, version, ctx.host, cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME
+    # FRAMEWORK FRESHNESS — a fetched trunk carries a newer framework release than this MAIN checkout. A linked
+    # worktree follows the trunk by its own rebase, so it never refuses on freshness (DL-008). Same shape as the
+    # contract handshake, keyed on the release (one refusal per run and release, UB-4). Cached on the tracking
+    # refs' fingerprint: three git calls per turn-end was the measured cost of asking anew. The verdict reads the
+    # working tree, so it is computed afresh, and only while the run has not acknowledged the release. No hook
+    # moves the checkout (UB-5): the refusal prints the move, and the agent runs it.
+    stale = (
+        lib.framework_stale_cached(
+            project_dir=ctx.project_dir,
+            local_version=version,
+            host=ctx.host,
+            cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME,
+        )
+        if lib.is_main_checkout(project_dir=ctx.project_dir)
+        else None
     )
     if stale is not None:
-        ref = stale.ref
-        trunk_version = stale.trunk_contract
-        ack = lib.framework_ack_file(run_dir, trunk_version)
+        key = lib.framework_ack_key(stale=stale)
+        ack = lib.framework_ack_file(run_dir=run_dir, version=key)
         if not ack.is_file():
-            if at_cap():
+            follow = lib.framework_follow_verdict(project_dir=ctx.project_dir, stale=stale, session=sid)
+            if follow.verdict in LOGGED_ONLY_VERDICTS:
+                held = f" held_by={','.join(follow.runs)}" if follow.verdict == lib.HOLD else ""
+                ctx.log(
+                    hook=HOOK,
+                    decision=FRAMEWORK_DECISION.format(verdict=follow.verdict),
+                    detail=f"run={sid[:8]} trunk={key}{held}",
+                )
+            elif at_cap():
                 _write_ack(
-                    ack,
-                    f"auto-acknowledged after {blocks} blocks; the framework notice was delivered "
-                    "but never acknowledged\n",
+                    path=ack,
+                    text=(
+                        f"auto-acknowledged after {blocks} blocks; the framework notice was delivered "
+                        "but never acknowledged\n"
+                    ),
                 )
                 ctx.log(
-                    HOOK,
-                    "FRAMEWORK_AUTO_ACK",
-                    f"run={sid[:8]} trunk={trunk_version} blocks={blocks}; falling through to the brake",
+                    hook=HOOK,
+                    decision=FRAMEWORK_AUTO_ACK,
+                    detail=f"run={sid[:8]} trunk={key} blocks={blocks}; falling through to the brake",
                 )
             else:
                 return block_or_stand_down(
-                    f"framework stale local={version} trunk={trunk_version} run={sid[:8]}",
-                    "framework stale",
-                    _freshness_message(ctx, run_dir, ref, trunk_version),
+                    detail=f"framework={follow.verdict} local={version} trunk={key} run={sid[:8]}",
+                    reason=FRAMEWORK_BLOCK_REASON,
+                    message=_freshness_message(ctx=ctx, run_dir=run_dir, stale=stale, verdict=follow),
                 )
 
     # THE PRIMARY BRAKE.
@@ -559,7 +600,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — the brake: every re
             issue,
             lib.watchdog_armed(ctx.payload.data.get("session_crons")),
             ctx.field(state, "PR"),
-            _wrapper_text(ctx.project_dir),
+            lib.wrapper_text(project_dir=ctx.project_dir),
             mode,
         ),
     )
@@ -572,11 +613,6 @@ def _delivered_by_queue(ctx: lib.Context, issue: str) -> bool:
         return False
     settings = lib.delivery_settings(project_dir=ctx.project_dir)
     return settings.get("merge") == "steward" or settings.get("verification") == "watcher"
-
-
-def _wrapper_text(project: Path) -> str:
-    wrapper = lib.project_wrapper(project)
-    return str(wrapper.relative_to(project)).replace("\\", "/") if wrapper else "scripts/<wrapper>.py"
 
 
 def _write_ack(path: Path, text: str) -> None:

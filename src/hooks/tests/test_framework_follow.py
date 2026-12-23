@@ -1,14 +1,15 @@
-"""Hook tests of issue #92, wave 1: hooklib tells a machine's main checkout to follow a landed framework update.
+"""Hook tests of issue #92: hooklib and both gates tell a machine's main checkout to follow a landed framework update.
 
-The rows of design § Acceptance Criteria Mapping that task T1 names, each with the oracles of § Correctness
-Properties (`.claude/specs/issue-92-follow-landed-update/design.md`). Every fixture is a scratch main checkout whose
-`refs/remotes/<remote>/main` stands in for a fetched trunk, written with `update-ref` as `test_stop_gates.Freshness`
-writes it, so nothing reaches a network or this repository. `GitRecorder` takes the place of `subprocess` inside
-`hooklib` and sees every process the library starts.
+The rows of design § Acceptance Criteria Mapping that tasks T1 (wave 1, hooklib) and T3 (wave 2, the gates) name,
+each with the oracles of § Correctness Properties (`.claude/specs/issue-92-follow-landed-update/design.md`). Every
+fixture is a scratch checkout whose `refs/remotes/<remote>/main` stands in for a fetched trunk, written with
+`update-ref` as `test_stop_gates.Freshness` writes it, so nothing reaches a network or this repository. `GitRecorder`
+takes the place of `subprocess` inside `hooklib` and sees every process the library starts; the gates run in-process
+through their `run` entry points, as `test_stop_gates.py` runs them.
 
 A name the change adds is read only inside a test, after an `assert hasattr(lib, ...)` naming it, so the module always
-collects. Three rows pin today's behaviour and pass before the change: the UB-1 row, the UB-2 row and the
-fresh-checkout case of `test_the_verdict_order_and_no_cache`.
+collects. Four rows pin today's behaviour and pass before the change: the UB-1 row, the UB-2 row, the fresh-checkout
+case of `test_the_verdict_order_and_no_cache` and the UB-5 row, `test_no_hook_moves_the_checkout`.
 """
 
 from __future__ import annotations
@@ -207,20 +208,72 @@ BLOCKED_SENTENCE = "modified, staged or untracked here"
 DIVERGED_SENTENCE = "HEAD is not an ancestor of"
 STALE_HEAD = "FRAMEWORK STALE"
 FRESHNESS_REFUSAL = "FRAMEWORK REVISION"
+FOLLOW_NAME = "FOLLOW"
+HOLD_NAME = "HOLD"
 BLOCKED_NAME = "BLOCKED"
 DIVERGED_NAME = "DIVERGED"
+UNCHECKED_NAME = "UNCHECKED"
+EVERY_VERDICT = (FOLLOW_NAME, HOLD_NAME, BLOCKED_NAME, DIVERGED_NAME, UNCHECKED_NAME)
+
+# --- the gates' texts (design D6) -------------------------------------------------------------------------------------
+STALE_HEAD_LINE = "FRAMEWORK STALE: {ref} carries release {trunk}; this checkout runs {local}"
+CONTRACT_LAG = "; CONTRACT_VERSION {local} -> {trunk}"
+CONTRACT_LAG_START = "; CONTRACT_VERSION"
+NO_RELEASE_TAG = "no release tag"
+FOLLOW_SENTENCE = "strictly behind"
+HOLD_SENTENCE = "Nothing to do"
+UNCHECKED_SENTENCE = "could not be read"
+VERDICT_SENTENCES = (FOLLOW_SENTENCE, HOLD_SENTENCE, BLOCKED_SENTENCE, DIVERGED_SENTENCE, UNCHECKED_SENTENCE)
+NOTICE_FILENAME = "REVISION_NOTICE.md"
+REVISION_REFUSAL = "FRAMEWORK REVISION {key}"
+ACK_NAME = "framework-ack-{key}"
+ACK_GLOB = "framework-ack-*"
+AWAITING_INSTRUCTION = "AWAITING_USER: waiting for the checkout to be updated to framework {key}"
+BRAKE_REFUSAL = "records itself as UNFINISHED"
+STAND_DOWN = "no longer objects"
+LINKED_BRANCH = "fix-issue-7-linked"
+
+# --- the hook decision log (hooklib.decision_log) ---------------------------------------------------------------------
+HOOK_DECISIONS = ".hook-decisions"
+DECISION_LOG_GLOB = "*.log"
+LOG_FIELDS = 4  # <stamp> TAB <hook> TAB <decision> TAB <detail>
+LOG_SEPARATOR = "\t"
+LOOP_HOOK = "issue-loop-gate"
+REINJECT_HOOK = "continuous-work-reinject"
+LOOP_COUNTER = "loop"
+INJECTED = "INJECTED"
+BLOCK_DECISION = "BLOCK"
+FRAMEWORK_DECISION = "FRAMEWORK_{verdict}"
+AUTO_ACK_DECISION = "FRAMEWORK_AUTO_ACK"
+LOG_VERDICT = "framework={verdict} trunk={key}"
+LOG_VERDICT_FIELD = "framework={verdict}"
+LOG_TRUNK = "trunk={key}"
+LOG_HELD_BY = "held_by={runs}"
+HOLD_STOPS = 2
 
 # --- what the recorder looks for --------------------------------------------------------------------------------------
 REV_PARSE = "rev-parse"
 CAT_FILE = "cat-file"
 BATCH_OPTION = "--batch"
-VERDICT_SUBCOMMANDS = frozenset({"merge-base", "diff"})
+GIT_MERGE_BASE = "merge-base"
+GIT_DIFF = "diff"
+GIT_STATUS = "status"
+VERDICT_SUBCOMMANDS = frozenset({GIT_MERGE_BASE, GIT_DIFF})
+VERDICT_CALLS = (GIT_MERGE_BASE, GIT_DIFF, GIT_STATUS)  # the three git calls of framework_follow_verdict (design D3)
+#: An exit status git does not define for any verdict call: `git-merge-base` "Errors are signaled by a non-zero status
+#: that is not 1"; `diff` and `status` must exit 0.
+GIT_ERROR_STATUS = 128
 NETWORK_SUBCOMMANDS = frozenset({"fetch", "pull", "ls-remote"})
+#: The git subcommands that move a checkout, its branch, its index or a ref (UB-5).
+MOVE_SUBCOMMANDS = frozenset(
+    {"merge", "checkout", "reset", "update-ref", "switch", "restore", "pull", "rebase", "stash", "read-tree"}
+)
 REMOTE = "remote"
 REMOTE_UPDATE = "update"
 MAX_STALE_PROCESSES = 3
 GIT_OPTIONS_WITH_VALUE = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace"})
 PROCESS_STARTERS = frozenset({"run", "Popen", "call", "check_call", "check_output", "getoutput", "getstatusoutput"})
+RUN_STARTER = "run"  # the one starter whose answer the recorder can force: a CompletedProcess
 
 # --- the AST scan (design D9) -----------------------------------------------------------------------------------------
 CLAUDE_DIR_LITERAL = ".claude"
@@ -454,13 +507,22 @@ class RecordedCall:
         return self.subcommand in NETWORK_SUBCOMMANDS or (self.subcommand == REMOTE and REMOTE_UPDATE in self.argv)
 
 
+def forced_completion(call: RecordedCall, status: int, text: bool) -> subprocess.CompletedProcess[Any]:
+    """What a forced `run` answers: `status`, and empty output of the type the caller asked for."""
+    empty: Any = "" if text else b""
+    return subprocess.CompletedProcess(args=list(call.argv), returncode=status, stdout=empty, stderr=empty)
+
+
 class GitRecorder:
     """Takes the place of the `subprocess` module inside hooklib (design § Testing Strategy). Each function that
     starts a process is recorded and then called for real; every other name is the module's own, so hooklib's
-    `except subprocess.SubprocessError` still matches."""
+    `except subprocess.SubprocessError` still matches. A `run` whose git subcommand `forced` names is recorded and
+    answered with that exit status and empty output, git not started: how a verdict call is made to fail (design
+    § Correctness Properties AC-4.3). `forced` starts empty, so a row that sets nothing sees every call run."""
 
     def __init__(self) -> None:
         self.calls: List[RecordedCall] = []
+        self.forced: Dict[str, int] = {}  # git subcommand -> the exit status its `run` answers
 
     def record(self, args: Tuple[Any, ...], kwargs: Mapping[str, Any]) -> None:
         command = args[0] if args else kwargs.get("args", ())
@@ -474,6 +536,9 @@ class GitRecorder:
 
         def recording(*args: Any, **kwargs: Any) -> Any:
             self.record(args=args, kwargs=kwargs)
+            status = self.forced.get(self.calls[-1].subcommand) if name == RUN_STARTER else None
+            if status is not None:
+                return forced_completion(call=self.calls[-1], status=status, text=bool(kwargs.get("text")))
             return real(*args, **kwargs)
 
         return recording
@@ -1419,3 +1484,363 @@ def test_a_moved_marker_or_an_old_cache_entry_misses(tmp_path: Path, recorder: G
     rewritten = json.loads(cache.read_text(encoding="utf-8"))
     assert KEY_MARKER in rewritten[CACHE_KEY], "the entry is rewritten under the new key"
     assert rewritten[CACHE_RESULT] == dict(zip(STALE_FIELDS, answer))
+
+
+# =====================================================================================================================
+# AC-2.2, AC-2.3, AC-3.6, AC-4.3, AC-5.2, UB-4, UB-5, Glossary "Checkout" — the gates (design D5, D6, DL-008)
+# =====================================================================================================================
+
+
+def acknowledge_contract(root: Path, run_dir: Path) -> None:
+    """The run has ingested the checkout's contract, so the loop gate's contract handshake lets it through."""
+    version = lib.contract_version(project_dir=root, host=lib.CLAUDE)
+    write_text(path=lib.contract_ack_file(run_dir=run_dir, version=version), text=ACK_TEXT)
+
+
+def claimed_run(root: Path) -> Path:
+    """The current session's run in `root`, working on a claimed issue with its contract acknowledged, so the loop
+    gate holds it; -> its run directory."""
+    run_dir = seed_own_run(tree=StateTree(root=root, now=time.time()))
+    acknowledge_contract(root=root, run_dir=run_dir)
+    return run_dir
+
+
+class GateFixture(Protocol):
+    """A checkout under `root` whose gates face one verdict: -> the checkout and the current session's run dir."""
+
+    def __call__(self, root: Path) -> Tuple[Checkout, Path]: ...
+
+
+def follow_fixture(root: Path) -> Tuple[Checkout, Path]:
+    """Strictly behind a release that changes no contract, nothing changed here."""
+    checkout = released_checkout(root=root, base=base_files(), releases={ORIGIN: tag_release()})
+    return checkout, claimed_run(root=root)
+
+
+def hold_fixture(root: Path) -> Tuple[Checkout, Path]:
+    """Strictly behind a contract change while another registered run of the clone is live and not parked."""
+    checkout = released_checkout(root=root, base=base_files(), releases={ORIGIN: contract_release()})
+    tree = StateTree(root=root, now=time.time())
+    seed_hold_case(tree=tree, case=LIVE_OTHER_RUN)
+    run_dir = tree.orchestrator(host=lib.CLAUDE) / RUNS / SID[:8]
+    acknowledge_contract(root=root, run_dir=run_dir)
+    return checkout, run_dir
+
+
+def blocked_fixture(root: Path) -> Tuple[Checkout, Path]:
+    """The release adds a rule that this machine holds untracked."""
+    checkout, run_dir = follow_fixture(root=root)
+    checkout.write(files={FOLLOW_RULE: LOCAL_EDIT})
+    return checkout, run_dir
+
+
+def diverged_fixture(root: Path) -> Tuple[Checkout, Path]:
+    """A checkout without a marker that committed locally on its base."""
+    checkout = released_checkout(root=root, base=base_files(tag=None), releases={ORIGIN: tag_release()})
+    checkout.write(files={LOCAL_WORK: LOCAL_EDIT})
+    checkout.commit(message="local work")
+    return checkout, claimed_run(root=root)
+
+
+def untagged_follow_fixture(root: Path) -> Tuple[Checkout, Path]:
+    """Strictly behind a trunk whose marker names no release tag and whose CONTRACT_VERSION is newer."""
+    release = {
+        CLAUDE_MARKER: BAD_TRUNK_MARKER,
+        CLAUDE_CONTRACT: contract_text(contract=CONTRACT_NEW),
+        FOLLOW_RULE: RELEASED_TEXT,
+    }
+    checkout = released_checkout(root=root, base=base_files(), releases={ORIGIN: release})
+    return checkout, claimed_run(root=root)
+
+
+@dataclass(frozen=True)
+class GateCase:
+    """What both gates face, and what their texts name for it (design D6)."""
+
+    verdict: str  # the name of the hooklib verdict constant, which is also its value
+    build: GateFixture
+    sentence: str  # the verdict's D6 sentence
+    named: Tuple[str, ...] = ()  # what else the verdict's lines name: the paths, the runs, the ref
+    local_tag: str = TAG_OLD  # how the lag report names the checkout's release
+    contracts: Optional[Tuple[str, str]] = None  # (local, trunk) when the contracts differ
+    key: str = TAG_NEW  # the acknowledgement key: the trunk's release tag, else its CONTRACT_VERSION
+    forced: Mapping[str, int] = field(default_factory=dict)  # the verdict calls the recorder fails
+
+
+GATE_CASES: Dict[str, GateCase] = {
+    FOLLOW_NAME: GateCase(verdict=FOLLOW_NAME, build=follow_fixture, sentence=FOLLOW_SENTENCE),
+    HOLD_NAME: GateCase(
+        verdict=HOLD_NAME,
+        build=hold_fixture,
+        sentence=HOLD_SENTENCE,
+        named=(OTHER_RUN8,),
+        contracts=(CONTRACT_OLD, CONTRACT_NEW),
+    ),
+    BLOCKED_NAME: GateCase(
+        verdict=BLOCKED_NAME, build=blocked_fixture, sentence=BLOCKED_SENTENCE, named=(FOLLOW_RULE,)
+    ),
+    DIVERGED_NAME: GateCase(
+        verdict=DIVERGED_NAME,
+        build=diverged_fixture,
+        sentence=DIVERGED_SENTENCE,
+        named=(TRUNK_FULL_REF,),
+        local_tag=NO_RELEASE_TAG,
+    ),
+    UNCHECKED_NAME: GateCase(
+        verdict=UNCHECKED_NAME,
+        build=follow_fixture,
+        sentence=UNCHECKED_SENTENCE,
+        forced={GIT_MERGE_BASE: GIT_ERROR_STATUS},
+    ),
+}
+REFUSING_VERDICTS = (FOLLOW_NAME, BLOCKED_NAME, DIVERGED_NAME)
+CANNOT_FOLLOW = frozenset({BLOCKED_NAME, DIVERGED_NAME})
+UNTAGGED_TRUNK_CASE = "FOLLOW-untagged-trunk"
+REFUSAL_CASES: Dict[str, GateCase] = {
+    **{name: GATE_CASES[name] for name in REFUSING_VERDICTS},
+    UNTAGGED_TRUNK_CASE: GateCase(
+        verdict=FOLLOW_NAME,
+        build=untagged_follow_fixture,
+        sentence=FOLLOW_SENTENCE,
+        contracts=(CONTRACT_OLD, CONTRACT_NEW),
+        key=CONTRACT_NEW,
+    ),
+}
+
+
+def flat(text: str) -> str:
+    """`text` with every run of whitespace one space, so a phrase wrapped across lines still reads as one."""
+    return " ".join(text.split())
+
+
+def session_start(root: Path) -> lib.Decision:
+    return gate_reinject.run(ctx=hook_context(root=root, event=SESSION_START))
+
+
+def stop(root: Path) -> lib.Decision:
+    return gate_issue_loop.run(ctx=hook_context(root=root, event=STOP))
+
+
+def fixture_verdict(checkout: Checkout) -> lib.FollowVerdict:
+    """The verdict hooklib gives the fixture: what the gates face."""
+    stale = stale_of(checkout=checkout)
+    assert stale is not None, "the fixture's checkout is stale"
+    return lib.framework_follow_verdict(project_dir=checkout.root, stale=stale, session=SID)
+
+
+def expected_head(case: GateCase) -> str:
+    """The session-start lag report of a GATE_CASES case, whose trunk names TAG_NEW (design D6)."""
+    head = STALE_HEAD_LINE.format(ref=TRUNK_FULL_REF, trunk=TAG_NEW, local=case.local_tag)
+    if case.contracts is None:
+        return head
+    local, trunk = case.contracts
+    return head + CONTRACT_LAG.format(local=local, trunk=trunk)
+
+
+def printed_move(text: str, root: Path) -> re.Match[str]:
+    """The one fast-forward `text` prints, in design D5's form and naming this checkout."""
+    moves = list(FOLLOW_COMMAND_RE.finditer(text))
+    assert len(moves) == 1, f"one printed move in design D5's form, not {[move.group(0) for move in moves]}: {text}"
+    assert Path(moves[0].group("checkout")).resolve() == root.resolve(), "the move names this checkout"
+    return moves[0]
+
+
+def logged(root: Path, hook: str, decision: str) -> List[str]:
+    """The details of the lines `hook` wrote with `decision` to the hook decision log of `root`
+    (`hooklib.decision_log`: `<stamp> TAB <hook> TAB <decision> TAB <detail>`), every day's file read."""
+    folder = root / lib.CLAUDE.config_dir / AGENT_STATE / lib.ORCHESTRATOR_DIRNAME / HOOK_DECISIONS
+    details: List[str] = []
+    for log in sorted(folder.glob(DECISION_LOG_GLOB)):
+        for line in log.read_text(encoding="utf-8").splitlines():
+            fields = line.split(LOG_SEPARATOR, LOG_FIELDS - 1)
+            if len(fields) == LOG_FIELDS and (fields[1], fields[2]) == (hook, decision):
+                details.append(fields[3])
+    return details
+
+
+def acknowledgements(run_dir: Path) -> List[str]:
+    """The names of the run's `framework-ack-*` files."""
+    return sorted(path.name for path in run_dir.glob(ACK_GLOB))
+
+
+def checkout_state(checkout: Checkout) -> Tuple[str, str, str, str]:
+    """HEAD, its branch, the trunk ref and `git status --porcelain`: what a move would change."""
+    return (
+        checkout.head(),
+        checkout.git("symbolic-ref", "HEAD").strip(),
+        checkout.trunk(),
+        checkout.git("status", "--porcelain"),
+    )
+
+
+@pytest.mark.parametrize("verdict_name", list(GATE_CASES))
+def test_session_start_prints_the_lag_and_the_verdict(verdict_name: str, tmp_path: Path, recorder: GitRecorder) -> None:
+    """AC-2.2, AC-5.2: for each verdict, session start prints the lag report — both release tags, `no release tag`
+    for a missing one, and `CONTRACT_VERSION <local> -> <trunk>` only when the contracts differ — then the verdict's
+    D6 sentence and what it names. FOLLOW alone prints the move, followed by the notice path. The gate's log line
+    names the verdict and the key."""
+    assert hasattr(lib, verdict_name)
+    assert hasattr(lib, "framework_follow_verdict")
+    case = GATE_CASES[verdict_name]
+    root = tmp_path / "machine"
+    checkout, _ = case.build(root=root)
+    recorder.forced.update(case.forced)
+    assert fixture_verdict(checkout=checkout).verdict == getattr(lib, verdict_name), "the fixture faces its verdict"
+    started = session_start(root=root)
+    assert started.exit_code == 0
+    text = flat(text=started.stdout)
+    head = expected_head(case=case)
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+    if case.contracts is None:
+        assert head + CONTRACT_LAG_START not in text, "equal contracts add no CONTRACT_VERSION lag"
+    assert [phrase for phrase in (case.sentence, *case.named) if phrase not in text] == [], started.stdout
+    if verdict_name == FOLLOW_NAME:
+        move = printed_move(text=started.stdout, root=root)
+        notice = f"{lib.CLAUDE.hooks_dir}/{NOTICE_FILENAME}"
+        assert notice in started.stdout[move.end() :], "the notice path follows the move"
+    else:
+        assert MERGE_FF not in started.stdout, "only FOLLOW offers a move"
+    injected = logged(root=root, hook=REINJECT_HOOK, decision=INJECTED)
+    verdict_logged = LOG_VERDICT.format(verdict=verdict_name, key=case.key)
+    assert [detail for detail in injected if verdict_logged in detail] != [], f"{verdict_logged!r} in {injected}"
+
+
+@pytest.mark.parametrize("case_name", list(REFUSAL_CASES))
+def test_the_loop_gate_refuses_once_per_release(case_name: str, tmp_path: Path) -> None:
+    """AC-2.3, UB-4: on FOLLOW, BLOCKED and DIVERGED the loop gate refuses the stop of a run that claimed work,
+    naming the release and `framework-ack-<key>`, keyed on the trunk's tag, else on its contract. BLOCKED and DIVERGED
+    give the AWAITING_USER instruction, FOLLOW the move; the BLOCK line names the verdict and the key. Once the run
+    has acknowledged the release, the brake decides."""
+    case = REFUSAL_CASES[case_name]
+    assert hasattr(lib, case.verdict)
+    root = tmp_path / "machine"
+    _, run_dir = case.build(root=root)
+    refused = stop(root=root)
+    assert refused.blocked, f"the loop gate refuses the stop: {refused.stderr}"
+    text = flat(text=refused.stderr)
+    required = (REVISION_REFUSAL.format(key=case.key), ACK_NAME.format(key=case.key), case.sentence, *case.named)
+    assert [phrase for phrase in required if phrase not in text] == [], refused.stderr
+    instruction = AWAITING_INSTRUCTION.format(key=case.key)
+    if case.verdict in CANNOT_FOLLOW:
+        assert instruction in text, "nothing is forced: the run records the wait"
+    else:
+        assert instruction not in text, "a checkout that can follow waits on nobody"
+        printed_move(text=refused.stderr, root=root)
+    blocks = logged(root=root, hook=LOOP_HOOK, decision=BLOCK_DECISION)
+    assert [detail for detail in blocks if case.verdict in detail and case.key in detail] != [], blocks
+    assert acknowledgements(run_dir=run_dir) == [], "below the cap the run, not the gate, acknowledges"
+    write_text(path=lib.framework_ack_file(run_dir=run_dir, version=case.key), text=ACK_TEXT)
+    braked = stop(root=root)
+    assert braked.blocked and BRAKE_REFUSAL in braked.stderr, braked.stderr
+    assert FRESHNESS_REFUSAL not in braked.stderr, "a run already told is not told again"
+
+
+def test_a_linked_worktree_gets_the_lag_line_only(tmp_path: Path, recorder: GitRecorder) -> None:
+    """Glossary "Checkout" (DL-008): in a `git worktree add` checkout of a stale clone, with a run there that claimed
+    work and acknowledged its contract, session start prints the lag report and no verdict; the loop gate's refusal
+    is the brake's; neither gate starts a verdict call; the log line carries the key and no verdict."""
+    assert hasattr(lib, "is_main_checkout")
+    main = released_checkout(root=tmp_path / "machine", base=base_files(), releases={ORIGIN: tag_release()})
+    linked = tmp_path / "linked"
+    main.git("worktree", "add", "-q", "-b", LINKED_BRANCH, str(linked), "HEAD")
+    assert not lib.is_main_checkout(project_dir=linked), "a linked worktree's .git is a file"
+    run_dir = claimed_run(root=linked)
+    started = session_start(root=linked)
+    stopped = stop(root=linked)
+    text = flat(text=started.stdout)
+    head = STALE_HEAD_LINE.format(ref=TRUNK_FULL_REF, trunk=TAG_NEW, local=TAG_OLD)
+    assert head in text, f"the lag report {head!r} is printed in a linked worktree too: {started.stdout}"
+    assert [sentence for sentence in VERDICT_SENTENCES if sentence in text] == [], "no verdict in a linked worktree"
+    assert MERGE_FF not in started.stdout, "no move is offered in a linked worktree"
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+    assert FRESHNESS_REFUSAL not in stopped.stderr, "a linked worktree never refuses on account of a release"
+    assert acknowledgements(run_dir=run_dir) == []
+    subcommands = set(recorder.subcommands())
+    assert REV_PARSE in subcommands, "the recorder sees the gates' git processes"
+    assert subcommands.isdisjoint(VERDICT_SUBCOMMANDS), f"no verdict call in a linked worktree: {sorted(subcommands)}"
+    injected = logged(root=linked, hook=REINJECT_HOOK, decision=INJECTED)
+    keyed = [detail for detail in injected if LOG_TRUNK.format(key=TAG_NEW) in detail]
+    assert keyed != [], f"the log line carries the key: {injected}"
+    verdicts = [LOG_VERDICT_FIELD.format(verdict=name) for name in EVERY_VERDICT]
+    assert [detail for detail in keyed if any(named in detail for named in verdicts)] == [], "no verdict is logged"
+
+
+def test_hold_only_logs_at_stop_and_names_the_runs(tmp_path: Path) -> None:
+    """AC-3.6: on HOLD, session start says there is nothing to do and names the holding run. At every Stop the loop
+    gate refuses nothing on account of the release, writes one FRAMEWORK_HOLD line naming the run and the key, and
+    writes no acknowledgement, so the brake decides."""
+    assert hasattr(lib, HOLD_NAME)
+    root = tmp_path / "machine"
+    _, run_dir = GATE_CASES[HOLD_NAME].build(root=root)
+    started = session_start(root=root)
+    text = flat(text=started.stdout)
+    assert HOLD_SENTENCE in text and OTHER_RUN8 in text, started.stdout
+    assert MERGE_FF not in started.stdout, "nothing to do: no move is offered"
+    names = (LOG_HELD_BY.format(runs=OTHER_RUN8), LOG_TRUNK.format(key=TAG_NEW))
+    for stops in range(1, HOLD_STOPS + 1):
+        stopped = stop(root=root)
+        assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+        assert FRESHNESS_REFUSAL not in stopped.stderr, "HOLD refuses nothing on account of the release"
+        holds = logged(root=root, hook=LOOP_HOOK, decision=FRAMEWORK_DECISION.format(verdict=HOLD_NAME))
+        assert len(holds) == stops, f"one FRAMEWORK_HOLD line per Stop: {holds}"
+        assert [detail for detail in holds if not all(name in detail for name in names)] == [], holds
+        assert acknowledgements(run_dir=run_dir) == [], "HOLD writes no acknowledgement"
+
+
+@pytest.mark.parametrize("failed_call", VERDICT_CALLS)
+def test_a_failed_verdict_call_is_unchecked(failed_call: str, tmp_path: Path, recorder: GitRecorder) -> None:
+    """AC-4.3: a verdict call that answers a status git does not define for it (the recorder answers 128 for a
+    `merge-base`, a `diff` or a `status`) gives UNCHECKED; the loop gate then refuses nothing on account of the
+    release, logs FRAMEWORK_UNCHECKED with the key and writes no `framework-ack-*` file, so the brake decides."""
+    assert hasattr(lib, UNCHECKED_NAME)
+    assert hasattr(lib, "framework_follow_verdict")
+    root = tmp_path / "machine"
+    checkout, run_dir = follow_fixture(root=root)
+    recorder.forced[failed_call] = GIT_ERROR_STATUS
+    verdict = fixture_verdict(checkout=checkout)
+    assert failed_call in recorder.subcommands(), f"the verdict made the {failed_call} call"
+    assert verdict.verdict == lib.UNCHECKED
+    stopped = stop(root=root)
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+    assert FRESHNESS_REFUSAL not in stopped.stderr, "UNCHECKED refuses nothing on account of the release"
+    assert acknowledgements(run_dir=run_dir) == [], "UNCHECKED writes no acknowledgement"
+    unchecked = logged(root=root, hook=LOOP_HOOK, decision=FRAMEWORK_DECISION.format(verdict=UNCHECKED_NAME))
+    assert [detail for detail in unchecked if LOG_TRUNK.format(key=TAG_NEW) in detail] != [], unchecked
+
+
+@pytest.mark.parametrize("verdict_name", REFUSING_VERDICTS)
+def test_at_cap_the_notice_auto_acks_and_falls_through(verdict_name: str, tmp_path: Path) -> None:
+    """UB-4: at the block cap the loop gate writes the run's acknowledgement of the release itself, keyed on the
+    trunk's tag, logs FRAMEWORK_AUTO_ACK and falls through to the brake, which stands down at the cap."""
+    assert hasattr(lib, verdict_name)
+    case = GATE_CASES[verdict_name]
+    root = tmp_path / "machine"
+    _, run_dir = case.build(root=root)
+    state_base = root / lib.CLAUDE.config_dir / AGENT_STATE
+    counter = lib.counter_path(base=state_base, name=LOOP_COUNTER, session=SID)
+    write_text(path=counter, text=str(lib.DEFAULT_BLOCK_CAP))
+    stopped = stop(root=root)
+    assert stopped.exit_code == 0 and STAND_DOWN in stopped.stderr, "at the cap the brake stands down"
+    assert FRESHNESS_REFUSAL not in stopped.stderr
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+    assert logged(root=root, hook=LOOP_HOOK, decision=AUTO_ACK_DECISION) != []
+
+
+@pytest.mark.parametrize("verdict_name", list(GATE_CASES))
+def test_no_hook_moves_the_checkout(verdict_name: str, tmp_path: Path, recorder: GitRecorder) -> None:
+    """UB-5 (pins today's behaviour): whatever the verdict, neither gate starts a git process that moves the
+    checkout, its index or a ref, and HEAD, its branch, the trunk ref and `git status` are as they were."""
+    assert hasattr(lib, verdict_name)
+    assert hasattr(lib, "framework_follow_verdict")
+    case = GATE_CASES[verdict_name]
+    root = tmp_path / "machine"
+    checkout, _ = case.build(root=root)
+    recorder.forced.update(case.forced)
+    assert fixture_verdict(checkout=checkout).verdict == getattr(lib, verdict_name), "the fixture faces its verdict"
+    before = checkout_state(checkout=checkout)
+    recorder.calls.clear()
+    session_start(root=root)
+    stop(root=root)
+    assert REV_PARSE in recorder.subcommands(), "the recorder sees the gates' git processes"
+    assert [call.argv for call in recorder.calls if call.subcommand in MOVE_SUBCOMMANDS] == []
+    assert checkout_state(checkout=checkout) == before, "the checkout is where it was"
