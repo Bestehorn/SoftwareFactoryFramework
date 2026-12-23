@@ -114,3 +114,22 @@ untraced by coverage, but M2.1, M2.2, M2.28, M2.31, M2.33 and M2.34 were killed 
   and were not graded.
 
 Verdict: REFUTED AC-1.3 AC-1.4 AC-1.5 AC-4.2
+
+## Rework 1 (79c2515)
+
+Graded tree: a worktree detached at 79c2515 (d7bc50f's code), paired files only. Baselines before and after:
+21 and 14 passed. Capture: `rework-1-mutants.txt`.
+
+| Mutants | Result | Killed by |
+|---|---|---|
+| M2.8, M2.11, M2.12 | KILLED | test_local_registration_writes_removes_and_preserves |
+| M2.23, M2.24, M2.26 | KILLED | test_registration_check_reports_per_host_drift |
+| M3.18 | KILLED | test_setup_kiro_checks_the_interpreter_before_the_descriptors |
+| the other 30 of wave 2; new R1, R2, R4, R5 (the FIELD_* lines) | KILLED | as in round 1; the registration_check tests |
+| M2.32, M2.36 | SURVIVED | none: D5 and D2 only, no AC |
+| new R3 (`_is_framework_entry` text taken from `type`) | SURVIVED | none: the older shell-string form, unchanged since f975a98; `FIELD_COMMAND` is `"command"`; outside the change |
+
+No CI run exists yet for 79c2515 (`ci runs --sha` → `"runs": []`). The verify worktree is removed and tmp is
+clean.
+
+Verdict: VERIFIED

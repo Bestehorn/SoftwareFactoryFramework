@@ -105,3 +105,29 @@ PASS on the host the change targets; a resolver that strips a venv from PATH —
 environment"); `prompts/setup-claude.txt` Part 12.1 bash block.
 **Supersedes:** none
 **Artifacts touched:** design.md, tasks.md
+
+## DL-008 — 2026-12-23T05:58:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY panel on dce489d answered in one rework (79c2515): test cases for the five criterion-level and two
+design-level surviving mutants, the self-test test asserting no FAIL line on both PATHs, named json/copy arguments and
+FIELD_* reads in hooks.py, and the venv-not-active condition on the --check checklist item and the Kiro host check.
+**Driver:** evidence/verify/refutation-report.md (REFUTED AC-1.3 AC-1.4 AC-1.5 AC-4.2: M2.8 M2.12 M2.23 M2.24 M3.18);
+review/test-architect/verify-01.md#B1; review/standards-reviewer/verify-01.md#B1 #B2 #C2;
+review/devops-iac-reviewer/verify-01.md#B1 #B2 #C1; security and best-practice CLEAN.
+**Alternatives considered:** grade M2.32 and M2.36 as test gaps too — rejected: design wording only, no criterion moves.
+**Evidence:** evidence/green/rework-1.txt (111 passed); CI run 51255355982 success on dce489d.
+**Supersedes:** none
+**Artifacts touched:** src/hooks/hooks.py, src/hooks/tests/test_dispatcher.py, test/test_setup_prompts_hook_interpreter.py,
+prompts/setup-claude.txt, prompts/setup-kiro.txt
+
+## DL-009 — 2026-12-23T05:58:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The two commit subjects over 72 characters (standards B3) are reworded by cutting the same series onto
+a new branch, issue-96-start-gates-on-python3-hosts, and a new pull request; PR 148 is closed as superseded.
+**Driver:** review/standards-reviewer/verify-01.md#B3; no-ai-attribution.md (subjects of 72 characters or fewer);
+continuous-work.md Exception 1 (a force-push needs proof that no reversible path exists, and one does).
+**Alternatives considered:** force-push the reworded series to the same branch — an Exception 1 action with a
+reversible alternative; squash-merge — loses the spec-before-code commit history the orchestrator keeps.
+**Evidence:** git log --format=%s f975a98..dce489d (88 and 86 characters).
+**Supersedes:** none
+**Artifacts touched:** the branch and pull request only
