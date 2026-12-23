@@ -296,17 +296,20 @@ Remote Sync(target = <this run's own worktree>; NEVER the shared main checkout):
   1. git -C <target> fetch origin --prune --no-auto-gc
      (retry with brief backoff on a transient ref-lock abort from a concurrent fetch —
       that is retryable, not corruption; never --prune=now, never auto-gc.)
-  1b. Framework freshness. If the fetched trunk's `.claude/hooks/CONTRACT_VERSION` differs
-      from the checkout's (`git -C <checkout> diff --quiet HEAD origin/<main> --
-      .claude/hooks/CONTRACT_VERSION` exits non-zero; no `ref:path` argument, which the
-      Windows shell rewrites), the rules, phases, agents and hooks this run is using were
-      replaced. The ONE sanctioned move of the shared main checkout applies:
-      when `git -C <checkout> status --porcelain` prints nothing AND
-      `git -C <checkout> merge-base --is-ancestor HEAD origin/<main>` holds, run
-      `git -C <checkout> merge --ff-only origin/<main>` (reversible via the reflog; moves
-      no one else's branch), then read `.claude/hooks/REVISION_NOTICE.md` and apply it to
-      the work in flight. If either condition fails, ask the operator in the five-line
-      shape and continue. The loop gate enforces this once per run if you skip it.
+  1b. Framework freshness. A release landed when `git -C <checkout> diff --quiet HEAD
+      refs/remotes/origin/<main> -- .claude/FRAMEWORK_COMMIT .claude/hooks/CONTRACT_VERSION`
+      exits non-zero (no `ref:path` argument, which the Windows shell rewrites): the rules,
+      phases, agents and hooks this run is using were replaced. The hooks' verdict says
+      whether the ONE sanctioned move of the shared main checkout applies. FOLLOW: the
+      checkout is strictly behind (`git -C <checkout> merge-base --is-ancestor HEAD
+      refs/remotes/origin/<main>` holds), no path the fast-forward touches is modified,
+      staged or untracked, and, for a release that changes `CONTRACT_VERSION`, no other
+      registered run of this clone is live and not parked; run the printed
+      `git -C <checkout> merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/<main>`
+      (reversible via the reflog; moves no one else's branch), then read
+      `.claude/hooks/REVISION_NOTICE.md` and apply it to the work in flight. HOLD: wait.
+      BLOCKED or DIVERGED: ask the operator in the five-line shape, report once on the
+      update issue, and continue. The loop gate enforces this once per release if you skip it.
   2. The only branch you integrate is THIS run's issue branch in <target>. Rebase it onto
      the freshly-fetched origin/<main>:  git -C <target> rebase origin/<main>.
      (Before the worktree exists — the iteration-start sync — there is nothing to rebase;

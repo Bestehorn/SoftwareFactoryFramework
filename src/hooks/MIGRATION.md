@@ -119,7 +119,9 @@ Three properties make this safe to deploy under running load:
    *stale* sessions, not with traffic.
 3. **Bumping the version re-migrates everyone.** To push a revised contract to every live run,
    edit `CONTRACT_VERSION`. Every run's ack filename stops matching, so each gets the new text
-   once. **That is the whole deployment procedure.**
+   once. **That is the whole deployment procedure.** A release that changes the contract (state
+   fields, gate vocabulary) bumps `CONTRACT_VERSION`, and its release notes say so: every machine
+   then holds that release while another registered run there is live and not parked (§3b).
 
 A blocked turn-end costs one turn; an allowed turn-end on unfinished work costs the work. So an
 unacked contract blocks rather than warns — and the message is written to be actionable inside the
@@ -141,30 +143,37 @@ it exactly once. Replace the body at the next revision; never let two notices ac
 
 Everything above assumes the hooks on disk are the new ones. On a machine where nobody has pulled,
 they are not — and the orchestrator is main-checkout-free, so **nothing there ever moves the
-checkout the hooks are read from**. `framework_stale` closes that gap: it compares the
-checkout's `CONTRACT_VERSION` with the one in every fetched trunk ref (`<remote>/main|master`,
-every remote, local refs only — the orchestrator's Remote Sync fetches keep them current). When the
-trunk is newer, the loop gate refuses once per run and version (`runs/<run-id>/framework-ack-<v>`)
-with the update instruction, and `continuous-work-reinject` says the same at session start:
+checkout the hooks are read from**. `framework_stale` closes that gap: it compares the release tag
+of the checkout's `FRAMEWORK_COMMIT` and its `CONTRACT_VERSION` with those of every fetched trunk
+ref (`<remote>/main|master`, every remote, local refs only — the orchestrator's Remote Sync fetches
+keep them current). When a trunk is newer in either, `continuous-work-reinject` reports the lag at
+session start in every checkout; in a main checkout only, `framework_follow_verdict` adds one of
+five verdicts, and on the three that ask for action the loop gate refuses once per run and release
+(`runs/<run-id>/framework-ack-<tag>`, the trunk's `CONTRACT_VERSION` without a tag):
 
-- **The one sanctioned move of local main** (`keep-git-clean.md`): if `git status --porcelain` in
-  the checkout prints nothing and HEAD is an ancestor of the trunk ref, `git merge --ff-only
-  <remote>/<main>`. Reversible via the reflog; moves no one else's branch; every hook re-reads its
-  script on its next call, so the run is on the new framework from that moment.
-- Otherwise the checkout holds someone's work: the run asks the operator in five lines, records
-  `AWAITING_USER`, and continues what does not depend on it.
+- **FOLLOW**, the one sanctioned move of local main (`keep-git-clean.md`): the checkout is strictly
+  behind the trunk ref, no path the fast-forward touches is modified, staged or untracked, and, for a
+  release that changes `CONTRACT_VERSION`, no other registered run of this clone is live and not
+  parked. The printed `git merge --ff-only --no-overwrite-ignore --no-autostash
+  refs/remotes/<remote>/<main>` refuses unchanged if that stopped being true; it is reversible via
+  the reflog, moves no one else's branch, and every hook re-reads its script on its next call.
+- **HOLD**, a contract change while another such run is live and not parked: the loop gate only
+  logs it and writes no acknowledgement, so the run is told once the hold clears.
+- **BLOCKED** or **DIVERGED**, the checkout holds someone's work: nothing is forced; the run asks
+  the operator in five lines, records `AWAITING_USER`, continues what does not depend on it, and
+  reports once on the release's update issue.
+- **UNCHECKED**, git could not read the checkout's state: nothing is offered and no stop is refused.
 
 Like the contract handshake, it never stands the gate down at the cap: it auto-acks and falls
 through to the brake. The rollout is therefore **the merge plus ONE fast-forward of each machine's
 main checkout** — the merge alone is not. A session runs the hooks of the checkout it started in,
 read from disk at every event, and a checkout older than the freshness check carries nothing that
 could announce a newer trunk. So the first fast-forward on a machine is done by hand (or by the
-framework-update run for its own machine, when that checkout is clean and strictly behind — the one
-sanctioned move of local main above); from then on the freshness check in the installed hooks
-announces every later revision to every registered run on that machine: the first Remote Sync
-fetches the new version, the next turn-end delivers the instruction, and the fast-forward brings
-the notice, rules, agents and hooks with it. Ordinary chat sessions (`UNREGISTERED`) are told only
-at session start and never refused.
+framework-update run for its own machine, under FOLLOW's conditions above); from then on the
+freshness check in the installed hooks announces every later release to every registered run on
+that machine: the first Remote Sync fetches the new marker, the next turn-end delivers the
+instruction, and the fast-forward brings the notice, rules, agents and hooks with it. Ordinary chat
+sessions (`UNREGISTERED`) are told only at session start and never refused.
 
 ---
 

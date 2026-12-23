@@ -1,0 +1,438 @@
+# tasks: T1 (red) — python scripts/run_tests.py src/hooks/tests
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-92\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1181 items]
+
+........................................................................ [  6%]
+........................................................................ [ 12%]
+........................................................................ [ 18%]
+........................................................................ [ 24%]
+........................................................................ [ 30%]
+........................................................................ [ 36%]
+........................................................................ [ 42%]
+........................................................................ [ 48%]
+........................................................................ [ 54%]
+........................................................................ [ 60%]
+........................................................................ [ 67%]
+........................................................................ [ 73%]
+....................FFFFFFFFF.FFFFFFF.F......................F...FFFFFFF [ 79%]
+..F.FF.FFFF.F.FF.FF.F...F...F....FF..F....F.FF.FF.FF.F..............FF.F [ 85%]
+FFF......................................F.............................. [ 91%]
+........................................................................ [ 97%]
+.............................                                            [100%]
+================================== FAILURES ===================================
+___ test_a_newer_trunk_tag_is_stale_whatever_the_contract[equal-contracts] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:754: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[older-trunk-contract] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:754: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-older-than-head] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:754: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-at-the-trunk-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:754: in test_a_newer_trunk_tag_is_stale_whatever_the_contract
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+__________________ test_release_tags_order_as_integer_tuples __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:779: in test_release_tags_order_as_integer_tuples
+    assert hasattr(lib, "release_tag_key")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'release_tag_key')
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[missing-checkout-marker] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:833: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert hasattr(lib, "marker_tag")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'marker_tag')
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[tagless-checkout-marker] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:833: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert hasattr(lib, "marker_tag")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'marker_tag')
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[bad-trunk-tag-with-an-equal-contract] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:833: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert hasattr(lib, "marker_tag")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'marker_tag')
+_ test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[bad-trunk-tag-with-a-newer-contract] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:833: in test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored
+    assert hasattr(lib, "marker_tag")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'marker_tag')
+_ test_one_batch_reads_marker_and_contract_by_size[greatest-tag-on-the-second-remote] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:874: in test_one_batch_reads_marker_and_contract_by_size
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_one_batch_reads_marker_and_contract_by_size[greatest-tag-in-the-crlf-blob] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:874: in test_one_batch_reads_marker_and_contract_by_size
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+________ test_the_stale_value_names_ref_tags_contracts_and_the_change _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:902: in test_the_stale_value_names_ref_tags_contracts_and_the_change
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+__________ test_follow_when_strictly_behind_and_touched_paths_clean ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:928: in test_follow_when_strictly_behind_and_touched_paths_clean
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+___ test_a_contract_change_is_a_differing_contract_version[equal-contracts] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:991: in test_a_contract_change_is_a_differing_contract_version
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_a_contract_change_is_a_differing_contract_version[trunk-contract-newer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:991: in test_a_contract_change_is_a_differing_contract_version
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_a_contract_change_is_a_differing_contract_version[trunk-contract-older] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:991: in test_a_contract_change_is_a_differing_contract_version
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+_ test_a_contract_change_is_a_differing_contract_version[trunk-without-the-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:991: in test_a_contract_change_is_a_differing_contract_version
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+___ test_hold_while_another_run_is_live_and_unparked[fresh-heartbeat-only] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+__ test_hold_while_another_run_is_live_and_unparked[fresh-resume-state-only] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[fresh-workflow-state-only] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[working-resume-beside-the-seeded-workflow] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+___ test_hold_while_another_run_is_live_and_unparked[loop-mode-handed-off] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[in-the-other-hosts-registry] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-run-working-in-its-workflow-state] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[every-sign-outside-the-window] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+____ test_hold_while_another_run_is_live_and_unparked[status-not-started] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+________ test_hold_while_another_run_is_live_and_unparked[phase-done] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_____ test_hold_while_another_run_is_live_and_unparked[status-completed] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+__ test_hold_while_another_run_is_live_and_unparked[single-issue-handed-off] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[substantive-awaiting-user] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+__ test_hold_while_another_run_is_live_and_unparked[parked-in-resume-state] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[parked-in-workflow-state] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-run-completed-in-its-workflow-state] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[no-resume-state-beside-a-working-workflow] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[the-current-sessions-own-entry-only] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+___ test_hold_while_another_run_is_live_and_unparked[unparseable-registry] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-state-of-another-session] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-state-without-session-id] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-state-on-the-other-host] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-state-of-this-session] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+___ test_hold_while_another_run_is_live_and_unparked[spec-state-completed] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_____ test_hold_while_another_run_is_live_and_unparked[spec-state-parked] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+_ test_hold_while_another_run_is_live_and_unparked[spec-state-outside-the-window] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1001: in test_hold_while_another_run_is_live_and_unparked
+    assert hasattr(lib, "live_unparked_runs")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'live_unparked_runs')
+______________ test_diverged_when_head_is_not_an_ancestor[clean] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1033: in test_diverged_when_head_is_not_an_ancestor
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+_______ test_diverged_when_head_is_not_an_ancestor[dirty-touched-path] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1033: in test_diverged_when_head_is_not_an_ancestor
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+___________ test_blocked_names_each_changed_touched_path[modified] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1113: in test_blocked_names_each_changed_touched_path
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+____________ test_blocked_names_each_changed_touched_path[staged] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1113: in test_blocked_names_each_changed_touched_path
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+____________ test_blocked_names_each_changed_touched_path[deleted] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1113: in test_blocked_names_each_changed_touched_path
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+___________ test_blocked_names_each_changed_touched_path[untracked] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1113: in test_blocked_names_each_changed_touched_path
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+__ test_blocked_names_each_changed_touched_path[old-path-of-a-trunk-rename] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1113: in test_blocked_names_each_changed_touched_path
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+_____ test_blocked_names_each_changed_touched_path[beyond-the-path-limit] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1113: in test_blocked_names_each_changed_touched_path
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+__________ test_the_verdict_order_and_no_cache[diverged-before-hold] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1202: in test_the_verdict_order_and_no_cache
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+__________ test_the_verdict_order_and_no_cache[blocked-before-hold] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1202: in test_the_verdict_order_and_no_cache
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+___ test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1202: in test_the_verdict_order_and_no_cache
+    assert hasattr(lib, "framework_follow_verdict")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_verdict')
+____ test_blocked_and_diverged_name_the_host_and_the_update_issue[BLOCKED] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1216: in test_blocked_and_diverged_name_the_host_and_the_update_issue
+    assert hasattr(lib, "framework_follow_lines")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_lines')
+___ test_blocked_and_diverged_name_the_host_and_the_update_issue[DIVERGED] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1216: in test_blocked_and_diverged_name_the_host_and_the_update_issue
+    assert hasattr(lib, "framework_follow_lines")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'framework_follow_lines')
+_____________________ test_kiro_paths_come_from_the_host ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1307: in test_kiro_paths_come_from_the_host
+    assert hasattr(lib, name), name
+E   AssertionError: MARKER_FILENAME
+E   assert False
+E    +  where False = hasattr(lib, 'MARKER_FILENAME')
+______________ test_a_moved_marker_or_an_old_cache_entry_misses _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1377: in test_a_moved_marker_or_an_old_cache_entry_misses
+    assert hasattr(lib, "FrameworkStale")
+E   AssertionError: assert False
+E    +  where False = hasattr(lib, 'FrameworkStale')
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[equal-contracts]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[older-trunk-contract]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-older-than-head]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_newer_trunk_tag_is_stale_whatever_the_contract[working-tree-marker-at-the-trunk-tag]
+FAILED src\hooks\tests\test_framework_follow.py::test_release_tags_order_as_integer_tuples
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[missing-checkout-marker]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[tagless-checkout-marker]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[bad-trunk-tag-with-an-equal-contract]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_missing_or_tagless_marker_is_older_and_a_bad_trunk_tag_is_ignored[bad-trunk-tag-with-a-newer-contract]
+FAILED src\hooks\tests\test_framework_follow.py::test_one_batch_reads_marker_and_contract_by_size[greatest-tag-on-the-second-remote]
+FAILED src\hooks\tests\test_framework_follow.py::test_one_batch_reads_marker_and_contract_by_size[greatest-tag-in-the-crlf-blob]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_stale_value_names_ref_tags_contracts_and_the_change
+FAILED src\hooks\tests\test_framework_follow.py::test_follow_when_strictly_behind_and_touched_paths_clean
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[equal-contracts]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-contract-newer]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-contract-older]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_contract_change_is_a_differing_contract_version[trunk-without-the-file]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-heartbeat-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-resume-state-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[fresh-workflow-state-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[working-resume-beside-the-seeded-workflow]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[loop-mode-handed-off]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[in-the-other-hosts-registry]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-run-working-in-its-workflow-state]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[every-sign-outside-the-window]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[status-not-started]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[phase-done]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[status-completed]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[single-issue-handed-off]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[substantive-awaiting-user]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[parked-in-resume-state]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[parked-in-workflow-state]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-run-completed-in-its-workflow-state]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[no-resume-state-beside-a-working-workflow]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[the-current-sessions-own-entry-only]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[unparseable-registry]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-of-another-session]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-without-session-id]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-on-the-other-host]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-of-this-session]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-completed]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-parked]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_while_another_run_is_live_and_unparked[spec-state-outside-the-window]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[clean]
+FAILED src\hooks\tests\test_framework_follow.py::test_diverged_when_head_is_not_an_ancestor[dirty-touched-path]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[modified]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[staged]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[deleted]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[untracked]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[old-path-of-a-trunk-rename]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[beyond-the-path-limit]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[diverged-before-hold]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[blocked-before-hold]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_verdict_order_and_no_cache[recomputed-after-the-tree-changes]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_and_diverged_name_the_host_and_the_update_issue[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_and_diverged_name_the_host_and_the_update_issue[DIVERGED]
+FAILED src\hooks\tests\test_framework_follow.py::test_kiro_paths_come_from_the_host
+FAILED src\hooks\tests\test_framework_follow.py::test_a_moved_marker_or_an_old_cache_entry_misses
+====================== 58 failed, 1123 passed in 41.63s =======================
+exit=1

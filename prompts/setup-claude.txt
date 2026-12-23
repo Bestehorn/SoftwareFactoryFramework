@@ -2703,12 +2703,16 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
     `Valid-until: YYYY-MM-DD` retires it automatically. Data, not a script — copy it as-is;
     replace its body when the framework is next revised.
     The same two gates also run the FRESHNESS check (`framework_stale` in the library): when a fetched
-    trunk's `.claude/hooks/CONTRACT_VERSION` is newer than the checkout's, the loop gate refuses
-    once per run with the update instruction — fast-forward a clean, strictly-behind checkout
-    (`git merge --ff-only <remote>/<main>`, the one sanctioned move of local main per
-    `keep-git-clean.md`), otherwise ask the operator — and `framework-ack-<version>` stops the
-    repeat. This is how a revision merged on the trunk reaches live sessions on OTHER machines,
-    where nobody has pulled and the orchestrator never moves the checkout.
+    trunk's `.claude/FRAMEWORK_COMMIT` names a newer release tag, or its `.claude/hooks/CONTRACT_VERSION`
+    is newer, a main checkout gets a verdict. FOLLOW (the checkout is strictly behind the trunk ref, no
+    path the fast-forward touches is modified, staged or untracked, and for a `CONTRACT_VERSION` change
+    no other registered run of this clone is live and not parked) prints the one sanctioned move of
+    local main per `keep-git-clean.md`,
+    `git -C "<checkout>" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/<remote>/<main>`;
+    HOLD waits; BLOCKED and DIVERGED force nothing and ask the operator. The loop gate refuses once per
+    run and release on FOLLOW, BLOCKED and DIVERGED, and `framework-ack-<tag>` stops the repeat. This is
+    how a revision merged on the trunk reaches live sessions on OTHER machines, where nobody has pulled
+    and the orchestrator never moves the checkout.
   - `tests/` — the pytest modules (plus `conftest.py`), driving the real gates in-process and
     the dispatcher as a subprocess against synthetic project trees, asserting the gates'
     decisions (exit code 0 or 2) and, where an exit code cannot distinguish two causes, the
@@ -3173,16 +3177,19 @@ What to know here:
    handshake: `REVISION_NOTICE.md` is printed inside it (and on every compaction), so the
    run in flight is told the phases changed and what to do about the work it is holding.
    **Other machines** are reached by the freshness check in the same two hooks: the moment a
-   clone there fetches a trunk whose `CONTRACT_VERSION` is newer than its checkout's, every
-   registered run on it is refused once with the instruction to fast-forward the clean,
-   strictly-behind checkout (or ask the operator). That check reaches only a checkout that
-   already carries it: a session runs the hooks of the checkout it started in, read from disk
-   at every event, and a checkout older than the freshness check has nothing that could
-   announce a newer trunk. So the rollout is the merge plus ONE fast-forward of each machine's
-   main checkout: the first fast-forward on a machine is done by hand (or by the
-   framework-update run for its own machine, when that checkout is clean and strictly behind —
-   the one sanctioned move of local main); from then on the installed freshness check announces
-   every later revision to every registered run on that machine.
+   clone there fetches a trunk whose `.claude/FRAMEWORK_COMMIT` names a newer release tag, or
+   whose `CONTRACT_VERSION` is newer than its checkout's, every registered run in its main
+   checkout is told, once per release, to fast-forward when the checkout is strictly behind the
+   trunk ref, no path the fast-forward touches is modified, staged or untracked, and, for a
+   `CONTRACT_VERSION` change, no other registered run there is live and not parked (else to
+   wait, or to ask the operator). That check reaches only a checkout that already carries it: a
+   session runs the hooks of the checkout it started in, read from disk at every event, and a
+   checkout older than the freshness check has nothing that could announce a newer trunk. So the
+   rollout is the merge plus ONE fast-forward of each machine's main checkout,
+   `git -C <checkout> merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/<remote>/<main>`:
+   the first one on a machine is done by hand (or by the framework-update run for its own
+   machine, under the same precondition — the one sanctioned move of local main); from then on
+   the installed freshness check announces every later revision to every registered run there.
 5. **Loading is not engaging — and this is the part most likely to be missed.** A live session
    whose registry entry was never written resolves `UNREGISTERED`, which every gate treats as
    benign (it is indistinguishable from an ordinary chat session), so it loads the new code and

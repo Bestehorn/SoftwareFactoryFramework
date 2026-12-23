@@ -1,0 +1,626 @@
+
+## mutant W2-1 (src/hooks/gate_issue_loop.py): loop gate: HOLD is no longer log-only, so it refuses
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+.......F...............F....                                             [100%]
+================================== FAILURES ===================================
+_______________ test_hold_only_logs_at_stop_and_names_the_runs ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1782: in test_hold_only_logs_at_stop_and_names_the_runs
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkout runs v2026.12.21.2.
+E     The rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they
+E     are read from this checkout, which nobody has moved.
+E     
+E     This release changes CONTRACT_VERSION, and runs `feed5678` of this clone are live and not parked.
+E     Nothing to do: the checkout follows once they finish, park or fall silent.
+E     
+E     Then create this file so this message does not repeat:
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-722\popen-gw0\test_hold_only_logs_at_stop_an0\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-v2026.12.21.10
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert (True and 'records itself as UNFINISHED' in 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkou...e-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n')
+E    +  where True = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').blocked
+E    +  and   'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkou...e-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').stderr
+__________ test_hold_waits_for_a_live_run_and_follows_once_it_parks ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:524: in test_hold_waits_for_a_live_run_and_follows_once_it_parks
+    assert_lacks(text=stopped.stderr, phrases=(FRESHNESS_REFUSAL,), what="the Stop")
+src\hooks\tests\test_framework_follow_e2e.py:248: in assert_lacks
+    assert not present, f"{what} holds {present}:\n{text}"
+E   AssertionError: the Stop holds ['FRAMEWORK REVISION']:
+E     issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkout runs v2026.12.21.2.
+
+E     The rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they
+
+E     are read from this checkout, which nobody has moved.
+
+E     
+
+E     This release changes CONTRACT_VERSION, and runs `feed5678` of this clone are live and not parked.
+
+E     Nothing to do: the checkout follows once they finish, park or fall silent.
+
+E     
+
+E     Then create this file so this message does not repeat:
+
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-722\popen-gw1\test_hold_waits_for_a_live_run0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\framework-ack-v2026.12.21.10
+
+E     
+
+E     Do not end the turn to report having read this.
+
+E     
+E   assert not ['FRAMEWORK REVISION']
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_only_logs_at_stop_and_names_the_runs
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_hold_waits_for_a_live_run_and_follows_once_it_parks
+=================== 2 failed, 26 passed in 62.84s (0:01:02) ===================
+
+
+## mutant W2-2 (src/hooks/gate_issue_loop.py): loop gate: the acknowledgement is keyed on the trunk contract, not the release tag
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+....F.FFFF.F.FFFF...........                                             [100%]
+================================== FAILURES ===================================
+_____________ test_the_loop_gate_refuses_once_per_release[FOLLOW] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1730: in test_the_loop_gate_refuses_once_per_release
+    assert [detail for detail in blocks if case.verdict in detail and case.key in detail] != [], blocks
+E   AssertionError: ['framework=FOLLOW local=C-1 trunk=C-1 run=abcd1234']
+E   assert [] != []
+____________ test_the_loop_gate_refuses_once_per_release[BLOCKED] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1730: in test_the_loop_gate_refuses_once_per_release
+    assert [detail for detail in blocks if case.verdict in detail and case.key in detail] != [], blocks
+E   AssertionError: ['framework=BLOCKED local=C-1 trunk=C-1 run=abcd1234']
+E   assert [] != []
+_______________ test_hold_only_logs_at_stop_and_names_the_runs ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1786: in test_hold_only_logs_at_stop_and_names_the_runs
+    assert [detail for detail in holds if not all(name in detail for name in names)] == [], holds
+E   AssertionError: ['run=abcd1234 trunk=C-2 held_by=feed5678']
+E   assert ['run=abcd123..._by=feed5678'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mrun=abcd1234 trunk=C-2 held_by=feed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_the_loop_gate_refuses_once_per_release[DIVERGED] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1730: in test_the_loop_gate_refuses_once_per_release
+    assert [detail for detail in blocks if case.verdict in detail and case.key in detail] != [], blocks
+E   AssertionError: ['framework=DIVERGED local=C-1 trunk=C-1 run=abcd1234']
+E   assert [] != []
+_____________ test_a_failed_verdict_call_is_unchecked[merge-base] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1808: in test_a_failed_verdict_call_is_unchecked
+    assert [detail for detail in unchecked if LOG_TRUNK.format(key=TAG_NEW) in detail] != [], unchecked
+E   AssertionError: ['run=abcd1234 trunk=C-1']
+E   assert [] != []
+________________ test_a_failed_verdict_call_is_unchecked[diff] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1808: in test_a_failed_verdict_call_is_unchecked
+    assert [detail for detail in unchecked if LOG_TRUNK.format(key=TAG_NEW) in detail] != [], unchecked
+E   AssertionError: ['run=abcd1234 trunk=C-1']
+E   assert [] != []
+_______________ test_a_failed_verdict_call_is_unchecked[status] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1808: in test_a_failed_verdict_call_is_unchecked
+    assert [detail for detail in unchecked if LOG_TRUNK.format(key=TAG_NEW) in detail] != [], unchecked
+E   AssertionError: ['run=abcd1234 trunk=C-1']
+E   assert [] != []
+_________ test_at_cap_the_notice_auto_acks_and_falls_through[BLOCKED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1825: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+E   AssertionError: the gate acknowledges the release
+E   assert ['framework-ack-C-1'] == ['framework-a...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mframework-ack-C-1[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework-ack-v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_at_cap_the_notice_auto_acks_and_falls_through[FOLLOW] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1825: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+E   AssertionError: the gate acknowledges the release
+E   assert ['framework-ack-C-1'] == ['framework-a...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mframework-ack-C-1[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework-ack-v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_at_cap_the_notice_auto_acks_and_falls_through[DIVERGED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1825: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+E   AssertionError: the gate acknowledges the release
+E   assert ['framework-ack-C-1'] == ['framework-a...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mframework-ack-C-1[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework-ack-v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[FOLLOW]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_only_logs_at_stop_and_names_the_runs
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[DIVERGED]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_failed_verdict_call_is_unchecked[merge-base]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_failed_verdict_call_is_unchecked[diff]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_failed_verdict_call_is_unchecked[status]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[FOLLOW]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[DIVERGED]
+================== 10 failed, 18 passed in 66.27s (0:01:06) ===================
+
+
+## mutant W2-3 (src/hooks/gate_issue_loop.py): loop gate: BLOCKED and DIVERGED lose the AWAITING_USER instruction
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+......F.F................F..                                             [100%]
+================================== FAILURES ===================================
+____________ test_the_loop_gate_refuses_once_per_release[BLOCKED] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1725: in test_the_loop_gate_refuses_once_per_release
+    assert instruction in text, "nothing is forced: the run records the wait"
+E   AssertionError: nothing is forced: the run records the wait
+E   assert 'AWAITING_USER: waiting for the checkout to be updated to framework v2026.12.21.10' in 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkou...\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10 Do not end the turn to report having read this.'
+____________ test_the_loop_gate_refuses_once_per_release[DIVERGED] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1725: in test_the_loop_gate_refuses_once_per_release
+    assert instruction in text, "nothing is forced: the run records the wait"
+E   AssertionError: nothing is forced: the run records the wait
+E   assert 'AWAITING_USER: waiting for the checkout to be updated to framework v2026.12.21.10' in 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkou...\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10 Do not end the turn to report having read this.'
+__________ test_blocked_names_the_path_the_host_and_the_update_issue __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:558: in test_blocked_names_the_path_the_host_and_the_update_issue
+    assert_holds(
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: the Stop refusal lacks ['AWAITING_USER: waiting for the checkout to be updated to framework v2026.12.21.10']:
+E     issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkout runs v2026.12.21.2.
+
+E     The rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they
+
+E     are read from this checkout, which nobody has moved.
+
+E     
+
+E     The fast-forward touches paths that are modified, staged or untracked here: `.claude/rules/follow.md`.
+
+E     Nothing is forced. Ask the operator in the five-line shape to bring the checkout forward.
+
+E     Then report it once on the update issue: run `python scripts/<wrapper>.py issue search "Framework update to v2026.12.21.10" --kind issue`.
+
+E     On an issue whose title is exactly that, open or closed, add one comment `WS-DUMRPG38VT1R: cannot follow v2026.12.21.10: BLOCKED`, unless a comment naming `WS-DUMRPG38VT1R` and `v2026.12.21.10` is already there. With no such issue, do nothing.
+
+E     
+
+E     Then create this file so this message does not repeat:
+
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-724\popen-gw1\test_blocked_names_the_path_th0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\framework-ack-v2026.12.21.10
+
+E     
+
+E     Do not end the turn to report having read this.
+
+E     
+E   assert not ['AWAITING_USER: waiting for the checkout to be updated to framework v2026.12.21.10']
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[DIVERGED]
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_blocked_names_the_path_the_host_and_the_update_issue
+=================== 3 failed, 25 passed in 62.49s (0:01:02) ===================
+
+
+## mutant W2-4 (src/hooks/gate_issue_loop.py): loop gate: a linked worktree refuses on freshness too (main-checkout guard removed)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+............F...............                                             [100%]
+================================== FAILURES ===================================
+________________ test_a_linked_worktree_gets_the_lag_line_only ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1755: in test_a_linked_worktree_gets_the_lag_line_only
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkout runs v2026.12.21.2.
+E     The rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they
+E     are read from this checkout, which nobody has moved.
+E     
+E     The checkout is strictly behind `refs/remotes/origin/main` and no path the fast-forward touches is modified, staged or untracked. Run:
+E         git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-725\popen-gw1\test_a_linked_worktree_gets_th0\linked" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main
+E     It is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that stopped being true.
+E     Then read `.claude/hooks/REVISION_NOTICE.md`.
+E     
+E     Then create this file so this message does not repeat:
+E         D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-725\popen-gw1\test_a_linked_worktree_gets_th0\linked\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-v2026.12.21.10
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert (True and 'records itself as UNFINISHED' in 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkou...e-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n')
+E    +  where True = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').blocked
+E    +  and   'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.21.10; this checkou...e-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').stderr
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_linked_worktree_gets_the_lag_line_only
+=================== 1 failed, 27 passed in 66.44s (0:01:06) ===================
+
+
+## mutant W2-5 (src/hooks/gate_issue_loop.py): loop gate: at the block cap the release is not auto-acknowledged
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+..............FFF...........                                             [100%]
+================================== FAILURES ===================================
+_________ test_at_cap_the_notice_auto_acks_and_falls_through[BLOCKED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1823: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert stopped.exit_code == 0 and STAND_DOWN in stopped.stderr, "at the cap the brake stands down"
+E   AssertionError: at the cap the brake stands down
+E   assert (2 == 0)
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').exit_code
+_________ test_at_cap_the_notice_auto_acks_and_falls_through[FOLLOW] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1823: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert stopped.exit_code == 0 and STAND_DOWN in stopped.stderr, "at the cap the brake stands down"
+E   AssertionError: at the cap the brake stands down
+E   assert (2 == 0)
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').exit_code
+________ test_at_cap_the_notice_auto_acks_and_falls_through[DIVERGED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1823: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert stopped.exit_code == 0 and STAND_DOWN in stopped.stderr, "at the cap the brake stands down"
+E   AssertionError: at the cap the brake stands down
+E   assert (2 == 0)
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...-work-orchestrator\\runs\\abcd1234\\framework-ack-v2026.12.21.10\n\nDo not end the turn to report having read this.\n').exit_code
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[FOLLOW]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[DIVERGED]
+=================== 3 failed, 25 passed in 63.70s (0:01:03) ===================
+
+
+## mutant W2-6 (src/hooks/gate_reinject.py): session start: the verdict is printed in a linked worktree too (main-checkout guard removed)
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+............F...............                                             [100%]
+================================== FAILURES ===================================
+________________ test_a_linked_worktree_gets_the_lag_line_only ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1753: in test_a_linked_worktree_gets_the_lag_line_only
+    assert [sentence for sentence in VERDICT_SENTENCES if sentence in text] == [], "no verdict in a linked worktree"
+E   AssertionError: no verdict in a linked worktree
+E   assert ['strictly behind'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mstrictly behind[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_linked_worktree_gets_the_lag_line_only
+=================== 1 failed, 27 passed in 64.17s (0:01:04) ===================
+
+
+## mutant W2-7 (src/hooks/gate_reinject.py): session start: the CONTRACT_VERSION lag is never added to the head
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 1
+verdict: KILLED
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+...F...................F....                                             [100%]
+================================== FAILURES ===================================
+___________ test_session_start_prints_the_lag_and_the_verdict[HOLD] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1693: in test_session_start_prints_the_lag_and_the_verdict
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2; CONTRACT_VERSION C-1 -> C-2' is printed: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap � report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched � do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate � the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines � one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) � a placeholder or a one-word token is REJECTED � then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) � never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE � �`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2
+E     This release changes CONTRACT_VERSION, and runs `feed5678` of this clone are live and not parked.
+E     Nothing to do: the checkout follows once they finish, park or fall silent.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-728\popen-gw0\test_session_start_prints_the_1\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) � reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2; CONTRACT_VERSION C-1 -> C-2' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.'
+__________ test_hold_waits_for_a_live_run_and_follows_once_it_parks ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:517: in test_hold_waits_for_a_live_run_and_follows_once_it_parks
+    assert_stale_head(text=started.stdout, what="the session start", contract_change=True)
+src\hooks\tests\test_framework_follow_e2e.py:256: in assert_stale_head
+    assert_holds(text=text, phrases=phrases, what=what)
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: the session start lacks ['CONTRACT_VERSION C-1 -> C-2']:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-728\popen-gw1\test_hold_waits_for_a_live_run0\e2e\machine\tmp\os-temp � it takes effect from the NEXT session; this session still uses the previous
+
+E     temp settings.
+
+E     
+
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+
+E     
+
+E     Session start (source: startup). If work is already in flight below, continue it.
+
+E     
+
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+
+E     proven it:
+
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+
+E     
+
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+
+E     carrying on is VOID for the duration of the task.
+
+E     
+
+E     None of these ends a turn:
+
+E       * an unrequested summary, status report or progress recap � report when the work is DONE, not partway;
+
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+
+E       * proposing the next steps instead of performing them;
+
+E       * waiting on background agents YOU dispatched � do the unblocked work while they run;
+
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+
+E     
+
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+
+E     legitimate � the accuracy is what disguises it.
+
+E     
+
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines � one line of context, two to
+
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+
+E     credential for the smoke test`) � a placeholder or a one-word token is REJECTED � then immediately continue
+
+E     with every part of the task that does not depend on the answer.
+
+E     
+
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+
+E     540`, re-issued while it exits 11) � never with sleep, never by ending the turn. Where the merge steward lands
+
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE � �`, its table, nothing after it).
+
+E     
+
+E     FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2
+
+E     This release changes CONTRACT_VERSION, and runs `feed5678` of this clone are live and not parked.
+
+E     Nothing to do: the checkout follows once they finish, park or fall silent.
+
+E     
+
+E     ## Your recorded place in the work
+
+E     
+
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-728\popen-gw1\test_hold_waits_for_a_live_run0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\resume_state.md
+
+E     - MODE:                    unset
+
+E     - Status:                  NOT_STARTED
+
+E     - Phase:                   NOT_STARTED
+
+E     - CURRENT_ISSUE:           none
+
+E     - BRANCH:                  none
+
+E     - WORKTREE:                none
+
+E     - PR:                      none
+
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+
+E     - AWAITING_USER:           none
+
+E     
+
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+
+E     costs nothing while you work.
+
+E     
+
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+
+E     issue and PR via the wrapper) � reality wins; reconcile the file to it. Never redo a step the
+
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+
+E     
+
+E     Note: the working tree has 1 uncommitted change(s) � likely work in progress. Finish and commit
+
+E     it per keep-git-clean.md rather than treating it as done.
+
+E     
+E   assert not ['CONTRACT_VERSION C-1 -> C-2']
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_session_start_prints_the_lag_and_the_verdict[HOLD]
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_hold_waits_for_a_live_run_and_follows_once_it_parks
+=================== 2 failed, 26 passed in 60.57s (0:01:00) ===================
+
+
+## restored tree, re-confirm green
+command: python scripts/run_tests.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k 'test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e'
+exit: 0
+verdict: GREEN
+
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py src/hooks/tests/test_stop_gates.py src/hooks/tests/test_framework_follow_e2e.py -k test_session_start_prints_the_lag_and_the_verdict or test_the_loop_gate_refuses_once_per_release or test_a_linked_worktree_gets_the_lag_line_only or test_hold_only_logs_at_stop_and_names_the_runs or test_a_failed_verdict_call_is_unchecked or test_at_cap_the_notice_auto_acks_and_falls_through or test_no_hook_moves_the_checkout or test_freshness_stale_framework_not_yet_told_blocks or test_framework_follow_e2e
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [28 items]
+
+............................                                             [100%]
+======================== 28 passed in 62.77s (0:01:02) ========================
+

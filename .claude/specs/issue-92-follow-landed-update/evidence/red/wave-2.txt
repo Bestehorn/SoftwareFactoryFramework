@@ -1,0 +1,1221 @@
+# tasks: T3, T4 (red) â€” python scripts/run_tests.py src/hooks/tests
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-92\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1208 items]
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+...FF....F...F...F...................................................... [ 23%]
+........................................................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 71%]
+........................................................................ [ 77%]
+..........................................................F............. [ 83%]
+........................................................................ [ 89%]
+......FFFFFFFFFFFFFFFFF................................................. [ 95%]
+........................................................                 [100%]
+================================== FAILURES ===================================
+______ test_follow_then_the_printed_command_brings_the_checkout_current _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:485: in test_follow_then_the_printed_command_brings_the_checkout_current
+    assert_stale_head(text=started.stdout, what="the session start")
+src\hooks\tests\test_framework_follow_e2e.py:256: in assert_stale_head
+    assert_holds(text=text, phrases=phrases, what=what)
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: the session start lacks ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_follow_then_the_printed_c0\e2e\machine\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_follow_then_the_printed_c0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 1 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert not ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']
+__________ test_hold_waits_for_a_live_run_and_follows_once_it_parks ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:517: in test_hold_waits_for_a_live_run_and_follows_once_it_parks
+    assert_stale_head(text=started.stdout, what="the session start", contract_change=True)
+src\hooks\tests\test_framework_follow_e2e.py:256: in assert_stale_head
+    assert_holds(text=text, phrases=phrases, what=what)
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: the session start lacks ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2', 'CONTRACT_VERSION C-1 -> C-2']:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_hold_waits_for_a_live_run0\e2e\machine\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-2; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_hold_waits_for_a_live_run0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 1 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert not ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2', 'CONTRACT_VERSION C-1 -> C-2']
+__________ test_blocked_names_the_path_the_host_and_the_update_issue __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:546: in test_blocked_names_the_path_the_host_and_the_update_issue
+    assert_stale_head(text=started.stdout, what="the session start")
+src\hooks\tests\test_framework_follow_e2e.py:256: in assert_stale_head
+    assert_holds(text=text, phrases=phrases, what=what)
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: the session start lacks ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_blocked_names_the_path_th0\e2e\machine\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_blocked_names_the_path_th0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 2 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert not ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']
+__________________ test_diverged_reports_and_forces_nothing ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:572: in test_diverged_reports_and_forces_nothing
+    assert_stale_head(text=started.stdout, what="the session start")
+src\hooks\tests\test_framework_follow_e2e.py:256: in assert_stale_head
+    assert_holds(text=text, phrases=phrases, what=what)
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: the session start lacks ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_diverged_reports_and_forc0\e2e\machine\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_diverged_reports_and_forc0\e2e\machine\.claude\agent-state\issue-work-orchestrator\runs\e2e92000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 1 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert not ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']
+__________________ test_kiro_host_follows_through_kiro_hooks __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow_e2e.py:588: in test_kiro_host_follows_through_kiro_hooks
+    assert_stale_head(text=spawned.stdout, what="agentSpawn")
+src\hooks\tests\test_framework_follow_e2e.py:256: in assert_stale_head
+    assert_holds(text=text, phrases=phrases, what=what)
+src\hooks\tests\test_framework_follow_e2e.py:243: in assert_holds
+    assert not missing, f"{what} lacks {missing}:\n{text}"
+E   AssertionError: agentSpawn lacks ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .kiro/settings.local.json
+E     pointing at D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-687\\popen-gw0\\test_kiro_host_follows_through0\\e2e\\machine\\tmp\\os-temp \ufffd it takes effect from the NEXT session; this session still uses the previous\r
+E     temp settings.
+E     
+E     ## Continuous work is in force (.kiro/steering/continuous-work.md)
+E     
+E     Session start (source: unknown). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap \ufffd report when the work is DONE, not partway;\r
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched \ufffd do the unblocked work while they run;\r
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate \ufffd the accuracy is what disguises it.\r
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines \ufffd one line of context, two to\r
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) \ufffd a placeholder or a one-word token is REJECTED \ufffd then immediately continue\r
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) \ufffd never with sleep, never by ending the turn. Where the merge steward lands\r
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE \ufffd \ufffd`, its table, nothing after it).\r
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .kiro/hooks-bin/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw0\test_kiro_host_follows_through0\e2e\machine\.kiro\agent-state\issue-work-orchestrator\runs\e2e92000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) \ufffd reality wins; reconcile the file to it. Never redo a step the\r
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 1 uncommitted change(s) \ufffd likely work in progress. Finish and commit\r
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert not ['carries release v2026.12.21.10', 'this checkout runs v2026.12.21.2']
+_____________ test_freshness_stale_framework_not_yet_told_blocks ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_stop_gates.py:443: in test_freshness_stale_framework_not_yet_told_blocks
+    assert "merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main" in decision.stderr, (
+E   AssertionError: the refusal gives the sanctioned fast-forward
+E   assert 'merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main' in 'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION 9999.12.31-contract-9; this checkout runs...orchestrator\\runs\\abcd1234\\framework-ack-9999.12.31-contract-9\n\nDo not end the turn to report having read this.\n'
+E    +  where 'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION 9999.12.31-contract-9; this checkout runs...orchestrator\\runs\\abcd1234\\framework-ack-9999.12.31-contract-9\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION 9...rchestrator\\runs\\abcd1234\\framework-ack-9999.12.31-contract-9\n\nDo not end the turn to report having read this.\n').stderr
+__________ test_session_start_prints_the_lag_and_the_verdict[FOLLOW] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1693: in test_session_start_prints_the_lag_and_the_verdict
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' is printed: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_session_start_prints_the_0\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.'
+___________ test_session_start_prints_the_lag_and_the_verdict[HOLD] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1693: in test_session_start_prints_the_lag_and_the_verdict
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2; CONTRACT_VERSION C-1 -> C-2' is printed: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-2; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_session_start_prints_the_1\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2; CONTRACT_VERSION C-1 -> C-2' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.'
+_________ test_session_start_prints_the_lag_and_the_verdict[BLOCKED] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1693: in test_session_start_prints_the_lag_and_the_verdict
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' is printed: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_session_start_prints_the_2\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 1 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...itted change(s) — likely work in progress. Finish and commit it per keep-git-clean.md rather than treating it as done.'
+_________ test_session_start_prints_the_lag_and_the_verdict[DIVERGED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1693: in test_session_start_prints_the_lag_and_the_verdict
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs no release tag' is printed: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_session_start_prints_the_3\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs no release tag' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.'
+________ test_session_start_prints_the_lag_and_the_verdict[UNCHECKED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1693: in test_session_start_prints_the_lag_and_the_verdict
+    assert head in text, f"the lag report {head!r} is printed: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' is printed: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_session_start_prints_the_4\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.'
+_____________ test_the_loop_gate_refuses_once_per_release[FOLLOW] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1722: in test_the_loop_gate_refuses_once_per_release
+    assert [phrase for phrase in required if phrase not in text] == [], refused.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs
+E     C-1. The rules, phase fragments, agents and hooks this session works under were REPLACED
+E     on the trunk, and they are read from this checkout, which nobody has moved.
+E     
+E     UPDATE THE CHECKOUT NOW, then continue the work:
+E     
+E       1. The sanctioned move — when BOTH of these hold:
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc0\machine" status --porcelain                          # prints nothing: no work to disturb
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc0\machine" merge-base --is-ancestor HEAD origin/main    # strictly behind: nothing to lose
+E          run
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc0\machine" merge --ff-only origin/main
+E          A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
+E          moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
+E          is on the new framework from that moment. This is the ONE case in which a run may move the shared
+E          local main (keep-git-clean.md).
+E       2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
+E          shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
+E          C-1` to this run's resume_state.md, and continue every part of the work that does not depend on it.
+E       3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does
+E          not repeat:
+E              D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc0\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-1
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert ['FRAMEWORK R...026.12.21.10'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mFRAMEWORK REVISION v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_the_loop_gate_refuses_once_per_release[BLOCKED] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1722: in test_the_loop_gate_refuses_once_per_release
+    assert [phrase for phrase in required if phrase not in text] == [], refused.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs
+E     C-1. The rules, phase fragments, agents and hooks this session works under were REPLACED
+E     on the trunk, and they are read from this checkout, which nobody has moved.
+E     
+E     UPDATE THE CHECKOUT NOW, then continue the work:
+E     
+E       1. The sanctioned move — when BOTH of these hold:
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc1\machine" status --porcelain                          # prints nothing: no work to disturb
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc1\machine" merge-base --is-ancestor HEAD origin/main    # strictly behind: nothing to lose
+E          run
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc1\machine" merge --ff-only origin/main
+E          A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
+E          moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
+E          is on the new framework from that moment. This is the ONE case in which a run may move the shared
+E          local main (keep-git-clean.md).
+E       2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
+E          shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
+E          C-1` to this run's resume_state.md, and continue every part of the work that does not depend on it.
+E       3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does
+E          not repeat:
+E              D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc1\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-1
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert ['FRAMEWORK R...es/follow.md'] == []
+E     
+E     Left contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mFRAMEWORK REVISION v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_the_loop_gate_refuses_once_per_release[DIVERGED] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1722: in test_the_loop_gate_refuses_once_per_release
+    assert [phrase for phrase in required if phrase not in text] == [], refused.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs
+E     C-1. The rules, phase fragments, agents and hooks this session works under were REPLACED
+E     on the trunk, and they are read from this checkout, which nobody has moved.
+E     
+E     UPDATE THE CHECKOUT NOW, then continue the work:
+E     
+E       1. The sanctioned move — when BOTH of these hold:
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc2\machine" status --porcelain                          # prints nothing: no work to disturb
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc2\machine" merge-base --is-ancestor HEAD origin/main    # strictly behind: nothing to lose
+E          run
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc2\machine" merge --ff-only origin/main
+E          A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
+E          moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
+E          is on the new framework from that moment. This is the ONE case in which a run may move the shared
+E          local main (keep-git-clean.md).
+E       2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
+E          shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
+E          C-1` to this run's resume_state.md, and continue every part of the work that does not depend on it.
+E       3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does
+E          not repeat:
+E              D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc2\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-1
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert ['FRAMEWORK R.../origin/main'] == []
+E     
+E     Left contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mFRAMEWORK REVISION v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_the_loop_gate_refuses_once_per_release[FOLLOW-untagged-trunk] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1727: in test_the_loop_gate_refuses_once_per_release
+    assert instruction not in text, "a checkout that can follow waits on nobody"
+E   AssertionError: a checkout that can follow waits on nobody
+E   assert 'AWAITING_US...ramework C-2' not in 'issue-loop-...g read this.'
+E     
+E     'AWAITING_USER: wai...ed to framework C-2' is contained here:
+E       , append `AWAITING_USER: waiting for the checkout to be updated to framework C-2` to this run's resume_state.md, and continue every part of the work that does not depend on it. 3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does not repeat: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_the_loop_gate_refuses_onc3\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-2 Do not end the turn to report ha...
+E     
+E     ...Full output truncated, use '-vv' to show
+________________ test_a_linked_worktree_gets_the_lag_line_only ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1752: in test_a_linked_worktree_gets_the_lag_line_only
+    assert head in text, f"the lag report {head!r} is printed in a linked worktree too: {started.stdout}"
+E   AssertionError: the lag report 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' is printed in a linked worktree too: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-1; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_linked_worktree_gets_th0\linked\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.12.21.10; this checkout runs v2026.12.21.2' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.'
+_______________ test_hold_only_logs_at_stop_and_names_the_runs ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1777: in test_hold_only_logs_at_stop_and_names_the_runs
+    assert HOLD_SENTENCE in text and OTHER_RUN8 in text, started.stdout
+E   AssertionError: ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: origin/main carries framework C-2; this checkout runs C-1. The rules,
+E     phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints
+E     nothing and HEAD is an ancestor of origin/main, run `git merge --ff-only origin/main` there (the one sanctioned move
+E     of local main); otherwise ask the operator, in five lines, to update the checkout. Then read
+E     .claude/hooks/REVISION_NOTICE.md.
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_hold_only_logs_at_stop_an0\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\resume_state.md
+E     - MODE:                    ISSUE_LOOP
+E     - Status:                  IN_PROGRESS
+E     - Phase:                   FIX
+E     - CURRENT_ISSUE:           7
+E     - BRANCH:                  (unrecorded)
+E     - WORKTREE:                (unrecorded)
+E     - PR:                      (unrecorded)
+E     - WORKABLE_ISSUES_REMAIN:  (unrecorded)
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert ('Nothing to do' in '## Continuous work is in force (.claude/rules/continuous-work.md) Session start (source: startup). If work is already...NG a new block at the END of that file: every hook reads the LAST occurrence, so an edit at the top is read by nobody.')
+_____________ test_a_failed_verdict_call_is_unchecked[merge-base] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1804: in test_a_failed_verdict_call_is_unchecked
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs
+E     C-1. The rules, phase fragments, agents and hooks this session works under were REPLACED
+E     on the trunk, and they are read from this checkout, which nobody has moved.
+E     
+E     UPDATE THE CHECKOUT NOW, then continue the work:
+E     
+E       1. The sanctioned move — when BOTH of these hold:
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_0\machine" status --porcelain                          # prints nothing: no work to disturb
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_0\machine" merge-base --is-ancestor HEAD origin/main    # strictly behind: nothing to lose
+E          run
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_0\machine" merge --ff-only origin/main
+E          A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
+E          moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
+E          is on the new framework from that moment. This is the ONE case in which a run may move the shared
+E          local main (keep-git-clean.md).
+E       2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
+E          shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
+E          C-1` to this run's resume_state.md, and continue every part of the work that does not depend on it.
+E       3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does
+E          not repeat:
+E              D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_0\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-1
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert (True and 'records itself as UNFINISHED' in 'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs\nC-1. The rules, ...state\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n')
+E    +  where True = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C...tate\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n').blocked
+E    +  and   'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs\nC-1. The rules, ...state\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C...tate\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n').stderr
+________________ test_a_failed_verdict_call_is_unchecked[diff] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1804: in test_a_failed_verdict_call_is_unchecked
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs
+E     C-1. The rules, phase fragments, agents and hooks this session works under were REPLACED
+E     on the trunk, and they are read from this checkout, which nobody has moved.
+E     
+E     UPDATE THE CHECKOUT NOW, then continue the work:
+E     
+E       1. The sanctioned move — when BOTH of these hold:
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_1\machine" status --porcelain                          # prints nothing: no work to disturb
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_1\machine" merge-base --is-ancestor HEAD origin/main    # strictly behind: nothing to lose
+E          run
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_1\machine" merge --ff-only origin/main
+E          A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
+E          moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
+E          is on the new framework from that moment. This is the ONE case in which a run may move the shared
+E          local main (keep-git-clean.md).
+E       2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
+E          shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
+E          C-1` to this run's resume_state.md, and continue every part of the work that does not depend on it.
+E       3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does
+E          not repeat:
+E              D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_1\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-1
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert (True and 'records itself as UNFINISHED' in 'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs\nC-1. The rules, ...state\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n')
+E    +  where True = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C...tate\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n').blocked
+E    +  and   'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs\nC-1. The rules, ...state\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C...tate\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n').stderr
+_______________ test_a_failed_verdict_call_is_unchecked[status] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1804: in test_a_failed_verdict_call_is_unchecked
+    assert stopped.blocked and BRAKE_REFUSAL in stopped.stderr, stopped.stderr
+E   AssertionError: issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs
+E     C-1. The rules, phase fragments, agents and hooks this session works under were REPLACED
+E     on the trunk, and they are read from this checkout, which nobody has moved.
+E     
+E     UPDATE THE CHECKOUT NOW, then continue the work:
+E     
+E       1. The sanctioned move — when BOTH of these hold:
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_2\machine" status --porcelain                          # prints nothing: no work to disturb
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_2\machine" merge-base --is-ancestor HEAD origin/main    # strictly behind: nothing to lose
+E          run
+E              git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_2\machine" merge --ff-only origin/main
+E          A fast-forward of a clean, strictly-behind checkout is reversible (the reflog keeps the old tip) and
+E          moves no one else's branch; every hook re-reads its code from disk on its next call, so this session
+E          is on the new framework from that moment. This is the ONE case in which a run may move the shared
+E          local main (keep-git-clean.md).
+E       2. Otherwise the checkout holds work that is not yours to disturb: ask the operator in the five-line
+E          shape to update it, append `AWAITING_USER: waiting for the checkout to be updated to framework
+E          C-1` to this run's resume_state.md, and continue every part of the work that does not depend on it.
+E       3. Then read .claude/hooks/REVISION_NOTICE.md and act on it, and create this file so this message does
+E          not repeat:
+E              D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-687\popen-gw1\test_a_failed_verdict_call_is_2\machine\.claude\agent-state\issue-work-orchestrator\runs\abcd1234\framework-ack-C-1
+E     
+E     Do not end the turn to report having read this.
+E     
+E   assert (True and 'records itself as UNFINISHED' in 'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs\nC-1. The rules, ...state\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n')
+E    +  where True = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C...tate\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n').blocked
+E    +  and   'issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C-1; this checkout runs\nC-1. The rules, ...state\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n' = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop — origin/main carries FRAMEWORK REVISION C...tate\\issue-work-orchestrator\\runs\\abcd1234\\framework-ack-C-1\n\nDo not end the turn to report having read this.\n').stderr
+_________ test_at_cap_the_notice_auto_acks_and_falls_through[FOLLOW] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1825: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+E   AssertionError: the gate acknowledges the release
+E   assert ['framework-ack-C-1'] == ['framework-a...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mframework-ack-C-1[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework-ack-v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_at_cap_the_notice_auto_acks_and_falls_through[BLOCKED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1825: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+E   AssertionError: the gate acknowledges the release
+E   assert ['framework-ack-C-1'] == ['framework-a...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mframework-ack-C-1[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework-ack-v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_at_cap_the_notice_auto_acks_and_falls_through[DIVERGED] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1825: in test_at_cap_the_notice_auto_acks_and_falls_through
+    assert acknowledgements(run_dir=run_dir) == [ACK_NAME.format(key=case.key)], "the gate acknowledges the release"
+E   AssertionError: the gate acknowledges the release
+E   assert ['framework-ack-C-1'] == ['framework-a...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mframework-ack-C-1[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mframework-ack-v2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_follow_then_the_printed_command_brings_the_checkout_current
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_hold_waits_for_a_live_run_and_follows_once_it_parks
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_blocked_names_the_path_the_host_and_the_update_issue
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_diverged_reports_and_forces_nothing
+FAILED src\hooks\tests\test_framework_follow_e2e.py::test_kiro_host_follows_through_kiro_hooks
+FAILED src\hooks\tests\test_stop_gates.py::test_freshness_stale_framework_not_yet_told_blocks
+FAILED src\hooks\tests\test_framework_follow.py::test_session_start_prints_the_lag_and_the_verdict[FOLLOW]
+FAILED src\hooks\tests\test_framework_follow.py::test_session_start_prints_the_lag_and_the_verdict[HOLD]
+FAILED src\hooks\tests\test_framework_follow.py::test_session_start_prints_the_lag_and_the_verdict[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_session_start_prints_the_lag_and_the_verdict[DIVERGED]
+FAILED src\hooks\tests\test_framework_follow.py::test_session_start_prints_the_lag_and_the_verdict[UNCHECKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[FOLLOW]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[DIVERGED]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_loop_gate_refuses_once_per_release[FOLLOW-untagged-trunk]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_linked_worktree_gets_the_lag_line_only
+FAILED src\hooks\tests\test_framework_follow.py::test_hold_only_logs_at_stop_and_names_the_runs
+FAILED src\hooks\tests\test_framework_follow.py::test_a_failed_verdict_call_is_unchecked[merge-base]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_failed_verdict_call_is_unchecked[diff]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_failed_verdict_call_is_unchecked[status]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[FOLLOW]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[BLOCKED]
+FAILED src\hooks\tests\test_framework_follow.py::test_at_cap_the_notice_auto_acks_and_falls_through[DIVERGED]
+================= 23 failed, 1185 passed in 168.94s (0:02:48) =================
+exit=1
