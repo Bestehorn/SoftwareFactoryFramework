@@ -1489,6 +1489,12 @@ CREATE_ANSWER_LOST = error_reply(status=502, message="Bad Gateway")
 CREATE_REFUSED = error_reply(status=403, message="Resource not accessible by personal access token")
 #: A claim label read failing other than with ``404`` (design D5, UB-1).
 LABEL_READ_FAILS = error_reply(status=500, message="Server Error")
+#: A claim label read answering a payload that is not a JSON object is refused naming the label (UB-6).
+LABEL_PAYLOAD_REFUSED = LogExpectation(
+    refusal=(rf"\b{re.escape(CLAIM_LABEL_NAME)}\b", r"\blabel payload\b", r"\bnot a JSON object\b"), withheld=()
+)
+#: A retire of the claim label refused other than with ``404``: a token that may not delete labels (AC-3.1, UB-6).
+RETIRE_REFUSED = error_reply(status=403, message="Resource not accessible by personal access token")
 
 
 def claim_entry(
@@ -1611,7 +1617,8 @@ def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repositor
     """``claim-check`` reads the issue and its claim label, a ``404`` meaning none (design D5): ``claimed`` is the claim
     label, the ``in-progress`` label or any assignee, and exit 3 means open with none of the three (AC-4.1, P5). A case
     with no claim label prints the fork's own verdict and stays a parity case; one with a claim label, or whose label
-    read fails (exit 1, UB-1), prints what the fork does not, so it is ``c_only``."""
+    read fails (exit 1, UB-1) or answers a payload that is not a JSON object (exit 1, UB-6), prints what the fork does
+    not, so it is ``c_only``."""
     command = _name_of(words=words)
     no_claim_label = claim_label_reads(replies=(NOT_FOUND,))
     a_claim_label = claim_label_reads(replies=(label_held(description=OTHER_CLAIMER_DESCRIPTION),))
@@ -1721,6 +1728,20 @@ def _claim_check_cases(*, words: Tuple[str, ...], credential: Project, repositor
             ),
             c_only=True,
         ),
+        GoldenCase(
+            name=f"{command}/exit-1/claim-label-payload-not-an-object",
+            argv=(*words, "5"),
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(claim_entry(labels=(LABEL_ENHANCEMENT,)),)),
+                # A JSON array holding a label, not a label object: a wrapper that reads it as no claim label prints
+                # the issue open and unclaimed and exits 3, which the exit code and the standard output each refuse.
+                claim_label_reads(replies=(Reply(body=[claim_label_entry(description=OTHER_CLAIMER_DESCRIPTION)]),)),
+            ),
+            c_only=True,
+            log=LABEL_PAYLOAD_REFUSED,
+        ),
         *_refusal_cases(
             command=command,
             argv=(*words, "5"),
@@ -1735,7 +1756,8 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
     """A start reads the issue, the login and the claim label, then writes (design D3). Every case past the open check
     gives ``--host`` and ``--run-id``, which the fork does not take, so it is ``c_only`` (design D8). A claim label
     naming this claimer is re-claimed with no create and no comment (AC-1.4), ``--strict`` refusing it; one naming
-    another claimer, or none, is refused with or without ``--force`` (AC-2.1). With no claim label, a legacy claim (the
+    another claimer, or none, is refused with or without ``--force``, writing nothing whatever the issue carries: no
+    claim, this login's or another login's (AC-2.1). With no claim label, a legacy claim (the
     ``in-progress`` label or any assignee) is refused unless ``--force`` (AC-2.2); otherwise the label is created, the
     marked claim record comment posted, and the issue's two additive writes sent (AC-1.2, AC-1.3). A create error
     re-reads the label: this claimer's is a lost answer (acquired), another's a lost race, none the create's own error.
@@ -1912,6 +1934,28 @@ def _start_cases(*, words: Tuple[str, ...], credential: Project, repository: Pro
             log=HOLDER_NAMED,
         ),
         GoldenCase(
+            name=f"{command}/exit-1/force-leaves-another-claimers-label-on-an-unclaimed-issue",
+            argv=forced,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            # The issue's two additive writes routed, so that a start passing over the label under ``--force`` sends
+            # them and ``writes`` refuses it, whatever its re-read then decides.
+            routes=(issue_reads(entries=(unclaimed,)), USER_READ, held_by_another, add_label, add_assignee),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/force-leaves-another-claimers-label-on-another-logins-issue",
+            argv=forced,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            # ``--force`` passes the other login's assignment (UB-3) but never the label (AC-2.1): the assignment
+            # routed, so that a start taking the issue over sends it and ``writes`` refuses it.
+            routes=(issue_reads(entries=(theirs,)), USER_READ, held_by_another, add_assignee),
+            c_only=True,
+            log=HOLDER_NAMED,
+        ),
+        GoldenCase(
             name=f"{command}/exit-1/label-naming-no-claimer-refused",
             argv=claim,
             stdout="",
@@ -2042,7 +2086,8 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
     cases keep today's argv and stay parity cases where they are one. A plain release whose claim label exists gives
     ``--host`` and ``--run-id`` (design D8): one naming this claimer is retired, then the issue step runs, the retire
     written first (P3); one naming another claimer, another run of this host, or none, exits 1 writing nothing
-    (AC-3.2, P2); a retire answering ``404`` writes nothing more and exits 0 (AC-3.1). ``--claim-host H`` retires a
+    (AC-3.2, P2); a retire answering ``404`` writes nothing more and exits 0 (AC-3.1), one answering any other error
+    writes nothing more and exits 1 (AC-3.1, UB-6). ``--claim-host H`` retires a
     label naming host H whatever its run, then runs the issue step (AC-3.4); with no claim label, one of another host
     or one naming none, it writes nothing and exits 0 (AC-3.5). The issue step drops only the login's own assignment
     (UB-4). The verdict's ``claimed`` is true only when a claim label remains."""
@@ -2176,6 +2221,24 @@ def _release_cases(*, words: Tuple[str, ...], credential: Project, repository: P
                 held_by_you,
                 claim_label_retire(reply=NOT_FOUND),
                 # Routed so that a wrapper that goes on to the issue step is refused by ``writes``.
+                drop_in_progress,
+                unassign_route,
+            ),
+            writes=(CLAIM_LABEL_RETIRED,),
+            c_only=True,
+        ),
+        GoldenCase(
+            name=f"{command}/exit-1/retire-refused-leaves-the-issue",
+            argv=as_this_claimer,
+            stdout="",
+            exit_code=EXIT_API_ERROR,
+            routes=(
+                issue_reads(entries=(held,)),
+                USER_READ,
+                held_by_you,
+                claim_label_retire(reply=RETIRE_REFUSED),
+                # Routed so that a wrapper that takes the refused retire for one that landed, or for one another
+                # release made, and goes on, is refused by the exit code, the standard output or ``writes``.
                 drop_in_progress,
                 unassign_route,
             ),

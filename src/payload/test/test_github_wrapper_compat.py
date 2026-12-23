@@ -11,7 +11,8 @@ the own output of the fork the product replaced, the copy of ``scripts/github_wr
 repository. The delivery verbs reach a faked ``subprocess.run`` in place of the steward, and one test runs the script by
 path in a child interpreter that stops at its credential refusal. The claimer's defaults, which no golden case can fix
 (issue #101 design D8), run the claim verbs with ``socket.gethostname`` answering a fixed name; a claimer id given to
-``--host``, ``--run-id`` or ``--claim-host`` that no claim can record is a usage error. No test opens a connection.
+``--host``, ``--run-id`` or ``--claim-host`` that no claim can record is a usage error, and ``resolve_claimer`` called
+with such a run id refuses it naming ``--run-id``. No test opens a connection.
 
 Run: ``python scripts/run_tests.py test/test_github_wrapper_compat.py`` (no network).
 """
@@ -361,6 +362,9 @@ def test_the_usage_names_the_ci_commands(monkeypatch: pytest.MonkeyPatch) -> Non
 
 CLAIM_COMMANDS_MODULE = "github_api.commands.claim"
 CLAIM_COMMANDS_PATH = PACKAGE_DIR / "commands" / "claim.py"
+ERRORS_MODULE = "github_api.errors"
+ERRORS_PATH = PACKAGE_DIR / "errors.py"
+API_ERROR = "GitHubAPIError"
 RESOLVE_CLAIMER = "resolve_claimer"
 GETHOSTNAME = "gethostname"
 
@@ -429,6 +433,11 @@ def _defaulted_host_params() -> List[Any]:
     return [pytest.param(value, id=kind) for kind, value in HOSTS_REFUSED]
 
 
+def _given_run_params() -> List[Any]:
+    """One case per kind of run id a given ``--run-id`` cannot record."""
+    return [pytest.param(value, id=kind) for kind, value in RUNS_REFUSED]
+
+
 def _fix_the_host_name(*, monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     """Make ``socket.gethostname()`` answer ``name`` until the test ends, so no claimer depends on this machine."""
 
@@ -449,6 +458,16 @@ def _claim_commands(*, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
         f"{CLAIM_COMMANDS_MODULE} was imported from {loaded_from}, not from {CLAIM_COMMANDS_PATH}"
     )
     return module
+
+
+def _api_error() -> Any:
+    """The product's ``GitHubAPIError``, the class the entry script reports with exit 1: ``github_api.errors`` of the
+    package beside the entry script, called after ``_claim_commands`` so that it is the module the claim commands
+    raise from; a module imported from any other directory fails the test."""
+    module = importlib.import_module(name=ERRORS_MODULE)
+    loaded_from = Path(str(module.__file__)).resolve()
+    assert loaded_from == ERRORS_PATH.resolve(), f"{ERRORS_MODULE} was imported from {loaded_from}, not {ERRORS_PATH}"
+    return getattr(module, API_ERROR)
 
 
 def _writes(*, host: Any) -> List[Any]:
@@ -529,6 +548,19 @@ def test_the_claimer_defaults_to_the_host_name_and_the_unnamed_run(monkeypatch: 
     assert (claimer.host, claimer.run_id) == (FIXED_HOST, RUN_DEFAULT), (
         f"{RESOLVE_CLAIMER}(host=None, run_id=None) answered {claimer!r}"
     )
+
+
+@pytest.mark.parametrize(argnames="run_id", argvalues=_given_run_params())
+def test_the_claimer_refuses_a_given_run_id_no_claim_can_record(run_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1.5 (design D2): ``resolve_claimer`` given a valid host and a run id outside the claimer pattern or past the
+    run cap raises the wrapper's ``GitHubAPIError``, which exits 1, its message naming ``--run-id``. The parser's own
+    check refuses such a value first (exit 2), so only a direct call reaches the handler's refusal."""
+    claim = _claim_commands(monkeypatch=monkeypatch)
+    api_error = _api_error()
+    assert hasattr(claim, RESOLVE_CLAIMER), f"{CLAIM_COMMANDS_PATH} defines no {RESOLVE_CLAIMER} (design D2)"
+    with pytest.raises(expected_exception=api_error) as raised:
+        getattr(claim, RESOLVE_CLAIMER)(host=FIXED_HOST, run_id=run_id)
+    assert OPTION_RUN_ID in str(raised.value), f"the refusal does not name {OPTION_RUN_ID}: {raised.value}"
 
 
 @pytest.mark.parametrize(argnames="host_name", argvalues=_defaulted_host_params())

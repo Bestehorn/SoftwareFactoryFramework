@@ -20,13 +20,15 @@ claims with ``in-progress``; a token in the process environment is never sent; a
 The claim verbs and the claim label (issue #101, design.md D1 to D5 and D8): ``issue start`` reads the issue, the
 token's user and the claim label ``sff-claim-7`` by title (``include_ancestor_groups=false``); it acquires an absent
 label by creating it with the claimer's description, posts the marked claim record comment, sends the one claim
-``PUT`` where the label or the assignment is missing and re-reads the issue and the label. A label naming another
-claimer or none, and a legacy claim (the in-progress label or an assignee without the label), are refused with no
-write; a create error re-reads the label (another claimer: refused; this claimer: acquired; absent: the create's
-error). ``issue release`` reads the label first: its own claim, or with ``--claim-host H`` host H's, is retired by the
-read's ``id`` and then the issue is read with the token's user and one ``PUT`` sends ``remove_labels`` and the other
-assignees' ids, or ``[0]``; another claimer's, or a label naming none, exits 1 with no write; a ``--claim-host`` that
-matches nothing reads the issue, prints it and writes nothing; a retire answering ``404`` writes nothing more.
+``PUT`` where the label or the assignment is missing and re-reads the issue and the label, exiting 1 when that re-read
+finds no claim label. A label naming another claimer or none, and a legacy claim (the in-progress label or an assignee
+without the label), are refused with no write; a create error re-reads the label (another claimer: refused; this
+claimer: acquired; absent: the create's error). ``issue release`` reads the label first: its own claim, or with
+``--claim-host H`` host H's, is retired by the read's ``id`` and then the issue is read with the token's user and one
+``PUT`` sends ``remove_labels`` and the other assignees' ids, or ``[0]``; another claimer's, or a label naming none,
+exits 1 with no write; a ``--claim-host`` that matches nothing reads the issue, prints it and writes nothing; a retire
+answering ``404`` writes nothing more, and one answering any other error exits 1 with no ``PUT``. A label read with no
+integer ``id`` exits 1 with no write, in a start and in a release.
 ``claim-check`` reads the label after the issue and counts it as a claim. A bad ``--host``, ``--run-id`` or
 ``--claim-host`` is a usage error naming the option. Every label name, description, colour and claim record is this
 file's literal, never read from the product; ``socket.gethostname`` is monkeypatched where a case gives no ``--host``.
@@ -478,7 +480,15 @@ LABEL_NOT_FOUND = {FIELD_MESSAGE: "404 Label Not Found"}
 LABEL_EXISTS = {FIELD_MESSAGE: "Label already exists"}
 CREATE_FORBIDDEN_TEXT = "403 Forbidden"
 CREATE_FORBIDDEN = {FIELD_MESSAGE: CREATE_FORBIDDEN_TEXT}
-SERVER_ERROR_ANSWER = {FIELD_MESSAGE: "500 Internal Server Error"}
+SERVER_ERROR_TEXT = "500 Internal Server Error"
+SERVER_ERROR_ANSWER = {FIELD_MESSAGE: SERVER_ERROR_TEXT}
+# A retire the token may not make: its answer, and the error text the failed release logs (AC-3.1, UB-6).
+RETIRE_FORBIDDEN_TEXT = "403 Forbidden"
+RETIRE_FORBIDDEN = {FIELD_MESSAGE: RETIRE_FORBIDDEN_TEXT}
+# A claim label read answering no integer `id`, the `id` a retire deletes by (D1, D4): the refusal names the read's
+# operation (rest/plan.md "Project labels API") and the missing `id`.
+READ_LABEL_OPERATION = "plan#retrieve-a-project-label"
+NO_INTEGER_ID = f"without an integer {FIELD_ID!r}"
 ISSUE_COMMANDS_FILE = SCRIPTS_DIR / "gitlab_api" / "commands" / "issue.py"
 ISSUE_COMMANDS_MODULE = "gitlab_api.commands.issue"
 ERRORS_MODULE = "gitlab_api.errors"
@@ -607,6 +617,18 @@ def claim_label_absent(*, base: str = REST_BASE, project: Any = PROJECT_ID) -> E
     return Exchange(
         method=METHOD_GET, url=claim_label_url(base=base, project=project), status=NOT_FOUND, answer=LABEL_NOT_FOUND
     )
+
+
+def claim_label_answering(*, answer: Any) -> Exchange:
+    """The claim label's read answering ``answer``, a label record as the case writes it."""
+    return Exchange(method=METHOD_GET, url=claim_label_url(), answer=answer)
+
+
+def claim_label_without_id() -> Dict[str, Any]:
+    """This claimer's label as its read might answer it with no ``id``: nothing a retire could delete by (D4)."""
+    record = claim_label_record(description=CLAIM_DESCRIPTION)
+    del record[FIELD_ID]
+    return record
 
 
 def claim_label_create(
@@ -853,7 +875,9 @@ def issue_claim_cases() -> List[Any]:
 
 def issue_start_cases() -> List[Any]:
     """``issue start 7`` per issue #101 design.md D3 beyond the acquire of ``issue_claim_cases``: the re-claim, the
-    refusals by the claim label and by a legacy claim (no write), and each branch of a create error."""
+    refusals by the claim label and by a legacy claim (no write), each branch of a create error, a re-read (D3 step 8)
+    that finds no claim label after the claim's writes or after a re-claim's none, and a label read answering no
+    integer ``id``."""
     argv = ("issue", "start", str(IID), *CLAIMER_OPTIONS)
     unclaimed = issue_record(labels=(OTHER_LABEL,))
     held = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,))
@@ -868,10 +892,10 @@ def issue_start_cases() -> List[Any]:
         Exchange(method=METHOD_GET, url=issue_url(), answer=held),
         Exchange(method=METHOD_GET, url=user_url(), answer=ME),
     )
-    verify = (
-        Exchange(method=METHOD_GET, url=issue_url(), answer=held_again),
-        claim_label_read(description=CLAIM_DESCRIPTION),
-    )
+    reread_issue = Exchange(method=METHOD_GET, url=issue_url(), answer=held_again)
+    verify = (reread_issue, claim_label_read(description=CLAIM_DESCRIPTION))
+    # D3 step 8: the re-read issue carries the claim, and the claim label's re-read answers 404.
+    verify_no_label = (reread_issue, claim_label_absent())
     legacy = [
         ("issue-start-legacy-label-alone-refused", label_only),
         ("issue-start-legacy-assignment-alone-refused", mine_only),
@@ -961,6 +985,41 @@ def issue_start_cases() -> List[Any]:
             exit_code=EXIT_API_ERROR,
             logged=(CREATE_FORBIDDEN_TEXT,),
         ),
+        # AC-1.2, UB-3: the acquire's create, comment and PUT are sent, the re-read issue carries the claim, but the
+        # re-read finds no claim label: exit 1 naming the label, nothing printed, so no claim is reported.
+        form(
+            case_id="issue-start-claim-label-not-on-re-read",
+            argv=argv,
+            exchanges=(
+                *reads,
+                claim_label_absent(),
+                claim_label_create(),
+                claim_record_post(),
+                claim_put(answer=held),
+                *verify_no_label,
+            ),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(CLAIM_LABEL,),
+        ),
+        # AC-1.2, UB-3: the holder's re-run writes nothing, and the re-read finds its claim label gone: exit 1.
+        form(
+            case_id="issue-start-reclaim-claim-label-not-on-re-read",
+            argv=argv,
+            exchanges=(*held_reads, claim_label_read(description=CLAIM_DESCRIPTION), *verify_no_label),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(CLAIM_LABEL,),
+        ),
+        # AC-3.1, D1: a claim label read answering no integer `id` refuses the start, naming it; nothing is written.
+        form(
+            case_id="issue-start-label-without-an-id-refused",
+            argv=argv,
+            exchanges=(*reads, claim_label_answering(answer=claim_label_without_id())),
+            printed=None,
+            exit_code=EXIT_API_ERROR,
+            logged=(READ_LABEL_OPERATION, NO_INTEGER_ID),
+        ),
     ]
     # AC-2.2: a legacy claim, no claim label but the in-progress label or the token's user's assignment, is refused.
     for case_id, before in legacy:
@@ -983,8 +1042,9 @@ def issue_start_cases() -> List[Any]:
 def issue_release_cases() -> List[Any]:
     """``issue release 7`` per each row of issue #101 design.md D4 and its "none" variants, beyond the plain release
     of an issue with no claim label in ``issue_claim_cases``: the retire by the read's ``id`` before the issue step,
-    the refusals with no write, ``--claim-host`` matching host H whatever the run and matching nothing, and a retire
-    answering ``404``."""
+    the refusals with no write, ``--claim-host`` matching host H whatever the run and matching nothing, a retire
+    answering ``404``, a retire answering another error (exit 1, the issue step not run) and a label read answering
+    no integer ``id`` (exit 1, no write)."""
     plain = ("issue", "release", str(IID), *CLAIMER_OPTIONS)
     by_host = ("issue", "release", str(IID), OPTION_CLAIM_HOST, CLAIM_HOST)
     mine = issue_record(labels=(OTHER_LABEL, IN_PROGRESS), assignees=(ME,))
@@ -1054,6 +1114,44 @@ def issue_release_cases() -> List[Any]:
     ]
     for case_id, label_read in untouched:
         cases.append(form(case_id=case_id, argv=by_host, exchanges=(label_read, read_mine), printed=mine))
+    # AC-3.1, UB-6: a retire answering an error other than 404 exits 1 logging it; the issue step is not run, no PUT.
+    failed_retires = [
+        ("issue-release-retire-forbidden", FORBIDDEN, RETIRE_FORBIDDEN, RETIRE_FORBIDDEN_TEXT),
+        ("issue-release-retire-server-error", SERVER_ERROR, SERVER_ERROR_ANSWER, SERVER_ERROR_TEXT),
+    ]
+    for case_id, status, answer, text in failed_retires:
+        cases.append(
+            form(
+                case_id=case_id,
+                argv=plain,
+                exchanges=(
+                    claim_label_read(description=CLAIM_DESCRIPTION),
+                    claim_label_retire(status=status, answer=answer),
+                ),
+                printed=None,
+                exit_code=EXIT_API_ERROR,
+                logged=(text,),
+            )
+        )
+    # AC-3.1: the retire deletes by the read's integer `id`; a read answering none exits 1 naming it: no DELETE, no PUT.
+    no_integer_id = [
+        ("issue-release-label-without-an-id", claim_label_without_id()),
+        (
+            "issue-release-label-id-not-an-integer",
+            {**claim_label_record(description=CLAIM_DESCRIPTION), FIELD_ID: str(CLAIM_LABEL_ID)},
+        ),
+    ]
+    for case_id, record in no_integer_id:
+        cases.append(
+            form(
+                case_id=case_id,
+                argv=plain,
+                exchanges=(claim_label_answering(answer=record),),
+                printed=None,
+                exit_code=EXIT_API_ERROR,
+                logged=(READ_LABEL_OPERATION, NO_INTEGER_ID),
+            )
+        )
     return cases
 
 
