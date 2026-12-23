@@ -1,0 +1,1147 @@
+# tasks: T1 (wave 1 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py src/payload/test/test_framework_settings_e2e.py test/test_framework_settings_readers.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [95 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 75%]
+FFFFFFFFFFFFFFFFFFFFFFF                                                  [100%]
+================================== FAILURES ===================================
+_________ test_the_schema_holds_exactly_the_delivery_and_gitlab_keys __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:935: in test_the_schema_holds_exactly_the_delivery_and_gitlab_keys
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.conflict_label] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_________________ test_only_the_token_type_is_machine_scoped __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:952: in test_only_the_token_type_is_machine_scoped
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.retried_label] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_________________ test_schema_json_prints_one_object_per_key __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:959: in test_schema_json_prints_one_object_per_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.hold_label] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+________________________ test_every_default_is_todays _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:980: in test_every_default_is_todays
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.rework_label] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____________ test_a_later_layer_wins_for_every_key[delivery.merge] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.awaiting_label] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+________ test_a_later_layer_wins_for_every_key[delivery.verification] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.verified_label] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____________ test_a_later_layer_wins_for_every_key[delivery.trunk] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_later_layer_wins_for_every_key[delivery.steward.verification_failed_label] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____________ test_a_later_layer_wins_for_every_key[delivery.host] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.closeout_label] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___________ test_a_later_layer_wins_for_every_key[delivery.remote] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.reverify_label] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_a_later_layer_wins_for_every_key[delivery.steward.in_progress_label] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.queue_label] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.failed_label] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.batch_size] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.parallel_trains] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.git_user_name] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.git_user_email] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.train_prefix] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.github_api] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.require_pr_ci] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.gitlab_url] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_a_later_layer_wins_for_every_key[delivery.steward.require_approval] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.gitlab_project] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_later_layer_wins_for_every_key[delivery.steward.retry_culprit_once] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.cookie_file] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_later_layer_wins_for_every_key[delivery.steward.ci_workflow] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_later_layer_wins_for_every_key[delivery.steward.status_label] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_later_layer_wins_for_every_key[delivery.steward.deploy_workflow] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_later_layer_wins_for_every_key[delivery.steward.landing_grace_minutes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_a_later_layer_wins_for_every_key[delivery.steward.steward_workflow] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_later_layer_wins_for_every_key[delivery.steward.reference_keywords] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_later_layer_wins_for_every_key[delivery.steward.dispatch_grace_minutes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___________ test_a_later_layer_wins_for_every_key[gitlab.hostname] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_later_layer_wins_for_every_key[delivery.steward.train_timeout_minutes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__________ test_a_later_layer_wins_for_every_key[gitlab.project_id] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_refused_file_names_the_file_and_every_key[unknown-top-level-member] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_______ test_a_later_layer_wins_for_every_key[gitlab.in_progress_label] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_refused_file_names_the_file_and_every_key[unknown-delivery-key] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__________ test_a_later_layer_wins_for_every_key[gitlab.token_type] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:995: in test_a_later_layer_wins_for_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_a_refused_file_names_the_file_and_every_key[unknown-steward-key] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___________________ test_nested_files_and_comments_are_read ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1019: in test_nested_files_and_comments_are_read
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_a_refused_file_names_the_file_and_every_key[integer-given-a-string] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__________________ test_get_prints_the_value_and_its_origin ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1039: in test_get_prints_the_value_and_its_origin
+    done = run_cli(root=tmp_path, args=[CMD_GET, KEY_BATCH_SIZE])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:502: in run_cli
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_a_refused_file_names_the_file_and_every_key[integer-given-a-boolean] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______________ test_list_json_maps_every_key_to_value_and_origin ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1050: in test_list_json_maps_every_key_to_value_and_origin
+    done = run_cli(root=tmp_path, args=[CMD_LIST, OPT_JSON])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:502: in run_cli
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____ test_a_refused_file_names_the_file_and_every_key[value-not-allowed] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_the_module_loads_by_path_unregistered_and_imports_from_its_directory __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1065: in test_the_module_loads_by_path_unregistered_and_imports_from_its_directory
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__ test_a_refused_file_names_the_file_and_every_key[namespace-given-a-list] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_refused_file_names_the_file_and_every_key[object-key-given-a-string] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______________ test_check_lists_every_problem_and_writes_nothing ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1133: in test_check_lists_every_problem_and_writes_nothing
+    done = run_cli(root=broken, args=[CMD_CHECK])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:502: in run_cli
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___ test_a_refused_file_names_the_file_and_every_key[value-given-an-object] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___________ test_set_writes_the_scoped_file_and_keeps_other_members ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1162: in test_set_writes_the_scoped_file_and_keeps_other_members
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_refused_file_names_the_file_and_every_key[project-key-in-the-machine-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_________ test_a_refused_set_leaves_both_files_unchanged[unknown-key] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1208: in test_a_refused_set_leaves_both_files_unchanged
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_refused_file_names_the_file_and_every_key[not-json-reported-by-position] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______ test_a_refused_set_leaves_both_files_unchanged[value-not-allowed] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1208: in test_a_refused_set_leaves_both_files_unchanged
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_________ test_a_refused_file_names_the_file_and_every_key[not-utf-8] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______ test_a_refused_set_leaves_both_files_unchanged[value-not-parsed] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1208: in test_a_refused_set_leaves_both_files_unchanged
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_refused_file_names_the_file_and_every_key[three-problems-three-details] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1111: in test_a_refused_file_names_the_file_and_every_key
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_a_refused_set_leaves_both_files_unchanged[other-file-holds-a-problem] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1208: in test_a_refused_set_leaves_both_files_unchanged
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_______________ test_a_missing_trunk_ref_is_an_error_naming_it ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1343: in test_a_missing_trunk_ref_is_an_error_naming_it
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___________ test_set_of_a_project_key_in_legacy_mode_names_migrate ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1229: in test_set_of_a_project_key_in_legacy_mode_names_migrate
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____________ test_a_legacy_trunk_answers_from_its_delivery_json ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1360: in test_a_legacy_trunk_answers_from_its_delivery_json
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____________ test_set_replaces_the_file_atomically_and_runs_no_git ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1266: in test_set_replaces_the_file_atomically_and_runs_no_git
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+________ test_the_trunk_read_is_one_cat_file_batch_with_names_on_stdin ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1389: in test_the_trunk_read_is_one_cat_file_batch_with_names_on_stdin
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____________________ test_the_exit_codes_and_no_traceback _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1287: in test_the_exit_codes_and_no_traceback
+    done = run_cli(root=tmp_path, args=[CMD_GET, KEY_MERGE])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:502: in run_cli
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_________________ test_legacy_mode_answers_from_the_old_files _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1424: in test_legacy_mode_answers_from_the_old_files
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+___________ test_trunk_reads_the_project_layer_from_the_remote_ref ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1310: in test_trunk_reads_the_project_layer_from_the_remote_ref
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______ test_legacy_values_pass_unchecked_and_unknown_members_are_listed _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1453: in test_legacy_values_pass_unchecked_and_unknown_members_are_listed
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_the_old_token_type_sits_between_project_and_machine[with-project-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1540: in test_the_old_token_type_sits_between_project_and_machine
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_______________ test_a_broken_old_file_fails_only_its_namespace _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1499: in test_a_broken_old_file_fails_only_its_namespace
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______________________ test_migrate_wraps_the_old_files _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1572: in test_migrate_wraps_the_old_files
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_the_old_token_type_sits_between_project_and_machine[without-project-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1540: in test_the_old_token_type_sits_between_project_and_machine
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____________ test_migrate_keeps_every_resolved_value_and_the_token ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1611: in test_migrate_keeps_every_resolved_value_and_the_token
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_migrate_refuses_an_unknown_key_and_changes_nothing[unknown-delivery-key] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1671: in test_migrate_refuses_an_unknown_key_and_changes_nothing
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_migrate_refuses_an_unknown_key_and_changes_nothing[unknown-gitlab-key] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1671: in test_migrate_refuses_an_unknown_key_and_changes_nothing
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_migrate_refuses_an_unknown_key_and_changes_nothing[delivery-value-refused] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1671: in test_migrate_refuses_an_unknown_key_and_changes_nothing
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_migrate_refuses_an_unknown_key_and_changes_nothing[gitlab-value-refused] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1671: in test_migrate_refuses_an_unknown_key_and_changes_nothing
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_ test_migrate_refuses_an_unknown_key_and_changes_nothing[the-run-would-change-the-token-type] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1671: in test_migrate_refuses_an_unknown_key_and_changes_nothing
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+________ test_migrate_writes_the_token_owner_only_and_never_prints_it _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1700: in test_migrate_writes_the_token_owner_only_and_never_prints_it
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+__________________ test_migrate_without_old_files_is_a_no_op __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1739: in test_migrate_without_old_files_is_a_no_op
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+____ test_the_token_file_wins_when_it_holds_a_token[without-project-file] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1756: in test_the_token_file_wins_when_it_holds_a_token
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______ test_the_token_file_wins_when_it_holds_a_token[with-project-file] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1756: in test_the_token_file_wins_when_it_holds_a_token
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+______________ test_a_tracked_gitlab_json_never_yields_its_token ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1780: in test_a_tracked_gitlab_json_never_yields_its_token
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____________ test_the_cli_drives_a_repository_with_a_bare_remote _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings_e2e.py:237: in test_the_cli_drives_a_repository_with_a_bare_remote
+    assert SCRIPT.is_file(), f"the accessor's command line is {SCRIPT}"
+E   AssertionError: the accessor's command line is D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').is_file
+_____________________ test_no_token_names_the_token_file ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1799: in test_no_token_names_the_token_file
+    accessor = load_accessor()
+               ^^^^^^^^^^^^^^^
+src\payload\test\test_framework_settings.py:476: in load_accessor
+    assert SCRIPT.exists(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91\src\payload\scripts\framework_settings.py does not exist: the settings accessor framework_settings.py is not written yet
+E   assert False
+E    +  where False = exists()
+E    +    where exists = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').exists
+_____________ test_the_accessor_imports_only_the_standard_library _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_settings_readers.py:45: in test_the_accessor_imports_only_the_standard_library
+    assert ACCESSOR.is_file(), f"the accessor {ACCESSOR_RELATIVE} does not exist"
+E   AssertionError: the accessor src/payload/scripts/framework_settings.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-91/src/payload/scripts/framework_settings.py').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_the_schema_holds_exactly_the_delivery_and_gitlab_keys
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.conflict_label]
+FAILED src/payload/test/test_framework_settings.py::test_only_the_token_type_is_machine_scoped
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.retried_label]
+FAILED src/payload/test/test_framework_settings.py::test_schema_json_prints_one_object_per_key
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.hold_label]
+FAILED src/payload/test/test_framework_settings.py::test_every_default_is_todays
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.rework_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.merge]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.awaiting_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.verification]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.verified_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.trunk]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.verification_failed_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.host]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.closeout_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.remote]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.reverify_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.in_progress_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.queue_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.failed_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.batch_size]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.parallel_trains]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.git_user_name]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.git_user_email]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.train_prefix]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.github_api]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.require_pr_ci]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.gitlab_url]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.require_approval]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.gitlab_project]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.retry_culprit_once]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.cookie_file]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.ci_workflow]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.status_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.deploy_workflow]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.landing_grace_minutes]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.steward_workflow]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.reference_keywords]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.dispatch_grace_minutes]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[gitlab.hostname]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.train_timeout_minutes]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[gitlab.project_id]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[unknown-top-level-member]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[gitlab.in_progress_label]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[unknown-delivery-key]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[gitlab.token_type]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[unknown-steward-key]
+FAILED src/payload/test/test_framework_settings.py::test_nested_files_and_comments_are_read
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[integer-given-a-string]
+FAILED src/payload/test/test_framework_settings.py::test_get_prints_the_value_and_its_origin
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[integer-given-a-boolean]
+FAILED src/payload/test/test_framework_settings.py::test_list_json_maps_every_key_to_value_and_origin
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[value-not-allowed]
+FAILED src/payload/test/test_framework_settings.py::test_the_module_loads_by_path_unregistered_and_imports_from_its_directory
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[namespace-given-a-list]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[object-key-given-a-string]
+FAILED src/payload/test/test_framework_settings.py::test_check_lists_every_problem_and_writes_nothing
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[value-given-an-object]
+FAILED src/payload/test/test_framework_settings.py::test_set_writes_the_scoped_file_and_keeps_other_members
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[project-key-in-the-machine-file]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_set_leaves_both_files_unchanged[unknown-key]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[not-json-reported-by-position]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_set_leaves_both_files_unchanged[value-not-allowed]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[not-utf-8]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_set_leaves_both_files_unchanged[value-not-parsed]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_file_names_the_file_and_every_key[three-problems-three-details]
+FAILED src/payload/test/test_framework_settings.py::test_a_refused_set_leaves_both_files_unchanged[other-file-holds-a-problem]
+FAILED src/payload/test/test_framework_settings.py::test_a_missing_trunk_ref_is_an_error_naming_it
+FAILED src/payload/test/test_framework_settings.py::test_set_of_a_project_key_in_legacy_mode_names_migrate
+FAILED src/payload/test/test_framework_settings.py::test_a_legacy_trunk_answers_from_its_delivery_json
+FAILED src/payload/test/test_framework_settings.py::test_set_replaces_the_file_atomically_and_runs_no_git
+FAILED src/payload/test/test_framework_settings.py::test_the_trunk_read_is_one_cat_file_batch_with_names_on_stdin
+FAILED src/payload/test/test_framework_settings.py::test_the_exit_codes_and_no_traceback
+FAILED src/payload/test/test_framework_settings.py::test_legacy_mode_answers_from_the_old_files
+FAILED src/payload/test/test_framework_settings.py::test_trunk_reads_the_project_layer_from_the_remote_ref
+FAILED src/payload/test/test_framework_settings.py::test_legacy_values_pass_unchecked_and_unknown_members_are_listed
+FAILED src/payload/test/test_framework_settings.py::test_the_old_token_type_sits_between_project_and_machine[with-project-file]
+FAILED src/payload/test/test_framework_settings.py::test_a_broken_old_file_fails_only_its_namespace
+FAILED src/payload/test/test_framework_settings.py::test_migrate_wraps_the_old_files
+FAILED src/payload/test/test_framework_settings.py::test_the_old_token_type_sits_between_project_and_machine[without-project-file]
+FAILED src/payload/test/test_framework_settings.py::test_migrate_keeps_every_resolved_value_and_the_token
+FAILED src/payload/test/test_framework_settings.py::test_migrate_refuses_an_unknown_key_and_changes_nothing[unknown-delivery-key]
+FAILED src/payload/test/test_framework_settings.py::test_migrate_refuses_an_unknown_key_and_changes_nothing[unknown-gitlab-key]
+FAILED src/payload/test/test_framework_settings.py::test_migrate_refuses_an_unknown_key_and_changes_nothing[delivery-value-refused]
+FAILED src/payload/test/test_framework_settings.py::test_migrate_refuses_an_unknown_key_and_changes_nothing[gitlab-value-refused]
+FAILED src/payload/test/test_framework_settings.py::test_migrate_refuses_an_unknown_key_and_changes_nothing[the-run-would-change-the-token-type]
+FAILED src/payload/test/test_framework_settings.py::test_migrate_writes_the_token_owner_only_and_never_prints_it
+FAILED src/payload/test/test_framework_settings.py::test_migrate_without_old_files_is_a_no_op
+FAILED src/payload/test/test_framework_settings.py::test_the_token_file_wins_when_it_holds_a_token[without-project-file]
+FAILED src/payload/test/test_framework_settings.py::test_the_token_file_wins_when_it_holds_a_token[with-project-file]
+FAILED src/payload/test/test_framework_settings.py::test_a_tracked_gitlab_json_never_yields_its_token
+FAILED src/payload/test/test_framework_settings_e2e.py::test_the_cli_drives_a_repository_with_a_bare_remote
+FAILED src/payload/test/test_framework_settings.py::test_no_token_names_the_token_file
+FAILED test/test_framework_settings_readers.py::test_the_accessor_imports_only_the_standard_library
+============================= 95 failed in 9.81s ==============================
+exit=1
