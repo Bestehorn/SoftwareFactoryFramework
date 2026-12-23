@@ -1,0 +1,25 @@
+# tasks: cap-file fix (discovered defect, fixed in this change; DL-005)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py -k non_decimal
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____ test_a_cap_file_with_a_non_decimal_digit_falls_back_to_the_default ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:462: in test_a_cap_file_with_a_non_decimal_digit_falls_back_to_the_default
+    assert semaphore.configured_cap(lock_dir=lock_dir, cpu_count=CAP_CPU_COUNT) == CAP_DEFAULT, f"{text!r}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\suite_semaphore.py:89: in configured_cap
+    return int(text) if text.isdigit() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count)
+                                                ^^^^^^^^^
+E   ValueError: invalid literal for int() with base 10: '²'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cap_file_with_a_non_decimal_digit_falls_back_to_the_default
+============================== 1 failed in 3.07s ==============================
+exit=1

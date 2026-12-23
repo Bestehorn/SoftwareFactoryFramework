@@ -1,0 +1,669 @@
+## M2-R: revert the module to 7df0734 (before the pair) -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..........FFFFFFFFFFFFFFFFFFF..F                                         [100%]
+================================== FAILURES ===================================
+________________ test_the_lock_pair_is_public_and_keyword_only ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1191: in test_the_lock_pair_is_public_and_keyword_only
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+________________ test_try_lock_on_windows_uses_msvcrt_locking _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1201: in test_try_lock_on_windows_uses_msvcrt_locking
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+__________________ test_try_lock_elsewhere_uses_fcntl_flock ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1218: in test_try_lock_elsewhere_uses_fcntl_flock
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+______________ test_the_slots_and_holders_lock_through_the_pair _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1237: in test_the_slots_and_holders_lock_through_the_pair
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+______________ test_a_held_lock_refuses_another_process_at_once _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1267: in test_a_held_lock_refuses_another_process_at_once
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define try_lock
+E   assert False
+E    +  where False = hasattr(semaphore, 'try_lock')
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1309: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define FIELD_AT
+E   assert False
+E    +  where False = hasattr(semaphore, 'FIELD_AT')
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1338: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_a_timeout_writes_a_timeou0\locks-0\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_a_timeout_writes_a_timeou0/locks-0/waits.jsonl').is_file
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1362: in test_a_cli_timeout_leaves_a_timeout_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_a_cli_timeout_leaves_a_ti0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_a_cli_timeout_leaves_a_ti0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_an_escaping_exception_wri0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_an_escaping_exception_wri0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_an_escaping_exception_wri1\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_an_escaping_exception_wri1/locks/waits.jsonl').is_file
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1385: in test_a_record_is_one_lf_terminated_json_line
+    assert hasattr(semaphore, ATTRIBUTE_BINARY_FLAG), f"suite_semaphore does not define {ATTRIBUTE_BINARY_FLAG}"
+E   AssertionError: suite_semaphore does not define BINARY_FLAG
+E   assert False
+E    +  where False = hasattr(semaphore, 'BINARY_FLAG')
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1410: in test_appends_lock_waits_lock_and_never_the_log
+    spy = _spy_on_the_lock_pair_by_file(monkeypatch=monkeypatch, proxy=proxy)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:936: in _spy_on_the_lock_pair_by_file
+    spy = LockPairFileSpy(try_lock=semaphore.try_lock, unlock=semaphore.unlock, proxy=proxy)
+                                   ^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'suite_semaphore' has no attribute 'try_lock'
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1434: in test_a_busy_log_lock_is_retried_then_skipped
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define _append_wait_record
+E   assert False
+E    +  where False = hasattr(semaphore, '_append_wait_record')
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1463: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define _append_wait_record
+E   assert False
+E    +  where False = hasattr(semaphore, '_append_wait_record')
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1496: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    assert hasattr(semaphore, ATTRIBUTE_LOGGER), f"suite_semaphore does not define {ATTRIBUTE_LOGGER}"
+E   AssertionError: suite_semaphore does not define logger
+E   assert False
+E    +  where False = hasattr(semaphore, 'logger')
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1526: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    assert hasattr(semaphore, ATTRIBUTE_WAIT_LOG_MAX_BYTES), (
+E   AssertionError: suite_semaphore does not define WAIT_LOG_MAX_BYTES
+E   assert False
+E    +  where False = hasattr(semaphore, 'WAIT_LOG_MAX_BYTES')
+_______________ test_the_docstring_states_the_wait_log_contract _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1550: in test_the_docstring_states_the_wait_log_contract
+    assert section is not None, "the module docstring has no WAIT LOG section"
+E   AssertionError: the module docstring has no WAIT LOG section
+E   assert None is not None
+____________________ test_a_first_pass_slot_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1580: in test_a_first_pass_slot_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_a_first_pass_slot_writes_0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_a_first_pass_slot_writes_0/locks/waits.jsonl').is_file
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1599: in test_an_exception_before_any_refusal_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_an_exception_before_any_r0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_an_exception_before_any_r0/locks/waits.jsonl').is_file
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1661: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-442\popen-gw0\test_two_run_processes_contend0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-442/popen-gw0/test_two_run_processes_contend0/locks/waits.jsonl').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_lock_pair_is_public_and_keyword_only
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_on_windows_uses_msvcrt_locking
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_elsewhere_uses_fcntl_flock
+FAILED src/payload/test/test_suite_semaphore.py::test_the_slots_and_holders_lock_through_the_pair
+FAILED src/payload/test/test_suite_semaphore.py::test_a_held_lock_refuses_another_process_at_once
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+FAILED src/payload/test/test_suite_semaphore.py::test_the_docstring_states_the_wait_log_contract
+FAILED src/payload/test/test_suite_semaphore.py::test_a_first_pass_slot_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================= 20 failed, 12 passed in 10.24s ========================
+
+exit=1
+
+## M2-1: try_lock win32: no seek to 0 -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...........F....................                                         [100%]
+================================== FAILURES ===================================
+________________ test_try_lock_on_windows_uses_msvcrt_locking _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1212: in test_try_lock_on_windows_uses_msvcrt_locking
+    assert msvcrt.calls == [lock, lock, unlock, unlock]
+E   assert [(14, 102, 1,...4, 100, 1, 0)] == [(14, 102, 1,...4, 100, 1, 0)]
+E     
+E     At index 0 diff: [0m([94m14[39;49;00m, [94m102[39;49;00m, [94m1[39;49;00m, [94m5[39;49;00m)[90m[39;49;00m != [0m([94m14[39;49;00m, [94m102[39;49;00m, [94m1[39;49;00m, [94m0[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_on_windows_uses_msvcrt_locking
+======================== 1 failed, 31 passed in 11.14s ========================
+
+exit=1
+
+## M2-2: try_lock win32: LK_LOCK (blocking) -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..........F...F.................                                         [100%]
+================================== FAILURES ===================================
+________________ test_try_lock_on_windows_uses_msvcrt_locking _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1212: in test_try_lock_on_windows_uses_msvcrt_locking
+    assert msvcrt.calls == [lock, lock, unlock, unlock]
+E   assert [(14, 101, 1,...4, 100, 1, 0)] == [(14, 102, 1,...4, 100, 1, 0)]
+E     
+E     At index 0 diff: [0m([94m14[39;49;00m, [94m101[39;49;00m, [94m1[39;49;00m, [94m0[39;49;00m)[90m[39;49;00m != [0m([94m14[39;49;00m, [94m102[39;49;00m, [94m1[39;49;00m, [94m0[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_a_held_lock_refuses_another_process_at_once _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1290: in test_a_held_lock_refuses_another_process_at_once
+    assert refused[PROBE_SECONDS] < NON_BLOCKING_BOUND_SECONDS, f"the refusal took {refused[PROBE_SECONDS]}s"
+E   AssertionError: the refusal took 9.100423499941826s
+E   assert 9.100423499941826 < 0.5
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_on_windows_uses_msvcrt_locking
+FAILED src/payload/test/test_suite_semaphore.py::test_a_held_lock_refuses_another_process_at_once
+=================== 2 failed, 30 passed in 90.98s (0:01:30) ===================
+
+exit=1
+
+## M2-3: try_lock elsewhere: LOCK_EX without LOCK_NB -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+............F...................                                         [100%]
+================================== FAILURES ===================================
+__________________ test_try_lock_elsewhere_uses_fcntl_flock ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1232: in test_try_lock_elsewhere_uses_fcntl_flock
+    assert observed[platform] == (EXPECTED_PAIR_OUTCOMES, [lock, lock, unlock, unlock], []), platform
+E   AssertionError: linux
+E   assert ((True, False...4, 2048)], []) == ((True, False...4, 2048)], [])
+E     
+E     At index 1 diff: [0m[([94m14[39;49;00m, [94m512[39;49;00m), ([94m14[39;49;00m, [94m512[39;49;00m), ([94m14[39;49;00m, [94m2048[39;49;00m), ([94m14[39;49;00m, [94m2048[39;49;00m)][90m[39;49;00m != [0m[([94m14[39;49;00m, [94m1536[39;49;00m), ([94m14[39;49;00m, [94m1536[39;49;00m), ([94m14[39;49;00m, [94m2048[39;49;00m), ([94m14[39;49;00m, [94m2048[39;49;00m)][90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_elsewhere_uses_fcntl_flock
+======================== 1 failed, 31 passed in 9.62s =========================
+
+exit=1
+
+## M2-4: try_lock win32: True on OSError -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....FF..FF.F.FFF.............F.F                                         [100%]
+================================== FAILURES ===================================
+___________ test_a_slot_writes_its_info_file_and_release_removes_it ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1131: in test_a_slot_writes_its_info_file_and_release_removes_it
+    assert semaphore.holders(lock_dir=lock_dir, cap=1) == [(0, info)]
+E   AssertionError: assert [(0, None)] == [(0, {'pid': ...T08:36:43Z'})]
+E     
+E     At index 0 diff: [0m([94m0[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m != [0m([94m0[39;49;00m, {[33m'[39;49;00m[33mpid[39;49;00m[33m'[39;49;00m: [94m32780[39;49;00m, [33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mpinned slot[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mcwd[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[3...
+E     
+E     ...Full output truncated, use '-vv' to show
+________________ test_the_public_surface_keeps_its_signatures _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1151: in test_the_public_surface_keeps_its_signatures
+    with pytest.raises(semaphore.SuiteSlotTimeout) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE SuiteSlotTimeout
+_________________ test_a_busy_slot_exits_75_and_runs_nothing __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1009: in test_a_busy_slot_exits_75_and_runs_nothing
+    assert busy.returncode == EXPECTED_EXIT_BUSY, busy.stderr
+E   AssertionError: 
+E   assert 0 == 75
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Code Workspace\...stem\\pytest-446\\popen-gw0\\test_a_busy_slot_exits_75_and_0\\command-ran.marker'], returncode=0, stdout='', stderr='').returncode
+______________ test_status_names_each_holder_and_each_free_slot _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1023: in test_status_names_each_holder_and_each_free_slot
+    assert status.stdout.splitlines() == [
+E   AssertionError: assert ['suite_semap...slot 1: free'] == ['suite_semap...slot 1: free']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33m  slot 0: free[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m  slot 0: pinned holder  pid 64368  since 2026-12-23T08:36:44Z  cwd D:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-94-verify[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________ test_try_lock_on_windows_uses_msvcrt_locking _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1211: in test_try_lock_on_windows_uses_msvcrt_locking
+    assert outcomes == EXPECTED_PAIR_OUTCOMES
+E   assert (True, True, None, None) == (True, False, None, None)
+E     
+E     At index 1 diff: [0m[94mTrue[39;49;00m[90m[39;49;00m != [0m[94mFalse[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_the_slots_and_holders_lock_through_the_pair _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1254: in test_the_slots_and_holders_lock_through_the_pair
+    assert held[0][1] is not None, "holders did not see the held slot"
+E   AssertionError: holders did not see the held slot
+E   assert None is not None
+____________________________ test_selftest_passes _____________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1166: in test_selftest_passes
+    assert result.returncode == 0, result.stdout + result.stderr
+E   AssertionError:   PASS  the first acquirer takes slot 0
+E       FAIL  a second process is refused while the slot is held (exit 75, nothing run)
+E             exit 0: 
+E       FAIL  status names the holder
+E             suite_semaphore: 1 slot(s) in D:\Users\bestem\AppData\Local\Temp\tmp50n1nmy9\locks
+E       slot 0: free
+E       PASS  after release the same process is admitted (exit 0)
+E       PASS  a holder can die mid-run (exit 3)
+E       PASS  the dead holder's slot is free again without any cleanup
+E     suite_semaphore selftest: 4 passed, 2 failed
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Code Workspace\...  the dead holder's slot is free again without any cleanup\nsuite_semaphore selftest: 4 passed, 2 failed\n", stderr='').returncode
+______________ test_a_held_lock_refuses_another_process_at_once _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1289: in test_a_held_lock_refuses_another_process_at_once
+    assert refused[PROBE_LOCKED] is False, "another process's try_lock took the held lock"
+E   AssertionError: another process's try_lock took the held lock
+E   assert True is False
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1361: in test_a_cli_timeout_leaves_a_timeout_record
+    assert busy.returncode == EXPECTED_EXIT_BUSY, busy.stderr
+E   AssertionError: 
+E   assert 0 == 75
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Code Workspace\...ode Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-c', 'pass'], returncode=0, stdout='', stderr='').returncode
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1655: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    assert announce in _text(path=waiter_stderr), f"the waiter exited {waiter.poll()} without announcing"
+E   AssertionError: the waiter exited 0 without announcing
+E   assert 'suite_semaphore: all 1 slot(s) busy (slot 0: end-to-end holder pid 14572 since 2026-12-23T08:36:46Z); waiting for one [end-to-end waiter]\n' in ''
+E    +  where '' = _text(path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-446/popen-gw0/test_two_run_processes_contend0/waiter.stderr'))
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_slot_writes_its_info_file_and_release_removes_it
+FAILED src/payload/test/test_suite_semaphore.py::test_the_public_surface_keeps_its_signatures
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_slot_exits_75_and_runs_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_status_names_each_holder_and_each_free_slot
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_on_windows_uses_msvcrt_locking
+FAILED src/payload/test/test_suite_semaphore.py::test_the_slots_and_holders_lock_through_the_pair
+FAILED src/payload/test/test_suite_semaphore.py::test_selftest_passes - Asser...
+FAILED src/payload/test/test_suite_semaphore.py::test_a_held_lock_refuses_another_process_at_once
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================== 10 failed, 22 passed in 8.67s ========================
+
+exit=1
+
+## M2-5: unlock win32: no seek to 0 -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...........F....................                                         [100%]
+================================== FAILURES ===================================
+________________ test_try_lock_on_windows_uses_msvcrt_locking _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1212: in test_try_lock_on_windows_uses_msvcrt_locking
+    assert msvcrt.calls == [lock, lock, unlock, unlock]
+E   assert [(14, 102, 1,...4, 100, 1, 5)] == [(14, 102, 1,...4, 100, 1, 0)]
+E     
+E     At index 2 diff: [0m([94m14[39;49;00m, [94m100[39;49;00m, [94m1[39;49;00m, [94m5[39;49;00m)[90m[39;49;00m != [0m([94m14[39;49;00m, [94m100[39;49;00m, [94m1[39;49;00m, [94m0[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_on_windows_uses_msvcrt_locking
+======================== 1 failed, 31 passed in 9.86s =========================
+
+exit=1
+
+## M2-6: unlock elsewhere: OSError not swallowed -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+............F...................                                         [100%]
+================================== FAILURES ===================================
+__________________ test_try_lock_elsewhere_uses_fcntl_flock ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1232: in test_try_lock_elsewhere_uses_fcntl_flock
+    assert observed[platform] == (EXPECTED_PAIR_OUTCOMES, [lock, lock, unlock, unlock], []), platform
+E   AssertionError: linux
+E   assert ((True, False...4, 2048)], []) == ((True, False...4, 2048)], [])
+E     
+E     At index 0 diff: [0m([94mTrue[39;49;00m, [94mFalse[39;49;00m, [94mNone[39;49;00m, [96mOSError[39;49;00m([33m'[39;49;00m[33mthe fake lock module refuses this call[39;49;00m[33m'[39;49;00m))[90m[39;49;00m != [0m([94mTrue[39;49;00m, [94mFalse[39;49;00m, [94mNone[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_elsewhere_uses_fcntl_flock
+======================== 1 failed, 31 passed in 16.38s ========================
+
+exit=1
+
+## M2-7: unlock fd positional-or-keyword -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..........F.....................                                         [100%]
+================================== FAILURES ===================================
+________________ test_the_lock_pair_is_public_and_keyword_only ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1193: in test_the_lock_pair_is_public_and_keyword_only
+    assert _parameters(function=function) == EXPECTED_LOCK_PAIR_PARAMETERS, name
+E   AssertionError: unlock
+E   assert (('fd', <_Par...ct._empty'>),) == (('fd', <_Par...ct._empty'>),)
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mfd[39;49;00m[33m'[39;49;00m, <_ParameterKind.POSITIONAL_OR_KEYWORD: [94m1[39;49;00m>, <[94mclass[39;49;00m[90m [39;49;00m[04m[91m'[39;49;00m[04m[92minspect[39;49;00m._empty[33m'[39;49;00m[33m>)[39;49;00m[90m[39;49;00m != [0m([33m'[39;49;00m[33mfd[39;49;00m[33m'[39;49;00m, <_ParameterKind.KEYWORD_ONLY: [94m3[39;49;00m>, <[94mclass[39;49;00m[90m [39;49;00m[04m[91m'[39;49;00m[04m[92minspect[39;49;00m._empty[33m'[39;49;00m[33m>)[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_lock_pair_is_public_and_keyword_only
+======================== 1 failed, 31 passed in 14.68s ========================
+
+exit=1
+
+## M2-8: private alias _try_lock kept -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..........F.....................                                         [100%]
+================================== FAILURES ===================================
+________________ test_the_lock_pair_is_public_and_keyword_only ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1196: in test_the_lock_pair_is_public_and_keyword_only
+    assert not hasattr(semaphore, name), f"suite_semaphore still defines {name}"
+E   AssertionError: suite_semaphore still defines _try_lock
+E   assert not True
+E    +  where True = hasattr(semaphore, '_try_lock')
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_lock_pair_is_public_and_keyword_only
+======================== 1 failed, 31 passed in 16.80s ========================
+
+exit=1
+
+## M2-9: holders does not unlock a free slot -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.............F..................                                         [100%]
+================================== FAILURES ===================================
+______________ test_the_slots_and_holders_lock_through_the_pair _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1258: in test_the_slots_and_holders_lock_through_the_pair
+    assert [(call, result) for call, _, result in free_probe_calls] == [
+E   AssertionError: holders, free
+E   assert [('try_lock', True)] == [('try_lock',...nlock', None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_slots_and_holders_lock_through_the_pair
+======================== 1 failed, 31 passed in 10.04s ========================
+
+exit=1
+
+## M2-10: release closes without unlock -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.............F.......F..........                                         [100%]
+================================== FAILURES ===================================
+______________ test_the_slots_and_holders_lock_through_the_pair _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1256: in test_the_slots_and_holders_lock_through_the_pair
+    assert release_calls == [(ATTRIBUTE_UNLOCK, acquire_calls[0][1], None)], "release"
+E   AssertionError: release
+E   assert [] == [('unlock', 14, None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, [94m14[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1414: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-453/popen-gw0/test_appends_lock_waits_lock_a0/locks/slot-0.lock[39;49;00m[33m'[39;49;00m), [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_slots_and_holders_lock_through_the_pair
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+======================== 2 failed, 30 passed in 11.37s ========================
+
+exit=1
+
+## M2-11: try_acquire locks inline, outside the pair -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.............F.......F..........                                         [100%]
+================================== FAILURES ===================================
+______________ test_the_slots_and_holders_lock_through_the_pair _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1239: in test_the_slots_and_holders_lock_through_the_pair
+    assert owners == EXPECTED_LOCK_CALL_OWNERS, "msvcrt.locking or fcntl.flock is called outside try_lock and unlock"
+E   AssertionError: msvcrt.locking or fcntl.flock is called outside try_lock and unlock
+E   assert {('_direct_lo...', 'locking')} == frozenset({('..., 'locking')})
+E     
+E     Extra items in the left set:
+E     [0m([33m'[39;49;00m[33m_direct_lock[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mlocking[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     [0m([33m'[39;49;00m[33m_direct_lock[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mflock[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1414: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-454/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m), [94mTrue[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-454/popen-gw0/test_appends_lock_waits_lock_a0/locks/slot-0.lock[39;49;00m[33m'[39;49;00m), [94mTrue[39;4...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_slots_and_holders_lock_through_the_pair
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+======================== 2 failed, 30 passed in 9.95s =========================
+
+exit=1
+
+## M2-12: try_lock reads _IS_WINDOWS (import time) -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+............F...................                                         [100%]
+================================== FAILURES ===================================
+__________________ test_try_lock_elsewhere_uses_fcntl_flock ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1232: in test_try_lock_elsewhere_uses_fcntl_flock
+    assert observed[platform] == (EXPECTED_PAIR_OUTCOMES, [lock, lock, unlock, unlock], []), platform
+E   AssertionError: linux
+E   assert ((True, True,..., 102, 1, 0)]) == ((True, False...4, 2048)], [])
+E     
+E     At index 0 diff: [0m([94mTrue[39;49;00m, [94mTrue[39;49;00m, [94mNone[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m != [0m([94mTrue[39;49;00m, [94mFalse[39;49;00m, [94mNone[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_try_lock_elsewhere_uses_fcntl_flock
+======================== 1 failed, 31 passed in 8.98s =========================
+
+exit=1

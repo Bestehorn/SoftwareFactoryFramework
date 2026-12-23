@@ -1,0 +1,22 @@
+# tasks: T4 + T5 (wave 3 green: the wait log, the end-to-end row and the selftest)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 9.18s ==============================
+exit=0
+# selftest
+  PASS  the first acquirer takes slot 0
+  PASS  a second process is refused while the slot is held (exit 75, nothing run)
+  PASS  status names the holder
+  PASS  after release the same process is admitted (exit 0)
+  PASS  a holder can die mid-run (exit 3)
+  PASS  the dead holder's slot is free again without any cleanup
+suite_semaphore selftest: 6 passed, 0 failed
+exit=0

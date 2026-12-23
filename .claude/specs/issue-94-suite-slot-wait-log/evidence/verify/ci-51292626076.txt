@@ -1,0 +1,139 @@
+# CI verdict for PR 150 head fbd358e, read through scripts/github_wrapper.py
+{"run_id": 51292626076, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51292626076"}
+{
+  "hits": [
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464519,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 486,
+      "text": "======================== 34 passed in 130.21s (0:02:10) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464728,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 535,
+      "text": "\tTotal lines skipped (#nosec): 0",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464728,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 536,
+      "text": "\tTotal potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 56",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464728,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 549,
+      "text": "Files skipped (0):",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464728,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 556,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464806,
+      "job": "verify (lint)",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 404,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464935,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 765,
+      "text": "src/payload/test/test_suite_semaphore.py                                     1033      9    99%   424, 530, 636-637, 679, 710, 734, 885, 938",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464935,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 770,
+      "text": "======================= 6234 passed in 108.78s (0:01:48) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464935,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 788,
+      "text": "1055 passed in 4.88s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464935,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 793,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464944,
+      "job": "verify (types)",
+      "step": "Run python scripts/run_checks.py --group types",
+      "line": 405,
+      "text": "CHECK SUMMARY - 1 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158447464979,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 477,
+      "text": "======================== 34 passed in 153.00s (0:02:32) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51292626076,
+      "job_id": 158449535053,
+      "job": "report",
+      "step": "Run actions/download-artifact@v4",
+      "line": 223,
+      "text": "CHECK SUMMARY - 7 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0

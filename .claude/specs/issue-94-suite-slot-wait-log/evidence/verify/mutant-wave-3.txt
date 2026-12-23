@@ -1,0 +1,2079 @@
+## M3-R: revert the module to efb2395 (before the wait log) -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..............FFFFFFFFFFFF.FF..F                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1309: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define FIELD_AT
+E   assert False
+E    +  where False = hasattr(semaphore, 'FIELD_AT')
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1338: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_a_timeout_writes_a_timeou0\locks-0\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_a_timeout_writes_a_timeou0/locks-0/waits.jsonl').is_file
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1362: in test_a_cli_timeout_leaves_a_timeout_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_a_cli_timeout_leaves_a_ti0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_a_cli_timeout_leaves_a_ti0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_an_escaping_exception_wri0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_an_escaping_exception_wri0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_an_escaping_exception_wri1\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_an_escaping_exception_wri1/locks/waits.jsonl').is_file
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1385: in test_a_record_is_one_lf_terminated_json_line
+    assert hasattr(semaphore, ATTRIBUTE_BINARY_FLAG), f"suite_semaphore does not define {ATTRIBUTE_BINARY_FLAG}"
+E   AssertionError: suite_semaphore does not define BINARY_FLAG
+E   assert False
+E    +  where False = hasattr(semaphore, 'BINARY_FLAG')
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1414: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_appends_lock_waits_lock_a0/locks/slot-0.lock[39;49;00m[33m'[39;49;00m), [94mNone[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m), [94mTrue[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1434: in test_a_busy_log_lock_is_retried_then_skipped
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define _append_wait_record
+E   assert False
+E    +  where False = hasattr(semaphore, '_append_wait_record')
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1463: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
+E   AssertionError: suite_semaphore does not define _append_wait_record
+E   assert False
+E    +  where False = hasattr(semaphore, '_append_wait_record')
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1496: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    assert hasattr(semaphore, ATTRIBUTE_LOGGER), f"suite_semaphore does not define {ATTRIBUTE_LOGGER}"
+E   AssertionError: suite_semaphore does not define logger
+E   assert False
+E    +  where False = hasattr(semaphore, 'logger')
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1526: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    assert hasattr(semaphore, ATTRIBUTE_WAIT_LOG_MAX_BYTES), (
+E   AssertionError: suite_semaphore does not define WAIT_LOG_MAX_BYTES
+E   assert False
+E    +  where False = hasattr(semaphore, 'WAIT_LOG_MAX_BYTES')
+_______________ test_the_docstring_states_the_wait_log_contract _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1550: in test_the_docstring_states_the_wait_log_contract
+    assert section is not None, "the module docstring has no WAIT LOG section"
+E   AssertionError: the module docstring has no WAIT LOG section
+E   assert None is not None
+____________________ test_a_first_pass_slot_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1580: in test_a_first_pass_slot_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_a_first_pass_slot_writes_0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_a_first_pass_slot_writes_0/locks/waits.jsonl').is_file
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1599: in test_an_exception_before_any_refusal_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_an_exception_before_any_r0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_an_exception_before_any_r0/locks/waits.jsonl').is_file
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1661: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-456\popen-gw0\test_two_run_processes_contend0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-456/popen-gw0/test_two_run_processes_contend0/locks/waits.jsonl').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+FAILED src/payload/test/test_suite_semaphore.py::test_the_docstring_states_the_wait_log_contract
+FAILED src/payload/test/test_suite_semaphore.py::test_a_first_pass_slot_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================= 15 failed, 17 passed in 12.98s ========================
+
+exit=1
+
+## M3-1: acquired wait writes no record -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............F....FF..FF..FF.F                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1315: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-457\popen-gw0\test_a_wait_that_takes_the_slo0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_a_wait_that_takes_the_slo0/locks/waits.jsonl').is_file
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1391: in test_a_record_is_one_lf_terminated_json_line
+    data = _log_bytes(lock_dir=lock_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-457\popen-gw0\test_a_record_is_one_lf_termin0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_a_record_is_one_lf_termin0/locks/waits.jsonl').is_file
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1414: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_appends_lock_waits_lock_a0/locks/slot-0.lock[39;49;00m[33m'[39;49;00m), [94mNone[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m), [94mTrue[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1502: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+src\payload\test\test_suite_semaphore.py:837: in _assert_one_warning_naming_the_log
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+E   AssertionError: []
+E   assert [] == [30]
+E     
+E     Right contains one more item: [0m[94m30[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1537: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    assert proxy.replaces == [(log, previous)], "the log at the cap was not rotated"
+E   AssertionError: the log at the cap was not rotated
+E   assert [] == [(WindowsPath...ts.jsonl.1'))]
+E     
+E     Right contains one more item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_a_failed_rotation_is_a_wa0.../bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_a_failed_rotation_is_a_wa0/locks/waits.jsonl.1[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+____________________ test_a_first_pass_slot_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1580: in test_a_first_pass_slot_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-457\popen-gw0\test_a_first_pass_slot_writes_0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_a_first_pass_slot_writes_0/locks/waits.jsonl').is_file
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1599: in test_an_exception_before_any_refusal_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-457\popen-gw0\test_an_exception_before_any_r0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw0/test_an_exception_before_any_r0/locks/waits.jsonl').is_file
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1661: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-457\popen-gw1\test_two_run_processes_contend0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-457/popen-gw1/test_two_run_processes_contend0/locks/waits.jsonl').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+FAILED src/payload/test/test_suite_semaphore.py::test_a_first_pass_slot_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================== 8 failed, 24 passed in 12.27s ========================
+
+exit=1
+
+## M3-2: timeout recorded as interrupted -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................FF..............                                         [100%]
+================================== FAILURES ===================================
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1339: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    assert [(record[RECORD_OUTCOME], record[RECORD_LABEL], record[RECORD_PID]) for record in records] == [
+E   AssertionError: 0
+E   assert [('interrupte...iter', 64160)] == [('timeout', ...iter', 64160)]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33minterrupted[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m64160[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtimeout[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m64160[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1363: in test_a_cli_timeout_leaves_a_timeout_record
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, TIMED_OUT)]
+E   AssertionError: assert [('pinned wai...interrupted')] == [('pinned waiter', 'timeout')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33minterrupted[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mtimeout[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+======================== 2 failed, 30 passed in 11.05s ========================
+
+exit=1
+
+## M3-3: no interrupted handler -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..................FF............                                         [100%]
+================================== FAILURES ===================================
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-459\popen-gw0\test_an_escaping_exception_wri0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-459/popen-gw0/test_an_escaping_exception_wri0/locks/waits.jsonl').is_file
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-459\popen-gw0\test_an_escaping_exception_wri1\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-459/popen-gw0/test_an_escaping_exception_wri1/locks/waits.jsonl').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+======================== 2 failed, 30 passed in 11.72s ========================
+
+exit=1
+
+## M3-4: interrupted handler catches Exception only -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..................F.............                                         [100%]
+================================== FAILURES ===================================
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-460\popen-gw0\test_an_escaping_exception_wri0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-460/popen-gw0/test_an_escaping_exception_wri0/locks/waits.jsonl').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+======================== 1 failed, 31 passed in 9.34s =========================
+
+exit=1
+
+## M3-5: wait start noted after the deadline check -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................FF......F.......                                         [100%]
+================================== FAILURES ===================================
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1338: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-461\popen-gw0\test_a_timeout_writes_a_timeou0\locks-0\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-461/popen-gw0/test_a_timeout_writes_a_timeou0/locks-0/waits.jsonl').is_file
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1362: in test_a_cli_timeout_leaves_a_timeout_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-461\popen-gw0\test_a_cli_timeout_leaves_a_ti0\locks\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-461/popen-gw0/test_a_cli_timeout_leaves_a_ti0/locks/waits.jsonl').is_file
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1511: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+src\payload\test\test_suite_semaphore.py:837: in _assert_one_warning_naming_the_log
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+E   AssertionError: []
+E   assert [] == [30]
+E     
+E     Right contains one more item: [0m[94m30[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-461\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-461\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 3 failed, 29 passed in 10.00s ========================
+
+exit=1
+
+## M3-6: waited_seconds measured from BEFORE the first pass -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 13.62s =============================
+
+exit=0
+
+## M3-7: wait start re-noted at every refusal -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............FF...............                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1322: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert waited == sum(_sleeps(clock=clock)) == RECORDED_REFUSALS * EXPECTED_POLL_SECONDS
+E   assert 2.0 == 6.0
+E    +  where 6.0 = sum([2.0, 2.0, 2.0])
+E    +    where [2.0, 2.0, 2.0] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x0000021FD670E7B0>)
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1342: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == timeout, shown
+E   AssertionError: 4
+E   assert 0.0 == 4.0
+E    +  where 4.0 = sum([2.0, 2.0])
+E    +    where [2.0, 2.0] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x0000021FD68A5A90>)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+======================== 2 failed, 30 passed in 12.04s ========================
+
+exit=1
+
+## M3-8: at in local time -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............F................                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1325: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert record[RECORD_AT] == EXPECTED_AT, "at is not the UTC time the wait ended"
+E   AssertionError: at is not the UTC time the wait ended
+E   assert '2001-02-03T07:08:09Z' == '2026-12-23T04:05:06Z'
+E     
+E     [0m[91m- 2026-12-23T04:05:06Z[39;49;00m[90m[39;49;00m
+E     [92m+ 2001-02-03T07:08:09Z[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+======================== 1 failed, 31 passed in 11.61s ========================
+
+exit=1
+
+## M3-9: at in isoformat -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............F................                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1325: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert record[RECORD_AT] == EXPECTED_AT, "at is not the UTC time the wait ended"
+E   AssertionError: at is not the UTC time the wait ended
+E   assert '2026-12-23T04:05:06+00:00' == '2026-12-23T04:05:06Z'
+E     
+E     [0m[91m- 2026-12-23T04:05:06Z[39;49;00m[90m[39;49;00m
+E     ?                    ^[90m[39;49;00m
+E     [92m+ 2026-12-23T04:05:06+00:00[39;49;00m[90m[39;49;00m
+E     ?                    ^^^^^^[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+======================== 1 failed, 31 passed in 10.03s ========================
+
+exit=1
+
+## M3-10: waited_seconds as int -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............F...............F                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1321: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert isinstance(waited, float), f"waited_seconds is {waited!r}, not a float"
+E   AssertionError: waited_seconds is 6, not a float
+E   assert False
+E    +  where False = isinstance(6, float)
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1664: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    assert isinstance(waited, float) and waited > 0, f"waited_seconds is {waited!r}"
+E   AssertionError: waited_seconds is 2
+E   assert (False)
+E    +  where False = isinstance(2, float)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================== 2 failed, 30 passed in 10.38s ========================
+
+exit=1
+
+## M3-11: an extra record field -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............F................                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1318: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert sorted(record) == sorted(RECORD_FIELDS)
+E   AssertionError: assert ['at', 'host'...ited_seconds'] == ['at', 'label...ited_seconds']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mhost[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Left contains one more item: [0m[33m'[39;49;00m[33mwaited_seconds[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+======================== 1 failed, 31 passed in 10.32s ========================
+
+exit=1
+
+## M3-12: pid of the parent -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...............FF.FF............                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1324: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert record[RECORD_PID] == os.getpid()
+E   assert 65356 == 34412
+E    +  where 34412 = <built-in function getpid>()
+E    +    where <built-in function getpid> = os.getpid
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1339: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    assert [(record[RECORD_OUTCOME], record[RECORD_LABEL], record[RECORD_PID]) for record in records] == [
+E   AssertionError: 0
+E   assert [('timeout', ...iter', 65356)] == [('timeout', ...iter', 34412)]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mtimeout[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m65356[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtimeout[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m34412[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1378: in test_an_escaping_exception_writes_an_interrupted_record
+    assert [(record[RECORD_OUTCOME], record[RECORD_LABEL], record[RECORD_PID]) for record in records] == [
+E   AssertionError: assert [('interrupte...iter', 65356)] == [('interrupte...iter', 34412)]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33minterrupted[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m65356[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33minterrupted[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m34412[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1378: in test_an_escaping_exception_writes_an_interrupted_record
+    assert [(record[RECORD_OUTCOME], record[RECORD_LABEL], record[RECORD_PID]) for record in records] == [
+E   AssertionError: assert [('interrupte...iter', 65356)] == [('interrupte...iter', 34412)]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33minterrupted[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m65356[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33minterrupted[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [94m34412[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+======================== 4 failed, 28 passed in 10.05s ========================
+
+exit=1
+
+## M3-13: json ensure_ascii=False -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....................F...........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1390: in test_a_record_is_one_lf_terminated_json_line
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=label, refusals=1)
+src\payload\test\test_suite_semaphore.py:776: in _take_slot_after_refusals
+    assert slot.acquire() == 0, f"the wait of {label!r} did not take slot 0"
+           ^^^^^^^^^^^^^^
+src\payload\scripts\suite_semaphore.py:240: in acquire
+    self._record_wait(wait=wait, outcome=OUTCOME_ACQUIRED)
+src\payload\scripts\suite_semaphore.py:269: in _record_wait
+    _append_wait_record(
+src\payload\scripts\suite_semaphore.py:364: in _append_wait_record
+    line = (json.dumps(obj=record, ensure_ascii=False) + "\n").encode(encoding="utf-8")  # ensure_ascii: one line whatever the label
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   UnicodeEncodeError: 'utf-8' codec can't encode character '\udcff' in position 41: surrogates not allowed
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+======================== 1 failed, 31 passed in 9.61s =========================
+
+exit=1
+
+## M3-14: CRLF line end -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....................F...........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1392: in test_a_record_is_one_lf_terminated_json_line
+    assert CR not in data, f"label {label!r}: the log holds a CR byte"
+E   AssertionError: label 'a line\nbreak': the log holds a CR byte
+E   assert b'\r' not in b'{"at": "2026-12-23T08:41:48Z", "label": "a line\\nbreak", "waited_seconds": 2.0, "outcome": "acquired", "pid": 59080}\r\n'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+======================== 1 failed, 31 passed in 11.69s ========================
+
+exit=1
+
+## M3-15: log opened without BINARY_FLAG -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....................F...........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1392: in test_a_record_is_one_lf_terminated_json_line
+    assert CR not in data, f"label {label!r}: the log holds a CR byte"
+E   AssertionError: label 'a line\nbreak': the log holds a CR byte
+E   assert b'\r' not in b'{"at": "2026-12-23T08:42:01Z", "label": "a line\\nbreak", "waited_seconds": 2.0, "outcome": "acquired", "pid": 63424}\r\n'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+======================== 1 failed, 31 passed in 9.95s =========================
+
+exit=1
+
+## M3-16: log opened without O_APPEND -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....................F.FF.F......                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1395: in test_a_record_is_one_lf_terminated_json_line
+    assert len(lines) == appended + 1, f"label {label!r}: {appended} appends made {len(lines) - 1} lines"
+E   AssertionError: label 'a CR LF\r\nbreak': 2 appends made 1 lines
+E   assert 2 == (2 + 1)
+E    +  where 2 = len([b'{"at": "2026-12-23T08:42:13Z", "label": "a CR LF\\r\\nbreak", "waited_seconds": 2.0, "outcome": "acquired", "pid": 19444}', b''])
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1455: in test_a_busy_log_lock_is_retried_then_skipped
+    assert data.startswith(OVER_CAP_SEED), "the log lost its earlier content"
+E   AssertionError: the log lost its earlier content
+E   assert False
+E    +  where False = <built-in method startswith of bytes object at 0x0000013E74D48D50>(b'dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\n')
+E    +    where <built-in method startswith of bytes object at 0x0000013E74D48D50> = b'{"at": "2026-12-23T04:05:06Z", "label": "pinned waiter", "waited_seconds": 1.5, "outcome": "acquired", "pid": 19444}\n'.startswith
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1478: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert data.startswith(BELOW_CAP_SEED), "a log below the cap lost its content"
+E   AssertionError: a log below the cap lost its content
+E   assert False
+E    +  where False = <built-in method startswith of bytes object at 0x0000013E74D49250>(b'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n')
+E    +    where <built-in method startswith of bytes object at 0x0000013E74D49250> = b'{"at": "2026-12-23T04:05:06Z", "label": "below the cap", "waited_seconds": 1.5, "outcome": "acquired", "pid": 19444}\n'.startswith
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1541: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    assert data.startswith(AT_CAP_SEED), "the log lost its earlier content"
+E   AssertionError: the log lost its earlier content
+E   assert False
+E    +  where False = <built-in method startswith of bytes object at 0x0000013E74D49A70>(b'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\n')
+E    +    where <built-in method startswith of bytes object at 0x0000013E74D49A70> = b'{"at": "2026-12-23T08:42:13Z", "label": "pinned waiter", "waited_seconds": 2.0, "outcome": "acquired", "pid": 19444}\n'.startswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:405 suite_semaphore: could not rotate the wait log D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-472\popen-gw0\test_a_failed_rotation_is_a_wa0\locks\waits.jsonl: the os proxy refuses this replace
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+======================== 4 failed, 28 passed in 10.16s ========================
+
+exit=1
+
+## M3-17: two writes per record -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....................F...........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1399: in test_a_record_is_one_lf_terminated_json_line
+    assert len(log_writes) == len(LABEL_CASES), "a record was not written with exactly one os.write"
+E   AssertionError: a record was not written with exactly one os.write
+E   assert 14 == 7
+E    +  where 14 = len([b'{"at": "2026-12-23T08:42:27Z", "label": "a line\\nbreak", "waited_seconds": 2.0, "outcome": "acquired", "pid": 6290...T08:42:27Z", "label": "a \\"quoted\\" label", "waited_seconds": 2.0, "outcome": "acquired", "pid": 62904}', b'\n', ...])
+E    +  and   7 = len(('a line\\nbreak', 'a CR LF\\r\\nbreak', 'a "quoted" label', 'a back\\\\slash', 'non-ASCII: Gr\xfc\xdfe \u2713 \u65e5\u672c', '', ...))
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+======================== 1 failed, 31 passed in 11.58s ========================
+
+exit=1
+
+## M3-18: the log itself is locked, not waits.lock -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........F......FFFFFFF.FF..FF..F                                         [100%]
+================================== FAILURES ===================================
+_________________ test_a_busy_slot_exits_75_and_runs_nothing __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1010: in test_a_busy_slot_exits_75_and_runs_nothing
+    assert busy.stderr.splitlines() == [TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holder_part)]
+E   AssertionError: assert ['suite_semap...hing was run'] == ['suite_semap...hing was run']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33msuite_semaphore: could not append a wait record to D:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33mbestem[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mTemp[39;49;00m[33m\\[39;49;00m[33mpytest-of-bestem[39;49;00m[33m\\[39;49;00m[33mpytest-474[39;49;00m[33m\\[39;49;00m[33mpopen-gw0[39;49;00m[33m\\[39;49;00m[33mtest_a_busy_slot_exits_75_and_0[39;49;00m[33m\\[39;49;00m[33mlocks[39;49;00m[33m\\[39;49;00m[33mwaits.js...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1315: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_wait_that_takes_the_slo0\locks\waits.jsonl: [Errno 13] Permission denied
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1338: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_timeout_writes_a_timeou0\locks-0\waits.jsonl: [Errno 13] Permission denied
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1362: in test_a_cli_timeout_leaves_a_timeout_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_an_escaping_exception_wri0\locks\waits.jsonl: [Errno 13] Permission denied
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1377: in test_an_escaping_exception_writes_an_interrupted_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_an_escaping_exception_wri1\locks\waits.jsonl: [Errno 13] Permission denied
+________________ test_a_record_is_one_lf_terminated_json_line _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1395: in test_a_record_is_one_lf_terminated_json_line
+    assert len(lines) == appended + 1, f"label {label!r}: {appended} appends made {len(lines) - 1} lines"
+E   AssertionError: label 'a line\nbreak': 1 appends made 0 lines
+E   assert 1 == (1 + 1)
+E    +  where 1 = len([b''])
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_record_is_one_lf_termin0\locks\waits.jsonl: [Errno 13] Permission denied
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1414: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     At index 1 diff: [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-474/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.jsonl[39;49;00m[33m'[39;49;00m), [94mTrue[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mtry_lock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-474/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m), [94mTrue[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_appends_lock_waits_lock_a0\locks\waits.jsonl: [Errno 13] Permission denied
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1483: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert previous.is_file(), f"{record[RECORD_LABEL]}: the log at the cap was not rotated"
+E   AssertionError: at the cap: the log at the cap was not rotated
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-474/popen-gw0/test_a_log_at_the_cap_is_rotat0/locks/waits.jsonl.1').is_file
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:405 suite_semaphore: could not rotate the wait log D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_log_at_the_cap_is_rotat0\locks\waits.jsonl: [WinError 32] The process cannot access the file because it is being used by another process: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-474\\popen-gw0\\test_a_log_at_the_cap_is_rotat0\\locks\\waits.jsonl' -> 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-474\\popen-gw0\\test_a_log_at_the_cap_is_rotat0\\locks\\waits.jsonl.1'
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1515: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    records = _wait_log_records(lock_dir=unlockable)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-474\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory-on-timeout\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-474\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory-on-timeout\\waits.jsonl'
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_failed_append_is_a_warn0\log-lock-is-a-directory\waits.jsonl: [Errno 13] Permission denied
+____________________ test_a_first_pass_slot_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1580: in test_a_first_pass_slot_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_a_first_pass_slot_writes_0\locks\waits.jsonl: [Errno 13] Permission denied
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1599: in test_an_exception_before_any_refusal_writes_nothing
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-474\popen-gw0\test_an_exception_before_any_r0\locks\waits.jsonl: [Errno 13] Permission denied
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1661: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    records = _wait_log_records(lock_dir=lock_dir)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_slot_exits_75_and_runs_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+FAILED src/payload/test/test_suite_semaphore.py::test_a_record_is_one_lf_terminated_json_line
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+FAILED src/payload/test/test_suite_semaphore.py::test_a_first_pass_slot_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================= 13 failed, 19 passed in 10.16s ========================
+
+exit=1
+
+## M3-19: log lock never unlocked -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.....................F..........                                         [100%]
+================================== FAILURES ===================================
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1414: in test_appends_lock_waits_lock_and_never_the_log
+    assert [(name, path, result) for name, _, path, result in spy.located] == [
+E   AssertionError: between taking and releasing the slot, the append did not lock and unlock waits.lock, and only it
+E   assert [('try_lock',...lock'), None)] == [('try_lock',...lock'), None)]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_appends_lock_waits_lock_a0/locks/slot-0.lock[39;49;00m[33m'[39;49;00m), [94mNone[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33munlock[39;49;00m[33m'[39;49;00m, WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-475/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m), [94mNone[39;49;00...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+======================== 1 failed, 31 passed in 8.94s =========================
+
+exit=1
+
+## M3-20: one log-lock attempt fewer -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+......................F.........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1451: in test_a_busy_log_lock_is_retried_then_skipped
+    assert len(attempts) == lock_attempts, f"try_lock was called {len(attempts)} times"
+E   AssertionError: try_lock was called 19 times
+E   assert 19 == 20
+E    +  where 19 = len([14, 14, 14, 14, 14, 14, ...])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+======================== 1 failed, 31 passed in 8.45s =========================
+
+exit=1
+
+## M3-21: sleep before every log-lock attempt -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.F............FF.FF..F..........                                         [100%]
+================================== FAILURES ===================================
+____________ test_the_waiter_announces_then_polls_and_reannounces _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1074: in test_the_waiter_announces_then_polls_and_reannounces
+    assert clock.events == expected
+E   AssertionError: assert [('write', 10....0, 2.0), ...] == [('write', 10....0, 2.0), ...]
+E     
+E     Left contains one more item: [0m([33m'[39;49;00m[33msleep[39;49;00m[33m'[39;49;00m, [94m1064.0[39;49;00m, [94m0.05[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1322: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert waited == sum(_sleeps(clock=clock)) == RECORDED_REFUSALS * EXPECTED_POLL_SECONDS
+E   assert 6.0 == 6.05
+E    +  where 6.05 = sum([2.0, 2.0, 2.0, 0.05])
+E    +    where [2.0, 2.0, 2.0, 0.05] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x00000221B9323E00>)
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1342: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == timeout, shown
+E   AssertionError: 0
+E   assert 0.0 == 0.05
+E    +  where 0.05 = sum([0.05])
+E    +    where [0.05] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x00000221BA475590>)
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1381: in test_an_escaping_exception_writes_an_interrupted_record
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == EXPECTED_POLL_SECONDS
+E   assert 2.0 == 2.05
+E    +  where 2.05 = sum([2.0, 0.05])
+E    +    where [2.0, 0.05] = _sleeps(clock=<src.payload.test.test_suite_semaphore.InterruptingClock object at 0x00000221BA4546E0>)
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1381: in test_an_escaping_exception_writes_an_interrupted_record
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == EXPECTED_POLL_SECONDS
+E   assert 2.0 == 2.05
+E    +  where 2.05 = sum([2.0, 0.05])
+E    +    where [2.0, 0.05] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x00000221BA475D10>)
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1452: in test_a_busy_log_lock_is_retried_then_skipped
+    assert _sleeps(clock=clock) == [semaphore.WAIT_LOG_LOCK_POLL_SECONDS] * (lock_attempts - 1)
+E   assert [0.05, 0.05, ...05, 0.05, ...] == [0.05, 0.05, ...05, 0.05, ...]
+E     
+E     Left contains one more item: [0m[94m0.05[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_waiter_announces_then_polls_and_reannounces
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+======================== 6 failed, 26 passed in 8.57s =========================
+
+exit=1
+
+## M3-22: log-lock retry sleeps POLL_SECONDS -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+......................F.........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1452: in test_a_busy_log_lock_is_retried_then_skipped
+    assert _sleeps(clock=clock) == [semaphore.WAIT_LOG_LOCK_POLL_SECONDS] * (lock_attempts - 1)
+E   assert [2.0, 2.0, 2....2.0, 2.0, ...] == [0.05, 0.05, ...05, 0.05, ...]
+E     
+E     At index 0 diff: [0m[94m2.0[39;49;00m[90m[39;49;00m != [0m[94m0.05[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+======================== 1 failed, 31 passed in 8.11s =========================
+
+exit=1
+
+## M3-23: rotate without the log lock -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+......................F.........                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1453: in test_a_busy_log_lock_is_retried_then_skipped
+    assert not (lock_dir / WAIT_LOG_PREVIOUS_NAME).exists(), "the log was rotated without the log lock"
+E   AssertionError: the log was rotated without the log lock
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = (WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-479/popen-gw0/test_a_busy_log_lock_is_retrie0/locks') / 'waits.jsonl.1').exists
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+======================== 1 failed, 31 passed in 8.64s =========================
+
+exit=1
+
+## M3-24: no append without the log lock -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+......................F.F.......                                         [100%]
+================================== FAILURES ===================================
+________________ test_a_busy_log_lock_is_retried_then_skipped _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1456: in test_a_busy_log_lock_is_retried_then_skipped
+    assert _decode_records(data=data[len(OVER_CAP_SEED) :]) == [record], "the record was not appended without the lock"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1515: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    records = _wait_log_records(lock_dir=unlockable)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:809: in _wait_log_records
+    return _decode_records(data=_log_bytes(lock_dir=lock_dir))
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:803: in _log_bytes
+    assert log.is_file(), f"no wait log at {log}"
+E   AssertionError: no wait log at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-480\popen-gw0\test_a_failed_append_is_a_warn0\log-lock-is-a-directory\waits.jsonl
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-480/popen-gw0/test_a_failed_append_is_a_warn0/log-lock-is-a-directory/waits.jsonl').is_file
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:388 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-480\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-480\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:388 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-480\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory-on-timeout\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-480\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory-on-timeout\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_log_lock_is_retried_then_skipped
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 2 failed, 30 passed in 8.57s =========================
+
+exit=1
+
+## M3-25: rotate only OVER the cap -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.......................F.F......                                         [100%]
+================================== FAILURES ===================================
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1483: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert previous.is_file(), f"{record[RECORD_LABEL]}: the log at the cap was not rotated"
+E   AssertionError: at the cap: the log at the cap was not rotated
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-481/popen-gw0/test_a_log_at_the_cap_is_rotat0/locks/waits.jsonl.1').is_file
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1537: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    assert proxy.replaces == [(log, previous)], "the log at the cap was not rotated"
+E   AssertionError: the log at the cap was not rotated
+E   assert [] == [(WindowsPath...ts.jsonl.1'))]
+E     
+E     Right contains one more item: [0m(WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-481/popen-gw0/test_a_failed_rotation_is_a_wa0.../bestem/AppData/Local/Temp/pytest-of-bestem/pytest-481/popen-gw0/test_a_failed_rotation_is_a_wa0/locks/waits.jsonl.1[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+======================== 2 failed, 30 passed in 8.17s =========================
+
+exit=1
+
+## M3-26: rotate after the append -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.......................F........                                         [100%]
+================================== FAILURES ===================================
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1476: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert not previous.exists(), "a log below the cap was rotated"
+E   AssertionError: a log below the cap was rotated
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-482/popen-gw0/test_a_log_at_the_cap_is_rotat0/locks/waits.jsonl.1').exists
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+======================== 1 failed, 31 passed in 8.13s =========================
+
+exit=1
+
+## M3-27: a second generation kept -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.......................F........                                         [100%]
+================================== FAILURES ===================================
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1484: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert previous.read_bytes() == seed, f"{record[RECORD_LABEL]}: the log did not become the previous generation"
+E   AssertionError: at the cap again: the log did not become the previous generation
+E   assert b'bbbbbbbbbbb...bbbbbbbbbbb\n' == b'ccccccccccc...ccccccccccc\n'
+E     
+E     At index 0 diff: [0m[33mb[39;49;00m[33m'[39;49;00m[33mb[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33mb[39;49;00m[33m'[39;49;00m[33mc[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+======================== 1 failed, 31 passed in 9.06s =========================
+
+exit=1
+
+## M3-28: a missing log is a rotation warning -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........F..............F........                                         [100%]
+================================== FAILURES ===================================
+_________________ test_a_busy_slot_exits_75_and_runs_nothing __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1010: in test_a_busy_slot_exits_75_and_runs_nothing
+    assert busy.stderr.splitlines() == [TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holder_part)]
+E   assert ["suite_semap...hing was run'] == ['suite_semap...hing was run']
+E     
+E     At index 0 diff: [0m[33m"[39;49;00m[33msuite_semaphore: could not rotate the wait log D:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33mbestem[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mTemp[39;49;00m[33m\\[39;49;00m[33mpytest-of-bestem[39;49;00m[33m\\[39;49;00m[33mpytest-484[39;49;00m[33m\\[39;49;00m[33mpopen-gw0[39;49;00m[33m\\[39;49;00m[33mtest_a_busy_slot_exits_75_and_0[39;49;00m[33m\\[39;49;00m[33mlocks[39;49;00m[33m\\[39;49;00m[33mwaits.jsonl:...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_a_log_at_the_cap_is_rotated_before_the_append ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1487: in test_a_log_at_the_cap_is_rotated_before_the_append
+    assert _module_warnings(caplog=caplog) == []
+E   assert [<LogRecord: ... log %s: %s">] == []
+E     
+E     Left contains one more item: [0m<LogRecord: suite_semaphore, [94m30[39;49;00m, D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-[94m94[39;49;00m-verify\src\payload\scripts\suite_semaphore.py, [94m403[39;49;00m, [33m"[39;49;00m[33msuite_semaphore: could not rotate the wait log [39;49;00m[33m%s[39;49;00m[33m: [39;49;00m[33m%s[39;49;00m[33m"[39;49;00m>[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:403 suite_semaphore: could not rotate the wait log D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-484\popen-gw0\test_a_log_at_the_cap_is_rotat0\locks\waits.jsonl: [WinError 2] The system cannot find the file specified: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-484\\popen-gw0\\test_a_log_at_the_cap_is_rotat0\\locks\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_slot_exits_75_and_runs_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_a_log_at_the_cap_is_rotated_before_the_append
+======================== 2 failed, 30 passed in 7.80s =========================
+
+exit=1
+
+## M3-29: rotation OSError raised -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.........................F......                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1536: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+src\payload\test\test_suite_semaphore.py:776: in _take_slot_after_refusals
+    assert slot.acquire() == 0, f"the wait of {label!r} did not take slot 0"
+           ^^^^^^^^^^^^^^
+src\payload\scripts\suite_semaphore.py:240: in acquire
+    self._record_wait(wait=wait, outcome=OUTCOME_ACQUIRED)
+src\payload\scripts\suite_semaphore.py:269: in _record_wait
+    _append_wait_record(
+src\payload\scripts\suite_semaphore.py:377: in _append_wait_record
+    _rotate_wait_log(lock_dir=lock_dir)
+src\payload\scripts\suite_semaphore.py:401: in _rotate_wait_log
+    os.replace(src=log_path, dst=lock_dir / WAIT_LOG_PREVIOUS_FILENAME)
+src\payload\test\test_suite_semaphore.py:901: in replace
+    raise PermissionError(REPLACE_REFUSAL)
+E   PermissionError: the os proxy refuses this replace
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+======================== 1 failed, 31 passed in 8.01s =========================
+
+exit=1
+
+## M3-30: a failed rotation drops the record -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.........................F......                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1542: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    records = _decode_records(data=data[len(AT_CAP_SEED) :])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_suite_semaphore.py:794: in _decode_records
+    assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
+E   AssertionError: the wait log does not end in LF: b''
+E   assert False
+E    +  where False = <built-in method endswith of bytes object at 0x00007FFB4A569478>(b'\n')
+E    +    where <built-in method endswith of bytes object at 0x00007FFB4A569478> = b''.endswith
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:407 suite_semaphore: could not rotate the wait log D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-486\popen-gw0\test_a_failed_rotation_is_a_wa0\locks\waits.jsonl: the os proxy refuses this replace
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+======================== 1 failed, 31 passed in 8.23s =========================
+
+exit=1
+
+## M3-31: a failed rotation is silent -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.........................F......                                         [100%]
+================================== FAILURES ===================================
+_________ test_a_failed_rotation_is_a_warning_and_the_record_is_kept __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1538: in test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+src\payload\test\test_suite_semaphore.py:837: in _assert_one_warning_naming_the_log
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+E   AssertionError: []
+E   assert [] == [30]
+E     
+E     Right contains one more item: [0m[94m30[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_rotation_is_a_warning_and_the_record_is_kept
+======================== 1 failed, 31 passed in 8.32s =========================
+
+exit=1
+
+## M3-32: rotation warning names only waits.jsonl.1 -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 8.35s ==============================
+
+exit=0
+
+## M3-33: append OSError raised -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........................F.......                                         [100%]
+================================== FAILURES ===================================
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1501: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=taken, label=WAITER_LABEL, refusals=1)
+src\payload\test\test_suite_semaphore.py:776: in _take_slot_after_refusals
+    assert slot.acquire() == 0, f"the wait of {label!r} did not take slot 0"
+           ^^^^^^^^^^^^^^
+src\payload\scripts\suite_semaphore.py:240: in acquire
+    self._record_wait(wait=wait, outcome=OUTCOME_ACQUIRED)
+src\payload\scripts\suite_semaphore.py:269: in _record_wait
+    _append_wait_record(
+src\payload\scripts\suite_semaphore.py:379: in _append_wait_record
+    fd = os.open(
+E   PermissionError: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-489\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 31 passed in 8.26s =========================
+
+exit=1
+
+## M3-34: append failure logged at error level -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........................F.......                                         [100%]
+================================== FAILURES ===================================
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1502: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+src\payload\test\test_suite_semaphore.py:837: in _assert_one_warning_naming_the_log
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+E   AssertionError: ["suite_semaphore: could not append a wait record to D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest...\pytest-of-bestem\\\\pytest-490\\\\popen-gw0\\\\test_a_failed_append_is_a_warn0\\\\log-is-a-directory\\\\waits.jsonl'"]
+E   assert [40] == [30]
+E     
+E     At index 0 diff: [0m[94m40[39;49;00m[90m[39;49;00m != [0m[94m30[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-490\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-490\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 31 passed in 8.16s =========================
+
+exit=1
+
+## M3-35: append failure printed to stderr, not logged -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........................F.......                                         [100%]
+================================== FAILURES ===================================
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1502: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+src\payload\test\test_suite_semaphore.py:837: in _assert_one_warning_naming_the_log
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+E   AssertionError: []
+E   assert [] == [30]
+E     
+E     Right contains one more item: [0m[94m30[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+---------------------------- Captured stderr call -----------------------------
+suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-491\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-491\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 31 passed in 8.11s =========================
+
+exit=1
+
+## M3-36: an OSError from os.write is raised (only open is guarded) -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 8.42s ==============================
+
+exit=0
+
+## M3-37: unopenable log lock raises -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........................F.......                                         [100%]
+================================== FAILURES ===================================
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1514: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=unlockable, label=WAITER_LABEL, refusals=1)
+src\payload\test\test_suite_semaphore.py:776: in _take_slot_after_refusals
+    assert slot.acquire() == 0, f"the wait of {label!r} did not take slot 0"
+           ^^^^^^^^^^^^^^
+src\payload\scripts\suite_semaphore.py:240: in acquire
+    self._record_wait(wait=wait, outcome=OUTCOME_ACQUIRED)
+src\payload\scripts\suite_semaphore.py:269: in _record_wait
+    _append_wait_record(
+src\payload\scripts\suite_semaphore.py:370: in _append_wait_record
+    lock_fd = os.open(
+E   PermissionError: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-493\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-lock-is-a-directory\\waits.lock'
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-493\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-493\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-493\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory-on-timeout\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-493\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory-on-timeout\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 31 passed in 8.04s =========================
+
+exit=1
+
+## M3-38: files opened 0o644 -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.....................F..........                                         [100%]
+================================== FAILURES ===================================
+_______________ test_appends_lock_waits_lock_and_never_the_log ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1423: in test_appends_lock_waits_lock_and_never_the_log
+    assert modes == {log_lock: WAIT_LOG_FILE_MODE, log: WAIT_LOG_FILE_MODE}, "design D4 opens both owner-only"
+E   AssertionError: design D4 opens both owner-only
+E   assert {WindowsPath(....jsonl'): 420} == {WindowsPath(....jsonl'): 384}
+E     
+E     Differing items:
+E     [0m{WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-494/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m): [94m420[39;49;00m}[90m[39;49;00m != [0m{WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-494/popen-gw0/test_appends_lock_waits_lock_a0/locks/waits.lock[39;49;00m[33m'[39;49;00m): [94m384[39;49;00m}[90m[39;49;00m
+E     [0m{WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-494/...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_appends_lock_waits_lock_and_never_the_log
+======================== 1 failed, 31 passed in 8.14s =========================
+
+exit=1
+
+## M3-39: first-pass slot records too -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.................F.........FF..F                                         [100%]
+================================== FAILURES ===================================
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1363: in test_a_cli_timeout_leaves_a_timeout_record
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, TIMED_OUT)]
+E   AssertionError: assert [('pinned hol...', 'timeout')] == [('pinned waiter', 'timeout')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mpinned holder[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33macquired[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mtimeout[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Left contains one more item: [0m([33m'[39;49;00m[33mpinned waiter[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mtimeout[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+____________________ test_a_first_pass_slot_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1564: in test_a_first_pass_slot_writes_nothing
+    _assert_no_wait_log_files(lock_dir=lock_dir, what="a first-pass acquire")
+src\payload\test\test_suite_semaphore.py:825: in _assert_no_wait_log_files
+    assert present == [], f"{what} wrote {present}"
+E   AssertionError: a first-pass acquire wrote ['waits.jsonl', 'waits.lock']
+E   assert ['waits.jsonl', 'waits.lock'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mwaits.jsonl[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1596: in test_an_exception_before_any_refusal_writes_nothing
+    assert sorted(path.name for path in lock_dir.iterdir()) == [], "an exception before any refusal wrote a file"
+E   AssertionError: an exception before any refusal wrote a file
+E   assert ['waits.jsonl', 'waits.lock'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mwaits.jsonl[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1662: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(E2E_WAITER_LABEL, ACQUIRED)]
+E   AssertionError: assert [('end-to-end..., 'acquired')] == [('end-to-end..., 'acquired')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mend-to-end holder[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33macquired[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mend-to-end waiter[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33macquired[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Left contains one more item: [0m([33m'[39;49;00m[33mend-to-end waiter[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33macquired[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+FAILED src/payload/test/test_suite_semaphore.py::test_a_first_pass_slot_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+======================== 4 failed, 28 passed in 8.52s =========================
+
+exit=1
+
+## M3-40: docstring: skip -> ignore -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..........................F.....                                         [100%]
+================================== FAILURES ===================================
+_______________ test_the_docstring_states_the_wait_log_contract _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1558: in test_the_docstring_states_the_wait_log_contract
+    assert re.search(pattern=SKIP_PATTERN, string=body), "the WAIT LOG section does not tell a reader to skip a line"
+E   AssertionError: the WAIT LOG section does not tell a reader to skip a line
+E   assert None
+E    +  where None = <function search at 0x0000021B7AB5EAE0>(pattern='\\bskip', string="    Every wait for a slot leaves one record, for the host's capacity rule. <lock dir>/waits.jsonl holds one record\n ...hout the lock on Windows.\n    A failure to write is a warning on stderr; it never fails or changes the acquisition.\n")
+E    +    where <function search at 0x0000021B7AB5EAE0> = re.search
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_docstring_states_the_wait_log_contract
+======================== 1 failed, 31 passed in 8.22s =========================
+
+exit=1
+
+## M3-41: docstring: no WAIT LOG heading -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..........................F.....                                         [100%]
+================================== FAILURES ===================================
+_______________ test_the_docstring_states_the_wait_log_contract _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1550: in test_the_docstring_states_the_wait_log_contract
+    assert section is not None, "the module docstring has no WAIT LOG section"
+E   AssertionError: the module docstring has no WAIT LOG section
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_docstring_states_the_wait_log_contract
+======================== 1 failed, 31 passed in 8.23s =========================
+
+exit=1
+
+## M3-42: docstring: reader order sentence removed -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 8.62s ==============================
+
+exit=0
+
+## M3-43: exception replaced, not propagated unchanged -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..................FF........F...                                         [100%]
+================================== FAILURES ===================================
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:723: in sleep
+    raise error
+E   KeyboardInterrupt: the scripted interrupt
+
+During handling of the above exception, another exception occurred:
+src\payload\test\test_suite_semaphore.py:1374: in test_an_escaping_exception_writes_an_interrupted_record
+    slot.acquire()
+src\payload\scripts\suite_semaphore.py:235: in acquire
+    raise RuntimeError("interrupted")
+E   RuntimeError: interrupted
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:738: in __call__
+    raise self.error
+E   OSError: the scripted second pass fails
+
+During handling of the above exception, another exception occurred:
+src\payload\test\test_suite_semaphore.py:1374: in test_an_escaping_exception_writes_an_interrupted_record
+    slot.acquire()
+src\payload\scripts\suite_semaphore.py:235: in acquire
+    raise RuntimeError("interrupted")
+E   RuntimeError: interrupted
+_____________ test_an_exception_before_any_refusal_writes_nothing _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:738: in __call__
+    raise self.error
+E   OSError: the scripted first pass fails
+
+During handling of the above exception, another exception occurred:
+src\payload\test\test_suite_semaphore.py:1592: in test_an_exception_before_any_refusal_writes_nothing
+    slot.acquire()
+src\payload\scripts\suite_semaphore.py:235: in acquire
+    raise RuntimeError("interrupted")
+E   RuntimeError: interrupted
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_exception_before_any_refusal_writes_nothing
+======================== 3 failed, 29 passed in 10.76s ========================
+
+exit=1
+
+## M3-44: timeout message changed -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.....F..F.......F.......F.......                                         [100%]
+================================== FAILURES ===================================
+________________ test_the_public_surface_keeps_its_signatures _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1154: in test_the_public_surface_keeps_its_signatures
+    assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holder_part)
+E   AssertionError: assert 'suite_semaph...; nothing ran' == 'suite_semaph...thing was run'
+E     
+E     Skipping 110 identical leading characters in diff, use -v to show
+E     [0m[91m- ; nothing was run[39;49;00m[90m[39;49;00m
+E     ?           ^ ----[90m[39;49;00m
+E     [92m+ ; nothing ran[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+_________________ test_a_busy_slot_exits_75_and_runs_nothing __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1010: in test_a_busy_slot_exits_75_and_runs_nothing
+    assert busy.stderr.splitlines() == [TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holder_part)]
+E   AssertionError: assert ['suite_semap... nothing ran'] == ['suite_semap...hing was run']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33msuite_semaphore: all 1 slot(s) stayed busy for 0s (slot 0: pinned holder pid 6140 since 2026-12-23T08:46:54Z); nothing ran[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33msuite_semaphore: all 1 slot(s) stayed busy for 0s (slot 0: pinned holder pid 6140 since 2026-12-23T08:46:54Z); nothing was run[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________ test_a_timeout_writes_a_timeout_record_and_still_raises ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1336: in test_a_timeout_writes_a_timeout_record_and_still_raises
+    assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=shown, holders=holders), shown
+E   AssertionError: 0
+E   assert 'suite_semaph...; nothing ran' == 'suite_semaph...thing was run'
+E     
+E     Skipping 64 identical leading characters in diff, use -v to show
+E     [0m[91m- ; nothing was run[39;49;00m[90m[39;49;00m
+E     ?           ^ ----[90m[39;49;00m
+E     [92m+ ; nothing ran[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+________ test_a_failed_append_is_a_warning_and_the_slot_is_still_taken ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1510: in test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+    assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holders)
+E   AssertionError: assert 'suite_semaph...; nothing ran' == 'suite_semaph...thing was run'
+E     
+E     Skipping 64 identical leading characters in diff, use -v to show
+E     [0m[91m- ; nothing was run[39;49;00m[90m[39;49;00m
+E     ?           ^ ----[90m[39;49;00m
+E     [92m+ ; nothing ran[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-500\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-500\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory\\waits.jsonl'
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:387 suite_semaphore: could not append a wait record to D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-500\popen-gw0\test_a_failed_append_is_a_warn0\log-is-a-directory-on-timeout\waits.jsonl: [Errno 13] Permission denied: 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-500\\popen-gw0\\test_a_failed_append_is_a_warn0\\log-is-a-directory-on-timeout\\waits.jsonl'
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_public_surface_keeps_its_signatures
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_slot_exits_75_and_runs_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_a_timeout_writes_a_timeout_record_and_still_raises
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_append_is_a_warning_and_the_slot_is_still_taken
+======================== 4 failed, 28 passed in 8.32s =========================
+
+exit=1
+
+# second batch
+## M3-45: append warning names waits.jsonl.1 instead of waits.jsonl -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 8.12s ==============================
+
+exit=0
+
+## M3-46: append warning omits the error -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 10.24s =============================
+
+exit=0
+
+## M3-47: rotation warning omits the error -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 9.49s ==============================
+
+exit=0
+
+## M3-49: docstring drops the `at` field -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 8.65s ==============================
+
+exit=0
+
+## M3-52: `at` stamped when the wait began, not when it ended -> SURVIVED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+................................                                         [100%]
+============================= 32 passed in 9.65s ==============================
+
+exit=0
