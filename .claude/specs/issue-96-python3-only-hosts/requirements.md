@@ -65,8 +65,8 @@ enforces there.
   exit 1 where it would otherwise exit 0.
 - **AC-1.5** `registration --local` SHALL leave every key and every hook of the local settings file other than the
   per-host hooks as it was, including the `env` block `scoped-temp-init` writes; IF the file, its `hooks` value or
-  an event value of it is not of the JSON type settings use (object, object, array), or the file cannot be written,
-  THEN it SHALL exit 2 naming the file and leave the file as it was.
+  an event value of it is not of the JSON type settings use (object, object, array), THEN it SHALL exit 2 and leave
+  the file untouched.
 
 ### Requirement 2 — a python host starts exactly as today (issue AC-2)
 
