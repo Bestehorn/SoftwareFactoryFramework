@@ -137,7 +137,9 @@ logger = logging.getLogger(name="suite_semaphore")
    - A short write is not retried. On POSIX a short write (write(2): insufficient space) leaves a fragment with no
      LF, which the next append joins, so the reader skips that next record too. The Windows CRT writes nothing when
      space is short (learn.microsoft.com `_write`).
-5. In a `finally`, `unlock` the log lock if it is held and close its descriptor.
+5. In a `finally`, `unlock` the log lock if it is held and close its descriptor. An `OSError` from that close is
+   logged as a warning naming `waits.lock` and the error, and is not raised: the record is already written or
+   reported, and `acquire`'s result stays the same (AC-1.8).
 6. An `OSError` in step 4 is logged as a warning that names `waits.jsonl` and the error. The record is lost; nothing
    is raised and nothing is printed (brief 5, following the `_write_info` precedent).
 

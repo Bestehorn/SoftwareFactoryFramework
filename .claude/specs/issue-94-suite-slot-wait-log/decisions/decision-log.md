@@ -62,3 +62,12 @@
 **Evidence:** evidence/green/verify-rework.txt (32 passed, selftest 6 passed, 0 failed).
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_suite_semaphore.py
+
+## DL-008 — 2026-12-23T09:11:06Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Close round-2 refutation R7 with a close-refusing os proxy and a waited `acquire` that must still take slot 0, and make the close warning name `waits.lock` rather than the directory (AC-1.8 "naming the file"); pin the DL-006 loader rationale with an unregistered-load test (survivor R2-1).
+**Driver:** evidence/verify/refutation-report-02.md R7 (mutant R2-2, CI coverage lines 399-400) and R2-1.
+**Alternatives considered:** keep the directory in the warning (rejected: AC-1.8 asks for the file, and the red run shows the message names only the directory).
+**Evidence:** evidence/red/verify-rework-2.txt (1 failed, 33 passed: the warning does not name waits.lock); evidence/green/verify-rework-2.txt (34 passed, selftest 6 passed, 0 failed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/suite_semaphore.py, src/payload/test/test_suite_semaphore.py, design.md

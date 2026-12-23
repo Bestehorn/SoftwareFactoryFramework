@@ -397,7 +397,9 @@ def _append_wait_record(*, lock_dir: Path, record: Mapping[str, object]) -> None
             try:
                 os.close(fd=lock_fd)
             except OSError as exc:  # the record is already written or reported; a close error must not fail acquire
-                logger.warning("suite_semaphore: could not close the wait-log lock in %s: %s", lock_dir, exc)
+                logger.warning(
+                    "suite_semaphore: could not close the wait-log lock %s: %s", lock_dir / WAIT_LOG_LOCK_FILENAME, exc
+                )
 
 
 def _rotate_wait_log(*, lock_dir: Path) -> None:

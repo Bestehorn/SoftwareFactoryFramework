@@ -366,6 +366,7 @@ ROTATION_LABELS: tuple[str, ...] = ("below the cap", "at the cap", "at the cap a
 DIRECT_WAITED_SECONDS = 1.5
 REPLACE_REFUSAL = "the os proxy refuses this replace"
 WRITE_REFUSAL = "the os proxy refuses this write"
+CLOSE_REFUSAL = "the os proxy closes this descriptor, then reports an error"
 #: AC-1.8: the lock directories of the failed-append cases.
 LOG_DIRECTORY_CASE = "log-is-a-directory"
 LOG_DIRECTORY_TIMEOUT_CASE = "log-is-a-directory-on-timeout"
@@ -377,6 +378,9 @@ SECTION_BODY_GROUP = "body"
 WAIT_LOG_SECTION_PATTERN = rf"^WAIT LOG[^\n]*\n(?P<{SECTION_BODY_GROUP}>.*?)(?=^\S|\Z)"
 #: `waits.jsonl` where `.1` does not follow it, so the previous generation's name does not count for the log's.
 CURRENT_LOG_PATTERN = r"waits\.jsonl(?!\.1)"
+LOG_LOCK_PATTERN = r"waits\.lock"
+#: Design D3: the name the module is loaded under, with no `sys.modules` entry, as a plain `exec_module` loader does.
+UNREGISTERED_MODULE_NAME = "suite_semaphore_unregistered"
 WORD_PATTERN_TEMPLATE = r"\b{word}\b"
 #: A field counts only where it starts an indented line of the field list: prose ("at or over") must not stand in.
 FIELD_LINE_PATTERN_TEMPLATE = r"^[ \t]+{word}[ \t]"
@@ -858,15 +862,19 @@ def _module_warnings(*, caplog: pytest.LogCaptureFixture) -> list[logging.LogRec
     return [record for record in caplog.records if record.name == MODULE_NAME and record.levelno >= logging.WARNING]
 
 
-def _assert_one_warning_naming_the_log(*, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str]) -> None:
-    """Exactly one warning from `suite_semaphore`, naming `waits.jsonl`, and nothing on stdout; then both are
-    cleared for the next case."""
+def _assert_one_warning_naming_the_file(
+    *,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+    file_pattern: str = CURRENT_LOG_PATTERN,
+    file_name: str = WAIT_LOG_NAME,
+) -> None:
+    """Exactly one warning from `suite_semaphore`, naming the file `file_pattern` matches (`waits.jsonl` by default),
+    and nothing on stdout; then both are cleared for the next case."""
     warnings = _module_warnings(caplog=caplog)
     assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
     message = warnings[0].getMessage()
-    assert re.search(pattern=CURRENT_LOG_PATTERN, string=message), (
-        f"the warning does not name {WAIT_LOG_NAME}: {message}"
-    )
+    assert re.search(pattern=file_pattern, string=message), f"the warning does not name {file_name}: {message}"
     assert capsys.readouterr().out == "", "the failure was printed to stdout"
     caplog.clear()
 
@@ -891,13 +899,15 @@ class OsProxy:
     It records each `open` as (path, flags as passed, mode, fd), and each `write` as (the path its descriptor was
     opened on, data). An `open` whose flags hold `spare_flag` gets the platform's own binary flag in its place before
     the real call. While `refuse_replace` is set, `replace` records the call and raises; a `write` to a descriptor
-    opened on `refuse_write_to` records the call and raises, writing nothing.
+    opened on `refuse_write_to` records the call and raises, writing nothing; a `close` of a descriptor opened on
+    `refuse_close_of` closes it, then raises.
     """
 
     def __init__(self, *, spare_flag: int) -> None:
         self.spare_flag = spare_flag
         self.refuse_replace = False
         self.refuse_write_to: Path | None = None
+        self.refuse_close_of: Path | None = None
         self.opens: list[tuple[Path, int, int, int]] = []
         self.writes: list[tuple[Path | None, bytes]] = []
         self.replaces: list[tuple[Path, Path]] = []
@@ -923,6 +933,12 @@ class OsProxy:
         if path is not None and path == self.refuse_write_to:
             raise OSError(WRITE_REFUSAL)
         return os.write(fd, data)
+
+    def close(self, fd: int) -> None:
+        path = self._paths.get(fd)
+        os.close(fd=fd)
+        if path is not None and path == self.refuse_close_of:
+            raise OSError(CLOSE_REFUSAL)
 
     def replace(
         self,
@@ -1541,7 +1557,7 @@ def test_a_failed_append_is_a_warning_and_the_slot_is_still_taken(
     taken = tmp_path / LOG_DIRECTORY_CASE
     (taken / WAIT_LOG_NAME).mkdir(parents=True)
     _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=taken, label=WAITER_LABEL, refusals=1)
-    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    _assert_one_warning_naming_the_file(caplog=caplog, capsys=capsys)
     timed_out = tmp_path / LOG_DIRECTORY_TIMEOUT_CASE
     (timed_out / WAIT_LOG_NAME).mkdir(parents=True)
     slot, _ = _waiting_slot(monkeypatch=monkeypatch, lock_dir=timed_out, timeout=0.0)
@@ -1550,7 +1566,7 @@ def test_a_failed_append_is_a_warning_and_the_slot_is_still_taken(
         slot.acquire()
     holders = FREE_PART_TEMPLATE.format(index=0)
     assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holders)
-    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    _assert_one_warning_naming_the_file(caplog=caplog, capsys=capsys)
     unlockable = tmp_path / LOG_LOCK_DIRECTORY_CASE
     (unlockable / WAIT_LOG_LOCK_NAME).mkdir(parents=True)
     _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=unlockable, label=WAITER_LABEL, refusals=1)
@@ -1562,7 +1578,7 @@ def test_a_failed_append_is_a_warning_and_the_slot_is_still_taken(
     proxy = _install_os_proxy(monkeypatch=monkeypatch)
     proxy.refuse_write_to = unwritable_log
     _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=unwritable, label=WAITER_LABEL, refusals=1)
-    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    _assert_one_warning_naming_the_file(caplog=caplog, capsys=capsys)
     assert len([path for path, _ in proxy.writes if path == unwritable_log]) == 1, "the record was not written once"
     assert unwritable_log.read_bytes() == b"", "the refused write left bytes in the log"
 
@@ -1585,12 +1601,38 @@ def test_a_failed_rotation_is_a_warning_and_the_record_is_kept(
     log.write_bytes(data=AT_CAP_SEED)
     _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
     assert proxy.replaces == [(log, previous)], "the log at the cap was not rotated"
-    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    _assert_one_warning_naming_the_file(caplog=caplog, capsys=capsys)
     assert not previous.exists()
     data = _log_bytes(lock_dir=lock_dir)
     assert data.startswith(AT_CAP_SEED), "the log lost its earlier content"
     records = _decode_records(data=data[len(AT_CAP_SEED) :])
     assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, ACQUIRED)]
+
+
+def test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken(
+    monkeypatch: pytest.MonkeyPatch,
+    lock_dir: Path,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    caplog.set_level(level=logging.WARNING, logger=MODULE_NAME)
+    proxy = _install_os_proxy(monkeypatch=monkeypatch)
+    proxy.refuse_close_of = lock_dir / WAIT_LOG_LOCK_NAME
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+    _assert_one_warning_naming_the_file(
+        caplog=caplog, capsys=capsys, file_pattern=LOG_LOCK_PATTERN, file_name=WAIT_LOG_LOCK_NAME
+    )
+    records = _wait_log_records(lock_dir=lock_dir)
+    assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, ACQUIRED)]
+
+
+def test_the_module_loads_without_a_sys_modules_entry() -> None:
+    spec = importlib.util.spec_from_file_location(name=UNREGISTERED_MODULE_NAME, location=SCRIPT)
+    assert spec is not None and spec.loader is not None, f"{SCRIPT} is missing"
+    module = importlib.util.module_from_spec(spec=spec)
+    spec.loader.exec_module(module=module)
+    assert UNREGISTERED_MODULE_NAME not in sys.modules
+    assert module._Wait().started is None, "a new wait has a start already"
 
 
 def test_the_docstring_states_the_wait_log_contract() -> None:
