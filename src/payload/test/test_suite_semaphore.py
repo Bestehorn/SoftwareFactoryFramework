@@ -448,6 +448,20 @@ def test_the_cap_file_overrides_the_default_within_bounds(lock_dir: Path, capsys
     ]
 
 
+#: Characters `str.isdigit` accepts that `int` rejects: a cap file holding one crashed `configured_cap` with
+#: ValueError (observed while pinning the cap, issue #94); it falls back to the default like any other bad cap.
+NON_DECIMAL_DIGITS: tuple[str, ...] = ("\u00b2", "\u2460")
+
+
+def test_a_cap_file_with_a_non_decimal_digit_falls_back_to_the_default(lock_dir: Path) -> None:
+    lock_dir.mkdir(parents=True)
+    cap_file = lock_dir / CAP_FILENAME
+    for text in NON_DECIMAL_DIGITS:
+        assert text.isdigit() and not text.isdecimal(), f"{text!r} is no longer a non-decimal digit"
+        cap_file.write_text(data=text, encoding="utf-8")
+        assert semaphore.configured_cap(lock_dir=lock_dir, cpu_count=CAP_CPU_COUNT) == CAP_DEFAULT, f"{text!r}"
+
+
 # ---------------------------------------------------------------------------------------------------------
 # UB-1, UB-4: the public surface and the slot files
 # ---------------------------------------------------------------------------------------------------------

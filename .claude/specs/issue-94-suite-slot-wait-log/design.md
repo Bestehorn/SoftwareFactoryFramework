@@ -75,7 +75,8 @@ logger = logging.getLogger(name="suite_semaphore")
 - The final code writes one assignment per constant. Functions read these constants as module globals at call time,
   so tests can patch them. Every new or edited call passes its arguments by name where the callee accepts keywords
   (`coding-standards.md` rule 4). `os.write`, `os.lseek`, `time.sleep`, `msvcrt.locking`, `fcntl.flock` and `getattr`
-  take positional arguments only.
+  take positional arguments only. `date.strftime` is positional-only in the type stubs `mypy src` checks against
+  (`Unexpected keyword argument "format"`), so it is called positionally too.
 - The logger has a fixed name, so it is the same whether the file is imported (`run_tests.py`) or run as `__main__`.
   `github_wrapper.py` names its logger the same way. Neither the CLI nor `run_tests.py` configures logging, so a
   warning reaches stderr through `logging.lastResort`: "a StreamHandler writing to sys.stderr with a level of
@@ -98,7 +99,7 @@ logger = logging.getLogger(name="suite_semaphore")
 - If the first pass takes a slot, `waited_from` stays unset, so no record and no file is written (AC-2.1). The same
   holds when an exception escapes the first pass (AC-2.2).
 - `_record_wait(self, *, outcome: str, waited_from: float) -> None` builds `{FIELD_AT:
-  datetime.now(tz=timezone.utc).strftime(format=UTC_STAMP_FORMAT), FIELD_LABEL: self.label, FIELD_WAITED_SECONDS:
+  datetime.now(tz=timezone.utc).strftime(UTC_STAMP_FORMAT), FIELD_LABEL: self.label, FIELD_WAITED_SECONDS:
   time.monotonic() - waited_from, FIELD_OUTCOME: outcome, FIELD_PID: os.getpid()}` and calls
   `_append_wait_record(lock_dir=self.lock_dir, record=...)`.
 - `try_acquire`, `release`, `__enter__` and `__exit__` write nothing new. A direct call to `try_acquire` is one pass,

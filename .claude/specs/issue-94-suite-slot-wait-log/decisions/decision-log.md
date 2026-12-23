@@ -35,3 +35,12 @@
 **Evidence:** review/review-latest.md iteration 1 (no finding changes a UB clause); tasks.md Wave 1.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_suite_semaphore.py
+
+## DL-005 — 2026-12-23T07:35:29Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Fix the configured_cap crash on a cap file holding a non-decimal digit in this change (isdigit to isdecimal), with one test; do not file it.
+**Driver:** issue-filing-discipline.md branch 2 (small and clear: one line, no design choice); observed ValueError, evidence/red/cap-file.txt.
+**Alternatives considered:** A findings-ledger row, rejected: the fix is one line in the module under change. Its own issue, rejected for the same reason.
+**Evidence:** evidence/red/cap-file.txt (ValueError: invalid literal for int()), evidence/green/cap-file.txt (12 passed); suite_semaphore.py configured_cap.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/suite_semaphore.py, src/payload/test/test_suite_semaphore.py, design.md (strftime called positionally: the stubs mypy checks reject format=)

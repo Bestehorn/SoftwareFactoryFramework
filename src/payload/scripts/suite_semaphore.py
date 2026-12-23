@@ -86,7 +86,8 @@ def configured_cap(lock_dir: Path, cpu_count: int | None = None) -> int:
         text = (lock_dir / CAP_FILENAME).read_text(encoding="utf-8").strip()
     except OSError:
         return default_cap(cpu_count)
-    return int(text) if text.isdigit() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count)
+    # isdecimal, not isdigit: "²" is a digit that int() rejects, and a cap file holding one crashed this function.
+    return int(text) if text.isdecimal() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count)
 
 
 def _try_lock(fd: int) -> bool:
