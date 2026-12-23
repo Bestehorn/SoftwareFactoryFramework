@@ -39,8 +39,9 @@ and a Kiro host is checked through the same resolver at install.
 - **Local settings file** — the `.claude/settings.local.json` Claude Code reads for the project: on macOS and Linux in
   a linked git worktree the main checkout's, otherwise the project's own.
 - **Shared registration** — the framework entries in `.claude/settings.json`, as `hooks.py registration` prints them.
-- **Per-host entry** — a framework entry whose arguments end with the per-host marker; the **per-host registration** is
-  the per-host entries of the local settings file, required exactly when the hook interpreter is not the shared one.
+- **Per-host hook** — a settings hook whose `args` hold the launcher and end with the per-host marker; a **per-host
+  entry** is a settings hook entry holding one; the **per-host registration** is the per-host entries of the local
+  settings file, required exactly when the hook interpreter is not the shared one.
 - **python-only / python3-only / both PATH** — a PATH on which only `python`, only `python3`, or both resolve.
 
 ## Requirements
@@ -62,10 +63,10 @@ enforces there.
 - **AC-1.4** WHEN `hooks.py registration --check` runs and the per-host registration is missing, differs, or is present
   on a host whose hook interpreter is shared, THE command SHALL report it with the `registration --local` remedy and
   exit 1 where it would otherwise exit 0.
-- **AC-1.5** `registration --local` SHALL leave every key and every entry of the local settings file other than the
-  per-host entries as it was, including the `env` block `scoped-temp-init` writes; IF the file, its `hooks` value or
-  an event value of it is not of the JSON type settings use (object, object, array), THEN it SHALL exit 2 and leave
-  the file untouched.
+- **AC-1.5** `registration --local` SHALL leave every key and every hook of the local settings file other than the
+  per-host hooks as it was, including the `env` block `scoped-temp-init` writes; IF the file, its `hooks` value or
+  an event value of it is not of the JSON type settings use (object, object, array), or the file cannot be written,
+  THEN it SHALL exit 2 naming the file and leave the file as it was.
 
 ### Requirement 2 — a python host starts exactly as today (issue AC-2)
 
@@ -107,13 +108,14 @@ strings cannot disagree.
 
 As an operator setting up or updating a project, I want the prompts to install hooks that start on my host.
 
-- **AC-4.1** `prompts/setup-claude.txt` and `prompts/update.txt` SHALL, where they install or re-paste the
-  registration, tell the operator to run `registration --local` on every machine before `selftest`, say why (the
-  shared file names `python`; a host without it records `python3` entries in its local settings file), and give the
-  command started with `python3` for a python3-only host.
-- **AC-4.2** `prompts/setup-kiro.txt` SHALL, before Part 8A installs the descriptors, check the host through
-  `hooks.py interpreter`, and IF the answer is not the shared interpreter, THEN stop with the reason (Kiro has no
-  per-host layer for an agent's hooks, so no gate would start) and the remedy (make `python` resolve on that host).
+- **AC-4.1** `prompts/setup-claude.txt`, where it installs the registration, and `prompts/update.txt`, in the step
+  that brings the main checkout forward, SHALL tell the operator to run `registration --local` on every machine
+  before `selftest`, say why (the shared file names `python`; a host without it records `python3` entries in its
+  local settings file), and give the command started with `python3` for a python3-only host.
+- **AC-4.2** `prompts/setup-kiro.txt` SHALL, on a macOS or Linux host, before Part 8A installs the descriptors, check
+  the host through `hooks.py interpreter`, and IF the answer is not the shared interpreter, THEN stop with the reason
+  (Kiro has no per-host layer for an agent's hooks, so no gate would start) and the remedy (make `python` resolve on
+  that host).
 - **AC-4.3** THE prompts and the `hooklib.py` and `kiro_hooks.py` module docstrings SHALL NOT state that `python`
   resolves on every machine.
 

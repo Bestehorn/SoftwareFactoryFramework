@@ -59,3 +59,20 @@ kind no evidence here covers, and today's `selftest` already fails on that host,
 `src/hooks/hooks.py` `_probe_interpreter`; kiro.dev/docs/cli/2x-reference ("Other exit codes: Hook failed").
 **Supersedes:** DL-003 (its blocking claim only)
 **Artifacts touched:** requirements.md, design.md
+
+## DL-005 — 2026-12-23T03:59:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design iteration 02 resolved: `local_settings_file` builds on `_git_common_dir_noexec` and takes the main
+checkout only when the common dir is named `.git`; update.txt runs `--local` at step 9 in the main checkout; the Kiro
+install check runs on macOS and Linux only; a failed write exits 2; removal is per hook; the exceptions are
+`HookInterpreterError` / `HookInterpreterNotFoundError`; the selftest labels carry the name.
+**Driver:** review/standards/iteration-02.md#B1 #C2, review/devops/iteration-02.md#B1,
+review/best-practice/iteration-02.md#B1 #C3, review/security/iteration-02.md#B1 #C1 #C2,
+review/spec-review/iteration-02.md#B1-B3, review/test-architect/iteration-02.md#B2 #B6-B10.
+**Alternatives considered:** run the Kiro check on Windows with an install-manager exception — changes UB-3's
+predicate, outside the ask; DL-004's "starts nothing" restated: the worktree's own file is not the primary location
+Claude Code reads on macOS/Linux (spec-review C4).
+**Evidence:** `src/hooks/hooklib.py` `_git_common_dir_noexec`, `write_json_atomic`; `prompts/update.txt` step 9;
+code.claude.com/docs/en/settings ("When edits take effect"); docs.python.org/3/using/windows.html.
+**Supersedes:** DL-004 (the reason of its first alternative only)
+**Artifacts touched:** requirements.md, design.md
