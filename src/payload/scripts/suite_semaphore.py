@@ -75,7 +75,6 @@ import sys
 import tempfile
 import time
 from collections.abc import Mapping
-from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -130,9 +129,9 @@ def configured_cap(lock_dir: Path, cpu_count: int | None = None) -> int:
     try:
         text = (lock_dir / CAP_FILENAME).read_text(encoding="utf-8").strip()
     except OSError:
-        return default_cap(cpu_count)
+        return default_cap(cpu_count=cpu_count)
     # isdecimal, not isdigit: "²" is a digit that int() rejects, and a cap file holding one crashed this function.
-    return int(text) if text.isdecimal() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count)
+    return int(text) if text.isdecimal() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count=cpu_count)
 
 
 def try_lock(*, fd: int) -> bool:
@@ -178,11 +177,17 @@ def unlock(*, fd: int) -> None:
         pass
 
 
-@dataclass
 class _Wait:
-    """One call of SuiteSlot.acquire: `started` is the monotonic time the first pass was refused, None until then."""
+    """One call of SuiteSlot.acquire: `started` is the monotonic time the first pass was refused, None until then.
 
-    started: float | None = None
+    A plain class, not a dataclass: @dataclass looks the module up in sys.modules to resolve a string annotation,
+    so it would break a loader that executes this file without registering it there first.
+    """
+
+    __slots__ = ("started",)
+
+    def __init__(self) -> None:
+        self.started: float | None = None
 
 
 class SuiteSlot:
@@ -389,7 +394,10 @@ def _append_wait_record(*, lock_dir: Path, record: Mapping[str, object]) -> None
         if lock_fd is not None:
             if locked:
                 unlock(fd=lock_fd)
-            os.close(fd=lock_fd)
+            try:
+                os.close(fd=lock_fd)
+            except OSError as exc:  # the record is already written or reported; a close error must not fail acquire
+                logger.warning("suite_semaphore: could not close the wait-log lock in %s: %s", lock_dir, exc)
 
 
 def _rotate_wait_log(*, lock_dir: Path) -> None:

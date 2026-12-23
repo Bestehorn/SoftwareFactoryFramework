@@ -1,0 +1,340 @@
+# CI verdict for PR 150 head 748e386b56cc00d782f36c38178a13126e7e2694, read through scripts/github_wrapper.py
+# tree: git -C .claude/worktrees/issue-94 rev-parse HEAD
+748e386b56cc00d782f36c38178a13126e7e2694
+$ python scripts/github_wrapper.py wait-run 51285847687 --timeout-seconds 540
+{"run_id": 51285847687, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51285847687"}
+exit=0
+$ python scripts/github_wrapper.py get-jobs 51285847687
+158424483911   completed    success      forge-gitlab
+158424484293   completed    success      forge
+158424484380   completed    success      verify (tests)
+158424484434   completed    success      verify (security)
+158424484505   completed    success      verify (types)
+158424484527   completed    success      verify (lint)
+158427117957   completed    success      report
+exit=0
+$ python scripts/github_wrapper.py get-run 51285847687 | grep -E '"(id|head_sha|status|conclusion|event|number)":'   (field selection of the get-run JSON; the full document was read in the session)
+  "id": 51285847687,
+  "head_sha": "748e386b56cc00d782f36c38178a13126e7e2694",  # pragma: allowlist secret
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+      "id": 5997334952,
+      "number": 150,
+          "id": 1087008048,
+          "id": 1087008048,
+    "id": 35574067,
+    "id": 35574067,
+    "id": "748e386b56cc00d782f36c38178a13126e7e2694",  # pragma: allowlist secret
+    "id": 1087008048,
+      "id": 35574067,
+    "id": 1087008048,
+      "id": 35574067,
+$ python scripts/github_wrapper.py ci grep 'test_suite_semaphore|suite_semaphore\.py| passed| failed| error|SKIPPED|XFAIL|skipped|deselected|workers \[' 51285847687 --max-hits 120
+{
+  "hits": [
+    {
+      "run_id": 51285847687,
+      "job_id": 158424483911,
+      "job": "forge-gitlab",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 187,
+      "text": "  /tmp/pip-build-env-74nmszxl/overlay/lib/python3.10/site-packages/vcs_versioning/_backends/_git.py:709: BuildBackendWarning: \"/home/runner/work/SoftwareFactoryFramework/SoftwareFactoryFramework\" is shallow and may cause errors",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424483911,
+      "job": "forge-gitlab",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 205,
+      "text": "  /tmp/pip-build-env-74nmszxl/overlay/lib/python3.10/site-packages/vcs_versioning/_backends/_git.py:709: BuildBackendWarning: \"/home/runner/work/SoftwareFactoryFramework/SoftwareFactoryFramework\" is shallow and may cause errors",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424483911,
+      "job": "forge-gitlab",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 355,
+      "text": "  /tmp/pip-build-env-74nmszxl/overlay/lib/python3.10/site-packages/vcs_versioning/_backends/_git.py:709: BuildBackendWarning: \"/home/runner/work/SoftwareFactoryFramework/SoftwareFactoryFramework\" is shallow and may cause errors",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424483911,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 477,
+      "text": "======================== 34 passed in 157.63s (0:02:37) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484293,
+      "job": "forge",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 187,
+      "text": "  /tmp/pip-build-env-mm3zt62e/overlay/lib/python3.10/site-packages/vcs_versioning/_backends/_git.py:709: BuildBackendWarning: \"/home/runner/work/SoftwareFactoryFramework/SoftwareFactoryFramework\" is shallow and may cause errors",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484293,
+      "job": "forge",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 205,
+      "text": "  /tmp/pip-build-env-mm3zt62e/overlay/lib/python3.10/site-packages/vcs_versioning/_backends/_git.py:709: BuildBackendWarning: \"/home/runner/work/SoftwareFactoryFramework/SoftwareFactoryFramework\" is shallow and may cause errors",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484293,
+      "job": "forge",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 355,
+      "text": "  /tmp/pip-build-env-mm3zt62e/overlay/lib/python3.10/site-packages/vcs_versioning/_backends/_git.py:709: BuildBackendWarning: \"/home/runner/work/SoftwareFactoryFramework/SoftwareFactoryFramework\" is shallow and may cause errors",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484293,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 486,
+      "text": "======================== 34 passed in 119.52s (0:01:59) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 404,
+      "text": "4 workers [6234 items]",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 660,
+      "text": "src/payload/scripts/suite_semaphore.py                                        317     53    83%   116-120, 237, 282, 288-289, 309-310, 342-343, 427, 438, 454-456, 462-522, 544, 548",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 765,
+      "text": "src/payload/test/test_suite_semaphore.py                                      991      9    99%   413, 505, 611-612, 654, 685, 706, 854, 902",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 770,
+      "text": "======================= 6234 passed in 140.61s (0:02:20) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 788,
+      "text": "1055 passed in 5.95s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 793,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484380,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 819,
+      "text": "(node:11840) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 443,
+      "text": "[tester]\tWARNING\tnosec encountered (B603), but no failed test on file scripts/run_checks.py:405",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 444,
+      "text": "[tester]\tWARNING\tnosec encountered (B603), but no failed test on file scripts/suite_semaphore.py:303",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 524,
+      "text": "[tester]\tWARNING\tnosec encountered (B603), but no failed test on file src/payload/scripts/run_checks.py:405",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 525,
+      "text": "[tester]\tWARNING\tnosec encountered (B603), but no failed test on file src/payload/scripts/suite_semaphore.py:453",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 535,
+      "text": "\tTotal lines skipped (#nosec): 0",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 536,
+      "text": "\tTotal potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 56",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 549,
+      "text": "Files skipped (0):",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 556,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484434,
+      "job": "verify (security)",
+      "step": "Run actions/upload-artifact@v4",
+      "line": 582,
+      "text": "(node:2570) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484505,
+      "job": "verify (types)",
+      "step": "Run python scripts/run_checks.py --group types",
+      "line": 405,
+      "text": "CHECK SUMMARY - 1 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484505,
+      "job": "verify (types)",
+      "step": "Run python scripts/run_checks.py --group types",
+      "line": 430,
+      "text": "(node:3015) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484527,
+      "job": "verify (lint)",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 396,
+      "text": "All checks passed!",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484527,
+      "job": "verify (lint)",
+      "step": "Run pip install -e \".[dev]\"",
+      "line": 404,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158424484527,
+      "job": "verify (lint)",
+      "step": "Run actions/upload-artifact@v4",
+      "line": 430,
+      "text": "(node:2313) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51285847687,
+      "job_id": 158427117957,
+      "job": "report",
+      "step": "Run actions/setup-python@v5",
+      "line": 223,
+      "text": "CHECK SUMMARY - 7 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0

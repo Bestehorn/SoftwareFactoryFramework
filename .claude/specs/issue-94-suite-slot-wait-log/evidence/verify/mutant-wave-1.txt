@@ -1,0 +1,273 @@
+## M1-1: EXIT_BUSY 75 -> 74 -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+........F........F..............                                         [100%]
+================================== FAILURES ===================================
+_________________ test_a_busy_slot_exits_75_and_runs_nothing __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1008: in test_a_busy_slot_exits_75_and_runs_nothing
+    assert semaphore.EXIT_BUSY == EXPECTED_EXIT_BUSY
+E   assert 74 == 75
+E    +  where 74 = semaphore.EXIT_BUSY
+_________________ test_a_cli_timeout_leaves_a_timeout_record __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1361: in test_a_cli_timeout_leaves_a_timeout_record
+    assert busy.returncode == EXPECTED_EXIT_BUSY, busy.stderr
+E   AssertionError: suite_semaphore: all 1 slot(s) stayed busy for 0s (slot 0: pinned holder pid 55000 since 2026-12-23T08:31:46Z); nothing was run
+E     
+E   assert 74 == 75
+E    +  where 74 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:\\Code Workspace\...ore: all 1 slot(s) stayed busy for 0s (slot 0: pinned holder pid 55000 since 2026-12-23T08:31:46Z); nothing was run\n').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_busy_slot_exits_75_and_runs_nothing
+FAILED src/payload/test/test_suite_semaphore.py::test_a_cli_timeout_leaves_a_timeout_record
+======================== 2 failed, 30 passed in 8.36s =========================
+
+exit=1
+
+## M1-2: announce text changed -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.F.............................F                                         [100%]
+================================== FAILURES ===================================
+____________ test_the_waiter_announces_then_polls_and_reannounces _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1074: in test_the_waiter_announces_then_polls_and_reannounces
+    assert clock.events == expected
+E   AssertionError: assert [('write', 10....0, 2.0), ...] == [('write', 10....0, 2.0), ...]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mwrite[39;49;00m[33m'[39;49;00m, [94m1000.0[39;49;00m, [33m'[39;49;00m[33msuite_semaphore: all 1 slot(s) busy (slot 0: free); waiting [pinned waiter][39;49;00m[33m\n[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mwrite[39;49;00m[33m'[39;49;00m, [94m1000.0[39;49;00m, [33m'[39;49;00m[33msuite_semaphore: all 1 slot(s) busy (slot 0: free); waiting for one [pinned waiter][39;49;00m[33m\n[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+____ test_two_run_processes_contending_for_one_slot_leave_one_wait_record _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1651: in test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+    _wait_until(
+src\payload\test\test_suite_semaphore.py:505: in _wait_until
+    pytest.fail(reason=f"{what} did not happen within {timeout_seconds:g}s")
+E   Failed: the waiter's announce line did not happen within 60s
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_waiter_announces_then_polls_and_reannounces
+FAILED src/payload/test/test_suite_semaphore.py::test_two_run_processes_contending_for_one_slot_leave_one_wait_record
+=================== 2 failed, 30 passed in 66.64s (0:01:06) ===================
+
+exit=1
+
+## M1-3: release keeps the .info file -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....F...........................                                         [100%]
+================================== FAILURES ===================================
+___________ test_a_slot_writes_its_info_file_and_release_removes_it ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1134: in test_a_slot_writes_its_info_file_and_release_removes_it
+    assert not info_path.exists(), "release left the info file behind"
+E   AssertionError: release left the info file behind
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-434/popen-gw1/test_a_slot_writes_its_info_fi0/locks/slot-0.info').exists
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_slot_writes_its_info_file_and_release_removes_it
+======================== 1 failed, 31 passed in 8.91s =========================
+
+exit=1
+
+## M1-4: run with no command returns 1 -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.......F........................                                         [100%]
+================================== FAILURES ===================================
+_____________________ test_run_without_a_command_exits_2 ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:985: in test_run_without_a_command_exits_2
+    assert semaphore.main(argv=argv) == EXPECTED_NO_COMMAND_EXIT, f"run {tail}"
+E   AssertionError: run ()
+E   assert 1 == 2
+E    +  where 1 = <function main at 0x000002581A3452D0>(argv=['--lock-dir', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-435\\popen-gw0\\test_run_without_a_command_exi0\\locks', '--cap', '1', 'run'])
+E    +    where <function main at 0x000002581A3452D0> = semaphore.main
+---------------------------- Captured stderr call -----------------------------
+suite_semaphore run: no command given after `--`
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_run_without_a_command_exits_2
+======================== 1 failed, 31 passed in 9.18s =========================
+
+exit=1
+
+## M1-5: status free line text -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..F......F......................                                         [100%]
+================================== FAILURES ===================================
+____________ test_the_cap_file_overrides_the_default_within_bounds ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1092: in test_the_cap_file_overrides_the_default_within_bounds
+    assert capsys.readouterr().out.splitlines() == [
+E   AssertionError: assert ['suite_semap...slot 2: idle'] == ['suite_semap...slot 2: free']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33m  slot 0: idle[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m  slot 0: free[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_status_names_each_holder_and_each_free_slot _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1023: in test_status_names_each_holder_and_each_free_slot
+    assert status.stdout.splitlines() == [
+E   AssertionError: assert ['suite_semap...slot 1: idle'] == ['suite_semap...slot 1: free']
+E     
+E     At index 2 diff: [0m[33m'[39;49;00m[33m  slot 1: idle[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m  slot 1: free[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_cap_file_overrides_the_default_within_bounds
+FAILED src/payload/test/test_suite_semaphore.py::test_status_names_each_holder_and_each_free_slot
+======================== 2 failed, 30 passed in 9.82s =========================
+
+exit=1
+
+## M1-6: POLL_SECONDS 2.0 -> 1.0 -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+.F............F..FF.............                                         [100%]
+================================== FAILURES ===================================
+____________ test_the_waiter_announces_then_polls_and_reannounces _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1054: in test_the_waiter_announces_then_polls_and_reannounces
+    assert semaphore.POLL_SECONDS == EXPECTED_POLL_SECONDS
+E   assert 1.0 == 2.0
+E    +  where 1.0 = semaphore.POLL_SECONDS
+_________ test_a_wait_that_takes_the_slot_writes_one_acquired_record __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1322: in test_a_wait_that_takes_the_slot_writes_one_acquired_record
+    assert waited == sum(_sleeps(clock=clock)) == RECORDED_REFUSALS * EXPECTED_POLL_SECONDS
+E   assert 3.0 == (3 * 2.0)
+E    +  where 3.0 = sum([1.0, 1.0, 1.0])
+E    +    where [1.0, 1.0, 1.0] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x000002AED3F07E00>)
+_ test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1381: in test_an_escaping_exception_writes_an_interrupted_record
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == EXPECTED_POLL_SECONDS
+E   assert 1.0 == 2.0
+E    +  where 1.0 = sum([1.0])
+E    +    where [1.0] = _sleeps(clock=<src.payload.test.test_suite_semaphore.InterruptingClock object at 0x000002AED5034590>)
+_ test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1381: in test_an_escaping_exception_writes_an_interrupted_record
+    assert records[0][RECORD_WAITED_SECONDS] == sum(_sleeps(clock=clock)) == EXPECTED_POLL_SECONDS
+E   assert 1.0 == 2.0
+E    +  where 1.0 = sum([1.0])
+E    +    where [1.0] = _sleeps(clock=<src.payload.test.test_suite_semaphore.FakeClock object at 0x000002AED5E82780>)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_waiter_announces_then_polls_and_reannounces
+FAILED src/payload/test/test_suite_semaphore.py::test_a_wait_that_takes_the_slot_writes_one_acquired_record
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[keyboard-interrupt-in-the-poll-sleep]
+FAILED src/payload/test/test_suite_semaphore.py::test_an_escaping_exception_writes_an_interrupted_record[oserror-from-the-second-pass]
+======================== 4 failed, 28 passed in 8.61s =========================
+
+exit=1
+
+## M1-7: .info drops cwd -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+....F....F......................                                         [100%]
+================================== FAILURES ===================================
+___________ test_a_slot_writes_its_info_file_and_release_removes_it ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1125: in test_a_slot_writes_its_info_file_and_release_removes_it
+    assert set(info) == INFO_KEYS
+E   AssertionError: assert {'label', 'pid', 'started_at'} == frozenset({'c...'started_at'})
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mcwd[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_status_names_each_holder_and_each_free_slot _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1023: in test_status_names_each_holder_and_each_free_slot
+    assert status.stdout.splitlines() == [
+E   AssertionError: assert ['suite_semap...slot 1: free'] == ['suite_semap...slot 1: free']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33m  slot 0: pinned holder  pid 62628  since 2026-12-23T08:33:46Z  cwd ?[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m  slot 0: pinned holder  pid 62628  since 2026-12-23T08:33:46Z  cwd D:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-94-verify[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_slot_writes_its_info_file_and_release_removes_it
+FAILED src/payload/test/test_suite_semaphore.py::test_status_names_each_holder_and_each_free_slot
+======================== 2 failed, 30 passed in 10.79s ========================
+
+exit=1
+
+## M1-8: cap upper bound exclusive -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..F.............................                                         [100%]
+================================== FAILURES ===================================
+____________ test_the_cap_file_overrides_the_default_within_bounds ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1088: in test_the_cap_file_overrides_the_default_within_bounds
+    assert semaphore.configured_cap(lock_dir=lock_dir, cpu_count=CAP_CPU_COUNT) == cap, f"cap file {text!r}"
+E   AssertionError: cap file '16'
+E   assert 2 == 16
+E    +  where 2 = <function configured_cap at 0x0000021F7D6C9640>(lock_dir=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-439/popen-gw1/test_the_cap_file_overrides_th0/locks'), cpu_count=8)
+E    +    where <function configured_cap at 0x0000021F7D6C9640> = semaphore.configured_cap
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_cap_file_overrides_the_default_within_bounds
+======================== 1 failed, 31 passed in 10.70s ========================
+
+exit=1

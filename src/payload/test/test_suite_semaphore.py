@@ -40,7 +40,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator, Sequence
-from datetime import datetime, timezone, tzinfo
+from datetime import datetime, timedelta, timezone, tzinfo
 from pathlib import Path
 from types import ModuleType
 from typing import Any, get_type_hints
@@ -309,11 +309,16 @@ ATTRIBUTE_WAIT_LOG_LOCK_POLL_SECONDS = "WAIT_LOG_LOCK_POLL_SECONDS"
 ATTRIBUTE_APPEND_WAIT_RECORD = "_append_wait_record"
 ATTRIBUTE_ROTATE_WAIT_LOG = "_rotate_wait_log"
 
-#: AC-1.4: the fake `datetime`'s instants. `UTC_INSTANT` answers a UTC `now`, and `NO_ZONE_INSTANT` a `now` with no
-#: zone, so a record stamped in local time fails the row.
+#: AC-1.4: the fake `datetime`'s instants. A UTC `now` answers `UTC_INSTANT` at `CLOCK_START` and follows the fake
+#: clock from there; a `now` with no zone answers `NO_ZONE_INSTANT`, so a record stamped in local time fails the row.
 UTC_INSTANT = datetime(year=2026, month=12, day=23, hour=4, minute=5, second=6, tzinfo=timezone.utc)
 NO_ZONE_INSTANT = datetime(year=2001, month=2, day=3, hour=7, minute=8, second=9)
 EXPECTED_AT = "2026-12-23T04:05:06Z"
+#: AC-1.4: the acquired row's first refused pass takes this long on the fake clock, and its three poll sleeps follow.
+#: `waited_seconds` counts the sleeps only, and `at` is the instant the wait ended, so a wait measured from before the
+#: first pass, or an `at` stamped when the wait began, fails the row.
+FIRST_PASS_SECONDS = 1.0
+EXPECTED_END_AT = "2026-12-23T04:05:13Z"
 
 #: A scripted wait's refused passes, and a refusal count that no wait in these tests reaches.
 RECORDED_REFUSALS = 3
@@ -360,10 +365,12 @@ ROTATION_LABELS: tuple[str, ...] = ("below the cap", "at the cap", "at the cap a
 #: The waited seconds of a record that a row hands to `_append_wait_record` itself.
 DIRECT_WAITED_SECONDS = 1.5
 REPLACE_REFUSAL = "the os proxy refuses this replace"
+WRITE_REFUSAL = "the os proxy refuses this write"
 #: AC-1.8: the lock directories of the failed-append cases.
 LOG_DIRECTORY_CASE = "log-is-a-directory"
 LOG_DIRECTORY_TIMEOUT_CASE = "log-is-a-directory-on-timeout"
 LOG_LOCK_DIRECTORY_CASE = "log-lock-is-a-directory"
+LOG_WRITE_CASE = "log-write-fails"
 
 #: AC-1.9: the docstring's WAIT LOG section runs from its heading to the next unindented line.
 SECTION_BODY_GROUP = "body"
@@ -371,7 +378,11 @@ WAIT_LOG_SECTION_PATTERN = rf"^WAIT LOG[^\n]*\n(?P<{SECTION_BODY_GROUP}>.*?)(?=^
 #: `waits.jsonl` where `.1` does not follow it, so the previous generation's name does not count for the log's.
 CURRENT_LOG_PATTERN = r"waits\.jsonl(?!\.1)"
 WORD_PATTERN_TEMPLATE = r"\b{word}\b"
+#: A field counts only where it starts an indented line of the field list: prose ("at or over") must not stand in.
+FIELD_LINE_PATTERN_TEMPLATE = r"^[ \t]+{word}[ \t]"
 SKIP_PATTERN = r"\bskip"
+#: The reading order: the previous generation, then the log.
+READER_ORDER_PATTERN = r"waits\.jsonl\.1,?\s+then\s+waits\.jsonl(?!\.1)"
 
 #: AC-5.3: the end-to-end row's two `run` processes, the holder's signal files, and each child's output files.
 E2E_HOLDER_LABEL = "end-to-end holder"
@@ -480,6 +491,20 @@ def _script_try_acquire(*, monkeypatch: pytest.MonkeyPatch, slot: Any, refusals:
     return passes
 
 
+class SlowFirstPass(ScriptedPasses):
+    """A scripted `try_acquire` whose first pass advances `clock` by `seconds` before it refuses."""
+
+    def __init__(self, *, slot: Any, refusals: int, clock: FakeClock, seconds: float) -> None:
+        super().__init__(slot=slot, refusals=refusals)
+        self.clock = clock
+        self.seconds = seconds
+
+    def __call__(self) -> bool:
+        if self.calls == 0:
+            self.clock.now += self.seconds
+        return super().__call__()
+
+
 def _child(*, args: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     """`sys.executable` with `args`, bounded by `CHILD_TIMEOUT_SECONDS`; the caller judges the exit code."""
     return subprocess.run(
@@ -532,7 +557,7 @@ def _parameters(*, function: Callable[..., Any]) -> tuple[tuple[str, object, obj
 
 def _resolve(*, dotted: str) -> Any:
     target: Any = semaphore
-    for part in dotted.split("."):
+    for part in dotted.split(sep="."):
         target = getattr(target, part)
     return target
 
@@ -666,7 +691,7 @@ def _lock_call_owners(*, source: str) -> set[tuple[str, str]]:
             callee = _callee_name(func=node.func)
             if callee is not None and callee in LOCK_CALL_NAMES:
                 owners.add((owner, callee))
-        pending.extend((child, owner) for child in ast.iter_child_nodes(node))
+        pending.extend((child, owner) for child in ast.iter_child_nodes(node=node))
     return owners
 
 
@@ -693,19 +718,22 @@ def _text(*, path: Path) -> str:
 
 def _complete_lines(*, path: Path) -> list[str]:
     """The lines of `path` that end in a line break; a line still being written is left out."""
-    return _text(path=path).split("\n")[:-1]
+    return _text(path=path).split(sep="\n")[:-1]
 
 
-class FakeDatetime:
-    """Stands in for the module's `datetime` class. `now` answers `UTC_INSTANT` for UTC and `NO_ZONE_INSTANT` for no
-    zone, with the zone passed by keyword or positionally (`_write_info` calls `datetime.now(timezone.utc)`)."""
+class ClockedDatetime:
+    """Stands in for the module's `datetime` class on a fake clock. A UTC `now` answers `UTC_INSTANT` plus the seconds
+    the clock has advanced past `CLOCK_START`, and a `now` with no zone answers `NO_ZONE_INSTANT`. The zone may be
+    passed by keyword or positionally (`_write_info` calls `datetime.now(timezone.utc)`)."""
 
-    @staticmethod
-    def now(tz: tzinfo | None = None) -> datetime:
+    def __init__(self, *, clock: FakeClock) -> None:
+        self.clock = clock
+
+    def now(self, tz: tzinfo | None = None) -> datetime:
         if tz is None:
             return NO_ZONE_INSTANT
         assert tz == timezone.utc, f"datetime.now was asked for the zone {tz!r}"
-        return UTC_INSTANT
+        return UTC_INSTANT + timedelta(seconds=self.clock.now - CLOCK_START)
 
 
 class InterruptingClock(FakeClock):
@@ -792,7 +820,7 @@ def _sleeps(*, clock: FakeClock) -> list[float]:
 def _decode_records(*, data: bytes) -> list[dict[str, Any]]:
     """Each LF-terminated line of `data` as a JSON object; `data` must end in LF."""
     assert data.endswith(LF), f"the wait log does not end in LF: {data!r}"
-    records = [json.loads(s=line.decode(encoding="utf-8")) for line in data.split(LF)[:-1]]
+    records = [json.loads(s=line.decode(encoding="utf-8")) for line in data.split(sep=LF)[:-1]]
     for record in records:
         assert isinstance(record, dict), f"a wait-log line holds {record!r}, not a JSON object"
     return records
@@ -835,7 +863,10 @@ def _assert_one_warning_naming_the_log(*, caplog: pytest.LogCaptureFixture, caps
     cleared for the next case."""
     warnings = _module_warnings(caplog=caplog)
     assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
-    assert WAIT_LOG_NAME in warnings[0].getMessage(), warnings[0].getMessage()
+    message = warnings[0].getMessage()
+    assert re.search(pattern=CURRENT_LOG_PATTERN, string=message), (
+        f"the warning does not name {WAIT_LOG_NAME}: {message}"
+    )
     assert capsys.readouterr().out == "", "the failure was printed to stdout"
     caplog.clear()
 
@@ -859,12 +890,14 @@ class OsProxy:
 
     It records each `open` as (path, flags as passed, mode, fd), and each `write` as (the path its descriptor was
     opened on, data). An `open` whose flags hold `spare_flag` gets the platform's own binary flag in its place before
-    the real call. While `refuse_replace` is set, `replace` records the call and raises.
+    the real call. While `refuse_replace` is set, `replace` records the call and raises; a `write` to a descriptor
+    opened on `refuse_write_to` records the call and raises, writing nothing.
     """
 
     def __init__(self, *, spare_flag: int) -> None:
         self.spare_flag = spare_flag
         self.refuse_replace = False
+        self.refuse_write_to: Path | None = None
         self.opens: list[tuple[Path, int, int, int]] = []
         self.writes: list[tuple[Path | None, bytes]] = []
         self.replaces: list[tuple[Path, Path]] = []
@@ -885,7 +918,10 @@ class OsProxy:
         return fd
 
     def write(self, fd: int, data: bytes, /) -> int:
-        self.writes.append((self._paths.get(fd), bytes(data)))
+        path = self._paths.get(fd)
+        self.writes.append((path, bytes(data)))
+        if path is not None and path == self.refuse_write_to:
+            raise OSError(WRITE_REFUSAL)
         return os.write(fd, data)
 
     def replace(
@@ -1030,14 +1066,14 @@ def test_status_names_each_holder_and_each_free_slot(lock_dir: Path, tmp_path: P
 
 
 def test_help_lists_exactly_status_run_and_selftest(capsys: pytest.CaptureFixture[str]) -> None:
-    with pytest.raises(SystemExit) as exited:
+    with pytest.raises(expected_exception=SystemExit) as exited:
         semaphore.main(argv=[OPT_HELP])
     assert exited.value.code == 0
     usage = capsys.readouterr().out
     assert HELP_SUBCOMMANDS in usage, usage
     for option in (OPT_LOCK_DIR, OPT_CAP):
         assert option in usage, f"{option} is missing from {usage!r}"
-    with pytest.raises(SystemExit) as exited:
+    with pytest.raises(expected_exception=SystemExit) as exited:
         semaphore.main(argv=[SUB_RUN, OPT_HELP])
     assert exited.value.code == 0
     run_usage = capsys.readouterr().out
@@ -1148,7 +1184,7 @@ def test_the_public_surface_keeps_its_signatures(lock_dir: Path) -> None:
     contender = semaphore.SuiteSlot(label=CONTENDER_LABEL, lock_dir=lock_dir, cap=1, timeout=0, announce=announce)
     with _holding(lock_dir=lock_dir, cap=1):
         info = _info(lock_dir=lock_dir, index=0)
-        with pytest.raises(semaphore.SuiteSlotTimeout) as raised:
+        with pytest.raises(expected_exception=semaphore.SuiteSlotTimeout) as raised:
             contender.acquire()
     holder_part = HELD_PART_TEMPLATE.format(index=0, label=HOLDER_LABEL, pid=os.getpid(), since=info[INFO_STARTED_AT])
     assert str(raised.value) == TIMEOUT_TEMPLATE.format(cap=1, timeout=TIMEOUT_ZERO, holders=holder_part)
@@ -1308,10 +1344,15 @@ def test_a_wait_that_takes_the_slot_writes_one_acquired_record(monkeypatch: pyte
     for name, value in EXPECTED_RECORD_CONSTANTS:
         assert hasattr(semaphore, name), f"suite_semaphore does not define {name}"
         assert getattr(semaphore, name) == value, name
-    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_DATETIME, value=FakeDatetime)
-    clock = _take_slot_after_refusals(
-        monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=RECORDED_REFUSALS
-    )
+    clock = FakeClock(start=CLOCK_START)
+    monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_DATETIME, value=ClockedDatetime(clock=clock))
+    slot, _ = _waiting_slot(monkeypatch=monkeypatch, lock_dir=lock_dir, clock=clock)
+    passes = SlowFirstPass(slot=slot, refusals=RECORDED_REFUSALS, clock=clock, seconds=FIRST_PASS_SECONDS)
+    monkeypatch.setattr(target=slot, name=ATTRIBUTE_TRY_ACQUIRE, value=passes)
+    try:
+        assert slot.acquire() == 0, "the wait did not take slot 0"
+    finally:
+        slot.release()
     records = _wait_log_records(lock_dir=lock_dir)
     assert len(records) == 1, records
     record = records[0]
@@ -1320,9 +1361,10 @@ def test_a_wait_that_takes_the_slot_writes_one_acquired_record(monkeypatch: pyte
     waited = record[RECORD_WAITED_SECONDS]
     assert isinstance(waited, float), f"waited_seconds is {waited!r}, not a float"
     assert waited == sum(_sleeps(clock=clock)) == RECORDED_REFUSALS * EXPECTED_POLL_SECONDS
+    assert clock.now == CLOCK_START + FIRST_PASS_SECONDS + waited, "the scripted wait did not run as scripted"
     assert record[RECORD_LABEL] == WAITER_LABEL
     assert record[RECORD_PID] == os.getpid()
-    assert record[RECORD_AT] == EXPECTED_AT, "at is not the UTC time the wait ended"
+    assert record[RECORD_AT] == EXPECTED_END_AT, "at is not the UTC time the wait ended"
 
 
 def test_a_timeout_writes_a_timeout_record_and_still_raises(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
@@ -1386,11 +1428,11 @@ def test_a_record_is_one_lf_terminated_json_line(monkeypatch: pytest.MonkeyPatch
     spare_flag = _spare_open_flag()
     monkeypatch.setattr(target=semaphore, name=ATTRIBUTE_BINARY_FLAG, value=spare_flag)
     proxy = _install_os_proxy(monkeypatch=monkeypatch, spare_flag=spare_flag)
-    for appended, label in enumerate(LABEL_CASES, start=1):
+    for appended, label in enumerate(iterable=LABEL_CASES, start=1):
         _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=label, refusals=1)
         data = _log_bytes(lock_dir=lock_dir)
         assert CR not in data, f"label {label!r}: the log holds a CR byte"
-        lines = data.split(LF)
+        lines = data.split(sep=LF)
         assert lines[-1] == b"", f"label {label!r}: the log does not end in LF"
         assert len(lines) == appended + 1, f"label {label!r}: {appended} appends made {len(lines) - 1} lines"
         assert json.loads(s=lines[-2].decode(encoding="utf-8"))[RECORD_LABEL] == label, f"label {label!r}"
@@ -1515,6 +1557,14 @@ def test_a_failed_append_is_a_warning_and_the_slot_is_still_taken(
     records = _wait_log_records(lock_dir=unlockable)
     assert [(record[RECORD_LABEL], record[RECORD_OUTCOME]) for record in records] == [(WAITER_LABEL, ACQUIRED)]
     assert capsys.readouterr().out == "", "the unobtainable log lock was printed to stdout"
+    unwritable = tmp_path / LOG_WRITE_CASE
+    unwritable_log = unwritable / WAIT_LOG_NAME
+    proxy = _install_os_proxy(monkeypatch=monkeypatch)
+    proxy.refuse_write_to = unwritable_log
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=unwritable, label=WAITER_LABEL, refusals=1)
+    _assert_one_warning_naming_the_log(caplog=caplog, capsys=capsys)
+    assert len([path for path, _ in proxy.writes if path == unwritable_log]) == 1, "the record was not written once"
+    assert unwritable_log.read_bytes() == b"", "the refused write left bytes in the log"
 
 
 def test_a_failed_rotation_is_a_warning_and_the_record_is_kept(
@@ -1552,10 +1602,16 @@ def test_the_docstring_states_the_wait_log_contract() -> None:
     assert re.search(pattern=CURRENT_LOG_PATTERN, string=body), f"the WAIT LOG section does not name {WAIT_LOG_NAME}"
     for name in (WAIT_LOG_PREVIOUS_NAME, WAIT_LOG_LOCK_NAME):
         assert name in body, f"the WAIT LOG section does not name {name}"
-    for word in (*RECORD_FIELDS, *OUTCOMES):
+    for field in RECORD_FIELDS:
+        pattern = FIELD_LINE_PATTERN_TEMPLATE.format(word=re.escape(pattern=field))
+        assert re.search(pattern=pattern, string=body, flags=re.MULTILINE), f"the field list has no {field} line"
+    for word in OUTCOMES:
         pattern = WORD_PATTERN_TEMPLATE.format(word=re.escape(pattern=word))
         assert re.search(pattern=pattern, string=body), f"the WAIT LOG section does not name {word}"
     assert re.search(pattern=SKIP_PATTERN, string=body), "the WAIT LOG section does not tell a reader to skip a line"
+    assert re.search(pattern=READER_ORDER_PATTERN, string=body), (
+        f"the WAIT LOG section does not tell a reader to read {WAIT_LOG_PREVIOUS_NAME}, then {WAIT_LOG_NAME}"
+    )
 
 
 def test_a_first_pass_slot_writes_nothing(monkeypatch: pytest.MonkeyPatch, lock_dir: Path, tmp_path: Path) -> None:
@@ -1635,27 +1691,34 @@ def test_two_run_processes_contending_for_one_slot_leave_one_wait_record(lock_di
         PYTHON_PROGRAM_FLAG,
         PASS_PROGRAM,
     ]
-    with _spawned(
-        args=holder_args, cwd=tmp_path, stdout_path=tmp_path / HOLDER_STDOUT_FILENAME, stderr_path=holder_stderr
-    ) as holder:
-        _wait_until(condition=lambda: started.exists() or holder.poll() is not None, what="the holder's command")
-        assert started.exists(), f"the holder exited {holder.poll()}: {_text(path=holder_stderr)}"
-        info = _info(lock_dir=lock_dir, index=0)
-        held = HELD_PART_TEMPLATE.format(
-            index=0, label=E2E_HOLDER_LABEL, pid=info[INFO_PID], since=info[INFO_STARTED_AT]
-        )
-        announce = ANNOUNCE_TEMPLATE.format(cap=1, holders=held, label=E2E_WAITER_LABEL)
+    try:
         with _spawned(
-            args=waiter_args, cwd=tmp_path, stdout_path=tmp_path / WAITER_STDOUT_FILENAME, stderr_path=waiter_stderr
-        ) as waiter:
-            _wait_until(
-                condition=lambda: announce in _text(path=waiter_stderr) or waiter.poll() is not None,
-                what="the waiter's announce line",
+            args=holder_args, cwd=tmp_path, stdout_path=tmp_path / HOLDER_STDOUT_FILENAME, stderr_path=holder_stderr
+        ) as holder:
+            _wait_until(condition=lambda: started.exists() or holder.poll() is not None, what="the holder's command")
+            assert started.exists(), f"the holder exited {holder.poll()}: {_text(path=holder_stderr)}"
+            info = _info(lock_dir=lock_dir, index=0)
+            held = HELD_PART_TEMPLATE.format(
+                index=0, label=E2E_HOLDER_LABEL, pid=info[INFO_PID], since=info[INFO_STARTED_AT]
             )
-            assert announce in _text(path=waiter_stderr), f"the waiter exited {waiter.poll()} without announcing"
-            release.touch()
-            waiter_exit = waiter.wait(timeout=CHILD_TIMEOUT_SECONDS)
-        holder_exit = holder.wait(timeout=CHILD_TIMEOUT_SECONDS)
+            announce = ANNOUNCE_TEMPLATE.format(cap=1, holders=held, label=E2E_WAITER_LABEL)
+            with _spawned(
+                args=waiter_args,
+                cwd=tmp_path,
+                stdout_path=tmp_path / WAITER_STDOUT_FILENAME,
+                stderr_path=waiter_stderr,
+            ) as waiter:
+                _wait_until(
+                    condition=lambda: announce in _text(path=waiter_stderr) or waiter.poll() is not None,
+                    what="the waiter's announce line",
+                )
+                assert announce in _text(path=waiter_stderr), f"the waiter exited {waiter.poll()} without announcing"
+                release.touch()
+                waiter_exit = waiter.wait(timeout=CHILD_TIMEOUT_SECONDS)
+            holder_exit = holder.wait(timeout=CHILD_TIMEOUT_SECONDS)
+    finally:
+        # Killing `run` does not reach the command it started: release it, so a failed assertion leaves no process.
+        release.touch()
     assert holder_exit == 0, _text(path=holder_stderr)
     assert waiter_exit == 0, _text(path=waiter_stderr)
     records = _wait_log_records(lock_dir=lock_dir)

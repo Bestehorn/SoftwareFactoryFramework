@@ -44,3 +44,21 @@
 **Evidence:** evidence/red/cap-file.txt (ValueError: invalid literal for int()), evidence/green/cap-file.txt (12 passed); suite_semaphore.py configured_cap.
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/suite_semaphore.py, src/payload/test/test_suite_semaphore.py, design.md (strftime called positionally: the stubs mypy checks reject format=)
+
+## DL-006 — 2026-12-23T08:38:22Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Apply every material VERIFY finding in one rework batch: `_Wait` becomes a plain slotted class, the wait-log lock close is guarded, `default_cap` and nine test calls pass keywords, the docstring oracle matches indented field lines only, the E2E test releases its grandchild in `finally`, and design D3 names `_poll_until_taken` / `_record_wait(*, wait, outcome)`.
+**Driver:** review/standards/verify-01.md B1, B2, C1; review/best-practice/verify-01.md C1, C2; review/security/verify-01.md C1; review/test-architect/verify-01.md C1.
+**Alternatives considered:** keep the dataclass (rejected: `@dataclass` resolves string annotations through sys.modules, so an unregistered loader breaks); leave the C findings to a later change (rejected: each is a few lines in files this change owns).
+**Evidence:** evidence/green/verify-rework.txt (32 passed, selftest 6 passed, 0 failed); `python -m pre_commit run mypy --hook-stage pre-push --all-files` Passed.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/suite_semaphore.py, src/payload/test/test_suite_semaphore.py, design.md
+
+## DL-007 — 2026-12-23T08:54:29Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Close the verifier's refutations R1-R6 with stronger oracles, no product change: a first refused pass that takes time on the fake clock and a `datetime` that follows that clock (R1, R2), an os proxy that refuses the log write (R3), the strict log-name pattern for warnings (R4), a reading-order check (R5), and the indented field-line oracle (R6).
+**Driver:** evidence/verify/refutation-report.md R1-R6 (surviving mutants M3-6, M3-52, M3-36, M3-32, M3-42, M3-49).
+**Alternatives considered:** none; each survivor named the missing oracle.
+**Evidence:** evidence/green/verify-rework.txt (32 passed, selftest 6 passed, 0 failed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_suite_semaphore.py

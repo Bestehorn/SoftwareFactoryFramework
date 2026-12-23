@@ -85,23 +85,24 @@ logger = logging.getLogger(name="suite_semaphore")
 
 ### D3 — Timing a wait (`SuiteSlot.acquire`, `SuiteSlot._record_wait`; brief 2)
 
-- `acquire` keeps its deadline, its loop, and the text and order of its announce and sleep calls (UB-3). The new
-  part: `waited_from: float | None` is set to the loop's `now` on the first iteration, which is when the first
-  refused pass returned. It is assigned right after `now = time.monotonic()`, before the deadline check, so a
-  `--timeout 0` wait records `timeout`.
-- The loop sits inside a `try`. Both handlers record under `if waited_from is not None`, then re-raise with a bare
-  `raise`:
+- Today's deadline, loop, and announce and sleep calls move unchanged, in text and order (UB-3), into
+  `_poll_until_taken(self, *, wait: _Wait) -> None`, which keeps `acquire` under the mccabe bound. `_Wait` is a plain
+  class with one slot, `started: float | None`. It is not a dataclass, because `@dataclass` resolves a string
+  annotation through `sys.modules` and would break a loader that executes the file unregistered. The loop sets
+  `wait.started` to its `now` on the first iteration, which is when the first refused pass returned. It is assigned
+  right after `now = time.monotonic()`, before the deadline check, so a `--timeout 0` wait records `timeout`.
+- `acquire` calls `_poll_until_taken` inside a `try`. Both handlers record, then re-raise with a bare `raise`:
   - `except SuiteSlotTimeout` records `OUTCOME_TIMEOUT`.
   - `except BaseException` records `OUTCOME_INTERRUPTED`. The expected case is a `KeyboardInterrupt` in `time.sleep`.
-- After the `try` statement and today's `self.index is None` check, `acquire` records `OUTCOME_ACQUIRED` when
-  `waited_from` is set, then returns the index. Outside the `try`, an interrupt during the log-lock retries of that
-  record cannot add a second record.
-- If the first pass takes a slot, `waited_from` stays unset, so no record and no file is written (AC-2.1). The same
-  holds when an exception escapes the first pass (AC-2.2).
-- `_record_wait(self, *, outcome: str, waited_from: float) -> None` builds `{FIELD_AT:
-  datetime.now(tz=timezone.utc).strftime(UTC_STAMP_FORMAT), FIELD_LABEL: self.label, FIELD_WAITED_SECONDS:
-  time.monotonic() - waited_from, FIELD_OUTCOME: outcome, FIELD_PID: os.getpid()}` and calls
-  `_append_wait_record(lock_dir=self.lock_dir, record=...)`.
+- After the `try` statement and today's `self.index is None` check, `acquire` records `OUTCOME_ACQUIRED`, then
+  returns the index. Outside the `try`, an interrupt during the log-lock retries of that record cannot add a second
+  record.
+- `_record_wait(self, *, wait: _Wait, outcome: str) -> None` returns at once while `wait.started` is None. So a
+  first-pass slot writes no record and no file (AC-2.1), and neither does an exception that escapes the first pass
+  (AC-2.2). Otherwise it builds `{FIELD_AT: datetime.now(tz=timezone.utc).strftime(UTC_STAMP_FORMAT), FIELD_LABEL:
+  self.label, FIELD_WAITED_SECONDS: time.monotonic() - wait.started, FIELD_OUTCOME: outcome, FIELD_PID:
+  os.getpid()}` and calls `_append_wait_record(lock_dir=self.lock_dir, record=...)`. The log-lock retries are
+  `_take_log_lock(*, fd)`.
 - `try_acquire`, `release`, `__enter__` and `__exit__` write nothing new. A direct call to `try_acquire` is one pass,
   never a wait.
 
