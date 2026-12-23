@@ -132,3 +132,12 @@
 **Evidence:** evidence/verify/verifier-report.md § 2 and § Refutations.
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_framework_settings.py, src/payload/test/test_gitlab_wrapper_compat.py, src/payload/test/test_merge_steward.py
+
+## DL-016 — 2026-12-23T17:32:44Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Reject the proof (PROOF_GATE cycle 2 of 3) on R12 alone: the retry tests record each pause and assert the growing sequence; no production change.
+**Driver:** adversarial-verifier REFUTED R12: time.sleep in _replace replaced by pass stayed green; R1–R11 and 7 of 8 rework mutants killed.
+**Alternatives considered:** Accept the pause as untestable timing: rejected, the pause is the fix's substance (BP4-B1 asked for a retry with delay).
+**Evidence:** evidence/verify/verifier-report-2.md § R12; evidence/red/verify-r12.txt (2 failed on the mutant); evidence/green/verify-r12.txt (110 passed).
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_framework_settings.py

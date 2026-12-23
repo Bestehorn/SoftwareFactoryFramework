@@ -142,9 +142,11 @@ ATTRIBUTE_MKSTEMP = "mkstemp"
 ATTRIBUTE_READ_BYTES = "read_bytes"
 ATTRIBUTE_OPEN = "open"
 # A replace that Windows refuses while another process holds the target open (CPython issue 90161): how often it is
-# refused before it succeeds, how often the accessor tries it in all, and the text of the refusal.
+# refused before it succeeds, how often the accessor tries it in all, the pause before try n + 1 (n times this many
+# seconds), and the text of the refusal.
 TRANSIENT_REFUSALS = 2
 REPLACE_ATTEMPTS = 5
+REPLACE_PAUSE_SECONDS = 0.05
 REPLACE_REFUSED = "the target is open in another process"
 # Inputs `json.loads` and `int` refuse with ValueError or RecursionError rather than a JSONDecodeError: more digits
 # than the interpreter's default limit of 4300, and nesting deeper than its recursion limit.
@@ -1425,47 +1427,62 @@ def test_set_replaces_the_file_atomically_and_runs_no_git(tmp_path: Path) -> Non
     assert read_json(path=project) == nested(pairs={KEY_MERGE: MODE_STEWARD, KEY_TRUNK: BRANCH_DEVELOP})
 
 
-def refusing_replace(*, monkeypatch: pytest.MonkeyPatch, refusals: int) -> List[int]:
+class ReplaceRecord:
+    """What the patched `os.replace` and `time.sleep` saw: the number of each replace call, and each pause asked for."""
+
+    def __init__(self) -> None:
+        self.calls: List[int] = []
+        self.pauses: List[float] = []
+
+
+def refusing_replace(*, monkeypatch: pytest.MonkeyPatch, refusals: int) -> ReplaceRecord:
     """Make `os.replace` raise PermissionError, as Windows does while another process holds the target open, for its
-    first `refusals` calls, then delegate; `time.sleep` returns at once. The list counts the calls."""
+    first `refusals` calls, then delegate; `time.sleep` records the pause and returns at once."""
     original_replace = os.replace
-    calls: List[int] = []
+    record = ReplaceRecord()
 
     def fake_replace(*args: Any, **kwargs: Any) -> None:
-        calls.append(len(calls) + 1)
-        if len(calls) <= refusals:
+        record.calls.append(len(record.calls) + 1)
+        if len(record.calls) <= refusals:
             raise PermissionError(REPLACE_REFUSED)
         original_replace(*args, **kwargs)
 
     monkeypatch.setattr(target=os, name=ATTRIBUTE_REPLACE, value=fake_replace)
-    monkeypatch.setattr(target=time, name=ATTRIBUTE_SLEEP, value=lambda seconds: None)
-    return calls
+    monkeypatch.setattr(target=time, name=ATTRIBUTE_SLEEP, value=record.pauses.append)
+    return record
+
+
+def growing_pauses(*, count: int) -> List[float]:
+    """The pauses before tries 2 to `count + 1`: each one `REPLACE_PAUSE_SECONDS` longer than the one before."""
+    return [REPLACE_PAUSE_SECONDS * attempt for attempt in range(1, count + 1)]
 
 
 def test_set_retries_a_transient_replace_refusal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-3.3, AC-3.6 on Windows: a replace refused while another process holds the target open is tried again; the
-    value lands and no temporary file is left."""
+    """AC-3.3, AC-3.6 on Windows: a replace refused while another process holds the target open is tried again after a
+    growing pause; the value lands and no temporary file is left."""
     accessor = load_accessor()
     project = tmp_path / PROJECT_FILE
     write_json(path=project, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
-    calls = refusing_replace(monkeypatch=monkeypatch, refusals=TRANSIENT_REFUSALS)
+    record = refusing_replace(monkeypatch=monkeypatch, refusals=TRANSIENT_REFUSALS)
     accessor.set_value(root=tmp_path, key=KEY_TRUNK, text=BRANCH_DEVELOP)
-    assert len(calls) == TRANSIENT_REFUSALS + 1, calls
+    assert len(record.calls) == TRANSIENT_REFUSALS + 1, record.calls
+    assert record.pauses == pytest.approx(growing_pauses(count=TRANSIENT_REFUSALS)), record.pauses
     assert read_json(path=project) == nested(pairs={KEY_MERGE: MODE_STEWARD, KEY_TRUNK: BRANCH_DEVELOP})
     assert sorted(path.name for path in project.parent.iterdir()) == [project.name]
 
 
 def test_set_reports_a_lasting_replace_refusal(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """AC-3.6: a replace refused on every attempt is a settings error naming the file; the target keeps its bytes and
-    no temporary file is left."""
+    """AC-3.6: a replace refused on every attempt, with a growing pause between attempts, is a settings error naming the
+    file; the target keeps its bytes and no temporary file is left."""
     accessor = load_accessor()
     project = tmp_path / PROJECT_FILE
     write_json(path=project, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
     before = project.read_bytes()
-    calls = refusing_replace(monkeypatch=monkeypatch, refusals=REPLACE_ATTEMPTS)
+    record = refusing_replace(monkeypatch=monkeypatch, refusals=REPLACE_ATTEMPTS)
     with pytest.raises(accessor.SettingsError) as raised:
         accessor.set_value(root=tmp_path, key=KEY_TRUNK, text=BRANCH_DEVELOP)
-    assert len(calls) == REPLACE_ATTEMPTS, calls
+    assert len(record.calls) == REPLACE_ATTEMPTS, record.calls
+    assert record.pauses == pytest.approx(growing_pauses(count=REPLACE_ATTEMPTS - 1)), record.pauses
     assert PROJECT_FILE in str(raised.value) and REPLACE_REFUSED in str(raised.value), raised.value
     assert project.read_bytes() == before
     assert sorted(path.name for path in project.parent.iterdir()) == [project.name]

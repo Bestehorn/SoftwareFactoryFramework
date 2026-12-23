@@ -1,0 +1,35 @@
+# tasks: R12 red â€” mutant: time.sleep in framework_settings._replace replaced by pass (verifier-report-2 R12)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py::test_set_retries_a_transient_replace_refusal src/payload/test/test_framework_settings.py::test_set_reports_a_lasting_replace_refusal
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-91
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_________________ test_set_reports_a_lasting_replace_refusal __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1485: in test_set_reports_a_lasting_replace_refusal
+    assert record.pauses == pytest.approx(growing_pauses(count=REPLACE_ATTEMPTS - 1)), record.pauses
+E   AssertionError: []
+E   assert [] == approx([0.05 ....2 ± 2.0e-07])
+E     
+E     Impossible to compare lists with different sizes.
+E     Lengths: 4 and 0
+________________ test_set_retries_a_transient_replace_refusal _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1469: in test_set_retries_a_transient_replace_refusal
+    assert record.pauses == pytest.approx(growing_pauses(count=TRANSIENT_REFUSALS)), record.pauses
+E   AssertionError: []
+E   assert [] == approx([0.05 ....1 ± 1.0e-07])
+E     
+E     Impossible to compare lists with different sizes.
+E     Lengths: 2 and 0
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_set_reports_a_lasting_replace_refusal
+FAILED src/payload/test/test_framework_settings.py::test_set_retries_a_transient_replace_refusal
+============================== 2 failed in 4.33s ==============================
+exit=1
