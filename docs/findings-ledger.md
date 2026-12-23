@@ -143,3 +143,6 @@ deleted from git; what changes is what a session loads.
 | 2026-12-23 | kiro hooks | python3-only macOS/Linux host runs no Kiro gate: no per-host layer | .claude/specs/issue-96-python3-only-hosts/decisions/decision-log.md DL-003 | deferred: #96 AC-1; setup-kiro.txt stops that install | open |
 | 2026-12-23 | gitlab claim | issue start: name-taken create + unreadable re-read raises the create error; GitHub twin fixed | #96 DL-010; gitlab_api/commands/issue.py _acquire | not observed on GitLab | open |
 | 2026-12-23 | hooks atomic writes | write_json_atomic, gate_scoped_temp: one os.replace try (Windows refusal) | issue 91 DL-014 | no failure seen there | open |
+| 2026-12-23 | orchestrator landing check | merge-base --is-ancestor <sha> origin/<main> uses a short name a tag can override | #92 design Residuals; SE1-1 | outside #92's ask; not observed | open |
+| 2026-12-23 | hooklib refs_fingerprint | with reftable refs a fetch leaves the fingerprint unchanged, so the freshness cache can hide a release | #92 design Residuals; BP1-6 | pre-existing; no reftable clone observed | open |
+| 2026-12-23 | hooklib framework_follow_lines | the printed fast-forward carries the trunk ref unquoted; a ref with shell characters is not refused | #92 design Residuals | refs come from local remote config; not observed | open |
