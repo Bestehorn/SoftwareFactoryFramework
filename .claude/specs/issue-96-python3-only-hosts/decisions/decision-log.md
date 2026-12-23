@@ -43,3 +43,19 @@ shim script per OS in `.kiro/hooks-bin/` — a shell script in the hook path and
 `args`).
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-004 — 2026-12-23T03:43:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design iteration 01 resolved: the per-host record and its checks target the local settings file Claude
+Code reads (the main checkout's in a macOS/Linux linked worktree); the Store-alias predicate stays today's; the Kiro
+text drops the claim that a failing `preToolUse` blocks, and DL-003 stands on agent scoping alone.
+**Driver:** review/best-practice/iteration-01.md#B1 #B2, review/spec-review/iteration-01.md#B1 #C4,
+review/devops/iteration-01.md#C1.
+**Alternatives considered:** spec-review B1's "act on the checkout the command runs in" — on macOS/Linux a worktree's
+own local file is not the one Claude Code reads, so a record written there starts nothing; best-practice B1's
+install-manager refinement of the alias test — downgraded to a residual: it changes `selftest`'s verdict on a host
+kind no evidence here covers, and today's `selftest` already fails on that host, so the change adds no regression.
+**Evidence:** code.claude.com/docs/en/settings ("In a worktree, it uses the file at the main checkout's root");
+`src/hooks/hooks.py` `_probe_interpreter`; kiro.dev/docs/cli/2x-reference ("Other exit codes: Hook failed").
+**Supersedes:** DL-003 (its blocking claim only)
+**Artifacts touched:** requirements.md, design.md
