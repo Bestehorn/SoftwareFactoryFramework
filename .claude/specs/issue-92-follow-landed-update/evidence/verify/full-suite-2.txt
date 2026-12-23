@@ -1,0 +1,58 @@
+# Whole-suite verdict, re-verification 2 — CI run 51454775637 for fa8e07fc9deb5388f86a20cebdacfaa154f7bb09  # pragma: allowlist secret
+# Commands (main checkout, venv): github_wrapper.py ci runs --sha <sha>; wait-run 51454775637 --timeout-seconds 540;
+# get-run 51454775637; get-jobs 51454775637; ci grep 'passed|failed|skipped|xfail|error' 51454775637 --max-hits 50;
+# ci grep 'hooklib.py|gate_reinject.py|test_framework_follow' 51454775637 --max-hits 50
+
+## ci runs --sha
+"id": 51454775637, "workflow": "ci", "branch": "issue-92-follow-landed-update",
+"head_sha": "fa8e07fc9deb5388f86a20cebdacfaa154f7bb09", "event": "pull_request", "status": "in_progress"  # pragma: allowlist secret
+
+## wait-run 51454775637 --timeout-seconds 540 (exit 0)
+{"run_id": 51454775637, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51454775637"}
+
+## get-run 51454775637
+"head_branch": "issue-92-follow-landed-update",
+"head_sha": "fa8e07fc9deb5388f86a20cebdacfaa154f7bb09",  # pragma: allowlist secret
+"run_number": 195, "event": "pull_request", "status": "completed", "conclusion": "success",
+"pull_requests": [{"number": 152, "head": {"sha": "fa8e07fc9deb5388f86a20cebdacfaa154f7bb09"}, "base": {"ref": "main", "sha": "222cbef9f246791c26a5261444e08b73d4a49813"}}]  # pragma: allowlist secret
+Worktree HEAD (git rev-parse HEAD in .claude/worktrees/issue-92): fa8e07fc9deb5388f86a20cebdacfaa154f7bb09  # pragma: allowlist secret
+
+## get-jobs 51454775637
+159004925645   completed    success      forge-gitlab
+159004926117   completed    success      verify (types)
+159004926134   completed    success      verify (lint)
+159004926340   completed    success      verify (security)
+159004926432   completed    success      verify (tests)
+159004926466   completed    success      forge
+159007453585   completed    success      report
+
+## ci grep 'passed|failed|skipped|xfail|error' — the verdict lines
+forge-gitlab     line 477: ======================== 34 passed in 156.28s (0:02:36) ========================
+verify (types)   line 405: CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (lint)    line 396: All checks passed!
+verify (lint)    line 404: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (security) line 528: 	Total lines skipped (#nosec): 0
+verify (security) line 542: Files skipped (0):
+verify (security) line 549: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (tests)   line 396: run_tests: /opt/hostedtoolcache/Python/3.10.22/x64/bin/python -m pytest -ra --tb=short --continue-on-collection-errors -n auto --cov=src --cov-report=term-missing --cov-fail-under=80 --junitxml=reports/junit.xml
+verify (tests)   line 780: ======================= 6611 passed in 167.21s (0:02:47) =======================
+verify (tests)   line 798: 1055 passed in 6.75s
+verify (tests)   line 803: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+forge            line 485: ======================== 34 passed in 117.42s (0:01:57) ========================
+report           line 223: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+(No hit for "failed" other than "0 failed"; no "xfail" hit; no "skipped" other than "0 skipped" / "(0)" / the bandit nosec tally.)
+
+## ci grep 'hooklib.py|gate_reinject.py|test_framework_follow' — the term-missing rows (verify (tests))
+line 512: src/hooks/gate_reinject.py                                                     87      0   100%
+line 519: src/hooks/hooklib.py                                                         1210     69    94%   254-255, 257, 265, 392, 490-491, 493, 514, 540, 560-561, 612, 645, 657, 681-682, 793, 796, 802-803, 865, 953, 964-965, 987-988, 997-998, 1413-1414, 1431-1432, 1456-1457, 1463-1464, 1469, 1474-1475, 1486-1487, 1489, 1495, 1500, 1522, 1552, 1560-1565, 1590, 1595, 1598-1599, 1601, 1614, 1617, 1623, 1681, 1746, 1774-1775, 1843-1844, 1988-1989, 2052
+line 529: src/hooks/tests/test_framework_follow.py                                     1175      3    99%   519, 522, 623
+line 530: src/hooks/tests/test_framework_follow_e2e.py                                  354      0   100%
+
+## The same rows of the previous run 51439914862 (evidence/verify/full-suite.txt, a048f2f)
+src/hooks/gate_reinject.py   87  6  93%   225-233
+src/hooks/hooklib.py       1210 85  93%   254-255, 257, 265, 392, 490-491, 493, 514, 540, 560-561, 612, 645, 657, 681-682, 730-731, 793, 796, 802-803, 822, 865, 877-878, 953, 964-965, 987-988, 997-998, 1042, 1044, 1046, 1078-1079, 1195-1196, 1202, 1205-1206, 1373, 1413-1414, 1431-1432, 1456-1457, 1463-1464, 1469, 1474-1475, 1486-1487, 1489, 1495, 1500, 1522, 1552, 1560-1565, 1590, 1595, 1598-1599, 1601, 1614, 1617, 1623, 1681, 1746, 1774-1775, 1843-1844, 1988-1989, 2052
+Difference: the 16 lines 730-731, 822, 877-878, 1042, 1044, 1046, 1078-1079, 1195-1196, 1202, 1205-1206, 1373 (R1-R4, R5 hooklib)
+left the missed list (85 - 16 = 69); gate_reinject 225-233 (R5) left it. No line joined it. The rework changed hooklib only
+line for line (465, 634, 636, 1136), so these line numbers name the same statements in both runs.
+
+VERDICT: GREEN — run 51454775637 success, 7 of 7 jobs success, head_sha equals the worktree HEAD.

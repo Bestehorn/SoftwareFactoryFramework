@@ -1,0 +1,622 @@
+# rework rows: -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+
+===== BASELINE before the mutants (unmutated fa8e07f) =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+..............................                                           [100%]
+============================= 30 passed in 40.99s =============================
+exit=0
+
+===== MUTANT R1-a _git_bytes catches SubprocessError only (an OSError escapes) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+........F..........FF.........                                           [100%]
+================================== FAILURES ===================================
+_ test_an_object_the_batch_does_not_answer_reads_as_absent[cat-file-cannot-run] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1095: in test_an_object_the_batch_does_not_answer_reads_as_absent
+    short = stale_of(checkout=checkout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:471: in stale_of
+    return lib.framework_stale(
+src\hooks\hooklib.py:872: in framework_stale
+    status, output = _git_bytes(
+src\hooks\hooklib.py:722: in _git_bytes
+    completed = subprocess.run(  # nosec B603 B607  # git, fixed argv, no shell
+src\hooks\tests\test_framework_follow.py:626: in recording
+    raise failure(argv=call.argv)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+_____ test_git_failing_to_start_or_to_finish_is_unchecked[git-not-found] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1578: in test_git_failing_to_start_or_to_finish_is_unchecked
+    lib._git_bytes(args=argv, cwd=checkout.root)
+src\hooks\hooklib.py:722: in _git_bytes
+    completed = subprocess.run(  # nosec B603 B607  # git, fixed argv, no shell
+src\hooks\tests\test_framework_follow.py:626: in recording
+    raise failure(argv=call.argv)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+___ test_git_failing_to_start_or_to_finish_is_unchecked[git-cannot-execute] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1578: in test_git_failing_to_start_or_to_finish_is_unchecked
+    lib._git_bytes(args=argv, cwd=checkout.root)
+src\hooks\hooklib.py:722: in _git_bytes
+    completed = subprocess.run(  # nosec B603 B607  # git, fixed argv, no shell
+src\hooks\tests\test_framework_follow.py:626: in recording
+    raise failure(argv=call.argv)
+E   OSError: [Errno 8] Exec format error: 'git'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_an_object_the_batch_does_not_answer_reads_as_absent[cat-file-cannot-run]
+FAILED src\hooks\tests\test_framework_follow.py::test_git_failing_to_start_or_to_finish_is_unchecked[git-not-found]
+FAILED src\hooks\tests\test_framework_follow.py::test_git_failing_to_start_or_to_finish_is_unchecked[git-cannot-execute]
+======================== 3 failed, 27 passed in 40.17s ========================
+exit=1
+
+===== MUTANT R1-b _git_bytes catches OSError only (a timeout escapes) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+......................F.......                                           [100%]
+================================== FAILURES ===================================
+_____ test_git_failing_to_start_or_to_finish_is_unchecked[git-times-out] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1578: in test_git_failing_to_start_or_to_finish_is_unchecked
+    lib._git_bytes(args=argv, cwd=checkout.root)
+src\hooks\hooklib.py:722: in _git_bytes
+    completed = subprocess.run(  # nosec B603 B607  # git, fixed argv, no shell
+src\hooks\tests\test_framework_follow.py:626: in recording
+    raise failure(argv=call.argv)
+E   subprocess.TimeoutExpired: Command '['git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main']' timed out after 10.0 seconds
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_git_failing_to_start_or_to_finish_is_unchecked[git-times-out]
+======================== 1 failed, 29 passed in 39.61s ========================
+exit=1
+
+===== MUTANT R1-c _git_bytes raises GitCallError from None, not from the original error (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+...................FF.F.......                                           [100%]
+================================== FAILURES ===================================
+_____ test_git_failing_to_start_or_to_finish_is_unchecked[git-not-found] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1580: in test_git_failing_to_start_or_to_finish_is_unchecked
+    assert type(raised.value.__cause__) is type(failure(argv=(GIT, *argv))), "raised from the original error"
+E   AssertionError: raised from the original error
+E   assert <class 'NoneType'> is <class 'FileNotFoundError'>
+E    +  where <class 'NoneType'> = type(None)
+E    +    where None = GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: [Errno 2] No such file or directory: 'git'").__cause__
+E    +      where GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: [Errno 2] No such file or directory: 'git'") = <ExceptionInfo GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: [Errno 2] No such file or directory: 'git'") tblen=2>.value
+E    +  and   <class 'FileNotFoundError'> = type(FileNotFoundError(2, 'No such file or directory'))
+E    +    where FileNotFoundError(2, 'No such file or directory') = <function git_not_found at 0x00000226CE51D590>(argv=('git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main'))
+___ test_git_failing_to_start_or_to_finish_is_unchecked[git-cannot-execute] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1580: in test_git_failing_to_start_or_to_finish_is_unchecked
+    assert type(raised.value.__cause__) is type(failure(argv=(GIT, *argv))), "raised from the original error"
+E   AssertionError: raised from the original error
+E   assert <class 'NoneType'> is <class 'OSError'>
+E    +  where <class 'NoneType'> = type(None)
+E    +    where None = GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: [Errno 8] Exec format error: 'git'").__cause__
+E    +      where GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: [Errno 8] Exec format error: 'git'") = <ExceptionInfo GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: [Errno 8] Exec format error: 'git'") tblen=2>.value
+E    +  and   <class 'OSError'> = type(OSError(8, 'Exec format error'))
+E    +    where OSError(8, 'Exec format error') = <function git_cannot_execute at 0x00000223CF68D6F0>(argv=('git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main'))
+_____ test_git_failing_to_start_or_to_finish_is_unchecked[git-times-out] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1580: in test_git_failing_to_start_or_to_finish_is_unchecked
+    assert type(raised.value.__cause__) is type(failure(argv=(GIT, *argv))), "raised from the original error"
+E   AssertionError: raised from the original error
+E   assert <class 'NoneType'> is <class 'subprocess.TimeoutExpired'>
+E    +  where <class 'NoneType'> = type(None)
+E    +    where None = GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: Command '['git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main']' timed out after 10.0 seconds").__cause__
+E    +      where GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: Command '['git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main']' timed out after 10.0 seconds") = <ExceptionInfo GitCallError("git merge-base --is-ancestor HEAD refs/remotes/origin/main could not run: Command '['git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main']' timed out after 10.0 seconds") tblen=2>.value
+E    +  and   <class 'subprocess.TimeoutExpired'> = type(TimeoutExpired())
+E    +    where TimeoutExpired() = <function git_times_out at 0x00000226CE51D850>(argv=('git', 'merge-base', '--is-ancestor', 'HEAD', 'refs/remotes/origin/main'))
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_git_failing_to_start_or_to_finish_is_unchecked[git-not-found]
+FAILED src\hooks\tests\test_framework_follow.py::test_git_failing_to_start_or_to_finish_is_unchecked[git-cannot-execute]
+FAILED src\hooks\tests\test_framework_follow.py::test_git_failing_to_start_or_to_finish_is_unchecked[git-times-out]
+======================== 3 failed, 27 passed in 33.82s ========================
+exit=1
+
+===== MUTANT R2-a _batch_answers raises on short output instead of stopping (line 822) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+.......F..F.F.................                                           [100%]
+================================== FAILURES ===================================
+_ test_an_object_the_batch_does_not_answer_reads_as_absent[cat-file-cannot-run] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1095: in test_an_object_the_batch_does_not_answer_reads_as_absent
+    short = stale_of(checkout=checkout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:471: in stale_of
+    return lib.framework_stale(
+src\hooks\hooklib.py:879: in framework_stale
+    answers = _batch_answers(output=output if status == 0 else b"", count=len(names))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:822: in _batch_answers
+    raise ValueError('short batch')
+E   ValueError: short batch
+_ test_an_object_the_batch_does_not_answer_reads_as_absent[cut-inside-the-first-header] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1095: in test_an_object_the_batch_does_not_answer_reads_as_absent
+    short = stale_of(checkout=checkout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:471: in stale_of
+    return lib.framework_stale(
+src\hooks\hooklib.py:879: in framework_stale
+    answers = _batch_answers(output=output if status == 0 else b"", count=len(names))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:822: in _batch_answers
+    raise ValueError('short batch')
+E   ValueError: short batch
+_ test_an_object_the_batch_does_not_answer_reads_as_absent[cut-inside-the-marker-header] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1095: in test_an_object_the_batch_does_not_answer_reads_as_absent
+    short = stale_of(checkout=checkout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:471: in stale_of
+    return lib.framework_stale(
+src\hooks\hooklib.py:879: in framework_stale
+    answers = _batch_answers(output=output if status == 0 else b"", count=len(names))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:822: in _batch_answers
+    raise ValueError('short batch')
+E   ValueError: short batch
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_an_object_the_batch_does_not_answer_reads_as_absent[cat-file-cannot-run]
+FAILED src\hooks\tests\test_framework_follow.py::test_an_object_the_batch_does_not_answer_reads_as_absent[cut-inside-the-first-header]
+FAILED src\hooks\tests\test_framework_follow.py::test_an_object_the_batch_does_not_answer_reads_as_absent[cut-inside-the-marker-header]
+======================== 3 failed, 27 passed in 35.81s ========================
+exit=1
+
+===== MUTANT R2-b framework_stale re-raises a cat-file call that cannot run (lines 877-878) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+........F.....................                                           [100%]
+================================== FAILURES ===================================
+_ test_an_object_the_batch_does_not_answer_reads_as_absent[cat-file-cannot-run] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:626: in recording
+    raise failure(argv=call.argv)
+E   FileNotFoundError: [Errno 2] No such file or directory: 'git'
+
+The above exception was the direct cause of the following exception:
+src\hooks\tests\test_framework_follow.py:1095: in test_an_object_the_batch_does_not_answer_reads_as_absent
+    short = stale_of(checkout=checkout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:471: in stale_of
+    return lib.framework_stale(
+src\hooks\hooklib.py:872: in framework_stale
+    status, output = _git_bytes(
+src\hooks\hooklib.py:731: in _git_bytes
+    raise GitCallError(
+E   hooklib.GitCallError: git cat-file --batch could not run: [Errno 2] No such file or directory: 'git'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_an_object_the_batch_does_not_answer_reads_as_absent[cat-file-cannot-run]
+======================== 1 failed, 29 passed in 33.32s ========================
+exit=1
+
+===== MUTANT R3-a _cached_answer accepts a result without exactly the six fields (line 1042) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+......................F..F....                                           [100%]
+================================== FAILURES ===================================
+_____ test_a_malformed_cache_entry_misses_and_is_rewritten[seven-fields] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1872: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    assert len(recorder.calls) > reached, f"the {case.name} entry misses: the check runs again"
+E   AssertionError: the seven-fields entry misses: the check runs again
+E   assert 3 > 3
+E    +  where 3 = len([RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')])
+E    +    where [RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')] = <test_framework_follow.GitRecorder object at 0x0000017486398CD0>.calls
+______ test_a_malformed_cache_entry_misses_and_is_rewritten[five-fields] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1871: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    answer = cached()
+             ^^^^^^^^
+src\hooks\tests\test_framework_follow.py:1863: in cached
+    return lib.framework_stale_cached(project_dir=root, local_version=version, host=lib.CLAUDE, cache_dir=cache_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:1080: in framework_stale_cached
+    hit, answer = _cached_answer(entry=entry, key=key)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:1043: in _cached_answer
+    if not all(isinstance(result[name], str) for name in STALE_TEXT_FIELDS):
+           ^^^
+src\hooks\hooklib.py:1043: in <genexpr>
+    if not all(isinstance(result[name], str) for name in STALE_TEXT_FIELDS):
+                          ^^^^^^^^^^^^
+E   KeyError: 'local_tag'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[seven-fields]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[five-fields]
+======================== 2 failed, 28 passed in 30.35s ========================
+exit=1
+
+===== MUTANT R3-b _cached_answer accepts a text field that is not a string (line 1044) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+........................F.....                                           [100%]
+================================== FAILURES ===================================
+___ test_a_malformed_cache_entry_misses_and_is_rewritten[ref-not-a-string] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1872: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    assert len(recorder.calls) > reached, f"the {case.name} entry misses: the check runs again"
+E   AssertionError: the ref-not-a-string entry misses: the check runs again
+E   assert 3 > 3
+E    +  where 3 = len([RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')])
+E    +    where [RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')] = <test_framework_follow.GitRecorder object at 0x000001FBD1648CD0>.calls
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[ref-not-a-string]
+======================== 1 failed, 29 passed in 31.03s ========================
+exit=1
+
+===== MUTANT R3-c _cached_answer accepts a contract_change that is not a boolean (line 1046) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+..........................FF..                                           [100%]
+================================== FAILURES ===================================
+_ test_a_malformed_cache_entry_misses_and_is_rewritten[contract-change-a-number] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1872: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    assert len(recorder.calls) > reached, f"the {case.name} entry misses: the check runs again"
+E   AssertionError: the contract-change-a-number entry misses: the check runs again
+E   assert 3 > 3
+E    +  where 3 = len([RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')])
+E    +    where [RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')] = <test_framework_follow.GitRecorder object at 0x0000021E4BDFBDF0>.calls
+_ test_a_malformed_cache_entry_misses_and_is_rewritten[contract-change-a-string] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1872: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    assert len(recorder.calls) > reached, f"the {case.name} entry misses: the check runs again"
+E   AssertionError: the contract-change-a-string entry misses: the check runs again
+E   assert 3 > 3
+E    +  where 3 = len([RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')])
+E    +    where [RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')] = <test_framework_follow.GitRecorder object at 0x00000232DACECB00>.calls
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[contract-change-a-number]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[contract-change-a-string]
+======================== 2 failed, 28 passed in 30.48s ========================
+exit=1
+
+===== MUTANT R3-c2 _cached_answer accepts an int contract_change (bool or int) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+..........................F...                                           [100%]
+================================== FAILURES ===================================
+_ test_a_malformed_cache_entry_misses_and_is_rewritten[contract-change-a-number] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1872: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    assert len(recorder.calls) > reached, f"the {case.name} entry misses: the check runs again"
+E   AssertionError: the contract-change-a-number entry misses: the check runs again
+E   assert 3 > 3
+E    +  where 3 = len([RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')])
+E    +    where [RecordedCall(argv=('git', 'rev-parse', '--git-dir'), stdin=''), RecordedCall(argv=('git', 'for-each-ref', '--format=%... stdin='refs/remotes/origin/main:.claude/hooks/CONTRACT_VERSION\nrefs/remotes/origin/main:.claude/FRAMEWORK_COMMIT\n')] = <test_framework_follow.GitRecorder object at 0x000001DB57C8BDF0>.calls
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[contract-change-a-number]
+======================== 1 failed, 29 passed in 30.06s ========================
+exit=1
+
+===== MUTANT R3-d framework_stale_cached re-raises a cache file that is not JSON (lines 1078-1079) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+............................F.                                           [100%]
+================================== FAILURES ===================================
+_______ test_a_malformed_cache_entry_misses_and_is_rewritten[not-json] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1871: in test_a_malformed_cache_entry_misses_and_is_rewritten
+    answer = cached()
+             ^^^^^^^^
+src\hooks\tests\test_framework_follow.py:1863: in cached
+    return lib.framework_stale_cached(project_dir=root, local_version=version, host=lib.CLAUDE, cache_dir=cache_dir)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\hooklib.py:1077: in framework_stale_cached
+    entry = json.loads(s=read_text(path=cache) or "{}")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\decoder.py:361: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 3 (char 2)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_malformed_cache_entry_misses_and_is_rewritten[not-json]
+======================== 1 failed, 29 passed in 31.49s ========================
+exit=1
+
+===== MUTANT R4-a _mtime counts an unreadable mtime as now (lines 1195-1196) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+.....F........................                                           [100%]
+================================== FAILURES ===================================
+_ test_a_sign_of_life_that_cannot_be_read_counts_as_absent[resume-state-mtime-unreadable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1338: in test_a_sign_of_life_that_cannot_be_read_counts_as_absent
+    assert lib.live_unparked_runs(project_dir=tree.root, session=SID, now=now) == case.expected
+E   AssertionError: assert ('feed5678',) == ()
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_sign_of_life_that_cannot_be_read_counts_as_absent[resume-state-mtime-unreadable]
+======================== 1 failed, 29 passed in 30.89s ========================
+exit=1
+
+===== MUTANT R4-b _heartbeat_time counts an absent or non-string heartbeat as now (line 1202) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+.FF...........................                                           [100%]
+================================== FAILURES ===================================
+_ test_a_sign_of_life_that_cannot_be_read_counts_as_absent[heartbeat-absent] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1338: in test_a_sign_of_life_that_cannot_be_read_counts_as_absent
+    assert lib.live_unparked_runs(project_dir=tree.root, session=SID, now=now) == case.expected
+E   AssertionError: assert ('feed5678',) == ()
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_sign_of_life_that_cannot_be_read_counts_as_absent[heartbeat-not-a-string] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1338: in test_a_sign_of_life_that_cannot_be_read_counts_as_absent
+    assert lib.live_unparked_runs(project_dir=tree.root, session=SID, now=now) == case.expected
+E   AssertionError: assert ('feed5678',) == ()
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_sign_of_life_that_cannot_be_read_counts_as_absent[heartbeat-absent]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_sign_of_life_that_cannot_be_read_counts_as_absent[heartbeat-not-a-string]
+======================== 2 failed, 28 passed in 33.43s ========================
+exit=1
+
+===== MUTANT R4-c _heartbeat_time counts an unparseable heartbeat as now (lines 1205-1206) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+...F..........................                                           [100%]
+================================== FAILURES ===================================
+_ test_a_sign_of_life_that_cannot_be_read_counts_as_absent[heartbeat-unparseable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1338: in test_a_sign_of_life_that_cannot_be_read_counts_as_absent
+    assert lib.live_unparked_runs(project_dir=tree.root, session=SID, now=now) == case.expected
+E   AssertionError: assert ('feed5678',) == ()
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mfeed5678[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_sign_of_life_that_cannot_be_read_counts_as_absent[heartbeat-unparseable]
+======================== 1 failed, 29 passed in 30.84s ========================
+exit=1
+
+===== MUTANT R5-a gate_reinject UNREGISTERED_SINGLETON line drops {framework.log} (line 236) (src/hooks/gate_reinject.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+.............................F                                           [100%]
+================================== FAILURES ===================================
+________ test_a_recorded_single_run_spec_logs_the_verdict_and_the_key _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:2171: in test_a_recorded_single_run_spec_logs_the_verdict_and_the_key
+    assert [detail for detail in singleton if verdict_logged in detail] != [], f"{verdict_logged!r} in {singleton}"
+E   AssertionError: 'framework=FOLLOW trunk=v2026.12.21.10' in ['session=abcd1234 spec_state=D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-751\\popen-gw1\\test_a_recorded_single_run_spe0\\machine\\.claude\\agent-state\\spec-conductor\\workflow_state.md']
+E   assert [] != []
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_recorded_single_run_spec_logs_the_verdict_and_the_key
+======================== 1 failed, 29 passed in 31.56s ========================
+exit=1
+
+===== MUTANT R5-b framework_follow_lines answers no lines for an unknown verdict (line 1373) (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+.....................F........                                           [100%]
+================================== FAILURES ===================================
+____________________ test_an_unknown_verdict_has_no_words _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1654: in test_an_unknown_verdict_has_no_words
+    with pytest.raises(expected_exception=ValueError, match=re.escape(pattern=repr(UNKNOWN_VERDICT))):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_an_unknown_verdict_has_no_words
+======================== 1 failed, 29 passed in 30.25s ========================
+exit=1
+
+===== MUTANT W1-10 BLOCKED_PATH_LIMIT = 1 (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+..............F...............                                           [100%]
+================================== FAILURES ===================================
+_____ test_blocked_names_each_changed_touched_path[beyond-the-path-limit] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1429: in test_blocked_names_each_changed_touched_path
+    checkout, paths, more = BLOCKED_FIXTURES[case](root=tmp_path / "machine")
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_follow.py:1402: in blocked_beyond_the_path_limit
+    assert lib.BLOCKED_PATH_LIMIT == PATH_LIMIT, f"design D3 caps a BLOCKED verdict at {PATH_LIMIT} paths"
+E   AssertionError: design D3 caps a BLOCKED verdict at 10 paths
+E   assert 1 == 10
+E    +  where 1 = lib.BLOCKED_PATH_LIMIT
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_blocked_names_each_changed_touched_path[beyond-the-path-limit]
+======================== 1 failed, 29 passed in 32.86s ========================
+exit=1
+
+===== MUTANT SV1-1 the touched-paths diff argv without the trailing -- (src/hooks/hooklib.py); restored=True =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+................FFF...........                                           [100%]
+================================== FAILURES ===================================
+_ test_a_file_named_like_a_revision_leaves_the_verdict_follow[committed-HEAD] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1471: in test_a_file_named_like_a_revision_leaves_the_verdict_follow
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+E   AssertionError: a file at 'HEAD' the release does not touch leaves the verdict FOLLOW, not FollowVerdict(verdict='UNCHECKED', paths=(), more=0, runs=())
+E   assert ('UNCHECKED', (), 0) == ('FOLLOW', (), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mUNCHECKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-HEAD] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1471: in test_a_file_named_like_a_revision_leaves_the_verdict_follow
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+E   AssertionError: a file at 'HEAD' the release does not touch leaves the verdict FOLLOW, not FollowVerdict(verdict='UNCHECKED', paths=(), more=0, runs=())
+E   assert ('UNCHECKED', (), 0) == ('FOLLOW', (), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mUNCHECKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-at-the-trunk-ref-path] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:1471: in test_a_file_named_like_a_revision_leaves_the_verdict_follow
+    assert (verdict.verdict, verdict.paths, verdict.more) == (lib.FOLLOW, (), 0), (
+E   AssertionError: a file at 'refs/remotes/origin/main' the release does not touch leaves the verdict FOLLOW, not FollowVerdict(verdict='UNCHECKED', paths=(), more=0, runs=())
+E   assert ('UNCHECKED', (), 0) == ('FOLLOW', (), 0)
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mUNCHECKED[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mFOLLOW[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_follow.py::test_a_file_named_like_a_revision_leaves_the_verdict_follow[committed-HEAD]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-HEAD]
+FAILED src\hooks\tests\test_framework_follow.py::test_a_file_named_like_a_revision_leaves_the_verdict_follow[untracked-at-the-trunk-ref-path]
+======================== 3 failed, 27 passed in 31.21s ========================
+exit=1
+
+===== RESTORED after the mutants (unmutated fa8e07f) =====
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_follow.py -k test_git_failing_to_start_or_to_finish_is_unchecked or test_an_object_the_batch_does_not_answer_reads_as_absent or test_a_malformed_cache_entry_misses_and_is_rewritten or test_a_sign_of_life_that_cannot_be_read_counts_as_absent or test_a_recorded_single_run_spec_logs_the_verdict_and_the_key or test_an_unknown_verdict_has_no_words or test_blocked_names_each_changed_touched_path or test_a_file_named_like_a_revision_leaves_the_verdict_follow
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue92-verify2-tree\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [30 items]
+
+..............................                                           [100%]
+============================= 30 passed in 32.74s =============================
+exit=0
+
+===== clone git status --porcelain --untracked-files=no =====
+[]
