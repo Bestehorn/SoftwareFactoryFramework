@@ -162,3 +162,11 @@
 **Alternatives considered:** a fourth iteration for three C restatements (the cap allows it; C findings do not gate).
 **Evidence:** review/review-latest.md (iteration 03)
 **Artifacts touched:** design.md (Testing Strategy, D8 defaults bullet, D9, Correctness Properties P4), review/review-latest.md
+
+## DL-021 — 2026-12-23T00:27:03Z — spec-author — phase:TASKS
+
+**Decision:** Four waves: claim-label module, steward and forge harness; both wrappers; the D10 texts after the verbs they name exist; the forge race tests written green; one IMPL task (T8) owns both `ephemeral.py` files.
+**Driver:** spec-phase-tasks.md § Waves (a wave's tasks depend only on earlier waves); design.md D9 (GitLab's `run_together` reuses `_invoke_together` through `_REUSED`); D10 texts pass `--run-id`, which today's parsers refuse with exit 2.
+**Alternatives considered:** the texts in wave 1 (its commit would direct an option the wrappers refuse); two IMPL tasks for the two `ephemeral.py` (the GitLab one would depend on a task of its own wave); the forge race tests as wave-2 TESTs (no local red capture exists for a CI-only suite).
+**Evidence:** test/forge_gitlab/ephemeral.py `_load_reused`, `_REUSED`; test/test_wrapper_verb_instructions.py `ABSENT_ROWS` (`--run-id`); .claude/specs/issue-97-comment-marker/tasks.md Wave 3
+**Artifacts touched:** tasks.md
