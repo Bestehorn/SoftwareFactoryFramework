@@ -90,3 +90,18 @@ review/test-architect/iteration-03.md#B1, review/security/iteration-03.md#C1.
 `_git_common_dir_noexec`.
 **Supersedes:** DL-005 (its AC-1.5 clause only)
 **Artifacts touched:** requirements.md, design.md, tasks.md
+
+## DL-007 — 2026-12-23T04:26:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design approved as reviewed at the tier-M cap (iteration 04: five lanes CLEAN, devops 1 B); the B is
+fixed by restatement (D7: `registration --local` and `selftest` run without the venv activated) with the lanes' Cs
+(resolved git dir, anchors, `refs_fingerprint` and `--separate-git-dir` cases, scan rationale), unreviewed by a fifth
+pass; tasks iteration 01 findings applied (T4/T6 to wave 3, docstrings with their test, T11 names AC-5.3 and E2E).
+**Driver:** review/devops/iteration-04.md#B1; review/tasks-spec-review/iteration-01.md#B1;
+review/tasks-test-architect/iteration-01.md#B1 #B2; proportionality.md (cap 4, then approve-as-reviewed).
+**Alternatives considered:** record the venv defect as a residual — rejected: the prompts' own procedure would report
+PASS on the host the change targets; a resolver that strips a venv from PATH — a new mechanism, outside the ask.
+**Evidence:** CPython `Lib/venv/__init__.py` `setup_python`; code.claude.com/docs/en/hooks ("Claude Code's
+environment"); `prompts/setup-claude.txt` Part 12.1 bash block.
+**Supersedes:** none
+**Artifacts touched:** design.md, tasks.md
