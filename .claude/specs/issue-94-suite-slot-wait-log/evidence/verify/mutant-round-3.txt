@@ -1,0 +1,169 @@
+# Round 3 mutants, issue 94, head 4e15497
+## BASELINE: head 4e15497, unmutated
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [34 items]
+
+..................................                                       [100%]
+============================= 34 passed in 15.87s =============================
+
+exit=0
+
+## R2-2 (src/payload/scripts/suite_semaphore.py): the try/except around os.close(fd=lock_fd) removed -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [34 items]
+
+..........................F.......                                       [100%]
+================================== FAILURES ===================================
+____ test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1621: in test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken
+    _take_slot_after_refusals(monkeypatch=monkeypatch, lock_dir=lock_dir, label=WAITER_LABEL, refusals=1)
+src\payload\test\test_suite_semaphore.py:808: in _take_slot_after_refusals
+    assert slot.acquire() == 0, f"the wait of {label!r} did not take slot 0"
+           ^^^^^^^^^^^^^^
+src\payload\scripts\suite_semaphore.py:245: in acquire
+    self._record_wait(wait=wait, outcome=OUTCOME_ACQUIRED)
+src\payload\scripts\suite_semaphore.py:274: in _record_wait
+    _append_wait_record(
+src\payload\scripts\suite_semaphore.py:397: in _append_wait_record
+    os.close(fd=lock_fd)
+src\payload\test\test_suite_semaphore.py:941: in close
+    raise OSError(CLOSE_REFUSAL)
+E   OSError: the os proxy closes this descriptor, then reports an error
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 33 passed in 14.20s ========================
+
+exit=1
+
+## R2-1 (src/payload/scripts/suite_semaphore.py): _Wait is a @dataclass again -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [34 items]
+
+...........................F......                                       [100%]
+================================== FAILURES ===================================
+______________ test_the_module_loads_without_a_sys_modules_entry ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1633: in test_the_module_loads_without_a_sys_modules_entry
+    spec.loader.exec_module(module=module)
+<frozen importlib._bootstrap_external>:759: in exec_module
+    ???
+<frozen importlib._bootstrap>:491: in _call_with_frames_removed
+    ???
+src\payload\scripts\suite_semaphore.py:181: in <module>
+    @dataclass
+     ^^^^^^^^^
+C:\Program Files\Python314\Lib\dataclasses.py:1442: in dataclass
+    return wrap(cls)
+           ^^^^^^^^^
+C:\Program Files\Python314\Lib\dataclasses.py:1432: in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+C:\Program Files\Python314\Lib\dataclasses.py:1055: in _process_class
+    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
+C:\Program Files\Python314\Lib\dataclasses.py:814: in _is_type
+    ns = sys.modules.get(cls.__module__).__dict__
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_the_module_loads_without_a_sys_modules_entry
+======================== 1 failed, 33 passed in 11.44s ========================
+
+exit=1
+
+## R3-1 (src/payload/scripts/suite_semaphore.py): the close warning names lock_dir, not lock_dir / WAIT_LOG_LOCK_FILENAME -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [34 items]
+
+..........................F.......                                       [100%]
+================================== FAILURES ===================================
+____ test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1622: in test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken
+    _assert_one_warning_naming_the_file(
+src\payload\test\test_suite_semaphore.py:877: in _assert_one_warning_naming_the_file
+    assert re.search(pattern=file_pattern, string=message), f"the warning does not name {file_name}: {message}"
+E   AssertionError: the warning does not name waits.lock: suite_semaphore: could not close the wait-log lock D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-529\popen-gw0\test_a_failed_log_lock_close_i0\locks: the os proxy closes this descriptor, then reports an error
+E   assert None
+E    +  where None = <function search at 0x00000240129AEAE0>(pattern='waits\\.lock', string='suite_semaphore: could not close the wait-log lock D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-529\\popen-gw0\\test_a_failed_log_lock_close_i0\\locks: the os proxy closes this descriptor, then reports an error')
+E    +    where <function search at 0x00000240129AEAE0> = re.search
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m suite_semaphore:suite_semaphore.py:400 suite_semaphore: could not close the wait-log lock D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-529\popen-gw0\test_a_failed_log_lock_close_i0\locks: the os proxy closes this descriptor, then reports an error
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 33 passed in 10.52s ========================
+
+exit=1
+
+## R3-2 (src/payload/test/test_suite_semaphore.py): OsProxy.close never raises (test seam) -> KILLED
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [34 items]
+
+..........................F.......                                       [100%]
+================================== FAILURES ===================================
+____ test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_suite_semaphore.py:1622: in test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken
+    _assert_one_warning_naming_the_file(
+src\payload\test\test_suite_semaphore.py:875: in _assert_one_warning_naming_the_file
+    assert [record.levelno for record in warnings] == [logging.WARNING], [record.getMessage() for record in warnings]
+E   AssertionError: []
+E   assert [] == [30]
+E     
+E     Right contains one more item: [0m[94m30[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_suite_semaphore.py::test_a_failed_log_lock_close_is_a_warning_and_the_slot_is_still_taken
+======================== 1 failed, 33 passed in 10.41s ========================
+
+exit=1
+
+## RESTORED: head 4e15497 after every mutant
+$ scripts/run_tests.py src/payload/test/test_suite_semaphore.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_suite_semaphore.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-94-verify
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [34 items]
+
+..................................                                       [100%]
+============================= 34 passed in 19.35s =============================
+
+exit=0
