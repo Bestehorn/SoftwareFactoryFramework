@@ -158,10 +158,10 @@ Each item's output is captured.
   CLAUDE.md .githooks .github/workflows test/test_instruction_corpus_budget.py` prints nothing.
 - [x] Docs and implementation agree (deviations flagged); the map is under its cap: `python scripts/run_tests.py
   test/test_instruction_corpus_budget.py -k test_llm_map_within_cap` passes.
-- [ ] E2E: the `.github/workflows/ci.yml` run on the pushed SHA, read through the wrapper: the `forge` and
+- [x] E2E: the `.github/workflows/ci.yml` run on the pushed SHA, read through the wrapper: the `forge` and
   `forge-gitlab` jobs green with both `forge_framework_update.py` modules' tests passed, `verify` green; captured under
   `evidence/`.
-- [ ] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
+- [x] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
 
 ## Coverage
 
