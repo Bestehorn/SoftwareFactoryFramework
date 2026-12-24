@@ -75,7 +75,9 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    root; it lists the framework's release tags at most about once a day for this clone,
    records the answer for every session's start, and asks nothing of the agent; the step
    continues whatever it exits. It runs once and is never re-issued: its 11 is a held
-   release, not a wait's timeout.
+   release, not a wait's timeout. When it exits 10, run
+   `python scripts/framework_update_issue.py file` once from the project root; it files or finds
+   the release's update issue, and the step continues whatever that exits too.
 3. APPEND a block reconciling every field that disagreed, and append a `DL-NNN` entry naming
    what diverged and which side you took.
 4. If no state file exists at all, work out the current task from the git branch, the working
