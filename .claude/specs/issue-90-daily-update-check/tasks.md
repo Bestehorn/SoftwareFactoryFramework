@@ -33,7 +33,7 @@ test/test_gitlab_api_properties.py`. In the red run the T1 rows that iterate `TO
 assertion or on today's accessor refusing an `update.*` key, and every T2 row fails on its path assertion;
 `test_the_built_in_defaults_equal_the_schema` and every other existing row pass.
 
-- [ ] T1 TEST: the restated settings rows (design D1, "Tests restated")
+- [x] T1 TEST: the restated settings rows (design D1, "Tests restated")
   - In `src/payload/test/test_framework_settings.py`:
     - `TODAYS_DEFAULTS` gains the four D1 keys with their defaults at its end, in schema order; `EXPECTED_ALLOWED`
       gains `update.mode`: `("auto", "ask", "off")`; the four key names are module constants, gathered in
@@ -46,7 +46,7 @@ assertion or on today's accessor refusing an `update.*` key, and every T2 row fa
 
   Files: `src/payload/test/test_framework_settings.py`. Depends: none. Validates: AC-1.1, AC-1.2, UB-3. Red:
   `python scripts/run_tests.py src/payload/test/test_framework_settings.py`.
-- [ ] T2 TEST: the check's rows
+- [x] T2 TEST: the check's rows
   - `src/payload/test/test_framework_update_check.py` (new), with the loader, the git fixtures and the
     `subprocess.run` recorder of design § Testing Strategy, `now`, `host_name` and `today` passed in:
     - `test_off_and_an_empty_url_start_nothing_and_write_nothing` (AC-1.3, AC-1.4);
@@ -72,7 +72,7 @@ assertion or on today's accessor refusing an `update.*` key, and every T2 row fa
   Files: `src/payload/test/test_framework_update_check.py`. Depends: none. Validates: AC-1.3, AC-1.4, AC-1.5,
   AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2, AC-7.3. Red:
   `python scripts/run_tests.py src/payload/test/test_framework_update_check.py`.
-- [ ] T3 IMPL: design D1 and D2 to D6
+- [x] T3 IMPL: design D1 and D2 to D6
   - `framework_settings.py`: D1's constants, `NAMESPACE_UPDATE` in `NAMESPACES`, the four `Key` entries after
     `gitlab.token_type`, every one `SCOPE_PROJECT`; `_write_atomically` made public as `write_atomically`, its
     callers in the accessor renamed (D3). Nothing else in the accessor changes (UB-3).
@@ -94,7 +94,7 @@ the affected set. In the red run every T4 row fails on its `hasattr` assertion, 
 fail on their session-start assertions. T5's scenarios 2, 4, 5 and 6 exercise wave 1's check and today's silent
 session start, and pass. Every wave-1 row and every other existing row, `test_reinject.py` among them, passes.
 
-- [ ] T4 TEST: the hook rows
+- [x] T4 TEST: the hook rows
   - `src/hooks/tests/test_framework_update_line.py` (new), on the checkouts and the recorder of design § Testing
     Strategy:
     - `test_the_line_for_each_record` (AC-5.1, AC-5.2), its cases including the `git worktree add` checkout and
@@ -111,7 +111,7 @@ session start, and pass. Every wave-1 row and every other existing row, `test_re
   added to T2's module; it reads the `hooklib` names T6 adds). Depends: T3. Validates: AC-4.1, AC-5.1, AC-5.2,
   AC-5.3, AC-5.4, UB-1, UB-3. Red: `python scripts/run_tests.py src/hooks/tests/test_framework_update_line.py
   src/payload/test/test_framework_update_check.py`.
-- [ ] T5 TEST: the end-to-end check (AC-8.1)
+- [x] T5 TEST: the end-to-end check (AC-8.1)
   - `src/payload/test/test_framework_update_check_e2e.py` (new): the fixture and the eight scenarios of design
     § End-to-end check, by their names: `test_available_then_recorded_then_current`,
     `test_a_release_dated_today_is_held_for_its_cooldown`, `test_a_record_of_the_update_steps_is_kept`,
@@ -125,7 +125,7 @@ session start, and pass. Every wave-1 row and every other existing row, `test_re
   Files: `src/payload/test/test_framework_update_check_e2e.py`. Depends: T3. Validates: AC-8.1, and through it
   AC-1.3, AC-1.4, AC-1.5, AC-2.2, AC-2.4, AC-3.1, AC-3.3, AC-3.4, AC-3.5, AC-4.2 to AC-4.5, AC-5.1, AC-5.2, AC-5.3.
   Red: `python scripts/run_tests.py src/payload/test/test_framework_update_check_e2e.py`.
-- [ ] T6 IMPL: design D7
+- [x] T6 IMPL: design D7
   - `hooklib.py`: the `UPDATE_*` names of the result file, beside the marker constants.
   - `gate_reinject.py`: the four line constants, `update_report` in D7's steps, and its append in `run` after the
     framework report and before `## Your recorded place in the work`. The decision-log line is unchanged and
@@ -142,7 +142,7 @@ edited texts, `test_framework_settings_texts.py`, the `test_setup_prompts_*.py` 
 (the map's cap) among them. In the red run every row of `test/test_framework_update_check_texts.py` fails on today's
 texts; every other row passes.
 
-- [ ] T7 TEST: the text rows
+- [x] T7 TEST: the text rows
   - `test/test_framework_update_check_texts.py` (new), each D8 section found by its heading or opening words,
     phrases matched on whitespace-folded text, a file's existence asserted before it is read:
     - `test_every_caller_runs_the_check_after_its_network_step` (AC-6.1, UB-1);
@@ -156,7 +156,7 @@ texts; every other row passes.
 
   Files: `test/test_framework_update_check_texts.py`. Depends: T3. Validates: AC-6.1, AC-6.2, AC-7.1 to AC-7.5,
   UB-1, UB-2. Red: `python scripts/run_tests.py test/test_framework_update_check_texts.py`.
-- [ ] T8 IMPL: design D8, the callers
+- [x] T8 IMPL: design D8, the callers
   - C1 at the six caller rows of D8: Remote Sync `1c.` of both orchestrators, step 2 of both `continue-work` texts,
     one Step 3 bullet of both `close-session` texts; each Kiro text in its Claude twin's words (D10). No section
     gains a network call (UB-1).
@@ -165,14 +165,14 @@ texts; every other row passes.
   `clients/claude/commands/continue-work.md`, `clients/kiro/prompts/continue-work.md`,
   `clients/claude/commands/close-session.md`, `clients/kiro/prompts/close-session.md`. Tests: T7. Depends: T7.
   Validates: AC-6.1, UB-1. Green: the wave-3 capture.
-- [ ] T9 IMPL: design D8, the prompts
+- [x] T9 IMPL: design D8, the prompts
   - The D8 rows for `setup-claude.txt` Rule 7, Part 5.3, Part 11 and "Shipped Python"; `setup-kiro.txt` Rule 6,
     Part 6.2, PART 13 and "Shipped Python"; `update.txt` step 7, which keeps its opening words. Update step 1 is
     unchanged (UB-2), and every phrase today's tests pin in these sections stays.
 
   Files: `prompts/setup-claude.txt`, `prompts/setup-kiro.txt`, `prompts/update.txt`. Tests: T7. Depends: T7.
   Validates: AC-7.1 to AC-7.4, UB-2. Green: the wave-3 capture.
-- [ ] T10 IMPL: design D8 and D9, the docs and the docstring
+- [x] T10 IMPL: design D8 and D9, the docs and the docstring
   - `docs/framework-update-check.md` (new): D9's contract. `framework_update_check.py`: D9's contract in its module
     docstring. `docs/forLLMConsumption.md`: D8's one "Layout" bullet, the map staying under its cap.
 
@@ -183,17 +183,17 @@ texts; every other row passes.
 
 No implementation; each item's output is captured.
 
-- [ ] `python scripts/run_checks.py --group lint --group types --group security` passes clean, every failure it lists
+- [x] `python scripts/run_checks.py --group lint --group types --group security` passes clean, every failure it lists
   fixed in one pass.
-- [ ] The toolchain-path diff is empty: `git diff origin/main --name-only -- config/toolchain.json scripts .claude
+- [x] The toolchain-path diff is empty: `git diff origin/main --name-only -- config/toolchain.json scripts .claude
   ':(exclude).claude/specs/issue-90-daily-update-check' .kiro docs/codebuild-ci-backup-mechanism.md CLAUDE.md
   .githooks .github/workflows test/test_instruction_corpus_budget.py` prints nothing.
-- [ ] The docs map is under its cap: `python scripts/run_tests.py test/test_instruction_corpus_budget.py -k
+- [x] The docs map is under its cap: `python scripts/run_tests.py test/test_instruction_corpus_budget.py -k
   test_llm_map_within_cap` passes.
-- [ ] The design § Residuals `Ledger:` row is written with `python scripts/memory_compile.py ledger add`, committed
+- [x] The design § Residuals `Ledger:` row is written with `python scripts/memory_compile.py ledger add`, committed
   before the push.
 - [ ] `tmp/` holds no file of this issue, and `git status --porcelain` prints nothing.
-- [ ] The `.github/workflows/ci.yml` run on the pushed SHA: the `verify` job's `tests` leg is green, with
+- [x] The `.github/workflows/ci.yml` run on the pushed SHA: the `verify` job's `tests` leg is green, with
   `test_framework_update_check_e2e.py` among its passed tests, captured under `evidence/`.
 
 ## Coverage

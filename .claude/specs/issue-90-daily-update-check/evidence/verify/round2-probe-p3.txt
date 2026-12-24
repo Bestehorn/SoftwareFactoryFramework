@@ -1,0 +1,88 @@
+# round 2 probe P3: empty get-url output is no error (c7d7808, detached worktree tmp/issue-90-mutation-2)
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 93d8d96..bb50b07 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -822 +822 @@ def _origin_text(*, data: bytes) -> str:
+-    if not url:
++    if False:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_check_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [147 items]
+
+........................................................................ [ 48%]
+.........................................................FFFFFFFF....... [ 97%]
+...                                                                      [100%]
+================================== FAILURES ===================================
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-nothing-beside-a-settings-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-text-that-is-not-utf-8-beside-a-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-nothing-with-no-settings-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-text-that-is-not-utf-8-with-no-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-an-empty-line-beside-a-settings-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-an-empty-line-with-no-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-whitespace-only-with-no-settings-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-prints-whitespace-only-beside-a-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-nothing-beside-a-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-text-that-is-not-utf-8-beside-a-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-nothing-with-no-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-text-that-is-not-utf-8-with-no-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-an-empty-line-beside-a-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-an-empty-line-with-no-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-whitespace-only-with-no-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-prints-whitespace-only-beside-a-settings-file]
+======================= 8 failed, 139 passed in 43.71s ========================
+exit=1

@@ -1,0 +1,48 @@
+# round 2 whole-suite verdict: CI run on c7d7808, read through scripts/github_wrapper.py from the main checkout
+# Lines below are copied from the wrapper's output; JSON hits are reduced to job + text.
+
+$ python scripts/github_wrapper.py ci runs --sha c7d7808ad9c2994f43a72caf1e3993a03e61976e
+id 51499451661, workflow ci, branch issue-90-daily-update-check, head_sha c7d7808ad9c2994f43a72caf1e3993a03e61976e,
+event pull_request, status in_progress, created_at 2026-12-24T03:20:19Z (one run listed)
+
+$ python scripts/github_wrapper.py wait-run 51499451661 --timeout-seconds 540
+{"run_id": 51499451661, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51499451661"}
+exit=0
+
+$ python scripts/github_wrapper.py get-run 51499451661
+name ci, run_number 199, run_attempt 1, event pull_request, status completed, conclusion success,
+head_sha c7d7808ad9c2994f43a72caf1e3993a03e61976e, pull_requests[0].number 153, base sha 189a43dc9fafa40112feab2acbe57ef208defc5e
+
+$ python scripts/github_wrapper.py get-jobs 51499451661
+159154214615   completed    success      forge-gitlab
+159154214738   completed    success      verify (lint)
+159154214813   completed    success      forge
+159154214910   completed    success      verify (security)
+159154214928   completed    success      verify (tests)
+159154214941   completed    success      verify (types)
+159155895760   completed    success      report
+exit=0
+
+$ python scripts/github_wrapper.py ci grep ' passed|failed|skipped|xfail|deselected' 51499451661 --max-hits 40
+forge-gitlab       ======================== 34 passed in 158.15s (0:02:38) ========================
+verify (lint)      All checks passed!
+verify (lint)      CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+forge              ======================== 34 passed in 112.07s (0:01:52) ========================
+verify (security)  (bandit "nosec encountered" warnings and totals; "Files skipped (0):")
+verify (security)  CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (tests)     ======================= 6818 passed in 141.52s (0:02:21) =======================
+verify (tests)     1055 passed in 5.96s
+verify (tests)     CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types)     CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+report             CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+unretrievable: [], cut: []
+
+$ python scripts/github_wrapper.py ci grep 'gate_reinject\.py|framework_update_check\.py|framework_update_check_e2e\.py|TOTAL' 51499451661 --max-hits 40
+verify (tests)  src/hooks/gate_reinject.py                                                    143      0   100%
+verify (tests)  src/payload/scripts/framework_update_check.py                                 482     26    95%   94, 295, 317-318, 453-454, 523, 531, 565-569, 571-572, 575, 635-636, 654-655, 703-704, 732, 739, 895-896
+verify (tests)  src/payload/test/test_framework_update_check.py                              1168     16    99%   659, 677, 888, 895, 897-898, 903, 918-920, 931, 974, 1030-1031, 1070, 1915
+verify (tests)  src/payload/test/test_framework_update_check_e2e.py                           456      3    99%   353-354, 358
+verify (tests)  TOTAL                                                                       48472   2660    95%
+
+$ python scripts/github_wrapper.py ci grep 'test_framework_update_line\.py|hooklib\.py|framework_settings\.py' 51499451661 --max-hits 20
+verify (tests)  src/hooks/tests/test_framework_update_line.py                                 337      8    98%   559-561, 585-586, 589-590, 733

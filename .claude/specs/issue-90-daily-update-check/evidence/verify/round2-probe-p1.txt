@@ -1,0 +1,71 @@
+# round 2 probe P1: _is_until returns True (c7d7808, detached worktree tmp/issue-90-mutation-2)
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 93d8d96..312aaab 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -399,0 +400 @@ def _is_until(*, value: object) -> bool:
++    return True
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_update_line.py src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_check_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [185 items]
+
+................................................................F..F.F.F [ 38%]
+.F.F.................................................................... [ 77%]
+.........................................                                [100%]
+================================== FAILURES ===================================
+__________ test_what_makes_the_stamp_stale[cooldown-until-a-number] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1724: in test_what_makes_the_stamp_stale
+    assert (check.read_record(path=common / RESULT_FILENAME) is not None) is valid
+E   AssertionError: assert ({'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} is not None) is False
+E    +  where {'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} = <function read_record at 0x0000023FAB286DA0>(path=(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-798/popen-gw0/test_what_makes_the_stamp_stal5/project/.git') / 'framework-update.json'))
+E    +    where <function read_record at 0x0000023FAB286DA0> = <module 'framework_update_check_under_test_5' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation-2\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+____________ test_what_makes_the_stamp_stale[cooldown-until-null] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1724: in test_what_makes_the_stamp_stale
+    assert (check.read_record(path=common / RESULT_FILENAME) is not None) is valid
+E   AssertionError: assert ({'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} is not None) is False
+E    +  where {'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} = <function read_record at 0x0000023FAAEA5430>(path=(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-798/popen-gw0/test_what_makes_the_stamp_stal6/project/.git') / 'framework-update.json'))
+E    +    where <function read_record at 0x0000023FAAEA5430> = <module 'framework_update_check_under_test_6' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation-2\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+__________ test_what_makes_the_stamp_stale[cooldown-until-month-13] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1724: in test_what_makes_the_stamp_stale
+    assert (check.read_record(path=common / RESULT_FILENAME) is not None) is valid
+E   AssertionError: assert ({'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} is not None) is False
+E    +  where {'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} = <function read_record at 0x0000023FAAEBA8D0>(path=(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-798/popen-gw0/test_what_makes_the_stamp_stal7/project/.git') / 'framework-update.json'))
+E    +    where <function read_record at 0x0000023FAAEBA8D0> = <module 'framework_update_check_under_test_7' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation-2\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+_________ test_what_makes_the_stamp_stale[cooldown-until-30-february] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1724: in test_what_makes_the_stamp_stale
+    assert (check.read_record(path=common / RESULT_FILENAME) is not None) is valid
+E   AssertionError: assert ({'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} is not None) is False
+E    +  where {'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} = <function read_record at 0x0000023FAAEB7D70>(path=(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-798/popen-gw0/test_what_makes_the_stamp_stal8/project/.git') / 'framework-update.json'))
+E    +    where <function read_record at 0x0000023FAAEB7D70> = <module 'framework_update_check_under_test_8' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation-2\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+___________ test_what_makes_the_stamp_stale[cooldown-until-a-word] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1724: in test_what_makes_the_stamp_stale
+    assert (check.read_record(path=common / RESULT_FILENAME) is not None) is valid
+E   AssertionError: assert ({'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} is not None) is False
+E    +  where {'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} = <function read_record at 0x0000023FAAEC52D0>(path=(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-798/popen-gw0/test_what_makes_the_stamp_stal9/project/.git') / 'framework-update.json'))
+E    +    where <function read_record at 0x0000023FAAEC52D0> = <module 'framework_update_check_under_test_9' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation-2\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+_______ test_what_makes_the_stamp_stale[cooldown-until-a-date-and-time] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1724: in test_what_makes_the_stamp_stale
+    assert (check.read_record(path=common / RESULT_FILENAME) is not None) is valid
+E   AssertionError: assert ({'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} is not None) is False
+E    +  where {'state': 'held', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05', 'reason': 'cooldown', ...} = <function read_record at 0x0000023FAAEB7CC0>(path=(WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-798/popen-gw0/test_what_makes_the_stamp_stal10/project/.git') / 'framework-update.json'))
+E    +    where <function read_record at 0x0000023FAAEB7CC0> = <module 'framework_update_check_under_test_10' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation-2\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[cooldown-until-a-number]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[cooldown-until-null]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[cooldown-until-month-13]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[cooldown-until-30-february]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[cooldown-until-a-word]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[cooldown-until-a-date-and-time]
+================== 6 failed, 179 passed in 62.70s (0:01:02) ===================
+exit=1

@@ -1,0 +1,56 @@
+# round 2 probe P5: the get-url timeout message quotes git's captured output (c7d7808, detached worktree tmp/issue-90-mutation-2)
+# redaction: the fixture URL's user information is shown as <userinfo>; nothing else in this capture is altered
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 93d8d96..9a0f21f 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -840 +840 @@ def _origin_url(*, root: Path, framework: Path) -> str:
+-    except subprocess.TimeoutExpired:
++    except subprocess.TimeoutExpired as expired:
+@@ -842 +842 @@ def _origin_url(*, root: Path, framework: Path) -> str:
+-        raise UpdateCheckError(message=f"{GET_URL_COMMAND} {timed_out}{MESSAGE_NOTHING_RECORDED}") from None
++        raise UpdateCheckError(message=f"{GET_URL_COMMAND} {timed_out} {expired.output!r}{MESSAGE_NOTHING_RECORDED}") from None
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_check_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [147 items]
+
+........................................................................ [ 48%]
+..................................................F..F.................. [ 97%]
+...                                                                      [100%]
+================================== FAILURES ===================================
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-times-out-beside-a-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2227: in test_a_get_url_that_names_no_url_records_nothing
+    assert URL_HOST not in out + err, f"the output holds the URL: {out}{err}"
+E   AssertionError: the output holds the URL: ERROR    framework_update_check:framework_update_check.py:890 git remote get-url origin did not finish within 60 seconds b'https://<userinfo>@example.invalid/r.git\n'; nothing recorded
+E     
+E   assert 'example.invalid' not in 'ERROR    fr...g recorded\n'
+E     
+E     'example.invalid' is contained here:
+E       <userinfo>@example.invalid/r.git\n'; nothing recorded
+E     ?           +++++++++++++++
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_check:framework_update_check.py:890 git remote get-url origin did not finish within 60 seconds b'https://<userinfo>@example.invalid/r.git\n'; nothing recorded
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-times-out-with-no-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2227: in test_a_get_url_that_names_no_url_records_nothing
+    assert URL_HOST not in out + err, f"the output holds the URL: {out}{err}"
+E   AssertionError: the output holds the URL: ERROR    framework_update_check:framework_update_check.py:890 git remote get-url origin did not finish within 60 seconds b'https://<userinfo>@example.invalid/r.git\n'; nothing recorded
+E     
+E   assert 'example.invalid' not in 'ERROR    fr...g recorded\n'
+E     
+E     'example.invalid' is contained here:
+E       <userinfo>@example.invalid/r.git\n'; nothing recorded
+E     ?           +++++++++++++++
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_check:framework_update_check.py:890 git remote get-url origin did not finish within 60 seconds b'https://<userinfo>@example.invalid/r.git\n'; nothing recorded
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-times-out-beside-a-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-times-out-with-no-settings-file]
+======================= 2 failed, 145 passed in 43.39s ========================
+exit=1

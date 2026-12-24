@@ -1,0 +1,58 @@
+# round 2 mutant F-1: update_line back on lib.release_tag_key (c7d7808, detached worktree tmp/issue-90-mutation-2)
+diff --git a/src/hooks/gate_reinject.py b/src/hooks/gate_reinject.py
+index cf9f510..c1ff0b2 100644
+--- a/src/hooks/gate_reinject.py
++++ b/src/hooks/gate_reinject.py
+@@ -121 +121 @@ def update_line(record: Dict[str, object], local: str) -> str:
+-    tag_key = calendar_tag_key(tag=tag)
++    tag_key = lib.release_tag_key(tag=tag) if isinstance(tag, str) else None
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_update_line.py src/payload/test/test_framework_update_check_e2e.py src/payload/test/test_framework_update_check.py::test_the_hook_and_the_check_name_one_result_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [47 items]
+
+.................FFFF..........................                          [100%]
+================================== FAILURES ===================================
+_____ test_no_line_for_anything_else[available-for-a-tag-of-30-february] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:686: in test_no_line_for_anything_else
+    assert answer == NOTHING, f"{case.name}: update_report returned {answer!r}, not an empty text"
+E   AssertionError: available-for-a-tag-of-30-february: update_report returned 'FRAMEWORK UPDATE: release v2026.02.30 is available; this checkout runs v2026.01.05. Information only: nothing to do in this session.\n', not an empty text
+E   assert 'FRAMEWORK UP...is session.\n' == ''
+E     
+E     [0m[92m+ FRAMEWORK UPDATE: release v2026.02.30 is available; this checkout runs v2026.01.05. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+__ test_no_line_for_anything_else[in-progress-for-a-tag-of-month-13-day-45] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:686: in test_no_line_for_anything_else
+    assert answer == NOTHING, f"{case.name}: update_report returned {answer!r}, not an empty text"
+E   AssertionError: in-progress-for-a-tag-of-month-13-day-45: update_report returned 'FRAMEWORK UPDATE: the update to v2026.13.45 waits for approval on issue #7. Information only: nothing to do in this session.\n', not an empty text
+E   assert 'FRAMEWORK UP...is session.\n' == ''
+E     
+E     [0m[92m+ FRAMEWORK UPDATE: the update to v2026.13.45 waits for approval on issue #7. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+___ test_no_line_for_anything_else[available-for-a-tag-of-month-13-day-45] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:686: in test_no_line_for_anything_else
+    assert answer == NOTHING, f"{case.name}: update_report returned {answer!r}, not an empty text"
+E   AssertionError: available-for-a-tag-of-month-13-day-45: update_report returned 'FRAMEWORK UPDATE: release v2026.13.45 is available; this checkout runs v2026.01.05. Information only: nothing to do in this session.\n', not an empty text
+E   assert 'FRAMEWORK UP...is session.\n' == ''
+E     
+E     [0m[92m+ FRAMEWORK UPDATE: release v2026.13.45 is available; this checkout runs v2026.01.05. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+____ test_no_line_for_anything_else[in-progress-for-a-tag-of-30-february] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:686: in test_no_line_for_anything_else
+    assert answer == NOTHING, f"{case.name}: update_report returned {answer!r}, not an empty text"
+E   AssertionError: in-progress-for-a-tag-of-30-february: update_report returned 'FRAMEWORK UPDATE: the update to v2026.02.30 waits for approval on issue #7. Information only: nothing to do in this session.\n', not an empty text
+E   assert 'FRAMEWORK UP...is session.\n' == ''
+E     
+E     [0m[92m+ FRAMEWORK UPDATE: the update to v2026.02.30 waits for approval on issue #7. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[available-for-a-tag-of-30-february]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[in-progress-for-a-tag-of-month-13-day-45]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[available-for-a-tag-of-month-13-day-45]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[in-progress-for-a-tag-of-30-february]
+======================== 4 failed, 43 passed in 34.55s ========================
+exit=1

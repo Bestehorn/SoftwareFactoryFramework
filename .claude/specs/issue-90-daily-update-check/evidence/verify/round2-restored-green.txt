@@ -1,0 +1,18 @@
+# round 2 restored tree: c7d7808 unmodified (detached worktree tmp/issue-90-mutation-2)
+c7d7808ad9c2994f43a72caf1e3993a03e61976e
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_update_line.py src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_check_e2e.py src/payload/test/test_framework_settings.py test/test_framework_update_check_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [317 items]
+
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 90%]
+.............................                                            [100%]
+======================= 317 passed in 66.45s (0:01:06) ========================
+exit=0
