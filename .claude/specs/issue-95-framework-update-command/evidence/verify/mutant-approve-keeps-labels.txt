@@ -1,0 +1,79 @@
+# mutant: ApproveStep.run comments the approval but never calls remove_label for the carried labels (src/payload/scripts/framework_update_issue.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_approve_comments_then_removes_carried_labels or test_approve_without_number_takes_lowest_waiting
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+FF.FFF                                                                   [100%]
+================================== FAILURES ===================================
+_ test_approve_comments_then_removes_carried_labels[both-labels-the-waiting-one-first] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4648: in test_approve_comments_then_removes_carried_labels
+    assert write_pairs(forge=forge) == approve_writes(number=TAKE_NUMBER, tag=TARGET_TAG, carried=carried)
+E   AssertionError: assert [('comment_is...026.01.07.'})] == [('comment_is...s-operator'})]
+E     
+E     Right contains 2 more items, first extra item: [0m([33m'[39;49;00m[33mremove_label[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m12[39;49;00m, [33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mframework-update-awaiting-approval[39;49;00m[33m'[39;49;00m})[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_approve_comments_then_removes_carried_labels[waiting] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4648: in test_approve_comments_then_removes_carried_labels
+    assert write_pairs(forge=forge) == approve_writes(number=TAKE_NUMBER, tag=TARGET_TAG, carried=carried)
+E   AssertionError: assert [('comment_is...026.01.07.'})] == [('comment_is...g-approval'})]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mremove_label[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m12[39;49;00m, [33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mframework-update-awaiting-approval[39;49;00m[33m'[39;49;00m})[90m[39;49;00m
+E     Use -v to get more diff
+____ test_approve_comments_then_removes_carried_labels[needs-the-operator] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4648: in test_approve_comments_then_removes_carried_labels
+    assert write_pairs(forge=forge) == approve_writes(number=TAKE_NUMBER, tag=TARGET_TAG, carried=carried)
+E   AssertionError: assert [('comment_is...026.01.07.'})] == [('comment_is...s-operator'})]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mremove_label[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m12[39;49;00m, [33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mframework-update-needs-operator[39;49;00m[33m'[39;49;00m})[90m[39;49;00m
+E     Use -v to get more diff
+___ test_approve_comments_then_removes_carried_labels[waiting-in-mode-off] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4648: in test_approve_comments_then_removes_carried_labels
+    assert write_pairs(forge=forge) == approve_writes(number=TAKE_NUMBER, tag=TARGET_TAG, carried=carried)
+E   AssertionError: assert [('comment_is...026.01.07.'})] == [('comment_is...g-approval'})]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mremove_label[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m12[39;49;00m, [33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mframework-update-awaiting-approval[39;49;00m[33m'[39;49;00m})[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_approve_without_number_takes_lowest_waiting _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4781: in test_approve_without_number_takes_lowest_waiting
+    the_approve_property()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4761: in the_approve_property
+    @hypothesis.given(issues=labelled_open_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4778: in the_approve_property
+    assert write_pairs(forge=forge) == approve_writes(number=chosen.number, tag=tag, carried=carried)
+E   AssertionError: assert [('comment_is...026.01.04.'})] == [('comment_is...g-approval'})]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mremove_label[39;49;00m[33m'[39;49;00m, {[33m'[39;49;00m[33mnumber[39;49;00m[33m'[39;49;00m: [94m1[39;49;00m, [33m'[39;49;00m[33mlabel[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mframework-update-awaiting-approval[39;49;00m[33m'[39;49;00m})[90m[39;49;00m
+E     Use -v to get more diff
+E   Failing test case: the_approve_property(
+E       issues=(LabelledIssue(number=1,
+E         title='Framework update to v2026.01.04',
+E         labels=('framework-update', 'framework-update-awaiting-approval'),
+E         state='open'),),
+E   )
+E   Explanation:
+E       These lines were always and only run by failing test cases:
+E           D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\scripts\framework_settings.py:1236
+E           D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\scripts\framework_settings.py:1247
+E           D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\scripts\framework_update_issue.py:1233
+E           D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\scripts\framework_update_issue.py:1510
+E           D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\scripts\framework_update_issue.py:1943
+E           (and 3 more with settings.verbosity >= verbose)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[both-labels-the-waiting-one-first]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[waiting]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[needs-the-operator]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[waiting-in-mode-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_without_number_takes_lowest_waiting
+=================== 5 failed, 1 passed in 104.01s (0:01:44) ===================
+exit=1

@@ -16,7 +16,8 @@ Conventions for every wave:
 - **No skip, no xfail.** Git is asserted on PATH; `mypy src` stays clean. Hypothesis only for AC-2.3, AC-2.4 and
   AC-3.5 (design § Testing Strategy).
 - **Captures** through `python scripts/run_tests.py <paths>`, saved as `evidence/red/wave-<n>.txt` and
-  `evidence/green/wave-<n>.txt`. One commit per wave.
+  `evidence/green/wave-<n>.txt` (wave 1's red run is two captures, `wave-1-texts.txt` and `wave-1-script.txt`).
+  One commit per wave.
 
 ## Wave 1 — the script, the gate row, the texts
 
@@ -126,25 +127,25 @@ saved as `evidence/green/wave-2.txt`.
 
 Each item's output is captured.
 
-- [ ] The affected tests are green: the wave-1 green capture and the wave-2 layout capture.
-- [ ] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
+- [x] The affected tests are green: the wave-1 green capture and the wave-2 layout capture.
+- [x] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
   pass.
-- [ ] The toolchain-path diff is empty: `git diff --merge-base origin/main --name-only -- config/toolchain.json
+- [x] The toolchain-path diff is empty: `git diff --merge-base origin/main --name-only -- config/toolchain.json
   scripts .claude ':(exclude).claude/specs/issue-95-framework-update-command' .kiro
   docs/codebuild-ci-backup-mechanism.md CLAUDE.md .githooks .github/workflows test/test_instruction_corpus_budget.py`
   prints nothing; so does `git diff --merge-base origin/main --name-only -- src/payload/scripts/github_wrapper.py
   src/payload/scripts/gitlab_wrapper.py src/payload/scripts/github_api src/payload/scripts/gitlab_api
   src/payload/scripts/framework_update_check.py src/hooks ':(exclude)src/hooks/tests'` (UB-4, UB-5).
-- [ ] `docs/forLLMConsumption.md` names the new verbs, the four labels and the update run (T-1.9), and is under its
+- [x] `docs/forLLMConsumption.md` names the new verbs, the four labels and the update run (T-1.9), and is under its
   cap: `python scripts/run_tests.py test/test_instruction_corpus_budget.py -k test_llm_map_within_cap` passes.
-- [ ] The design's Residuals: the findings-ledger rows already in `docs/findings-ledger.md` (subjects
+- [x] The design's Residuals: the findings-ledger rows already in `docs/findings-ledger.md` (subjects
   "update-issue operator verbs", "update-issue approve/skip", "session-start update line", "framework-update mode",
   "update run clone", "update-issue skip", and #93's "update-step list reads" and "update-issue take") are
   committed with the spec commit, referenced from `evidence/REPORT.md` and not re-added.
 - [ ] CI: the `.github/workflows/ci.yml` run on the PR head, read through the wrapper, has every job green, the
   `forge` and `forge-gitlab` jobs with both `forge_framework_update_ask.py` modules' tests collected and passed;
   captured under `evidence/`.
-- [ ] `evidence/REPORT.md` names the red and green captures, the CI run and the ledger rows.
+- [x] `evidence/REPORT.md` names the red and green captures, the CI run and the ledger rows.
 - [ ] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
 
 ## Coverage

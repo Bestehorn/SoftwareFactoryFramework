@@ -1,0 +1,45 @@
+# mutant: ModeStep._opened drops logger.error(LOG_BRANCH_LEFT, branch, self.delivery.remote), so a PR create that fails after the push no longer names the settings branch it left on the remote (AC-3.3, design Operability)
+# command: python scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k the-pr-create-fails-after-the-push
+# git diff -- src/payload/scripts/framework_update_issue.py while the mutant was applied:
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 286fb8b..085f9f5 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -2120,7 +2120,6 @@ class ModeStep(VerbStep):
+                 body=MODE_PR_BODY.format(mode=self.mode),
+             )
+         except UpdateIssueError:
+-            logger.error(LOG_BRANCH_LEFT, branch, self.delivery.remote)
+             raise
+ 
+     def _commit_and_push(self, *, worktree: Path, branch: str) -> None:
+# run:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k the-pr-create-fails-after-the-push
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_mode_failure_leaves_no_worktree[the-pr-create-fails-after-the-push] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5340: in test_mode_failure_leaves_no_worktree
+    assert_branch_left_named(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5266: in assert_branch_left_named
+    assert BRANCH_LEFT_LINE.format(branch=branch, remote=REMOTE_ORIGIN) in outcome.err, outcome.err
+E   AssertionError: ERROR    framework_update_issue:framework_update_issue.py:2315 simulated forge failure of create_pull_request
+E     
+E   assert 'the settings branch settings-update-mode-ask-20260105T120000Z is on origin with no PR; open its PR, or delete it' in 'ERROR    framework_update_issue:framework_update_issue.py:2315 simulated forge failure of create_pull_request\n'
+E    +  where 'the settings branch settings-update-mode-ask-20260105T120000Z is on origin with no PR; open its PR, or delete it' = <built-in method format of str object at 0x000002AF22247630>(branch='settings-update-mode-ask-20260105T120000Z', remote='origin')
+E    +    where <built-in method format of str object at 0x000002AF22247630> = 'the settings branch {branch} is on {remote} with no PR; open its PR, or delete it'.format
+E    +  and   'ERROR    framework_update_issue:framework_update_issue.py:2315 simulated forge failure of create_pull_request\n' = Outcome(code=1, out='', err='ERROR    framework_update_issue:framework_update_issue.py:2315 simulated forge failure of create_pull_request\n').err
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_issue:framework_update_issue.py:2315 simulated forge failure of create_pull_request
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_failure_leaves_no_worktree[the-pr-create-fails-after-the-push]
+============================= 1 failed in 49.57s ==============================
+exit=1

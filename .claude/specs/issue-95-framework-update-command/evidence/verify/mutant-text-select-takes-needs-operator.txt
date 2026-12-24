@@ -1,0 +1,23 @@
+# mutant: clients/claude/agents/issue-work-orchestrator.md SELECT drops 'and framework-update-needs-operator' from the update issue's selection, so SELECT would take an issue that needs the operator
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_command_texts.py -k test_select_skips_needs_operator or test_update_run_asks_nothing or test_update_section_applies_the_release or test_update_merges_only_after_hold_check_and_issue_read
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [8 items]
+
+......F.                                                                 [100%]
+================================== FAILURES ===================================
+_ test_select_skips_needs_operator[clients/claude/agents/issue-work-orchestrator.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:717: in test_select_skips_needs_operator
+    assert not gaps, (
+E   AssertionError: AC-4.1, AC-5.4, UB-2, UB-6: clients/claude/agents/issue-work-orchestrator.md SELECT does not take the update issue as D11 states:
+E     clients/claude/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: does not name 'without framework-update-awaiting-approval and framework-update-needs-operator'
+E   assert not ["clients/claude/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: does not name 'without framework-update-awaiting-approval and framework-update-needs-operator'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_command_texts.py::test_select_skips_needs_operator[clients/claude/agents/issue-work-orchestrator.md]
+======================== 1 failed, 7 passed in 11.03s =========================
+exit=1

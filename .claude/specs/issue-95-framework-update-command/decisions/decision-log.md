@@ -125,3 +125,21 @@
 **Evidence:** review/spec-review-agent/tasks-iteration-01.md; review/test-architect/tasks-iteration-01.md and tasks-iteration-02.md.
 **Supersedes:** none
 **Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-015 — 2026-12-24T16:30:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verify rework 1 adds the untested `mode` failure rows (V-1) and every C the lanes raised except two, which are declined: `WorktreeError` stays raised only for the temporary directory (a failed `git worktree add` keeps #93's `GitStepError`, same exit 1), and the line-wrapping preference STD-D1 is left as is.
+**Driver:** review/adversarial-verifier/verify-01.md V-1 (REFUTED); review/standards/verify-01.md STD-C2, STD-D1; the other lanes READY.
+**Alternatives considered:** Re-raising a failed `worktree add` as `WorktreeError` (no behaviour change, a second run of the slow unit file); rewrapping the setup prompts (phrase tests read those lines).
+**Evidence:** `framework_update_issue.py` `ModeStep`, `WorktreeError`; CI run 51597492559 coverage of `ModeStep` (verify-01.md §5).
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-016 — 2026-12-24T17:20:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY passes on rework 1; V2-1 and V2-2 (no test fails the temporary directory's removal or the worktree prune) go to the findings ledger, not into this change.
+**Driver:** review/adversarial-verifier/verify-02.md: VERIFIED, 0 A, 0 B, V2-1 and V2-2 graded C; scope freeze (`proportionality.md`).
+**Alternatives considered:** A third rework for two optional rows (another slow unit run; D9 names no failure handler for either).
+**Evidence:** verify-02.md §3, §4 (M8 survived; M6, M7 killed); `docs/findings-ledger.md` row "update mode clean-up".
+**Supersedes:** none
+**Artifacts touched:** docs/findings-ledger.md, review/review-latest.md, evidence/REPORT.md

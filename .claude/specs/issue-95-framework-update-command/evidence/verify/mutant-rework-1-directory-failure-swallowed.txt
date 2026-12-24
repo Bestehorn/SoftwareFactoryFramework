@@ -1,0 +1,46 @@
+# mutant: ModeStep.run swallows the temporary directory's OSError: it logs the error as a warning (so the error text still reaches standard error) and returns EXIT_DONE with the already line instead of raising WorktreeError (AC-3.3 'exit with the error status'; M1 restored first)
+# command: python scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k the-temporary-directory-cannot-be-made
+# git diff --no-index <rework-1 script> <mutant script> while the mutant was applied:
+diff --git a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig b/src/payload/scripts/framework_update_issue.py
+index 53e6de8..bf176f2 100644
+--- a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig	
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -2091,7 +2091,8 @@ class ModeStep(VerbStep):
+         try:
+             directory = tempfile.TemporaryDirectory(prefix=MODE_DIRECTORY_PREFIX)
+         except OSError as error:
+-            raise WorktreeError(message=f"{STEP_SETTINGS_DIRECTORY} failed: {error.strerror or error}") from None
++            logger.warning("%s failed: %s", STEP_SETTINGS_DIRECTORY, error.strerror or error)
++            return Outcome(status=EXIT_DONE, line=LINE_MODE_ALREADY.format(mode=self.mode))
+         try:
+             number = self._settings_pull_request(
+                 worktree=Path(directory.name) / MODE_WORKTREE_NAME, tip=tip, branch=branch
+# run:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k the-temporary-directory-cannot-be-made
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_mode_failure_leaves_no_worktree[the-temporary-directory-cannot-be-made] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5324: in test_mode_failure_leaves_no_worktree
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1681: in assert_silent
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 1: update.mode is already ask at the trunk; nothing to change
+E     WARNING  framework_update_issue:framework_update_issue.py:2094 the settings worktree's temporary directory failed: simulated: the settings worktree's temporary directory cannot be made
+E     
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='update.mode is already ask at the trunk; nothing to change\n', err="WARNING  framework_update_iss...ttings worktree's temporary directory failed: simulated: the settings worktree's temporary directory cannot be made\n").code
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m framework_update_issue:framework_update_issue.py:2094 the settings worktree's temporary directory failed: simulated: the settings worktree's temporary directory cannot be made
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_failure_leaves_no_worktree[the-temporary-directory-cannot-be-made]
+============================= 1 failed in 39.65s ==============================
+exit=1

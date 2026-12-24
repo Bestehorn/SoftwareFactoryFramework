@@ -1,0 +1,26 @@
+# mutant: _command_skip runs SkipStep without under_lock, so skip acts while another holder has the lock file (AC-2.6; src/payload/scripts/framework_update_issue.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_busy_lock_does_nothing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_________________________ test_busy_lock_does_nothing _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4014: in test_busy_lock_does_nothing
+    assert_outcome(outcome=outcome, code=EXIT_BUSY, line=LINE_BUSY)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 12: skipped #12: v2026.01.07 will not be applied
+E     
+E   assert 0 == 12
+E    +  where 0 = Outcome(code=0, out='skipped #12: v2026.01.07 will not be applied\n', err='').code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_busy_lock_does_nothing
+============================= 1 failed in 50.75s ==============================
+exit=1

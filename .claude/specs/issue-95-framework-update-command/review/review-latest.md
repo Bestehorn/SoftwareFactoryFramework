@@ -103,3 +103,25 @@ ledger rows go with the spec commit, and wave 2 names one verdict.
 
 test-architect judged all seven iteration-01 findings of both lanes RESOLVED and found no new one: READY, 0 A, 0 B,
 44 of 44 criteria covered (`review/test-architect/tasks-iteration-02.md`). **Tasks approved** (DL-014).
+
+## Verify iteration 01 (2026-12-24, CI run 51597492559 on daaba35)
+
+Five lanes, dispatched together. Lane files: `review/<lane>/verify-01.md`.
+
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| test-architect | READY | 0 | 0 | 1 | 1 |
+| standards-reviewer | READY | 0 | 0 | 3 | 1 |
+| security-reviewer | READY | 0 | 0 | 0 | 0 |
+| devops-iac-reviewer | READY | 0 | 0 | 3 | 0 |
+| adversarial-verifier | REFUTED (V-1) | — | — | — | — |
+
+V-1: the `mode` failure paths of AC-3.3 (the temporary directory, the PR create after the push, the worktree
+clean-up) ran in no test. Rework 1 added those rows and applied every C and D except STD-C2 and STD-D1 (declined,
+DL-015) and STD-C3 (a findings-ledger row).
+
+## Verify iteration 02 (2026-12-24, rework 1, delta)
+
+adversarial-verifier: VERIFIED, 0 A, 0 B; V-1 resolved, eight of nine mutants killed
+(`review/adversarial-verifier/verify-02.md`). Its two C findings (no test fails the temporary directory's removal or
+the worktree prune) are a findings-ledger row (DL-016).

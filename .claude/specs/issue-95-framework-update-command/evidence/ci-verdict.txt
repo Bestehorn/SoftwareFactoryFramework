@@ -1,0 +1,52 @@
+# CI verdict for PR 156, head daaba3568712260419eb49bcf6feb90eb1ec2f38 (read through scripts/github_wrapper.py)  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha daaba3568712260419eb49bcf6feb90eb1ec2f38  # pragma: allowlist secret
+"id": 51597492559, "workflow": "ci", "branch": "issue-95-framework-update-command", "event": "pull_request"
+
+$ python scripts/github_wrapper.py wait-run 51597492559 --timeout-seconds 540   (exit 0)
+{"run_id": 51597492559, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51597492559"}
+
+$ python scripts/github_wrapper.py get-jobs 51597492559
+159477752257   completed    success      forge
+159477752610   completed    success      verify (types)
+159477752702   completed    success      verify (lint)
+159477752783   completed    success      verify (security)
+159477752792   completed    success      verify (tests)
+159477752890   completed    success      forge-gitlab
+159480734562   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep 'passed in' 51597492559
+forge:          ======================== 49 passed in 288.10s (0:04:48) ========================
+verify (tests): ======================= 7115 passed in 196.67s (0:03:16) =======================
+verify (tests): 1055 passed in 6.30s
+forge-gitlab:   ======================== 49 passed in 280.88s (0:04:40) ========================
+
+$ python scripts/github_wrapper.py ci grep 'forge_framework_update_ask' 51597492559 --job forge-gitlab
+test/forge_gitlab/forge_framework_update_ask.py::test_ask_mode_files_the_question
+test/forge_gitlab/forge_framework_update_ask.py::test_waiting_issue_is_not_taken PASSED [ 44%]
+test/forge_gitlab/forge_framework_update_ask.py::test_approve_from_the_other_machine PASSED [ 46%]
+test/forge_gitlab/forge_framework_update_ask.py::test_approved_issue_becomes_a_pr PASSED [ 48%]
+test/forge_gitlab/forge_framework_update_ask.py::test_status_names_mode_hold_issue_and_record PASSED [ 51%]
+test/forge_gitlab/forge_framework_update_ask.py::test_mode_opens_a_settings_pr PASSED [ 53%]
+test/forge_gitlab/forge_framework_update_ask.py::test_hold_and_release_on_the_update_issue PASSED [ 55%]
+test/forge_gitlab/forge_framework_update_ask.py::test_failed_update_waits_for_the_operator PASSED [ 57%]
+test/forge_gitlab/forge_framework_update_ask.py::test_skip_closes_pr_branch_and_issue PASSED [ 59%]
+test/forge_gitlab/forge_framework_update_ask.py::test_hold_without_update_issue PASSED [ 61%]
+
+$ python scripts/github_wrapper.py ci grep 'forge_framework_update_ask|passed|failed' 51597492559 --job forge
+(the ten tests of test/forge/forge_framework_update_ask.py, in file order, each followed by the script's lines)
+Machine A: `file` exited 0: in-progress v2026.02.02: issue #12 (created)
+Machine A: `take 12 --run-id forge-ask-run-a --host forge-ask-host-a` exited 17: waiting #12: framework-update-awaiting-approval
+Machine B: `approve` exited 0: approved #12: v2026.02.02 is ordinary backlog
+Machine B: `file` exited 0: in-progress v2026.02.02: issue #12 (waiting for its PR)
+Machine A: `status` exited 0: mode ask at the trunk; hold none; update issue #12 v2026.02.02 ready, claimed; record in-progress v2026.02.02 #12
+Machine A: `mode auto` exited 0: settings PR #14: update.mode auto on settings-update-mode-auto-20261224T134838Z; it takes effect when it merges
+Machine B: `hold` exited 0: held: issue #12 carries framework-update-hold
+Machine A: `hold-check` exited 11: held: issue #12 carries framework-update-hold
+Machine B: `release` exited 0: released: no open issue carries framework-update-hold
+Machine A: `fail 12 ...` exited 0: needs the operator #12: framework-update-needs-operator, the claim released
+Machine B: `take 12 --run-id forge-ask-run-b --host forge-ask-host-b` exited 17: waiting #12: framework-update-needs-operator
+Machine B: `skip 12` exited 0: skipped #12: v2026.02.02 will not be applied
+Machine A: `hold` exited 0: held: issue #15 carries framework-update-hold
+Machine A: `release` exited 0: released: no open issue carries framework-update-hold
+======================== 49 passed in 288.10s (0:04:48) ========================
