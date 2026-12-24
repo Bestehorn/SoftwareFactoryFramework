@@ -1,0 +1,679 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_update_line.py src/payload/test/test_framework_update_check_e2e.py src/payload/test/test_framework_update_check.py::test_the_hook_and_the_check_name_one_result_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [42 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.F...FFF                               [100%]
+================================== FAILURES ===================================
+___________ test_the_line_for_each_record[in-progress-not-waiting] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+__ test_the_line_for_each_record[available-for-a-tag-newer-than-the-marker] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_ test_the_line_for_each_record[a-linked-worktree-reads-the-main-checkouts-record] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+__________ test_the_line_for_each_record[available-without-a-marker] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+________ test_the_line_for_each_record[kiro-compares-the-kiro-marker] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_ test_the_line_for_each_record[available-beside-a-marker-without-a-release-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+________________ test_the_line_sits_after_the_framework_report ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:606: in test_the_line_sits_after_the_framework_report
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_ test_the_line_for_each_record[available-for-a-counter-greater-as-an-integer] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___________________ test_no_line_for_anything_else[current] ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_______ test_the_line_for_each_record[in-progress-waiting-for-approval] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:584: in test_the_line_for_each_record
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+____________ test_no_line_for_anything_else[held-for-its-cooldown] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___________ test_no_line_for_anything_else[a-tag-that-is-a-number] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+________________ test_no_line_for_anything_else[held-skipped] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___________________ test_no_line_for_anything_else[no-tag] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+____________ test_no_line_for_anything_else[held-by-a-hold-label] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+______ test_no_line_for_anything_else[available-for-the-markers-own-tag] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+______________ test_no_line_for_anything_else[an-unknown-state] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+__ test_no_line_for_anything_else[available-for-a-tag-older-than-the-marker] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+________ test_no_line_for_anything_else[a-tag-that-is-no-release-tag] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_____ test_no_line_for_anything_else[in-progress-for-the-markers-own-tag] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_______ test_no_line_for_anything_else[a-waiting-flag-that-is-a-number] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+____________ test_no_line_for_anything_else[an-issue-that-is-text] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_________ test_no_line_for_anything_else[a-waiting-flag-that-is-text] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+_________ test_no_line_for_anything_else[an-issue-that-is-a-boolean] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___________ test_no_line_for_anything_else[a-file-that-is-not-json] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+______________ test_no_line_for_anything_else[an-issue-of-zero] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___ test_no_line_for_anything_else[a-tag-holding-a-byte-that-is-not-utf-8] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___________________ test_no_line_for_anything_else[no-file] ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+____________ test_no_line_for_anything_else[a-deeply-nested-array] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+___ test_no_line_for_anything_else[kiro-whose-marker-names-the-records-tag] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+__________________ test_no_line_for_anything_else[an-array] ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:652: in test_no_line_for_anything_else
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+____________ test_the_line_starts_no_process_and_reads_no_settings ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:676: in test_the_line_starts_no_process_and_reads_no_settings
+    report = the_update_report()
+             ^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_update_line.py:519: in the_update_report
+    assert hasattr(gate_reinject, NAME_UPDATE_REPORT), MISSING_UPDATE_REPORT
+E   AssertionError: gate_reinject defines no update_report (design D7)
+E   assert False
+E    +  where False = hasattr(gate_reinject, 'update_report')
+__________________ test_available_then_recorded_then_current __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check_e2e.py:582: in test_available_then_recorded_then_current
+    line = update_line(started=started, what="the session start")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check_e2e.py:390: in update_line
+    assert len(lines) == 1, f"{what} prints one {UPDATE_HEAD} line, not {lines}:\n{started.stdout}"
+E   AssertionError: the session start prints one FRAMEWORK UPDATE line, not []:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw0\test_available_then_recorded_t0\e2e\project\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw0\test_available_then_recorded_t0\e2e\project\.claude\agent-state\issue-work-orchestrator\runs\e2e90000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+__________________ test_a_record_of_the_update_steps_is_kept __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check_e2e.py:663: in test_a_record_of_the_update_steps_is_kept
+    line = update_line(started=started, what="the session start")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check_e2e.py:390: in update_line
+    assert len(lines) == 1, f"{what} prints one {UPDATE_HEAD} line, not {lines}:\n{started.stdout}"
+E   AssertionError: the session start prints one FRAMEWORK UPDATE line, not []:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw0\test_a_record_of_the_update_st0\e2e\project\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw0\test_a_record_of_the_update_st0\e2e\project\.claude\agent-state\issue-work-orchestrator\runs\e2e90000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______________________ test_kiro_host_prints_the_line ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check_e2e.py:777: in test_kiro_host_prints_the_line
+    line = update_line(started=spawned, what="agentSpawn")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check_e2e.py:390: in update_line
+    assert len(lines) == 1, f"{what} prints one {UPDATE_HEAD} line, not {lines}:\n{started.stdout}"
+E   AssertionError: agentSpawn prints one FRAMEWORK UPDATE line, not []:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .kiro/settings.local.json
+E     pointing at D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-788\\popen-gw1\\test_kiro_host_prints_the_line0\\e2e\\project\\tmp\\os-temp \ufffd it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.kiro/steering/continuous-work.md)
+E     
+E     Session start (source: unknown). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap \ufffd report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched \ufffd do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate \ufffd the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines \ufffd one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) \ufffd a placeholder or a one-word token is REJECTED \ufffd then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) \ufffd never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE \ufffd \ufffd`, its table, nothing after it).
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw1\test_kiro_host_prints_the_line0\e2e\project\.kiro\agent-state\issue-work-orchestrator\runs\e2e90000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) \ufffd reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E     Note: the working tree has 1 uncommitted change(s) \ufffd likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+__________________ test_a_linked_worktree_shares_the_record ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check_e2e.py:746: in test_a_linked_worktree_shares_the_record
+    line = update_line(started=started, what="the linked worktree's session start")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check_e2e.py:390: in update_line
+    assert len(lines) == 1, f"{what} prints one {UPDATE_HEAD} line, not {lines}:\n{started.stdout}"
+E   AssertionError: the linked worktree's session start prints one FRAMEWORK UPDATE line, not []:
+E     Scoped temp CONFIGURED: wrote the TMPDIR/TEMP/TMP env block into .claude/settings.local.json
+E     pointing at D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw0\test_a_linked_worktree_shares_0\e2e\linked\tmp\os-temp — it takes effect from the NEXT session; this session still uses the previous
+E     temp settings.
+E     
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     ## Your recorded place in the work
+E     
+E     State file: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-788\popen-gw0\test_a_linked_worktree_shares_0\e2e\linked\.claude\agent-state\issue-work-orchestrator\runs\e2e90000\resume_state.md
+E     - MODE:                    unset
+E     - Status:                  NOT_STARTED
+E     - Phase:                   NOT_STARTED
+E     - CURRENT_ISSUE:           none
+E     - BRANCH:                  none
+E     - WORKTREE:                none
+E     - PR:                      none
+E     - WORKABLE_ISSUES_REMAIN:  unknown
+E     - AWAITING_USER:           none
+E     
+E     Arm this process's run watchdog ONCE, before other work (continuous-work.md): CronCreate with
+E     cron '13,43 * * * *', recurring true, durable false, and exactly this prompt:
+E         [run-watchdog] Watchdog tick for this session's run. If your run's resume_state.md records claimed, unfinished work and nothing of yours is running, your last turn most likely ended on an API error: resume the work now exactly as .claude/commands/continue-work.md says. If the work is finished, handed off, or waiting on a recorded AWAITING_USER question, reply with the single word idle and end the turn.
+E     It fires only while the session is idle, so it resumes a turn that died on an API error and
+E     costs nothing while you work.
+E     
+E     Resume this phase NOW. Verify the record against reality first (git status in the worktree, the
+E     issue and PR via the wrapper) — reality wins; reconcile the file to it. Never redo a step the
+E     evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook
+E     reads the LAST occurrence, so an edit at the top is read by nobody.
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+______________ test_the_hook_and_the_check_name_one_result_file _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2168: in test_the_hook_and_the_check_name_one_result_file
+    assert hasattr(hooklib, name), f"hooklib defines no {name} (design D7)"
+E   AssertionError: hooklib defines no UPDATE_RESULT_FILENAME (design D7)
+E   assert False
+E    +  where False = hasattr(<module 'hooklib_beside_the_update_check_1' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-90-mutation\\src\\hooks\\hooklib.py'>, 'UPDATE_RESULT_FILENAME')
+=========================== short test summary info ===========================
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[in-progress-not-waiting]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[available-for-a-tag-newer-than-the-marker]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[a-linked-worktree-reads-the-main-checkouts-record]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[available-without-a-marker]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[kiro-compares-the-kiro-marker]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[available-beside-a-marker-without-a-release-tag]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_sits_after_the_framework_report
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[available-for-a-counter-greater-as-an-integer]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[current]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[in-progress-waiting-for-approval]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[held-for-its-cooldown]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-tag-that-is-a-number]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[held-skipped]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[no-tag]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[held-by-a-hold-label]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[available-for-the-markers-own-tag]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[an-unknown-state]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[available-for-a-tag-older-than-the-marker]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-tag-that-is-no-release-tag]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[in-progress-for-the-markers-own-tag]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-waiting-flag-that-is-a-number]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[an-issue-that-is-text]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-waiting-flag-that-is-text]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[an-issue-that-is-a-boolean]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-file-that-is-not-json]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[an-issue-of-zero]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-tag-holding-a-byte-that-is-not-utf-8]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[no-file]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[a-deeply-nested-array]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[kiro-whose-marker-names-the-records-tag]
+FAILED src/hooks/tests/test_framework_update_line.py::test_no_line_for_anything_else[an-array]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_starts_no_process_and_reads_no_settings
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_available_then_recorded_then_current
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_a_record_of_the_update_steps_is_kept
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_kiro_host_prints_the_line
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_a_linked_worktree_shares_the_record
+FAILED src/payload/test/test_framework_update_check.py::test_the_hook_and_the_check_name_one_result_file
+======================== 37 failed, 5 passed in 21.54s ========================
+exit=1

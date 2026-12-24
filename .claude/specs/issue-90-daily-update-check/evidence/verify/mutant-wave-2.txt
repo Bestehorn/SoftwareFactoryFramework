@@ -1,0 +1,49 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_update_line.py src/payload/test/test_framework_update_check_e2e.py src/payload/test/test_framework_update_check.py::test_the_hook_and_the_check_name_one_result_file
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [42 items]
+
+F......F...........................F......                               [100%]
+================================== FAILURES ===================================
+___________ test_the_line_for_each_record[in-progress-not-waiting] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:588: in test_the_line_for_each_record
+    assert answer == case.expected, f"{case.name}: update_report returned {answer!r}, not {case.expected!r}"
+E   AssertionError: in-progress-not-waiting: update_report returned 'FRAMEWORK UPDATE: the update to v2026.01.06 waits for approval on issue #7. Information only: nothing to do in this session.\n', not 'FRAMEWORK UPDATE: the update to v2026.01.06 is in progress, issue #7. Information only: nothing to do in this session.\n'
+E   assert 'FRAMEWORK UP...is session.\n' == 'FRAMEWORK UP...is session.\n'
+E     
+E     Skipping 34 identical leading characters in diff, use -v to show
+E     [0m[91m- 026.01.06 is in progress, issue #7. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+E     ?              ^^^   ^^^^^^[90m[39;49;00m
+E     [92m+ 026.01.06 waits for approval on issue #7. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+E     ?           ++ +  ^^^^^^   ^^^^^^[90m[39;49;00m
+_______ test_the_line_for_each_record[in-progress-waiting-for-approval] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:588: in test_the_line_for_each_record
+    assert answer == case.expected, f"{case.name}: update_report returned {answer!r}, not {case.expected!r}"
+E   AssertionError: in-progress-waiting-for-approval: update_report returned 'FRAMEWORK UPDATE: the update to v2026.01.06 is in progress, issue #7. Information only: nothing to do in this session.\n', not 'FRAMEWORK UPDATE: the update to v2026.01.06 waits for approval on issue #7. Information only: nothing to do in this session.\n'
+E   assert 'FRAMEWORK UP...is session.\n' == 'FRAMEWORK UP...is session.\n'
+E     
+E     Skipping 34 identical leading characters in diff, use -v to show
+E     [0m[91m- 026.01.06 waits for approval on issue #7. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+E     ?           -- -  ^^^^^^   ^^^^^^[90m[39;49;00m
+E     [92m+ 026.01.06 is in progress, issue #7. Information only: nothing to do in this session.[39;49;00m[90m[39;49;00m
+E     ?              ^^^   ^^^^^^[90m[39;49;00m
+__________________ test_a_record_of_the_update_steps_is_kept __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check_e2e.py:664: in test_a_record_of_the_update_steps_is_kept
+    assert_line_holds(
+src\payload\test\test_framework_update_check_e2e.py:401: in assert_line_holds
+    assert not missing, f"{what}'s {UPDATE_HEAD} line lacks {missing}: {line!r}"
+E   AssertionError: the session start's FRAMEWORK UPDATE line lacks ['FRAMEWORK UPDATE: the update to v2026.01.06 waits for approval on issue #7']: 'FRAMEWORK UPDATE: the update to v2026.01.06 is in progress, issue #7. Information only: nothing to do in this session.'
+E   assert not ['FRAMEWORK UPDATE: the update to v2026.01.06 waits for approval on issue #7']
+=========================== short test summary info ===========================
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[in-progress-not-waiting]
+FAILED src/hooks/tests/test_framework_update_line.py::test_the_line_for_each_record[in-progress-waiting-for-approval]
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_a_record_of_the_update_steps_is_kept
+======================== 3 failed, 39 passed in 32.92s ========================
+exit=1
