@@ -142,11 +142,11 @@ Each item's output is captured.
   "update-issue operator verbs", "update-issue approve/skip", "session-start update line", "framework-update mode",
   "update run clone", "update-issue skip", and #93's "update-step list reads" and "update-issue take") are
   committed with the spec commit, referenced from `evidence/REPORT.md` and not re-added.
-- [ ] CI: the `.github/workflows/ci.yml` run on the PR head, read through the wrapper, has every job green, the
+- [x] CI: the `.github/workflows/ci.yml` run on the PR head, read through the wrapper, has every job green, the
   `forge` and `forge-gitlab` jobs with both `forge_framework_update_ask.py` modules' tests collected and passed;
   captured under `evidence/`.
 - [x] `evidence/REPORT.md` names the red and green captures, the CI run and the ledger rows.
-- [ ] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
+- [x] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
 
 ## Coverage
 

@@ -31,8 +31,8 @@ repositories; no human step.
 ## CI
 
 `ci-verdict.txt`: run 51597492559 on daaba35, all seven jobs success; `forge` and `forge-gitlab` 49 passed each, the
-ten ask tests of each module collected and passed; `verify (tests)` 7115 + 1055 passed. The rework head's run is
-appended to the same file.
+ten ask tests of each module collected and passed; `verify (tests)` 7115 + 1055 passed. The rework head 0298dff:
+run 51614700305, all seven jobs success; `forge` and `forge-gitlab` 49 passed each; `verify (tests)` 7119 + 1055 passed.
 
 ## Review and verification
 

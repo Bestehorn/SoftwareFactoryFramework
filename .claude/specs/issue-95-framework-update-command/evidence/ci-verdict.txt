@@ -50,3 +50,34 @@ Machine B: `skip 12` exited 0: skipped #12: v2026.02.02 will not be applied
 Machine A: `hold` exited 0: held: issue #15 carries framework-update-hold
 Machine A: `release` exited 0: released: no open issue carries framework-update-hold
 ======================== 49 passed in 288.10s (0:04:48) ========================
+
+# CI verdict for PR 156, head 0298dff97db83b6a5cfda159bbea06f924e172a1 (verify rework 1; read through scripts/github_wrapper.py)  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha 0298dff97db83b6a5cfda159bbea06f924e172a1  # pragma: allowlist secret
+"id": 51614700305, "workflow": "ci", "branch": "issue-95-framework-update-command", "event": "pull_request"
+
+$ python scripts/github_wrapper.py wait-run 51614700305 --timeout-seconds 540   (exit 0)
+{"run_id": 51614700305, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51614700305"}
+
+$ python scripts/github_wrapper.py get-jobs 51614700305
+159535385315   completed    success      forge-gitlab
+159535385860   completed    success      forge
+159535385909   completed    success      verify (lint)
+159535385923   completed    success      verify (security)
+159535385965   completed    success      verify (types)
+159535386098   completed    success      verify (tests)
+159538796896   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep 'passed in|failed' 51614700305
+forge-gitlab:   ======================== 49 passed in 283.12s (0:04:43) ========================
+forge:          ======================== 49 passed in 326.31s (0:05:26) ========================
+verify (tests): ======================= 7119 passed in 136.84s (0:02:16) =======================
+verify (tests): 1055 passed in 4.94s
+report:         CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+
+$ python scripts/github_wrapper.py ci grep 'forge_framework_update_ask.py::' 51614700305
+forge-gitlab: the ten tests of test/forge_gitlab/forge_framework_update_ask.py, each PASSED (test_ask_mode_files_the_question,
+  test_waiting_issue_is_not_taken, test_approve_from_the_other_machine, test_approved_issue_becomes_a_pr,
+  test_status_names_mode_hold_issue_and_record, test_mode_opens_a_settings_pr, test_hold_and_release_on_the_update_issue,
+  test_failed_update_waits_for_the_operator, test_skip_closes_pr_branch_and_issue, test_hold_without_update_issue)
+forge: the same ten tests of test/forge/forge_framework_update_ask.py collected, in file order; the job's 49 passed, 0 failed
