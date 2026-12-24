@@ -327,6 +327,7 @@ ACTION_SHOW = "show"
 ACTION_CREATE = "create"
 ACTION_GET = "get"
 ACTION_CLAIM_CHECK = "claim-check"
+ACTION_CLOSE = "close"
 CMD_CALL = "call"
 CMD_DELETE_BRANCH = "delete-branch"
 OPTION_STATE = "--state"
@@ -517,6 +518,12 @@ def _labels(*, issue: Mapping[str, Any]) -> List[str]:
 def _issue(*, project: Any, iid: int) -> Mapping[str, Any]:
     """Issue ``iid`` as ``issue show <iid>`` prints it."""
     return _record(project=project, arguments=[ISSUE_GROUP, ACTION_SHOW, str(iid)])
+
+
+def _close_issue_if_open(*, project: Any, iid: int) -> None:
+    """``issue close <iid>`` when issue ``iid`` is still open: the clean-up of a hold issue a failed step left."""
+    if _issue(project=project, iid=iid).get(FIELD_STATE) == STATE_OPENED:
+        _record(project=project, arguments=[ISSUE_GROUP, ACTION_CLOSE, str(iid)])
 
 
 def _description(*, issue: Mapping[str, Any]) -> str:
@@ -1326,21 +1333,24 @@ def test_hold_without_update_issue(ephemeral_project: Any, ask_world: AskWorld) 
     _await_no_open_update_issue(project=project)
     held = _matched_step(machine=holder, arguments=[STEP_HOLD], expected_exit=EXIT_DONE, pattern=HOLD_LINE_PATTERN)
     hold = int(held.group(NUMBER_GROUP))
-    issue = _issue(project=project, iid=hold)
-    read = (issue.get(FIELD_TITLE), issue.get(FIELD_STATE), _labels(issue=issue))
-    assert read == (HOLD_ISSUE_TITLE, STATE_OPENED, [LABEL_HOLD]), (
-        f"the hold issue #{hold} reads {read}, not an open {HOLD_ISSUE_TITLE!r} labelled {LABEL_HOLD} alone"
-    )
-    description = _description(issue=issue)
-    opening = tuple(description.splitlines()[: len(HOLD_PROVENANCE_LINES)])
-    assert opening == HOLD_PROVENANCE_LINES, f"the hold issue #{hold} opens {opening}, not {HOLD_PROVENANCE_LINES}"
+    try:
+        issue = _issue(project=project, iid=hold)
+        read = (issue.get(FIELD_TITLE), issue.get(FIELD_STATE), _labels(issue=issue))
+        assert read == (HOLD_ISSUE_TITLE, STATE_OPENED, [LABEL_HOLD]), (
+            f"the hold issue #{hold} reads {read}, not an open {HOLD_ISSUE_TITLE!r} labelled {LABEL_HOLD} alone"
+        )
+        description = _description(issue=issue)
+        opening = tuple(description.splitlines()[: len(HOLD_PROVENANCE_LINES)])
+        assert opening == HOLD_PROVENANCE_LINES, f"the hold issue #{hold} opens {opening}, not {HOLD_PROVENANCE_LINES}"
 
-    _await_listed(project=project, label=LABEL_HOLD, iid=hold, listed=True)
-    line = HOLD_LINE.format(number=hold)
-    _assert_step(machine=checker, arguments=[STEP_HOLD_CHECK], expected_exit=EXIT_HELD, expected_line=line)
-    _assert_step(machine=checker, arguments=[STEP_RELEASE], expected_exit=EXIT_DONE, expected_line=RELEASED_LINE)
-    state = _issue(project=project, iid=hold).get(FIELD_STATE)
-    assert state == STATE_CLOSED, f"`{STEP_RELEASE}` left the hold issue #{hold} {state}"
+        _await_listed(project=project, label=LABEL_HOLD, iid=hold, listed=True)
+        line = HOLD_LINE.format(number=hold)
+        _assert_step(machine=checker, arguments=[STEP_HOLD_CHECK], expected_exit=EXIT_HELD, expected_line=line)
+        _assert_step(machine=checker, arguments=[STEP_RELEASE], expected_exit=EXIT_DONE, expected_line=RELEASED_LINE)
+        state = _issue(project=project, iid=hold).get(FIELD_STATE)
+        assert state == STATE_CLOSED, f"`{STEP_RELEASE}` left the hold issue #{hold} {state}"
 
-    _await_listed(project=project, label=LABEL_HOLD, iid=hold, listed=False)
-    _assert_step(machine=holder, arguments=[STEP_HOLD_CHECK], expected_exit=EXIT_DONE, expected_line=NO_HOLD_LINE)
+        _await_listed(project=project, label=LABEL_HOLD, iid=hold, listed=False)
+        _assert_step(machine=holder, arguments=[STEP_HOLD_CHECK], expected_exit=EXIT_DONE, expected_line=NO_HOLD_LINE)
+    finally:
+        _close_issue_if_open(project=project, iid=hold)

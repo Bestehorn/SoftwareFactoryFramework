@@ -27,7 +27,9 @@ Seams (design D2 names the classes, and no seam through which a step receives it
   with ``number``, ``title``, ``state`` (``open`` or ``closed``) and ``labels`` (the names). ``FakeForge`` implements
   exactly this interface, and ``test_forge_classes_send_each_operation_argv`` holds both forge classes to it.
 - ``utc_stamp()`` (#95 design D9): the stamp of a settings branch, which the ``mode`` rows replace with a fixed one;
-  the failure row of ``mode`` replaces ``framework_settings.set_value`` through the script's attribute of that name.
+  the failure rows of ``mode`` replace ``framework_settings.set_value`` and ``tempfile.TemporaryDirectory`` through
+  the script's attributes of those names, fail the fake's PR create, or answer ``git worktree remove`` with a
+  failure through ``recording_processes``.
 - ``WrapperRunner(root=..., wrapper=...)``, whose ``run(arguments=...)`` returns a ``subprocess.CompletedProcess``
   with text streams (the precedent: ``test/forge/ephemeral.py`` ``WrapperRunner.run(arguments=...)``).
 - ``_now()`` and ``_pause(seconds=...)``: the reconcile's clock and pause (DL-024); the rows of a lagging list replace
@@ -177,6 +179,8 @@ NAME_UTC_STAMP = "utc_stamp"
 NAME_HOOKED_TIMEOUT = "HOOKED_GIT_TIMEOUT_SECONDS"
 NAME_SET_VALUE = "set_value"
 NAME_SETTINGS_ERROR = "SettingsError"
+NAME_TEMPFILE = "tempfile"
+NAME_TEMPORARY_DIRECTORY = "TemporaryDirectory"
 STEP_NAMES: Tuple[str, ...] = (
     NAME_MAIN,
     NAME_MAKE_FORGE,
@@ -355,6 +359,8 @@ STATUS_HOLD = "#{number}"
 STATUS_ISSUE = "#{number} {tag} {labels}, {claim}"
 STATUS_WAITING = "waiting for approval"
 STATUS_NEEDS_OPERATOR = "needs the operator"
+#: AC-3.7: an update issue carrying both the waiting and the needs-operator label names each, in that order.
+STATUS_BOTH_OPERATOR_LABELS = "waiting for approval and needs the operator"
 STATUS_READY = "ready"
 STATUS_CLAIMED = "claimed"
 STATUS_UNCLAIMED = "unclaimed"
@@ -451,8 +457,15 @@ SETTINGS_PR_BODY = (
     "reads the mode at the trunk, so it takes effect when this PR merges."
 )
 SET_VALUE_FAILURE = "simulated: framework_settings.set_value refused"
+DIRECTORY_FAILURE = "simulated: the settings worktree's temporary directory cannot be made"
+REMOVE_FAILURE = "simulated: git worktree remove refused"
+#: Design § Operability: the line naming the settings branch that a failed PR create leaves on the remote.
+BRANCH_LEFT_LINE = "the settings branch {branch} is on {remote} with no PR; open its PR, or delete it"
 MODE_FAILURE_PREPUSHED = "pre-pushed-branch"
 MODE_FAILURE_SET_VALUE = "set-value-fails"
+MODE_FAILURE_PR_CREATE = "pr-create-fails"
+MODE_FAILURE_DIRECTORY = "directory-fails"
+MODE_FAILURE_REMOVE = "worktree-remove-fails"
 
 # --- The settings and the markers -----------------------------------------------------------------------------------
 PROJECT_FILE = Path("config") / "framework.json"
@@ -484,6 +497,7 @@ GIT_PUSH = "push"
 GIT_LS_REMOTE = "ls-remote"
 GIT_WORKTREE = "worktree"
 GIT_ADD = "add"
+GIT_REMOVE = "remove"
 GIT_COMMIT = "commit"
 DETACH_OPTION = "--detach"
 NO_VERIFY = "--no-verify"
@@ -5150,9 +5164,129 @@ def install_set_value_refusal(*, script: ModuleType, monkeypatch: pytest.MonkeyP
     return refusal
 
 
+class DirectoryRefusal:
+    """Design D9 step 3 failing: `tempfile.TemporaryDirectory` raises `OSError` with `DIRECTORY_FAILURE`; each call is
+    recorded."""
+
+    def __init__(self) -> None:
+        self.calls: List[Dict[str, Any]] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> None:
+        self.calls.append(dict(kwargs))
+        raise OSError(DIRECTORY_FAILURE)
+
+
+def install_directory_refusal(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> DirectoryRefusal:
+    """The refusal in place of `TemporaryDirectory` of the script's `tempfile`, until the test ends."""
+    require(module=script, names=(NAME_TEMPFILE,))
+    refusal = DirectoryRefusal()
+    monkeypatch.setattr(target=script.tempfile, name=NAME_TEMPORARY_DIRECTORY, value=refusal)
+    return refusal
+
+
+def is_worktree_command(*, argv: Sequence[str], command: str) -> bool:
+    """Whether `argv` is `git ... worktree <command> ...`."""
+    if not is_git(argv=argv) or GIT_WORKTREE not in argv:
+        return False
+    index = list(argv).index(GIT_WORKTREE)
+    return list(argv[index + 1 : index + 2]) == [command]
+
+
+def answer_worktree_remove_refused(*, argv: List[str]) -> Optional[Answer]:
+    """Design D9 step 7 failing: `git worktree remove` exits 1 with `REMOVE_FAILURE` on standard error; every other
+    call runs."""
+    if is_worktree_command(argv=argv, command=GIT_REMOVE):
+        return Answer(returncode=FAILURE_EXIT, stderr=REMOVE_FAILURE.encode(encoding=TEXT_ENCODING))
+    return None
+
+
+@dataclass(frozen=True)
+class ModeFailure:
+    """AC-3.3: what one failure row of `mode` put in place: the `set_value` refusal, the temporary directory's refusal
+    and the recorder's answer."""
+
+    refusal: Optional[SetValueRefusal] = None
+    directories: Optional[DirectoryRefusal] = None
+    answer: Callable[..., Optional[Answer]] = answer_nothing
+
+
+def arrange_mode_failure(
+    *, failure: str, script: ModuleType, world: World, forge: FakeForge, monkeypatch: pytest.MonkeyPatch, branch: str
+) -> ModeFailure:
+    """The failure of one row: a branch of the settings branch's name pushed first; the fake's PR create failing; the
+    temporary directory refused; `set_value` refusing, and with it `git worktree remove` failing."""
+    if failure == MODE_FAILURE_PREPUSHED:
+        world.push_branch(commit=world.trunk_base, branch=branch)
+        return ModeFailure()
+    if failure == MODE_FAILURE_PR_CREATE:
+        forge.failing.add(OP_CREATE_PR)
+        return ModeFailure()
+    if failure == MODE_FAILURE_DIRECTORY:
+        return ModeFailure(directories=install_directory_refusal(script=script, monkeypatch=monkeypatch))
+    refusal = install_set_value_refusal(script=script, monkeypatch=monkeypatch)
+    answer = answer_worktree_remove_refused if failure == MODE_FAILURE_REMOVE else answer_nothing
+    return ModeFailure(refusal=refusal, answer=answer)
+
+
+def assert_no_settings_directory(
+    *,
+    world: World,
+    forge: FakeForge,
+    processes: ProcessRecord,
+    refusal: DirectoryRefusal,
+    outcome: Outcome,
+    branch: str,
+    branches: Sequence[str],
+) -> None:
+    """AC-3.3, design D9 step 3: the temporary directory refused once, its error on standard error; no worktree, no
+    commit, no push, no PR and no local branch."""
+    assert len(refusal.calls) == 1, refusal.calls
+    assert DIRECTORY_FAILURE in outcome.err, outcome.err
+    assert worktree_adds(processes=processes) == [], worktree_adds(processes=processes)
+    commits = [run.argv for run in processes.runs if is_git(argv=run.argv) and GIT_COMMIT in run.argv]
+    assert commits == [], commits
+    assert processes.pushes() == [], processes.pushes()
+    assert forge.writes() == [], forge.operations()
+    assert world.worktrees() == [world.project.resolve()], world.worktrees()
+    assert world.local_branches() == list(branches), world.local_branches()
+    assert world.remote_tip(branch=branch) is None
+
+
+def assert_branch_left_named(
+    *, script: ModuleType, world: World, forge: FakeForge, processes: ProcessRecord, outcome: Outcome, branch: str
+) -> None:
+    """AC-3.3, design § Operability: the push accepted, then the PR create failed: the settings commit stays on the
+    remote branch, no PR is open, and standard error carries the create's error and names the branch left there."""
+    assert len(processes.pushes()) == 1, processes.pushes()
+    assert_settings_commit(script=script, world=world, branch=branch, mode=MODE_ASK, base=world.trunk_tip)
+    heads = [call.arguments[ARG_HEAD] for call in forge.calls_of(operation=OP_CREATE_PR)]
+    assert heads == [branch], forge.operations()
+    assert forge.open_prs == {}, forge.open_prs
+    assert f"{SIMULATED_FAILURE} {OP_CREATE_PR}" in outcome.err, outcome.err
+    assert BRANCH_LEFT_LINE.format(branch=branch, remote=REMOTE_ORIGIN) in outcome.err, outcome.err
+
+
+def assert_cleanup_failure_logged(
+    *, caplog: pytest.LogCaptureFixture, world: World, processes: ProcessRecord, worktree: Path
+) -> None:
+    """AC-3.3, design D9 step 7: the one `git worktree remove` of the worktree, from the clone, failed; that failure is
+    logged as a warning, and the error `main` logs is still the step's own (`set_value`'s), not the clean-up's."""
+    removes = [run for run in processes.runs if is_worktree_command(argv=run.argv, command=GIT_REMOVE)]
+    assert [Path(run.argv[-1]) for run in removes] == [worktree], [run.argv for run in removes]
+    assert Path(str(removes[0].kwargs.get(KWARG_CWD))).resolve() == world.project.resolve(), removes[0].kwargs
+    warnings = [record.getMessage() for record in caplog.records if record.levelno == logging.WARNING]
+    errors = [record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR]
+    assert any(REMOVE_FAILURE in message for message in warnings), warnings
+    assert any(SET_VALUE_FAILURE in message for message in errors), errors
+    assert not any(REMOVE_FAILURE in message for message in errors), errors
+
+
 MODE_FAILURE_CASES = (
     pytest.param(MODE_FAILURE_PREPUSHED, id="a-branch-of-that-name-pushed-first"),
     pytest.param(MODE_FAILURE_SET_VALUE, id="set-value-refuses"),
+    pytest.param(MODE_FAILURE_PR_CREATE, id="the-pr-create-fails-after-the-push"),
+    pytest.param(MODE_FAILURE_DIRECTORY, id="the-temporary-directory-cannot-be-made"),
+    pytest.param(MODE_FAILURE_REMOVE, id="worktree-remove-fails-after-set-value-refuses"),
 )
 
 
@@ -5165,9 +5299,12 @@ def test_mode_failure_leaves_no_worktree(
     capsys: pytest.CaptureFixture[str],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    """Issue #95 AC-3.3 (design D9): a branch of the settings branch's name pushed first (the stamp fixed) refuses the
-    leased push and a failing `set_value` stops before it; either way `mode` exits 1, opens no PR, removes its
-    worktree and leaves the trunk, that branch's commit and the local branches as they were."""
+    """Issue #95 AC-3.3 (design D9, § Operability): a branch of the settings branch's name pushed first (the stamp
+    fixed) refuses the leased push, a failing `set_value` stops before it, a failing PR create follows an accepted
+    push, and a refused temporary directory stops before any worktree; each time `mode` exits 1, opens no PR, removes
+    its worktree and leaves the trunk, that branch's commit and the local branches as they were. A failed PR create
+    names the branch it left on the remote; a failing `git worktree remove` after the `set_value` refusal is logged and
+    leaves the step's own error, the directory still deleted and the worktree pruned."""
     script, world, harness = make_harness(
         tmp_path=tmp_path,
         source=framework_source,
@@ -5178,26 +5315,42 @@ def test_mode_failure_leaves_no_worktree(
     )
     prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=None)
     branch = settings_branch(mode=MODE_ASK)
-    refusal: Optional[SetValueRefusal] = None
-    if failure == MODE_FAILURE_PREPUSHED:
-        world.push_branch(commit=world.trunk_base, branch=branch)
-    else:
-        refusal = install_set_value_refusal(script=script, monkeypatch=monkeypatch)
+    arranged = arrange_mode_failure(
+        failure=failure, script=script, world=world, forge=harness.forge, monkeypatch=monkeypatch, branch=branch
+    )
     branches = world.local_branches()
-    with recording_processes() as processes:
+    with recording_processes(answer=arranged.answer) as processes:
         outcome = harness.run(argv=mode_argv(mode=MODE_ASK))
     assert_silent(outcome=outcome, code=EXIT_ERROR)
-    worktree = the_worktree(processes=processes, tip=world.trunk_tip)
-    assert OP_CREATE_PR not in harness.forge.operations(), harness.forge.operations()
-    assert_no_worktree_left(world=world, worktree=worktree, branches=branches)
     assert world.remote_tip(branch=TRUNK_BRANCH) == world.trunk_tip, "the trunk moved"
-    if refusal is None:
+    if arranged.directories is not None:
+        assert_no_settings_directory(
+            world=world,
+            forge=harness.forge,
+            processes=processes,
+            refusal=arranged.directories,
+            outcome=outcome,
+            branch=branch,
+            branches=branches,
+        )
+        return
+    worktree = the_worktree(processes=processes, tip=world.trunk_tip)
+    assert_no_worktree_left(world=world, worktree=worktree, branches=branches)
+    if failure == MODE_FAILURE_PR_CREATE:
+        assert_branch_left_named(
+            script=script, world=world, forge=harness.forge, processes=processes, outcome=outcome, branch=branch
+        )
+        return
+    assert OP_CREATE_PR not in harness.forge.operations(), harness.forge.operations()
+    if arranged.refusal is None:
         assert world.remote_tip(branch=branch) == world.trunk_base, "the branch pushed first moved"
         return
-    assert [root.resolve() for root in refusal.roots] == [worktree.resolve()], refusal.roots
+    assert [root.resolve() for root in arranged.refusal.roots] == [worktree.resolve()], arranged.refusal.roots
     assert SET_VALUE_FAILURE in outcome.err, outcome.err
     assert processes.pushes() == [], processes.pushes()
     assert world.remote_tip(branch=branch) is None
+    if failure == MODE_FAILURE_REMOVE:
+        assert_cleanup_failure_logged(caplog=caplog, world=world, processes=processes, worktree=worktree)
 
 
 # --- Issue #95: hold and release (design D7) --------------------------------------------------------------------------
@@ -5370,6 +5523,14 @@ STATUS_CASES = (
             issue=status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_NEEDS_OPERATOR, claimed=False),
         ),
         id="needs-the-operator",
+    ),
+    pytest.param(
+        StatusCase(
+            mode=MODE_AUTO,
+            arrange=arrange_take_both_labels,
+            issue=status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_BOTH_OPERATOR_LABELS, claimed=False),
+        ),
+        id="waiting-for-approval-and-needs-the-operator",
     ),
     pytest.param(
         StatusCase(

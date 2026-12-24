@@ -67,8 +67,8 @@ error.
   hold-check  no hold | held: issue #<H> carries framework-update-hold
   labels      labels present
   status      mode <mode> at the trunk; hold <none | #<H>, ...>; update issue <none | #<N> <tag> <waiting for
-              approval | needs the operator | ready>, <claimed | unclaimed>>; record <none | <state> <tag>[ #<issue>]
-              [ waiting]>
+              approval | needs the operator | waiting for approval and needs the operator | ready>, <claimed
+              | unclaimed>>; record <none | <state> <tag>[ #<issue>][ waiting]>
   approve     approved #<N>: <tag> is ordinary backlog | approved #<N>: nothing was waiting
               | no update issue: none waits for the operator
   skip        skipped #<N>: <tag> will not be applied | no update issue: none is open
@@ -79,8 +79,11 @@ error.
   fail        needs the operator #<N>: framework-update-needs-operator, the claim released
   approve, skip and fail with N
               no update issue: #<N> is not an open update issue
-  every step  busy: another update step of this clone is running | off: update.mode is off at the trunk; nothing
-              done | not configured: <what is missing>
+  file, take, approve and skip
+              busy: another update step of this clone is running
+  file, take and hold-check
+              off: update.mode is off at the trunk; nothing done
+  every step  not configured: <what is missing>
 
 THE STEPS
   The trunk is refs/remotes/<delivery.remote>/<delivery.trunk> after the step's own git fetch; update.mode and

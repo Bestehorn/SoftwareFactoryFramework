@@ -97,3 +97,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | framework-update mode | settings branch stays on the remote after a failed PR create; a retry pushes another | #95 review/devops/iteration-01.md C4 | no damage observed; cleanup design | open |
 | 2026-12-24 | update run clone | clone skips url_refusals; a quote in update.source_url ends the single quotes | #95 review/security iteration-01 C1, iteration-02 C5 | trunk-only value; scope frozen | open |
 | 2026-12-24 | update-issue skip | skip closes without GitHub state_reason not_planned | #95 design.md Residuals | needs a new wrapper option | open |
+| 2026-12-24 | forge update suites | the ask modules copy the helpers of forge_framework_update.py | #95 review/standards/verify-01.md STD-C3 | each forge module keeps its own; UB-3 froze the old one | open |
+| 2026-12-24 | update mode clean-up | no test fails ModeStep's temp-dir cleanup or worktree prune | #95 verify-02.md V2-1, V2-2 | C: D9 names a failure handler only for worktree remove | open |

@@ -87,7 +87,8 @@ delivery.merge`, the branch deleted after the landing. The wrapper is `python sc
    `mr merge <P>`); where branch protection forbids self-approval, quote the refusal and leave the PR to its approver.
    Green, `steward`: `enqueue-pr <P>` (exit 4 prints why the queue refuses it: fix that, never work around it), then
    `wait-landed <P> --timeout-seconds 540` in the foreground, re-issued while it exits 11; exit 10 prints why the PR
-   came back: fix every cause in one pass as in item 3, wait for its CI, enqueue again and wait again.
+   came back: fix every cause in one pass as in item 3, wait for its CI, enqueue again and wait again. After 3 returns,
+   or 3 hours without a landing, stop waiting and report PR #<P> and the last `wait-landed` line to the operator.
 5. Landed: delete the remote branch with `delete-remote-branch <B>` (GitLab `delete-branch <B>`) unless the host's
    delete-on-merge removed it, then run `python scripts/framework_update_issue.py status` once and print its line,
    which reads the mode at the trunk.

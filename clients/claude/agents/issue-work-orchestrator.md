@@ -486,13 +486,14 @@ issue ranks as today.
    - exit 11 or 13 → no merge: comment the printed line on N, release the claim (`release-issue N --run-id <run id>` /
      `issue release N --run-id <run id>`), keep the PR and the remote branch, remove the worktree and, once `git log
      origin/framework-update-<tag>..framework-update-<tag>` prints nothing, `git branch -D framework-update-<tag>`,
-     release the local lock and go on at refresh → LOAD_ISSUES; a later `take` takes the branch over once the hold is
-     released or the mode allows;
+     release the local lock, drop N from the session title ("Session title") and go on at refresh → LOAD_ISSUES; a
+     later `take` takes the branch over once the hold is released or the mode allows;
    - N closed (a `skip`) or retitled (a retarget before the PR opened) → no merge: close the PR (GitHub
      `call pulls/update --path pull_number=<PR> -f state=closed`, GitLab
      `call ai-coding#update-a-merge-request --path merge_request_iid=<PR> -f state_event=close`), delete
-     `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), release the claim, clean up as above, the
-     local branch deleted with the remote one; a retitled N is ordinary backlog for its newer release;
+     `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), release the claim, clean up as above, N
+     dropped from the session title ("Session title") and the local branch deleted with the remote one; a retitled N
+     is ordinary backlog for its newer release;
    - any other status → no merge: item 8's case.
    Exit 13 stops the update run although update.txt step 8 lets a run by hand merge on 13: in `off` no worker applies
    an update. Once the PR is open no retarget follows, so N's title at this read is the title it lands with.
@@ -501,21 +502,23 @@ issue ranks as today.
    steward's landing under `none`, the verdict watcher under `watcher`, RESOLVE under `session` — update.txt step 9's
    "the update issue closes when its PR has landed". A PR the steward returns is claimed again with `take <N> --run-id
    <run id>` in place of QUEUE step 3's claim verb; its takeover keeps the branch; any exit but 0 at that re-take ends
-   this run's hold on N as item 6's hold bullet does, and the PR leaves `QUEUED_PRS`. update.txt step 2's "already
-   current" stop for `<tag>` — the trunk already carries `<tag>`, as when the verdict watcher returns a landed update
-   `needs-rework` and SELECT's `take` claims it again — is returned work: the run works N as
-   `.claude/docs/delivery.md` §5 does (a fix PR `Refs #<N>` from this worktree through items 5 to 7, or the `reverify`
-   label with the evidence), never with `fail`. On the `reverify` route no PR opens: the run deletes
-   `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), which `take` pushed at the trunk's tip for this
-   claim, removes the worktree and the local branch as item 6 does, keeps the tracker claim for the verdict
-   (`.claude/docs/delivery.md` §3 step 5, §5), releases the local lock and goes on at refresh → LOAD_ISSUES. Only
-   `verification: watcher` returns a landed issue and consumes `reverify`. Under `verification: session` this stop is
-   RESOLVE's instead: the run verifies the trunk's run and closes N.
+   this run's hold on N as item 6's hold bullet does, N dropped from the session title with it, and the PR leaves
+   `QUEUED_PRS`. update.txt step 2's "already current" stop for `<tag>` — the trunk already carries `<tag>`, as when
+   the verdict watcher returns a landed update `needs-rework` and SELECT's `take` claims it again — is returned work:
+   the run works N as `.claude/docs/delivery.md` §5 does (a fix PR `Refs #<N>` from this worktree through items 5
+   to 7, or the `reverify` label with the evidence), never with `fail`. On the `reverify` route no PR opens: the run
+   deletes `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), which `take` pushed at the trunk's tip
+   for this claim, removes the worktree and the local branch as item 6 does, keeps the tracker claim for the verdict
+   (`.claude/docs/delivery.md` §3 step 5, §5), releases the local lock, drops N from the session title
+   ("Session title") and goes on at refresh → LOAD_ISSUES. Only `verification: watcher` returns a landed issue and
+   consumes `reverify`. Under `verification: session` this stop is RESOLVE's instead: the run verifies the trunk's run
+   and closes N.
 8. Cannot finish (update.txt stops at any step but step 2 for `<tag>`, its step 1 lists no `<tag>`, or an Escalation
    the run would raise for an issue): commit and push the worktree's work to `framework-update-<tag>`, run `python
    scripts/framework_update_issue.py fail <N> --run-id <run id> --reason '<one line>'` — single quotes, the line
    holding no `'`, so Bash expands nothing in it — remove the worktree and the local branch as item 6 does, release
-   the local lock, go on at refresh → LOAD_ISSUES. A red CI run is not this case.
+   the local lock, drop N from the session title ("Session title"), go on at refresh → LOAD_ISSUES. A red CI run is
+   not this case.
 
 ## PREPARE
 Issue X is already locked locally and claimed on the tracker from SELECT.
