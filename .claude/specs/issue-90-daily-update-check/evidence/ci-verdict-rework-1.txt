@@ -1,0 +1,149 @@
+# CI verdict for PR 153 after rework 1, head c7d7808ad9c2994f43a72caf1e3993a03e61976e
+$ python scripts/github_wrapper.py wait-run 51499451661 --timeout-seconds 540
+{"run_id": 51499451661, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51499451661"}
+$ python scripts/github_wrapper.py get-jobs 51499451661
+159154214615   completed    success      forge-gitlab
+159154214738   completed    success      verify (lint)
+159154214813   completed    success      forge
+159154214910   completed    success      verify (security)
+159154214928   completed    success      verify (tests)
+159154214941   completed    success      verify (types)
+159155895760   completed    success      report
+$ python scripts/github_wrapper.py ci grep 'test_framework_update_check_e2e|gate_reinject.py|framework_update_check.py|passed in|CHECK SUMMARY' 51499451661 --max-hits 40
+{
+  "hits": [
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214615,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 477,
+      "text": "======================== 34 passed in 158.15s (0:02:38) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214738,
+      "job": "verify (lint)",
+      "step": "Run python scripts/run_checks.py --group lint",
+      "line": 404,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214813,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 485,
+      "text": "======================== 34 passed in 112.07s (0:01:52) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214910,
+      "job": "verify (security)",
+      "step": "Run python scripts/run_checks.py --group security",
+      "line": 549,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 515,
+      "text": "src/hooks/gate_reinject.py                                                    143      0   100%",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 553,
+      "text": "src/payload/scripts/framework_update_check.py                                 482     26    95%   94, 295, 317-318, 453-454, 523, 531, 565-569, 571-572, 575, 635-636, 654-655, 703-704, 732, 739, 895-896",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 678,
+      "text": "src/payload/test/test_framework_update_check.py                              1168     16    99%   659, 677, 888, 895, 897-898, 903, 918-920, 931, 974, 1030-1031, 1070, 1915",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 679,
+      "text": "src/payload/test/test_framework_update_check_e2e.py                           456      3    99%   353-354, 358",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 787,
+      "text": "======================= 6818 passed in 141.52s (0:02:21) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 805,
+      "text": "1055 passed in 5.96s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214928,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 810,
+      "text": "CHECK SUMMARY - 2 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159154214941,
+      "job": "verify (types)",
+      "step": "Run python scripts/run_checks.py --group types",
+      "line": 405,
+      "text": "CHECK SUMMARY - 1 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 51499451661,
+      "job_id": 159155895760,
+      "job": "report",
+      "step": "Run actions/download-artifact@v4",
+      "line": 223,
+      "text": "CHECK SUMMARY - 7 passed, 0 failed, 0 skipped",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0

@@ -46,7 +46,11 @@ been compacted since you started, so do not trust recall:
    is in flight.
 2. Verify that recorded state against reality — `git -C <worktree> status`,
    `git worktree list`, the issue via the wrapper, the PR's CI state. **Reality wins**;
-   reconcile the state file to it rather than the reverse.
+   reconcile the state file to it rather than the reverse. Then run
+   `python scripts/framework_update_check.py` once from the project root; it lists the
+   framework's release tags at most about once a day for this clone, records the answer for
+   every session's start, and asks nothing of the agent; the step continues whatever it
+   exits. It runs once and is never re-issued: its 11 is a held release, not a wait's timeout.
 3. If no state file exists, work out the current task from the git branch, the working tree,
    the open PR, and the in-progress issue, and create the state file so the next resume is
    cheap. If the following message names the work, use it; otherwise infer it — do not ask.

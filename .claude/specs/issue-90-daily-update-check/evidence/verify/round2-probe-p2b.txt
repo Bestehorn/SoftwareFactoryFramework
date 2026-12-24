@@ -1,0 +1,39 @@
+# round 2 probe P2b: a get-url OSError returns a URL (c7d7808, detached worktree tmp/issue-90-mutation-2)
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 93d8d96..6618363 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -843,0 +844 @@ def _origin_url(*, root: Path, framework: Path) -> str:
++        return "https://example.invalid/framework.git"
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_check_e2e.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [147 items]
+
+........................................................................ [ 48%]
+.......................................................F.F.............. [ 97%]
+...                                                                      [100%]
+================================== FAILURES ===================================
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-cannot-start-beside-a-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+_ test_a_get_url_that_names_no_url_records_nothing[get-url-cannot-start-with-no-settings-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation-2\src\payload\test\test_framework_update_check.py:2223: in test_a_get_url_that_names_no_url_records_nothing
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+E   AssertionError: record-source returned 0 after a failed get-url: update.source_url recorded
+E     
+E   assert 0 == 1
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-cannot-start-beside-a-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_a_get_url_that_names_no_url_records_nothing[get-url-cannot-start-with-no-settings-file]
+======================= 2 failed, 145 passed in 47.65s ========================
+exit=1

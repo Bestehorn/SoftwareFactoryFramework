@@ -322,6 +322,11 @@ Remote Sync(target = <this run's own worktree>; NEVER the shared main checkout):
       `.kiro/hooks-bin/REVISION_NOTICE.md` and apply it to the work in flight. HOLD: wait.
       BLOCKED or DIVERGED: ask the operator in the five-line shape, report once on the
       update issue, and continue. The loop gate enforces this once per release if you skip it.
+  1c. Framework update check. Run `python scripts/framework_update_check.py` once from
+      the project root; it lists the framework's release tags at most about once a day for
+      this clone, records the answer for every session's start, and asks nothing of the
+      agent; the step continues whatever it exits. It runs once and is never re-issued:
+      its 11 is a held release, not a wait's timeout.
   2. The only branch you integrate is THIS run's issue branch in <target>. Rebase it onto
      the freshly-fetched origin/<main>:  git -C <target> rebase origin/<main>.
      (Before the worktree exists — the iteration-start sync — there is nothing to rebase;

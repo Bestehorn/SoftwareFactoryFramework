@@ -1,0 +1,25 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_update_line.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [33 items]
+
+................................F                                        [100%]
+================================== FAILURES ===================================
+____________ test_the_line_starts_no_process_and_reads_no_settings ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_update_line.py:693: in test_the_line_starts_no_process_and_reads_no_settings
+    assert reads.calls == [], f"update_report reads no settings: {reads.calls}"
+E   AssertionError: update_report reads no settings: ['delivery_settings(D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-786\\popen-gw1\\test_the_line_starts_no_proces0\\available-for-a-tag-newer-than-the-marker\\main)', 'delivery_settings(D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-786\\popen-gw1\\test_the_line_starts_no_proces0\\a-linked-worktree-reads-the-main-checkouts-record\\linked)', 'delivery_settings(D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-786\\popen-gw1\\test_the_line_starts_no_proces0\\kiro-compares-the-kiro-marker\\main)']
+E   assert ['delivery_se...arker\\main)'] == []
+E     
+E     Left contains 3 more items, first extra item: [0m[33m'[39;49;00m[33mdelivery_settings(D:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33mbestem[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mTemp[39;49;00m[33m\\[39;49;00m[33mpytest-of-bestem[39;49;00m[33m\\[39;49;00m[33mpytest-786[39;49;00m[33m\\[39;49;00m[33mpopen-gw1[39;49;00m[33m\\[39;49;00m[33mtest_the_line_starts_no_proces0[39;49;00m[33m\\[39;49;00m[33mavailable-for-a-tag-newer-than-the-marker[39;49;00m[33m\\[39;49;00m[33mmain...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_update_line.py::test_the_line_starts_no_process_and_reads_no_settings
+======================== 1 failed, 32 passed in 10.94s ========================
+exit=1

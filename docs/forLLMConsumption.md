@@ -29,6 +29,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
 - `src/payload/scripts/framework_settings.py` — the settings accessor (schema, `get`/`list`/`set`/`check`/`migrate`)
   over `config/framework.json` and the gitignored `config/framework.local.json`, read by the hooks, wrappers and steward.
+- `src/payload/scripts/framework_update_check.py` — the daily framework update check (issue #90): at most about once
+  a day per clone it lists the framework's release tags with one credential-free `git ls-remote` and records the
+  answer in the shared git directory (`git rev-parse --git-common-dir`): `framework-update-stamp`,
+  `framework-update.json`, `framework-update.lock`. The session start shows one `FRAMEWORK UPDATE` line from the
+  result file (`src/hooks/gate_reinject.py` `update_report`) and never runs the check. The call contract (command, exit
+  statuses, files, writers): `docs/framework-update-check.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

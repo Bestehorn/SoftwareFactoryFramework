@@ -1,0 +1,45 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py src/payload/test/test_framework_update_check.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [235 items]
+
+........................................................................ [ 30%]
+........................................................................ [ 61%]
+.........................................FF............................. [ 91%]
+...................                                                      [100%]
+================================== FAILURES ===================================
+________________ test_the_decision[the-day-the-age-is-reached] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1998: in test_the_decision
+    assert decided == expected
+E   AssertionError: assert {'state': 'he...ooldown', ...} == {'state': 'av...'v2026.01.05'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mheld[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mavailable[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Left contains 2 more items:
+E     [0m{[33m'[39;49;00m[33mreason[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcooldown[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33muntil[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33m2026-03-03[3...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_the_decision[dated-today-with-no-minimum-age] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1998: in test_the_decision
+    assert decided == expected
+E   AssertionError: assert {'state': 'he...ooldown', ...} == {'state': 'av...'v2026.01.05'}
+E     
+E     Omitting 2 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mheld[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mavailable[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Left contains 2 more items:
+E     [0m{[33m'[39;49;00m[33mreason[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcooldown[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33muntil[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33m2026-03-01[3...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[the-day-the-age-is-reached]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[dated-today-with-no-minimum-age]
+======================= 2 failed, 233 passed in 46.57s ========================
+exit=1

@@ -1,0 +1,1592 @@
+# tasks: T1, T2 (wave 1 red; script and accessor change not yet written)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py src/payload/test/test_framework_settings_e2e.py src/payload/test/test_framework_update_check.py src/payload/test/test_wrapper_delivery.py src/payload/test/test_merge_steward.py src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_session_verdict.py test/test_framework_settings_readers.py test/test_framework_settings_texts.py test/test_github_wrapper_coverage.py test/test_gitlab_api_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [665 items]
+
+.FFFF.........................................FFFF.F.F.................. [ 10%]
+..............FFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 21%]
+FFFFFFFFFFFF.FF.................................................FF...... [ 32%]
+..........FFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............ [ 43%]
+........................................................................ [ 54%]
+........................................................................ [ 64%]
+........................................................................ [ 75%]
+........................................................................ [ 86%]
+........................................................................ [ 97%]
+.................                                                        [100%]
+================================== FAILURES ===================================
+______ test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1060: in test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys
+    assert set(names) == expected
+E   AssertionError: assert {'delivery.ho...orkflow', ...} == {'delivery.ho...orkflow', ...}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mupdate.minimum_release_age_days[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mupdate.source_url[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mupdate.mode[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mupdate.check_interval_hours[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_only_the_token_type_is_machine_scoped __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1076: in test_only_the_token_type_is_machine_scoped
+    assert {key.name for key in accessor.SCHEMA if key.scope == SCOPE_PROJECT} == set(TODAYS_DEFAULTS) - MACHINE_KEYS
+E   AssertionError: assert {'delivery.ho...orkflow', ...} == {'delivery.ho...orkflow', ...}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mupdate.minimum_release_age_days[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mupdate.source_url[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mupdate.mode[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mupdate.check_interval_hours[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_schema_json_prints_one_object_per_key __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1088: in test_schema_json_prints_one_object_per_key
+    assert keys == list(TODAYS_DEFAULTS)
+E   AssertionError: assert ['delivery.me...e_label', ...] == ['delivery.me...e_label', ...]
+E     
+E     Right contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mupdate.mode[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________________ test_every_default_is_todays _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1104: in test_every_default_is_todays
+    assert tagged(values=defaults) == tagged(values=TODAYS_DEFAULTS)
+E   AssertionError: assert {'delivery.me...tr', ''), ...} == {'delivery.me...tr', ''), ...}
+E     
+E     Omitting 41 identical items, use -vv to show
+E     Right contains 4 more items:
+E     [0m{[33m'[39;49;00m[33mupdate.check_interval_hours[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mint[39;49;00m[33m'[39;49;00m, [94m24[39;49;00m),[90m[39;49;00m
+E      [33m'[39;49;00m[33mupdate.minimum_release_age_days[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mint[39;49;00m[33m'[39;49;00m, [94m2[39;49;00m),[90m[39;49;00m
+E      [33m'[39;49;00m[33mupdate.mode[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mstr[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mask[39;49;...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_a_later_layer_wins_for_every_key[update.mode] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1118: in test_a_later_layer_wins_for_every_key
+    assert key in [entry.name for entry in accessor.SCHEMA], f"{key} is not in SCHEMA"
+E   AssertionError: update.mode is not in SCHEMA
+E   assert 'update.mode' in ['delivery.merge', 'delivery.verification', 'delivery.trunk', 'delivery.host', 'delivery.remote', 'delivery.steward.queue_label', ...]
+_____ test_a_later_layer_wins_for_every_key[update.check_interval_hours] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1118: in test_a_later_layer_wins_for_every_key
+    assert key in [entry.name for entry in accessor.SCHEMA], f"{key} is not in SCHEMA"
+E   AssertionError: update.check_interval_hours is not in SCHEMA
+E   assert 'update.check_interval_hours' in ['delivery.merge', 'delivery.verification', 'delivery.trunk', 'delivery.host', 'delivery.remote', 'delivery.steward.queue_label', ...]
+___ test_a_later_layer_wins_for_every_key[update.minimum_release_age_days] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1118: in test_a_later_layer_wins_for_every_key
+    assert key in [entry.name for entry in accessor.SCHEMA], f"{key} is not in SCHEMA"
+E   AssertionError: update.minimum_release_age_days is not in SCHEMA
+E   assert 'update.minimum_release_age_days' in ['delivery.merge', 'delivery.verification', 'delivery.trunk', 'delivery.host', 'delivery.remote', 'delivery.steward.queue_label', ...]
+__________ test_a_later_layer_wins_for_every_key[update.source_url] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1118: in test_a_later_layer_wins_for_every_key
+    assert key in [entry.name for entry in accessor.SCHEMA], f"{key} is not in SCHEMA"
+E   AssertionError: update.source_url is not in SCHEMA
+E   assert 'update.source_url' in ['delivery.merge', 'delivery.verification', 'delivery.trunk', 'delivery.host', 'delivery.remote', 'delivery.steward.queue_label', ...]
+___________________ test_nested_files_and_comments_are_read ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1154: in test_nested_files_and_comments_are_read
+    assert tagged(values={key: settings.value(key=key) for key in rest}) == tagged(values=rest)
+                               ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:488: in value
+    return copy.deepcopy(x=self._values[self._known(key=key)])
+                                        ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:502: in _known
+    namespace = _namespace_of(name=_schema_key(name=key).name)
+                                   ^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:437: in _schema_key
+    raise SettingsError(message=f"{name}: unknown key; {SCHEMA_COMMAND} lists every key")
+E   framework_settings_under_test_49.SettingsError: update.mode: unknown key; python scripts/framework_settings.py schema lists every key
+______________ test_list_json_maps_every_key_to_value_and_origin ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1176: in test_list_json_maps_every_key_to_value_and_origin
+    assert list(listing) == list(TODAYS_DEFAULTS)
+E   AssertionError: assert ['delivery.me...e_label', ...] == ['delivery.me...e_label', ...]
+E     
+E     Right contains 4 more items, first extra item: [0m[33m'[39;49;00m[33mupdate.mode[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+___________ test_the_result_then_the_stamp_are_replaced_atomically ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1904: in test_the_result_then_the_stamp_are_replaced_atomically
+    check = load_check(names=(NAME_RUN_CHECK, NAME_MAIN))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________ test_each_record_holds_exactly_its_members[current] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________ test_each_record_holds_exactly_its_members[available] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_each_record_holds_exactly_its_members[available-with-no-installed-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__________ test_each_record_holds_exactly_its_members[held-cooldown] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_each_record_holds_exactly_its_members[update-steps-skipped] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________ test_each_record_holds_exactly_its_members[update-steps-hold] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_each_record_holds_exactly_its_members[update-steps-waiting-for-approval] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_each_record_holds_exactly_its_members[update-steps-in-progress] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1953: in test_each_record_holds_exactly_its_members
+    check = load_check(names=(NAME_RUN_CHECK, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________________ test_the_decision[newest-equal-to-installed] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______________ test_the_decision[newest-older-than-installed] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_________________ test_the_decision[equal-beside-in-progress] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+___________________ test_the_decision[equal-beside-skipped] ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________________ test_the_decision[equal-beside-hold] _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________________ test_the_decision[no-installed-tag] _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________________ test_the_decision[newer-is-available] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________________ test_the_decision[kept-in-progress] _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______________________ test_the_decision[kept-skipped] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________________________ test_the_decision[kept-hold] _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__________ test_the_decision[replaced-in-progress-for-an-older-tag] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________ test_the_decision[replaced-skipped-for-an-older-tag] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________ test_the_decision[replaced-hold-for-an-older-tag] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________ test_the_decision[cooldown-recomputed-to-available] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+___________ test_the_decision[cooldown-recomputed-to-its-own-date] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________ test_the_decision[dated-today-held-for-two-days] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________ test_the_decision[the-day-before-the-age-is-reached] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________________ test_the_decision[the-day-the-age-is-reached] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________ test_the_decision[dated-today-with-no-minimum-age] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________________ test_the_decision[date-overflow] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1985: in test_the_decision
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_the_installed_tag_is_the_greater_marker_tag[claude-marker-only] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____ test_the_installed_tag_is_the_greater_marker_tag[kiro-marker-only] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_the_installed_tag_is_the_greater_marker_tag[both-claude-greater] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____ test_the_installed_tag_is_the_greater_marker_tag[both-kiro-greater] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_the_installed_tag_is_the_greater_marker_tag[greater-by-integer] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_the_installed_tag_is_the_greater_marker_tag[no-release-tag-in-the-third-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_the_installed_tag_is_the_greater_marker_tag[no-calendar-date-in-the-third-field] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_the_installed_tag_is_the_greater_marker_tag[no-third-field] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_the_installed_tag_is_the_greater_marker_tag[one-holds-a-tag] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_the_installed_tag_is_the_greater_marker_tag[the-first-line-only] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_the_installed_tag_is_the_greater_marker_tag[neither-marker] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2008: in test_the_installed_tag_is_the_greater_marker_tag
+    check = load_check(names=(NAME_INSTALLED_TAG,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________ test_each_state_has_its_line_and_exit_status[current-listed] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______ test_each_state_has_its_line_and_exit_status[current-recorded] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______ test_each_state_has_its_line_and_exit_status[available-listed] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_each_state_has_its_line_and_exit_status[available-recorded] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_each_state_has_its_line_and_exit_status[available-with-no-installed-tag-listed] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_each_state_has_its_line_and_exit_status[available-with-no-installed-tag-recorded] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____ test_each_state_has_its_line_and_exit_status[held-cooldown-listed] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_each_state_has_its_line_and_exit_status[held-cooldown-recorded] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__ test_each_state_has_its_line_and_exit_status[in-progress-waiting-listed] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_each_state_has_its_line_and_exit_status[in-progress-waiting-recorded] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_each_state_has_its_line_and_exit_status[in-progress-listed] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____ test_each_state_has_its_line_and_exit_status[in-progress-recorded] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_each_state_has_its_line_and_exit_status[held-skipped-listed] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____ test_each_state_has_its_line_and_exit_status[held-skipped-recorded] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______ test_each_state_has_its_line_and_exit_status[held-hold-listed] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______ test_each_state_has_its_line_and_exit_status[held-hold-recorded] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2031: in test_each_state_has_its_line_and_exit_status
+    check = load_check(names=(NAME_RUN_CHECK, NAME_EXIT_STATUS))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[https-user-and-password] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[https-in-capitals] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[ftp-user-and-password] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[ftps-user-and-password] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_record_source_stores_the_url_without_user_information[http-user] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[at-signs-in-the-password-and-the-path] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__ test_record_source_stores_the_url_without_user_information[ssh-unchanged] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[scp-like-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[https-without-user-information-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[at-sign-in-the-query-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[at-sign-in-the-fragment-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[relative-local-path-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_record_source_stores_the_url_without_user_information[absolute-local-path-unchanged] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2071: in test_record_source_stores_the_url_without_user_information
+    check = load_check(names=(NAME_RECORD_SOURCE, NAME_STRIP))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________________ test_a_failed_get_url_records_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2101: in test_a_failed_get_url_records_nothing
+    check = load_check(names=(NAME_MAIN, NAME_RECORD_SOURCE))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________ test_the_record_source_command_reads_the_named_clone _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2130: in test_the_record_source_command_reads_the_named_clone
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________ test_migrate_keeps_every_resolved_value_and_the_token ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1975: in test_migrate_keeps_every_resolved_value_and_the_token
+    before = tagged(values={key: settings.value(key=key) for key in TODAYS_DEFAULTS})
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:488: in value
+    return copy.deepcopy(x=self._values[self._known(key=key)])
+                                        ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:502: in _known
+    namespace = _namespace_of(name=_schema_key(name=key).name)
+                                   ^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:437: in _schema_key
+    raise SettingsError(message=f"{name}: unknown key; {SCHEMA_COMMAND} lists every key")
+E   framework_settings_under_test_17.SettingsError: update.mode: unknown key; python scripts/framework_settings.py schema lists every key
+_________ test_migrate_without_a_gitlab_token_moves_the_delivery_file _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2026: in test_migrate_without_a_gitlab_token_moves_the_delivery_file
+    before = tagged(values={key: settings.value(key=key) for key in TODAYS_DEFAULTS})
+                                 ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:488: in value
+    return copy.deepcopy(x=self._values[self._known(key=key)])
+                                        ^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:502: in _known
+    namespace = _namespace_of(name=_schema_key(name=key).name)
+                                   ^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:437: in _schema_key
+    raise SettingsError(message=f"{name}: unknown key; {SCHEMA_COMMAND} lists every key")
+E   framework_settings_under_test_18.SettingsError: update.mode: unknown key; python scripts/framework_settings.py schema lists every key
+_______ test_off_and_an_empty_url_start_nothing_and_write_nothing[off] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[ask-with-an-empty-url] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[auto-with-an-empty-url] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[off-wins-over-an-empty-url] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[off-with-a-negative-interval] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[off-with-a-transport-url] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[empty-url-with-a-negative-interval] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_off_and_an_empty_url_start_nothing_and_write_nothing[no-settings-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1474: in test_off_and_an_empty_url_start_nothing_and_write_nothing
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[broken-settings-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[negative-interval] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[negative-minimum-age] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[starts-with-a-dash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__ test_refused_settings_and_urls_exit_1_before_any_git_call[transport-form] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[https-user-and-password] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[https-in-capitals-user-and-password] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[ftp-user-and-password] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_refused_settings_and_urls_exit_1_before_any_git_call[ftps-user-and-password] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____ test_refused_settings_and_urls_exit_1_before_any_git_call[http-user] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1500: in test_refused_settings_and_urls_exit_1_before_any_git_call
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__________ test_urls_without_http_user_information_are_listed[https] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1522: in test_urls_without_http_user_information_are_listed
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____ test_urls_without_http_user_information_are_listed[ssh-with-a-user] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1522: in test_urls_without_http_user_information_are_listed
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________ test_urls_without_http_user_information_are_listed[scp-like] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1522: in test_urls_without_http_user_information_are_listed
+    check = load_check(names=(NAME_RUN_CHECK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________________ test_the_offset_is_stable_and_within_the_hour ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1539: in test_the_offset_is_stable_and_within_the_hour
+    check = load_check(names=(NAME_MACHINE_OFFSET,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________________ test_main_passes_this_hosts_name _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1569: in test_main_passes_this_hosts_name
+    check = load_check(names=(NAME_MAIN, NAME_RUN_CHECK))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_a_fresh_stamp_and_a_valid_record_answer_without_listing[just-inside-the-threshold] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1607: in test_a_fresh_stamp_and_a_valid_record_answer_without_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__ test_a_fresh_stamp_and_a_valid_record_answer_without_listing[stamped-now] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1607: in test_a_fresh_stamp_and_a_valid_record_answer_without_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_a_fresh_stamp_and_a_valid_record_answer_without_listing[available-for-the-installed-tag] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1607: in test_a_fresh_stamp_and_a_valid_record_answer_without_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_a_fresh_stamp_and_a_valid_record_answer_without_listing[cooldown-that-has-passed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1607: in test_a_fresh_stamp_and_a_valid_record_answer_without_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_a_fresh_stamp_and_a_valid_record_answer_without_listing[in-progress-kept] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1607: in test_a_fresh_stamp_and_a_valid_record_answer_without_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_ test_a_fresh_stamp_and_a_valid_record_answer_without_listing[just-past-the-threshold] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1607: in test_a_fresh_stamp_and_a_valid_record_answer_without_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+__________________ test_what_makes_the_stamp_stale[no-stamp] __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______________ test_what_makes_the_stamp_stale[garbage-stamp] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________ test_what_makes_the_stamp_stale[stamp-after-now] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_______________ test_what_makes_the_stamp_stale[no-result-file] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________ test_what_makes_the_stamp_stale[result-not-json] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________ test_what_makes_the_stamp_stale[result-not-utf-8] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________ test_what_makes_the_stamp_stale[deeply-nested-array] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_________________ test_what_makes_the_stamp_stale[tag-latest] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________________ test_what_makes_the_stamp_stale[state-bogus] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_________ test_what_makes_the_stamp_stale[in-progress-without-issue] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1644: in test_what_makes_the_stamp_stale
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+____________________ test_a_held_lock_returns_busy_at_once ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1666: in test_a_held_lock_returns_busy_at_once
+    check = load_check(names=(NAME_RUN_CHECK, NAME_SEMAPHORE_MODULE))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+________________ test_the_stamp_is_judged_again_under_the_lock ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1692: in test_the_stamp_is_judged_again_under_the_lock
+    check = load_check(names=(NAME_RUN_CHECK, NAME_MAIN, NAME_SEMAPHORE_MODULE))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+______________________ test_one_credential_free_listing _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1739: in test_one_credential_free_listing
+    check = load_check(names=(NAME_RUN_CHECK, NAME_SETTINGS_MODULE))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+___________ test_the_check_fetches_nothing_and_reads_no_credential ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1774: in test_the_check_fetches_nothing_and_reads_no_credential
+    check = load_check(names=(NAME_RUN_CHECK, NAME_MAIN, NAME_RECORD_SOURCE))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+___________ test_release_tags_order_as_integer_tuples_like_hooklib ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1814: in test_release_tags_order_as_integer_tuples_like_hooklib
+    check = load_check(names=(NAME_RELEASE_TAG_KEY, NAME_TAG_DATE))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________________ test_the_newest_listed_release_tag ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1862: in test_the_newest_listed_release_tag
+    check = load_check(names=(NAME_NEWEST_TAG, NAME_ERROR))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________ test_a_failed_listing_writes_nothing[git-exits-128] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1880: in test_a_failed_listing_writes_nothing
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_____________ test_a_failed_listing_writes_nothing[git-times-out] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1880: in test_a_failed_listing_writes_nothing
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+___________ test_a_failed_listing_writes_nothing[git-cannot-start] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1880: in test_a_failed_listing_writes_nothing
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+_________ test_a_failed_listing_writes_nothing[no-release-tag-listed] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:1880: in test_a_failed_listing_writes_nothing
+    check = load_check(names=(NAME_MAIN,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_check.py:719: in load_check
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90\src\payload\scripts\framework_update_check.py is not a file: the update check framework_update_check.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/src/payload/scripts/framework_update_check.py').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys
+FAILED src/payload/test/test_framework_settings.py::test_only_the_token_type_is_machine_scoped
+FAILED src/payload/test/test_framework_settings.py::test_schema_json_prints_one_object_per_key
+FAILED src/payload/test/test_framework_settings.py::test_every_default_is_todays
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[update.mode]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[update.check_interval_hours]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[update.minimum_release_age_days]
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[update.source_url]
+FAILED src/payload/test/test_framework_settings.py::test_nested_files_and_comments_are_read
+FAILED src/payload/test/test_framework_settings.py::test_list_json_maps_every_key_to_value_and_origin
+FAILED src/payload/test/test_framework_update_check.py::test_the_result_then_the_stamp_are_replaced_atomically
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[current]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[available]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[available-with-no-installed-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[held-cooldown]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[update-steps-skipped]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[update-steps-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[update-steps-waiting-for-approval]
+FAILED src/payload/test/test_framework_update_check.py::test_each_record_holds_exactly_its_members[update-steps-in-progress]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[newest-equal-to-installed]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[newest-older-than-installed]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[equal-beside-in-progress]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[equal-beside-skipped]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[equal-beside-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[no-installed-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[newer-is-available]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[kept-in-progress]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[kept-skipped]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[kept-hold]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[replaced-in-progress-for-an-older-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[replaced-skipped-for-an-older-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[replaced-hold-for-an-older-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[cooldown-recomputed-to-available]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[cooldown-recomputed-to-its-own-date]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[dated-today-held-for-two-days]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[the-day-before-the-age-is-reached]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[the-day-the-age-is-reached]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[dated-today-with-no-minimum-age]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision[date-overflow]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[claude-marker-only]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[kiro-marker-only]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[both-claude-greater]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[both-kiro-greater]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[greater-by-integer]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[no-release-tag-in-the-third-field]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[no-calendar-date-in-the-third-field]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[no-third-field]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[one-holds-a-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[the-first-line-only]
+FAILED src/payload/test/test_framework_update_check.py::test_the_installed_tag_is_the_greater_marker_tag[neither-marker]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[current-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[current-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[available-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[available-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[available-with-no-installed-tag-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[available-with-no-installed-tag-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[held-cooldown-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[held-cooldown-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[in-progress-waiting-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[in-progress-waiting-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[in-progress-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[in-progress-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[held-skipped-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[held-skipped-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[held-hold-listed]
+FAILED src/payload/test/test_framework_update_check.py::test_each_state_has_its_line_and_exit_status[held-hold-recorded]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[https-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[https-in-capitals]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[ftp-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[ftps-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[http-user]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[at-signs-in-the-password-and-the-path]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[ssh-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[scp-like-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[https-without-user-information-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[at-sign-in-the-query-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[at-sign-in-the-fragment-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[relative-local-path-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_stores_the_url_without_user_information[absolute-local-path-unchanged]
+FAILED src/payload/test/test_framework_update_check.py::test_a_failed_get_url_records_nothing
+FAILED src/payload/test/test_framework_update_check.py::test_the_record_source_command_reads_the_named_clone
+FAILED src/payload/test/test_framework_settings.py::test_migrate_keeps_every_resolved_value_and_the_token
+FAILED src/payload/test/test_framework_settings.py::test_migrate_without_a_gitlab_token_moves_the_delivery_file
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[off]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[ask-with-an-empty-url]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[auto-with-an-empty-url]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[off-wins-over-an-empty-url]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[off-with-a-negative-interval]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[off-with-a-transport-url]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[empty-url-with-a-negative-interval]
+FAILED src/payload/test/test_framework_update_check.py::test_off_and_an_empty_url_start_nothing_and_write_nothing[no-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[broken-settings-file]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[negative-interval]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[negative-minimum-age]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[starts-with-a-dash]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[transport-form]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[https-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[https-in-capitals-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[ftp-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[ftps-user-and-password]
+FAILED src/payload/test/test_framework_update_check.py::test_refused_settings_and_urls_exit_1_before_any_git_call[http-user]
+FAILED src/payload/test/test_framework_update_check.py::test_urls_without_http_user_information_are_listed[https]
+FAILED src/payload/test/test_framework_update_check.py::test_urls_without_http_user_information_are_listed[ssh-with-a-user]
+FAILED src/payload/test/test_framework_update_check.py::test_urls_without_http_user_information_are_listed[scp-like]
+FAILED src/payload/test/test_framework_update_check.py::test_the_offset_is_stable_and_within_the_hour
+FAILED src/payload/test/test_framework_update_check.py::test_main_passes_this_hosts_name
+FAILED src/payload/test/test_framework_update_check.py::test_a_fresh_stamp_and_a_valid_record_answer_without_listing[just-inside-the-threshold]
+FAILED src/payload/test/test_framework_update_check.py::test_a_fresh_stamp_and_a_valid_record_answer_without_listing[stamped-now]
+FAILED src/payload/test/test_framework_update_check.py::test_a_fresh_stamp_and_a_valid_record_answer_without_listing[available-for-the-installed-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_a_fresh_stamp_and_a_valid_record_answer_without_listing[cooldown-that-has-passed]
+FAILED src/payload/test/test_framework_update_check.py::test_a_fresh_stamp_and_a_valid_record_answer_without_listing[in-progress-kept]
+FAILED src/payload/test/test_framework_update_check.py::test_a_fresh_stamp_and_a_valid_record_answer_without_listing[just-past-the-threshold]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[no-stamp]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[garbage-stamp]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[stamp-after-now]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[no-result-file]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[result-not-json]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[result-not-utf-8]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[deeply-nested-array]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[tag-latest]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[state-bogus]
+FAILED src/payload/test/test_framework_update_check.py::test_what_makes_the_stamp_stale[in-progress-without-issue]
+FAILED src/payload/test/test_framework_update_check.py::test_a_held_lock_returns_busy_at_once
+FAILED src/payload/test/test_framework_update_check.py::test_the_stamp_is_judged_again_under_the_lock
+FAILED src/payload/test/test_framework_update_check.py::test_one_credential_free_listing
+FAILED src/payload/test/test_framework_update_check.py::test_the_check_fetches_nothing_and_reads_no_credential
+FAILED src/payload/test/test_framework_update_check.py::test_release_tags_order_as_integer_tuples_like_hooklib
+FAILED src/payload/test/test_framework_update_check.py::test_the_newest_listed_release_tag
+FAILED src/payload/test/test_framework_update_check.py::test_a_failed_listing_writes_nothing[git-exits-128]
+FAILED src/payload/test/test_framework_update_check.py::test_a_failed_listing_writes_nothing[git-times-out]
+FAILED src/payload/test/test_framework_update_check.py::test_a_failed_listing_writes_nothing[git-cannot-start]
+FAILED src/payload/test/test_framework_update_check.py::test_a_failed_listing_writes_nothing[no-release-tag-listed]
+================= 132 failed, 533 passed in 436.51s (0:07:16) =================
+exit=1

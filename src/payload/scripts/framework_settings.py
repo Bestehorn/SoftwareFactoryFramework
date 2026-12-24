@@ -64,11 +64,13 @@ EXIT_SETTINGS_ERROR = 1
 # --- Namespaces, prefixes and keys ----------------------------------------------------------------------------------
 NAMESPACE_DELIVERY = "delivery"
 NAMESPACE_GITLAB = "gitlab"
-NAMESPACES: Tuple[str, ...] = (NAMESPACE_DELIVERY, NAMESPACE_GITLAB)
+NAMESPACE_UPDATE = "update"
+NAMESPACES: Tuple[str, ...] = (NAMESPACE_DELIVERY, NAMESPACE_GITLAB, NAMESPACE_UPDATE)
 KEY_SEPARATOR = "."
 PREFIX_DELIVERY = "delivery."
 PREFIX_GITLAB = "gitlab."
 PREFIX_STEWARD = "delivery.steward."
+PREFIX_UPDATE = "update."
 KEY_DELIVERY_MERGE = "delivery.merge"
 KEY_DELIVERY_VERIFICATION = "delivery.verification"
 KEY_DELIVERY_TRUNK = "delivery.trunk"
@@ -78,6 +80,10 @@ KEY_GITLAB_HOSTNAME = "gitlab.hostname"
 KEY_GITLAB_PROJECT_ID = "gitlab.project_id"
 KEY_GITLAB_IN_PROGRESS_LABEL = "gitlab.in_progress_label"
 KEY_GITLAB_TOKEN_TYPE = "gitlab.token_type"  # nosec B105  # a settings key, not a secret
+KEY_UPDATE_MODE = "update.mode"
+KEY_UPDATE_CHECK_INTERVAL_HOURS = "update.check_interval_hours"
+KEY_UPDATE_MINIMUM_RELEASE_AGE_DAYS = "update.minimum_release_age_days"
+KEY_UPDATE_SOURCE_URL = "update.source_url"
 
 # --- JSON members ---------------------------------------------------------------------------------------------------
 COMMENT_MEMBER = "_comment"
@@ -107,6 +113,10 @@ MERGE_MODES: Tuple[str, ...] = ("steward", "direct")
 VERIFICATION_MODES: Tuple[str, ...] = ("watcher", "session", "none")
 HOSTS: Tuple[str, ...] = ("", "github", "gitlab")
 TOKEN_TYPES: Tuple[str, ...] = ("private", "bearer", "job")
+UPDATE_MODE_AUTO = "auto"
+UPDATE_MODE_ASK = "ask"
+UPDATE_MODE_OFF = "off"
+UPDATE_MODES: Tuple[str, ...] = (UPDATE_MODE_AUTO, UPDATE_MODE_ASK, UPDATE_MODE_OFF)
 
 # --- Files ----------------------------------------------------------------------------------------------------------
 CONFIG_DIR = Path("config")
@@ -398,6 +408,41 @@ SCHEMA: Tuple[Key, ...] = (
         meaning="How this machine sends the GitLab token: 'private' (PRIVATE-TOKEN), 'bearer' (Authorization: Bearer) "
         "or 'job' (JOB-TOKEN).",
         scope=SCOPE_MACHINE,
+    ),
+    Key(
+        name=KEY_UPDATE_MODE,
+        kind=KIND_STRING,
+        default=UPDATE_MODE_ASK,
+        allowed=UPDATE_MODES,
+        meaning="How this project takes framework updates: 'auto' (the daily check runs, and each new release is filed "
+        "and applied), 'ask' (the daily check runs, and each new release is filed for approval) or 'off' (no check).",
+        scope=SCOPE_PROJECT,
+    ),
+    Key(
+        name=KEY_UPDATE_CHECK_INTERVAL_HOURS,
+        kind=KIND_INTEGER,
+        default=24,
+        allowed=None,
+        meaning="The hours between two listings of the framework's release tags on one clone, before this host's "
+        "offset of less than an hour.",
+        scope=SCOPE_PROJECT,
+    ),
+    Key(
+        name=KEY_UPDATE_MINIMUM_RELEASE_AGE_DAYS,
+        kind=KIND_INTEGER,
+        default=2,
+        allowed=None,
+        meaning="The days after the date in a release's tag before the update check reports the release available.",
+        scope=SCOPE_PROJECT,
+    ),
+    Key(
+        name=KEY_UPDATE_SOURCE_URL,
+        kind=KIND_STRING,
+        default="",
+        allowed=None,
+        meaning="The framework's git URL, whose release tags the update check lists; empty: the check is not "
+        "configured.",
+        scope=SCOPE_PROJECT,
     ),
 )
 SCHEMA_BY_NAME: Dict[str, Key] = {key.name: key for key in SCHEMA}
@@ -1194,7 +1239,7 @@ def _replace(*, temporary: str, path: Path) -> None:
     os.replace(src=temporary, dst=str(path))
 
 
-def _write_atomically(*, path: Path, data: bytes, name: str) -> None:
+def write_atomically(*, path: Path, data: bytes, name: str) -> None:
     """`data` into `path` through a `tempfile.mkstemp` file beside it (owner-only where the OS honours a mode), fsync,
     close and `os.replace` (`_replace`); a failure removes the temporary file and raises, naming `name`."""
     try:
@@ -1323,7 +1368,7 @@ def set_value(*, root: Path, key: str, text: str) -> Path:
     problems = _problems(document=document, source=target.name, machine=machine)
     _checked_document(source=files.source(path=other_path), machine=not machine, problems=problems)
     _raise_if_any(problems=problems)
-    _write_atomically(path=target_path, data=_document_bytes(document=document, name=target.name), name=target.name)
+    write_atomically(path=target_path, data=_document_bytes(document=document, name=target.name), name=target.name)
     return target_path
 
 
@@ -1440,13 +1485,13 @@ class _MigrationPlan:
             lines.append(self._write_document(path=self.files.machine, document=self.machine))
         if self.moved is not None:
             name = self.files.name(path=self.files.token)
-            _write_atomically(path=self.files.token, data=_utf8(text=self.moved + LINE_END, name=name), name=name)
+            write_atomically(path=self.files.token, data=_utf8(text=self.moved + LINE_END, name=name), name=name)
             lines.append(f"{LINE_WROTE} {name}")
         return lines
 
     def _write_document(self, *, path: Path, document: Dict[str, Any]) -> str:
         name = self.files.name(path=path)
-        _write_atomically(path=path, data=_document_bytes(document=document, name=name), name=name)
+        write_atomically(path=path, data=_document_bytes(document=document, name=name), name=name)
         return f"{LINE_WROTE} {name}"
 
 

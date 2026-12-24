@@ -1,0 +1,31 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_check_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-90-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [18 items]
+
+..........F.....F.                                                       [100%]
+================================== FAILURES ===================================
+_ test_every_caller_runs_the_check_after_its_network_step[clients/kiro/prompts/close-session.md Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/kiro/prompts/close-session.md Step 3 does not run the check as C1 states:
+E     does not name 'continues whatever it exits'
+E   assert not ["does not name 'continues whatever it exits'"]
+_____________________ test_update_step_7_records_the_url ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:575: in test_update_step_7_records_the_url
+    assert not gaps, f"AC-7.3: {UPDATE_PROMPT} step 7 does not record the URL as D8 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.3: prompts/update.txt step 7 does not record the URL as D8 states:
+E     does not name 'record-source --framework'
+E     names 'set update.source_url'; the URL is recorded with 'record-source --framework' only
+E   assert not ["does not name 'record-source --framework'", "names 'set update.source_url'; the URL is recorded with 'record-source --framework' only"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/kiro/prompts/close-session.md Step 3]
+FAILED test/test_framework_update_check_texts.py::test_update_step_7_records_the_url
+======================== 2 failed, 16 passed in 13.53s ========================
+exit=1

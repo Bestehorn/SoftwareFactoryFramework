@@ -701,6 +701,15 @@ REMOTE_HEAD_SUFFIX = "/HEAD"
 TRUNK_FALLBACK_BRANCHES = ("main", "master")
 #: The marker line's field that holds the release tag (0-based).
 MARKER_TAG_FIELD = 2
+#: The framework update check's result file in the shared git directory, and the names session start reads from it
+#: (issue #90, design D3 and D7); each equals the check's constant of the same meaning (`framework_update_check`).
+UPDATE_RESULT_FILENAME = "framework-update.json"  # framework_update_check.RESULT_FILENAME
+UPDATE_FIELD_STATE = "state"
+UPDATE_FIELD_TAG = "tag"
+UPDATE_FIELD_ISSUE = "issue"
+UPDATE_FIELD_WAITING = "waiting_for_approval"
+UPDATE_STATE_AVAILABLE = "available"
+UPDATE_STATE_IN_PROGRESS = "in-progress"
 WHITESPACE_RE = re.compile(r"\s+")
 
 
