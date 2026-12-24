@@ -1,0 +1,54 @@
+# Review — issue #100
+
+## Design iteration 01 (2026-12-24)
+
+Six lanes, dispatched together. Lane files: `review/<lane>/iteration-01.md`.
+
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| spec-review-agent | NOT-READY | 0 | 2 | 5 | 1 |
+| test-architect | NOT-READY | 0 | 8 | 4 | 0 |
+| standards-reviewer | NOT-READY | 0 | 2 | 1 | 1 |
+| best-practice-reviewer | READY | 0 | 0 | 2 | 0 |
+| security-reviewer | READY | 0 | 0 | 1 | 1 |
+| devops-iac-reviewer | NOT-READY | 0 | 2 | 3 | 0 |
+
+14 B findings, grouped:
+
+- **The solo train's judgement.** SR-B1: a missing solo run is never dispatched again while the batch runs. OPS-B2: a cancelled solo train on a moved trunk is never judged. SR-B2: AC-2.1 and AC-3.1 conflict for a solo culprit.
+- **Delivery and rollback.** STD-B1: part 1 must not merge without its end-to-end check unless the operator chooses that on Q-001. OPS-B1: a downgrade with the new key in place stops the queue.
+- **A recorded deviation.** STD-B2: `Report.say` rather than `logging` needs its decision entry. That entry is DL-008, and the module-wide deviation is a findings-ledger row.
+- **Tests that would pass on a mutant.** TA-B1 to TA-B8: the wildcards and the case-sensitive matcher; the round's one solo slot; eligibility with nobody ahead and the conflict check; a red solo train while the batch runs; the run link on the issue comment; an interrupted solo landing; the session repository's workflow-free check, as a layout row; and hold, status and dequeue rows.
+
+Every C and D is a restatement and is applied. The exceptions are OPS-C3, which is moot once STD-B1 is applied, and OPS-C2 (Actions minutes for private repositories), which becomes a Residual and a note on Q-001.
+
+## Design iteration 02 (2026-12-24, delta)
+
+Four lanes re-ran on the fix round; best-practice and security were READY in iteration 01 and their sections did not change.
+
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| spec-review-agent | READY | 0 | 0 | 1 | 1 |
+| test-architect | NOT-READY | 0 | 3 | 1 | 0 |
+| standards-reviewer | READY | 0 | 0 | 1 | 0 |
+| devops-iac-reviewer | READY | 0 | 0 | 0 | 1 |
+
+All 14 iteration-01 B findings are resolved. The 3 new B findings are test rows the fixes left uncovered:
+
+- **TA-B9 and SR2-C1:** a cancelled solo train on a moved trunk (the OPS-B2 fix) has no row. The fix parametrizes the deterministic-culprit row and the AC-3.1 row over `failure` and `cancelled`, the trunk moved by `push_main`.
+- **TA-B10:** no row dispatches a missing solo run again while the batch runs (the SR-B1 fix). The fix adds `missing` to the AC-2.5 row.
+- **TA-B11:** the AC-3.1 row passes without `not solo` at the fixture's default. The fix sets `retry_culprit_once` true in that row.
+
+TA-C5, SR2-D1/OPS-D1 and STD-C2 are restatements, all applied: D9's due case, D9's parenthetical, and D13's single branch for parts 1 and 2.
+
+## Design iteration 03 (2026-12-24, delta)
+
+Only test-architect re-ran: the fix round touched test rows, D9's parenthetical and D13's merging sentence, and none of
+those is another lane's subject.
+
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| test-architect | READY | 0 | 0 | 1 | 0 |
+
+TA-B9, TA-B10 and TA-B11 are resolved; all 33 criteria are covered. TA-C6 (state the zero landing grace in the AC-2.5
+row) is applied. The design is approved (DL-010).

@@ -101,3 +101,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | update mode clean-up | no test fails ModeStep's temp-dir cleanup or worktree prune | #95 verify-02.md V2-1, V2-2 | C: D9 names a failure handler only for worktree remove | open |
 | 2026-12-24 | github wrapper 5xx | transport retries rate limits only; a 502 on merge-pr failed the PR round trip | CI run 51616354579 forge, forge_subcommands | one observation; retrying a merge PUT is a design choice | open |
 | 2026-12-24 | gitlab ephemeral project | API read by path answered 404 just after create; provision waits only for git | CI run 51616354579 forge-gitlab forge_ci_search | one observation; a readiness wait needs a forge to prove | open |
+| 2026-12-24 | merge_steward reporting | the module reports through Report.say (print), not logging (coding-standards rule 3) | #100 review/standards/iteration-01.md STD-B2, DL-008 | module-wide; converting it is outside #100 | open |
