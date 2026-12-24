@@ -2137,3 +2137,42 @@ def test_the_record_source_command_reads_the_named_clone(repos: Repositories) ->
     assert completed.stdout.splitlines() == [SOURCE_RECORDED_LINE], describe(completed=completed)
     assert TOKEN_FRAGMENT not in completed.stdout + completed.stderr, describe(completed=completed)
     assert stored_source_url(project=project) == URL_HTTPS
+
+
+# --- AC-4.1: the names hooklib gives the result file (design D7) ------------------------------------------------------
+NAME_RESULT_FILENAME = "RESULT_FILENAME"
+NAME_HOOKLIB_RESULT_FILENAME = "UPDATE_RESULT_FILENAME"
+CHECK_FIELD_PREFIX = "FIELD_"
+CHECK_STATE_PREFIX = "STATE_"
+#: Each member and state name hooklib reads from the result file: its literal here, and the prefix of the check's
+#: constants one of which must hold the same value.
+HOOKLIB_RECORD_NAMES: Mapping[str, Tuple[str, str]] = MappingProxyType(
+    {
+        "UPDATE_FIELD_STATE": (FIELD_STATE, CHECK_FIELD_PREFIX),
+        "UPDATE_FIELD_TAG": (FIELD_TAG, CHECK_FIELD_PREFIX),
+        "UPDATE_FIELD_ISSUE": (FIELD_ISSUE, CHECK_FIELD_PREFIX),
+        "UPDATE_FIELD_WAITING": (FIELD_WAITING, CHECK_FIELD_PREFIX),
+        "UPDATE_STATE_AVAILABLE": (STATE_AVAILABLE, CHECK_STATE_PREFIX),
+        "UPDATE_STATE_IN_PROGRESS": (STATE_IN_PROGRESS, CHECK_STATE_PREFIX),
+    }
+)
+
+
+def test_the_hook_and_the_check_name_one_result_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-4.1: `hooklib.UPDATE_RESULT_FILENAME` is the check's `RESULT_FILENAME`, and each state and member name
+    hooklib reads is the value of one of the check's `FIELD_*` or `STATE_*` constants (design D7), this module's
+    literal in each case."""
+    check = load_check(names=[NAME_RESULT_FILENAME])
+    hooklib = load_hooklib(monkeypatch=monkeypatch)
+    for name in (NAME_HOOKLIB_RESULT_FILENAME, *HOOKLIB_RECORD_NAMES):
+        assert hasattr(hooklib, name), f"hooklib defines no {name} (design D7)"
+    named = getattr(hooklib, NAME_HOOKLIB_RESULT_FILENAME)
+    assert named == getattr(check, NAME_RESULT_FILENAME) == RESULT_FILENAME, (
+        f"hooklib.{NAME_HOOKLIB_RESULT_FILENAME} is {named!r}; the check writes {RESULT_FILENAME!r}"
+    )
+    constants = vars(check)
+    for name, (literal, prefix) in HOOKLIB_RECORD_NAMES.items():
+        value = getattr(hooklib, name)
+        holders = sorted(own for own, held in constants.items() if own.startswith(prefix) and held == value)
+        assert value == literal, f"hooklib.{name} is {value!r}, not {literal!r}"
+        assert holders, f"hooklib.{name} is {value!r}, which no {prefix}* constant of the check holds"
