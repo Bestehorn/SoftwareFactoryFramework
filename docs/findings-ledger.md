@@ -91,3 +91,9 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | update-issue file | duplicate closed without GitHub state_reason duplicate | #93 review/best-practice/iteration-01.md C3 | needs a new wrapper option | open |
 | 2026-12-24 | update-step list reads | GitHub list lag can hide a fresh hold or close from take/file | issue-93 DL-024, DL-026 | no damage observed; design change | open |
 | 2026-12-24 | update-step take push | pre-push hook may outrun the 60 s git bound in CI-outage mode | issue-93 best-practice verify-01 C1 | needs a hook-or-refuse choice | open |
+| 2026-12-24 | update-issue operator verbs | no gate refuses an agent that runs approve, skip or mode; one shared login hides who ran it | #95 design.md Residuals | needs a fleet account (#128) | open |
+| 2026-12-24 | update-issue approve/skip | other machines' start lines lag an approve or skip until their next check, take or tag | #95 design.md Residuals | no damage observed; design change | open |
+| 2026-12-24 | session-start update line | names an update issue that needs the operator as in progress | #95 design.md Residuals; #90 records | no damage observed | open |
+| 2026-12-24 | framework-update mode | settings branch stays on the remote after a failed PR create; a retry pushes another | #95 review/devops/iteration-01.md C4 | no damage observed; cleanup design | open |
+| 2026-12-24 | update run clone | clone skips url_refusals; a quote in update.source_url ends the single quotes | #95 review/security iteration-01 C1, iteration-02 C5 | trunk-only value; scope frozen | open |
+| 2026-12-24 | update-issue skip | skip closes without GitHub state_reason not_planned | #95 design.md Residuals | needs a new wrapper option | open |
