@@ -16,3 +16,18 @@ forge:         49 passed in 277.74s
 forge-gitlab:  49 passed in 280.35s
 verify (tests): 7178 passed in 156.68s; 1055 passed in 5.65s
 CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+
+PR #157 (part 1, verify rework 1), head fccc90bb7e94925bb94bf9eac5efd3ae7ffce4a4  # pragma: allowlist secret
+CI run 51671592764 (workflow ci, event pull_request): completed, success
+https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51671592764
+
+get-jobs 51671592764:
+159725051261   completed    success      forge
+159725051654   completed    success      verify (tests)
+159725051683   completed    success      forge-gitlab
+159725051710   completed    success      verify (lint)
+159725051746   completed    success      verify (types)
+159725052164   completed    success      verify (security)
+159727506594   completed    success      report
+
+ci grep: forge 49 passed; forge-gitlab 49 passed; verify (tests) 7180 passed and 1055 passed; CHECK SUMMARY 2 passed, 0 failed

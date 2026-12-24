@@ -90,3 +90,15 @@ Rework 1, one batch:
 - OPS-V1-C2: a ledger row.
 - SEC-V-C1: the organization-secret sentence in docs/forge-suite.md, part 2.
 - OPS-V1-C1 is DL-012: not observed, fixed here if the forge job shows it.
+
+## Verify iteration 02 (2026-12-24, delta)
+
+On PR #157 head fccc90b (CI run 51671592764, all seven jobs success).
+
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| standards-reviewer | READY | 0 | 0 | 0 | 0 |
+| adversarial-verifier | VERIFIED | | | | |
+
+V1-1 to V1-4 are closed. Every re-applied mutant fails a row on an assertion within bounded time, and the rework adds
+no skip, xfail or weakened assertion. Part 1 is verified. Part 2 has no CI verdict until Q-001 is answered.
