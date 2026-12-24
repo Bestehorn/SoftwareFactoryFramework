@@ -47,7 +47,9 @@ access token".
 
 The merge steward's test also needs `bestehorn-sff-test` to run GitHub-hosted Actions jobs in its private
 repositories (an organization setting, not a token permission): without it the test's train runs never start and it
-fails at its bounded wait, naming the trains it waited for.
+fails at its bounded wait, naming the trains it waited for. With Workflows write and Actions write the token can run
+any workflow in any repository of the organization, so `bestehorn-sff-test` holds no organization Actions secret or
+variable.
 
 ## The Actions secret
 
