@@ -143,3 +143,12 @@
 **Evidence:** verify-02.md §3, §4 (M8 survived; M6, M7 killed); `docs/findings-ledger.md` row "update mode clean-up".
 **Supersedes:** none
 **Artifacts touched:** docs/findings-ledger.md, review/review-latest.md, evidence/REPORT.md
+
+## DL-017 — 2026-12-24T16:05:00Z — issue-work-orchestrator — phase:CI
+
+**Decision:** CI run 51616354579 on a667dcb (3 failures across 2 jobs → 2 root causes, both forge answers) gets no code change here: both causes become findings-ledger rows, and the next push's full run is the verdict.
+**Driver:** GitHub answered `HTTP 502 Server Error` to `merge-pr 20` (forge_subcommands round trip); GitLab answered `404 Project Not Found` to the first two by-path reads of a project created seconds before (forge_ci_search), and the next 47 tests passed on it. a667dcb changed only evidence files, and the same code was green in run 51614700305.
+**Alternatives considered:** A readiness wait in `test/forge_gitlab/ephemeral.py` `provision` (only a forge can prove it, and it widens this change); retrying 5xx in the wrapper transport (frozen out by UB-5); `rerun --failed-only` (it would leave the merged head without one full green run).
+**Evidence:** `ci grep` of run 51616354579 (forge job `test_a_pull_request_round_trip`; forge-gitlab `test_ci_runs_lists_no_pipeline_for_a_filter[--workflow]`, `[--sha]`); `src/payload/scripts/github_api/transport.py` `_send` retries rate limits only.
+**Supersedes:** none
+**Artifacts touched:** docs/findings-ledger.md, decisions/decision-log.md

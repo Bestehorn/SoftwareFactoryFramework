@@ -99,3 +99,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | update-issue skip | skip closes without GitHub state_reason not_planned | #95 design.md Residuals | needs a new wrapper option | open |
 | 2026-12-24 | forge update suites | the ask modules copy the helpers of forge_framework_update.py | #95 review/standards/verify-01.md STD-C3 | each forge module keeps its own; UB-3 froze the old one | open |
 | 2026-12-24 | update mode clean-up | no test fails ModeStep's temp-dir cleanup or worktree prune | #95 verify-02.md V2-1, V2-2 | C: D9 names a failure handler only for worktree remove | open |
+| 2026-12-24 | github wrapper 5xx | transport retries rate limits only; a 502 on merge-pr failed the PR round trip | CI run 51616354579 forge, forge_subcommands | one observation; retrying a merge PUT is a design choice | open |
+| 2026-12-24 | gitlab ephemeral project | API read by path answered 404 just after create; provision waits only for git | CI run 51616354579 forge-gitlab forge_ci_search | one observation; a readiness wait needs a forge to prove | open |
