@@ -197,3 +197,12 @@
 **Evidence:** review/review-latest.md "Iteration 03 (delta)"; design.md Correctness Properties AC-5.1.
 **Supersedes:** none
 **Artifacts touched:** design.md, review/review-latest.md
+
+## DL-023 — 2026-12-24T07:09:30Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The implementation keeps three orderings that differ from the design text: `file` renders the body before ensuring the labels, `take` runs the ancestry test right after reading the branch (before the hold list and the claim), and the trunk markers are found with `git ls-tree` before `git show`; each leaves fewer forge writes on failure and every acceptance criterion unchanged.
+**Driver:** T-2.2 implementer report; design D4 step 7, D5 (a failed notes fetch creates nothing), D6 step 7.
+**Alternatives considered:** Reordering the script to the design text (rejected: a merge-base error after the claim needs a release, and a failed body after the labels leaves label writes for nothing).
+**Evidence:** src/payload/scripts/framework_update_issue.py; evidence/green/wave-2.txt (src/payload/test/test_framework_update_issue.py, 134 rows).
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/framework_update_issue.py
