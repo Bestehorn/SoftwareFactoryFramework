@@ -378,13 +378,13 @@ iteration's list (discipline A).
 
 ## SELECT
 **The framework update first.** The lowest-numbered open issue labelled `framework-update` of its tag, when it is
-without `framework-update-awaiting-approval` and with no live claim (`claim-check` exits 3), is selected before every
-other issue, returned work included: it is first in the ranking, and nothing in flight is interrupted. Take its local
-lock `.locks/issue-<N>.lock` as step 3 does, and claim it with
+without `framework-update-awaiting-approval` and `framework-update-needs-operator` and with no live claim
+(`claim-check` exits 3), is selected before every other issue, returned work included: it is first in the ranking, and
+nothing in flight is interrupted. Take its local lock `.locks/issue-<N>.lock` as step 3 does, and claim it with
 `python scripts/framework_update_issue.py take <N> --run-id <run id>` (`<run id>` as step 4 says) in place of step 4's
-claim verb. Exit 0: the run holds the issue and `framework-update-<N's tag>`, keeps the claim and step 3's local lock
-until its close-out (`/close-session` Step 6 releases both), and goes on to select its next issue; this step applies
-no release. Exit 1 keeps the local lock too, since exit 1 includes a failed release with the claim still held and the
+claim verb. Exit 0: the update issue is issue X: record it as step 4's success records a claim (`CURRENT_ISSUE`, the
+session title), and go to UPDATE instead of PREPARE; the run keeps the claim and step 3's local lock until UPDATE
+ends. Exit 1 keeps the local lock too, since exit 1 includes a failed release with the claim still held and the
 close-out releases the claims its lock records name, and the run goes on to select its next issue. Any other exit
 releases step 3's local lock as step 4 does when the claim verb exits non-zero, and the run goes on without it.
 Whatever `take` exits, and whether or not this step selects it, steps 1 to 4 never claim an issue labelled
@@ -458,6 +458,67 @@ issue ranks as today.
      duplicating the work. The `claim-before-worktree` PreToolUse hook independently
      blocks worktree creation for issue X until this claim is visible on the remote, so a
      skipped or failed claim is caught mechanically at PREPARE.
+
+## UPDATE (the update issue N that SELECT's `take` claimed)
+1. This run applies the update itself, in this session: never a subagent, a background task or another session; it
+   never asks the operator anything about it. `<tag>` is the tag of the branch `take` printed.
+2. The worktree: `git fetch origin --prune --no-auto-gc`; a local branch `framework-update-<tag>` an earlier run of
+   this clone left is deleted when `git log origin/framework-update-<tag>..framework-update-<tag>` prints nothing, and
+   is item 8's case otherwise; then `git worktree add -b framework-update-<tag> .claude/worktrees/issue-<N>
+   origin/framework-update-<tag>`; `WORKTREE` and `BRANCH` recorded as PREPARE records them. The `issue-<N>` path
+   keeps the `claim-before-worktree` gate checking N's claim, which `take` made.
+3. The framework: a clone, under the worktree's `tmp/`, of the URL `python scripts/framework_settings.py get
+   update.source_url --trunk` prints, run as
+   `git -c credential.helper= -c core.askPass= clone -- '<url>' <framework>`, which offers no credential; it is the
+   `<framework>` of `prompts/update.txt`, removed when UPDATE ends.
+4. `prompts/update.txt` of `<tag>` (`git -C <framework> show <tag>:prompts/update.txt`), `## Task` steps 1 to 9, in
+   the worktree, with: step 1 pins `<tag>` instead of the newest release (a newer tag is reported in the PR as the
+   next update's target, as step 1 says of a release tagged after the pin); step 2's stop for `<tag>` is item 7's
+   case; step 3 is item 2's worktree (update.txt step 3 says so for an update run); step 8's push, PR, merge and
+   enqueue are items 5 and 6; step 9 runs once the PR has landed, as step 8 says. No CLASSIFY and no spec: the
+   update's record is the delta table its PR carries (step 4). A branch taken over from an earlier run carries that
+   run's commits and maybe its open PR: the run continues them and reuses that PR.
+5. The PR: the PR section's steps 1 to 4 and 6, the body naming the issue `Refs #<N>` (never a closing keyword,
+   `.claude/docs/delivery.md` §2); a red run is fixed in one pass like any PR's.
+6. Immediately before PR step 5's merge or QUEUE's enqueue: `python scripts/framework_update_issue.py hold-check` and
+   a read of N (`get-issue N` / `issue show N`):
+   - exit 0, N open and titled `Framework update to <tag>` → merge or enqueue as for any PR;
+   - exit 11 or 13 → no merge: comment the printed line on N, release the claim (`release-issue N --run-id <run id>` /
+     `issue release N --run-id <run id>`), keep the PR and the remote branch, remove the worktree and, once `git log
+     origin/framework-update-<tag>..framework-update-<tag>` prints nothing, `git branch -D framework-update-<tag>`,
+     release the local lock, drop N from the session title ("Session title") and go on at refresh → LOAD_ISSUES; a
+     later `take` takes the branch over once the hold is released or the mode allows;
+   - N closed (a `skip`) or retitled (a retarget before the PR opened) → no merge: close the PR (GitHub
+     `call pulls/update --path pull_number=<PR> -f state=closed`, GitLab
+     `call ai-coding#update-a-merge-request --path merge_request_iid=<PR> -f state_event=close`), delete
+     `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), release the claim, clean up as above, N
+     dropped from the session title ("Session title") and the local branch deleted with the remote one; a retitled N
+     is ordinary backlog for its newer release;
+   - any other status → no merge: item 8's case.
+   Exit 13 stops the update run although update.txt step 8 lets a run by hand merge on 13: in `off` no worker applies
+   an update. Once the PR is open no retarget follows, so N's title at this read is the title it lands with.
+7. The landing as for any PR (QUEUE, HAND_OFF or MERGE_CLEANUP, whose `git branch -D` names
+   `framework-update-<tag>`), N closed as any issue of the run closes under `delivery.verification`: the merge
+   steward's landing under `none`, the verdict watcher under `watcher`, RESOLVE under `session` — update.txt step 9's
+   "the update issue closes when its PR has landed". A PR the steward returns is claimed again with `take <N> --run-id
+   <run id>` in place of QUEUE step 3's claim verb; its takeover keeps the branch; any exit but 0 at that re-take ends
+   this run's hold on N as item 6's hold bullet does, N dropped from the session title with it, and the PR leaves
+   `QUEUED_PRS`. update.txt step 2's "already current" stop for `<tag>` — the trunk already carries `<tag>`, as when
+   the verdict watcher returns a landed update `needs-rework` and SELECT's `take` claims it again — is returned work:
+   the run works N as `.claude/docs/delivery.md` §5 does (a fix PR `Refs #<N>` from this worktree through items 5
+   to 7, or the `reverify` label with the evidence), never with `fail`. On the `reverify` route no PR opens: the run
+   deletes `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), which `take` pushed at the trunk's tip
+   for this claim, removes the worktree and the local branch as item 6 does, keeps the tracker claim for the verdict
+   (`.claude/docs/delivery.md` §3 step 5, §5), releases the local lock, drops N from the session title
+   ("Session title") and goes on at refresh → LOAD_ISSUES. Only `verification: watcher` returns a landed issue and
+   consumes `reverify`. Under `verification: session` this stop is RESOLVE's instead: the run verifies the trunk's run
+   and closes N.
+8. Cannot finish (update.txt stops at any step but step 2 for `<tag>`, its step 1 lists no `<tag>`, or an Escalation
+   the run would raise for an issue): commit and push the worktree's work to `framework-update-<tag>`, run `python
+   scripts/framework_update_issue.py fail <N> --run-id <run id> --reason '<one line>'` — single quotes, the line
+   holding no `'`, so Bash expands nothing in it — remove the worktree and the local branch as item 6 does, release
+   the local lock, drop N from the session title ("Session title"), go on at refresh → LOAD_ISSUES. A red CI run is
+   not this case.
 
 ## PREPARE
 Issue X is already locked locally and claimed on the tracker from SELECT.

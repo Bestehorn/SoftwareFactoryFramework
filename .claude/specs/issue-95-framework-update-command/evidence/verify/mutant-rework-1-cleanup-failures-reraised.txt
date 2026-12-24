@@ -1,0 +1,41 @@
+# mutant: ModeStep._discard and ModeStep._prune re-raise their failure instead of logging it (a failed TemporaryDirectory.cleanup would escape main as an uncaught OSError and skip the prune; a failed git worktree prune would exit 1 over a success). Survival probe for the two clean-up except branches; M7 restored first
+# command: python scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k "mode_opens_settings_pr_from_detached_worktree or mode_failure_leaves_no_worktree"
+# git diff --no-index <rework-1 script> <mutant script> while the mutant was applied:
+diff --git a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig b/src/payload/scripts/framework_update_issue.py
+index 53e6de8..3d325a2 100644
+--- a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig	
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -2163,16 +2163,16 @@ class ModeStep(VerbStep):
+         error."""
+         try:
+             directory.cleanup()
+-        except OSError as error:
+-            logger.warning("%s %s could not be removed: %s", STEP_SETTINGS_DIRECTORY, directory.name, error)
++        except OSError:
++            raise
+ 
+     def _prune(self) -> None:
+         """Design D9 step 7: `git worktree prune` from the project root, so no registration outlives the step; a
+         failure is logged."""
+         try:
+             self.project.git.check(arguments=[WORKTREE, PRUNE], step=STEP_WORKTREE_PRUNE)
+-        except GitStepError as error:
+-            logger.warning("%s", error.message)
++        except GitStepError:
++            raise
+ 
+ 
+ # --- The command line -----------------------------------------------------------------------------------------------
+# run:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k mode_opens_settings_pr_from_detached_worktree or mode_failure_leaves_no_worktree
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [10 items]
+
+..........                                                               [100%]
+======================== 10 passed in 65.93s (0:01:05) ========================
+exit=0

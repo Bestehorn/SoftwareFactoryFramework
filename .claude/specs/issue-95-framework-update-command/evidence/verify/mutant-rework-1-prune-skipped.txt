@@ -1,0 +1,45 @@
+# mutant: ModeStep.run's finally drops self._prune(), so git worktree prune never runs (design D9 step 7 'then git worktree prune, so no registration outlives the step', Operability 'removes and prunes its worktree in all cases'; M5 restored first)
+# command: python scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k worktree-remove-fails-after-set-value-refuses
+# git diff --no-index <rework-1 script> <mutant script> while the mutant was applied:
+diff --git a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig b/src/payload/scripts/framework_update_issue.py
+index 53e6de8..6533917 100644
+--- a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig	
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -2098,7 +2098,6 @@ class ModeStep(VerbStep):
+             )
+         finally:
+             self._discard(directory=directory)
+-            self._prune()
+         return Outcome(status=EXIT_DONE, line=LINE_MODE_PR.format(number=number, mode=self.mode, branch=branch))
+ 
+     def _settings_pull_request(self, *, worktree: Path, tip: str, branch: str) -> int:
+# run:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k worktree-remove-fails-after-set-value-refuses
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_ test_mode_failure_leaves_no_worktree[worktree-remove-fails-after-set-value-refuses] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5338: in test_mode_failure_leaves_no_worktree
+    assert_no_worktree_left(world=world, worktree=worktree, branches=branches)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4999: in assert_no_worktree_left
+    assert world.worktrees() == [world.project.resolve()], world.worktrees()
+E   AssertionError: [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-3/popen-gw0/test_mode_failure_leaves_no_wo0/project'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/framework-update-mode-84dwwfsd/worktree')]
+E   assert [WindowsPath(...sd/worktree')] == [WindowsPath(...wo0/project')]
+E     
+E     Left contains one more item: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/framework-update-mode-84dwwfsd/worktree[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m framework_update_issue:framework_update_issue.py:2158 git worktree remove of the settings worktree exited 1: simulated: git worktree remove refused
+[31m[1mERROR   [0m framework_update_issue:framework_update_issue.py:2318 simulated: framework_settings.set_value refused
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_failure_leaves_no_worktree[worktree-remove-fails-after-set-value-refuses]
+============================= 1 failed in 23.98s ==============================
+exit=1

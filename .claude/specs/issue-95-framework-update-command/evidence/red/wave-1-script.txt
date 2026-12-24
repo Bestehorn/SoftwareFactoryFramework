@@ -1,0 +1,981 @@
+# tasks: T-1.1 (wave 1 red, the script's unit rows; T-1.2 and T-1.3 are evidence/red/wave-1-texts.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [211 items]
+
+.....................................F..F.............................FF [ 34%]
+FF...............F.F.F.............................FFFF................. [ 68%]
+......F.F.F.FFFFFFFFFFFFFF.FFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F.F      [100%]
+================================== FAILURES ===================================
+______ test_file_creates_absent_labels_before_issue[every-label-absent] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:2155: in test_file_creates_absent_labels_before_issue
+    assert {call.arguments[ARG_NAME] for call in label_calls} == ALL_LABELS, forge.operations()
+E   AssertionError: ['list_issues', 'list_issues', 'create_label', 'create_label', 'create_label', 'create_issue', ...]
+E   assert {'framework-u...-update-hold'} == frozenset({'f...ds-operator'})
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mframework-update-needs-operator[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_file_creates_absent_labels_before_issue[every-label-present] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:2155: in test_file_creates_absent_labels_before_issue
+    assert {call.arguments[ARG_NAME] for call in label_calls} == ALL_LABELS, forge.operations()
+E   AssertionError: ['list_issues', 'list_issues', 'create_label', 'create_label', 'create_label', 'create_issue', ...]
+E   assert {'framework-u...-update-hold'} == frozenset({'f...ds-operator'})
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mframework-update-needs-operator[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_forge_classes_send_each_operation_argv[gitlab-remove-a-label] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitLabUpdateForge has no operation remove_label (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_40.GitLabUpdateForge'>, 'remove_label')
+E    +    where 'remove_label' = OperationRow(forge='gitlab', method='remove_label', arguments=mappingproxy({'number': 7, 'label': 'framework-update-aw...update-awaiting-approval']}, judge='none', expected=None, exit_code=0, body=None, failure_raises=True, raw_stdout=None).method
+__ test_forge_classes_send_each_operation_argv[gitlab-create-a-pull-request] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitLabUpdateForge has no operation create_pull_request (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_41.GitLabUpdateForge'>, 'create_pull_request')
+E    +    where 'create_pull_request' = OperationRow(forge='gitlab', method='create_pull_request', arguments=mappingproxy({'head': 'settings-update-mode-ask-2...-mode-ask-20260105T120000Z'}, judge='equal', expected=31, exit_code=0, body=None, failure_raises=True, raw_stdout=None).method
+__ test_forge_classes_send_each_operation_argv[gitlab-close-a-pull-request] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitLabUpdateForge has no operation close_pull_request (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_42.GitLabUpdateForge'>, 'close_pull_request')
+E    +    where 'close_pull_request' = OperationRow(forge='gitlab', method='close_pull_request', arguments=mappingproxy({'number': 31}), argv=('call', 'ai-co...id': 31, 'state': 'closed'}, judge='none', expected=None, exit_code=0, body=None, failure_raises=True, raw_stdout=None).method
+_____ test_forge_classes_send_each_operation_argv[gitlab-delete-a-branch] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitLabUpdateForge has no operation delete_branch (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_43.GitLabUpdateForge'>, 'delete_branch')
+E    +    where 'delete_branch' = OperationRow(forge='gitlab', method='delete_branch', arguments=mappingproxy({'branch': 'framework-update-v2026.01.07'}...26.01.07', 'deleted': True}, judge='none', expected=None, exit_code=0, body=None, failure_raises=True, raw_stdout=None).method
+______________ test_records_are_check_records[approve-approves] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:3974: in test_records_are_check_records
+    assert outcome.code in (EXIT_DONE, EXIT_HELD), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     ")
+E   assert 2 in (0, 11)
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+_________________ test_records_are_check_records[skip-skips] __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:3974: in test_records_are_check_records
+    assert outcome.code in (EXIT_DONE, EXIT_HELD), outcome
+E   AssertionError: Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     ")
+E   assert 2 in (0, 11)
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+_________________________ test_busy_lock_does_nothing _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4014: in test_busy_lock_does_nothing
+    assert_outcome(outcome=outcome, code=EXIT_BUSY, line=LINE_BUSY)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 12: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 12
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+_____ test_forge_classes_send_each_operation_argv[github-remove-a-label] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitHubUpdateForge has no operation remove_label (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_58.GitHubUpdateForge'>, 'remove_label')
+E    +    where 'remove_label' = OperationRow(forge='github', method='remove_label', arguments=mappingproxy({'number': 7, 'label': 'framework-update-aw...name': 'framework-update'}], judge='none', expected=None, exit_code=0, body=None, failure_raises=True, raw_stdout=None).method
+__ test_forge_classes_send_each_operation_argv[github-create-a-pull-request] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitHubUpdateForge has no operation create_pull_request (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_59.GitHubUpdateForge'>, 'create_pull_request')
+E    +    where 'create_pull_request' = OperationRow(forge='github', method='create_pull_request', arguments=mappingproxy({'head': 'settings-update-mode-ask-2...pdate step reads the mode at the trunk, so it takes effect when this PR merges.', failure_raises=True, raw_stdout=None).method
+__ test_forge_classes_send_each_operation_argv[github-close-a-pull-request] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitHubUpdateForge has no operation close_pull_request (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_60.GitHubUpdateForge'>, 'close_pull_request')
+E    +    where 'close_pull_request' = OperationRow(forge='github', method='close_pull_request', arguments=mappingproxy({'number': 31}), argv=('call', 'pulls...er': 31, 'state': 'closed'}, judge='none', expected=None, exit_code=0, body=None, failure_raises=True, raw_stdout=None).method
+_____ test_forge_classes_send_each_operation_argv[github-delete-a-branch] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3753: in test_forge_classes_send_each_operation_argv
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+E   AssertionError: GitHubUpdateForge has no operation delete_branch (#95 design D2)
+E   assert False
+E    +  where False = hasattr(<class 'framework_update_issue_under_test_61.GitHubUpdateForge'>, 'delete_branch')
+E    +    where 'delete_branch' = OperationRow(forge='github', method='delete_branch', arguments=mappingproxy({'branch': 'framework-update-v2026.01.07'}...=None, exit_code=0, body=None, failure_raises=True, raw_stdout='Deleted remote branch: framework-update-v2026.01.07\n').method
+________ test_body_has_question_exactly_when_waiting[retarget-in-ask] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4587: in test_body_has_question_exactly_when_waiting
+    assert_question_body(body=body, mode=case.trunk_mode, tag=TARGET_TAG, message=MESSAGE_TARGET)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release', '', '## Ask', '', ...]
+_________ test_approve_comments_then_removes_carried_labels[waiting] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4647: in test_approve_comments_then_removes_carried_labels
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+____ test_approve_comments_then_removes_carried_labels[needs-the-operator] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4647: in test_approve_comments_then_removes_carried_labels
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+_____________________ test_docstring_states_every_status ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:4277: in test_docstring_states_every_status
+    script = load_script(monkeypatch=monkeypatch, names=tuple(name for name, _ in EXIT_STATUSES))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1187: in load_script
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:1181: in load_by_path
+    require(module=module, names=names)
+src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_85 defines no EXIT_NO_UPDATE_ISSUE (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_85' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'EXIT_NO_UPDATE_ISSUE')
+_ test_approve_comments_then_removes_carried_labels[both-labels-the-waiting-one-first] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4647: in test_approve_comments_then_removes_carried_labels
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+______ test_approve_comments_then_removes_carried_labels[neither-label] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4647: in test_approve_comments_then_removes_carried_labels
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+___ test_approve_comments_then_removes_carried_labels[waiting-in-mode-off] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4647: in test_approve_comments_then_removes_carried_labels
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+_ test_waiting_issue_body_holds_the_question[backtick-runs-and-a-second-paragraph] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4534: in test_waiting_issue_body_holds_the_question
+    assert_question_body(body=body, mode=MODE_ASK, tag=tag, message=QUESTION_MESSAGE_OF[tag])
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.03.01 to this project, on the branch framework-update-v2026.03.01. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.03.01
+E     
+E     ````
+E     Notes with `one`, ``two`` and ```three``` backticks.
+E     
+E     The second paragraph is no first line.
+E     ````
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release', '', '## Ask', '', ...]
+______________ test_approve_without_number_takes_lowest_waiting _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4781: in test_approve_without_number_takes_lowest_waiting
+    the_approve_property()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4761: in the_approve_property
+    @hypothesis.given(issues=labelled_open_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4770: in the_approve_property
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=LINE_NONE_WAITING)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+E   Failing test case: the_approve_property(
+E       issues=(),
+E   )
+______ test_waiting_issue_body_holds_the_question[a-quick-action-first] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4534: in test_waiting_issue_body_holds_the_question
+    assert_question_body(body=body, mode=MODE_ASK, tag=tag, message=QUESTION_MESSAGE_OF[tag])
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.03.02 to this project, on the branch framework-update-v2026.03.02. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.03.01
+E     
+E     ````
+E     Notes with `one`, ``two`` and ```three``` backticks.
+E     
+E     The second paragraph is no first line.
+E     ````
+E     
+E     ### v2026.03.02
+E     
+E     ```
+E     /close the notes open with a quick action
+E     ```
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release', '', '## Ask', '', ...]
+___ test_skip_closes_prs_deletes_branch_then_closes[two-prs-and-the-branch] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4833: in test_skip_closes_prs_deletes_branch_then_closes
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_SKIPPED.format(number=TAKE_NUMBER, tag=TARGET_TAG))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+____ test_skip_closes_prs_deletes_branch_then_closes[no-pr-and-no-branch] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4833: in test_skip_closes_prs_deletes_branch_then_closes
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_SKIPPED.format(number=TAKE_NUMBER, tag=TARGET_TAG))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+______ test_waiting_issue_body_holds_the_question[a-mention-and-a-link] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4534: in test_waiting_issue_body_holds_the_question
+    assert_question_body(body=body, mode=MODE_ASK, tag=tag, message=QUESTION_MESSAGE_OF[tag])
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.03.03 to this project, on the branch framework-update-v2026.03.03. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.03.01
+E     
+E     ````
+E     Notes with `one`, ``two`` and ```three``` backticks.
+E     
+E     The second paragraph is no first line.
+E     ````
+E     
+E     ### v2026.03.02
+E     
+E     ```
+E     /close the notes open with a quick action
+E     ```
+E     
+E     ### v2026.03.03
+E     
+E     ```
+E     Thanks @someone for [the notes](https://example.invalid/notes)
+E     ```
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release', '', '## Ask', '', ...]
+___ test_skip_closes_prs_deletes_branch_then_closes[the-branch-in-mode-off] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4833: in test_skip_closes_prs_deletes_branch_then_closes
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_SKIPPED.format(number=TAKE_NUMBER, tag=TARGET_TAG))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+___________ test_waiting_issue_body_holds_the_question[no-message] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4534: in test_waiting_issue_body_holds_the_question
+    assert_question_body(body=body, mode=MODE_ASK, tag=tag, message=QUESTION_MESSAGE_OF[tag])
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.03.04 to this project, on the branch framework-update-v2026.03.04. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.03.01
+E     
+E     ````
+E     Notes with `one`, ``two`` and ```three``` backticks.
+E     
+E     The second paragraph is no first line.
+E     ````
+E     
+E     ### v2026.03.02
+E     
+E     ```
+E     /close the notes open with a quick action
+E     ```
+E     
+E     ### v2026.03.03
+E     
+E     ```
+E     Thanks @someone for [the notes](https://example.invalid/notes)
+E     ```
+E     
+E     ### v2026.03.04
+E     
+E     ```
+E     
+E     ```
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release', '', '## Ask', '', ...]
+____________________ test_skip_without_number_takes_lowest ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4889: in test_skip_without_number_takes_lowest
+    the_skip_property()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4865: in the_skip_property
+    @hypothesis.given(seed=skip_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4877: in the_skip_property
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=LINE_NONE_OPEN)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+E   Failing test case: the_skip_property(
+E       seed=SkipSeed(issues=(), with_pr=False),
+E   )
+_________ test_operator_steps_refuse_non_update_issue[approve-closed] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+_______ test_operator_steps_refuse_non_update_issue[approve-unlabelled] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+_________ test_body_has_question_exactly_when_waiting[create-in-ask] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4587: in test_body_has_question_exactly_when_waiting
+    assert_question_body(body=body, mode=case.trunk_mode, tag=TARGET_TAG, message=MESSAGE_TARGET)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release', '', '## Ask', '', ...]
+_____ test_operator_steps_refuse_non_update_issue[approve-foreign-title] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+__________ test_operator_steps_refuse_non_update_issue[skip-closed] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+________ test_operator_steps_refuse_non_update_issue[skip-unlabelled] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+_ test_body_has_question_exactly_when_waiting[retarget-in-auto-still-labelled] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4587: in test_body_has_question_exactly_when_waiting
+    assert_question_body(body=body, mode=case.trunk_mode, tag=TARGET_TAG, message=MESSAGE_TARGET)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4472: in assert_question_body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+E   AssertionError: the body of a waiting issue keeps ## Ask: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     `````
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     `````
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert '## Ask' not in ['Origin: framework-release', 'Subject: process', 'Filing-rationale: HUMAN-REQUEST — update.mode auto files one issue per framework release', '', '## Ask', '', ...]
+_______ test_operator_steps_refuse_non_update_issue[skip-foreign-title] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+_______ test_operator_steps_refuse_non_update_issue[fail-foreign-title] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)\n").code
+__________ test_operator_steps_refuse_non_update_issue[fail-closed] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)\n").code
+_______ test_operator_steps_refuse_non_update_issue[approve-none-waits] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'approve' (choose from file, hold-check, labels, take)\n").code
+________ test_operator_steps_refuse_non_update_issue[fail-unlabelled] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)\n").code
+_______ test_operator_steps_refuse_non_update_issue[skip-none-is-open] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4942: in test_operator_steps_refuse_non_update_issue
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 18: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 18
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'skip' (choose from file, hold-check, labels, take)\n").code
+_ test_mode_opens_settings_pr_from_detached_worktree[ask-already-after-the-trunk-moved] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5108: in test_mode_opens_settings_pr_from_detached_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=case.advance)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_93 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_93' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+_____ test_mode_opens_settings_pr_from_detached_worktree[ask-opens-a-pr] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5108: in test_mode_opens_settings_pr_from_detached_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=case.advance)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_97 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_97' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+_ test_mode_opens_settings_pr_from_detached_worktree[auto-opens-after-the-trunk-moved] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5108: in test_mode_opens_settings_pr_from_detached_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=case.advance)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_94 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_94' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+_ test_mode_opens_settings_pr_from_detached_worktree[off-opens-a-pr-though-the-working-tree-is-off] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5108: in test_mode_opens_settings_pr_from_detached_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=case.advance)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_98 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_98' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+__ test_mode_failure_leaves_no_worktree[a-branch-of-that-name-pushed-first] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5179: in test_mode_failure_leaves_no_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=None)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_95 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_95' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+___ test_mode_opens_settings_pr_from_detached_worktree[auto-is-already-set] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5108: in test_mode_opens_settings_pr_from_detached_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=case.advance)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_99 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_99' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+___________ test_mode_failure_leaves_no_worktree[set-value-refuses] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5179: in test_mode_failure_leaves_no_worktree
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=None)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:4954: in prepare_mode
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1169: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_96 defines no utc_stamp (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_96' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-95\\src\\payload\\scripts\\framework_update_issue.py'>, 'utc_stamp')
+_ test_hold_labels_update_issue_or_creates_hold_issue[two-holds-are-on-the-lowest-named] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5268: in test_hold_labels_update_issue_or_creates_hold_issue
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_HOLD_CHECK_HELD.format(number=case.number))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)\n").code
+______ test_hold_labels_update_issue_or_creates_hold_issue[a-hold-is-on] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5268: in test_hold_labels_update_issue_or_creates_hold_issue
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_HOLD_CHECK_HELD.format(number=case.number))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)\n").code
+_ test_hold_labels_update_issue_or_creates_hold_issue[the-lowest-open-update-issue-labelled] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5268: in test_hold_labels_update_issue_or_creates_hold_issue
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_HOLD_CHECK_HELD.format(number=case.number))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)\n").code
+_____________ test_release_closes_hold_issues_and_unlabels_others _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5331: in test_release_closes_hold_issues_and_unlabels_others
+    the_release_property()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5318: in the_release_property
+    @hypothesis.given(issues=hold_label_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5324: in the_release_property
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_RELEASED if held else LINE_NO_HOLD)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'release' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'release' (choose from file, hold-check, labels, take)\n").code
+E   Failing test case: the_release_property(
+E       issues=(),
+E   )
+______________________ test_status_line[nothing-at-all] _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+_ test_hold_labels_update_issue_or_creates_hold_issue[no-open-update-issue-the-hold-issue-created-in-mode-off] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5268: in test_hold_labels_update_issue_or_creates_hold_issue
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_HOLD_CHECK_HELD.format(number=case.number))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'hold' (choose from file, hold-check, labels, take)\n").code
+____________________ test_status_line[needs-the-operator] _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+______________ test_status_line[waiting-for-approval-unclaimed] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+_____________________ test_status_line[ready-and-claimed] _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+______________ test_status_line[two-holds-and-a-skipped-record] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+___________________ test_status_line[mode-off-at-the-trunk] ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+__________________ test_status_line[the-trunk-moved-to-ask] ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+_____________ test_status_line[the-update-issue-carries-the-hold] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5438: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'status' (choose from file, hold-check, labels, take)\n").code
+_______________ test_fail_marks_comments_then_releases[no-host] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5484: in test_fail_marks_comments_then_releases
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_NEEDS_OPERATOR.format(number=TAKE_NUMBER))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)\n").code
+_______________ test_fail_marks_comments_then_releases[a-host] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5484: in test_fail_marks_comments_then_releases
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_NEEDS_OPERATOR.format(number=TAKE_NUMBER))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 2, expected 0: usage: framework_update_issue.py [-h] STEP ...
+E     framework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)
+E     
+E   assert 2 == 0
+E    +  where 2 = Outcome(code=2, out='', err="usage: framework_update_issue.py [-h] STEP ...\nframework_update_issue.py: error: argument STEP: invalid choice: 'fail' (choose from file, hold-check, labels, take)\n").code
+____________ test_take_refuses_needs_operator[needs-the-operator] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5536: in test_take_refuses_needs_operator
+    assert_outcome(outcome=outcome, code=EXIT_WAITING, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1654: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 17: taken #12: framework-update-v2026.01.07 at 8fe1aca9b5b0896466d3f5fd6d50458e6321c929
+E     
+E   assert 0 == 17
+E    +  where 0 = Outcome(code=0, out='taken #12: framework-update-v2026.01.07 at 8fe1aca9b5b0896466d3f5fd6d50458e6321c929\n', err='').code
+__________________________ test_labels_creates_four ___________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5565: in test_labels_creates_four
+    assert sorted(call.arguments[ARG_NAME] for call in creates) == sorted(ALL_LABELS), forge.operations()
+E   AssertionError: ['create_label', 'create_label', 'create_label']
+E   assert ['framework-u...-update-hold'] == ['framework-u...eds-operator']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33mframework-update-needs-operator[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________________ test_no_verb_reads_comments _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5638: in test_no_verb_reads_comments
+    assert public_operations(cls=script.UpdateForge) == FORGE_OPERATIONS
+E   AssertionError: assert frozenset({'a..._label', ...}) == frozenset({'a..._issue', ...})
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mremove_label[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mdelete_branch[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mcreate_pull_request[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mclose_pull_request[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_absent_labels_before_issue[every-label-absent]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_absent_labels_before_issue[every-label-present]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-remove-a-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-create-a-pull-request]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-close-a-pull-request]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-delete-a-branch]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[approve-approves]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[skip-skips]
+FAILED src/payload/test/test_framework_update_issue.py::test_busy_lock_does_nothing
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-remove-a-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-create-a-pull-request]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-close-a-pull-request]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-delete-a-branch]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_has_question_exactly_when_waiting[retarget-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[waiting]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[needs-the-operator]
+FAILED src/payload/test/test_framework_update_issue.py::test_docstring_states_every_status
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[both-labels-the-waiting-one-first]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[neither-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_comments_then_removes_carried_labels[waiting-in-mode-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_waiting_issue_body_holds_the_question[backtick-runs-and-a-second-paragraph]
+FAILED src/payload/test/test_framework_update_issue.py::test_approve_without_number_takes_lowest_waiting
+FAILED src/payload/test/test_framework_update_issue.py::test_waiting_issue_body_holds_the_question[a-quick-action-first]
+FAILED src/payload/test/test_framework_update_issue.py::test_skip_closes_prs_deletes_branch_then_closes[two-prs-and-the-branch]
+FAILED src/payload/test/test_framework_update_issue.py::test_skip_closes_prs_deletes_branch_then_closes[no-pr-and-no-branch]
+FAILED src/payload/test/test_framework_update_issue.py::test_waiting_issue_body_holds_the_question[a-mention-and-a-link]
+FAILED src/payload/test/test_framework_update_issue.py::test_skip_closes_prs_deletes_branch_then_closes[the-branch-in-mode-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_waiting_issue_body_holds_the_question[no-message]
+FAILED src/payload/test/test_framework_update_issue.py::test_skip_without_number_takes_lowest
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[approve-closed]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[approve-unlabelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_has_question_exactly_when_waiting[create-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[approve-foreign-title]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[skip-closed]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[skip-unlabelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_body_has_question_exactly_when_waiting[retarget-in-auto-still-labelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[skip-foreign-title]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[fail-foreign-title]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[fail-closed]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[approve-none-waits]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[fail-unlabelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_operator_steps_refuse_non_update_issue[skip-none-is-open]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_opens_settings_pr_from_detached_worktree[ask-already-after-the-trunk-moved]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_opens_settings_pr_from_detached_worktree[ask-opens-a-pr]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_opens_settings_pr_from_detached_worktree[auto-opens-after-the-trunk-moved]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_opens_settings_pr_from_detached_worktree[off-opens-a-pr-though-the-working-tree-is-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_failure_leaves_no_worktree[a-branch-of-that-name-pushed-first]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_opens_settings_pr_from_detached_worktree[auto-is-already-set]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_failure_leaves_no_worktree[set-value-refuses]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_labels_update_issue_or_creates_hold_issue[two-holds-are-on-the-lowest-named]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_labels_update_issue_or_creates_hold_issue[a-hold-is-on]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_labels_update_issue_or_creates_hold_issue[the-lowest-open-update-issue-labelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_release_closes_hold_issues_and_unlabels_others
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[nothing-at-all]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_labels_update_issue_or_creates_hold_issue[no-open-update-issue-the-hold-issue-created-in-mode-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[needs-the-operator]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[waiting-for-approval-unclaimed]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[ready-and-claimed]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[two-holds-and-a-skipped-record]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[mode-off-at-the-trunk]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[the-trunk-moved-to-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[the-update-issue-carries-the-hold]
+FAILED src/payload/test/test_framework_update_issue.py::test_fail_marks_comments_then_releases[no-host]
+FAILED src/payload/test/test_framework_update_issue.py::test_fail_marks_comments_then_releases[a-host]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_refuses_needs_operator[needs-the-operator]
+FAILED src/payload/test/test_framework_update_issue.py::test_labels_creates_four
+FAILED src/payload/test/test_framework_update_issue.py::test_no_verb_reads_comments
+================= 67 failed, 144 passed in 612.51s (0:10:12) ==================
+exit=1

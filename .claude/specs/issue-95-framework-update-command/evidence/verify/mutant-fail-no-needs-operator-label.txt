@@ -1,0 +1,37 @@
+# mutant: FailStep.run never adds framework-update-needs-operator; it still ensures the labels, comments and releases (src/payload/scripts/framework_update_issue.py)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_fail_marks_comments_then_releases
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_______________ test_fail_marks_comments_then_releases[a-host] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5487: in test_fail_marks_comments_then_releases
+    assert [call.operation for call in writes] == expected_operations, forge.operations()
+E   AssertionError: ['read_issue', 'create_label', 'create_label', 'create_label', 'create_label', 'comment_issue', ...]
+E   assert ['create_labe...e', 'release'] == ['create_labe...t_issue', ...]
+E     
+E     At index 4 diff: [0m[33m'[39;49;00m[33mcomment_issue[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33madd_label[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mrelease[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_fail_marks_comments_then_releases[no-host] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5487: in test_fail_marks_comments_then_releases
+    assert [call.operation for call in writes] == expected_operations, forge.operations()
+E   AssertionError: ['read_issue', 'create_label', 'create_label', 'create_label', 'create_label', 'comment_issue', ...]
+E   assert ['create_labe...e', 'release'] == ['create_labe...t_issue', ...]
+E     
+E     At index 4 diff: [0m[33m'[39;49;00m[33mcomment_issue[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33madd_label[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mrelease[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_fail_marks_comments_then_releases[a-host]
+FAILED src/payload/test/test_framework_update_issue.py::test_fail_marks_comments_then_releases[no-host]
+======================== 2 failed in 114.10s (0:01:54) ========================
+exit=1

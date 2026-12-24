@@ -14,7 +14,8 @@ Manage them with `/prompts list`, `/prompts edit <name>`, `/prompts details <nam
 
 A Kiro *skill* (`.kiro/skills/<name>/SKILL.md`) runs as `/name` too and takes `$ARGUMENTS` in the CLI
 (kiro.dev/docs/skills: "`$ARGUMENTS` and `${N}` placeholder substitution into the skill body is currently
-CLI-only"). The prompts here read no argument: `auto-work` drops the issue number its Claude twin accepts.
+CLI-only"). Of the prompts here, `framework-update` reads its subcommand from `$ARGUMENTS` (with none it runs
+`status`); the others read none, and `auto-work` drops the issue number its Claude twin accepts.
 
 The Kiro **IDE** has no `@prompt` invocation. For IDE parity, install a `userTriggered`
 `.kiro.hook` whose `askAgent` prompt tells the agent to read the prompt file — that keeps
@@ -29,6 +30,7 @@ one source of truth instead of duplicating the workflow into the hook JSON. See
 | `continue-work.md` | `@continue-work` (CLI) / "Continue Work" hook (IDE) | `/continue-work` (`clients/claude/commands/continue-work.md`) |
 | `close-session.md` | `@close-session` (CLI) / "Close Session" hook (IDE) | `/close-session` (`clients/claude/commands/close-session.md`) |
 | `compile-memory.md` | `@compile-memory` (CLI) / "Compile Memory" hook (IDE) | `/compile-memory` (`clients/claude/commands/compile-memory.md`) |
+| `framework-update.md` | `/framework-update <subcommand>` (CLI V3) / `@framework-update` (other CLI engines) / "Framework Update" hook (IDE) | `/framework-update` (`clients/claude/commands/framework-update.md`) |
 
 ## Install
 
@@ -36,10 +38,11 @@ one source of truth instead of duplicating the workflow into the hook JSON. See
 
 ```bash
 mkdir -p .kiro/prompts
-cp clients/kiro/prompts/auto-work.md      .kiro/prompts/
-cp clients/kiro/prompts/continue-work.md  .kiro/prompts/
-cp clients/kiro/prompts/close-session.md  .kiro/prompts/
-cp clients/kiro/prompts/compile-memory.md .kiro/prompts/
+cp clients/kiro/prompts/auto-work.md        .kiro/prompts/
+cp clients/kiro/prompts/continue-work.md    .kiro/prompts/
+cp clients/kiro/prompts/close-session.md    .kiro/prompts/
+cp clients/kiro/prompts/compile-memory.md   .kiro/prompts/
+cp clients/kiro/prompts/framework-update.md .kiro/prompts/
 ```
 
 `compile-memory` is the maintenance pass that keeps the always-loaded corpus and the memory

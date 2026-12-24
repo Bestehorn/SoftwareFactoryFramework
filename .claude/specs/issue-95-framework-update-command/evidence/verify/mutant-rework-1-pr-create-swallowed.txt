@@ -1,0 +1,45 @@
+# mutant: ModeStep._opened logs LOG_BRANCH_LEFT and then returns 0 instead of re-raising, so a PR create that fails after the push is swallowed and mode exits 0 (AC-3.3 'exit with the error status')
+# command: python scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k the-pr-create-fails-after-the-push
+# git diff --no-index <rework-1 script> <mutant script> while the mutant was applied:
+diff --git a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig b/src/payload/scripts/framework_update_issue.py
+index 53e6de8..5763941 100644
+--- a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig	
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -2124,7 +2124,7 @@ class ModeStep(VerbStep):
+             )
+         except UpdateIssueError:
+             logger.error(LOG_BRANCH_LEFT, branch, self.delivery.remote)
+-            raise
++            return 0
+ 
+     def _commit_and_push(self, *, worktree: Path, branch: str) -> None:
+         """Design D9 step 5: in the worktree, `config/framework.json` alone committed and pushed to `branch` with the
+# run:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k the-pr-create-fails-after-the-push
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+__ test_mode_failure_leaves_no_worktree[the-pr-create-fails-after-the-push] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5324: in test_mode_failure_leaves_no_worktree
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1681: in assert_silent
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 1: settings PR #0: update.mode ask on settings-update-mode-ask-20260105T120000Z; it takes effect when it merges
+E     ERROR    framework_update_issue:framework_update_issue.py:2126 the settings branch settings-update-mode-ask-20260105T120000Z is on origin with no PR; open its PR, or delete it
+E     
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='settings PR #0: update.mode ask on settings-update-mode-ask-20260105T120000Z; it takes effect whe...26 the settings branch settings-update-mode-ask-20260105T120000Z is on origin with no PR; open its PR, or delete it\n').code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m framework_update_issue:framework_update_issue.py:2126 the settings branch settings-update-mode-ask-20260105T120000Z is on origin with no PR; open its PR, or delete it
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_failure_leaves_no_worktree[the-pr-create-fails-after-the-push]
+============================= 1 failed in 31.81s ==============================
+exit=1

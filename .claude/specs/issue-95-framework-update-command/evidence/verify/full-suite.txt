@@ -1,0 +1,27 @@
+# CI verdict for daaba3568712260419eb49bcf6feb90eb1ec2f38 (PR 156), read through scripts/github_wrapper.py from the main checkout
+$ python scripts/github_wrapper.py wait-run 51597492559 --timeout-seconds 540   (exit 0)
+{"run_id": 51597492559, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51597492559"}
+$ python scripts/github_wrapper.py get-run 51597492559   (excerpt: head_branch, head_sha, event, PR)
+"head_branch": "issue-95-framework-update-command", "head_sha": "daaba3568712260419eb49bcf6feb90eb1ec2f38", "event": "pull_request", "status": "completed", "conclusion": "success", pull_requests[0].number 156  # pragma: allowlist secret
+$ python scripts/github_wrapper.py get-jobs 51597492559   (exit 0)
+159477752257   completed    success      forge
+159477752610   completed    success      verify (types)
+159477752702   completed    success      verify (lint)
+159477752783   completed    success      verify (security)
+159477752792   completed    success      verify (tests)
+159477752890   completed    success      forge-gitlab
+159480734562   completed    success      report
+$ python scripts/github_wrapper.py ci grep '(framework_update_issue\.py|TOTAL|cov-fail-under|Required test coverage|passed|failed)' 51597492559 --job 'verify \(tests\)'
+verify (tests) line 558: src/payload/scripts/framework_update_issue.py                                1261     54    96%   192, 679, 684-685, 692, 794-800, 818, 825, 830, 837, 947-949, 953, 966, 1185-1193, 1307, 1330, 1393, 1482, 1492, 1512-1513, 1603, 1635-1636, 1640, 1747, 1855, 2090-2091, 2122-2124, 2155-2156, 2163-2164, 2171-2172, 2323-2324
+verify (tests) line 800: Required test coverage of 80% reached. Total coverage: 94.75%
+verify (tests) line 801: ======================= 7115 passed in 196.67s (0:03:16) =======================
+verify (tests) line 824: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+$ python scripts/github_wrapper.py ci grep '(PASSED|FAILED|ERROR|SKIPPED|XFAIL|passed|failed)' 51597492559 --job '^forge$' --context 1
+forge lines 501-562: test/forge/forge_framework_update_ask.py, 10 tests, each followed by PASSED [55%..73%]
+forge line 709: ======================== 49 passed in 288.10s (0:04:48) ========================
+$ python scripts/github_wrapper.py ci grep '(PASSED|FAILED|ERROR|SKIPPED|XFAIL|passed|failed)' 51597492559 --job '^forge-gitlab$' --context 1
+forge-gitlab lines 445-457: test/forge_gitlab/forge_framework_update_ask.py, 10 tests, each PASSED [42%..61%]
+forge-gitlab line 498: ======================== 49 passed in 280.88s (0:04:40) ========================
+$ python scripts/github_wrapper.py ci grep 'src/payload/scripts/framework_update_issue\.py ' --branch main --event push --status success --job 'verify \(tests\)' --max-runs 1
+run 51549436514 (main): src/payload/scripts/framework_update_issue.py                                 886     41    95%   115, 443, 450, 542-548, 566, 573, 578, 585, 675-677, 681, 694, 863-871, 928, 949, 1012, 1108-1109, 1170, 1202-1203, 1207, 1312, 1405, 1415, 1427, 1557-1558
+verdict: GREEN (every job completed success)

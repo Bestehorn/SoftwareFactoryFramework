@@ -1,6 +1,7 @@
 """Tests for scripts/framework_update_issue.py, the update steps of one clone (issue #93, design D2 to D8; AC-1.2 to
 AC-1.5, AC-1.7, AC-2.1, AC-2.2, AC-3.1 to AC-3.6, AC-4.1, AC-4.2, AC-5.2 to AC-5.4, AC-6.1 to AC-6.3, AC-8.1 to
-AC-8.3).
+AC-8.3), and the operator's verbs and the update run's failure verb that issue #95 adds (its design D1 to D10 and
+D13's docstring; AC-1.1 to AC-1.3, AC-2.1 to AC-2.6, AC-3.1 to AC-3.7, AC-5.3 to AC-5.5, AC-6.5, UB-3, UB-7).
 
 Loading: every row loads ``src/payload/scripts/framework_update_issue.py`` by path inside the test function, after
 asserting that the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test
@@ -20,9 +21,15 @@ Seams (design D2 names the classes, and no seam through which a step receives it
   ``close_issue(number)``, ``retitle_issue(number, title, body)``, ``add_label(number, label)``,
   ``open_update_prs(branch)`` (one element per open update PR), ``create_label(name, color, description)`` (``color``
   six hexadecimal digits), ``has_live_claim(number)``, ``claim(number, run_id, host)`` (whether it claimed) and
-  ``release(number, run_id, host)``. ``state`` is ``open`` or ``closed`` on both forges; an issue read is an object
+  ``release(number, run_id, host)``; issue #95 design D2 adds ``remove_label(number, label)`` (one label per call),
+  ``create_pull_request(head, base, title, body)`` (the number created), ``close_pull_request(number)`` and
+  ``delete_branch(branch)``. ``state`` is ``open`` or ``closed`` on both forges; an issue read is an object
   with ``number``, ``title``, ``state`` (``open`` or ``closed``) and ``labels`` (the names). ``FakeForge`` implements
   exactly this interface, and ``test_forge_classes_send_each_operation_argv`` holds both forge classes to it.
+- ``utc_stamp()`` (#95 design D9): the stamp of a settings branch, which the ``mode`` rows replace with a fixed one;
+  the failure rows of ``mode`` replace ``framework_settings.set_value`` and ``tempfile.TemporaryDirectory`` through
+  the script's attributes of those names, fail the fake's PR create, or answer ``git worktree remove`` with a
+  failure through ``recording_processes``.
 - ``WrapperRunner(root=..., wrapper=...)``, whose ``run(arguments=...)`` returns a ``subprocess.CompletedProcess``
   with text streams (the precedent: ``test/forge/ephemeral.py`` ``WrapperRunner.run(arguments=...)``).
 - ``_now()`` and ``_pause(seconds=...)``: the reconcile's clock and pause (DL-024); the rows of a lagging list replace
@@ -37,7 +44,9 @@ host runs. ``FakeForge`` records every call and answers from a model of issues, 
 ``recording_processes`` records every ``subprocess.run`` and delegates it, or answers a wrapper call.
 
 The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-1.4, AC-2.1/AC-2.2,
-AC-5.2/AC-5.3 and AC-5.4 rows only, each over one ``World`` built before its examples.
+AC-5.2/AC-5.3 and AC-5.4 rows of #93 and the AC-2.3, AC-2.4 and AC-3.5 rows of #95 only, each over one ``World``
+built before its examples. The ``mode`` rows also give the project clone its own ``user.name``, ``user.email`` and
+``commit.gpgSign false``, since the settings commit is made in a worktree of that clone.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_issue.py`` (needs git on PATH; no network).
 """
@@ -46,6 +55,7 @@ from __future__ import annotations
 
 import contextlib
 import importlib.util
+import inspect
 import itertools
 import json
 import logging
@@ -124,6 +134,8 @@ EXIT_NOT_CONFIGURED = 14
 EXIT_LANDED = 15
 EXIT_NOT_TAKEN = 16
 EXIT_WAITING = 17
+#: Issue #95 design D1: `approve`, `skip`, `fail`: N is not an open update issue, or none qualifies without N.
+EXIT_NO_UPDATE_ISSUE = 18
 EXIT_STATUSES: Tuple[Tuple[str, int], ...] = (
     ("EXIT_DONE", EXIT_DONE),
     ("EXIT_ERROR", EXIT_ERROR),
@@ -135,6 +147,7 @@ EXIT_STATUSES: Tuple[Tuple[str, int], ...] = (
     ("EXIT_LANDED", EXIT_LANDED),
     ("EXIT_NOT_TAKEN", EXIT_NOT_TAKEN),
     ("EXIT_WAITING", EXIT_WAITING),
+    ("EXIT_NO_UPDATE_ISSUE", EXIT_NO_UPDATE_ISSUE),
 )
 
 # --- The names the change adds, each read only after an `assert hasattr` --------------------------------------------
@@ -160,6 +173,14 @@ NAME_UNLOCK = "unlock"
 #: DL-024: the reconcile's clock and pause, replaced by `VirtualClock` in the rows of a lagging list.
 NAME_NOW = "_now"
 NAME_PAUSE = "_pause"
+#: Issue #95 design D9: the settings branch's stamp, which the `mode` rows replace, and the bound on a commit or a
+#: push that runs the project's git hooks; `framework_settings.set_value`, which the failure row replaces.
+NAME_UTC_STAMP = "utc_stamp"
+NAME_HOOKED_TIMEOUT = "HOOKED_GIT_TIMEOUT_SECONDS"
+NAME_SET_VALUE = "set_value"
+NAME_SETTINGS_ERROR = "SettingsError"
+NAME_TEMPFILE = "tempfile"
+NAME_TEMPORARY_DIRECTORY = "TemporaryDirectory"
 STEP_NAMES: Tuple[str, ...] = (
     NAME_MAIN,
     NAME_MAKE_FORGE,
@@ -186,8 +207,33 @@ CMD_FILE = "file"
 CMD_TAKE = "take"
 CMD_HOLD_CHECK = "hold-check"
 CMD_LABELS = "labels"
+# Issue #95 design D1: the operator's verbs and the update run's failure verb.
+CMD_STATUS = "status"
+CMD_APPROVE = "approve"
+CMD_SKIP = "skip"
+CMD_HOLD = "hold"
+CMD_RELEASE = "release"
+CMD_MODE = "mode"
+CMD_FAIL = "fail"
+ALL_VERBS: Tuple[str, ...] = (
+    CMD_FILE,
+    CMD_TAKE,
+    CMD_HOLD_CHECK,
+    CMD_LABELS,
+    CMD_STATUS,
+    CMD_APPROVE,
+    CMD_SKIP,
+    CMD_HOLD,
+    CMD_RELEASE,
+    CMD_MODE,
+    CMD_FAIL,
+)
+#: Design D10: the verbs that write a record.
+RECORD_VERBS: Tuple[str, ...] = (CMD_APPROVE, CMD_SKIP)
 OPTION_RUN_ID = "--run-id"
 OPTION_HOST = "--host"
+OPTION_REASON = "--reason"
+UNKNOWN_MODE = "sometimes"
 RUN_ID = "run-update-a"
 OTHER_RUN_ID = "run-update-b"
 HOST = "host-update-a"
@@ -198,7 +244,10 @@ NOT_A_NUMBER = "twelve"
 LABEL_UPDATE = "framework-update"
 LABEL_HOLD = "framework-update-hold"
 LABEL_AWAITING = "framework-update-awaiting-approval"
-ALL_LABELS: FrozenSet[str] = frozenset({LABEL_UPDATE, LABEL_HOLD, LABEL_AWAITING})
+#: Issue #95 DL-003: an update issue the update run could not finish; `labels` creates it beside the other three.
+LABEL_NEEDS_OPERATOR = "framework-update-needs-operator"
+NEEDS_OPERATOR_DESCRIPTION = "A framework update that could not be finished; it waits for the operator."
+ALL_LABELS: FrozenSet[str] = frozenset({LABEL_UPDATE, LABEL_HOLD, LABEL_AWAITING, LABEL_NEEDS_OPERATOR})
 COLOUR_RE = re.compile(pattern=r"[0-9A-Fa-f]{6}")
 
 # --- Tags, their messages and the update titles ---------------------------------------------------------------------
@@ -228,6 +277,23 @@ SOURCE_TAGS: Tuple[Tuple[str, str], ...] = (
     (CANDIDATE_TAG, MESSAGE_CANDIDATE),
 )
 MESSAGE_OF: Mapping[str, str] = MappingProxyType(dict(SOURCE_TAGS))
+#: Issue #95 AC-1.1, AC-1.2: a second framework source, one release tag per first line of a tag message: backtick runs
+#: (and a second paragraph), a quick action at its start, a mention and a link, and no message at all.
+QUESTION_BACKTICKS_TAG = "v2026.03.01"
+QUESTION_COMMAND_TAG = "v2026.03.02"
+QUESTION_MENTION_TAG = "v2026.03.03"
+QUESTION_EMPTY_TAG = "v2026.03.04"
+MESSAGE_BACKTICKS = "Notes with `one`, ``two`` and ```three``` backticks.\n\nThe second paragraph is no first line."
+MESSAGE_COMMAND = "/close the notes open with a quick action"
+MESSAGE_MENTION = "Thanks @someone for [the notes](https://example.invalid/notes)"
+MESSAGE_EMPTY = ""
+QUESTION_SOURCE_TAGS: Tuple[Tuple[str, str], ...] = (
+    (QUESTION_BACKTICKS_TAG, MESSAGE_BACKTICKS),
+    (QUESTION_COMMAND_TAG, MESSAGE_COMMAND),
+    (QUESTION_MENTION_TAG, MESSAGE_MENTION),
+    (QUESTION_EMPTY_TAG, MESSAGE_EMPTY),
+)
+QUESTION_MESSAGE_OF: Mapping[str, str] = MappingProxyType(dict(QUESTION_SOURCE_TAGS))
 TITLE_PREFIX = "Framework update to "
 #: AC-1.4: titles that are no update title: not a release tag, no calendar date, the wrong case, more text, two
 #: spaces, an unpadded tag.
@@ -240,6 +306,10 @@ DECOY_TITLES: Tuple[str, ...] = (
     "Framework update to v2026.1.9",
 )
 HOLD_TITLE = "Pause the framework updates"
+#: Issue #95 design D7: the title of the hold issue `hold` creates; `release` closes an issue titled exactly so.
+HOLD_ISSUE_TITLE = "Framework updates held"
+#: AC-3.5: titles near the hold issue's that are not it.
+NEAR_HOLD_TITLES: Tuple[str, ...] = ("framework updates held", "Framework updates held again")
 
 # --- Branches and leases (design D6) --------------------------------------------------------------------------------
 BRANCH_PREFIX = "framework-update-"
@@ -270,6 +340,34 @@ LINE_OFF = "off: update.mode is off at the trunk; nothing done"
 LINE_NOT_CONFIGURED_PREFIX = "not configured: "
 TIP_PLACEHOLDER = "{tip}"
 
+# --- The lines of issue #95 (its design D1) -------------------------------------------------------------------------
+LINE_APPROVED = "approved #{number}: {tag} is ordinary backlog"
+LINE_NOTHING_WAITING = "approved #{number}: nothing was waiting"
+LINE_SKIPPED = "skipped #{number}: {tag} will not be applied"
+LINE_NEEDS_OPERATOR = "needs the operator #{number}: framework-update-needs-operator, the claim released"
+LINE_RELEASED = "released: no open issue carries framework-update-hold"
+LINE_MODE_PR = "settings PR #{number}: update.mode {mode} on {branch}; it takes effect when it merges"
+LINE_MODE_ALREADY = "update.mode is already {mode} at the trunk; nothing to change"
+LINE_NOT_UPDATE_ISSUE = "no update issue: #{number} is not an open update issue"
+LINE_NONE_WAITING = "no update issue: none waits for the operator"
+LINE_NONE_OPEN = "no update issue: none is open"
+LINE_WAITING_OPERATOR = "waiting #{number}: framework-update-needs-operator"
+STATUS_LINE = "mode {mode} at the trunk; hold {holds}; update issue {issue}; record {record}"
+STATUS_NONE = "none"
+STATUS_JOINER = ", "
+STATUS_HOLD = "#{number}"
+STATUS_ISSUE = "#{number} {tag} {labels}, {claim}"
+STATUS_WAITING = "waiting for approval"
+STATUS_NEEDS_OPERATOR = "needs the operator"
+#: AC-3.7: an update issue carrying both the waiting and the needs-operator label names each, in that order.
+STATUS_BOTH_OPERATOR_LABELS = "waiting for approval and needs the operator"
+STATUS_READY = "ready"
+STATUS_CLAIMED = "claimed"
+STATUS_UNCLAIMED = "unclaimed"
+STATUS_RECORD = "{state} {tag}"
+STATUS_RECORD_ISSUE = " #{issue}"
+STATUS_RECORD_WAITING = " waiting"
+
 # --- The records (design D3) ----------------------------------------------------------------------------------------
 FIELD_STATE = "state"
 FIELD_TAG = "tag"
@@ -299,6 +397,75 @@ RATIONALE_LINE = "Filing-rationale: HUMAN-REQUEST — update.mode {mode} files o
 HEADING = "### {tag}"
 MINIMUM_FENCE = 3
 DUPLICATE_COMMENT = "Duplicate of #{number}"
+ASK_HEADING = "## Ask"
+ASK_SENTENCE = "Apply framework release {tag} to this project, on the branch {branch}. The trunk has {installed}."
+RELEASES_HEADING = "## Releases crossed"
+
+# --- Issue #95 design D3: the question --------------------------------------------------------------------------------
+QUESTION_HEADING = "## Question"
+#: The question's first line around its span: `<opening><span><closing>`.
+QUESTION_OPENING = "Apply framework release {tag} to this project, on the branch {branch}? Its notes open with "
+QUESTION_CLOSING = "; the trunk has {installed}."
+QUESTION_ANSWERS: Tuple[str, ...] = (
+    "- `/framework-update approve` (Recommended): the next free worker applies it and opens its PR.",
+    "- `/framework-update skip`: this release is not applied; a newer release opens a new update issue.",
+    "- `/framework-update mode auto`: approve it, and apply every later release without asking (a settings PR).",
+)
+#: The span of a tag message with no first line; set in a code span or bare (the design's text allows both).
+NO_NOTES = "(no notes)"
+NO_NOTES_SPANS: FrozenSet[str] = frozenset({NO_NOTES, f"` {NO_NOTES} `"})
+#: CommonMark 0.31.2 section 6.1: a backtick string, one space, the text, one space, a backtick string of equal length.
+CODE_SPAN_RE = re.compile(pattern=r"(?P<fence>`+) (?P<text>.*) (?P=fence)", flags=re.DOTALL)
+SPAN_FENCE = "fence"
+SPAN_TEXT = "text"
+QUICK_ACTION_PREFIX = "/"
+
+# --- Issue #95 design D4 to D7: the comments and the hold issue's body -----------------------------------------------
+APPROVE_COMMENT = (
+    "Approved with `/framework-update approve`: the update to {tag} is ordinary backlog; the next free worker takes "
+    "it on the branch {branch}."
+)
+SKIP_COMMENT = (
+    "Skipped with `/framework-update skip`: release {tag} is not applied here; a newer release opens a new update "
+    "issue."
+)
+FAIL_OPENING = "The update to {tag} could not be finished and waits for the operator."
+FAIL_CLOSING = (
+    "`/framework-update approve {number}` lets a worker take it again on {branch}; `/framework-update skip {number}` "
+    "skips the release."
+)
+#: Design D11 item 8: one line, no `'`; backtick runs of three and four, a mention and a quick action, all inert.
+FAIL_REASON = "the push was refused: a run of ``` and of ```` backticks, @someone /close"
+HOLD_BODY = (
+    "Origin: human-request\n"
+    "Subject: process\n"
+    "Filing-rationale: HUMAN-REQUEST — /framework-update hold holds every framework update until "
+    "/framework-update release\n"
+    "\n"
+    "## Hold\n"
+    "\n"
+    "While this issue is open with the label framework-update-hold, no machine takes or merges a framework update.\n"
+    "`/framework-update release` closes it.\n"
+)
+
+# --- Issue #95 design D9: the settings PR -----------------------------------------------------------------------------
+SETTINGS_STAMP = "20260105T120000Z"
+SETTINGS_BRANCH_FORMAT = "settings-update-mode-{mode}-{stamp}"
+SETTINGS_SUBJECT = "Set update.mode to {mode}"
+SETTINGS_PR_BODY = (
+    "`/framework-update mode {mode}` sets `update.mode` to `{mode}` in `config/framework.json`. Every update step "
+    "reads the mode at the trunk, so it takes effect when this PR merges."
+)
+SET_VALUE_FAILURE = "simulated: framework_settings.set_value refused"
+DIRECTORY_FAILURE = "simulated: the settings worktree's temporary directory cannot be made"
+REMOVE_FAILURE = "simulated: git worktree remove refused"
+#: Design § Operability: the line naming the settings branch that a failed PR create leaves on the remote.
+BRANCH_LEFT_LINE = "the settings branch {branch} is on {remote} with no PR; open its PR, or delete it"
+MODE_FAILURE_PREPUSHED = "pre-pushed-branch"
+MODE_FAILURE_SET_VALUE = "set-value-fails"
+MODE_FAILURE_PR_CREATE = "pr-create-fails"
+MODE_FAILURE_DIRECTORY = "directory-fails"
+MODE_FAILURE_REMOVE = "worktree-remove-fails"
 
 # --- The settings and the markers -----------------------------------------------------------------------------------
 PROJECT_FILE = Path("config") / "framework.json"
@@ -309,6 +476,7 @@ MEMBER_SOURCE_URL = "source_url"
 MEMBER_HOST = "host"
 MEMBER_REMOTE = "remote"
 MEMBER_TRUNK = "trunk"
+KEY_UPDATE_MODE = "update.mode"
 MODE_AUTO = "auto"
 MODE_ASK = "ask"
 MODE_OFF = "off"
@@ -326,6 +494,16 @@ GIT_PROGRAM = "git"
 GIT_MISSING = "git is not on PATH: this module's fixtures and the update steps need it"
 GIT_SUCCESS = 0
 GIT_PUSH = "push"
+GIT_LS_REMOTE = "ls-remote"
+GIT_WORKTREE = "worktree"
+GIT_ADD = "add"
+GIT_REMOVE = "remove"
+GIT_COMMIT = "commit"
+DETACH_OPTION = "--detach"
+NO_VERIFY = "--no-verify"
+OPTION_MARK = "-"
+WORKTREE_LINE_PREFIX = "worktree "
+EXPECTED_SETTINGS_DIR_NAME = "expected-settings"
 TRUNK_BRANCH = "main"
 REMOTE_ORIGIN = "origin"
 COMMAND_FLAG = "-c"
@@ -357,9 +535,40 @@ OP_CREATE_LABEL = "create_label"
 OP_HAS_LIVE_CLAIM = "has_live_claim"
 OP_CLAIM = "claim"
 OP_RELEASE = "release"
+# Issue #95 design D2: the four operations added.
+OP_REMOVE_LABEL = "remove_label"
+OP_CREATE_PR = "create_pull_request"
+OP_CLOSE_PR = "close_pull_request"
+OP_DELETE_BRANCH = "delete_branch"
 WRITE_OPERATIONS: FrozenSet[str] = frozenset(
-    {OP_CREATE_ISSUE, OP_COMMENT, OP_CLOSE, OP_RETITLE, OP_ADD_LABEL, OP_CREATE_LABEL, OP_CLAIM, OP_RELEASE}
+    {
+        OP_CREATE_ISSUE,
+        OP_COMMENT,
+        OP_CLOSE,
+        OP_RETITLE,
+        OP_ADD_LABEL,
+        OP_CREATE_LABEL,
+        OP_CLAIM,
+        OP_RELEASE,
+        OP_REMOVE_LABEL,
+        OP_CREATE_PR,
+        OP_CLOSE_PR,
+        OP_DELETE_BRANCH,
+    }
 )
+#: UB-7 (#95 design D2): every operation of the forge interface; none reads a comment.
+FORGE_OPERATIONS: FrozenSet[str] = WRITE_OPERATIONS | frozenset(
+    {OP_LIST_ISSUES, OP_READ_ISSUE, OP_OPEN_PRS, OP_HAS_LIVE_CLAIM}
+)
+#: Design D4, D5: the events of a step's timeline besides its forge calls.
+EVENT_BRANCH_READ = "git ls-remote of the update branch"
+EVENT_RECORD = "the record written"
+APPROVE_EVENTS: FrozenSet[str] = frozenset({OP_COMMENT, OP_REMOVE_LABEL, EVENT_RECORD})
+SKIP_EVENTS: FrozenSet[str] = frozenset(
+    {OP_OPEN_PRS, OP_CLOSE_PR, EVENT_BRANCH_READ, OP_DELETE_BRANCH, OP_COMMENT, OP_CLOSE, EVENT_RECORD}
+)
+ARG_HEAD = "head"
+ARG_BASE = "base"
 ARG_LABEL = "label"
 ARG_STATE = "state"
 ARG_NUMBER = "number"
@@ -386,6 +595,11 @@ FIRST_CREATED_NUMBER = 21
 CREATED_AFTER_CLOSED = 100
 PR_NUMBER = 31
 DECOY_PR_NUMBER = 32
+SECOND_PR_NUMBER = 33
+SECOND_HOLD_NUMBER = 30
+SETTINGS_PR_NUMBER = 41
+#: AC-2.4 (property): the first number of the open update PRs, one per update branch.
+PROPERTY_PR_BASE = 200
 
 # --- The wrapper argv of the D2 operation table ---------------------------------------------------------------------
 VERB_ISSUE = "issue"
@@ -425,6 +639,22 @@ OPTION_RAW_FIELD = "--raw-field"
 PARAM_ISSUE_IID = "issue_iid"
 PARAM_TITLE = "title"
 PARAM_DESCRIPTION = "description"
+# Issue #95 design D2's rows.
+VERB_LABEL_REMOVE = "label-remove"
+VERB_CREATE_PR = "create-pr"
+VERB_DELETE_REMOTE_BRANCH = "delete-remote-branch"
+VERB_DELETE_BRANCH = "delete-branch"
+OPTION_LABEL = "--label"
+OPTION_BASE = "--base"
+OPTION_SOURCE = "--source"
+OPTION_TARGET = "--target"
+OPERATION_PULLS_UPDATE = "pulls/update"
+OPERATION_UPDATE_A_MERGE_REQUEST = "ai-coding#update-a-merge-request"
+PARAM_PULL_NUMBER = "pull_number"
+PARAM_MERGE_REQUEST_IID = "merge_request_iid"
+PARAM_STATE = "state"
+PARAM_STATE_EVENT = "state_event"
+GITLAB_CLOSE_EVENT = "close"
 GITHUB_OPEN = "open"
 GITHUB_CLOSED = "closed"
 GITLAB_OPENED = "opened"
@@ -462,6 +692,8 @@ JSON_SOURCE_BRANCH = "source_branch"
 JSON_CLAIMED = "claimed"
 JSON_COLOR = "color"
 JSON_DESCRIPTION = "description"
+JSON_BRANCH = "branch"
+JSON_DELETED = "deleted"
 JUDGE_NONE = "none"
 JUDGE_ISSUES = "issues"
 JUDGE_ISSUE = "issue"
@@ -536,6 +768,73 @@ FILE_ARGV: Tuple[str, ...] = (CMD_FILE,)
 TAKE_ARGV = take_argv()
 HOLD_CHECK_ARGV: Tuple[str, ...] = (CMD_HOLD_CHECK,)
 LABELS_ARGV: Tuple[str, ...] = (CMD_LABELS,)
+STATUS_ARGV: Tuple[str, ...] = (CMD_STATUS,)
+HOLD_ARGV: Tuple[str, ...] = (CMD_HOLD,)
+RELEASE_ARGV: Tuple[str, ...] = (CMD_RELEASE,)
+
+
+def approve_argv(*, number: Optional[int] = None) -> Tuple[str, ...]:
+    """Design D1: `approve [N]`."""
+    return (CMD_APPROVE,) if number is None else (CMD_APPROVE, str(number))
+
+
+def skip_argv(*, number: Optional[int] = None) -> Tuple[str, ...]:
+    """Design D1: `skip [N]`."""
+    return (CMD_SKIP,) if number is None else (CMD_SKIP, str(number))
+
+
+def fail_argv(*, number: int = TAKE_NUMBER, host: Optional[str] = None) -> Tuple[str, ...]:
+    """Design D1: `fail N --run-id R [--host H] --reason TEXT`."""
+    base = (CMD_FAIL, str(number), OPTION_RUN_ID, RUN_ID)
+    hosted = base if host is None else (*base, OPTION_HOST, host)
+    return (*hosted, OPTION_REASON, FAIL_REASON)
+
+
+def mode_argv(*, mode: str) -> Tuple[str, ...]:
+    """Design D1: `mode auto|ask|off`."""
+    return (CMD_MODE, mode)
+
+
+def settings_branch(*, mode: str) -> str:
+    """Design D9: the settings branch under the patched stamp."""
+    return SETTINGS_BRANCH_FORMAT.format(mode=mode, stamp=SETTINGS_STAMP)
+
+
+def fixed_stamp() -> str:
+    """Design D9: `utc_stamp()` in the `mode` rows."""
+    return SETTINGS_STAMP
+
+
+def status_issue(*, number: int, tag: str, labels: str, claimed: bool) -> str:
+    """Design D1, D8: the update issue part of the `status` line."""
+    claim = STATUS_CLAIMED if claimed else STATUS_UNCLAIMED
+    return STATUS_ISSUE.format(number=number, tag=tag, labels=labels, claim=claim)
+
+
+def status_record(*, record: Optional[Mapping[str, object]]) -> str:
+    """Design D1, D8: the record part of the `status` line: `<state> <tag>[ #<issue>][ waiting]`, or `none`."""
+    if record is None:
+        return STATUS_NONE
+    text = STATUS_RECORD.format(state=record[FIELD_STATE], tag=record[FIELD_TAG])
+    if FIELD_ISSUE in record:
+        text += STATUS_RECORD_ISSUE.format(issue=record[FIELD_ISSUE])
+    if record.get(FIELD_WAITING) is True:
+        text += STATUS_RECORD_WAITING
+    return text
+
+
+def status_line(
+    *,
+    mode: str,
+    holds: Sequence[int] = (),
+    issue: Optional[str] = None,
+    record: Optional[Mapping[str, object]] = None,
+) -> str:
+    """AC-3.7: the `status` line: the trunk's mode, every hold in ascending order, the update issue and the record."""
+    hold_text = STATUS_JOINER.join(STATUS_HOLD.format(number=number) for number in holds) or STATUS_NONE
+    return STATUS_LINE.format(
+        mode=mode, holds=hold_text, issue=STATUS_NONE if issue is None else issue, record=status_record(record=record)
+    )
 
 
 def json_text(*, document: object) -> str:
@@ -665,11 +964,14 @@ def fixture_git(*, hooks: Path, cwd: Path, args: Sequence[str]) -> str:
 
 
 class FrameworkSource:
-    """The bare repository `update.source_url` names: one commit, the annotated tags of `SOURCE_TAGS` and the
-    lightweight tag `latest`; built on first use, so a red row never builds it."""
+    """The bare repository `update.source_url` names: one commit, the annotated tags of `tags` (`SOURCE_TAGS` unless
+    given) and the lightweight tag `latest`; built on first use, so a red row never builds it. `listed` is the tag its
+    listing is checked for."""
 
-    def __init__(self, *, base: Path) -> None:
+    def __init__(self, *, base: Path, tags: Sequence[Tuple[str, str]] = SOURCE_TAGS, listed: str = TARGET_TAG) -> None:
         self.base = base
+        self.tags = tuple(tags)
+        self.listed = listed
         self._url: Optional[str] = None
 
     def url(self) -> str:
@@ -685,7 +987,7 @@ class FrameworkSource:
         work.mkdir()
         fixture_git(hooks=hooks, cwd=work, args=["init", "-b", TRUNK_BRANCH])
         fixture_git(hooks=hooks, cwd=work, args=["commit", "--allow-empty", "-m", "the framework"])
-        for tag, message in SOURCE_TAGS:
+        for tag, message in self.tags:
             fixture_git(hooks=hooks, cwd=work, args=["tag", "-a", tag, "-m", message])
             read_back = fixture_git(
                 hooks=hooks, cwd=work, args=["for-each-ref", "--format=%(contents)", f"refs/tags/{tag}"]
@@ -696,13 +998,21 @@ class FrameworkSource:
         fixture_git(hooks=hooks, cwd=self.base, args=["init", "--bare", bare.as_posix()])
         fixture_git(hooks=hooks, cwd=work, args=["push", bare.as_posix(), "--tags"])
         listed = fixture_git(hooks=hooks, cwd=self.base, args=["ls-remote", "--tags", bare.as_posix()])
-        assert f"refs/tags/{TARGET_TAG}" in listed, f"the fixture's source lists no {TARGET_TAG}: {listed}"
+        assert f"refs/tags/{self.listed}" in listed, f"the fixture's source lists no {self.listed}: {listed}"
         return bare.as_posix()
 
 
 @pytest.fixture(scope="module")
 def framework_source(tmp_path_factory: pytest.TempPathFactory) -> FrameworkSource:
     return FrameworkSource(base=tmp_path_factory.mktemp(basename="framework-source"))
+
+
+@pytest.fixture(scope="module")
+def question_source(tmp_path_factory: pytest.TempPathFactory) -> FrameworkSource:
+    """Issue #95 AC-1.1, AC-1.2: the source whose tags' first message lines the question sets in a code span."""
+    return FrameworkSource(
+        base=tmp_path_factory.mktemp(basename="question-source"), tags=QUESTION_SOURCE_TAGS, listed=QUESTION_EMPTY_TAG
+    )
 
 
 @dataclass(frozen=True)
@@ -741,7 +1051,9 @@ class World:
         self.remote = base / REMOTE_DIR_NAME
         self.seed = base / SEED_DIR_NAME
         self.project = base / PROJECT_DIR_NAME
+        self.spec = spec
         trunk_url = self.source_url if spec.trunk_source_url is None else spec.trunk_source_url
+        self.trunk_url = trunk_url
         self.git(cwd=base, args=["init", "--bare", "-b", TRUNK_BRANCH, self.remote.as_posix()])
         self.seed.mkdir()
         self.git(cwd=self.seed, args=["init", "-b", TRUNK_BRANCH])
@@ -814,6 +1126,53 @@ class World:
     def break_remote(self) -> None:
         """The remote fails: its directory is moved away, so a push to it cannot run."""
         self.remote.rename(target=self.base / GONE_REMOTE_DIR_NAME)
+
+    def configure_identity(self) -> None:
+        """Issue #95 design D9: the project clone's own committer and no signing, so the settings commit made in a
+        worktree of the clone needs no setting of this host."""
+        for name, value in (("user.name", "test"), ("user.email", "test@example.invalid"), ("commit.gpgSign", "false")):
+            self.git(cwd=self.project, args=["config", name, value])
+
+    def advance_trunk(self, *, mode: str) -> str:
+        """The other machine moves the trunk on after the project cloned: a commit setting the trunk's `update.mode`
+        to `mode`, pushed; returns the new tip."""
+        self.git(cwd=self.seed, args=["checkout", "-q", TRUNK_BRANCH])
+        trunk_settings = settings_bytes(mode=mode, source_url=self.trunk_url, host=self.spec.host)
+        write_bytes(path=self.seed / PROJECT_FILE, data=trunk_settings)
+        self.trunk_tip = self._commit_all(message=f"the trunk's update.mode {mode}")
+        self.git(cwd=self.seed, args=[GIT_PUSH, REMOTE_ORIGIN, TRUNK_BRANCH])
+        return self.trunk_tip
+
+    def worktrees(self) -> List[Path]:
+        """The project clone's registered worktrees, its own first (`git worktree list --porcelain`)."""
+        listed = self.git(cwd=self.project, args=[GIT_WORKTREE, "list", "--porcelain"])
+        return [
+            Path(line[len(WORKTREE_LINE_PREFIX) :]).resolve()
+            for line in listed.splitlines()
+            if line.startswith(WORKTREE_LINE_PREFIX)
+        ]
+
+    def local_branches(self) -> List[str]:
+        """The project clone's local branches, as full ref names."""
+        return self.git(cwd=self.project, args=["for-each-ref", "--format=%(refname)", HEADS_PREFIX]).splitlines()
+
+    def remote_git(self, *, args: Sequence[str]) -> str:
+        """One git command in the bare remote."""
+        return self.git(cwd=self.base, args=[f"--git-dir={self.remote.as_posix()}", *args])
+
+    def remote_blob(self, *, commit: str, path: Path) -> bytes:
+        """The exact bytes of `path` at `commit` in the bare remote."""
+        completed = REAL_RUN(
+            args=[GIT_PROGRAM, f"--git-dir={self.remote.as_posix()}", "show", f"{commit}:{path.as_posix()}"],
+            cwd=str(self.base),
+            env=environment_without_git_variables(),
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=CHILD_TIMEOUT_SECONDS,
+            check=False,
+        )
+        assert completed.returncode == GIT_SUCCESS, f"git show {commit}:{path.as_posix()} exited {completed.returncode}"
+        return bytes(completed.stdout)
 
 
 # --- Loading --------------------------------------------------------------------------------------------------------
@@ -1062,11 +1421,16 @@ class FakeForge:
     it is answered. `failing` names operations that raise the script's `ForgeCallError`, `failing_labels` the labels
     whose create raises it; `after_claim` runs after a successful claim (another machine acting meanwhile).
     `lagging_lists` keeps every issue a create makes out of that many list answers after it, as GitHub's list did in
-    DL-024; `unlabelled_creates` makes a create drop its labels, so the issue exists and no label list shows it."""
+    DL-024; `unlabelled_creates` makes a create drop its labels, so the issue exists and no label list shows it.
+    Issue #95: `timeline`, when set, receives each call's operation in order; `on_create_pr` runs at a PR create with
+    its head; a created PR is numbered from `next_pr`."""
 
     def __init__(self, *, error_type: Callable[..., BaseException], next_number: int = FIRST_CREATED_NUMBER) -> None:
         self.error_type = error_type
         self.next_number = next_number
+        self.next_pr = SETTINGS_PR_NUMBER
+        self.timeline: Optional[List[str]] = None
+        self.on_create_pr: Optional[Callable[..., None]] = None
         self.issues: Dict[int, ModelIssue] = {}
         self.labels: Set[str] = set()
         self.claims: Dict[int, str] = {}
@@ -1097,6 +1461,8 @@ class FakeForge:
 
     def _note(self, *, operation: str, **arguments: Any) -> None:
         self.calls.append(ForgeCall(operation=operation, arguments=arguments))
+        if self.timeline is not None:
+            self.timeline.append(operation)
         if operation in self.failing:
             raise self.error_type(message=f"{SIMULATED_FAILURE} {operation}")
 
@@ -1186,6 +1552,31 @@ class FakeForge:
         if self.claims.get(number) not in (None, run_id):
             raise self.error_type(message=f"issue #{number} is claimed by another claimer")
         self.claims.pop(number, None)
+
+    # Issue #95 design D2: the operations added.
+    def remove_label(self, *, number: int, label: str) -> None:
+        self._note(operation=OP_REMOVE_LABEL, number=number, label=label)
+        issue = self._issue(number=number)
+        if label in issue.labels:
+            issue.labels.remove(label)
+
+    def create_pull_request(self, *, head: str, base: str, title: str, body: str) -> int:
+        self._note(operation=OP_CREATE_PR, head=head, base=base, title=title, body=body)
+        if self.on_create_pr is not None:
+            self.on_create_pr(head=head)
+        number = self.next_pr
+        self.next_pr += 1
+        self.open_prs.setdefault(head, []).append(number)
+        return number
+
+    def close_pull_request(self, *, number: int) -> None:
+        self._note(operation=OP_CLOSE_PR, number=number)
+        for numbers in self.open_prs.values():
+            if number in numbers:
+                numbers.remove(number)
+
+    def delete_branch(self, *, branch: str) -> None:
+        self._note(operation=OP_DELETE_BRANCH, branch=branch)
 
     # The record.
     def operations(self) -> List[str]:
@@ -2647,7 +3038,8 @@ def test_mode_decides_waiting_label_and_off_calls_nothing(
 @dataclass(frozen=True)
 class OperationRow:
     """One row of the D2 operation table on one forge: the method and its arguments, the argv it must send, what the
-    wrapper prints, how the answer is judged, and whether an unexpected exit raises `ForgeCallError`."""
+    wrapper prints (`raw_stdout` when it prints a line, not JSON), how the answer is judged, and whether an unexpected
+    exit raises `ForgeCallError`."""
 
     forge: str
     method: str
@@ -2659,6 +3051,7 @@ class OperationRow:
     exit_code: int = GIT_SUCCESS
     body: Optional[str] = None
     failure_raises: bool = True
+    raw_stdout: Optional[str] = None
 
 
 def operation_row(*, ident: str, row: OperationRow) -> Any:
@@ -2697,6 +3090,18 @@ CREATE_LABEL = MappingProxyType({ARG_NAME: LABEL_UPDATE, ARG_COLOR: ARGV_COLOUR,
 CLAIM_PLAIN = MappingProxyType({ARG_NUMBER: ARGV_NUMBER, ARG_RUN_ID: RUN_ID, ARG_HOST: None})
 CLAIM_ON_HOST = MappingProxyType({ARG_NUMBER: ARGV_NUMBER, ARG_RUN_ID: RUN_ID, ARG_HOST: HOST})
 LABEL_DOCUMENT = {JSON_NAME: LABEL_UPDATE, JSON_COLOR: ARGV_COLOUR, JSON_DESCRIPTION: ARGV_DESCRIPTION}
+# Issue #95 design D2's rows: a settings PR of `mode ask`, the update PR `PR_NUMBER`, the target's update branch.
+ARGV_SETTINGS_BRANCH = settings_branch(mode=MODE_ASK)
+ARGV_PR_TITLE = SETTINGS_SUBJECT.format(mode=MODE_ASK)
+ARGV_PR_BODY = SETTINGS_PR_BODY.format(mode=MODE_ASK)
+REMOVE_LABEL = MappingProxyType({ARG_NUMBER: ARGV_NUMBER, ARG_LABEL: LABEL_AWAITING})
+CREATE_PR = MappingProxyType(
+    {ARG_HEAD: ARGV_SETTINGS_BRANCH, ARG_BASE: TRUNK_BRANCH, ARG_TITLE: ARGV_PR_TITLE, ARG_BODY: ARGV_PR_BODY}
+)
+ONE_PR = MappingProxyType({ARG_NUMBER: PR_NUMBER})
+DELETE_BRANCH = MappingProxyType({ARG_BRANCH: TARGET_BRANCH})
+#: `github_api/commands/pulls.py` `DELETED_BRANCH_LINE`: `delete-remote-branch` prints one line, not JSON.
+DELETED_BRANCH_TEXT = f"Deleted remote branch: {TARGET_BRANCH}{LINE_FEED}"
 
 
 def github_rows() -> Tuple[Any, ...]:
@@ -2906,6 +3311,75 @@ def github_rows() -> Tuple[Any, ...]:
                 arguments=CLAIM_ON_HOST,
                 argv=(VERB_RELEASE_ISSUE, ARGV_NUMBER_TEXT, OPTION_RUN_ID, RUN_ID, OPTION_HOST, HOST),
                 stdout=issue,
+            ),
+        ),
+        *github_rows_of_issue_95(),
+    )
+
+
+def github_rows_of_issue_95() -> Tuple[Any, ...]:
+    """Issue #95 design D2's GitHub column: one label removed, a PR created, a PR closed, a branch deleted."""
+    forge = FORGE_GITHUB
+    return (
+        operation_row(
+            ident="remove-a-label",
+            row=OperationRow(
+                forge=forge,
+                method=OP_REMOVE_LABEL,
+                arguments=REMOVE_LABEL,
+                argv=(VERB_LABEL_REMOVE, ARGV_NUMBER_TEXT, OPTION_LABEL, LABEL_AWAITING),
+                stdout=[{JSON_NAME: LABEL_UPDATE}],
+            ),
+        ),
+        operation_row(
+            ident="create-a-pull-request",
+            row=OperationRow(
+                forge=forge,
+                method=OP_CREATE_PR,
+                arguments=CREATE_PR,
+                argv=(
+                    VERB_CREATE_PR,
+                    OPTION_HEAD,
+                    ARGV_SETTINGS_BRANCH,
+                    OPTION_BASE,
+                    TRUNK_BRANCH,
+                    OPTION_TITLE,
+                    ARGV_PR_TITLE,
+                    OPTION_BODY_FILE,
+                    BODY_FILE,
+                ),
+                stdout={JSON_NUMBER: PR_NUMBER, JSON_HEAD: {JSON_REF: ARGV_SETTINGS_BRANCH}},
+                judge=JUDGE_EQUAL,
+                expected=PR_NUMBER,
+                body=ARGV_PR_BODY,
+            ),
+        ),
+        operation_row(
+            ident="close-a-pull-request",
+            row=OperationRow(
+                forge=forge,
+                method=OP_CLOSE_PR,
+                arguments=ONE_PR,
+                argv=(
+                    VERB_CALL,
+                    OPERATION_PULLS_UPDATE,
+                    OPTION_PATH,
+                    f"{PARAM_PULL_NUMBER}{ASSIGNMENT}{PR_NUMBER}",
+                    OPTION_RAW_FIELD_SHORT,
+                    f"{PARAM_STATE}{ASSIGNMENT}{GITHUB_CLOSED}",
+                ),
+                stdout={JSON_NUMBER: PR_NUMBER, JSON_STATE: GITHUB_CLOSED},
+            ),
+        ),
+        operation_row(
+            ident="delete-a-branch",
+            row=OperationRow(
+                forge=forge,
+                method=OP_DELETE_BRANCH,
+                arguments=DELETE_BRANCH,
+                argv=(VERB_DELETE_REMOTE_BRANCH, TARGET_BRANCH),
+                stdout=None,
+                raw_stdout=DELETED_BRANCH_TEXT,
             ),
         ),
     )
@@ -3128,6 +3602,72 @@ def gitlab_rows() -> Tuple[Any, ...]:
                 stdout=issue,
             ),
         ),
+        *gitlab_rows_of_issue_95(),
+    )
+
+
+def gitlab_rows_of_issue_95() -> Tuple[Any, ...]:
+    """Issue #95 design D2's GitLab column: `mr create` takes no description, so the body is not sent."""
+    forge = FORGE_GITLAB
+    return (
+        operation_row(
+            ident="remove-a-label",
+            row=OperationRow(
+                forge=forge,
+                method=OP_REMOVE_LABEL,
+                arguments=REMOVE_LABEL,
+                argv=(VERB_ISSUE, VERB_LABEL_REMOVE, ARGV_NUMBER_TEXT, OPTION_LABELS, LABEL_AWAITING),
+                stdout=gitlab_issue(state=GITLAB_OPENED),
+            ),
+        ),
+        operation_row(
+            ident="create-a-pull-request",
+            row=OperationRow(
+                forge=forge,
+                method=OP_CREATE_PR,
+                arguments=CREATE_PR,
+                argv=(
+                    VERB_MR,
+                    VERB_CREATE,
+                    OPTION_SOURCE,
+                    ARGV_SETTINGS_BRANCH,
+                    OPTION_TARGET,
+                    TRUNK_BRANCH,
+                    OPTION_TITLE,
+                    ARGV_PR_TITLE,
+                ),
+                stdout={JSON_IID: PR_NUMBER, JSON_SOURCE_BRANCH: ARGV_SETTINGS_BRANCH},
+                judge=JUDGE_EQUAL,
+                expected=PR_NUMBER,
+            ),
+        ),
+        operation_row(
+            ident="close-a-pull-request",
+            row=OperationRow(
+                forge=forge,
+                method=OP_CLOSE_PR,
+                arguments=ONE_PR,
+                argv=(
+                    VERB_CALL,
+                    OPERATION_UPDATE_A_MERGE_REQUEST,
+                    OPTION_PATH,
+                    f"{PARAM_MERGE_REQUEST_IID}{ASSIGNMENT}{PR_NUMBER}",
+                    OPTION_RAW_FIELD_SHORT,
+                    f"{PARAM_STATE_EVENT}{ASSIGNMENT}{GITLAB_CLOSE_EVENT}",
+                ),
+                stdout={JSON_IID: PR_NUMBER, JSON_STATE: GITLAB_CLOSED},
+            ),
+        ),
+        operation_row(
+            ident="delete-a-branch",
+            row=OperationRow(
+                forge=forge,
+                method=OP_DELETE_BRANCH,
+                arguments=DELETE_BRANCH,
+                argv=(VERB_DELETE_BRANCH, TARGET_BRANCH),
+                stdout={JSON_BRANCH: TARGET_BRANCH, JSON_DELETED: True},
+            ),
+        ),
     )
 
 
@@ -3186,11 +3726,12 @@ def call_form(*, argv: Sequence[str]) -> Tuple[object, ...]:
 
 
 def normalized_argv(*, row: OperationRow, argv: Sequence[str]) -> Tuple[object, ...]:
-    """`argv` with the body file's path as `BODY_FILE`; the GitLab retitle by its members."""
+    """`argv` with the body file's path as `BODY_FILE`; a `call` argv (the GitLab retitle, #95's PR closes) by its
+    members."""
     parts = list(argv)
     if OPTION_BODY_FILE in parts and parts.index(OPTION_BODY_FILE) + 1 < len(parts):
         parts[parts.index(OPTION_BODY_FILE) + 1] = BODY_FILE
-    if row.forge == FORGE_GITLAB and row.method == OP_RETITLE:
+    if parts and parts[0] == VERB_CALL:
         return call_form(argv=parts)
     return tuple(parts)
 
@@ -3215,13 +3756,17 @@ def test_forge_classes_send_each_operation_argv(row: OperationRow, monkeypatch: 
     """AC-3.3, AC-5.2, AC-5.3, AC-6.1 to AC-6.3 (design D2): each forge class sends exactly its row's argv through
     its `WrapperRunner` (a GitHub body through a file holding its bytes, gone after the call), reads the answer as the
     forge interface states it (`claim-check` exit 3: no live claim), and raises `ForgeCallError` on another exit, the
-    claim excepted, whose refusal is a status; the classes' hierarchy shows in their names."""
+    claim excepted, whose refusal is a status; the classes' hierarchy shows in their names. Issue #95 design D2 adds
+    four rows on each forge (AC-2.1, AC-2.4, AC-3.1, AC-3.5): one label removed per call, a PR created (its number
+    read), a PR closed, a branch deleted through the wrapper's own verb."""
     script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
     for error in (script.ForgeCallError, script.GitStepError, script.RecordError):
         assert issubclass(error, script.UpdateIssueError), error
     forge_class = getattr(script, FORGE_CLASSES[row.forge])
     assert issubclass(forge_class, script.UpdateForge), forge_class
-    runner = RecordingRunner(returncode=row.exit_code, stdout=json_text(document=row.stdout))
+    assert hasattr(forge_class, row.method), f"{forge_class.__name__} has no operation {row.method} (#95 design D2)"
+    stdout = row.raw_stdout if row.raw_stdout is not None else json_text(document=row.stdout)
+    runner = RecordingRunner(returncode=row.exit_code, stdout=stdout)
     result = getattr(forge_class(runner=runner), row.method)(**row.arguments)
     assert len(runner.calls) == 1, [call.arguments for call in runner.calls]
     call = runner.calls[0]
@@ -3390,6 +3935,21 @@ RECORD_CASES = (
         IN_PROGRESS_MEMBERS,
         id="take-takes",
     ),
+    # Issue #95 design D10: `approve` and `skip` write #93's shapes, under the lock held for the run.
+    pytest.param(
+        approve_argv(number=TAKE_NUMBER),
+        arrange_take_waiting,
+        in_progress_record(tag=TARGET_TAG, number=TAKE_NUMBER, waiting=False),
+        IN_PROGRESS_MEMBERS,
+        id="approve-approves",
+    ),
+    pytest.param(
+        skip_argv(number=TAKE_NUMBER),
+        arrange_take,
+        held_record(tag=TARGET_TAG, reason=REASON_SKIPPED),
+        UPDATE_STEPS_HELD_MEMBERS,
+        id="skip-skips",
+    ),
 )
 
 
@@ -3443,7 +4003,9 @@ def test_busy_lock_does_nothing(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     """AC-8.2: while another holder has the lock file, `file` and `take` exit busy at once with no forge call, no
-    push and the result file as it was; `labels` and `hold-check`, which take no lock, still run."""
+    push and the result file as it was; `labels` and `hold-check`, which take no lock, still run. Issue #95 AC-2.6
+    (design D10): `approve` and `skip` exit busy the same way; `fail`, `hold`, `release`, `status` and `mode`, which
+    take no lock, run while it is held."""
     script, world, harness = make_harness(
         tmp_path=tmp_path,
         source=framework_source,
@@ -3456,9 +4018,9 @@ def test_busy_lock_does_nothing(
     require(module=semaphore, names=(NAME_TRY_LOCK, NAME_UNLOCK))
     before = world.result_bytes()
     with held_lock(semaphore=semaphore, path=world.lock):
-        for argv in (FILE_ARGV, TAKE_ARGV):
+        for argv, arrange in BUSY_STEPS:
             forge = harness.new_forge()
-            arrange_take(world=world, forge=forge)
+            arrange(world=world, forge=forge)
             with recording_processes() as processes:
                 started = time.monotonic()
                 outcome = harness.run(argv=argv)
@@ -3473,6 +4035,10 @@ def test_busy_lock_does_nothing(
         assert {call.arguments[ARG_NAME] for call in forge.calls_of(operation=OP_CREATE_LABEL)} == ALL_LABELS
         harness.new_forge()
         assert_outcome(outcome=harness.run(argv=HOLD_CHECK_ARGV), code=EXIT_DONE, line=LINE_NO_HOLD)
+        for argv, arrange, line in LOCK_FREE_STEPS:
+            forge = harness.new_forge()
+            arrange(world=world, forge=forge)
+            assert_outcome(outcome=harness.run(argv=argv), code=EXIT_DONE, line=line)
     assert world.result_bytes() == before
     assert world.remote_tip() is None
 
@@ -3675,9 +4241,53 @@ def test_each_outcome_line_and_status(
         assert_outcome(outcome=outcome, code=case.code, line=line)
 
 
+DOC_USAGE = "USAGE"
+DOC_EXIT_STATUS = "EXIT STATUS"
+DOC_OUTPUT = "OUTPUT"
+DOC_RECORDS = "RECORDS"
+DOC_LABELS = "LABELS"
+#: Issue #95 design D13: the docstring's sections, each opened by a line that starts with its name.
+DOC_HEADINGS: Tuple[str, ...] = (
+    DOC_USAGE,
+    DOC_EXIT_STATUS,
+    DOC_OUTPUT,
+    "THE STEPS",
+    DOC_RECORDS,
+    DOC_LABELS,
+    "THE FORGE",
+)
+USAGE_COMMAND = "python scripts/framework_update_issue.py"
+
+
+def docstring_section(*, lines: Sequence[str], heading: str) -> List[str]:
+    """The docstring's lines from the one that opens `heading` up to the next section's opening line."""
+    starts = [index for index, line in enumerate(lines) if line.startswith(heading)]
+    assert starts, f"the docstring has no section {heading} (#95 design D13)"
+    following = (index for index in range(starts[0] + 1, len(lines)) if lines[index].startswith(DOC_HEADINGS))
+    return list(lines[starts[0] : next(following, len(lines))])
+
+
+def names_word(*, text: str, word: str) -> bool:
+    """Whether `text` names `word` as a word of its own (`hold` is not named by `hold-check`)."""
+    return re.search(pattern=f"(?<![\\w-]){re.escape(pattern=word)}(?![\\w-])", string=text) is not None
+
+
+def names_subject(*, text: str, word: str) -> bool:
+    """Whether `text` names `word` as the subject of a status, as #93's EXIT STATUS does: the word alone, then `:` or
+    `,` (`file: ...`, `file, take: ...`)."""
+    return re.search(pattern=f"(?<![\\w-]){re.escape(pattern=word)}(?=[:,])", string=text) is not None
+
+
+def usage_names(*, usage: Sequence[str], verb: str) -> bool:
+    pattern = re.compile(pattern=f"{re.escape(pattern=USAGE_COMMAND)} {re.escape(pattern=verb)}(?:\\s|$)")
+    return any(pattern.match(string=line.strip()) is not None for line in usage)
+
+
 def test_docstring_states_every_status(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-8.3: each exit status is the constant of design D2's table, and the script's docstring states it on a line
-    naming both its number and its constant."""
+    naming both its number and its constant. Issue #95 AC-6.5 (design D13): the docstring states every verb's
+    command (USAGE), its statuses (EXIT STATUS) and its line (OUTPUT), names the verbs that write a record (RECORDS)
+    and the needs-operator label (LABELS)."""
     script = load_script(monkeypatch=monkeypatch, names=tuple(name for name, _ in EXIT_STATUSES))
     lines = (script.__doc__ or NO_OUTPUT).splitlines()
     for name, code in EXIT_STATUSES:
@@ -3685,3 +4295,1515 @@ def test_docstring_states_every_status(monkeypatch: pytest.MonkeyPatch) -> None:
         number = re.compile(pattern=f"(?<![0-9]){code}(?![0-9])")
         stated = [line for line in lines if name in line and number.search(string=line) is not None]
         assert stated, f"the docstring states no line naming {code} and {name} (AC-8.3)"
+    usage = docstring_section(lines=lines, heading=DOC_USAGE)
+    output = docstring_section(lines=lines, heading=DOC_OUTPUT)
+    exits = LINE_FEED.join(docstring_section(lines=lines, heading=DOC_EXIT_STATUS))
+    for verb in ALL_VERBS:
+        assert usage_names(usage=usage, verb=verb), f"USAGE states no `{USAGE_COMMAND} {verb}` (AC-6.5)"
+        assert any(line.split()[:1] == [verb] for line in output), f"OUTPUT states no line of {verb} (AC-6.5)"
+        assert names_subject(text=exits, word=verb), f"EXIT STATUS names no status of {verb} (AC-6.5)"
+    records = LINE_FEED.join(docstring_section(lines=lines, heading=DOC_RECORDS))
+    for verb in RECORD_VERBS:
+        assert names_word(text=records, word=verb), f"RECORDS names no record of {verb} (AC-6.5)"
+    labels = LINE_FEED.join(docstring_section(lines=lines, heading=DOC_LABELS))
+    assert LABEL_NEEDS_OPERATOR in labels, f"LABELS does not name {LABEL_NEEDS_OPERATOR} (AC-6.5)"
+
+
+# --- Issue #95: the arrangements of the forge model -------------------------------------------------------------------
+
+#: Issue #95 AC-1.1: the trunk asks; the working tree says otherwise.
+ASK_SPEC = WorldSpec(trunk_mode=MODE_ASK, tree_mode=MODE_AUTO)
+
+
+def arrange_take_needs_operator(*, world: World, forge: FakeForge) -> None:
+    forge.add_issue(number=TAKE_NUMBER, title=TARGET_TITLE, labels=(LABEL_UPDATE, LABEL_NEEDS_OPERATOR))
+
+
+def arrange_take_both_labels(*, world: World, forge: FakeForge) -> None:
+    forge.add_issue(number=TAKE_NUMBER, title=TARGET_TITLE, labels=(LABEL_UPDATE, LABEL_AWAITING, LABEL_NEEDS_OPERATOR))
+
+
+def arrange_two_holds(*, world: World, forge: FakeForge) -> None:
+    """Two open issues carrying the hold label: #93's `Pause the framework updates` and a hold issue of `hold`."""
+    arrange_hold(world=world, forge=forge)
+    forge.add_issue(number=SECOND_HOLD_NUMBER, title=HOLD_ISSUE_TITLE, labels=(LABEL_HOLD,))
+
+
+def arrange_held_update_issue(*, world: World, forge: FakeForge) -> None:
+    """The update issue carries the hold label itself, as `hold` leaves it with an open update issue (design D7)."""
+    forge.add_issue(number=TAKE_NUMBER, title=TARGET_TITLE, labels=(LABEL_UPDATE, LABEL_HOLD))
+
+
+def arrange_status_ready_claimed(*, world: World, forge: FakeForge) -> None:
+    """A lower issue labelled `framework-update` under a foreign title, the update issue claimed by another run, and a
+    higher update issue of a newer tag."""
+    forge.add_issue(number=OLDER_NUMBER, title=DECOY_TITLES[0])
+    arrange_take(world=world, forge=forge)
+    forge.add_update_issue(number=FIRST_CREATED_NUMBER, tag=NEWER_TAG)
+    forge.claims[TAKE_NUMBER] = OTHER_RUN_ID
+
+
+def arrange_closed_waiting(*, world: World, forge: FakeForge) -> None:
+    forge.add_issue(number=TAKE_NUMBER, title=TARGET_TITLE, state=ISSUE_CLOSED, labels=(LABEL_UPDATE, LABEL_AWAITING))
+
+
+def arrange_unlabelled_waiting(*, world: World, forge: FakeForge) -> None:
+    forge.add_issue(number=TAKE_NUMBER, title=TARGET_TITLE, labels=(LABEL_AWAITING,))
+
+
+def arrange_foreign_waiting(*, world: World, forge: FakeForge) -> None:
+    forge.add_issue(number=TAKE_NUMBER, title=DECOY_TITLES[0], labels=(LABEL_UPDATE, LABEL_AWAITING))
+
+
+def arrange_none_waiting(*, world: World, forge: FakeForge) -> None:
+    """AC-2.3: an open update issue carrying neither label, the waiting label on an issue without `framework-update`
+    and on a closed update issue: none qualifies for `approve` without N."""
+    arrange_take(world=world, forge=forge)
+    forge.add_issue(number=LOWER_NUMBER, title=TARGET_TITLE, labels=(LABEL_AWAITING,))
+    forge.add_update_issue(number=OLDER_NUMBER, tag=MIDDLE_TAG, state=ISSUE_CLOSED, waiting=True)
+
+
+def arrange_none_open(*, world: World, forge: FakeForge) -> None:
+    """AC-2.5, AC-3.4: an open foreign title labelled `framework-update` and a closed update issue: no open update
+    issue."""
+    forge.add_issue(number=OLDER_NUMBER, title=DECOY_TITLES[0])
+    forge.add_update_issue(number=FOUND_NUMBER, tag=TARGET_TAG, state=ISSUE_CLOSED)
+
+
+def arrange_update_issues_to_hold(*, world: World, forge: FakeForge) -> None:
+    """AC-3.4: a foreign title and a closed update issue below the lowest open update issue, a newer one above it."""
+    arrange_none_open(world=world, forge=forge)
+    arrange_take(world=world, forge=forge)
+    forge.add_update_issue(number=FIRST_CREATED_NUMBER, tag=NEWER_TAG)
+
+
+def carried_labels(*, labels: Sequence[str]) -> Tuple[str, ...]:
+    """Design D4 step 3: the waiting label and the needs-operator label, those carried, in that order."""
+    return tuple(label for label in (LABEL_AWAITING, LABEL_NEEDS_OPERATOR) if label in labels)
+
+
+# --- Issue #95: a step's timeline and its writes ----------------------------------------------------------------------
+
+
+class Timeline:
+    """Design D4, D5: one step's events in order: its forge calls (`FakeForge.timeline`), the `git ls-remote` of the
+    update branch (`answer`, the recorder's hook) and the record's write (`write`, in place of
+    `framework_settings.write_atomically`, delegating)."""
+
+    def __init__(self, *, real_write: Callable[..., None], result: Path, ref: str = TARGET_REF) -> None:
+        self.events: List[str] = []
+        self.real_write = real_write
+        self.result = result.resolve()
+        self.ref = ref
+
+    def write(self, *, path: Path, data: bytes, name: str) -> None:
+        if Path(path).resolve() == self.result:
+            self.events.append(EVENT_RECORD)
+        self.real_write(path=path, data=data, name=name)
+
+    def answer(self, *, argv: List[str]) -> Optional[Answer]:
+        if is_git(argv=argv) and GIT_LS_REMOTE in argv and self.ref in argv:
+            self.events.append(EVENT_BRANCH_READ)
+        return None
+
+    def kept(self, *, events: FrozenSet[str]) -> List[str]:
+        return [event for event in self.events if event in events]
+
+
+def install_timeline(
+    *, script: ModuleType, world: World, forge: FakeForge, monkeypatch: pytest.MonkeyPatch
+) -> Timeline:
+    settings_module = script.framework_settings
+    require(module=settings_module, names=(NAME_WRITE_ATOMICALLY,))
+    timeline = Timeline(real_write=settings_module.write_atomically, result=world.result)
+    monkeypatch.setattr(target=settings_module, name=NAME_WRITE_ATOMICALLY, value=timeline.write)
+    forge.timeline = timeline.events
+    return timeline
+
+
+def write_pairs(*, forge: FakeForge) -> List[Tuple[str, Dict[str, Any]]]:
+    return [(call.operation, dict(call.arguments)) for call in forge.writes()]
+
+
+def approve_writes(*, number: int, tag: str, carried: Sequence[str]) -> List[Tuple[str, Dict[str, Any]]]:
+    """AC-2.1, AC-2.2: the approval comment, then one removal per carried label; nothing when none is carried."""
+    if not carried:
+        return []
+    body = APPROVE_COMMENT.format(tag=tag, branch=update_branch(tag=tag))
+    removals = [(OP_REMOVE_LABEL, {ARG_NUMBER: number, ARG_LABEL: label}) for label in carried]
+    return [(OP_COMMENT, {ARG_NUMBER: number, ARG_BODY: body}), *removals]
+
+
+def skip_writes(*, number: int, tag: str, deleted: bool) -> List[Tuple[str, Dict[str, Any]]]:
+    """AC-2.4: the writes beside the PR closes: the branch's deletion when the remote has it, the comment, the close."""
+    deletion: List[Tuple[str, Dict[str, Any]]] = [(OP_DELETE_BRANCH, {ARG_BRANCH: update_branch(tag=tag)})]
+    comment = (OP_COMMENT, {ARG_NUMBER: number, ARG_BODY: SKIP_COMMENT.format(tag=tag)})
+    return [*(deletion if deleted else []), comment, (OP_CLOSE, {ARG_NUMBER: number})]
+
+
+def skip_events(*, prs: int, branch: bool) -> List[str]:
+    """AC-2.4: the PR list, each close, the branch read, its deletion when present, the comment, the close, the
+    record."""
+    deletion = [OP_DELETE_BRANCH] if branch else []
+    return [OP_OPEN_PRS, *([OP_CLOSE_PR] * prs), EVENT_BRANCH_READ, *deletion, OP_COMMENT, OP_CLOSE, EVENT_RECORD]
+
+
+# --- Issue #95: the body's question (design D3) -----------------------------------------------------------------------
+
+
+def first_line(*, message: str) -> str:
+    """Design D3: the text before the first line boundary `str.splitlines` recognises; "" for no message."""
+    lines = message.splitlines()
+    return lines[0] if lines else NO_OUTPUT
+
+
+def assert_question_line(*, line: str, tag: str, message: str) -> None:
+    """AC-1.1, AC-1.2: the tag, its branch, the first line of its message in a code span whose fence is longer than
+    that line's longest backtick run (or `(no notes)`), and the trunk's installed tag."""
+    opening = QUESTION_OPENING.format(tag=tag, branch=update_branch(tag=tag))
+    closing = QUESTION_CLOSING.format(installed=INSTALLED_TAG)
+    assert line.startswith(opening), f"{line!r} does not open with {opening!r}"
+    assert line.endswith(closing), f"{line!r} does not close with {closing!r}"
+    span = line[len(opening) : len(line) - len(closing)]
+    text = first_line(message=message)
+    if not text:
+        assert span in NO_NOTES_SPANS, f"{span!r} is not {NO_NOTES!r} for a message with no first line"
+        return
+    match = CODE_SPAN_RE.fullmatch(string=span)
+    assert match is not None, f"{span!r} is no inline code span"
+    assert match.group(SPAN_TEXT) == text, f"the span holds {match.group(SPAN_TEXT)!r}, not {text!r}"
+    fence = len(match.group(SPAN_FENCE))
+    assert fence > longest_backtick_run(text=text), (
+        f"a fence of {fence} around a run of {longest_backtick_run(text=text)}"
+    )
+
+
+def assert_question_body(*, body: str, mode: str, tag: str, message: str) -> None:
+    """AC-1.1, AC-1.2: the provenance lines, then `## Question` in place of `## Ask`: the question line and the three
+    answers in order, no line opening with `/`, before `## Releases crossed`."""
+    lines = body.split(sep=LINE_FEED)
+    assert lines[:3] == [ORIGIN_LINE, SUBJECT_LINE, RATIONALE_LINE.format(mode=mode)], body
+    assert ASK_HEADING not in lines, f"the body of a waiting issue keeps {ASK_HEADING}: {body}"
+    assert lines.count(QUESTION_HEADING) == 1, f"the body has no one {QUESTION_HEADING}: {body}"
+    assert RELEASES_HEADING in lines, body
+    start = lines.index(QUESTION_HEADING)
+    end = lines.index(RELEASES_HEADING)
+    assert 3 <= start < end, f"{QUESTION_HEADING} is not between the provenance lines and {RELEASES_HEADING}: {body}"
+    section = [line for line in lines[start + 1 : end] if line]
+    assert len(section) == 1 + len(QUESTION_ANSWERS), f"the question holds {len(section)} lines: {section}"
+    assert tuple(section[1:]) == QUESTION_ANSWERS, section
+    assert not any(line.startswith(QUICK_ACTION_PREFIX) for line in section), section
+    assert_question_line(line=section[0], tag=tag, message=message)
+
+
+def assert_ask_body(*, body: str, mode: str) -> None:
+    """AC-1.3: #93's `## Ask` and its sentence, and no question."""
+    lines = body.split(sep=LINE_FEED)
+    assert lines[:3] == [ORIGIN_LINE, SUBJECT_LINE, RATIONALE_LINE.format(mode=mode)], body
+    assert QUESTION_HEADING not in lines, f"the body asks though the issue does not wait: {body}"
+    assert ASK_HEADING in lines, body
+    assert ASK_SENTENCE.format(tag=TARGET_TAG, branch=TARGET_BRANCH, installed=INSTALLED_TAG) in lines, body
+
+
+def written_body(*, forge: FakeForge, retarget: bool) -> str:
+    """The body `file` wrote: its one retitle's when it retargeted, else its one create's."""
+    writes = forge.calls_of(operation=OP_RETITLE if retarget else OP_CREATE_ISSUE)
+    assert len(writes) == 1, forge.operations()
+    return str(writes[0].arguments[ARG_BODY])
+
+
+QUESTION_CASES = (
+    pytest.param(QUESTION_BACKTICKS_TAG, id="backtick-runs-and-a-second-paragraph"),
+    pytest.param(QUESTION_COMMAND_TAG, id="a-quick-action-first"),
+    pytest.param(QUESTION_MENTION_TAG, id="a-mention-and-a-link"),
+    pytest.param(QUESTION_EMPTY_TAG, id="no-message"),
+)
+
+
+@pytest.mark.parametrize(argnames="tag", argvalues=QUESTION_CASES)
+def test_waiting_issue_body_holds_the_question(
+    tag: str,
+    tmp_path: Path,
+    question_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-1.1, AC-1.2 (design D3): in `ask` at the trunk, the created issue's body holds `## Question`
+    between the provenance lines and `## Releases crossed`: one line naming the tag, its branch, the first line of
+    its tag message in a code span longer than its backtick runs and the installed tag, then the three answers; no
+    line opens with `/`, whatever the message holds."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path, source=question_source, spec=ASK_SPEC, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog
+    )
+    world.write_record(record=available_record(tag=tag))
+    outcome = harness.run(argv=FILE_ARGV)
+    assert_outcome(
+        outcome=outcome, code=EXIT_DONE, line=in_progress_line(tag=tag, number=FIRST_CREATED_NUMBER, how=HOW_CREATED)
+    )
+    creates = harness.forge.calls_of(operation=OP_CREATE_ISSUE)
+    assert len(creates) == 1, harness.forge.operations()
+    assert set(creates[0].arguments[ARG_LABELS]) == expected_labels(mode=MODE_ASK)
+    body = str(creates[0].arguments[ARG_BODY])
+    assert_question_body(body=body, mode=MODE_ASK, tag=tag, message=QUESTION_MESSAGE_OF[tag])
+
+
+@dataclass(frozen=True)
+class ShapeCase:
+    """AC-1.3: the trunk's mode, whether `file` retargets an older issue (else it creates), whether that issue carries
+    the waiting label before the step, and whether the body asks."""
+
+    trunk_mode: str
+    retarget: bool
+    labelled: bool
+    question: bool
+
+
+SHAPE_CASES = (
+    pytest.param(ShapeCase(trunk_mode=MODE_AUTO, retarget=False, labelled=False, question=False), id="create-in-auto"),
+    pytest.param(ShapeCase(trunk_mode=MODE_ASK, retarget=False, labelled=False, question=True), id="create-in-ask"),
+    pytest.param(
+        ShapeCase(trunk_mode=MODE_AUTO, retarget=True, labelled=False, question=False), id="retarget-in-auto-unlabelled"
+    ),
+    pytest.param(
+        ShapeCase(trunk_mode=MODE_AUTO, retarget=True, labelled=True, question=True),
+        id="retarget-in-auto-still-labelled",
+    ),
+    pytest.param(ShapeCase(trunk_mode=MODE_ASK, retarget=True, labelled=False, question=True), id="retarget-in-ask"),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=SHAPE_CASES)
+def test_body_has_question_exactly_when_waiting(
+    case: ShapeCase,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-1.3 (design D3): the body asks exactly when the issue carries the waiting label after the write:
+    a create in `ask`, a retarget in `ask` or of an issue still labelled; a create in `auto` carries
+    `framework-update` alone and #93's `## Ask`, as does a retarget in `auto` of an unlabelled issue."""
+    tree_mode = MODE_AUTO if case.trunk_mode == MODE_ASK else MODE_ASK
+    spec = WorldSpec(trunk_mode=case.trunk_mode, tree_mode=tree_mode)
+    _, world, harness = make_harness(
+        tmp_path=tmp_path, source=framework_source, spec=spec, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog
+    )
+    forge = harness.forge
+    if case.retarget:
+        forge.add_update_issue(number=OLDER_NUMBER, tag=MIDDLE_TAG, waiting=case.labelled)
+    outcome = harness.run(argv=FILE_ARGV)
+    number, how = (OLDER_NUMBER, HOW_RETARGETED) if case.retarget else (FIRST_CREATED_NUMBER, HOW_CREATED)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=in_progress_line(tag=TARGET_TAG, number=number, how=how))
+    body = written_body(forge=forge, retarget=case.retarget)
+    if case.question:
+        assert_question_body(body=body, mode=case.trunk_mode, tag=TARGET_TAG, message=MESSAGE_TARGET)
+    else:
+        assert_ask_body(body=body, mode=case.trunk_mode)
+    if not case.retarget:
+        labels = forge.calls_of(operation=OP_CREATE_ISSUE)[0].arguments[ARG_LABELS]
+        assert set(labels) == expected_labels(mode=case.trunk_mode), labels
+
+
+# --- Issue #95: approve (design D4) -----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ApproveCase:
+    """AC-2.1, AC-2.2: the labels of the update issue N before `approve N`, in the model's order, and the world."""
+
+    labels: Tuple[str, ...]
+    spec: WorldSpec = DEFAULT_SPEC
+
+
+APPROVE_CASES = (
+    pytest.param(ApproveCase(labels=(LABEL_UPDATE, LABEL_AWAITING)), id="waiting"),
+    pytest.param(ApproveCase(labels=(LABEL_UPDATE, LABEL_NEEDS_OPERATOR)), id="needs-the-operator"),
+    pytest.param(
+        ApproveCase(labels=(LABEL_UPDATE, LABEL_NEEDS_OPERATOR, LABEL_AWAITING)), id="both-labels-the-waiting-one-first"
+    ),
+    pytest.param(ApproveCase(labels=(LABEL_UPDATE,)), id="neither-label"),
+    pytest.param(ApproveCase(labels=(LABEL_UPDATE, LABEL_AWAITING), spec=OFF_SPEC), id="waiting-in-mode-off"),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=APPROVE_CASES)
+def test_approve_comments_then_removes_carried_labels(
+    case: ApproveCase,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-2.1, AC-2.2 (design D4): `approve N` comments the approval on N, then removes each of the waiting
+    and the needs-operator label N carries, one per call, then records `in-progress` with N, its tag and
+    `waiting_for_approval: false`; with neither label it writes nothing on the forge and records the same; in every
+    mode; a lower waiting update issue is not touched."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=case.spec,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    forge = harness.forge
+    forge.add_issue(number=TAKE_NUMBER, title=TARGET_TITLE, labels=case.labels)
+    forge.add_update_issue(number=LOWER_NUMBER, tag=MIDDLE_TAG, waiting=True)
+    timeline = install_timeline(script=script, world=world, forge=forge, monkeypatch=monkeypatch)
+    with recording_processes() as processes:
+        outcome = harness.run(argv=approve_argv(number=TAKE_NUMBER))
+    carried = carried_labels(labels=case.labels)
+    approved = LINE_APPROVED.format(number=TAKE_NUMBER, tag=TARGET_TAG)
+    line = approved if carried else LINE_NOTHING_WAITING.format(number=TAKE_NUMBER)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+    assert write_pairs(forge=forge) == approve_writes(number=TAKE_NUMBER, tag=TARGET_TAG, carried=carried)
+    expected_events = [OP_COMMENT, *([OP_REMOVE_LABEL] * len(carried)), EVENT_RECORD] if carried else [EVENT_RECORD]
+    assert timeline.kept(events=APPROVE_EVENTS) == expected_events, timeline.events
+    record = in_progress_record(tag=TARGET_TAG, number=TAKE_NUMBER, waiting=False)
+    assert world.result_bytes() == json_bytes(document=record)
+    assert forge.issues[TAKE_NUMBER].labels == [label for label in case.labels if label not in carried]
+    assert forge.issues[LOWER_NUMBER].labels == [LABEL_UPDATE, LABEL_AWAITING]
+    assert processes.pushes() == []
+
+
+@dataclass(frozen=True)
+class LabelledIssue:
+    """One issue of a property's forge: its number, title, labels and state."""
+
+    number: int
+    title: str
+    labels: Tuple[str, ...]
+    state: str = ISSUE_OPEN
+
+
+#: AC-2.3, AC-2.4: the titles of a property's issues: update titles, decoys and the hold issue's.
+LABELLED_TITLES: Tuple[str, ...] = (*ANY_TITLES, HOLD_ISSUE_TITLE)
+LABEL_CHOICES: Tuple[str, ...] = (LABEL_UPDATE, LABEL_AWAITING, LABEL_NEEDS_OPERATOR, LABEL_HOLD)
+#: AC-3.5: the titles of the issues carrying the hold label: the hold issue's (often), near ones, #93's, others.
+HOLD_SEED_TITLES: Tuple[str, ...] = (
+    HOLD_ISSUE_TITLE,
+    HOLD_ISSUE_TITLE,
+    *NEAR_HOLD_TITLES,
+    HOLD_TITLE,
+    TARGET_TITLE,
+    DECOY_TITLES[0],
+)
+OTHER_LABELS: Tuple[str, ...] = (LABEL_UPDATE, LABEL_AWAITING, LABEL_NEEDS_OPERATOR)
+SEED_STATES: Tuple[str, ...] = (ISSUE_OPEN, ISSUE_OPEN, ISSUE_CLOSED)
+
+
+@st.composite
+def labelled_open_sets(draw: st.DrawFn) -> Tuple[LabelledIssue, ...]:
+    """AC-2.3, AC-2.4: open issues with any labels: update issues, decoy titles, the hold issue, and update titles
+    carrying the waiting label without `framework-update`."""
+    numbers = draw(strategy=st.lists(elements=ISSUE_NUMBERS, max_size=SET_MAX_SIZE, unique=True))
+    return tuple(
+        LabelledIssue(
+            number=number,
+            title=draw(strategy=st.sampled_from(elements=LABELLED_TITLES)),
+            labels=tuple(draw(strategy=st.lists(elements=st.sampled_from(elements=LABEL_CHOICES), unique=True))),
+        )
+        for number in numbers
+    )
+
+
+@st.composite
+def hold_label_sets(draw: st.DrawFn) -> Tuple[LabelledIssue, ...]:
+    """AC-3.5: open and closed issues, each carrying the hold label or not, under the hold issue's title or another."""
+    numbers = draw(strategy=st.lists(elements=ISSUE_NUMBERS, max_size=SET_MAX_SIZE, unique=True))
+    issues: List[LabelledIssue] = []
+    for number in numbers:
+        others = tuple(draw(strategy=st.lists(elements=st.sampled_from(elements=OTHER_LABELS), unique=True)))
+        held = draw(strategy=st.booleans())
+        issues.append(
+            LabelledIssue(
+                number=number,
+                title=draw(strategy=st.sampled_from(elements=HOLD_SEED_TITLES)),
+                labels=(*others, LABEL_HOLD) if held else others,
+                state=draw(strategy=st.sampled_from(elements=SEED_STATES)),
+            )
+        )
+    return tuple(issues)
+
+
+@dataclass(frozen=True)
+class SkipSeed:
+    """AC-2.4: a property's open issues, and whether the update PR of the lowest update issue's branch is open."""
+
+    issues: Tuple[LabelledIssue, ...]
+    with_pr: bool
+
+
+@st.composite
+def skip_sets(draw: st.DrawFn) -> SkipSeed:
+    return SkipSeed(issues=draw(strategy=labelled_open_sets()), with_pr=draw(strategy=st.booleans()))
+
+
+def seed_labelled(*, forge: FakeForge, issues: Sequence[LabelledIssue]) -> None:
+    for issue in issues:
+        forge.add_issue(number=issue.number, title=issue.title, state=issue.state, labels=issue.labels)
+
+
+def is_update_seed(*, issue: LabelledIssue) -> bool:
+    """An open update issue: open, labelled `framework-update`, titled exactly for a release tag."""
+    return issue.state == ISSUE_OPEN and LABEL_UPDATE in issue.labels and issue.title in TAG_OF_TITLE
+
+
+def test_approve_without_number_takes_lowest_waiting(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-2.3 (property): over any set of open issues with any labels, `approve` without N acts on the
+    lowest-numbered open update issue carrying the waiting or the needs-operator label and writes to no other issue;
+    with none, it exits 18 with no call beyond the list and the result file's bytes unchanged."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    @hypothesis.settings(max_examples=GIT_PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(issues=labelled_open_sets())
+    def the_approve_property(issues: Tuple[LabelledIssue, ...]) -> None:
+        world.write_available()
+        forge = harness.new_forge()
+        seed_labelled(forge=forge, issues=issues)
+        before = world.result_bytes()
+        outcome = harness.run(argv=approve_argv())
+        waiting = [issue for issue in issues if is_update_seed(issue=issue) and carried_labels(labels=issue.labels)]
+        if not waiting:
+            assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=LINE_NONE_WAITING)
+            assert set(forge.operations()) <= {OP_LIST_ISSUES}, forge.operations()
+            assert world.result_bytes() == before
+            return
+        chosen = min(waiting, key=lambda issue: issue.number)
+        tag = TAG_OF_TITLE[chosen.title]
+        assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_APPROVED.format(number=chosen.number, tag=tag))
+        carried = carried_labels(labels=chosen.labels)
+        assert write_pairs(forge=forge) == approve_writes(number=chosen.number, tag=tag, carried=carried)
+        assert world.record() == in_progress_record(tag=tag, number=chosen.number, waiting=False)
+
+    the_approve_property()
+
+
+# --- Issue #95: skip (design D5) --------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SkipCase:
+    """AC-2.4: the open update PRs of the issue's branch, whether the remote has the branch, and the world."""
+
+    prs: Tuple[int, ...]
+    branch: bool
+    spec: WorldSpec = DEFAULT_SPEC
+
+
+SKIP_CASES = (
+    pytest.param(SkipCase(prs=(PR_NUMBER, SECOND_PR_NUMBER), branch=True), id="two-prs-and-the-branch"),
+    pytest.param(SkipCase(prs=(), branch=False), id="no-pr-and-no-branch"),
+    pytest.param(SkipCase(prs=(), branch=True, spec=OFF_SPEC), id="the-branch-in-mode-off"),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=SKIP_CASES)
+def test_skip_closes_prs_deletes_branch_then_closes(
+    case: SkipCase,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-2.4 (design D5): `skip N` closes every open update PR of `framework-update-<tag>`, reads the
+    branch with `git ls-remote`, deletes it only when the remote has it, comments the skip, closes N and records
+    `held` `skipped`, in that order, in every mode; the update PR of another branch stays open."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=case.spec,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    forge = harness.forge
+    arrange_take(world=world, forge=forge)
+    for number in case.prs:
+        forge.add_pr(branch=TARGET_BRANCH, number=number)
+    forge.add_pr(branch=update_branch(tag=MIDDLE_TAG), number=DECOY_PR_NUMBER)
+    if case.branch:
+        world.push_branch(commit=world.trunk_base)
+    timeline = install_timeline(script=script, world=world, forge=forge, monkeypatch=monkeypatch)
+    with recording_processes(answer=timeline.answer) as processes:
+        outcome = harness.run(argv=skip_argv(number=TAKE_NUMBER))
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_SKIPPED.format(number=TAKE_NUMBER, tag=TARGET_TAG))
+    assert timeline.kept(events=SKIP_EVENTS) == skip_events(prs=len(case.prs), branch=case.branch), timeline.events
+    assert [call.arguments[ARG_BRANCH] for call in forge.calls_of(operation=OP_OPEN_PRS)] == [TARGET_BRANCH]
+    closes = sorted(call.arguments[ARG_NUMBER] for call in forge.calls_of(operation=OP_CLOSE_PR))
+    assert closes == sorted(case.prs), forge.operations()
+    others = [pair for pair in write_pairs(forge=forge) if pair[0] != OP_CLOSE_PR]
+    assert others == skip_writes(number=TAKE_NUMBER, tag=TARGET_TAG, deleted=case.branch), forge.operations()
+    assert forge.open_prs[update_branch(tag=MIDDLE_TAG)] == [DECOY_PR_NUMBER]
+    assert world.result_bytes() == json_bytes(document=held_record(tag=TARGET_TAG, reason=REASON_SKIPPED))
+    assert processes.pushes() == []
+
+
+def test_skip_without_number_takes_lowest(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-2.4 (property): over any set of open issues with any labels, `skip` without N acts on the
+    lowest-numbered open update issue, whatever its labels, closing its branch's open update PR, and writes to no
+    other issue; with none, it exits 18 with no call beyond the list and the result file's bytes unchanged."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+
+    @hypothesis.settings(max_examples=GIT_PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(seed=skip_sets())
+    def the_skip_property(seed: SkipSeed) -> None:
+        world.write_available()
+        forge = harness.new_forge()
+        seed_labelled(forge=forge, issues=seed.issues)
+        before = world.result_bytes()
+        updates = [issue for issue in seed.issues if is_update_seed(issue=issue)]
+        chosen = min(updates, key=lambda issue: issue.number) if updates else None
+        if chosen is not None and seed.with_pr:
+            forge.add_pr(branch=update_branch(tag=TAG_OF_TITLE[chosen.title]), number=PROPERTY_PR_BASE)
+        outcome = harness.run(argv=skip_argv())
+        if chosen is None:
+            assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=LINE_NONE_OPEN)
+            assert set(forge.operations()) <= {OP_LIST_ISSUES}, forge.operations()
+            assert world.result_bytes() == before
+            return
+        tag = TAG_OF_TITLE[chosen.title]
+        assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_SKIPPED.format(number=chosen.number, tag=tag))
+        closes = [call.arguments[ARG_NUMBER] for call in forge.calls_of(operation=OP_CLOSE_PR)]
+        assert closes == ([PROPERTY_PR_BASE] if seed.with_pr else []), forge.operations()
+        others = [pair for pair in write_pairs(forge=forge) if pair[0] != OP_CLOSE_PR]
+        assert others == skip_writes(number=chosen.number, tag=tag, deleted=False), forge.operations()
+        assert world.record() == held_record(tag=tag, reason=REASON_SKIPPED)
+
+    the_skip_property()
+
+
+# --- Issue #95: the refusals of approve, skip and fail (AC-2.5, AC-5.3) -----------------------------------------------
+
+NOT_UPDATE_SHAPES: Tuple[Tuple[str, Callable[..., None]], ...] = (
+    ("closed", arrange_closed_waiting),
+    ("unlabelled", arrange_unlabelled_waiting),
+    ("foreign-title", arrange_foreign_waiting),
+)
+REFUSING_STEPS: Tuple[Tuple[str, ...], ...] = (
+    approve_argv(number=TAKE_NUMBER),
+    skip_argv(number=TAKE_NUMBER),
+    fail_argv(),
+)
+#: (the step, the arrangement, the line): N not an open update issue, each shape carrying the waiting label, or none.
+REFUSAL_CASES = (
+    *(
+        pytest.param(argv, arrange, LINE_NOT_UPDATE_ISSUE.format(number=TAKE_NUMBER), id=f"{argv[0]}-{shape}")
+        for argv in REFUSING_STEPS
+        for shape, arrange in NOT_UPDATE_SHAPES
+    ),
+    pytest.param(approve_argv(), arrange_none_waiting, LINE_NONE_WAITING, id="approve-none-waits"),
+    pytest.param(skip_argv(), arrange_none_open, LINE_NONE_OPEN, id="skip-none-is-open"),
+)
+
+
+@pytest.mark.parametrize(argnames=("argv", "arrange", "line"), argvalues=REFUSAL_CASES)
+def test_operator_steps_refuse_non_update_issue(
+    argv: Tuple[str, ...],
+    arrange: Callable[..., None],
+    line: str,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-2.5, AC-5.3 (design D1): `approve N`, `skip N` and `fail N` for an N that is closed, lacks
+    `framework-update` or has a foreign title, `approve` with no issue waiting and `skip` with none open, each exit 18
+    with its line, write nothing on the forge, push nothing and leave the result file's bytes unchanged."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    arrange(world=world, forge=harness.forge)
+    before = world.result_bytes()
+    with recording_processes() as processes:
+        outcome = harness.run(argv=argv)
+    assert_outcome(outcome=outcome, code=EXIT_NO_UPDATE_ISSUE, line=line)
+    assert harness.forge.writes() == [], harness.forge.operations()
+    assert processes.pushes() == []
+    assert world.result_bytes() == before
+
+
+# --- Issue #95: mode (design D9) --------------------------------------------------------------------------------------
+
+
+def prepare_mode(*, script: ModuleType, world: World, monkeypatch: pytest.MonkeyPatch, advance: Optional[str]) -> None:
+    """The `mode` rows: `utc_stamp` fixed, the clone's own committer, and the trunk moved on to `advance`'s mode
+    after the clone when given."""
+    require(module=script, names=(NAME_UTC_STAMP, NAME_HOOKED_TIMEOUT))
+    monkeypatch.setattr(target=script, name=NAME_UTC_STAMP, value=fixed_stamp)
+    world.configure_identity()
+    if advance is not None:
+        world.advance_trunk(mode=advance)
+
+
+def worktree_adds(*, processes: ProcessRecord) -> List[List[str]]:
+    """The arguments after `add` of each `git worktree add` run."""
+    adds: List[List[str]] = []
+    for run in processes.runs:
+        if is_git(argv=run.argv) and GIT_WORKTREE in run.argv:
+            index = run.argv.index(GIT_WORKTREE)
+            if run.argv[index + 1 : index + 2] == [GIT_ADD]:
+                adds.append(run.argv[index + 2 :])
+    return adds
+
+
+def the_worktree(*, processes: ProcessRecord, tip: str) -> Path:
+    """Design D9 step 3: the step's one `git worktree add --detach <dir>/worktree <T>`, at the trunk's tip T."""
+    adds = worktree_adds(processes=processes)
+    assert len(adds) == 1, f"the step added {len(adds)} worktrees: {adds}"
+    assert DETACH_OPTION in adds[0], f"the worktree is not detached: {adds[0]}"
+    positional = [part for part in adds[0] if not part.startswith(OPTION_MARK)]
+    assert len(positional) == 2, f"no path and commit in {adds[0]}"
+    assert positional[1] == tip, f"the worktree is at {positional[1]}, not the trunk's tip {tip}"
+    return Path(positional[0])
+
+
+def assert_no_worktree_left(*, world: World, worktree: Path, branches: Sequence[str]) -> None:
+    """AC-3.1, AC-3.3: the clone's worktree list back to the clone alone, the directory gone, no local branch made."""
+    assert world.worktrees() == [world.project.resolve()], world.worktrees()
+    assert not worktree.exists(), f"{worktree} is left behind"
+    assert world.local_branches() == list(branches), world.local_branches()
+
+
+def assert_hooked_git(*, script: ModuleType, processes: ProcessRecord, worktree: Path, branch: str) -> None:
+    """Design D9 step 5: one commit and one push, in the worktree, never `--no-verify`, each bounded by
+    `HOOKED_GIT_TIMEOUT_SECONDS`; the push leased on the branch's absence, never forced."""
+    bound = getattr(script, NAME_HOOKED_TIMEOUT)
+    gits = [run for run in processes.runs if is_git(argv=run.argv)]
+    commits = [run for run in gits if GIT_COMMIT in run.argv]
+    pushes = [run for run in gits if GIT_PUSH in run.argv]
+    assert len(commits) == 1, [run.argv for run in gits]
+    assert len(pushes) == 1, [run.argv for run in gits]
+    for run in (*commits, *pushes):
+        assert NO_VERIFY not in run.argv, f"the project's hooks are skipped: {run.argv}"
+        assert run.kwargs.get(KWARG_TIMEOUT) == bound, f"{run.argv}: timeout {run.kwargs.get(KWARG_TIMEOUT)!r}"
+        assert Path(str(run.kwargs.get(KWARG_CWD))).resolve() == worktree.resolve(), run.kwargs.get(KWARG_CWD)
+    push = pushes[0].argv
+    assert f"{LEASE_PREFIX}{HEADS_PREFIX}{branch}:" in push, push
+    assert push[-1].endswith(f":{HEADS_PREFIX}{branch}"), push
+    assert_leased(pushes=[push])
+
+
+def assert_settings_pr(*, forge: FakeForge, branch: str, mode: str) -> None:
+    """AC-3.1: the one write: the settings PR of the branch against `delivery.trunk`, its title and body."""
+    expected = {
+        ARG_HEAD: branch,
+        ARG_BASE: TRUNK_BRANCH,
+        ARG_TITLE: SETTINGS_SUBJECT.format(mode=mode),
+        ARG_BODY: SETTINGS_PR_BODY.format(mode=mode),
+    }
+    assert write_pairs(forge=forge) == [(OP_CREATE_PR, expected)], forge.operations()
+
+
+def expected_settings(*, script: ModuleType, world: World, base: str, mode: str) -> bytes:
+    """`config/framework.json` at `base` with `update.mode` set by `framework_settings.set_value` itself, in a scratch
+    directory (it runs no git)."""
+    settings_module = script.framework_settings
+    require(module=settings_module, names=(NAME_SET_VALUE,))
+    scratch = world.base / EXPECTED_SETTINGS_DIR_NAME
+    write_bytes(path=scratch / PROJECT_FILE, data=world.remote_blob(commit=base, path=PROJECT_FILE))
+    settings_module.set_value(root=scratch, key=KEY_UPDATE_MODE, text=mode)
+    return (scratch / PROJECT_FILE).read_bytes()
+
+
+def assert_settings_commit(*, script: ModuleType, world: World, branch: str, mode: str, base: str) -> None:
+    """AC-3.1: the branch on the remote holds one commit on the trunk's tip, `Set update.mode to <m>`, changing
+    `config/framework.json` alone into the bytes `set_value` writes."""
+    tip = world.remote_tip(branch=branch)
+    assert tip is not None, f"the remote has no branch {branch}"
+    assert world.remote_git(args=["rev-parse", f"{tip}^"]) == base, "the settings commit is not on the trunk's tip"
+    changed = world.remote_git(args=["diff-tree", "--no-commit-id", "--name-only", "-r", tip]).splitlines()
+    assert changed == [PROJECT_FILE.as_posix()], changed
+    assert world.remote_git(args=["log", "-1", "--format=%s", tip]) == SETTINGS_SUBJECT.format(mode=mode)
+    expected = expected_settings(script=script, world=world, base=base, mode=mode)
+    assert world.remote_blob(commit=tip, path=PROJECT_FILE) == expected
+
+
+def assert_mode_already(
+    *, outcome: Outcome, world: World, forge: FakeForge, processes: ProcessRecord, mode: str
+) -> None:
+    """AC-3.2: the already line; no worktree, no commit, no push, no PR."""
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_MODE_ALREADY.format(mode=mode))
+    assert forge.writes() == [], forge.operations()
+    assert worktree_adds(processes=processes) == [], "the mode already set added a worktree"
+    assert processes.pushes() == [], processes.pushes()
+    assert world.remote_tip(branch=settings_branch(mode=mode)) is None
+    assert world.worktrees() == [world.project.resolve()], world.worktrees()
+
+
+class PullRequestWatch:
+    """Design D9 steps 5 and 6: at the PR create, the head branch's tip on the remote (the push precedes the PR)."""
+
+    def __init__(self, *, world: World) -> None:
+        self.world = world
+        self.tips: List[Optional[str]] = []
+
+    def __call__(self, *, head: str) -> None:
+        self.tips.append(self.world.remote_tip(branch=head))
+
+
+@dataclass(frozen=True)
+class ModeCase:
+    """AC-3.1, AC-3.2: the mode asked for, whether a settings PR opens, and the trunk's mode after the clone when the
+    trunk moved on (the world's trunk is `auto`, its working tree `off`)."""
+
+    mode: str
+    opens: bool
+    advance: Optional[str] = None
+
+
+MODE_STEP_CASES = (
+    pytest.param(ModeCase(mode=MODE_ASK, opens=True), id="ask-opens-a-pr"),
+    pytest.param(ModeCase(mode=MODE_OFF, opens=True), id="off-opens-a-pr-though-the-working-tree-is-off"),
+    pytest.param(ModeCase(mode=MODE_AUTO, opens=False), id="auto-is-already-set"),
+    pytest.param(ModeCase(mode=MODE_ASK, opens=False, advance=MODE_ASK), id="ask-already-after-the-trunk-moved"),
+    pytest.param(ModeCase(mode=MODE_AUTO, opens=True, advance=MODE_ASK), id="auto-opens-after-the-trunk-moved"),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=MODE_STEP_CASES)
+def test_mode_opens_settings_pr_from_detached_worktree(
+    case: ModeCase,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-3.1, AC-3.2 (design D9): with `update.mode` at the trunk, after the step's own fetch, other than
+    `<m>`, `mode <m>` checks the trunk's tip out in a detached worktree outside the clone, commits the file
+    `set_value` writes there, pushes it to `settings-update-mode-<m>-<stamp>` on the branch's absence with the hooks
+    run, opens its PR against the trunk once pushed, removes the worktree and leaves the trunk and the local branches
+    as they were; with `<m>` already set it does nothing; a mode outside the three is a usage error."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=case.advance)
+    forge = harness.forge
+    watch = PullRequestWatch(world=world)
+    forge.on_create_pr = watch
+    branches = world.local_branches()
+    branch = settings_branch(mode=case.mode)
+    with recording_processes() as processes:
+        outcome = harness.run(argv=mode_argv(mode=case.mode))
+    if not case.opens:
+        assert_mode_already(outcome=outcome, world=world, forge=forge, processes=processes, mode=case.mode)
+        assert_silent(outcome=harness.run(argv=mode_argv(mode=UNKNOWN_MODE)), code=EXIT_USAGE)
+        return
+    line = LINE_MODE_PR.format(number=SETTINGS_PR_NUMBER, mode=case.mode, branch=branch)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+    worktree = the_worktree(processes=processes, tip=world.trunk_tip)
+    assert world.project.resolve() not in worktree.resolve().parents, f"the worktree {worktree} is inside the clone"
+    assert_hooked_git(script=script, processes=processes, worktree=worktree, branch=branch)
+    assert_settings_pr(forge=forge, branch=branch, mode=case.mode)
+    assert watch.tips == [world.remote_tip(branch=branch)], f"the PR was opened before the push: {watch.tips}"
+    assert_settings_commit(script=script, world=world, branch=branch, mode=case.mode, base=world.trunk_tip)
+    assert world.remote_tip(branch=TRUNK_BRANCH) == world.trunk_tip, "the trunk moved"
+    assert_no_worktree_left(world=world, worktree=worktree, branches=branches)
+
+
+class SetValueRefusal:
+    """Design D9 step 4 failing: `framework_settings.set_value` raises the module's `SettingsError`; each root it was
+    given is recorded."""
+
+    def __init__(self, *, error_type: Callable[..., BaseException]) -> None:
+        self.error_type = error_type
+        self.roots: List[Path] = []
+
+    def __call__(self, *, root: Path, key: str, text: str) -> Path:
+        self.roots.append(Path(root))
+        raise self.error_type(message=SET_VALUE_FAILURE)
+
+
+def install_set_value_refusal(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> SetValueRefusal:
+    settings_module = script.framework_settings
+    require(module=settings_module, names=(NAME_SET_VALUE, NAME_SETTINGS_ERROR))
+    refusal = SetValueRefusal(error_type=settings_module.SettingsError)
+    monkeypatch.setattr(target=settings_module, name=NAME_SET_VALUE, value=refusal)
+    return refusal
+
+
+class DirectoryRefusal:
+    """Design D9 step 3 failing: `tempfile.TemporaryDirectory` raises `OSError` with `DIRECTORY_FAILURE`; each call is
+    recorded."""
+
+    def __init__(self) -> None:
+        self.calls: List[Dict[str, Any]] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> None:
+        self.calls.append(dict(kwargs))
+        raise OSError(DIRECTORY_FAILURE)
+
+
+def install_directory_refusal(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> DirectoryRefusal:
+    """The refusal in place of `TemporaryDirectory` of the script's `tempfile`, until the test ends."""
+    require(module=script, names=(NAME_TEMPFILE,))
+    refusal = DirectoryRefusal()
+    monkeypatch.setattr(target=script.tempfile, name=NAME_TEMPORARY_DIRECTORY, value=refusal)
+    return refusal
+
+
+def is_worktree_command(*, argv: Sequence[str], command: str) -> bool:
+    """Whether `argv` is `git ... worktree <command> ...`."""
+    if not is_git(argv=argv) or GIT_WORKTREE not in argv:
+        return False
+    index = list(argv).index(GIT_WORKTREE)
+    return list(argv[index + 1 : index + 2]) == [command]
+
+
+def answer_worktree_remove_refused(*, argv: List[str]) -> Optional[Answer]:
+    """Design D9 step 7 failing: `git worktree remove` exits 1 with `REMOVE_FAILURE` on standard error; every other
+    call runs."""
+    if is_worktree_command(argv=argv, command=GIT_REMOVE):
+        return Answer(returncode=FAILURE_EXIT, stderr=REMOVE_FAILURE.encode(encoding=TEXT_ENCODING))
+    return None
+
+
+@dataclass(frozen=True)
+class ModeFailure:
+    """AC-3.3: what one failure row of `mode` put in place: the `set_value` refusal, the temporary directory's refusal
+    and the recorder's answer."""
+
+    refusal: Optional[SetValueRefusal] = None
+    directories: Optional[DirectoryRefusal] = None
+    answer: Callable[..., Optional[Answer]] = answer_nothing
+
+
+def arrange_mode_failure(
+    *, failure: str, script: ModuleType, world: World, forge: FakeForge, monkeypatch: pytest.MonkeyPatch, branch: str
+) -> ModeFailure:
+    """The failure of one row: a branch of the settings branch's name pushed first; the fake's PR create failing; the
+    temporary directory refused; `set_value` refusing, and with it `git worktree remove` failing."""
+    if failure == MODE_FAILURE_PREPUSHED:
+        world.push_branch(commit=world.trunk_base, branch=branch)
+        return ModeFailure()
+    if failure == MODE_FAILURE_PR_CREATE:
+        forge.failing.add(OP_CREATE_PR)
+        return ModeFailure()
+    if failure == MODE_FAILURE_DIRECTORY:
+        return ModeFailure(directories=install_directory_refusal(script=script, monkeypatch=monkeypatch))
+    refusal = install_set_value_refusal(script=script, monkeypatch=monkeypatch)
+    answer = answer_worktree_remove_refused if failure == MODE_FAILURE_REMOVE else answer_nothing
+    return ModeFailure(refusal=refusal, answer=answer)
+
+
+def assert_no_settings_directory(
+    *,
+    world: World,
+    forge: FakeForge,
+    processes: ProcessRecord,
+    refusal: DirectoryRefusal,
+    outcome: Outcome,
+    branch: str,
+    branches: Sequence[str],
+) -> None:
+    """AC-3.3, design D9 step 3: the temporary directory refused once, its error on standard error; no worktree, no
+    commit, no push, no PR and no local branch."""
+    assert len(refusal.calls) == 1, refusal.calls
+    assert DIRECTORY_FAILURE in outcome.err, outcome.err
+    assert worktree_adds(processes=processes) == [], worktree_adds(processes=processes)
+    commits = [run.argv for run in processes.runs if is_git(argv=run.argv) and GIT_COMMIT in run.argv]
+    assert commits == [], commits
+    assert processes.pushes() == [], processes.pushes()
+    assert forge.writes() == [], forge.operations()
+    assert world.worktrees() == [world.project.resolve()], world.worktrees()
+    assert world.local_branches() == list(branches), world.local_branches()
+    assert world.remote_tip(branch=branch) is None
+
+
+def assert_branch_left_named(
+    *, script: ModuleType, world: World, forge: FakeForge, processes: ProcessRecord, outcome: Outcome, branch: str
+) -> None:
+    """AC-3.3, design § Operability: the push accepted, then the PR create failed: the settings commit stays on the
+    remote branch, no PR is open, and standard error carries the create's error and names the branch left there."""
+    assert len(processes.pushes()) == 1, processes.pushes()
+    assert_settings_commit(script=script, world=world, branch=branch, mode=MODE_ASK, base=world.trunk_tip)
+    heads = [call.arguments[ARG_HEAD] for call in forge.calls_of(operation=OP_CREATE_PR)]
+    assert heads == [branch], forge.operations()
+    assert forge.open_prs == {}, forge.open_prs
+    assert f"{SIMULATED_FAILURE} {OP_CREATE_PR}" in outcome.err, outcome.err
+    assert BRANCH_LEFT_LINE.format(branch=branch, remote=REMOTE_ORIGIN) in outcome.err, outcome.err
+
+
+def assert_cleanup_failure_logged(
+    *, caplog: pytest.LogCaptureFixture, world: World, processes: ProcessRecord, worktree: Path
+) -> None:
+    """AC-3.3, design D9 step 7: the one `git worktree remove` of the worktree, from the clone, failed; that failure is
+    logged as a warning, and the error `main` logs is still the step's own (`set_value`'s), not the clean-up's."""
+    removes = [run for run in processes.runs if is_worktree_command(argv=run.argv, command=GIT_REMOVE)]
+    assert [Path(run.argv[-1]) for run in removes] == [worktree], [run.argv for run in removes]
+    assert Path(str(removes[0].kwargs.get(KWARG_CWD))).resolve() == world.project.resolve(), removes[0].kwargs
+    warnings = [record.getMessage() for record in caplog.records if record.levelno == logging.WARNING]
+    errors = [record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR]
+    assert any(REMOVE_FAILURE in message for message in warnings), warnings
+    assert any(SET_VALUE_FAILURE in message for message in errors), errors
+    assert not any(REMOVE_FAILURE in message for message in errors), errors
+
+
+MODE_FAILURE_CASES = (
+    pytest.param(MODE_FAILURE_PREPUSHED, id="a-branch-of-that-name-pushed-first"),
+    pytest.param(MODE_FAILURE_SET_VALUE, id="set-value-refuses"),
+    pytest.param(MODE_FAILURE_PR_CREATE, id="the-pr-create-fails-after-the-push"),
+    pytest.param(MODE_FAILURE_DIRECTORY, id="the-temporary-directory-cannot-be-made"),
+    pytest.param(MODE_FAILURE_REMOVE, id="worktree-remove-fails-after-set-value-refuses"),
+)
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=MODE_FAILURE_CASES)
+def test_mode_failure_leaves_no_worktree(
+    failure: str,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-3.3 (design D9, § Operability): a branch of the settings branch's name pushed first (the stamp
+    fixed) refuses the leased push, a failing `set_value` stops before it, a failing PR create follows an accepted
+    push, and a refused temporary directory stops before any worktree; each time `mode` exits 1, opens no PR, removes
+    its worktree and leaves the trunk, that branch's commit and the local branches as they were. A failed PR create
+    names the branch it left on the remote; a failing `git worktree remove` after the `set_value` refusal is logged and
+    leaves the step's own error, the directory still deleted and the worktree pruned."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    prepare_mode(script=script, world=world, monkeypatch=monkeypatch, advance=None)
+    branch = settings_branch(mode=MODE_ASK)
+    arranged = arrange_mode_failure(
+        failure=failure, script=script, world=world, forge=harness.forge, monkeypatch=monkeypatch, branch=branch
+    )
+    branches = world.local_branches()
+    with recording_processes(answer=arranged.answer) as processes:
+        outcome = harness.run(argv=mode_argv(mode=MODE_ASK))
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+    assert world.remote_tip(branch=TRUNK_BRANCH) == world.trunk_tip, "the trunk moved"
+    if arranged.directories is not None:
+        assert_no_settings_directory(
+            world=world,
+            forge=harness.forge,
+            processes=processes,
+            refusal=arranged.directories,
+            outcome=outcome,
+            branch=branch,
+            branches=branches,
+        )
+        return
+    worktree = the_worktree(processes=processes, tip=world.trunk_tip)
+    assert_no_worktree_left(world=world, worktree=worktree, branches=branches)
+    if failure == MODE_FAILURE_PR_CREATE:
+        assert_branch_left_named(
+            script=script, world=world, forge=harness.forge, processes=processes, outcome=outcome, branch=branch
+        )
+        return
+    assert OP_CREATE_PR not in harness.forge.operations(), harness.forge.operations()
+    if arranged.refusal is None:
+        assert world.remote_tip(branch=branch) == world.trunk_base, "the branch pushed first moved"
+        return
+    assert [root.resolve() for root in arranged.refusal.roots] == [worktree.resolve()], arranged.refusal.roots
+    assert SET_VALUE_FAILURE in outcome.err, outcome.err
+    assert processes.pushes() == [], processes.pushes()
+    assert world.remote_tip(branch=branch) is None
+    if failure == MODE_FAILURE_REMOVE:
+        assert_cleanup_failure_logged(caplog=caplog, world=world, processes=processes, worktree=worktree)
+
+
+# --- Issue #95: hold and release (design D7) --------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class HoldCase:
+    """AC-3.4: the forge before `hold`, the hold its line names, the one write after the label creates (None: no
+    write at all), and the world."""
+
+    arrange: Callable[..., None]
+    number: int
+    write: Optional[Tuple[str, Mapping[str, object]]] = None
+    spec: WorldSpec = DEFAULT_SPEC
+
+
+HOLD_CASES = (
+    pytest.param(HoldCase(arrange=arrange_hold, number=HOLD_NUMBER), id="a-hold-is-on"),
+    pytest.param(HoldCase(arrange=arrange_two_holds, number=HOLD_NUMBER), id="two-holds-are-on-the-lowest-named"),
+    pytest.param(
+        HoldCase(
+            arrange=arrange_update_issues_to_hold,
+            number=TAKE_NUMBER,
+            write=(OP_ADD_LABEL, MappingProxyType({ARG_NUMBER: TAKE_NUMBER, ARG_LABEL: LABEL_HOLD})),
+        ),
+        id="the-lowest-open-update-issue-labelled",
+    ),
+    pytest.param(
+        HoldCase(
+            arrange=arrange_none_open,
+            number=FIRST_CREATED_NUMBER,
+            write=(
+                OP_CREATE_ISSUE,
+                MappingProxyType({ARG_TITLE: HOLD_ISSUE_TITLE, ARG_BODY: HOLD_BODY, ARG_LABELS: (LABEL_HOLD,)}),
+            ),
+            spec=OFF_SPEC,
+        ),
+        id="no-open-update-issue-the-hold-issue-created-in-mode-off",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=HOLD_CASES)
+def test_hold_labels_update_issue_or_creates_hold_issue(
+    case: HoldCase,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-3.4, AC-3.6 (design D7): with a hold on, `hold` names the lowest and writes nothing; else it
+    creates the four labels, then labels the lowest open update issue `framework-update-hold`, or, with none open,
+    creates `Framework updates held` labelled the hold label alone with the hold body (the text
+    `test_hold_issue_body_is_allowed` proves the filing gate allows); in every mode, and no record."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=case.spec,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    forge = harness.forge
+    case.arrange(world=world, forge=forge)
+    before = world.result_bytes()
+    outcome = harness.run(argv=HOLD_ARGV)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_HOLD_CHECK_HELD.format(number=case.number))
+    assert world.result_bytes() == before, "hold wrote a record"
+    if case.write is None:
+        assert forge.writes() == [], forge.operations()
+        return
+    pairs = write_pairs(forge=forge)
+    creates = [pair for pair in pairs if pair[0] == OP_CREATE_LABEL]
+    assert {pair[1][ARG_NAME] for pair in creates} == ALL_LABELS, forge.operations()
+    assert pairs[len(creates) :] == [(case.write[0], dict(case.write[1]))], forge.operations()
+
+
+def release_writes(*, forge: FakeForge) -> List[Tuple[str, int, str]]:
+    """The writes of `release`, by operation, issue and label, in a fixed order."""
+    return sorted(
+        (call.operation, int(call.arguments[ARG_NUMBER]), str(call.arguments.get(ARG_LABEL, NO_OUTPUT)))
+        for call in forge.writes()
+    )
+
+
+def expected_release_writes(*, held: Sequence[LabelledIssue]) -> List[Tuple[str, int, str]]:
+    """AC-3.5: each open hold issue closed, each other open issue carrying the hold label unlabelled."""
+    return sorted(
+        (OP_CLOSE, issue.number, NO_OUTPUT)
+        if issue.title == HOLD_ISSUE_TITLE
+        else (OP_REMOVE_LABEL, issue.number, LABEL_HOLD)
+        for issue in held
+    )
+
+
+def test_release_closes_hold_issues_and_unlabels_others(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-3.5, AC-3.6 (property): over any set of issues, `release` closes exactly the open ones titled
+    `Framework updates held` and carrying the hold label, removes only the hold label from every other open issue
+    carrying it, touches no closed issue and writes no record; with none carrying it, `no hold`."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    before = world.result_bytes()
+
+    @hypothesis.settings(max_examples=GIT_PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(issues=hold_label_sets())
+    def the_release_property(issues: Tuple[LabelledIssue, ...]) -> None:
+        forge = harness.new_forge()
+        seed_labelled(forge=forge, issues=issues)
+        held = [issue for issue in issues if issue.state == ISSUE_OPEN and LABEL_HOLD in issue.labels]
+        outcome = harness.run(argv=RELEASE_ARGV)
+        assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_RELEASED if held else LINE_NO_HOLD)
+        assert release_writes(forge=forge) == expected_release_writes(held=held), forge.operations()
+        kept = [issue for issue in held if issue.title != HOLD_ISSUE_TITLE]
+        for issue in kept:
+            assert forge.issues[issue.number].labels == [label for label in issue.labels if label != LABEL_HOLD]
+        assert world.result_bytes() == before
+
+    the_release_property()
+
+
+# --- Issue #95: status (design D8) ------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class StatusCase:
+    """AC-3.7: one situation of `status`: the trunk's mode the line names, the forge, the record in the result file
+    (None: no file), the holds and the update issue the line names, the world, and the trunk's mode after the clone
+    when the trunk moved on."""
+
+    mode: str
+    arrange: Callable[..., None] = arrange_nothing
+    record: Optional[Mapping[str, object]] = None
+    holds: Tuple[int, ...] = ()
+    issue: Optional[str] = None
+    spec: WorldSpec = DEFAULT_SPEC
+    advance: Optional[str] = None
+
+
+READY_UNCLAIMED = status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_READY, claimed=False)
+STATUS_CASES = (
+    pytest.param(StatusCase(mode=MODE_AUTO), id="nothing-at-all"),
+    pytest.param(
+        StatusCase(
+            mode=MODE_ASK,
+            spec=ASK_SPEC,
+            arrange=arrange_take_waiting,
+            record=in_progress_record(tag=TARGET_TAG, number=TAKE_NUMBER, waiting=True),
+            issue=status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_WAITING, claimed=False),
+        ),
+        id="waiting-for-approval-unclaimed",
+    ),
+    pytest.param(
+        StatusCase(
+            mode=MODE_AUTO,
+            arrange=arrange_take_needs_operator,
+            record=in_progress_record(tag=TARGET_TAG, number=TAKE_NUMBER, waiting=False),
+            issue=status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_NEEDS_OPERATOR, claimed=False),
+        ),
+        id="needs-the-operator",
+    ),
+    pytest.param(
+        StatusCase(
+            mode=MODE_AUTO,
+            arrange=arrange_take_both_labels,
+            issue=status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_BOTH_OPERATOR_LABELS, claimed=False),
+        ),
+        id="waiting-for-approval-and-needs-the-operator",
+    ),
+    pytest.param(
+        StatusCase(
+            mode=MODE_AUTO,
+            arrange=arrange_status_ready_claimed,
+            record=available_record(),
+            issue=status_issue(number=TAKE_NUMBER, tag=TARGET_TAG, labels=STATUS_READY, claimed=True),
+        ),
+        id="ready-and-claimed",
+    ),
+    pytest.param(
+        StatusCase(
+            mode=MODE_AUTO,
+            arrange=arrange_two_holds,
+            record=held_record(tag=TARGET_TAG, reason=REASON_SKIPPED),
+            holds=(HOLD_NUMBER, SECOND_HOLD_NUMBER),
+        ),
+        id="two-holds-and-a-skipped-record",
+    ),
+    pytest.param(
+        StatusCase(mode=MODE_OFF, spec=OFF_SPEC, arrange=arrange_take, record=current_record(), issue=READY_UNCLAIMED),
+        id="mode-off-at-the-trunk",
+    ),
+    pytest.param(StatusCase(mode=MODE_ASK, advance=MODE_ASK, record=cooldown_record()), id="the-trunk-moved-to-ask"),
+    pytest.param(
+        StatusCase(
+            mode=MODE_AUTO,
+            arrange=arrange_held_update_issue,
+            record=in_progress_record(tag=TARGET_TAG, number=TAKE_NUMBER, waiting=False),
+            holds=(TAKE_NUMBER,),
+            issue=READY_UNCLAIMED,
+        ),
+        id="the-update-issue-carries-the-hold",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=STATUS_CASES)
+def test_status_line(
+    case: StatusCase,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-3.7 (design D8): `status` prints one line naming `update.mode` at the trunk after its own fetch,
+    every open issue carrying the hold label, the lowest open update issue with its tag, its label and whether a
+    live claim holds it, and this clone's record; it writes nothing on the forge or in the result file."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=case.spec,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    world.write_record(record=case.record)
+    if case.advance is not None:
+        world.advance_trunk(mode=case.advance)
+    case.arrange(world=world, forge=harness.forge)
+    before = world.result_bytes()
+    with recording_processes() as processes:
+        outcome = harness.run(argv=STATUS_ARGV)
+    line = status_line(mode=case.mode, holds=case.holds, issue=case.issue, record=case.record)
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+    assert harness.forge.writes() == [], harness.forge.operations()
+    assert world.result_bytes() == before
+    assert processes.pushes() == []
+
+
+# --- Issue #95: fail, take's new refusal, labels (design D6) ----------------------------------------------------------
+
+
+def assert_fail_comment(*, body: str) -> None:
+    """AC-5.3: the opening sentence, the reason alone in a fence longer than its longest backtick run, then the two
+    answers; no line opens with `/`."""
+    assert body.startswith(FAIL_OPENING.format(tag=TARGET_TAG)), body
+    assert fenced_position(body=body, message=FAIL_REASON) > 0, f"the reason is not fenced alone: {body}"
+    closing = FAIL_CLOSING.format(number=TAKE_NUMBER, branch=TARGET_BRANCH)
+    assert body.rstrip(LINE_FEED).endswith(closing), body
+    assert not any(line.startswith(QUICK_ACTION_PREFIX) for line in body.splitlines()), body
+
+
+@pytest.mark.parametrize(argnames="host", argvalues=(pytest.param(None, id="no-host"), pytest.param(HOST, id="a-host")))
+def test_fail_marks_comments_then_releases(
+    host: Optional[str],
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-5.3 (design D6): `fail N --run-id R [--host H] --reason TEXT` creates the four labels, then adds
+    `framework-update-needs-operator` to N, then comments the reason fenced, then releases the claim with R and H;
+    N stays open, the branch stays, no record is written; `--reason` is required."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    forge = harness.forge
+    arrange_take(world=world, forge=forge)
+    forge.claims[TAKE_NUMBER] = RUN_ID
+    world.push_branch(commit=world.trunk_tip)
+    before = world.result_bytes()
+    with recording_processes() as processes:
+        outcome = harness.run(argv=fail_argv(host=host))
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_NEEDS_OPERATOR.format(number=TAKE_NUMBER))
+    writes = forge.writes()
+    expected_operations = [*([OP_CREATE_LABEL] * len(ALL_LABELS)), OP_ADD_LABEL, OP_COMMENT, OP_RELEASE]
+    assert [call.operation for call in writes] == expected_operations, forge.operations()
+    assert {call.arguments[ARG_NAME] for call in writes[: len(ALL_LABELS)]} == ALL_LABELS
+    labelled, commented, released = writes[len(ALL_LABELS) :]
+    assert dict(labelled.arguments) == {ARG_NUMBER: TAKE_NUMBER, ARG_LABEL: LABEL_NEEDS_OPERATOR}
+    assert commented.arguments[ARG_NUMBER] == TAKE_NUMBER
+    assert_fail_comment(body=str(commented.arguments[ARG_BODY]))
+    assert dict(released.arguments) == {ARG_NUMBER: TAKE_NUMBER, ARG_RUN_ID: RUN_ID, ARG_HOST: host}
+    assert forge.issues[TAKE_NUMBER].state == ISSUE_OPEN
+    assert processes.pushes() == []
+    assert world.remote_tip() == world.trunk_tip, "fail touched the branch"
+    assert world.result_bytes() == before, "fail wrote a record"
+    without_reason = (CMD_FAIL, str(TAKE_NUMBER), OPTION_RUN_ID, RUN_ID)
+    assert_silent(outcome=harness.run(argv=without_reason), code=EXIT_USAGE)
+
+
+TAKE_OPERATOR_CASES = (
+    pytest.param(
+        arrange_take_needs_operator, LINE_WAITING_OPERATOR.format(number=TAKE_NUMBER), id="needs-the-operator"
+    ),
+    pytest.param(arrange_take_both_labels, LINE_WAITING.format(number=TAKE_NUMBER), id="both-labels-the-waiting-line"),
+    pytest.param(arrange_take_waiting, LINE_WAITING.format(number=TAKE_NUMBER), id="waiting-alone-as-before"),
+)
+
+
+@pytest.mark.parametrize(argnames=("arrange", "line"), argvalues=TAKE_OPERATOR_CASES)
+def test_take_refuses_needs_operator(
+    arrange: Callable[..., None],
+    line: str,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-5.4 (design D6): an update issue carrying `framework-update-needs-operator` is not taken: 17 with
+    its line after the issue read alone, nothing claimed, pushed or recorded; the waiting label keeps its line, also
+    beside the needs-operator label (UB-3)."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    arrange(world=world, forge=harness.forge)
+    before = world.result_bytes()
+    with recording_processes() as processes:
+        outcome = harness.run(argv=TAKE_ARGV)
+    assert_outcome(outcome=outcome, code=EXIT_WAITING, line=line)
+    assert harness.forge.operations() == [OP_READ_ISSUE], harness.forge.operations()
+    assert processes.pushes() == []
+    assert world.remote_tip() is None
+    assert world.result_bytes() == before
+
+
+def test_labels_creates_four(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 AC-5.5 (design D6): `labels` sends one create per label of the four, the needs-operator label's
+    with six hexadecimal digits and its description, and exits 0 whether the forge lacks them or holds them all."""
+    _, _, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    for existing in (frozenset(), ALL_LABELS):
+        forge = harness.new_forge()
+        forge.labels.update(existing)
+        assert_outcome(outcome=harness.run(argv=LABELS_ARGV), code=EXIT_DONE, line=LINE_LABELS)
+        creates = forge.calls_of(operation=OP_CREATE_LABEL)
+        assert sorted(call.arguments[ARG_NAME] for call in creates) == sorted(ALL_LABELS), forge.operations()
+        assert forge.writes() == creates, forge.operations()
+        needs = [call for call in creates if call.arguments[ARG_NAME] == LABEL_NEEDS_OPERATOR]
+        assert needs[0].arguments[ARG_DESCRIPTION] == NEEDS_OPERATOR_DESCRIPTION, needs
+        assert COLOUR_RE.fullmatch(string=str(needs[0].arguments[ARG_COLOR])) is not None, needs
+
+
+# --- Issue #95: the lock (AC-2.6) and no comment read (UB-7) ----------------------------------------------------------
+
+#: AC-8.2, issue #95 AC-2.6: the steps that take the lock, each with an arrangement it would act on.
+BUSY_STEPS: Tuple[Tuple[Tuple[str, ...], Callable[..., None]], ...] = (
+    (FILE_ARGV, arrange_take),
+    (TAKE_ARGV, arrange_take),
+    (approve_argv(number=TAKE_NUMBER), arrange_take_waiting),
+    (skip_argv(number=TAKE_NUMBER), arrange_take),
+)
+#: Issue #95 AC-2.6 (design D10): the verbs that take no lock, each with its arrangement and its line.
+LOCK_FREE_STEPS: Tuple[Tuple[Tuple[str, ...], Callable[..., None], str], ...] = (
+    (fail_argv(), arrange_take, LINE_NEEDS_OPERATOR.format(number=TAKE_NUMBER)),
+    (HOLD_ARGV, arrange_take, LINE_HOLD_CHECK_HELD.format(number=TAKE_NUMBER)),
+    (RELEASE_ARGV, arrange_nothing, LINE_NO_HOLD),
+    (STATUS_ARGV, arrange_take, status_line(mode=MODE_AUTO, issue=READY_UNCLAIMED, record=available_record())),
+    (mode_argv(mode=MODE_AUTO), arrange_nothing, LINE_MODE_ALREADY.format(mode=MODE_AUTO)),
+)
+#: UB-7: every verb once, each with an arrangement under which it exits 0, in an order one world allows.
+INTERFACE_STEPS: Tuple[Tuple[Tuple[str, ...], Callable[..., None]], ...] = (
+    (FILE_ARGV, arrange_nothing),
+    (TAKE_ARGV, arrange_take),
+    (HOLD_CHECK_ARGV, arrange_nothing),
+    (LABELS_ARGV, arrange_nothing),
+    (STATUS_ARGV, arrange_take),
+    (approve_argv(number=TAKE_NUMBER), arrange_take_waiting),
+    (HOLD_ARGV, arrange_take),
+    (RELEASE_ARGV, arrange_hold),
+    (mode_argv(mode=MODE_AUTO), arrange_nothing),
+    (fail_argv(), arrange_take),
+    (skip_argv(number=TAKE_NUMBER), arrange_take),
+)
+
+
+def public_operations(*, cls: type) -> FrozenSet[str]:
+    """The public functions of a forge class: its operations."""
+    return frozenset(
+        name for name, member in inspect.getmembers(cls) if not name.startswith("_") and inspect.isfunction(member)
+    )
+
+
+def run_interface_only(*, harness: Harness, argv: Sequence[str]) -> Outcome:
+    """`argv` run on `FakeForge`, which holds the forge interface alone: an operation outside it is a failure."""
+    try:
+        return harness.run(argv=argv)
+    except AttributeError as missing:
+        raise AssertionError(f"{argv[0]} calls an operation outside the forge interface: {missing} (UB-7)") from None
+
+
+def test_no_verb_reads_comments(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #95 UB-7 (design D2): the forge interface is #93's twelve operations and D2's four, none of which reads a
+    comment, and neither forge class adds one; every verb runs to exit 0 on `FakeForge` calling only those."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    require(module=script, names=CLASS_NAMES)
+    assert public_operations(cls=script.UpdateForge) == FORGE_OPERATIONS
+    for name in (NAME_GITHUB_FORGE, NAME_GITLAB_FORGE):
+        extra = public_operations(cls=getattr(script, name)) - FORGE_OPERATIONS
+        assert not extra, f"{name} adds the operations {sorted(extra)} (UB-7)"
+    assert {argv[0] for argv, _ in INTERFACE_STEPS} == set(ALL_VERBS)
+    for argv, arrange in INTERFACE_STEPS:
+        forge = harness.new_forge()
+        arrange(world=world, forge=forge)
+        outcome = run_interface_only(harness=harness, argv=argv)
+        assert outcome.code == EXIT_DONE, f"{argv[0]} exited {outcome.code!r}: {outcome.out}{outcome.err}"
+        assert set(forge.operations()) <= FORGE_OPERATIONS, forge.operations()

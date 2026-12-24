@@ -1,0 +1,45 @@
+# mutant: StatusStep._issue_text names only the first operator label the update issue carries (list(issue.operator_labels)[:1]), so an issue carrying both the waiting and the needs-operator label reads 'waiting for approval' alone (AC-3.7 'each of the waiting and needs-operator labels it carries'; M8 restored first)
+# command: python scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k waiting-for-approval-and-needs-the-operator
+# git diff --no-index <rework-1 script> <mutant script> while the mutant was applied:
+diff --git a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig b/src/payload/scripts/framework_update_issue.py
+index 53e6de8..6c06ae5 100644
+--- a/D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-95-verify-02/framework_update_issue.py.orig	
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -2069,7 +2069,7 @@ class StatusStep(VerbStep):
+         """`#<N> <tag> <the labels it waits by, or ready>, <claimed | unclaimed>`, or `none`."""
+         if issue is None:
+             return STATUS_NONE
+-        labels = STATUS_LABEL_JOINER.join(STATUS_OF_LABEL[label] for label in issue.operator_labels) or STATUS_READY
++        labels = STATUS_LABEL_JOINER.join(STATUS_OF_LABEL[label] for label in list(issue.operator_labels)[:1]) or STATUS_READY
+         claim = STATUS_CLAIMED if self.forge.has_live_claim(number=issue.number) else STATUS_UNCLAIMED
+         return STATUS_ISSUE.format(number=issue.number, tag=issue.tag, labels=labels, claim=claim)
+ 
+# run:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k waiting-for-approval-and-needs-the-operator
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+________ test_status_line[waiting-for-approval-and-needs-the-operator] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:5599: in test_status_line
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95\src\payload\test\test_framework_update_issue.py:1669: in assert_outcome
+    assert outcome.out == f"{line}{LINE_FEED}", f"standard output {outcome.out!r}; expected the one line {line!r}"
+E   AssertionError: standard output 'mode auto at the trunk; hold none; update issue #12 v2026.01.07 waiting for approval, unclaimed; record none\n'; expected the one line 'mode auto at the trunk; hold none; update issue #12 v2026.01.07 waiting for approval and needs the operator, unclaimed; record none'
+E   assert 'mode auto at...record none\n' == 'mode auto at...record none\n'
+E     
+E     Skipping 74 identical leading characters in diff, use -v to show
+E     [0m[91m- r approval and needs the operator, unclaimed; record none[39;49;00m[90m[39;49;00m
+E     ?           -----------------------[90m[39;49;00m
+E     [92m+ r approval, unclaimed; record none[39;49;00m[90m[39;49;00m
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_status_line[waiting-for-approval-and-needs-the-operator]
+============================= 1 failed in 18.99s ==============================
+exit=1
