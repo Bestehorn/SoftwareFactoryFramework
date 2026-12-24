@@ -375,9 +375,9 @@ def overlap_exempt(*, path: str, patterns: Sequence[str]) -> bool:
     `PATH_SEPARATOR`, and an entry matches when it has as many parts as the path and each part matches its own with
     `fnmatch.fnmatchcase` (`*`, `?`, `[...]`, case-sensitive, no `os.path.normcase`), so a wildcard never crosses a
     '/' and an entry is anchored at the repository root, on every OS."""
-    parts = path.split(PATH_SEPARATOR)
+    parts = path.split(sep=PATH_SEPARATOR)
     for pattern in patterns:
-        pattern_parts = pattern.split(PATH_SEPARATOR)
+        pattern_parts = pattern.split(sep=PATH_SEPARATOR)
         if len(pattern_parts) != len(parts):
             continue
         if all(fnmatch.fnmatchcase(name=part, pat=pattern_part) for part, pattern_part in zip(parts, pattern_parts)):
@@ -479,7 +479,7 @@ def _refuse_exempt_paths(*, source: Path, entries: Any) -> None:
     if not isinstance(entries, list) or not all(isinstance(entry, str) for entry in entries):
         raise ConfigError(f"{source}: {KEY_STEWARD_OVERLAP_EXEMPT_PATHS} must be a list of paths, not {entries!r}")
     for entry in entries:
-        if "" in entry.split(PATH_SEPARATOR):
+        if "" in entry.split(sep=PATH_SEPARATOR):
             fault = f"an empty part (an empty entry, a leading or trailing '{PATH_SEPARATOR}', or two in a row)"
         elif EXEMPT_BACKSLASH in entry:
             fault = f"a '{EXEMPT_BACKSLASH}' (parts are separated by '{PATH_SEPARATOR}')"
@@ -1442,7 +1442,7 @@ class Steward:
         if beside:
             for _batch, states in read:
                 numbers = ", ".join(f"#{number}" for number in states[-1][0].prs)
-                self.report.say(f"the solo retry of PR {numbers} waits for the batch beside it")
+                self.report.say(text=f"the solo retry of PR {numbers} waits for the batch beside it")
             return True
         trunk = self.fetch()
         in_flight = False
@@ -1459,18 +1459,20 @@ class Steward:
         train, state, url = states[-1]
         named = f"solo train {batch} of PR {', '.join(f'#{number}' for number in train.prs)}"
         if any(found == "pending" for _train, found, _url in states):
-            self.report.say(f"{named}: {state}")
+            self.report.say(text=f"{named}: {state}")
             return True
         landed_upto = self._landed_upto(trains=trains, trunk=trunk)
         if train.base == trunk or landed_upto:
             if landed_upto:
-                self.report.say(f"{named}: on the trunk already — completing the landing")
+                self.report.say(text=f"{named}: on the trunk already — completing the landing")
             return not self.land(batch=batch, states=states, trunk=trunk, landed_upto=landed_upto)
         if train.prs and state == "success":
-            self.report.say(f"{named}: green, but the trunk moved past its base {train.base[:12]} — the retry ends")
+            self.report.say(
+                text=f"{named}: green, but the trunk moved past its base {train.base[:12]} — the retry ends"
+            )
             self._end_retry(number=train.prs[-1], url=url, train_sha=train.sha)
         elif train.prs:
-            self.report.say(f"{named}: {state} — the PR leaves the queue")
+            self.report.say(text=f"{named}: {state} — the PR leaves the queue")
             self.after_red_train(
                 number=train.prs[-1],
                 url=url,
@@ -1589,8 +1591,8 @@ class Steward:
             culprit_train, state, url = states[green]
             if culprit_train.prs:
                 self.after_red_train(
-                    culprit_train.prs[-1],
-                    url,
+                    number=culprit_train.prs[-1],
+                    url=url,
                     errored=state in ("error", "cancelled"),
                     train_sha=culprit_train.sha,
                     solo=culprit_train.solo,
@@ -1675,7 +1677,7 @@ class Steward:
             return  # an interrupted tick already judged this train
         pr = self.host.pr(number)
         allowed = errored or bool(self.s.steward["retry_culprit_once"])
-        retry = not solo and allowed and self.s.label("retried_label") not in pr.labels
+        retry = not solo and allowed and self.s.label(key="retried_label") not in pr.labels
         what = (
             f"the train with this PR could not run its CI to a result (no run, cancelled or timed out: "
             f"{url or 'no run link'})"
@@ -1815,21 +1817,23 @@ class Steward:
                 self.reject(pr=pr, label=self.s.label(key="failed_label"), why=f"the queue cannot take it: {why}.")
                 continue
             if verdict == "wait":
-                self.report.say(f"PR #{pr.number}: waits — {why}")
+                self.report.say(text=f"PR #{pr.number}: waits — {why}")
                 continue
             if retried:
                 if solo is None:
                     solo = pr
-                    self.report.say(f"PR #{pr.number}: retried alone beside the batch, in a solo train")
+                    self.report.say(text=f"PR #{pr.number}: retried alone beside the batch, in a solo train")
                 else:
-                    self.report.say(f"PR #{pr.number}: waits — one solo retry per round (PR #{solo.number} has it)")
+                    self.report.say(
+                        text=f"PR #{pr.number}: waits — one solo retry per round (PR #{solo.number} has it)"
+                    )
                 continue
             # The footprint leaves out the exempt files (design D3): a PR changing only those defers no PR, nor waits.
             changed = self.host.pr_files(number=pr.number)
             files = {path for path in changed if not overlap_exempt(path=path, patterns=exempt)}
             if chosen and files & footprint:
                 deferred += 1
-                self.report.say(f"PR #{pr.number}: deferred to the next batch — its files overlap the batch")
+                self.report.say(text=f"PR #{pr.number}: deferred to the next batch — its files overlap the batch")
                 continue
             chosen.append(pr)
             footprint |= files

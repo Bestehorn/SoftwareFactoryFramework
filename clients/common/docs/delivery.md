@@ -84,7 +84,9 @@ to the next one. Changes to the files of `delivery.steward.overlap_exempt_paths`
 default `docs/findings-ledger.md`, `docs/lessons-learned.md` and `docs/archive/*.md`, so PRs that each append a
 ledger row share a batch. Each entry is a path from the repository root whose `/`-separated parts are matched one
 by one, case-sensitively, with the wildcards `*`, `?` and `[...]`. A project lists there only files git merges
-without conflict (`merge=union` in `.gitattributes`); one without those lines sets it to `[]`.
+without conflict (`merge=union` in `.gitattributes`); one without those lines sets it to `[]`. A framework release
+older than this key refuses it as unknown (exit 2), so a downgrade removes it from `config/framework.json` in the
+same change.
 
 `merge: direct` + `verification: watcher`: merge per the recorded merge authority, then
 `python scripts/merge_steward.py record-landing <n>` (it posts the landing line and the

@@ -104,3 +104,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | merge_steward reporting | the module reports through Report.say (print), not logging (coding-standards rule 3) | #100 review/standards/iteration-01.md STD-B2, DL-008 | module-wide; converting it is outside #100 | open |
 | 2026-12-24 | forge S4 scope | merge steward forge test added; delivery CI still untested on a forge | #100 design.md D12 | the steward half of the 2026-11-12 row is #100's AC-5 | promoted #100 |
 | 2026-12-24 | merge_steward queue list | nothing refuses a listed PR whose fresh read is closed or unlabelled | merge_steward.py queued_prs, eligibility | not observed; list lag after a landing unmeasured | open |
+| 2026-12-24 | merge_steward queue list | pointer for the row above: the analysis and when to fix it | #100 DL-012; review/devops/verify-01.md OPS-V1-C1 | scope freeze; fix if the forge job shows it | open |
+| 2026-12-24 | merge_steward status | status --json shows a solo train as a one-train batch; only the log, label and comment tell it apart | #100 review/devops/verify-01.md OPS-V1-C2 | UB-10 keeps the shape; outside #100 | open |
