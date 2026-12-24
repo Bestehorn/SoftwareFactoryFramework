@@ -57,8 +57,12 @@ Usage:
     python scripts/gitlab_wrapper.py issue reopen <iid>       # undo a premature close; exit 0 if already open
     python scripts/gitlab_wrapper.py label list
     python scripts/gitlab_wrapper.py label create --name <name> --color <color> [--description "..."]
+        # a create GitLab answers with an error is followed by one read of the label by its name: a label of that
+        # name (of the project or of an ancestor group) is printed, exit 0; none, the create's error, exit 1
     python scripts/gitlab_wrapper.py mr create --source <branch> --target main --title "..."
     python scripts/gitlab_wrapper.py mr get <mr_iid>
+    python scripts/gitlab_wrapper.py mr list --source-branch <branch> [--state opened|closed|locked|merged|all]
+        # the merge requests of that source branch, every page, as one JSON list; --state defaults to opened
     python scripts/gitlab_wrapper.py mr checks <mr_iid>
     python scripts/gitlab_wrapper.py mr approve <mr_iid>
     python scripts/gitlab_wrapper.py mr merge <mr_iid>            # delivery.merge direct only

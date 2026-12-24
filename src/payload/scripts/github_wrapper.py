@@ -51,6 +51,13 @@ Usage:
         # qualifier in the query text applies; GitLab looks up the iid that a query ending in `#<digits>` names;
         # GitLab ignores a query of only a stop word; GitLab's commit search also answers the commit that a SHA in
         # the query names.
+    python scripts/github_wrapper.py issue list --state open|closed|all --labels framework-update   # one JSON list
+        # --state (default open); --labels comma-separated label names, sent as issues/list-for-repo's labels. Every
+        # page is read, pull requests left out; the issues print as answered, as one indented JSON list ([] when
+        # none). Exit 0; 1 an API error, nothing printed.
+    python scripts/github_wrapper.py label create --name <name> --color 0e8a16 --description "..."
+        # --color six hexadecimal digits without a leading '#'; --description optional. Exit 0 printing the label,
+        # created or, when that name exists already, read back; 1 when the create failed and no such label exists.
     python scripts/github_wrapper.py create-issue --title "..." --body "..."
     python scripts/github_wrapper.py start-issue <number>    # claim in-progress (idempotent, verified)
     python scripts/github_wrapper.py claim-check <number>    # read-only; exit 3 if open+unclaimed
@@ -58,6 +65,9 @@ Usage:
     python scripts/github_wrapper.py reopen-issue <number>   # undo a premature close
     python scripts/github_wrapper.py create-pr --head <branch> --base main --title "..." --body-file <path>
     python scripts/github_wrapper.py get-pr <pr_number>
+    python scripts/github_wrapper.py list-prs --head <branch> --state open|closed|all   # one JSON list
+        # --head the branch, sent as <owner>:<branch> with the origin's owner; --state (default open). Every page is
+        # read; the pull requests print as answered, as one indented JSON list ([] when none). Exit 0; 1 an API error.
     python scripts/github_wrapper.py get-pr-checks <pr_number>
     python scripts/github_wrapper.py approve-pr <pr_number>
     python scripts/github_wrapper.py merge-pr <pr_number> --method squash   # delivery.merge direct only
@@ -134,7 +144,7 @@ record of `commands/call.py` `DESTRUCTIVE_OPERATIONS` (for `repos/update` and `i
 member its entry names) unless the marker is set and the call's `repo`, given or the origin's, starts with
 `sff-test-`. The marker and the prefix are defined in `github_api/commands/_common.py`.
 A verb of an existing group is added by that group's module, as `commands/claim.py` adds `issue search` from
-`commands/_issue_search.py`.
+`commands/_issue_search.py` and `issue list` from `commands/_issue_list.py`.
 """
 
 from __future__ import annotations

@@ -29,46 +29,46 @@ src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_ap
 test/test_wrapper_verb_instructions.py test/test_github_wrapper_fork_parity.py test/test_github_wrapper_coverage.py
 test/test_gitlab_api_properties.py`.
 
-- [ ] T-1.1 TEST: `test_the_public_helpers_answer_as_their_private_forms` — D3's public names, each after its
+- [x] T-1.1 TEST: `test_the_public_helpers_answer_as_their_private_forms` — D3's public names, each after its
   `assert hasattr`. Files: `src/payload/test/test_framework_update_check.py`. Depends: none. Validates: UB-3.
-- [ ] T-1.2 TEST: `test_framework_release_body_is_allowed` (D5's body as the test's own text) and
+- [x] T-1.2 TEST: `test_framework_release_body_is_allowed` (D5's body as the test's own text) and
   `test_other_origins_and_rationales_unchanged`. Files: `src/hooks/tests/test_gate_filing.py`. Depends: none.
   Validates: AC-1.6, UB-1, UB-2.
-- [ ] T-1.3 TEST: `test_issue_list_prints_every_page_without_pull_requests`; the usage block names the verb (D9).
+- [x] T-1.3 TEST: `test_issue_list_prints_every_page_without_pull_requests`; the usage block names the verb (D9).
   Files: `src/payload/test/test_github_api_issue_list.py` (new). Depends: none. Validates: AC-7.1.
-- [ ] T-1.4 TEST: `test_list_prs_filters_by_owner_head`; the usage block names the verb. Files:
+- [x] T-1.4 TEST: `test_list_prs_filters_by_owner_head`; the usage block names the verb. Files:
   `src/payload/test/test_github_api_list_prs.py` (new). Depends: none. Validates: AC-7.2.
-- [ ] T-1.5 TEST: `test_label_create_existing_is_success`; the usage block names the verb. Files:
+- [x] T-1.5 TEST: `test_label_create_existing_is_success`; the usage block names the verb. Files:
   `src/payload/test/test_github_api_label.py` (new). Depends: none. Validates: AC-7.3.
-- [ ] T-1.6 TEST: `test_mr_list_filters_by_source_branch`; the usage block names the verb. Files:
+- [x] T-1.6 TEST: `test_mr_list_filters_by_source_branch`; the usage block names the verb. Files:
   `src/payload/test/test_gitlab_api_mr.py` (new). Depends: none. Validates: AC-7.2.
-- [ ] T-1.7 TEST: `test_label_create_existing_is_success`, and an absent label sending what it sends today (green in
+- [x] T-1.7 TEST: `test_label_create_existing_is_success`, and an absent label sending what it sends today (green in
   red, UB-5). Files: `src/payload/test/test_gitlab_api_label.py` (new). Depends: none. Validates: AC-7.3, UB-5.
-- [ ] T-1.8 TEST: `_invoke_together` given `directories`, one working directory per argv (the parameter asserted
+- [x] T-1.8 TEST: `_invoke_together` given `directories`, one working directory per argv (the parameter asserted
   through `inspect.signature` first): each process starts in its own, every one before the first is waited for;
   without it one `directory` serves every argv; existing cases unchanged. Files: `test/test_forge_support.py`.
   Depends: none. Validates: AC-10.1.
-- [ ] T-1.9 TEST: the GitLab suite's processes started in their own directories through `_REUSED._invoke_together`,
+- [x] T-1.9 TEST: the GitLab suite's processes started in their own directories through `_REUSED._invoke_together`,
   its `directories` asserted through `inspect.signature` first, each answer decoded as its `run_together` decodes;
   existing cases unchanged. Files:
   `test/test_forge_gitlab_support.py`. Depends: none. Validates: AC-10.1.
-- [ ] T-1.10 IMPL: design D3's public names, behaviour unchanged (DL-012). Files:
+- [x] T-1.10 IMPL: design D3's public names, behaviour unchanged (DL-012). Files:
   `src/payload/scripts/framework_update_check.py`. Depends: T-1.1. Validates: UB-3. Green: `python
   scripts/run_tests.py src/payload/test/test_framework_update_check.py
   src/payload/test/test_framework_update_check_e2e.py`.
-- [ ] T-1.11 IMPL: design D1 in the gate (`ORIGIN_RE`, the docstring's and block message's `Origin:` lines). Files:
+- [x] T-1.11 IMPL: design D1 in the gate (`ORIGIN_RE`, the docstring's and block message's `Origin:` lines). Files:
   `src/hooks/gate_filing.py`. Depends: T-1.2. Validates: AC-1.6, UB-1, UB-2. Green: `python scripts/run_tests.py
   src/hooks/tests/test_gate_filing.py`.
-- [ ] T-1.12 IMPL: design D9, GitHub, with the entry script's usage lines. Files:
+- [x] T-1.12 IMPL: design D9, GitHub, with the entry script's usage lines. Files:
   `src/payload/scripts/github_api/commands/_issue_list.py` (new), `src/payload/scripts/github_api/commands/claim.py`,
   `src/payload/scripts/github_api/commands/list_prs.py` (new), `src/payload/scripts/github_api/commands/label.py`
   (new), `src/payload/scripts/github_wrapper.py`. Depends: T-1.3, T-1.4, T-1.5. Validates: AC-7.1 to AC-7.3, UB-4,
   UB-5. Green: the wave-1 green capture.
-- [ ] T-1.13 IMPL: design D9, GitLab, with the entry script's usage lines. Files:
+- [x] T-1.13 IMPL: design D9, GitLab, with the entry script's usage lines. Files:
   `src/payload/scripts/gitlab_api/commands/mr.py`, `src/payload/scripts/gitlab_api/commands/label.py`,
   `src/payload/scripts/gitlab_wrapper.py`. Depends: T-1.6, T-1.7. Validates: AC-7.2, AC-7.3, UB-4, UB-5. Green: the
   wave-1 green capture.
-- [ ] T-1.14 IMPL: design § Files row of both `ephemeral.py` (DL-019), the parameter `directories`. Files:
+- [x] T-1.14 IMPL: design § Files row of both `ephemeral.py` (DL-019), the parameter `directories`. Files:
   `test/forge/ephemeral.py`, `test/forge_gitlab/ephemeral.py`. Depends: T-1.8, T-1.9. Validates: AC-10.1. Green:
   `python scripts/run_tests.py test/test_forge_support.py test/test_forge_gitlab_support.py`.
 
