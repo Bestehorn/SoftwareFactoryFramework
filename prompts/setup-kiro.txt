@@ -303,6 +303,21 @@ Pin the framework as `prompts/update.txt` step 1 does: its newest release, the h
 installs from that export, never from the framework's working tree. PART 13 records the
 release in the marker.
 
+How the project takes later releases is the setting `update.mode`. Ask the operator once, at
+the start, in the five-line shape of `continuous-work.md` (Part 8.33), and go on with the
+setup while the question is open:
+
+```
+How should this project take framework updates?
+- ask (Recommended): a daily check; each new release waits for your approval on its update issue.
+- auto: a daily check; the next free worker installs each new release through a reviewed PR.
+- off: no check; you run prompts/update.txt by hand when you want an update.
+```
+
+The question is not asked when `config/framework.json` already sets `update.mode`. When it
+is still unanswered by Part 6.2, which records the answer, the default `ask` stands and the
+report says so.
+
 ---
 
 ## PART 0 — MCP SERVERS (CONFIGURE AND VERIFY)
@@ -1063,6 +1078,17 @@ a real (non-placeholder) token.
   wrappers and the steward read `config/framework.json`, tracked, and
   `config/framework.local.json`, gitignored; `python scripts/framework_settings.py schema`
   lists every key with its default and meaning).
+- `scripts/framework_update_check.py`: copy from `src/payload/scripts/framework_update_check.py`
+  for every project too: it is the daily framework update check, and it imports
+  `framework_settings.py` and `suite_semaphore.py` (PART 2.2) from its own directory. When
+  Rule 6's question was asked and answered, record the answer with
+  `python scripts/framework_settings.py set update.mode <answer>`. Then run
+  `python scripts/framework_update_check.py record-source --framework <framework>`, where
+  `<framework>` is the framework's clone whose `origin` Rule 6 read, not the export: it
+  records `update.source_url` from `git -C <framework> remote get-url origin`, its user
+  information removed, and prints no URL. `remote get-url origin` is never run on its own,
+  because its output can carry a credential. In an update, the `record-source` command waits
+  for `prompts/update.txt` step 7, which runs it after the marker.
 - GitHub:
   - `credentials/github-pat.txt.template` (checked in): one line
     containing `PASTE_YOUR_GITHUB_PAT_HERE`.
@@ -5007,6 +5033,12 @@ step 7 does (an update writes it at that step): `.kiro/FRAMEWORK_COMMIT` holds o
     printf '%s' '{"cwd":".","tool_name":"execute_bash","tool_input":{"command":"python scripts/gitlab_wrapper.py mr merge 1"}}' \
       | python .kiro/hooks-bin/kiro_hooks.py preToolUse; echo "expect 2 under merge: steward, got $?"
     ```
+13. **Framework update check** (Part 6.2) — `scripts/framework_update_check.py` exists;
+    `python scripts/framework_settings.py get update.mode` prints the answer to Rule 6's
+    question (or the default `ask`, as the report says) and
+    `python scripts/framework_settings.py get update.source_url` prints a URL holding no user
+    information; `python scripts/framework_update_check.py` exits 0, 10, 11 or 12, or 13 when
+    the answer was `off`.
 
 ### Migration report
 
@@ -5069,6 +5101,9 @@ replaced with awslabs.aws-iac-mcp-server (CDK MCP is deprecated).
 - Host detected: [GitHub / GitLab / both / none]
 - Wrapper: [created / preserved / merged]
 - Credential stub: [created / preserved / contains real token]
+- Framework update mode (Rule 6, Part 6.2): [ask / auto / off as answered / the default ask,
+  the question unanswered / already set in config/framework.json]; update.source_url recorded:
+  [yes / no — reason]
 - Manual action required: [list]
 
 ## Test-execution policy (where checks run)
@@ -5223,6 +5258,7 @@ All under `src/payload/` in the prompt repository, laid out like the project:
 - `src/aws_config.py`
 - `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and the
   steward read through, PART 6.2)
+- `scripts/framework_update_check.py` (the daily update check, PART 6.2)
 - `scripts/gitlab_wrapper.py`
 - `scripts/gitlab_api/` (the package `scripts/gitlab_wrapper.py` imports; copied with it, PART 6.2)
 - `scripts/github_wrapper.py`

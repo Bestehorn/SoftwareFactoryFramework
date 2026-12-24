@@ -169,6 +169,11 @@ the deciding number).
      any job that did not execute, row 3 is ✅ with its Detail saying so (`merged
      pipeline-unrun — later run must confirm`). It lives on the repo, not the tree, does not
      block closing, and gets no extra line in the reply.
+   - Run `python scripts/framework_update_check.py` once from the project root; it lists the
+     framework's release tags at most about once a day for this clone, records the answer for
+     every session's start, and asks nothing of the agent; the step continues whatever it
+     exits. It runs once and is never re-issued: its 11 is a held release, not a wait's
+     timeout. Its exit status is no row of the table.
 
 **Step 4 — Your working tree is clean**
    `git status --porcelain` in your own tree (`git -C <your worktree>` if you have one), then

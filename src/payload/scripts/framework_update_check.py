@@ -11,6 +11,64 @@ USAGE (from the project root)
   python scripts/framework_update_check.py record-source --framework PATH
       records update.source_url from the origin of the framework clone at PATH, its user information removed; the
       URL is never printed
+
+THE CALL CONTRACT
+  The fleet keeper's tick runs the check, and the update steps of #93 and #95 read and write its result file; this
+  docstring is the copy of the contract every project installs, and the framework repository's
+  docs/framework-update-check.md states the same. The session start (gate_reinject) reads the result file and never
+  runs the check.
+
+  Command: python scripts/framework_update_check.py (python3 on a host without python), with the project root as the
+  working directory and no argument.
+
+  Exit status:
+    0   EXIT_CURRENT         current: the newest tag is not newer than the installed tag
+    10  EXIT_AVAILABLE       available <tag>: the update steps (#93) may run
+    11  EXIT_HELD            held, or an update in progress: nothing to start
+    12  EXIT_BUSY            another check of this clone is running: nothing decided, no network call
+    13  EXIT_OFF             update.mode is off: nothing checked, nothing written, no network call
+    14  EXIT_NOT_CONFIGURED  update.source_url is empty: not configured, no network call
+    1   EXIT_ERROR           error: settings refused, git failed or timed out, or a write failed; no stamp written
+    2   EXIT_USAGE           usage; also Python's own exit when scripts/framework_update_check.py is not installed
+  0, 10 and 11 come from at most one listing or, while the stamp is fresh, from the record judged against this
+  working tree's installed tag, the greater release tag of .claude/FRAMEWORK_COMMIT and .kiro/FRAMEWORK_COMMIT.
+  record-source exits 0 once it has recorded the URL, 1 on a failure, which writes nothing and whose message names
+  the step and never the URL, and 2 on a usage error.
+
+  Output: one line on standard output, "current <tag> (<source>)", "available <tag>; installed <installed, or
+  no release tag> (<source>)", "held <tag>: <reason>[ until <until>] (<source>)", "in-progress <tag>: issue #<issue>
+  (<source>)" or the busy, off and not-configured line; <source> is "listed" after a listing and "recorded <stamp
+  time>" when the record answered. An error prints nothing there; its details go to standard error.
+
+  Files, in the clone's shared git directory, the one git rev-parse --git-common-dir names, beside ci-outage-mode:
+  never committed, and shared by the main checkout and every linked worktree.
+    framework-update-stamp  the stamp: one line, the UTC time of the last successful listing (STAMP_FORMAT)
+    framework-update.json   the result file, below
+    framework-update.lock   the lock file: it holds nothing; a writer locks it, the check in one non-blocking attempt
+
+  The result file is a JSON object, written with an indent of 2 and an LF, whose state is one of four:
+    current      tag (the newest tag) and installed ("" when no marker holds a release tag)
+    available    tag and installed
+    held         tag, installed, reason cooldown and until (YYYY-MM-DD, the tag's date plus
+                 update.minimum_release_age_days); or tag and reason skipped (the update issue was closed as
+                 "won't do") or hold (a hold label)
+    in-progress  tag, issue (a positive integer) and waiting_for_approval (a boolean)
+  tag is a release tag, vYYYY.MM.DD or vYYYY.MM.DD.N on a calendar date. A file of any other shape is no record, and
+  the check lists again.
+
+  Writers: the check writes current, available and held cooldown; the update steps write in-progress and held skipped
+  or hold. Every writer replaces the file atomically while it holds the lock file. The check keeps a record of the
+  update steps while the newest tag is the tag it names and is newer than the calling working tree's installed tag.
+  From a working tree whose installed tag is not older than the record's tag, a throttled call, and a listing whose
+  newest tag is the record's own, answer current, and such a listing replaces the record with current; #93 owns
+  keeping its record until the update lands. The check writes the result file before the stamp, so a failure between
+  them leaves a stale stamp and the next call lists again.
+
+  Cadence: a caller may run the check as often as it likes. While the stamp is younger than
+  update.check_interval_hours hours plus this host's fixed offset of less than an hour, it answers from the record,
+  with no network call and no write; otherwise it takes the lock and runs one credential-free git ls-remote of the
+  release tags of update.source_url, which fetches nothing. The keeper's tick calls it on every tick and runs the
+  update steps on exit 10.
 """
 
 from __future__ import annotations

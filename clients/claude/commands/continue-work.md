@@ -71,7 +71,11 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    `git -C <worktree> status` and `git -C <worktree> log --oneline` for the branch and its
    commits; the issue and the PR through the project's git wrapper script (`get-issue`,
    `get-pr`/`get-pr-checks`); `git fetch origin --prune --no-auto-gc` before reasoning about
-   `origin/<main>`.
+   `origin/<main>`. Then run `python scripts/framework_update_check.py` once from the project
+   root; it lists the framework's release tags at most about once a day for this clone,
+   records the answer for every session's start, and asks nothing of the agent; the step
+   continues whatever it exits. It runs once and is never re-issued: its 11 is a held
+   release, not a wait's timeout.
 3. APPEND a block reconciling every field that disagreed, and append a `DL-NNN` entry naming
    what diverged and which side you took.
 4. If no state file exists at all, work out the current task from the git branch, the working

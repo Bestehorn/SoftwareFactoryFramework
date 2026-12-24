@@ -264,6 +264,21 @@ Pin the framework as `prompts/update.txt` step 1 does: its newest release, the h
 installs from that export, never from the framework's working tree. Part 11 records the
 release in the marker.
 
+How the project takes later releases is the setting `update.mode`. Ask the operator once, at
+the start, in the five-line shape of `continuous-work.md`, and go on with the setup while the
+question is open:
+
+```
+How should this project take framework updates?
+- ask (Recommended): a daily check; each new release waits for your approval on its update issue.
+- auto: a daily check; the next free worker installs each new release through a reviewed PR.
+- off: no check; you run prompts/update.txt by hand when you want an update.
+```
+
+The question is not asked when `config/framework.json` already sets `update.mode`. When it
+is still unanswered by Part 5.3, which records the answer, the default `ask` stands and the
+report says so.
+
 ---
 
 ## PART 0 — MCP SERVERS (CONFIGURE AND VERIFY)
@@ -767,6 +782,18 @@ copied together), and stub `credentials/gitlab-pat.txt` (gitignored) and
 `python scripts/framework_settings.py set gitlab.project_id <id or namespace/path>`.
 Verify with a read-only command once a real token is pasted
 (`python scripts/github_wrapper.py list-workflows`).
+
+Copy `src/payload/scripts/framework_update_check.py` to `scripts/framework_update_check.py`
+for every project too: it is the daily framework update check, and it imports
+`framework_settings.py` and `suite_semaphore.py` (Part 2.2) from its own directory. When
+Rule 7's question was asked and answered, record the answer with
+`python scripts/framework_settings.py set update.mode <answer>`. Then run
+`python scripts/framework_update_check.py record-source --framework <framework>`, where
+`<framework>` is the framework's clone whose `origin` Rule 7 read, not the export: it records
+`update.source_url` from `git -C <framework> remote get-url origin`, its user information
+removed, and prints no URL. `remote get-url origin` is never run on its own, because its
+output can carry a credential. In an update, the `record-source` command waits for
+`prompts/update.txt` step 7, which runs it after the marker.
 
 NOTE on `gh`/`glab`: the Kiro standard forbids `gh`/`glab` because of its
 token-store/SSO constraints, routing everything through the wrapper. Carry that
@@ -2398,6 +2425,12 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
     deploy-guard`, its `verdict` job runs `if: ${{ !cancelled() && needs.deploy.outputs.admitted != '' }}`,
     the CI workflow ends with the `steward-wake` job, the twelve labels exist,
     and `.gitattributes` carries the `merge=union` lines of Part 9.
+15. Framework update check (Part 5.3) — `scripts/framework_update_check.py` exists;
+    `python scripts/framework_settings.py get update.mode` prints the answer to Rule 7's
+    question (or the default `ask`, as the report says) and
+    `python scripts/framework_settings.py get update.source_url` prints a URL holding no user
+    information; `python scripts/framework_update_check.py` exits 0, 10, 11 or 12, or 13 when
+    the answer was `off`.
 
 ### Report
 
@@ -2457,6 +2490,9 @@ Generate a report with these sections:
 - Delivery mode (Part 7.1): [merge steward|direct, verification watcher|session|none;
   bootstrap: steward live / switch PR pending; labels created; `crossSessionInbound` set in
   the operator's user settings: yes / no — `/supervise` then cannot reach bypass sessions]
+- Framework update mode (Rule 7, Part 5.3): [ask / auto / off as answered / the default ask,
+  the question unanswered / already set in config/framework.json]; update.source_url recorded:
+  [yes / no — reason]
 
 ## Configuration conflicts
 - [kept vs skipped]
@@ -3759,6 +3795,7 @@ expected outcome, not a sign that something was missed.
   `scripts/ci_outage_mode.py` (the shared CI-outage marker the pre-push hook reads),
   `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and
   the steward read through, Part 5.3),
+  `scripts/framework_update_check.py` (the daily update check, Part 5.3),
   `scripts/gitlab_wrapper.py` and its package `scripts/gitlab_api/` (copied
   together, Part 5.3), `scripts/github_wrapper.py` and its package
   `scripts/github_api/` (copied together, Part 5.3),

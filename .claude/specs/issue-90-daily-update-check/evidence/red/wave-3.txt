@@ -1,0 +1,251 @@
+# tasks: T7
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-90
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1526 items]
+
+........................................................................ [  4%]
+......................................................FFFFFFFFFFFFFFFFF. [  9%]
+F....................................................................... [ 14%]
+........................................................................ [ 18%]
+........................................................................ [ 23%]
+........................................................................ [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 37%]
+........................................................................ [ 42%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 56%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 75%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 89%]
+........................................................................ [ 94%]
+........................................................................ [ 99%]
+..............                                                           [100%]
+================================== FAILURES ===================================
+_ test_every_caller_runs_the_check_after_its_network_step[clients/claude/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/claude/agents/issue-work-orchestrator.md Remote Sync does not run the check as C1 states:
+E     names 'python scripts/framework_update_check.py' 0 times, expected exactly once
+E     does not name 'continues whatever it exits'
+E     no sentence holds all of ('never re-issued', "its 11 is a held release, not a wait's timeout")
+E   assert not ["names 'python scripts/framework_update_check.py' 0 times, expected exactly once", "does not name 'continues whatever it exits'", 'no sentence holds all of (\'never re-issued\', "its 11 is a held release, not a wait\'s timeout")']
+_ test_every_caller_runs_the_check_after_its_network_step[clients/kiro/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/kiro/agents/issue-work-orchestrator.md Remote Sync does not run the check as C1 states:
+E     names 'python scripts/framework_update_check.py' 0 times, expected exactly once
+E     does not name 'continues whatever it exits'
+E     no sentence holds all of ('never re-issued', "its 11 is a held release, not a wait's timeout")
+E   assert not ["names 'python scripts/framework_update_check.py' 0 times, expected exactly once", "does not name 'continues whatever it exits'", 'no sentence holds all of (\'never re-issued\', "its 11 is a held release, not a wait\'s timeout")']
+_ test_every_caller_runs_the_check_after_its_network_step[clients/claude/commands/continue-work.md Then re-establish your place from disk, step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/continue-work.md Then re-establish your place from disk, step 2 does not run the check as C1 states:
+E     names 'python scripts/framework_update_check.py' 0 times, expected exactly once
+E     does not name 'continues whatever it exits'
+E     no sentence holds all of ('never re-issued', "its 11 is a held release, not a wait's timeout")
+E   assert not ["names 'python scripts/framework_update_check.py' 0 times, expected exactly once", "does not name 'continues whatever it exits'", 'no sentence holds all of (\'never re-issued\', "its 11 is a held release, not a wait\'s timeout")']
+_ test_every_caller_runs_the_check_after_its_network_step[clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2 does not run the check as C1 states:
+E     names 'python scripts/framework_update_check.py' 0 times, expected exactly once
+E     does not name 'continues whatever it exits'
+E     no sentence holds all of ('never re-issued', "its 11 is a held release, not a wait's timeout")
+E   assert not ["names 'python scripts/framework_update_check.py' 0 times, expected exactly once", "does not name 'continues whatever it exits'", 'no sentence holds all of (\'never re-issued\', "its 11 is a held release, not a wait\'s timeout")']
+_ test_every_caller_runs_the_check_after_its_network_step[clients/claude/commands/close-session.md Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/claude/commands/close-session.md Step 3 does not run the check as C1 states:
+E     names 'python scripts/framework_update_check.py' 0 times, expected exactly once
+E     does not name 'continues whatever it exits'
+E     no sentence holds all of ('never re-issued', "its 11 is a held release, not a wait's timeout")
+E   assert not ["names 'python scripts/framework_update_check.py' 0 times, expected exactly once", "does not name 'continues whatever it exits'", 'no sentence holds all of (\'never re-issued\', "its 11 is a held release, not a wait\'s timeout")']
+_ test_every_caller_runs_the_check_after_its_network_step[clients/kiro/prompts/close-session.md Step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:401: in test_every_caller_runs_the_check_after_its_network_step
+    assert not gaps, f"AC-6.1: {caller.section.where} does not run the check as C1 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1: clients/kiro/prompts/close-session.md Step 3 does not run the check as C1 states:
+E     names 'python scripts/framework_update_check.py' 0 times, expected exactly once
+E     does not name 'continues whatever it exits'
+E     no sentence holds all of ('never re-issued', "its 11 is a held release, not a wait's timeout")
+E   assert not ["names 'python scripts/framework_update_check.py' 0 times, expected exactly once", "does not name 'continues whatever it exits'", 'no sentence holds all of (\'never re-issued\', "its 11 is a held release, not a wait\'s timeout")']
+_ test_the_call_contract_is_stated[docs/framework-update-check.md (the topic doc)] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:497: in test_the_call_contract_is_stated
+    gaps = contract.gaps()
+           ^^^^^^^^^^^^^^^
+test\test_framework_update_check_texts.py:440: in gaps
+    raw = self.text()
+          ^^^^^^^^^^^
+test\test_framework_update_check_texts.py:465: in text
+    return _read(path=ROOT / self.path)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_update_check_texts.py:234: in _read
+    assert path.is_file(), f"{path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: docs/framework-update-check.md does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-90/docs/framework-update-check.md').is_file
+_ test_the_call_contract_is_stated[src/payload/scripts/framework_update_check.py (the module docstring)] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:498: in test_the_call_contract_is_stated
+    assert not gaps, f"AC-6.2: {contract.where} does not state the call contract of D9:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.2: src/payload/scripts/framework_update_check.py (the module docstring) does not state the call contract of D9:
+E     does not name 'no argument'
+E     does not name 'git rev-parse --git-common-dir'
+E     does not name 'framework-update-stamp'
+E     does not name 'framework-update.json'
+E     does not name 'framework-update.lock'
+E     does not name 'JSON object'
+E     does not name 'current'
+E     does not name 'held'
+E     does not name 'in-progress'
+E     does not name 'state'
+E     does not name 'tag'
+E     does not name 'reason'
+E     does not name 'until'
+E     does not name 'waiting_for_approval'
+E     does not name 'cooldown'
+E     does not name 'skipped'
+E     does not name 'hold'
+E     does not state exit 0 followed by its meaning 'current'
+E     does not state exit 10 followed by its meaning 'available'
+E     does not state exit 11 followed by its meaning 'held'
+E     does not state exit 12 followed by its meaning 'another check of this clone is running'
+E     does not state exit 13 followed by its meaning 'update.mode is off'
+E     does not state exit 14 followed by its meaning 'update.source_url is empty'
+E     does not state exit 1 followed by its meaning 'error'
+E     does not state exit 2 followed by its meaning 'usage'
+E     no sentence states that the check writes its records: ('the check', 'current', 'available', 'cooldown')
+E     no sentence states that the update steps write theirs: ('the update steps', 'in-progress', 'skipped', 'hold')
+E   assert not ["does not name 'no argument'", "does not name 'git rev-parse --git-common-dir'", "does not name 'framework-update-sta..., "does not name 'framework-update.json'", "does not name 'framework-update.lock'", "does not name 'JSON object'", ...]
+__ test_the_setup_prompts_ask_the_mode_once[prompts/setup-claude.txt Rule 7] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:530: in test_the_setup_prompts_ask_the_mode_once
+    assert not gaps, f"AC-7.1: {section.where} does not ask the update mode as D8 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.1: prompts/setup-claude.txt Rule 7 does not ask the update mode as D8 states:
+E     does not name 'update.mode'; expected the order ('update.mode', 'ask (Recommended)', 'auto', 'off')
+E     no sentence states the condition that skips the question: ('config/framework.json', 'already sets update.mode')
+E   assert not ["does not name 'update.mode'; expected the order ('update.mode', 'ask (Recommended)', 'auto', 'off')", "no sentence states the condition that skips the question: ('config/framework.json', 'already sets update.mode')"]
+___ test_the_setup_prompts_ask_the_mode_once[prompts/setup-kiro.txt Rule 6] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:530: in test_the_setup_prompts_ask_the_mode_once
+    assert not gaps, f"AC-7.1: {section.where} does not ask the update mode as D8 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.1: prompts/setup-kiro.txt Rule 6 does not ask the update mode as D8 states:
+E     does not name 'update.mode'; expected the order ('update.mode', 'ask (Recommended)', 'auto', 'off')
+E     no sentence states the condition that skips the question: ('config/framework.json', 'already sets update.mode')
+E   assert not ["does not name 'update.mode'; expected the order ('update.mode', 'ask (Recommended)', 'auto', 'off')", "no sentence states the condition that skips the question: ('config/framework.json', 'already sets update.mode')"]
+_ test_the_copy_steps_record_the_mode_and_the_url[prompts/setup-claude.txt Part 5.3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:556: in test_the_copy_steps_record_the_mode_and_the_url
+    assert not gaps, f"AC-7.2: {section.where} does not install the check as D8 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.2: prompts/setup-claude.txt Part 5.3 does not install the check as D8 states:
+E     does not name 'src/payload/scripts/framework_update_check.py'
+E     does not name 'scripts/framework_update_check.py'
+E     does not name 'set update.mode'
+E     does not name 'record-source --framework'
+E     does not name 'remote get-url origin'
+E     does not name 'never run on its own'
+E     does not name 'user information'
+E     no sentence states that 'remote get-url origin' is 'never run on its own'
+E   assert not ["does not name 'src/payload/scripts/framework_update_check.py'", "does not name 'scripts/framework_update_check.py'",...ame 'record-source --framework'", "does not name 'remote get-url origin'", "does not name 'never run on its own'", ...]
+_ test_the_copy_steps_record_the_mode_and_the_url[prompts/setup-kiro.txt Part 6.2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:556: in test_the_copy_steps_record_the_mode_and_the_url
+    assert not gaps, f"AC-7.2: {section.where} does not install the check as D8 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.2: prompts/setup-kiro.txt Part 6.2 does not install the check as D8 states:
+E     does not name 'src/payload/scripts/framework_update_check.py'
+E     does not name 'scripts/framework_update_check.py'
+E     does not name 'set update.mode'
+E     does not name 'record-source --framework'
+E     does not name 'remote get-url origin'
+E     does not name 'never run on its own'
+E     does not name 'user information'
+E     no sentence states that 'remote get-url origin' is 'never run on its own'
+E   assert not ["does not name 'src/payload/scripts/framework_update_check.py'", "does not name 'scripts/framework_update_check.py'",...ame 'record-source --framework'", "does not name 'remote get-url origin'", "does not name 'never run on its own'", ...]
+_____________________ test_update_step_7_records_the_url ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:575: in test_update_step_7_records_the_url
+    assert not gaps, f"AC-7.3: {UPDATE_PROMPT} step 7 does not record the URL as D8 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.3: prompts/update.txt step 7 does not record the URL as D8 states:
+E     does not name 'record-source --framework'
+E     does not name 'remote get-url origin'
+E     does not name 'never run on its own'
+E     does not name 'user information'
+E     no sentence states that 'remote get-url origin' is 'never run on its own'
+E   assert not ["does not name 'record-source --framework'", "does not name 'remote get-url origin'", "does not name 'never run on its own'", "does not name 'user information'", "no sentence states that 'remote get-url origin' is 'never run on its own'"]
+_ test_the_checklists_verify_the_keys[prompts/setup-claude.txt Part 11 Verification checklist] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:597: in test_the_checklists_verify_the_keys
+    assert not gaps, f"AC-7.4: {section.where} does not verify the update keys:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.4: prompts/setup-claude.txt Part 11 Verification checklist does not verify the update keys:
+E     does not name 'get update.mode'
+E     does not name 'get update.source_url'
+E     does not name 'no user information'
+E   assert not ["does not name 'get update.mode'", "does not name 'get update.source_url'", "does not name 'no user information'"]
+_ test_the_checklists_verify_the_keys[prompts/setup-kiro.txt PART 13 Verification checklist] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:597: in test_the_checklists_verify_the_keys
+    assert not gaps, f"AC-7.4: {section.where} does not verify the update keys:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.4: prompts/setup-kiro.txt PART 13 Verification checklist does not verify the update keys:
+E     does not name 'get update.mode'
+E     does not name 'get update.source_url'
+E     does not name 'no user information'
+E   assert not ["does not name 'get update.mode'", "does not name 'get update.source_url'", "does not name 'no user information'"]
+_ test_the_shipped_python_lists_name_the_check[prompts/setup-claude.txt Shipped Python] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:611: in test_the_shipped_python_lists_name_the_check
+    assert not gaps, f"AC-7.4: {section.where} does not list the check:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.4: prompts/setup-claude.txt Shipped Python does not list the check:
+E     does not name 'scripts/framework_update_check.py'
+E   assert not ["does not name 'scripts/framework_update_check.py'"]
+_ test_the_shipped_python_lists_name_the_check[prompts/setup-kiro.txt Shipped Python] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:611: in test_the_shipped_python_lists_name_the_check
+    assert not gaps, f"AC-7.4: {section.where} does not list the check:\n" + "\n".join(gaps)
+E   AssertionError: AC-7.4: prompts/setup-kiro.txt Shipped Python does not list the check:
+E     does not name 'scripts/framework_update_check.py'
+E   assert not ["does not name 'scripts/framework_update_check.py'"]
+________________________ test_the_map_names_the_check _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_check_texts.py:622: in test_the_map_names_the_check
+    assert naming, f"AC-7.5: no bullet of {MAP_LAYOUT.where} names all of {MAP_BULLET_PHRASES}"
+E   AssertionError: AC-7.5: no bullet of docs/forLLMConsumption.md ## Layout names all of ('src/payload/scripts/framework_update_check.py', 'docs/framework-update-check.md')
+E   assert []
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/claude/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/kiro/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/claude/commands/continue-work.md Then re-establish your place from disk, step 2]
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2]
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/claude/commands/close-session.md Step 3]
+FAILED test/test_framework_update_check_texts.py::test_every_caller_runs_the_check_after_its_network_step[clients/kiro/prompts/close-session.md Step 3]
+FAILED test/test_framework_update_check_texts.py::test_the_call_contract_is_stated[docs/framework-update-check.md (the topic doc)]
+FAILED test/test_framework_update_check_texts.py::test_the_call_contract_is_stated[src/payload/scripts/framework_update_check.py (the module docstring)]
+FAILED test/test_framework_update_check_texts.py::test_the_setup_prompts_ask_the_mode_once[prompts/setup-claude.txt Rule 7]
+FAILED test/test_framework_update_check_texts.py::test_the_setup_prompts_ask_the_mode_once[prompts/setup-kiro.txt Rule 6]
+FAILED test/test_framework_update_check_texts.py::test_the_copy_steps_record_the_mode_and_the_url[prompts/setup-claude.txt Part 5.3]
+FAILED test/test_framework_update_check_texts.py::test_the_copy_steps_record_the_mode_and_the_url[prompts/setup-kiro.txt Part 6.2]
+FAILED test/test_framework_update_check_texts.py::test_update_step_7_records_the_url
+FAILED test/test_framework_update_check_texts.py::test_the_checklists_verify_the_keys[prompts/setup-claude.txt Part 11 Verification checklist]
+FAILED test/test_framework_update_check_texts.py::test_the_checklists_verify_the_keys[prompts/setup-kiro.txt PART 13 Verification checklist]
+FAILED test/test_framework_update_check_texts.py::test_the_shipped_python_lists_name_the_check[prompts/setup-claude.txt Shipped Python]
+FAILED test/test_framework_update_check_texts.py::test_the_shipped_python_lists_name_the_check[prompts/setup-kiro.txt Shipped Python]
+FAILED test/test_framework_update_check_texts.py::test_the_map_names_the_check
+================= 18 failed, 1508 passed in 347.94s (0:05:47) =================
+exit=1
