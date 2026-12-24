@@ -96,3 +96,11 @@
 **Alternatives considered:** TA-TC2, accept the accessor's unknown-key SettingsError as the red reason.
 **Evidence:** review/spec-review/tasks-iteration-01.md#SR-T-B1; review/test-architect/tasks-iteration-01.md#TA-TC2
 **Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-012 — 2026-12-24T20:32:16Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Leave the queue-list lag (a listed PR whose fresh read is closed or has lost the queue label is still planned) out of this change, recorded as a findings-ledger row.
+**Driver:** T-3.1 implementer report; review/devops/verify-01.md#OPS-V1-C1; scope freeze (proportionality.md); not observed, so not filable (issue-filing-discipline.md branch 4).
+**Alternatives considered:** a guard in queued_prs or _choose now (a new mechanism after the scope freeze); fix it here if the forge job ever shows a rebuilt train naming a landed or dropped PR (fix-first branch 1).
+**Evidence:** src/payload/scripts/merge_steward.py GitHubAPI.queued_prs, Steward.eligibility; #93 DL-024 (label-list lag after an add, CI run 51536975747)
+**Artifacts touched:** docs/findings-ledger.md, decisions/decision-log.md

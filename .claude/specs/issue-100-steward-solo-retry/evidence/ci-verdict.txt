@@ -1,0 +1,18 @@
+PR #157 (part 1), head d602260ed5ec20e2a2d8efda165862dad76b3fc8  # pragma: allowlist secret
+CI run 51658060887 (workflow ci, event pull_request): completed, success
+https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51658060887
+
+get-jobs 51658060887:
+159680217229   completed    success      forge
+159680217619   completed    success      verify (lint)
+159680217664   completed    success      verify (security)
+159680217846   completed    success      forge-gitlab
+159680217848   completed    success      verify (types)
+159680217907   completed    success      verify (tests)
+159682769521   completed    success      report
+
+ci grep '(passed|failed)' 51658060887 --job 'tests|forge':
+forge:         49 passed in 277.74s
+forge-gitlab:  49 passed in 280.35s
+verify (tests): 7178 passed in 156.68s; 1055 passed in 5.65s
+CHECK SUMMARY - 2 passed, 0 failed, 0 skipped

@@ -971,11 +971,20 @@ def test_a_refused_exempt_entry_is_a_configuration_error(tmp_path: Path, form: s
     assert any(spelling in message for spelling in spellings), f"the refusal does not name {entry!r}: {message}"
 
 
+#: A bare-string exempt set with no `/` in it: iterated as a list, none of its characters holds an empty part, a `\`
+#: or `**`, so only the list-of-strings refusal can refuse it (design D1).
+BARE_STRING_EXEMPT_SET = "CHANGELOG.md"
 #: Exempt sets that are no list of strings (design D1), by case id: a bare string, and a list holding a number.
 NO_LIST_EXEMPT_VALUES: List[Tuple[str, Any]] = [
-    ("a-bare-string", ACCEPTED_ENTRY),
+    ("a-bare-string", BARE_STRING_EXEMPT_SET),
     ("a-list-holding-a-number", [ACCEPTED_ENTRY, 7]),
 ]
+#: How each form refuses an exempt set that is no list of strings: the accessor judges a `framework.json` value by the
+#: key's schema kind before the steward reads it; a legacy `delivery.json` value reaches the steward's own check as
+#: held (`_refuse_exempt_paths`).
+ACCESSOR_LIST_REFUSAL = "must be string-list"
+STEWARD_LIST_REFUSAL = "must be a list of paths"
+NO_LIST_REFUSALS = {FORM_FRAMEWORK: ACCESSOR_LIST_REFUSAL, FORM_LEGACY: STEWARD_LIST_REFUSAL}
 NO_LIST_EXEMPT_CASES = [
     pytest.param(form, value, id=f"{form}-{case}")
     for form in (FORM_FRAMEWORK, FORM_LEGACY)
@@ -983,18 +992,31 @@ NO_LIST_EXEMPT_CASES = [
 ]
 
 
+def load_refusal(*, project: Path) -> Optional[Exception]:
+    """What `load_settings` raises for the project file `project`, whatever its type; None when it loads. A row that
+    holds a refusal to `ConfigError` and its text fails on its assertion, not on another exception escaping."""
+    try:
+        ms.load_settings(path=project)
+    except Exception as error:  # every type: an escaping AttributeError is a missing refusal, asserted by the caller
+        return error
+    return None
+
+
 @pytest.mark.parametrize(argnames=("form", "value"), argvalues=NO_LIST_EXEMPT_CASES)
 def test_an_exempt_set_that_is_no_list_of_strings_is_a_configuration_error(
     tmp_path: Path, form: str, value: Any
 ) -> None:
     """An exempt set that is no list of strings is refused by `load_settings` with a configuration error naming the
-    key (design D1), in both forms: a legacy `delivery.json` value reaches the steward's own check as held."""
+    key and saying it must be a list (design D1), in both forms: a legacy `delivery.json` value reaches the steward's
+    own check as held, and its refusal says it must be a list of paths."""
     require_exempt_setting()
     project = write_settings(directory=tmp_path, form=form, delivery={"steward": {OVERLAP_EXEMPT_PATHS: value}})
-    with pytest.raises(expected_exception=ms.ConfigError) as refused:
-        ms.load_settings(path=project)
-    message = str(refused.value)
+    refused = load_refusal(project=project)
+    assert isinstance(refused, ms.ConfigError), f"{value!r} is not refused as a configuration error: {refused!r}"
+    message = str(refused)
     assert KEY_OVERLAP_EXEMPT_PATHS_LITERAL in message, f"the refusal of {value!r} does not name the key: {message}"
+    expected = NO_LIST_REFUSALS[form]
+    assert expected in message, f"the refusal of {value!r} does not say the key {expected}: {message}"
 
 
 def test_the_exempt_set_is_the_configured_one(make_world) -> None:
@@ -1070,7 +1092,9 @@ TRAIN_SOLO_ATTRIBUTE = "solo"
 RETRY_CULPRIT_ONCE = "retry_culprit_once"
 LANDING_GRACE_MINUTES = "landing_grace_minutes"
 DISPATCH_GRACE_MINUTES = "dispatch_grace_minutes"
+PARALLEL_TRAINS = "parallel_trains"
 GRACE_FRACTION = 1.5
+SECONDS_PER_MINUTE = 60
 #: The members of `status --json` the status row reads, and the state of a PR the queue would take.
 STATUS_FIELD_TRUNK = "trunk"
 STATUS_FIELD_QUEUE = "queue"
@@ -1093,7 +1117,7 @@ SOLO_FAILURES = [
 
 def batch_and_index(*, branch: str) -> Tuple[str, int]:
     """The batch id and the train index of the train branch `branch`."""
-    _prefix, batch, index = branch.rsplit(TRAIN_INDEX_SEPARATOR, 2)
+    _prefix, batch, index = branch.rsplit(sep=TRAIN_INDEX_SEPARATOR, maxsplit=2)
     return batch, int(index)
 
 
@@ -1186,6 +1210,28 @@ def test_one_solo_retry_per_round(world: World, first_extra: Tuple[str, ...], so
     assert on_its_retry(world=world, number=waiting_pr), f"PR #{waiting_pr} lost its place on its retry"
 
 
+def test_a_retried_pr_past_a_full_batch_gets_its_solo_train(make_world: Callable[..., World]) -> None:
+    """A batch of one (`parallel_trains` false); PRs 1 and 2 plain and PR 3 on its retry, queued in that order: PR 1
+    fills the batch, and the scan goes on past it only to find PR 3, whose solo train is built beside that batch
+    (AC-2.2, design D5); PR 2, an ordinary PR past the full batch, is in no train and stays queued."""
+    world = make_world(steward_settings={PARALLEL_TRAINS: False})
+    world.pr(number=1, path="a.txt", text="a changed\n")
+    world.pr(number=2, path="b.txt", text="b changed\n")
+    world.pr(number=3, path="c.txt", text="c changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    assert listed_prs(world=world, branches=world.batch_trains()) == ["#1"], "the full batch is not PR 1's alone"
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=SOLO_TRAILER_LITERAL) == "#3", "the solo train does not name PR 3"
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == "#3", "the solo train holds more than PR 3"
+    for trains in world.batches().values():
+        for branch in trains.values():
+            listed = world.trailer(branch=branch, name=STEWARD_PRS_TRAILER).split()
+            assert "#2" not in listed, f"{branch} holds PR #2, an ordinary PR past the full batch"
+    labels = world.host.labels_of(number=2)
+    assert QUEUE_LABEL in labels and FAILED_LABEL not in labels, f"PR #2 left the queue: {labels}"
+    assert on_its_retry(world=world, number=3), f"PR #3 left its retry: {world.host.labels_of(number=3)}"
+
+
 def _a_retried_pr_with_red_pr_ci(*, world: World) -> None:
     """Refused: `queue-failed`, both queue labels gone, its issue returned."""
     world.pr(number=1, path="a.txt", text="a changed\n", ci=CI_FAILURE, labels=(QUEUE_LABEL, RETRIED_LABEL))
@@ -1249,24 +1295,60 @@ SOLO_WAITS_CASES = [
 ]
 
 
+class SteppingClock:
+    """`merge_steward.utcnow` from `start` on, one second later at each reading. A frozen clock would hold a tick that
+    builds twice in `_fresh_batch`'s wait for a new second for ever; this one lets that tick end, and the row fail."""
+
+    def __init__(self, *, start: dt.datetime) -> None:
+        self.start = start
+        self.readings = 0
+
+    def __call__(self) -> dt.datetime:
+        moment = self.start + dt.timedelta(seconds=self.readings)
+        self.readings += 1
+        return moment
+
+
 @pytest.mark.parametrize(argnames=("solo_state", "starts"), argvalues=SOLO_WAITS_CASES)
 def test_a_solo_train_waits_for_the_batch_beside_it(
     world: World, solo_state: str, starts: int, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """While the batch beside it runs, a solo train is not judged, whatever its CI state (AC-2.5): the trunk, the solo
-    branch and the PR on its retry stay; a run still missing past the dispatch grace is dispatched again."""
+    branch and the PR on its retry stay, and no train is planned beside them; a run still missing past the dispatch
+    grace is dispatched again. The clock is past one dispatch grace and, moving a second a reading, short of two."""
     trunk = world.main()
     solo, batch = solo_beside_a_batch(world=world)
     world.set_train(branch=solo, state=solo_state)
     grace = float(world.settings.steward[DISPATCH_GRACE_MINUTES])
-    later = ms.utcnow() + dt.timedelta(minutes=GRACE_FRACTION * grace)
-    monkeypatch.setattr(target=ms, name="utcnow", value=lambda: later)
+    clock = SteppingClock(start=ms.utcnow() + dt.timedelta(minutes=GRACE_FRACTION * grace))
+    monkeypatch.setattr(target=ms, name="utcnow", value=clock)
     world.tick()
+    headroom = (2 - GRACE_FRACTION) * grace * SECONDS_PER_MINUTE
+    assert clock.readings < headroom, f"the clock passed twice the dispatch grace: {clock.readings} readings"
     assert world.main() == trunk, "a solo train landed while the batch beside it ran"
     assert world.solo_branch() == solo, "the solo train was judged while the batch beside it ran"
     assert world.batch_trains() == batch, "the batch in flight changed"
     assert on_its_retry(world=world, number=1), f"the PR left its retry: {world.host.labels_of(number=1)}"
     assert world.host.calls.count((CALL_CI, solo)) == starts, f"the solo train's CI starts: {world.host.calls}"
+
+
+def test_a_lone_solo_train_still_running_stays_in_flight(world: World) -> None:
+    """A solo train with no batch beside it whose CI is still running at the next tick is in flight (AC-2.5, AC-2.7,
+    AC-3.1; design D6, pending: in flight): the trunk and the solo branch stay, the PR keeps `queue` and
+    `queue-retried` and gains no `queue-failed`, and its issue is not returned."""
+    trunk = world.main()
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    solo = world.solo_branch()
+    assert world.batch_trains() == {}, "a batch was built beside the lone solo train"
+    world.set_train(branch=solo, state=CI_PENDING)
+    world.tick()
+    assert world.main() == trunk, "a solo train still running moved the trunk"
+    assert world.solo_branch() == solo, "a solo train still running was judged"
+    labels = world.host.labels_of(number=1)
+    assert on_its_retry(world=world, number=1), f"the PR left its retry while its train ran: {labels}"
+    issue = world.host.issues[101]
+    assert REWORK_LABEL not in issue.labels and IN_PROGRESS_LABEL in issue.labels, f"its issue: {issue.labels}"
 
 
 def test_wait_landed_does_not_nudge_for_a_waiting_solo_train(make_world: Callable[..., World]) -> None:

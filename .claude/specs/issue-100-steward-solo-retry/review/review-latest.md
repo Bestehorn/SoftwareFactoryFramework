@@ -64,3 +64,29 @@ row) is applied. The design is approved (DL-010).
 SR-T-B1: three settings rows would have been red on the accessor's unknown-key exception, not on an assertion; they
 now assert schema membership first (DL-011, which takes it over TA-TC2's reading). Every C and D is a restatement and
 is applied, SR-T2-C1 included. The tasks are approved.
+
+## Verify iteration 01 (2026-12-24)
+
+Four lanes and the adversarial verifier, dispatched together on PR #157 head d602260 (CI run 51658060887, all seven
+jobs success) and part 2 at 44a59b8.
+
+| Lane | Verdict | A | B | C | D |
+|---|---|---|---|---|---|
+| test-architect | READY | 0 | 0 | 2 | 0 |
+| standards-reviewer | NOT-READY | 0 | 1 | 1 | 0 |
+| security-reviewer | READY | 0 | 0 | 1 | 0 |
+| devops-iac-reviewer | READY | 0 | 0 | 3 | 0 |
+| adversarial-verifier | REFUTED | | | | |
+
+The verifier killed 29 of 31 mutants. It refuted on two test gaps: no row ticks while a lone solo train is pending
+(V1-1), and no row queues a retried PR behind a full batch (V1-2, also TA-V-C1). One row hangs rather than fails
+under a mutant (V1-3), and the no-list refusal row misses its mutant (V1-4, also TA-V-C2).
+
+Rework 1, one batch:
+- STD-V-B1: the call sites this change adds or edits now name their arguments.
+- V1-1 to V1-4: rows that pass on the code and fail on their mutant.
+- OPS-V1-C3: the downgrade sentence in delivery.md section 3.
+- STD-V-C1: DL-012 and a ledger pointer row.
+- OPS-V1-C2: a ledger row.
+- SEC-V-C1: the organization-secret sentence in docs/forge-suite.md, part 2.
+- OPS-V1-C1 is DL-012: not observed, fixed here if the forge job shows it.
