@@ -1,5 +1,6 @@
 """Tests for scripts/framework_update_check.py, the daily framework update check (issue #90, design D2 to D6; AC-1.3 to
-AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3).
+AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3), and the public helpers issue #93's
+update steps reuse (its design D3, UB-3).
 
 Loading: every row loads ``src/payload/scripts/framework_update_check.py`` by path, afresh under a name of its own and
 without a ``sys.modules`` entry (``load_check``), as ``test_framework_settings.load_accessor`` loads the accessor. It
@@ -2284,3 +2285,193 @@ def test_the_hook_and_the_check_name_one_result_file(monkeypatch: pytest.MonkeyP
         holders = sorted(own for own, held in constants.items() if own.startswith(prefix) and held == value)
         assert value == literal, f"hooklib.{name} is {value!r}, not {literal!r}"
         assert holders, f"hooklib.{name} is {value!r}, which no {prefix}* constant of the check holds"
+
+
+# --- UB-3 (#93 design D3): the public helpers the update steps reuse -------------------------------------------------
+NAME_OPEN_LOCK = "open_lock"
+NAME_RECORD_BYTES = "record_bytes"
+NAME_LISTING_ENV = "listing_env"
+NAME_URL_REFUSALS = "url_refusals"
+NAME_RELEASE_TAGS = "release_tags"
+NAME_MARKER_TEXT_TAG = "marker_text_tag"
+#: #93 design D3: the six helpers given public names, each answering as its private form does today (DL-012).
+PUBLIC_HELPER_NAMES: Tuple[str, ...] = (
+    NAME_OPEN_LOCK,
+    NAME_RECORD_BYTES,
+    NAME_LISTING_ENV,
+    NAME_URL_REFUSALS,
+    NAME_RELEASE_TAGS,
+    NAME_MARKER_TEXT_TAG,
+)
+LOCK_DIRECTORY_NAME = "lock"
+MISSING_DIRECTORY_NAME = "no-such-directory"
+MARKERS_DIRECTORY_PREFIX = "markers-"
+#: What `open_lock` raises for a lock file it cannot open, before the operating system's reason.
+LOCK_NOT_OPENED = f"{LOCK_FILENAME}: cannot be opened: "
+TERMINAL_PROMPT_ON = "1"
+CARRIAGE_RETURN = "\r"
+#: `url_refusals`: the check's three URL refusals, its message literals.
+REFUSAL_OPTION = "update.source_url: refused: it starts with '-', which git would read as an option"
+REFUSAL_TRANSPORT = (
+    "update.source_url: refused: it holds '::', the <transport>::<address> form with which git starts a remote helper"
+)
+REFUSAL_USER_INFORMATION = (
+    "update.source_url: refused: it holds user information, which git would send as the credential; record the URL "
+    "without it"
+)
+URL_OPTION_AND_TRANSPORT = "-ext::sh -c true"
+URL_TRANSPORT_AND_USER_INFORMATION = "https://user:token@example.invalid/a::b"  # pragma: allowlist secret
+#: `url_refusals`: (a URL, the refusals in the order the settings refusal lists them).
+URL_REFUSAL_CASES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    (URL_HTTPS, ()),
+    (URL_SSH, ()),
+    (URL_SCP, ()),
+    (URL_RELATIVE_PATH, ()),
+    (URL_OPTION, (REFUSAL_OPTION,)),
+    (URL_EXT, (REFUSAL_TRANSPORT,)),
+    (URL_HTTPS_TOKEN, (REFUSAL_USER_INFORMATION,)),
+    (URL_HTTP_USER, (REFUSAL_USER_INFORMATION,)),
+    (URL_OPTION_AND_TRANSPORT, (REFUSAL_OPTION, REFUSAL_TRANSPORT)),
+    (URL_TRANSPORT_AND_USER_INFORMATION, (REFUSAL_TRANSPORT, REFUSAL_USER_INFORMATION)),
+)
+#: `release_tags`: (a listing, its release tags in listing order); `newest_tag` returns the greatest of them.
+RELEASE_TAGS_CASES: Tuple[Tuple[bytes, Tuple[str, ...]], ...] = (
+    (NEWEST_LISTING, (COUNTER_TWO_TAG, COUNTER_TEN_TAG)),
+    (listing_of(tags=(NEWER_TAG, OLDER_TAG, INSTALLED_TAG)), (NEWER_TAG, OLDER_TAG, INSTALLED_TAG)),
+    (listing_of(tags=(INSTALLED_TAG,)) + NO_RELEASE_TAG_LISTING, (INSTALLED_TAG,)),
+)
+#: `marker_text_tag`: (a marker's text, the release tag in the third field of its first line, or "").
+MARKER_TEXT_CASES: Tuple[Tuple[str, str], ...] = (
+    (marker_line(tag=INSTALLED_TAG), INSTALLED_TAG),
+    (marker_line(tag=COUNTER_TEN_TAG), COUNTER_TEN_TAG),
+    (f"{MARKER_SHA} {MARKER_DATE} {NEWER_TAG} {LATEST_TAG_NAME}{LINE_FEED}", NEWER_TAG),
+    (f"{MARKER_SHA} {MARKER_DATE} {NEWER_TAG}{CARRIAGE_RETURN}{LINE_FEED}", NEWER_TAG),
+    (f"{MARKER_SHA} {MARKER_DATE} {NEWER_TAG}", NEWER_TAG),
+    (marker_line(tag=INSTALLED_TAG) + marker_line(tag=NEWER_TAG), INSTALLED_TAG),
+    (marker_line(tag=LATEST_TAG_NAME), NO_INSTALLED),
+    (marker_line(tag=INVALID_DATE_TAG), NO_INSTALLED),
+    (TWO_FIELD_MARKER, NO_INSTALLED),
+    (LINE_FEED + marker_line(tag=NEWER_TAG), NO_INSTALLED),
+    (NO_OUTPUT, NO_INSTALLED),
+)
+#: `record_bytes`: a record of each row of design D3, the check's and the update steps'.
+RECORD_BYTES_CASES: Tuple[Dict[str, object], ...] = (
+    in_progress_record(tag=NEWER_TAG, waiting=True),
+    in_progress_record(tag=NEWER_TAG, waiting=False),
+    held_record(tag=NEWER_TAG, reason=REASON_SKIPPED),
+    held_record(tag=NEWER_TAG, reason=REASON_HOLD),
+    VALID_RECORD,
+    current_record(tag=INSTALLED_TAG, installed=NO_INSTALLED),
+    cooldown_record(tag=TODAY_TAG, installed=INSTALLED_TAG, until=COOLDOWN_UNTIL),
+)
+
+
+def assert_open_lock_answers(*, check: ModuleType, directory: Path) -> None:
+    """`open_lock` as `_open_lock`: a descriptor of the lock file, created where none was, that takes the free lock in
+    one non-blocking attempt while a second descriptor of it cannot; a file it cannot open raises naming the file."""
+    semaphore = check.suite_semaphore
+    require(module=semaphore, names=(NAME_TRY_LOCK, NAME_UNLOCK))
+    directory.mkdir(parents=True)
+    path = directory / LOCK_FILENAME
+    first = check.open_lock(path=path)
+    assert isinstance(first, int) and not isinstance(first, bool), f"open_lock returned {first!r}, no descriptor"
+    try:
+        assert path.is_file(), f"open_lock did not create {path}"
+        assert semaphore.try_lock(fd=first), "the descriptor open_lock returned does not take the free lock"
+        second = check.open_lock(path=path)
+        try:
+            assert not semaphore.try_lock(fd=second), "a second descriptor took the lock the first one holds"
+        finally:
+            semaphore.unlock(fd=second)
+            os.close(fd=second)
+    finally:
+        semaphore.unlock(fd=first)
+        os.close(fd=first)
+    with pytest.raises(expected_exception=check.UpdateCheckError) as caught:
+        check.open_lock(path=directory / MISSING_DIRECTORY_NAME / LOCK_FILENAME)
+    assert str(caught.value).startswith(LOCK_NOT_OPENED), error_text(error=caught.value)
+
+
+def assert_record_bytes_answer(*, check: ModuleType, directory: Path) -> None:
+    """`record_bytes` as `_record_bytes`: the record as JSON indented by two with a closing line feed, its members in
+    their order, the record left as given, and bytes `read_record` reads back as the record."""
+    path = directory / RESULT_FILENAME
+    for record in RECORD_BYTES_CASES:
+        given = copy.deepcopy(x=record)
+        data = check.record_bytes(record=given)
+        assert data == json_bytes(document=record), data
+        assert given == record, "record_bytes changed the record it was given"
+        write_bytes(path=path, data=data)
+        assert check.read_record(path=path) == record, data
+
+
+def assert_listing_env_answers(*, check: ModuleType) -> None:
+    """`listing_env` as `_listing_env`: `isolated_git_env()` without an askpass program and with the terminal prompt
+    off, whatever value the inherited mapping gave it."""
+    settings_module = check.framework_settings
+    require(module=settings_module, names=(NAME_ISOLATED_GIT_ENV,))
+    inherited = {
+        SENTINEL_VARIABLE: SENTINEL_VALUE,
+        TERMINAL_PROMPT_VARIABLE: TERMINAL_PROMPT_ON,
+        **dict.fromkeys(ASKPASS_VARIABLES, ASKPASS_PROGRAM),
+    }
+
+    def sentinel_env() -> Dict[str, str]:
+        return dict(inherited)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=settings_module, name=NAME_ISOLATED_GIT_ENV, value=sentinel_env)
+        answered = check.listing_env()
+    assert answered == {SENTINEL_VARIABLE: SENTINEL_VALUE, TERMINAL_PROMPT_VARIABLE: TERMINAL_PROMPT_OFF}, answered
+
+
+def assert_url_refusals_answer(*, check: ModuleType) -> None:
+    """`url_refusals` as the URL rules of the settings refusal: an option-like start, the transport form and user
+    information, each its message, in that order; nothing for a URL none of them refuses."""
+    for url, expected in URL_REFUSAL_CASES:
+        assert list(check.url_refusals(url=url)) == list(expected), url
+
+
+def assert_release_tags_answer(*, check: ModuleType) -> None:
+    """`release_tags` as the names `newest_tag` chooses among: a listing's release tags in listing order, every other
+    line and name left out, the greatest of them the one `newest_tag` returns."""
+    for listing, expected in RELEASE_TAGS_CASES:
+        tags = list(check.release_tags(listing=listing))
+        assert tags == list(expected), listing
+        greatest = max(tags, key=lambda tag: check.release_tag_key(tag=tag))
+        assert greatest == check.newest_tag(listing=listing), listing
+
+
+def assert_marker_text_tag_answers(*, check: ModuleType, base: Path) -> None:
+    """`marker_text_tag` as `_marker_tag`'s third-field rule on a marker's text: the release tag in the third field of
+    the first line, else ""; for each text, `installed_tag` reads the same tag from a `.claude` marker holding it."""
+    for index, (text, expected) in enumerate(MARKER_TEXT_CASES):
+        assert check.marker_text_tag(text=text) == expected, repr(text)
+        root = base / f"{MARKERS_DIRECTORY_PREFIX}{index}"
+        write_markers(root=root, claude_text=text, kiro_text=None)
+        assert check.installed_tag(root=root) == expected, repr(text)
+
+
+def test_the_public_helpers_answer_as_their_private_forms(tmp_path: Path) -> None:
+    """UB-3 (#93 design D3, DL-012): the check gives public names to the six helpers the update steps reuse, each
+    answering as its private form does today: `open_lock`, `record_bytes`, `listing_env`, `url_refusals`,
+    `release_tags` and `marker_text_tag`."""
+    check = load_check(
+        names=(
+            NAME_ERROR,
+            NAME_SEMAPHORE_MODULE,
+            NAME_SETTINGS_MODULE,
+            NAME_READ_RECORD,
+            NAME_NEWEST_TAG,
+            NAME_RELEASE_TAG_KEY,
+            NAME_INSTALLED_TAG,
+        )
+    )
+    for name in PUBLIC_HELPER_NAMES:
+        assert hasattr(check, name), f"{check.__name__} defines no public {name} (#93 design D3)"
+    assert_open_lock_answers(check=check, directory=tmp_path / LOCK_DIRECTORY_NAME)
+    assert_record_bytes_answer(check=check, directory=tmp_path)
+    assert_listing_env_answers(check=check)
+    assert_url_refusals_answer(check=check)
+    assert_release_tags_answer(check=check)
+    assert_marker_text_tag_answers(check=check, base=tmp_path)

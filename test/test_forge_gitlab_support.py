@@ -14,7 +14,8 @@ worktree add``, ``git rev-parse``, ``git credential fill``, ``git remote add``, 
 ls-files``), in checkouts under pytest's ``tmp_path``, and every ``git credential fill`` is given ``-c
 credential.helper=`` first, so no helper a configuration file names is asked. The wrapper runner's ``subprocess.run``
 is replaced by a recorder, and so is the ``subprocess.Popen`` its ``run_together`` starts claimers together with
-(``issue-101-exclusive-claims`` AC-1.1, D9 "Concurrency"), whose processes answer, time out and are killed on a
+(``issue-101-exclusive-claims`` AC-1.1, D9 "Concurrency") and ``_REUSED._invoke_together`` starts processes with, each
+in its own working directory (issue #93 AC-10.1, DL-019), whose processes answer, time out and are killed on a
 timeline, so nothing starts; the teardown, the sweep and a provision are given ``RecordingWrapperRunner``, a
 ``WrapperRunner`` that records each argv and answers it from the test's script. A provision is also given
 ``ScriptedGitRunner``, a ``GitRunner`` that records each argv, hands ``init`` and ``remote`` to real local git in the
@@ -40,6 +41,7 @@ from __future__ import annotations
 
 import builtins
 import importlib.util
+import inspect
 import io
 import json
 import locale
@@ -2756,3 +2758,93 @@ def test_run_together_kills_every_started_process_when_one_fails(
         f"run_together did not finish the communicate() of the killed processes {unfinished}: {recorder.timeline}"
     )
     assert recorder.indices(kind=WAIT_EVENT) == [], f"run_together called wait(): {recorder.timeline}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Processes started together, each in its own working directory (issue #93 AC-10.1, DL-019)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: Issue #93 DL-019: the name this suite's support module binds #10's support module to, the function of #10's that
+#: starts processes together, and the GitLab suite's decoding of one answer, as its ``run_together`` decodes it.
+REUSED_ATTRIBUTE = "_REUSED"
+INVOKE_TOGETHER_ATTRIBUTE = "_invoke_together"
+DECODING_ATTRIBUTE = "_invocation"
+#: The keyword of #10's ``_invoke_together`` that gives each argv its own working directory.
+DIRECTORIES_PARAMETER = "directories"
+#: The working directory of the ``index``-th process started together, as each of two machines has its own clone.
+OWN_DIRECTORY_TEMPLATE = "machine {index}"
+
+
+def _assert_takes_directories(*, function: Callable[..., Any]) -> None:
+    """Issue #93 DL-019: ``function`` takes ``directories`` as a keyword-only parameter with a default, so a caller
+    that gives one ``directory`` for every argv, as ``run_together`` does, need not name it; fails the calling test on
+    this assertion while it does not."""
+    signature = inspect.signature(obj=function)
+    parameter = signature.parameters.get(DIRECTORIES_PARAMETER)
+    assert parameter is not None, (
+        f"_REUSED._invoke_together{signature} takes no {DIRECTORIES_PARAMETER} (issue #93 DL-019)"
+    )
+    assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, (
+        f"_REUSED._invoke_together{signature} takes {DIRECTORIES_PARAMETER} as {parameter.kind.description}, not "
+        "keyword-only"
+    )
+    assert parameter.default is not inspect.Parameter.empty, (
+        f"_REUSED._invoke_together{signature} has no default {DIRECTORIES_PARAMETER}: a caller of one directory must "
+        "name it"
+    )
+
+
+def test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #93 AC-10.1 (DL-019): #10's ``_invoke_together``, reached as ``_REUSED._invoke_together``, takes
+    ``directories``, keyword-only with a default. Given one directory per argv, ``subprocess.Popen`` replaced by the
+    recorder, it starts each argv as ``run`` starts a process, in that argv's own directory, standard input from
+    ``DEVNULL``, both streams piped as bytes, never through a shell and with no ``env``; it starts every process before
+    the first ``communicate`` and bounds each process's ``communicate`` by ``SUBPROCESS_TIMEOUT_SECONDS``. Each answer,
+    decoded as ``run_together`` decodes it (``_invocation``: the standard output as UTF-8 with ``surrogateescape``, the
+    standard error with ``replace``), is its process's ``Invocation``, in argument order."""
+    forge = _ephemeral()
+    _require(module=forge, names=(*RUN_TOGETHER_SYMBOLS, REUSED_ATTRIBUTE, DECODING_ATTRIBUTE))
+    _require(module=forge._REUSED, names=(INVOKE_TOGETHER_ATTRIBUTE,))
+    _assert_takes_directories(function=forge._REUSED._invoke_together)
+    marker = _product_wrapper(monkeypatch=monkeypatch).TEST_MARKER_OPTION
+    prefix = [sys.executable, INTERPRETER_OPTION, marker, str(forge.PRODUCT_WRAPPER)]
+    argv_lists = [[*prefix, *arguments] for arguments in _together_argument_lists()]
+    directories = [tmp_path / OWN_DIRECTORY_TEMPLATE.format(index=index) for index in range(len(argv_lists))]
+    for directory in directories:
+        directory.mkdir()
+    recorder = _PopenRecorder(answers=TOGETHER_CASES)
+    monkeypatch.setattr(target=subprocess, name=POPEN_ATTRIBUTE, value=recorder.popen)
+    monkeypatch.setattr(target=subprocess, name=RUN_ATTRIBUTE, value=_refuse_subprocess_run)
+
+    completed = forge._REUSED._invoke_together(argv_lists=argv_lists, directory=None, directories=directories)
+    invocations = [
+        forge._invocation(returncode=answer.returncode, stdout=answer.stdout, stderr=answer.stderr)
+        for answer in completed
+    ]
+
+    started = sorted(call.argv() for call in recorder.calls)
+    assert started == sorted(argv_lists), f"_REUSED._invoke_together started {started}, not each argv once"
+    own = {tuple(argv): directory for argv, directory in zip(argv_lists, directories)}
+    for call in recorder.calls:
+        _assert_started_as_run_starts(call=call, directory=own[tuple(call.argv())])
+    events = [event for event, _, _ in recorder.timeline]
+    waited = events[events.index(COMMUNICATE_EVENT) :] if COMMUNICATE_EVENT in events else []
+    assert waited and START_EVENT not in waited, (
+        f"_REUSED._invoke_together did not start every process first: {recorder.timeline}"
+    )
+    bound = forge.SUBPROCESS_TIMEOUT_SECONDS
+    expected_bounds = {index: bound for index in recorder.indices(kind=START_EVENT)}
+    assert recorder.first_timeouts() == expected_bounds, (
+        f"_REUSED._invoke_together bounded the processes' communicate by {recorder.first_timeouts()}, not {bound} each"
+    )
+    expected = [
+        forge.Invocation(
+            returncode=answer.returncode,
+            stdout=answer.stdout.decode(encoding=TEXT_ENCODING, errors=SURROGATE_ESCAPE),
+            stderr=answer.stderr.decode(encoding=TEXT_ENCODING, errors=REPLACE_ERRORS),
+        )
+        for _, answer in TOGETHER_CASES
+    ]
+    assert invocations == expected, f"the decoded answers are {invocations!r}, not {expected!r} in argument order"
