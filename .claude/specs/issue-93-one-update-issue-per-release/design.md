@@ -196,16 +196,20 @@ release tags of a listing, whose greatest `newest_tag` returns) and `marker_text
 7. Else create: ensure the labels (D8), render D5's body, create `Framework update to <tag>` labelled
    `framework-update`, plus `framework-update-awaiting-approval` in `ask` mode (AC-1.5, AC-1.7, AC-6.1). The number the
    create printed is this run's own, M (DL-002).
-8. Reconcile: list the open update issues again and keep those for `<tag>`. When M is the lowest, record M. Otherwise
-   comment `Duplicate of #<lowest>` on M, close M, and record the lowest (AC-2.1). Only M is ever closed (AC-2.2).
+8. Reconcile: list the open update issues again, every `RECONCILE_PAUSE_SECONDS` until the list shows M or
+   `RECONCILE_DEADLINE_SECONDS` pass (then read M and fail naming its state and labels, DL-024), and keep those for
+   `<tag>`. When M is the lowest, record M. Otherwise comment `Duplicate of #<lowest>` on M, close M, and record the
+   lowest (AC-2.1). Only M is ever closed (AC-2.2).
 
 `waiting_for_approval` is whether the recorded issue carries the waiting label: read from the list for an issue found
 or waited on (AC-6.2), and after the write for one this run created or retargeted (AC-6.1), so an issue retargeted in
 `auto` that still carries the label from an earlier `ask` records `true`.
 
-Why one survivor (the oracle of AC-2.1): forge numbers grow with creation, every machine lists after its own create,
-and the list shows a created issue at once (proved by AC-10.2 on each forge). The lowest issue L was created before
-every other M, so every other machine's list shows L and closes its own; L's creator sees no lower one and keeps it.
+Why one survivor (the oracle of AC-2.1): forge numbers grow with creation, and every machine reconciles on a list that
+shows its own issue. GitLab's list shows a created issue at once; github.com's left it out for a while (CI run
+51536975747, DL-024), and AC-10.2 proves on each forge that a created issue is listed within the bounded re-list. The
+lowest issue L was created before every other M, so a list that shows M shows L: every other machine closes its own,
+and L's creator sees no lower one and keeps it.
 
 ### D5 — The body and the notes of the releases crossed (AC-1.5)
 
@@ -455,7 +459,8 @@ The steps are one test function each, run in file order (the suites refuse a dis
 4. The skip: the update issue closed by the test; `file` with `available <tag>` exits 11 and records `held` `skipped`.
 5. The forge facts the design relies on (AC-10.2, the issue's probe as a test): a create push of a commit other than
    the branch's tip, onto the existing branch, with the empty lease exits non-zero with its porcelain line flagged `!`;
-   an issue whose number `create` printed is in the next `issue list`; `label create` of an existing label exits 0.
+   an issue whose number `create` printed is in an `issue list` of its label within the bounded re-list; `label
+   create` of an existing label exits 0. On github.com every list read of the suite waits the same way (DL-024).
 
 ## Correctness Properties
 
@@ -576,7 +581,7 @@ The steps are one test function each, run in file order (the suites refuse a dis
 | `src/payload/test/test_framework_update_issue.py`, `test_framework_update_check.py`, `test_github_api_issue_list.py`, `test_github_api_list_prs.py`, `test_github_api_label.py`, `test_gitlab_api_mr.py`, `test_gitlab_api_label.py` | new or extended |
 | `test/test_framework_update_issue_texts.py` | new: text tests |
 | `test/forge/forge_framework_update.py`, `test/forge_gitlab/forge_framework_update.py` | new: the end-to-end check |
-| `test/forge/ephemeral.py`, `test/forge_gitlab/ephemeral.py` | `_invoke_together` takes a working directory per process, one `directory` for every argv the default; `run_together` keeps passing its one (End-to-end check, DL-019) |
+| `test/forge/ephemeral.py` (the GitLab suite reaches it unchanged through `_REUSED`) | `_invoke_together` takes a working directory per process, one `directory` for every argv the default; `run_together` keeps passing its one (End-to-end check, DL-019) |
 | `test/test_forge_support.py`, `test/test_forge_gitlab_support.py` | cases of the per-process working directory (Testing Strategy) |
 
 No toolchain file changes (`scripts/`, `.claude/` outside this spec, `.github/`, `.kiro/`, `CLAUDE.md`,

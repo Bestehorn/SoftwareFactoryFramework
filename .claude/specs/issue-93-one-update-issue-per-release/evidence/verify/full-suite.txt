@@ -1,0 +1,41 @@
+# Whole-suite verdict: CI run 51536975747 for the pushed head (read through scripts/github_wrapper.py)
+# get-run 51536975747
+"head_sha": "073e2c3e6f97c2116697a2c2c8635a5e18dbc5e8"  # pragma: allowlist secret
+"event": "pull_request"
+"status": "completed"
+"conclusion": "failure"
+# worktree HEAD: git rev-parse HEAD -> 073e2c3e6f97c2116697a2c2c8635a5e18dbc5e8 (matches)
+
+# get-jobs 51536975747
+159276476491   completed    failure      forge
+159276476802   completed    success      forge-gitlab
+159276476827   completed    success      verify (lint)
+159276476851   completed    success      verify (security)
+159276477005   completed    success      verify (types)
+159276477261   completed    success      verify (tests)
+159278544309   completed    failure      report
+
+# forge (job 159276476491), log lines as retrieved through the wrapper
+2026-12-24T07:35:42.1417729Z INFO     forge_framework_update:forge_framework_update.py:571 Machine A: `file` exited 0: in-progress v2026.01.07: issue #8 (created)
+2026-12-24T07:35:42.1418623Z INFO     forge_framework_update:forge_framework_update.py:571 Machine B: `file` exited 0: in-progress v2026.01.07: issue #9 (created)
+2026-12-24T07:35:42.6142453Z FAILED                                                                   [ 56%]
+2026-12-24T07:35:43.0880359Z test/forge/forge_framework_update.py::test_hold_stops_take FAILED        [ 58%]
+2026-12-24T07:35:43.5690580Z test/forge/forge_framework_update.py::test_two_racing_claimers_one_holder FAILED [ 61%]
+2026-12-24T07:35:44.0806757Z test/forge/forge_framework_update.py::test_closed_issue_skips_tag FAILED [ 64%]
+2026-12-24T07:35:44.4405086Z test/forge/forge_framework_update.py::test_forge_facts FAILED            [ 66%]
+2026-12-24T07:36:24.7492381Z test/forge/forge_framework_update.py:826: in test_two_filers_leave_one_open_issue
+2026-12-24T07:36:24.7494202Z test/forge/forge_framework_update.py:665: in _the_open_update_issue
+2026-12-24T07:36:24.7496397Z E   AssertionError: the open issues labelled framework-update are [], not exactly one titled 'Framework update to v2026.01.07'
+2026-12-24T07:36:24.7533947Z E   AssertionError: refs/heads/framework-update-v2026.01.07 does not exist; test_two_racing_claimers_one_holder pushes it
+2026-12-24T07:36:24.7536138Z FAILED test/forge/forge_framework_update.py::test_two_filers_leave_one_open_issue - AssertionError: the open issues labelled framework-update are [], not exactly one titled 'Framework update to v2026.01.07'
+2026-12-24T07:36:24.7541393Z FAILED test/forge/forge_framework_update.py::test_hold_stops_take - AssertionError: the open issues labelled framework-update are [], not exactly one titled 'Framework update to v2026.01.07'
+2026-12-24T07:36:24.7547363Z FAILED test/forge/forge_framework_update.py::test_two_racing_claimers_one_holder - AssertionError: the open issues labelled framework-update are [], not exactly one titled 'Framework update to v2026.01.07'
+2026-12-24T07:36:24.7554852Z FAILED test/forge/forge_framework_update.py::test_closed_issue_skips_tag - AssertionError: the open issues labelled framework-update are [], not exactly one titled 'Framework update to v2026.01.07'
+2026-12-24T07:36:24.7561344Z FAILED test/forge/forge_framework_update.py::test_forge_facts - AssertionError: refs/heads/framework-update-v2026.01.07 does not exist; test_two_racing_claimers_one_holder pushes it
+2026-12-24T07:36:24.7563193Z =================== 5 failed, 34 passed in 128.00s (0:02:08) ===================
+2026-12-24T07:36:24.8179716Z ##[error]Process completed with exit code 1.
+
+# forge-gitlab (job 159276476802): success, "39 passed in 209.92s"; the five forge_framework_update.py tests PASSED
+# verify (tests) (job 159276477261): success, "7005 passed", "1055 passed"
+
+VERDICT: RED (conclusion failure; job forge failed all five tests of test/forge/forge_framework_update.py)

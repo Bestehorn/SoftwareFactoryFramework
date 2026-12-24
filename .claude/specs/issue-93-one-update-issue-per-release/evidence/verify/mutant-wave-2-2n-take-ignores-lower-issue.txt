@@ -1,0 +1,43 @@
+# mutant 2n (wave 2): take ignores a lower-numbered open update issue of its tag
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..f1e8795 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1296,7 +1296,7 @@ class Taking:
+             return Outcome(status=EXIT_WAITING, line=LINE_WAITING.format(number=self.number))
+         listed = update_issues(issues=forge.list_issues(label=LABEL_UPDATE, state=ISSUE_OPEN))
+         lower = _lowest(issues=[other for other in listed if other.tag == issue.tag and other.number < self.number])
+-        if lower is not None:
++        if False:
+             return self._not_taken(reason=REASON_LOWER.format(lower=lower.number, tag=issue.tag))
+         if forge.has_live_claim(number=self.number):
+             return self._not_taken(reason=REASON_LIVE_CLAIM)
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_take_claims_nothing_when_waiting_off_or_not_update_issue
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_take_claims_nothing_when_waiting_off_or_not_update_issue
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+.....F                                                                   [100%]
+================================== FAILURES ===================================
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-lower-numbered-open-update-issue-of-its-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2114: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    assert_outcome_prefix(outcome=outcome, code=code, prefix=line)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1253: in assert_outcome_prefix
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 16: taken #12: framework-update-v2026.01.07 at 0f4064ecdbbb1c150861c26a2add7eb952cfa551
+E     
+E   assert 0 == 16
+E    +  where 0 = Outcome(code=0, out='taken #12: framework-update-v2026.01.07 at 0f4064ecdbbb1c150861c26a2add7eb952cfa551\n', err='').code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-lower-numbered-open-update-issue-of-its-tag]
+======================== 1 failed, 5 passed in 18.92s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

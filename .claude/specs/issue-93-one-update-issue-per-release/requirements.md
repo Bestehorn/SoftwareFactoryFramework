@@ -169,8 +169,8 @@ on exit 10; the orchestrator's `SELECT` takes the update issue first.
   both result files name it, and exactly one `take` holds the claim and the branch; CI's `forge` and `forge-gitlab`
   jobs SHALL run it.
 - AC-10.2 The same suites SHALL show, on each forge, that a create push of another commit onto an existing branch with
-  the empty lease is refused, that an issue a create call returned is in the list at once, and that `label create` of
-  an existing label exits 0.
+  the empty lease is refused, that an issue a create call returned is in a list of its label within a bounded re-list
+  (DL-024), and that `label create` of an existing label exits 0.
 
 ## Unchanged behaviour
 

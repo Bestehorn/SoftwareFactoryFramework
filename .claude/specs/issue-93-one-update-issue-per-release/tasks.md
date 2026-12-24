@@ -68,8 +68,8 @@ test/test_gitlab_api_properties.py`.
   `src/payload/scripts/gitlab_api/commands/mr.py`, `src/payload/scripts/gitlab_api/commands/label.py`,
   `src/payload/scripts/gitlab_wrapper.py`. Depends: T-1.6, T-1.7. Validates: AC-7.2, AC-7.3, UB-4, UB-5. Green: the
   wave-1 green capture.
-- [x] T-1.14 IMPL: design § Files row of both `ephemeral.py` (DL-019), the parameter `directories`. Files:
-  `test/forge/ephemeral.py`, `test/forge_gitlab/ephemeral.py`. Depends: T-1.8, T-1.9. Validates: AC-10.1. Green:
+- [x] T-1.14 IMPL: design § Files row of `ephemeral.py` (DL-019), the parameter `directories`. Files:
+  `test/forge/ephemeral.py`. Depends: T-1.8, T-1.9. Validates: AC-10.1. Green:
   `python scripts/run_tests.py test/test_forge_support.py test/test_forge_gitlab_support.py`.
 
 ## Wave 2 — the script

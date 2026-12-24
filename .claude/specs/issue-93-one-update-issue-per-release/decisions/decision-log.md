@@ -206,3 +206,39 @@
 **Evidence:** src/payload/scripts/framework_update_issue.py; evidence/green/wave-2.txt (src/payload/test/test_framework_update_issue.py, 134 rows).
 **Supersedes:** none
 **Artifacts touched:** src/payload/scripts/framework_update_issue.py
+
+## DL-024 — 2026-12-24T08:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** `file`'s reconcile lists the open update issues again, `RECONCILE_PAUSE_SECONDS` apart, until the list shows this run's own issue or `RECONCILE_DEADLINE_SECONDS` pass, then keeps the lowest; past the deadline it reads its own issue and raises naming its state and labels. The forge suite's list reads wait the same way, bounded, and AC-10.2 and D4 say "within the deadline" instead of "at once".
+**Driver:** CI run 51536975747, job forge: machines A and B both answered `created` (#8, #9), and five label lists over four tests answered `[]`; forge-gitlab passed, so the at-once list holds on GitLab and not on GitHub.
+**Alternatives considered:** A fixed pause after the create (rejected: no documented bound, and the own issue's visibility is the observable condition); reading the neighbouring issue numbers (rejected: unbounded reads, a new design); keeping AC-10.2 at once (falsified by the run).
+**Evidence:** CI run 51536975747 job 159276476491, `test/forge/forge_framework_update.py` `_the_open_update_issue`; the GitHub read-after-write precedent `github_api/commands/claim.py` `_refuse_unreadable_taken_label`.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/framework_update_issue.py, src/payload/test/test_framework_update_issue.py, test/forge/forge_framework_update.py, requirements.md AC-10.2, design.md D4
+
+## DL-025 — 2026-12-24T08:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The wave-1 subject over 72 characters is reworded by rebuilding the series on the new branch `issue-93-single-update-issue-per-release` with a new PR; PR 154 is closed as superseded. Nothing is force-pushed.
+**Driver:** review/standards/verify-01.md#ST-V1-B2.
+**Alternatives considered:** A lease-guarded force-push onto PR 154's branch (rejected: `continuous-work.md` Exception 1 with a reversible path open); leaving the subject (rejected: a B).
+**Evidence:** issue 96's DL-009 took the same path; `git log --format=%s 37995cd..073e2c3`.
+**Supersedes:** none
+**Artifacts touched:** the git history of the issue branch
+
+## DL-026 — 2026-12-24T08:05:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The single list reads of `take` (the hold, a lower-numbered issue) and of `file`'s skip check stay single reads; on GitHub a hold or a close within the list's lag before them is not seen. That residual and the take push's pre-push hook (best-practice verify C1) go to the findings ledger. The GitLab suite keeps its at-once reads, since they passed; it gets only the named-parameter fix.
+**Driver:** DL-024's lag; review/best-practice/verify-01.md C1; `issue-filing-discipline.md` branch 4 (no observed damage).
+**Alternatives considered:** A bounded wait before every list read (rejected: a design change past the scope freeze, with no observed failure).
+**Evidence:** `Taking._refusal`, `Taking._take`, `Filing._skipped` in src/payload/scripts/framework_update_issue.py; CI run 51536975747 forge-gitlab 39 passed.
+**Supersedes:** none
+**Artifacts touched:** docs/findings-ledger.md
+
+## DL-027 — 2026-12-24T08:40:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY rework 1 takes the verifier's F-2 and F-3 with F-1: the AC-9.1 sentence check pins the instruction "once a real token is pasted, run … labels" instead of its two parts, and a new row drives `take` with a push that does not finish or cannot start; each is shown killing its mutant on the committed tree.
+**Driver:** evidence/verify/verifier-report.md F-2 (mutant 3f survived), F-3 (`Taking._pushed` `except GitStepError` unrun).
+**Alternatives considered:** A negation word list for F-2 (rejected: open-ended; the exact instruction both setup prompts hold is the oracle).
+**Evidence:** test/test_framework_update_issue_texts.py `RUN_LABELS_ONCE_PASTED`; src/payload/test/test_framework_update_issue.py `test_take_releases_claim_after_push_that_cannot_run`; evidence/verify/mutant-rework-1-*.txt.
+**Supersedes:** none
+**Artifacts touched:** test/test_framework_update_issue_texts.py, src/payload/test/test_framework_update_issue.py

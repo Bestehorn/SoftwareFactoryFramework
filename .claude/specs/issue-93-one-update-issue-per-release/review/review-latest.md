@@ -72,7 +72,23 @@ spec-review-agent READY (C1 `test_wrapper_verb_instructions.py` in that set, pai
 commands the wave red run covers; C2 `git diff --merge-base`; C3 the docs-deviation check). All applied by the
 conductor in tasks.md.
 
+## VERIFY 01 (head 073e2c3, CI run 51536975747)
+
+security READY (C1), best-practice READY (C1), test-architect READY (C1), standards NOT-READY (B1, B2), adversarial
+verifier REFUTED (F-1, F-2, F-3). 3 B-or-worse across 2 lanes plus the red CI run → 4 root causes, all in rework 1:
+
+1. github.com's label list left just-created issues out (verifier F-1, the `forge` job): the reconcile and the
+   suite's list reads wait, bounded, for what they expect (DL-024).
+2. Positional keyword-capable arguments (standards B1, C1): named at the sites the change added.
+3. A commit subject over 72 characters (standards B2): the series is rebuilt on a new branch (DL-025).
+4. Two vacuous or missing oracles (verifier F-2, F-3): the AC-9.1 instruction pinned, the push that cannot run driven
+   (DL-027).
+
+C/D in the same pass: `delivery.*` refused as a refspec before the fetch (security C1); the worker phrases of
+AC-3.2/3.3/3.5 (test-architect C1); the spec's Files row and T-1.14 (standards C2); host constants (standards D1).
+
 ## Residuals (left out of this change)
 
 - devops residual: `take` does not check whether the trunk already carries the tag (new scope).
 - best-practice C3: closing the duplicate with GitHub `state_reason` `duplicate` needs a new wrapper option.
+- best-practice verify C1 and the single list reads of `take` and the skip check under list lag (DL-026, ledger).

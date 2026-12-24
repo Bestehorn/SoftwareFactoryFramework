@@ -57,8 +57,10 @@ THE STEPS
   branch is open (waiting for its PR), and otherwise retitled to the tag with a new body (retargeted; in ask mode
   framework-update-awaiting-approval is added first); else a closed update issue of the tag records held skipped;
   else the labels are created and the issue is created, labelled framework-update (and the waiting label in ask
-  mode), and the open update issues of the tag are listed again: the lowest number is recorded, and this run's own
-  issue, when it is not the lowest, is commented "Duplicate of #<lowest>" and closed. No other issue is ever closed.
+  mode), and the open update issues of the tag are listed again, every 3 seconds until a list shows this run's own
+  issue or 60 seconds pass (then the own issue is read, and the step fails naming its state and labels): the lowest
+  number is recorded, and this run's own issue, when it is not the lowest, is commented "Duplicate of #<lowest>" and
+  closed. No other issue is ever closed.
   The body opens with the lines Origin: framework-release, Subject: process and Filing-rationale: HUMAN-REQUEST, then
   holds the tag message of every release crossed since the trunk's installed tag, each in a fenced code block
   longer than its longest run of backticks, fetched credential-free from update.source_url.
@@ -102,6 +104,7 @@ import re
 import subprocess  # nosec B404  # git and the wrapper beside this script, each with a fixed argv, never a shell
 import sys
 import tempfile
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Callable, ClassVar, ContextManager, Dict, FrozenSet, Iterator, List, Optional, Sequence, Tuple
@@ -226,7 +229,9 @@ GITHUB_WRAPPER = "github_wrapper.py"
 GITLAB_WRAPPER = "gitlab_wrapper.py"
 #: The wrappers in the order tried when `delivery.host` names none (`hooklib.project_wrapper`).
 WRAPPER_ORDER: Tuple[str, ...] = (GITLAB_WRAPPER, GITHUB_WRAPPER)
-HOST_WRAPPERS: Dict[str, str] = {"github": GITHUB_WRAPPER, "gitlab": GITLAB_WRAPPER}
+HOST_GITHUB = "github"
+HOST_GITLAB = "gitlab"
+HOST_WRAPPERS: Dict[str, str] = {HOST_GITHUB: GITHUB_WRAPPER, HOST_GITLAB: GITLAB_WRAPPER}
 MISSING_WRAPPER = f"no {GITLAB_WRAPPER} or {GITHUB_WRAPPER} beside {PROGRAM}"
 MISSING_SOURCE_URL = f"{framework_settings.KEY_UPDATE_SOURCE_URL} is empty"
 #: The interpreter option that marks a forge suite's run; forwarded to every wrapper this script starts (DL-020).
@@ -280,6 +285,8 @@ ASSIGNMENT_FORMAT = "{name}={value}"
 LABEL_SEPARATOR = ","
 GITLAB_COLOR_PREFIX = "#"
 OPTION_PREFIX = "-"
+#: A `delivery.remote` or `delivery.trunk` starting with one of these is an option or a forced refspec to git.
+NAME_FORBIDDEN_FIRST: Tuple[str, ...] = (OPTION_PREFIX, "+")
 BODY_DIRECTORY_PREFIX = "framework-update-body-"
 BODY_FILENAME = "body.md"
 # The JSON members of the wrappers' answers.
@@ -302,6 +309,19 @@ FENCE_CHARACTER = "`"
 MINIMUM_FENCE = 3
 BACKTICK_RUN_RE = re.compile(pattern=r"`+")
 DUPLICATE_COMMENT = "Duplicate of #{number}"
+
+# --- The reconcile (design D4 step 8, DL-024) -----------------------------------------------------------------------
+#: GitHub's list of an issue's label left a just-created issue out (CI run 51536975747): the reconcile lists again
+#: this long after a list without this run's own issue, until this long after its first list.
+RECONCILE_PAUSE_SECONDS = 3.0
+RECONCILE_DEADLINE_SECONDS = 60.0
+LOG_LISTING_AGAIN = "issue #%s is not in the list of the open issues labelled %s yet; listing again"
+UNLISTED_ISSUE = (
+    "issue #{number}, created by this run, is not in the list of the open issues labelled {label} {seconds:g} "
+    "seconds after the first list; it reads {state}, labelled {labels}"
+)
+NO_LABELS = "none"
+LABEL_JOINER = ", "
 
 # --- Git (design D2, D4 to D6) ---------------------------------------------------------------------------------------
 GIT_PROGRAM = framework_update_check.GIT_PROGRAM
@@ -411,6 +431,16 @@ def _folded(*, data: bytes) -> str:
 def _emit(*, text: str) -> None:
     """The step's one line on standard output."""
     sys.stdout.write(text + LINE_END)
+
+
+def _now() -> float:
+    """The reconcile's clock (`time.monotonic`); the tests replace it."""
+    return time.monotonic()
+
+
+def _pause(*, seconds: float) -> None:
+    """The reconcile's pause between two lists (`time.sleep`); the tests replace it."""
+    time.sleep(seconds)
 
 
 def _required_key(*, tag: str) -> Tuple[int, int, int, int]:
@@ -984,10 +1014,26 @@ def _text_setting(*, settings: framework_settings.Settings, key: str) -> str:
 
 
 def _name_setting(*, settings: framework_settings.Settings, key: str) -> str:
-    """A remote or a branch name that git must not read as an option."""
+    """A remote or a branch name that git reads as neither an option nor a refspec, checked before the trunk's fetch:
+    it starts with neither '-' nor '+' and holds no whitespace, no control character and nothing
+    `framework_settings` refuses in a ref part (`REF_FORBIDDEN_CHARACTERS`, `REF_FORBIDDEN_SEQUENCES`)."""
     value = _text_setting(settings=settings, key=key)
-    if not value or value.startswith(OPTION_PREFIX):
-        raise UpdateIssueError(message=f"{key}: must be a name that does not start with '{OPTION_PREFIX}'")
+    unsafe = any(
+        character.isspace() or not character.isprintable() or character in framework_settings.REF_FORBIDDEN_CHARACTERS
+        for character in value
+    )
+    if (
+        not value
+        or value.startswith(NAME_FORBIDDEN_FIRST)
+        or unsafe
+        or any(sequence in value for sequence in framework_settings.REF_FORBIDDEN_SEQUENCES)
+    ):
+        raise UpdateIssueError(
+            message=f"{key}: {value!r} must be a name that starts with neither '{OPTION_PREFIX}' nor '+' and can "
+            f"name a ref: no whitespace, no control character, none of "
+            f"{' '.join(sorted(framework_settings.REF_FORBIDDEN_CHARACTERS))}, and neither of "
+            f"{' '.join(framework_settings.REF_FORBIDDEN_SEQUENCES)}"
+        )
     return value
 
 
@@ -1213,16 +1259,43 @@ class Filing:
         self.forge.retitle_issue(number=issue.number, title=title_of(tag=self.tag), body=body)
         return self._recorded(issue=issue, tag=self.tag, waiting=self.ask or issue.waiting, how=HOW_RETARGETED)
 
+    def _listed_with(self, *, own: UpdateIssue) -> List[UpdateIssue]:
+        """Design D4 step 8 (DL-024): the open update issues of the target once a list shows `own`, listed again
+        `RECONCILE_PAUSE_SECONDS` apart until `RECONCILE_DEADLINE_SECONDS` after the first list began. Every issue
+        created before `own` is in the list that shows `own`; an `own` still unlisted then raises `_unlisted`."""
+        deadline = _now() + RECONCILE_DEADLINE_SECONDS
+        while True:
+            survivors = [issue for issue in self._open_update_issues() if issue.tag == self.tag]
+            if any(issue.number == own.number for issue in survivors):
+                return survivors
+            if _now() >= deadline:
+                raise self._unlisted(number=own.number)
+            logger.info(LOG_LISTING_AGAIN, own.number, LABEL_UPDATE)
+            _pause(seconds=RECONCILE_PAUSE_SECONDS)
+
+    def _unlisted(self, *, number: int) -> ForgeCallError:
+        """The failure of a reconcile whose list never showed this run's issue `number`: the issue read, its state and
+        labels named, so a list that lags reads apart from labels the create dropped."""
+        issue = self.forge.read_issue(number=number)
+        return ForgeCallError(
+            message=UNLISTED_ISSUE.format(
+                number=number,
+                label=LABEL_UPDATE,
+                seconds=RECONCILE_DEADLINE_SECONDS,
+                state=issue.state,
+                labels=LABEL_JOINER.join(issue.labels) or NO_LABELS,
+            )
+        )
+
     def _create(self) -> Outcome:
-        """Design D4 steps 7 and 8: the body, the labels, the create, then the reconcile on a fresh list."""
+        """Design D4 steps 7 and 8: the body, the labels, the create, then the reconcile on a list that shows this
+        run's own issue."""
         body = self._body()
         ensure_labels(forge=self.forge)
         labels = (LABEL_UPDATE, LABEL_AWAITING_APPROVAL) if self.ask else (LABEL_UPDATE,)
         number = self.forge.create_issue(title=title_of(tag=self.tag), body=body, labels=labels)
         own = UpdateIssue(number=number, tag=self.tag, state=ISSUE_OPEN, labels=labels)
-        survivors = {issue.number: issue for issue in self._open_update_issues() if issue.tag == self.tag}
-        survivors.setdefault(own.number, own)
-        lowest = survivors[min(survivors)]
+        lowest = min(self._listed_with(own=own), key=lambda issue: issue.number)
         if lowest.number == own.number:
             return self._recorded(issue=lowest, tag=self.tag, waiting=lowest.waiting, how=HOW_CREATED)
         self.forge.comment_issue(number=own.number, body=DUPLICATE_COMMENT.format(number=lowest.number))

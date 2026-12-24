@@ -1,0 +1,105 @@
+# mutant 1g (wave 1): GitLab mr list sends no source_branch
+diff --git a/src/payload/scripts/gitlab_api/commands/mr.py b/src/payload/scripts/gitlab_api/commands/mr.py
+index 61243d3..8c2d926 100644
+--- a/src/payload/scripts/gitlab_api/commands/mr.py
++++ b/src/payload/scripts/gitlab_api/commands/mr.py
+@@ -93,7 +93,7 @@ def get_mr(*, transport: Transport, project: str, in_progress_label: str, args:
+ def list_mrs(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> None:
+     """``mr list --source-branch B [--state S]``: the merge requests of the source branch ``B`` in the state ``S``
+     (``opened`` unless given), every page, as one JSON list (design.md D9)."""
+-    values = {PATH_PROJECT: project, FIELD_SOURCE_BRANCH: args.source_branch, FIELD_STATE: args.state}
++    values = {PATH_PROJECT: project, FIELD_STATE: args.state}
+     print_json(value=list(registry.pages(transport=transport, operation_id=OP_LIST_MRS, values=values)))
+ 
+ 
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_gitlab_api_mr.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [8 items]
+
+FFFFFF.F                                                                 [100%]
+================================== FAILURES ===================================
+_____________ test_mr_list_filters_by_source_branch[state-closed] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'closed')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'closed')), has_body=False)]; exit 0; stdout '[\n  {\n    "id": 7021,\n    "iid": 21,\n    "title": "Update the framework to v2026.12.24",\n    "state": "closed",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/21"\n  },\n  {\n    "id": 7022,\n    "iid": 22,\n    "title": "Update the framework to v2026.12.24",\n    "state": "closed",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/22"\n  }\n]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'closed')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('state', 'closed')), has_body=False)]
+E   assert (Sent(method=...s_body=False)) == (Sent(method=...s_body=False))
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mclosed[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[...
+E     
+E     ...Full output truncated, use '-vv' to show
+________ test_mr_list_filters_by_source_branch[no-state-sends-opened] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'opened')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'opened')), has_body=False)]; exit 0; stdout '[\n  {\n    "id": 7021,\n    "iid": 21,\n    "title": "Update the framework to v2026.12.24",\n    "state": "opened",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/21"\n  },\n  {\n    "id": 7022,\n    "iid": 22,\n    "title": "Update the framework to v2026.12.24",\n    "state": "opened",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/22"\n  }\n]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'opened')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('state', 'opened')), has_body=False)]
+E   assert (Sent(method=...s_body=False)) == (Sent(method=...s_body=False))
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mopened[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_mr_list_filters_by_source_branch[state-locked] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'locked')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'locked')), has_body=False)]; exit 0; stdout '[\n  {\n    "id": 7021,\n    "iid": 21,\n    "title": "Update the framework to v2026.12.24",\n    "state": "locked",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/21"\n  },\n  {\n    "id": 7022,\n    "iid": 22,\n    "title": "Update the framework to v2026.12.24",\n    "state": "locked",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/22"\n  }\n]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'locked')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('state', 'locked')), has_body=False)]
+E   assert (Sent(method=...s_body=False)) == (Sent(method=...s_body=False))
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mlocked[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_mr_list_filters_by_source_branch[state-opened] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'opened')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'opened')), has_body=False)]; exit 0; stdout '[\n  {\n    "id": 7021,\n    "iid": 21,\n    "title": "Update the framework to v2026.12.24",\n    "state": "opened",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/21"\n  },\n  {\n    "id": 7022,\n    "iid": 22,\n    "title": "Update the framework to v2026.12.24",\n    "state": "opened",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/22"\n  }\n]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'opened')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('state', 'opened')), has_body=False)]
+E   assert (Sent(method=...s_body=False)) == (Sent(method=...s_body=False))
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mopened[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____________ test_mr_list_filters_by_source_branch[state-merged] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'merged')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'merged')), has_body=False)]; exit 0; stdout '[\n  {\n    "id": 7021,\n    "iid": 21,\n    "title": "Update the framework to v2026.12.24",\n    "state": "merged",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/21"\n  },\n  {\n    "id": 7022,\n    "iid": 22,\n    "title": "Update the framework to v2026.12.24",\n    "state": "merged",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/22"\n  }\n]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'merged')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('state', 'merged')), has_body=False)]
+E   assert (Sent(method=...s_body=False)) == (Sent(method=...s_body=False))
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mmerged[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[...
+E     
+E     ...Full output truncated, use '-vv' to show
+______________ test_mr_list_filters_by_source_branch[state-all] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'all')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'all')), has_body=False)]; exit 0; stdout '[\n  {\n    "id": 7021,\n    "iid": 21,\n    "title": "Update the framework to v2026.12.24",\n    "state": "opened",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/21"\n  },\n  {\n    "id": 7022,\n    "iid": 22,\n    "title": "Update the framework to v2026.12.24",\n    "state": "merged",\n    "source_branch": "framework-update-v2026.12.24",\n    "target_branch": "main",\n    "web_url": "https://gitlab.example.com/bestehorn/update-project/-/merge_requests/22"\n  }\n]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'all')), has_body=False), Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('page', '2'), ('per_page', '100'), ('state', 'all')), has_body=False)]
+E   assert (Sent(method=...s_body=False)) == (Sent(method=...s_body=False))
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mall[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m...
+E     
+E     ...Full output truncated, use '-vv' to show
+___________ test_mr_list_filters_by_source_branch[no-merge-request] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_gitlab_api_mr.py:294: in test_mr_list_filters_by_source_branch
+    assert run.sent == expected, (
+E   AssertionError: one GET per page, the query exactly source_branch, state and paging (D9): expected [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('source_branch', 'framework-update-v2026.12.24'), ('state', 'opened')), has_body=False)]; exit 0; stdout '[]\n'; stderr ''; requests [Sent(method='GET', url='https://gitlab.example.com/api/v4/projects/4242/merge_requests', query=(('per_page', '100'), ('state', 'opened')), has_body=False)]
+E   assert (Sent(method=..._body=False),) == (Sent(method=..._body=False),)
+E     
+E     At index 0 diff: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/merge_requests[39;49;00m[33m'[39;49;00m, query=(([33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m), ([33m'[39;49;00m[33mstate[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mopened[39;49;00m[33m'[39;49;00m)), has_body=[94mFalse[39;49;00m)[90m[39;49;00m != [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, url=[...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-closed]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[no-state-sends-opened]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-locked]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-opened]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-merged]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-all]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[no-merge-request]
+========================= 7 failed, 1 passed in 8.42s =========================
+exit=1

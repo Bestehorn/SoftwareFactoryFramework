@@ -1,0 +1,50 @@
+# mutant 2c (wave 2): take never reads the open issues labelled framework-update-hold
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..f954d0a 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1309,7 +1309,7 @@ class Taking:
+         read_tip = self._read_branch(remote=remote, branch=branch)
+         tip = trunk_tip(project=self.project, trunk=trunk)
+         pushed = tip if read_tip is None else self._takeover_commit(read_tip=read_tip, tip=tip)
+-        if forge.list_issues(label=LABEL_HOLD, state=ISSUE_OPEN):
++        if False:
+             write_record(files=self.files, record=held_record(tag=issue.tag, reason=REASON_HOLD))
+             return Outcome(status=EXIT_HELD, line=LINE_HELD.format(tag=issue.tag, reason=REASON_HOLD))
+         if not forge.claim(number=self.number, run_id=self.run_id, host=self.host):
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_take_records_hold_before_claim
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_take_records_hold_before_claim
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+___________ test_take_records_hold_before_claim[a-hold-issue-open] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2155: in test_take_records_hold_before_claim
+    hold_position = forge.position(operation=OP_LIST_ISSUES, label=LABEL_HOLD, state=ISSUE_OPEN)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1176: in position
+    raise AssertionError(f"no {operation} call with {arguments}: {self.operations()}")
+E   AssertionError: no list_issues call with {'label': 'framework-update-hold', 'state': 'open'}: ['read_issue', 'list_issues', 'has_live_claim', 'claim']
+_____________ test_take_records_hold_before_claim[no-hold-issue] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2155: in test_take_records_hold_before_claim
+    hold_position = forge.position(operation=OP_LIST_ISSUES, label=LABEL_HOLD, state=ISSUE_OPEN)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1176: in position
+    raise AssertionError(f"no {operation} call with {arguments}: {self.operations()}")
+E   AssertionError: no list_issues call with {'label': 'framework-update-hold', 'state': 'open'}: ['read_issue', 'list_issues', 'has_live_claim', 'claim']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_hold_before_claim[a-hold-issue-open]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_hold_before_claim[no-hold-issue]
+============================= 2 failed in 13.86s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

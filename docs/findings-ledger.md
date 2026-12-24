@@ -89,3 +89,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | setup-kiro.txt Step F | runs git remote get-url origin on the project's origin; a token in that URL would enter the session | issue-90 security verify-01 SE-V1 | outside issue 90; none observed | open |
 | 2026-12-24 | update-issue take | take skips the trunk-carries-tag check | #93 design.md Residuals | new scope; AC-3.6 refuses while the survivor is open | open |
 | 2026-12-24 | update-issue file | duplicate closed without GitHub state_reason duplicate | #93 review/best-practice/iteration-01.md C3 | needs a new wrapper option | open |
+| 2026-12-24 | update-step list reads | GitHub list lag can hide a fresh hold or close from take/file | issue-93 DL-024, DL-026 | no damage observed; design change | open |
+| 2026-12-24 | update-step take push | pre-push hook may outrun the 60 s git bound in CI-outage mode | issue-93 best-practice verify-01 C1 | needs a hook-or-refuse choice | open |

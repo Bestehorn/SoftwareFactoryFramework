@@ -1,0 +1,44 @@
+# mutant 1h (wave 1): framework_update_check.release_tags answers its names reversed, not in listing order
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 56e290b..f2ba247 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -343,7 +343,7 @@ def release_tags(*, listing: bytes) -> List[str]:
+         _, separator, ref = line.partition(LISTING_FIELD_SEPARATOR)
+         if separator and ref.startswith(TAGS_PREFIX) and release_tag_key(tag=ref[len(TAGS_PREFIX) :]) is not None:
+             names.append(ref[len(TAGS_PREFIX) :])
+-    return names
++    return names[::-1]
+ 
+ 
+ def newest_tag(*, listing: bytes) -> str:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [140 items]
+
+........................................................................ [ 51%]
+...................................................................F     [100%]
+================================== FAILURES ===================================
+____________ test_the_public_helpers_answer_as_their_private_forms ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2476: in test_the_public_helpers_answer_as_their_private_forms
+    assert_release_tags_answer(check=check)
+src\payload\test\test_framework_update_check.py:2440: in assert_release_tags_answer
+    assert tags == list(expected), listing
+E   AssertionError: b'1111111111111111111111111111111111111111\trefs/tags/latest
+E     1111111111111111111111111111111111111111\trefs/tags/v202...111111111111111111111111\trefs/tags/v2026.12.32
+E     1111111111111111111111111111111111111111\trefs/tags/v2027.01.01\xff
+E     '
+E   assert ['v2026.12.21...2026.12.21.2'] == ['v2026.12.21...026.12.21.10']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mv2026.12.21.10[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mv2026.12.21.2[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_the_public_helpers_answer_as_their_private_forms
+======================= 1 failed, 139 passed in 36.73s ========================
+exit=1

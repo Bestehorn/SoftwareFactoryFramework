@@ -147,7 +147,7 @@ def fake_gitlab(monkeypatch: pytest.MonkeyPatch) -> Any:
 @pytest.fixture
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A scratch project as the working directory, holding the settings and the token the entry script reads."""
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.chdir(path=tmp_path)
     fixtures.write_config(root=tmp_path, config=CONFIG)
     return tmp_path
 

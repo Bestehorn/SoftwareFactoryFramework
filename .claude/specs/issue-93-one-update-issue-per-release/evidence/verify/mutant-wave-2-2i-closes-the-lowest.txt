@@ -1,0 +1,50 @@
+# mutant 2i (wave 2): reconcile closes the lowest issue instead of its own
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..7b113de 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1226,7 +1226,7 @@ class Filing:
+         if lowest.number == own.number:
+             return self._recorded(issue=lowest, tag=self.tag, waiting=lowest.waiting, how=HOW_CREATED)
+         self.forge.comment_issue(number=own.number, body=DUPLICATE_COMMENT.format(number=lowest.number))
+-        self.forge.close_issue(number=own.number)
++        self.forge.close_issue(number=lowest.number)
+         return self._recorded(issue=lowest, tag=self.tag, waiting=lowest.waiting, how=HOW_RECONCILED)
+ 
+     def _body(self) -> str:
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_reconcile_keeps_lowest_and_closes_only_own
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_reconcile_keeps_lowest_and_closes_only_own
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_______________ test_reconcile_keeps_lowest_and_closes_only_own _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1779: in test_reconcile_keeps_lowest_and_closes_only_own
+    the_reconcile_property()
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1757: in the_reconcile_property
+    @hypothesis.given(concurrent=concurrent_creates())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1775: in the_reconcile_property
+    assert closes == [own], forge.operations()
+E   AssertionError: ['list_issues', 'list_issues', 'create_label', 'create_label', 'create_label', 'create_issue', ...]
+E   assert [1] == [2]
+E     
+E     At index 0 diff: [0m[94m1[39;49;00m[90m[39;49;00m != [0m[94m2[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   Failing test case: the_reconcile_property(
+E       concurrent=Concurrent(own=2, numbers=frozenset({1, 2})),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_keeps_lowest_and_closes_only_own
+============================= 1 failed in 14.98s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

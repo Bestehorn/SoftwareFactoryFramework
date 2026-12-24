@@ -1,0 +1,65 @@
+# mutant 2e (wave 2): file records the target tag, not the older tag, while an update PR is open
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..8fda780 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1206,7 +1206,7 @@ class Filing:
+         """Design D4 step 5: an open update PR of the older issue's branch waits for it; else the issue is retargeted,
+         in `ask` mode labelled waiting first."""
+         if self.forge.open_update_prs(branch=branch_of(tag=issue.tag)):
+-            return self._recorded(issue=issue, tag=issue.tag, waiting=issue.waiting, how=HOW_WAITING_PR)
++            return self._recorded(issue=issue, tag=self.tag, waiting=issue.waiting, how=HOW_WAITING_PR)
+         body = self._body()
+         if self.ask:
+             self.forge.add_label(number=issue.number, label=LABEL_AWAITING_APPROVAL)
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_file_retargets_without_update_pr_and_waits_with_one
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_file_retargets_without_update_pr_and_waits_with_one
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+__________ test_file_retargets_without_update_pr_and_waits_with_one ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2259: in test_file_retargets_without_update_pr_and_waits_with_one
+    the_retarget_property()
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2236: in the_retarget_property
+    @hypothesis.given(case=older_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2245: in the_retarget_property
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=waiting_line)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1249: in assert_outcome
+    assert outcome.out == f"{line}{LINE_FEED}", f"standard output {outcome.out!r}; expected the one line {line!r}"
+E   AssertionError: standard output 'in-progress v2026.01.07: issue #1 (waiting for its PR)\n'; expected the one line 'in-progress v2026.01.04: issue #1 (waiting for its PR)'
+E   assert 'in-progress ...for its PR)\n' == 'in-progress ...for its PR)\n'
+E     
+E     [0m[91m- in-progress v2026.01.04: issue #1 (waiting for its PR)[39;49;00m[90m[39;49;00m
+E     ?                       ^[90m[39;49;00m
+E     [92m+ in-progress v2026.01.07: issue #1 (waiting for its PR)[39;49;00m[90m[39;49;00m
+E     ?                       ^[90m[39;49;00m
+E   Failing test case: the_retarget_property(
+E       case=RetargetCase(issues=(SeedIssue(number=1,
+E          title='Framework update to v2026.01.04',
+E          waiting=False,
+E          labelled=True),),
+E        pr_for_lowest=True,
+E        decoy_prs=False),
+E   )
+E   Explanation:
+E       These lines were always and only run by failing test cases:
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\scripts\framework_update_issue.py:1209
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1075
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1388
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2244
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_retargets_without_update_pr_and_waits_with_one
+============================= 1 failed in 30.40s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

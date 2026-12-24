@@ -1,0 +1,69 @@
+# mutant 2d (wave 2): take sends the claim verb before the claim check
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..4242fd7 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1298,6 +1298,7 @@ class Taking:
+         lower = _lowest(issues=[other for other in listed if other.tag == issue.tag and other.number < self.number])
+         if lower is not None:
+             return self._not_taken(reason=REASON_LOWER.format(lower=lower.number, tag=issue.tag))
++        forge.claim(number=self.number, run_id=self.run_id, host=self.host)
+         if forge.has_live_claim(number=self.number):
+             return self._not_taken(reason=REASON_LIVE_CLAIM)
+         return None
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_take_pushes_nothing_after_live_or_refused_claim or test_take_records_hold_before_claim
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_take_pushes_nothing_after_live_or_refused_claim or test_take_records_hold_before_claim
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [5 items]
+
+FFF.F                                                                    [100%]
+================================== FAILURES ===================================
+_ test_take_pushes_nothing_after_live_or_refused_claim[the-claim-check-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1865: in test_take_pushes_nothing_after_live_or_refused_claim
+    assert (OP_CLAIM in forge.operations()) is claim_sent, forge.operations()
+E   AssertionError: ['read_issue', 'list_issues', 'claim', 'has_live_claim']
+E   assert ('claim' in ['read_issue', 'list_issues', 'claim', 'has_live_claim']) is False
+E    +  where ['read_issue', 'list_issues', 'claim', 'has_live_claim'] = operations()
+E    +    where operations = <src.payload.test.test_framework_update_issue.FakeForge object at 0x000001C418E841A0>.operations
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m framework_update_issue:framework_update_issue.py:1478 simulated forge failure of has_live_claim
+_____ test_take_pushes_nothing_after_live_or_refused_claim[a-live-claim] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1865: in test_take_pushes_nothing_after_live_or_refused_claim
+    assert (OP_CLAIM in forge.operations()) is claim_sent, forge.operations()
+E   AssertionError: ['read_issue', 'list_issues', 'claim', 'has_live_claim']
+E   assert ('claim' in ['read_issue', 'list_issues', 'claim', 'has_live_claim']) is False
+E    +  where ['read_issue', 'list_issues', 'claim', 'has_live_claim'] = operations()
+E    +    where operations = <src.payload.test.test_framework_update_issue.FakeForge object at 0x00000247FB6081A0>.operations
+___________ test_take_records_hold_before_claim[a-hold-issue-open] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2155: in test_take_records_hold_before_claim
+    hold_position = forge.position(operation=OP_LIST_ISSUES, label=LABEL_HOLD, state=ISSUE_OPEN)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1176: in position
+    raise AssertionError(f"no {operation} call with {arguments}: {self.operations()}")
+E   AssertionError: no list_issues call with {'label': 'framework-update-hold', 'state': 'open'}: ['read_issue', 'list_issues', 'claim', 'has_live_claim']
+_____________ test_take_records_hold_before_claim[no-hold-issue] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2155: in test_take_records_hold_before_claim
+    hold_position = forge.position(operation=OP_LIST_ISSUES, label=LABEL_HOLD, state=ISSUE_OPEN)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1176: in position
+    raise AssertionError(f"no {operation} call with {arguments}: {self.operations()}")
+E   AssertionError: no list_issues call with {'label': 'framework-update-hold', 'state': 'open'}: ['read_issue', 'list_issues', 'claim', 'has_live_claim']
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_nothing_after_live_or_refused_claim[the-claim-check-fails]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_nothing_after_live_or_refused_claim[a-live-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_hold_before_claim[a-hold-issue-open]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_hold_before_claim[no-hold-issue]
+======================== 4 failed, 1 passed in 16.67s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

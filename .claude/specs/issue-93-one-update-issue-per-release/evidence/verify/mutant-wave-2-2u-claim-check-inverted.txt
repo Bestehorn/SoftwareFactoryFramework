@@ -1,0 +1,72 @@
+# mutant 2u (wave 2): has_live_claim reads claim-check exit 3 as a live claim
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..f5edc28 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -615,7 +615,7 @@ class UpdateForge(abc.ABC):
+ 
+     def has_live_claim(self, *, number: int) -> bool:
+         completed = self._run(arguments=self._claim_check_arguments(number=number), accepted=CLAIM_CHECK_EXITS)
+-        return completed.returncode == CLAIM_CHECK_LIVE
++        return completed.returncode != CLAIM_CHECK_LIVE
+ 
+     def claim(self, *, number: int, run_id: str, host: Optional[str] = None) -> bool:
+         arguments = [*self._claim_arguments(number=number), *_claimer_options(run_id=run_id, host=host)]
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_forge_classes_send_each_operation_argv
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_forge_classes_send_each_operation_argv
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+...........F..F............FF...                                         [100%]
+================================== FAILURES ===================================
+_ test_forge_classes_send_each_operation_argv[github-claim-check-exit-3-no-live-claim] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+src\payload\test\test_framework_update_issue.py:2985: in test_forge_classes_send_each_operation_argv
+    judge_result(row=row, result=result)
+src\payload\test\test_framework_update_issue.py:2961: in judge_result
+    assert result == row.expected and type(result) is type(row.expected), repr(result)
+E   AssertionError: True
+E   assert (True == False)
+E    +  where False = OperationRow(forge='github', method='has_live_claim', arguments=mappingproxy({'number': 7}), argv=('claim-check', '7')...er': 7, 'state': 'open', 'claimed': False}, judge='equal', expected=False, exit_code=3, body=None, failure_raises=True).expected
+____ test_forge_classes_send_each_operation_argv[github-claim-check-live] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+src\payload\test\test_framework_update_issue.py:2985: in test_forge_classes_send_each_operation_argv
+    judge_result(row=row, result=result)
+src\payload\test\test_framework_update_issue.py:2961: in judge_result
+    assert result == row.expected and type(result) is type(row.expected), repr(result)
+E   AssertionError: False
+E   assert (False == True)
+E    +  where True = OperationRow(forge='github', method='has_live_claim', arguments=mappingproxy({'number': 7}), argv=('claim-check', '7')...mber': 7, 'state': 'open', 'claimed': True}, judge='equal', expected=True, exit_code=0, body=None, failure_raises=True).expected
+_ test_forge_classes_send_each_operation_argv[gitlab-claim-check-exit-3-no-live-claim] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+src\payload\test\test_framework_update_issue.py:2985: in test_forge_classes_send_each_operation_argv
+    judge_result(row=row, result=result)
+src\payload\test\test_framework_update_issue.py:2961: in judge_result
+    assert result == row.expected and type(result) is type(row.expected), repr(result)
+E   AssertionError: True
+E   assert (True == False)
+E    +  where False = OperationRow(forge='gitlab', method='has_live_claim', arguments=mappingproxy({'number': 7}), argv=('issue', 'claim-che...': 7, 'state': 'opened', 'claimed': False}, judge='equal', expected=False, exit_code=3, body=None, failure_raises=True).expected
+____ test_forge_classes_send_each_operation_argv[gitlab-claim-check-live] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+src\payload\test\test_framework_update_issue.py:2985: in test_forge_classes_send_each_operation_argv
+    judge_result(row=row, result=result)
+src\payload\test\test_framework_update_issue.py:2961: in judge_result
+    assert result == row.expected and type(result) is type(row.expected), repr(result)
+E   AssertionError: False
+E   assert (False == True)
+E    +  where True = OperationRow(forge='gitlab', method='has_live_claim', arguments=mappingproxy({'number': 7}), argv=('issue', 'claim-che...id': 7, 'state': 'opened', 'claimed': True}, judge='equal', expected=True, exit_code=0, body=None, failure_raises=True).expected
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-claim-check-exit-3-no-live-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-claim-check-live]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-claim-check-exit-3-no-live-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-claim-check-live]
+======================== 4 failed, 28 passed in 4.66s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

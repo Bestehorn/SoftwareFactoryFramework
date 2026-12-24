@@ -1,0 +1,65 @@
+# mutant 2m (wave 2): file finds only an open update issue of exactly the tag, not a newer one
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..1f2fc39 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1182,7 +1182,7 @@ class Filing:
+ 
+     def run(self) -> Outcome:
+         open_issues = self._open_update_issues()
+-        found = _lowest(issues=[issue for issue in open_issues if _required_key(tag=issue.tag) >= self.key])
++        found = _lowest(issues=[issue for issue in open_issues if _required_key(tag=issue.tag) == self.key])
+         if found is not None:
+             return self._recorded(issue=found, tag=found.tag, waiting=found.waiting, how=HOW_FOUND)
+         older = _lowest(issues=open_issues)
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_file_records_lowest_open_issue_of_tag_or_newer
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_file_records_lowest_open_issue_of_tag_or_newer
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+_____________ test_file_records_lowest_open_issue_of_tag_or_newer _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1612: in test_file_records_lowest_open_issue_of_tag_or_newer
+    the_found_property()
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1597: in the_found_property
+    @hypothesis.given(issues=open_sets_with_a_target())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1606: in the_found_property
+    assert_outcome(
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1249: in assert_outcome
+    assert outcome.out == f"{line}{LINE_FEED}", f"standard output {outcome.out!r}; expected the one line {line!r}"
+E   AssertionError: standard output 'in-progress v2026.01.07: issue #1 (retargeted)\n'; expected the one line 'in-progress v2026.01.08: issue #1 (found)'
+E   assert 'in-progress ...retargeted)\n' == 'in-progress ... #1 (found)\n'
+E     
+E     [0m[91m- in-progress v2026.01.08: issue #1 (found)[39;49;00m[90m[39;49;00m
+E     ?                       ^            ^^^^[90m[39;49;00m
+E     [92m+ in-progress v2026.01.07: issue #1 (retargeted)[39;49;00m[90m[39;49;00m
+E     ?                       ^            ^^^^^^^^^[90m[39;49;00m
+E   Failing test case: the_found_property(
+E       issues=(SeedIssue(number=1,
+E         title='Framework update to v2026.01.08',
+E         waiting=False,
+E         labelled=True),),
+E   )
+E   Explanation:
+E       These lines were always and only run by failing test cases:
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\scripts\framework_update_check.py:285
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\scripts\framework_update_check.py:345
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\scripts\framework_update_check.py:611
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\scripts\framework_update_issue.py:1116
+E           D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\scripts\framework_update_issue.py:1117
+E           (and 10 more with settings.verbosity >= verbose)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_lowest_open_issue_of_tag_or_newer
+============================= 1 failed in 53.14s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

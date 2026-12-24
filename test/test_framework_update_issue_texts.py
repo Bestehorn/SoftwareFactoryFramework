@@ -169,7 +169,19 @@ LOWEST_UPDATE_ISSUE = "lowest-numbered open issue labelled `framework-update` of
 AWAITING_APPROVAL_LABEL = "framework-update-awaiting-approval"
 TAKE_COMMAND = "scripts/framework_update_issue.py take <N> --run-id"
 STEPS_1_TO_4_NEVER_CLAIM = "steps 1 to 4 never claim an issue labelled `framework-update`"
-UPDATE_STEP_PHRASES = (LOWEST_UPDATE_ISSUE, AWAITING_APPROVAL_LABEL, TAKE_COMMAND, STEPS_1_TO_4_NEVER_CLAIM)
+# AC-3.2, AC-3.3, AC-3.5: the worker's halves, what it does after each answer of `take`.
+KEEPS_THE_CLAIM = "keeps the claim"
+SELECTS_NEXT_ISSUE = "goes on to select its next issue"
+GOES_ON_WITHOUT_IT = "goes on without it"
+UPDATE_STEP_PHRASES = (
+    LOWEST_UPDATE_ISSUE,
+    AWAITING_APPROVAL_LABEL,
+    TAKE_COMMAND,
+    STEPS_1_TO_4_NEVER_CLAIM,
+    KEEPS_THE_CLAIM,
+    SELECTS_NEXT_ISSUE,
+    GOES_ON_WITHOUT_IT,
+)
 # `claim-check` exit 3, the claim check's "no live claim", in the plain text: `exit 3` or `exits 3`.
 CLAIM_CHECK_EXIT_3 = "claim-check exit 3"
 CLAIM_CHECK_EXIT_3_RE = re.compile(
@@ -181,7 +193,9 @@ ISSUE_SOURCE = "src/payload/scripts/framework_update_issue.py"
 LABELS_COMMAND = "python scripts/framework_update_issue.py labels"
 REAL_TOKEN = "real token"
 COPY_STEP_PHRASES = (ISSUE_SOURCE, LABELS_COMMAND)
-LABELS_SENTENCE = (REAL_TOKEN, LABELS_COMMAND)
+# The instruction itself, not only its two parts in one sentence: a sentence saying not to run the step fails it.
+RUN_LABELS_ONCE_PASTED = f"once a {REAL_TOKEN} is pasted, run {LABELS_COMMAND}"
+LABELS_SENTENCE = (RUN_LABELS_ONCE_PASTED,)
 GITHUB = "GitHub"
 GITLAB = "GitLab"
 ISSUE_LIST = "issue list"
@@ -260,7 +274,7 @@ def _sentence_gaps(*, raw: str, phrases: tuple[str, ...]) -> list[str]:
 
 def _origin_line(*, raw: str, where: str) -> str:
     """The one line of ``raw`` that opens with ``Origin:``, indentation aside, in plain form."""
-    lines = [line for line in raw.split(LINE_FEED) if line.lstrip().startswith(ORIGIN_OPENING)]
+    lines = [line for line in raw.split(sep=LINE_FEED) if line.lstrip().startswith(ORIGIN_OPENING)]
     assert len(lines) == 1, f"{where}: {len(lines)} lines open with `{ORIGIN_OPENING}`, expected exactly one"
     return _plain(text=lines[0])
 
@@ -529,7 +543,7 @@ class DraftTemplateText(FilingText):
         ]
         gaps.extend(
             f"the line {plain!r} names {FRAMEWORK_RELEASE!r} without {NEVER_DRAFTED!r}"
-            for plain in (_plain(text=line) for line in raw.split(LINE_FEED))
+            for plain in (_plain(text=line) for line in raw.split(sep=LINE_FEED))
             if _names(text=plain, phrase=FRAMEWORK_RELEASE) and not _names(text=plain, phrase=NEVER_DRAFTED)
         )
         return gaps

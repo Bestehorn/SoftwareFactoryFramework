@@ -1,0 +1,42 @@
+# mutant 2s (wave 2): GitLabUpdateForge sends the label colour without its leading '#'
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..940f076 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -773,7 +773,7 @@ class GitLabUpdateForge(UpdateForge):
+ 
+     NUMBER_MEMBER = MEMBER_IID
+     OPEN_STATE = GITLAB_OPENED
+-    COLOR_PREFIX = GITLAB_COLOR_PREFIX
++    COLOR_PREFIX = ""
+ 
+     def _body_value(self, *, body: str) -> ContextManager[str]:
+         return contextlib.nullcontext(enter_result=body)
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_forge_classes_send_each_operation_argv
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_forge_classes_send_each_operation_argv
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [32 items]
+
+..............................F.                                         [100%]
+================================== FAILURES ===================================
+_____ test_forge_classes_send_each_operation_argv[gitlab-create-a-label] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+src\payload\test\test_framework_update_issue.py:2981: in test_forge_classes_send_each_operation_argv
+    assert normalized_argv(row=row, argv=call.arguments) == normalized_argv(row=row, argv=row.argv), call.arguments
+E   AssertionError: ['label', 'create', '--name', 'framework-update', '--color', 'ededed', ...]
+E   assert ('label', 'cr...'ededed', ...) == ('label', 'cr...#ededed', ...)
+E     
+E     At index 5 diff: [0m[33m'[39;49;00m[33mededed[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m#ededed[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-create-a-label]
+======================== 1 failed, 31 passed in 4.48s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

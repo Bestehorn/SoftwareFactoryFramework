@@ -81,7 +81,7 @@ from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 import pytest
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(name=__name__)
 
 #: The ``sys.modules`` key of the by-path load of ``ephemeral.py`` that ``conftest.py`` registers (#10's DL-005).
 SUPPORT_MODULE = "forge_gitlab_ephemeral"

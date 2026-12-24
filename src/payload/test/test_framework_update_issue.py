@@ -25,6 +25,8 @@ Seams (design D2 names the classes, and no seam through which a step receives it
   exactly this interface, and ``test_forge_classes_send_each_operation_argv`` holds both forge classes to it.
 - ``WrapperRunner(root=..., wrapper=...)``, whose ``run(arguments=...)`` returns a ``subprocess.CompletedProcess``
   with text streams (the precedent: ``test/forge/ephemeral.py`` ``WrapperRunner.run(arguments=...)``).
+- ``_now()`` and ``_pause(seconds=...)``: the reconcile's clock and pause (DL-024); the rows of a lagging list replace
+  both with ``VirtualClock``.
 
 Fixtures: real git under ``tmp_path``, git asserted on PATH. A bare repository holding annotated release tags is
 ``update.source_url`` (``FrameworkSource``, built once per module on first use). Per row (``World``): a bare
@@ -102,6 +104,14 @@ LOCK_FILE_MODE = 0o600
 GIT_PROPERTY_EXAMPLES = 20
 SET_MAX_SIZE = 5
 ISSUE_NUMBER_LIMIT = 40
+#: DL-024: the reconcile lists again this long after a list without its own issue, until this long after its first.
+RECONCILE_PAUSE_SECONDS = 3.0
+RECONCILE_DEADLINE_SECONDS = 60.0
+#: DL-024: how many list answers each issue a create makes stays out of, in the rows of a lagging list.
+LAGGING_LISTS: Tuple[int, ...] = (1, 3)
+#: DL-024: what standard error says of an own issue the list never shows, its labels dropped.
+UNLISTED_TEXT = "is not in the list of the open issues labelled framework-update"
+UNLISTED_READS = "it reads open, labelled none"
 
 # --- The script's exit statuses (design D2) -------------------------------------------------------------------------
 EXIT_DONE = 0
@@ -147,6 +157,9 @@ NAME_READ_RECORD = "read_record"
 NAME_WRITE_ATOMICALLY = "write_atomically"
 NAME_TRY_LOCK = "try_lock"
 NAME_UNLOCK = "unlock"
+#: DL-024: the reconcile's clock and pause, replaced by `VirtualClock` in the rows of a lagging list.
+NAME_NOW = "_now"
+NAME_PAUSE = "_pause"
 STEP_NAMES: Tuple[str, ...] = (
     NAME_MAIN,
     NAME_MAKE_FORGE,
@@ -294,6 +307,8 @@ NAMESPACE_DELIVERY = "delivery"
 MEMBER_MODE = "mode"
 MEMBER_SOURCE_URL = "source_url"
 MEMBER_HOST = "host"
+MEMBER_REMOTE = "remote"
+MEMBER_TRUNK = "trunk"
 MODE_AUTO = "auto"
 MODE_ASK = "ask"
 MODE_OFF = "off"
@@ -1045,7 +1060,9 @@ class Concurrent:
 class FakeForge:
     """The forge interface over a model of issues, labels, claims and open update PRs; every call is recorded before
     it is answered. `failing` names operations that raise the script's `ForgeCallError`, `failing_labels` the labels
-    whose create raises it; `after_claim` runs after a successful claim (another machine acting meanwhile)."""
+    whose create raises it; `after_claim` runs after a successful claim (another machine acting meanwhile).
+    `lagging_lists` keeps every issue a create makes out of that many list answers after it, as GitHub's list did in
+    DL-024; `unlabelled_creates` makes a create drop its labels, so the issue exists and no label list shows it."""
 
     def __init__(self, *, error_type: Callable[..., BaseException], next_number: int = FIRST_CREATED_NUMBER) -> None:
         self.error_type = error_type
@@ -1060,6 +1077,10 @@ class FakeForge:
         self.refuse_claims = False
         self.after_claim: Optional[Callable[[], None]] = None
         self.concurrent: Optional[Concurrent] = None
+        self.lagging_lists = 0
+        self.unlabelled_creates = False
+        #: The issues a list still leaves out, by number: how many list answers more.
+        self.hidden: Dict[int, int] = {}
 
     # The model.
     def add_issue(
@@ -1087,7 +1108,12 @@ class FakeForge:
     # The forge interface (the module docstring's seam).
     def list_issues(self, *, label: str, state: str) -> List[IssueView]:
         self._note(operation=OP_LIST_ISSUES, label=label, state=state)
-        found = [issue.view() for issue in self.issues.values() if label in issue.labels and issue.state == state]
+        found = [
+            issue.view()
+            for issue in self.issues.values()
+            if label in issue.labels and issue.state == state and issue.number not in self.hidden
+        ]
+        self.hidden = {number: lists - 1 for number, lists in self.hidden.items() if lists > 1}
         return sorted(found, key=lambda view: view.number, reverse=True)
 
     def read_issue(self, *, number: int) -> IssueView:
@@ -1103,9 +1129,12 @@ class FakeForge:
         else:
             number = self.concurrent.own
             others = self.concurrent.numbers - {number}
+        kept: List[str] = [] if self.unlabelled_creates else list(labels)
         for other in others:
-            self.issues[other] = ModelIssue(number=other, title=title, state=ISSUE_OPEN, labels=list(labels))
-        self.issues[number] = ModelIssue(number=number, title=title, state=ISSUE_OPEN, labels=list(labels), body=body)
+            self.issues[other] = ModelIssue(number=other, title=title, state=ISSUE_OPEN, labels=list(kept))
+        self.issues[number] = ModelIssue(number=number, title=title, state=ISSUE_OPEN, labels=list(kept), body=body)
+        if self.lagging_lists:
+            self.hidden.update({created: self.lagging_lists for created in {number, *others}})
         return number
 
     def comment_issue(self, *, number: int, body: str) -> None:
@@ -1262,6 +1291,31 @@ def assert_silent(*, outcome: Outcome, code: int) -> None:
     assert outcome.out == NO_OUTPUT, f"standard output {outcome.out!r} after exit {code}"
 
 
+@dataclass
+class VirtualClock:
+    """The script's `_now` and `_pause` in the rows of a lagging list (DL-024): only a pause moves the time, and every
+    pause is recorded, so no row sleeps."""
+
+    time: float = 0.0
+    pauses: List[float] = field(default_factory=list)
+
+    def now(self) -> float:
+        return self.time
+
+    def pause(self, *, seconds: float) -> None:
+        self.pauses.append(seconds)
+        self.time += seconds
+
+
+def install_clock(*, script: ModuleType, monkeypatch: pytest.MonkeyPatch) -> VirtualClock:
+    """A `VirtualClock` in place of the script's `_now` and `_pause`, each asserted to exist first."""
+    require(module=script, names=(NAME_NOW, NAME_PAUSE))
+    clock = VirtualClock()
+    monkeypatch.setattr(target=script, name=NAME_NOW, value=clock.now)
+    monkeypatch.setattr(target=script, name=NAME_PAUSE, value=clock.pause)
+    return clock
+
+
 # --- The body (design D5) ---------------------------------------------------------------------------------------------
 
 
@@ -1273,7 +1327,7 @@ def fenced_position(*, body: str, message: str) -> int:
     """Where `body` holds `message` alone in a fenced code block whose fence is longer than the message's longest
     backtick run and at least three backticks; -1 when it does not."""
     shortest = max(MINIMUM_FENCE, longest_backtick_run(text=message) + 1)
-    pattern = re.compile(pattern=f"^(`{{{shortest},}})\n{re.escape(message)}\n+\\1$", flags=re.MULTILINE)
+    pattern = re.compile(pattern=f"^(`{{{shortest},}})\n{re.escape(pattern=message)}\n+\\1$", flags=re.MULTILINE)
     match = pattern.search(string=body)
     return -1 if match is None else match.start()
 
@@ -1281,11 +1335,11 @@ def fenced_position(*, body: str, message: str) -> int:
 def assert_update_body(*, body: str, mode: str, crossed: Sequence[str]) -> None:
     """AC-1.5: the provenance lines first; then, in tag order, a heading and the fenced message of each release
     crossed; no message of any other tag."""
-    lines = body.split(LINE_FEED)
+    lines = body.split(sep=LINE_FEED)
     assert lines[:3] == [ORIGIN_LINE, SUBJECT_LINE, RATIONALE_LINE.format(mode=mode)], body
     positions: List[int] = []
     for tag in crossed:
-        heading = re.search(pattern=f"^{re.escape(HEADING.format(tag=tag))}$", string=body, flags=re.MULTILINE)
+        heading = re.search(pattern=f"^{re.escape(pattern=HEADING.format(tag=tag))}$", string=body, flags=re.MULTILINE)
         assert heading is not None, f"the body has no line {HEADING.format(tag=tag)!r}: {body}"
         fenced = fenced_position(body=body, message=MESSAGE_OF[tag])
         assert fenced > heading.start(), f"the body holds no fenced message of {tag} after its heading: {body}"
@@ -1779,6 +1833,139 @@ def test_reconcile_keeps_lowest_and_closes_only_own(
     the_reconcile_property()
 
 
+#: DL-024: this run's own number among the two every machine's create leaves, and how many list answers they stay out
+#: of.
+LAGGING_CASES = tuple(
+    pytest.param(own, lists, id=f"own-{own}-hidden-{lists}")
+    for own in (LOWER_NUMBER, FIRST_CREATED_NUMBER)
+    for lists in LAGGING_LISTS
+)
+
+
+@pytest.mark.parametrize(argnames=("own", "lists"), argvalues=LAGGING_CASES)
+def test_reconcile_lists_again_until_own_issue_is_listed(
+    own: int,
+    lists: int,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """DL-024, AC-2.1: while the list leaves out the issues just created, `file` lists the open update issues again,
+    `RECONCILE_PAUSE_SECONDS` apart, until its own is listed, then keeps the lowest: `created` when its own is the
+    lowest, else `Duplicate of #<lowest>` on its own, which it closes (`reconciled`)."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+    forge = harness.forge
+    forge.concurrent = Concurrent(own=own, numbers=frozenset({LOWER_NUMBER, FIRST_CREATED_NUMBER}))
+    forge.lagging_lists = lists
+    outcome = harness.run(argv=FILE_ARGV)
+    how = HOW_CREATED if own == LOWER_NUMBER else HOW_RECONCILED
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=in_progress_line(tag=TARGET_TAG, number=LOWER_NUMBER, how=how))
+    assert world.record() == in_progress_record(tag=TARGET_TAG, number=LOWER_NUMBER, waiting=False)
+    assert clock.pauses == [RECONCILE_PAUSE_SECONDS] * lists, clock.pauses
+    create = forge.position(operation=OP_CREATE_ISSUE)
+    relists = [call.arguments for call in forge.calls[create + 1 :] if call.operation == OP_LIST_ISSUES]
+    assert relists == [{ARG_LABEL: LABEL_UPDATE, ARG_STATE: ISSUE_OPEN}] * (lists + 1), forge.operations()
+    closes = [call.arguments[ARG_NUMBER] for call in forge.calls_of(operation=OP_CLOSE)]
+    assert closes == ([] if own == LOWER_NUMBER else [own]), forge.operations()
+
+
+def test_unlisted_own_issue_fails_after_the_deadline(
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """DL-024: when no list shows the issue this run created (its labels dropped), `file` lists again,
+    `RECONCILE_PAUSE_SECONDS` apart, until `RECONCILE_DEADLINE_SECONDS` after its first reconcile list, then reads its
+    own issue and exits 1 naming the issue, its state and its labels on standard error; it comments on and closes
+    nothing, and the `available` record stays."""
+    script, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+    forge = harness.forge
+    forge.unlabelled_creates = True
+    before = world.record()
+    outcome = harness.run(argv=FILE_ARGV)
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+    for text in (f"issue #{FIRST_CREATED_NUMBER}", UNLISTED_TEXT, UNLISTED_READS):
+        assert text in outcome.err, f"standard error does not say {text!r}: {outcome.err}"
+    assert world.record() == before
+    assert set(clock.pauses) == {RECONCILE_PAUSE_SECONDS}, clock.pauses
+    waited = sum(clock.pauses)
+    assert RECONCILE_DEADLINE_SECONDS <= waited < RECONCILE_DEADLINE_SECONDS + RECONCILE_PAUSE_SECONDS, clock.pauses
+    assert forge.calls_of(operation=OP_COMMENT) == [] and forge.calls_of(operation=OP_CLOSE) == [], forge.operations()
+    reads = [call.arguments[ARG_NUMBER] for call in forge.calls_of(operation=OP_READ_ISSUE)]
+    assert reads == [FIRST_CREATED_NUMBER], forge.operations()
+
+
+# --- Security verify C1: `delivery.*` refused before the fetch --------------------------------------------------------
+
+#: The local ref a refspec-like `delivery.trunk` would make `git fetch <remote> <trunk>` write.
+REFSPEC_REF = "refs/heads/written-by-the-trunk-value"
+#: (the `delivery` member, its value): each a value git would read as a refspec or that names no ref part.
+UNSAFE_DELIVERY_CASES = (
+    pytest.param(MEMBER_TRUNK, f"+{TRUNK_BRANCH}:{REFSPEC_REF}", id="trunk-forced-refspec"),
+    pytest.param(MEMBER_TRUNK, f"{TRUNK_BRANCH}:{REFSPEC_REF}", id="trunk-refspec"),
+    pytest.param(MEMBER_REMOTE, f"+{REMOTE_ORIGIN}", id="remote-plus"),
+)
+
+
+def write_tree_delivery(*, world: World, member: str, value: str) -> None:
+    """The working tree's `config/framework.json` with `delivery.<member>` set to `value`."""
+    path = world.project / PROJECT_FILE
+    document = json.loads(s=path.read_text(encoding=TEXT_ENCODING))
+    document.setdefault(NAMESPACE_DELIVERY, {})[member] = value
+    write_bytes(path=path, data=json_bytes(document=document))
+
+
+@pytest.mark.parametrize(argnames=("member", "value"), argvalues=UNSAFE_DELIVERY_CASES)
+def test_refspec_like_delivery_names_are_refused_before_the_fetch(
+    member: str,
+    value: str,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Security verify C1, design D4 step 2: a `delivery.trunk` or `delivery.remote` that starts with `+` or holds a
+    character a ref part may not hold makes `file` exit 1 naming the key before any fetch, so no ref is written and
+    no forge call is made."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    write_tree_delivery(world=world, member=member, value=value)
+    outcome = harness.run(argv=FILE_ARGV)
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+    key = f"{NAMESPACE_DELIVERY}.{member}"
+    assert key in outcome.err, f"standard error does not name {key}: {outcome.err}"
+    written = run_bounded(argv=[GIT_PROGRAM, "show-ref", "--verify", "--quiet", REFSPEC_REF], cwd=world.project)
+    assert written.returncode != GIT_SUCCESS, f"the fetch of {value!r} wrote {REFSPEC_REF}"
+    assert harness.forge.calls == [], harness.forge.operations()
+
+
 # --- AC-3.1 to AC-3.6: take -------------------------------------------------------------------------------------------
 
 
@@ -1939,6 +2126,66 @@ def test_take_releases_claim_after_refused_push(
     assert_leased(pushes=pushes)
     if racer.pushed is not None:
         assert world.remote_tip() == racer.pushed
+
+
+PUSH_TIMES_OUT = "times-out"
+PUSH_CANNOT_START = "cannot-start"
+PUSH_START_FAILURE = "simulated: git cannot start"
+
+
+class PushFailure:
+    """AC-3.3 (verifier F-3): the `answer` of `recording_processes` under which a git push does not finish
+    (`subprocess.TimeoutExpired`) or cannot start (`OSError`); every other call runs for real."""
+
+    def __init__(self, *, failure: str) -> None:
+        self.failure = failure
+
+    def __call__(self, *, argv: List[str]) -> Optional[Answer]:
+        if not (is_git(argv=argv) and GIT_PUSH in argv):
+            return None
+        if self.failure == PUSH_TIMES_OUT:
+            raise subprocess.TimeoutExpired(cmd=argv, timeout=CHILD_TIMEOUT_SECONDS)
+        raise OSError(PUSH_START_FAILURE)
+
+
+@pytest.mark.parametrize(
+    argnames="failure",
+    argvalues=(
+        pytest.param(PUSH_TIMES_OUT, id="a-push-that-does-not-finish"),
+        pytest.param(PUSH_CANNOT_START, id="a-push-that-cannot-start"),
+    ),
+)
+def test_take_releases_claim_after_push_that_cannot_run(
+    failure: str,
+    tmp_path: Path,
+    framework_source: FrameworkSource,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-3.3 (verifier F-3): a push that does not finish or cannot start is not accepted: the claim is released with
+    the same run id and host, the step exits not-taken, and neither a record nor a branch is written."""
+    _, world, harness = make_harness(
+        tmp_path=tmp_path,
+        source=framework_source,
+        spec=DEFAULT_SPEC,
+        monkeypatch=monkeypatch,
+        capsys=capsys,
+        caplog=caplog,
+    )
+    forge = harness.forge
+    arrange_take(world=world, forge=forge)
+    before = world.result_bytes()
+    with recording_processes(answer=PushFailure(failure=failure)) as processes:
+        outcome = harness.run(argv=take_argv(host=HOST))
+    assert_outcome_prefix(outcome=outcome, code=EXIT_NOT_TAKEN, prefix=not_taken_prefix())
+    releases = [dict(call.arguments) for call in forge.calls_of(operation=OP_RELEASE)]
+    assert releases == [{ARG_NUMBER: TAKE_NUMBER, ARG_RUN_ID: RUN_ID, ARG_HOST: HOST}], forge.operations()
+    assert forge.position(operation=OP_CLAIM) < forge.position(operation=OP_RELEASE)
+    assert TAKE_NUMBER not in forge.claims
+    assert world.result_bytes() == before
+    assert processes.pushes(), "take released its claim without trying the push"
+    assert world.remote_tip() is None
 
 
 TAKEOVER_ANCESTOR = "ancestor"

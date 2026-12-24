@@ -56,7 +56,15 @@ The steps, one test each, in file order, each on the state the one before left (
 5. ``test_forge_facts`` (AC-10.2): a create push of a commit other than the branch's tip onto the existing
    ``framework-update-<tag>``, with the empty lease, exits non-zero with its porcelain line flagged ``!``, and the
    branch keeps its tip; ``label create`` of the label ``FACT_LABEL`` exits 0 when it is absent and again once it
-   exists; an issue whose number ``create-issue`` printed is in the next ``issue list`` of its label, and is closed.
+   exists; an issue whose number ``create-issue`` printed is in an ``issue list`` of its label within the bounded
+   re-list, and is closed.
+
+Every read of a label's list (``issue list --state <state> --labels <label>``) waits for what it expects: it lists
+again every ``LIST_PAUSE_SECONDS`` until ``LIST_DEADLINE_SECONDS`` after its first list, because github.com's list
+left just-created issues out for a while (DL-024), and a list that never settles fails naming every issue of the
+repository with its state and labels. Step 2 waits for the hold issue to be listed before the takes and to leave the
+open list before the last ``hold-check``; step 4 waits for the closed issue to leave the open list and join the closed
+one before ``file``.
 
 Every issue, label and branch lives in the run's repository, which the session's teardown deletes; the hold issue and
 the fact issue are closed in their own steps, and nothing is pushed to the default branch but the setup commit, which
@@ -76,11 +84,11 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import pytest
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(name=__name__)
 
 #: The ``sys.modules`` key of the by-path load of ``ephemeral.py`` that ``conftest.py`` registers (DL-005).
 SUPPORT_MODULE = "forge_ephemeral"
@@ -215,6 +223,7 @@ PARAMETER_NAME = "name"
 FIELD_ASSIGNMENT = "="
 STATE_OPEN = "open"
 STATE_CLOSED = "closed"
+STATE_ALL = "all"
 WRAPPER_EXIT_OK = 0
 #: The product wrapper's exit on a ``GitHubAPIError``; a ``404`` names ``HTTP 404`` (``github_api/transport.py``).
 WRAPPER_API_FAILURE = 1
@@ -240,6 +249,10 @@ FIELD_DESCRIPTION = "description"
 # created comment is listed, so the deadline is this module's own bound, as forge_claim_race.py's.
 COMMENT_PAUSE_SECONDS = 2.0
 COMMENT_DEADLINE_SECONDS = 120.0
+#: DL-024: github.com's list of a label left just-created issues out (CI run 51536975747), so every list read waits
+#: for what it expects: listed again this long apart, until this long after the first list.
+LIST_PAUSE_SECONDS = 5.0
+LIST_DEADLINE_SECONDS = 180.0
 
 # The hold issue of step 2, and step 5's facts: its label, its listed issue and the commit of its leased push.
 HOLD_TITLE = "Hold the framework updates of the forge run {run_id}"
@@ -658,12 +671,58 @@ def _labelled_issues(*, repository: Any, label: str, state: str) -> List[Mapping
     )
 
 
+def _every_issue(*, repository: Any) -> List[Tuple[Any, Any, Any, List[str]]]:
+    """Each issue of the repository, in any state and with any label, as (number, title, state, label names): shown
+    beside a label list that never settled, so a lagging list reads apart from labels a create dropped."""
+    issues = _records(repository=repository, arguments=[GROUP_ISSUE, VERB_LIST, OPTION_STATE, STATE_ALL])
+    return [
+        (issue.get(FIELD_NUMBER), issue.get(FIELD_TITLE), issue.get(FIELD_STATE), _label_names(issue=issue))
+        for issue in issues
+    ]
+
+
+def _listed_once(
+    *, repository: Any, label: str, state: str, settled: Callable[..., bool], awaited: str
+) -> List[Mapping[str, Any]]:
+    """The bounded re-list (DL-024): ``issue list --state <state> --labels <label>`` once ``settled(issues=...)`` holds
+    of it, listed again ``LIST_PAUSE_SECONDS`` later (``time.sleep``) until ``LIST_DEADLINE_SECONDS`` after the first
+    list began (``time.monotonic``), when the test fails naming the last list, ``awaited`` and every issue of the
+    repository."""
+    deadline = time.monotonic() + LIST_DEADLINE_SECONDS
+    while True:
+        listed = _labelled_issues(repository=repository, label=label, state=state)
+        if settled(issues=listed):
+            return listed
+        assert time.monotonic() < deadline, (
+            f"the {state} issues labelled {label} are {_shown(issues=listed)} {LIST_DEADLINE_SECONDS:g} seconds after "
+            f"the first list, not {awaited}; every issue of the repository: {_every_issue(repository=repository)}"
+        )
+        logger.info(
+            "The %s issues labelled %s are %s, not %s yet; listing again", state, label, _shown(issues=listed), awaited
+        )
+        time.sleep(LIST_PAUSE_SECONDS)
+
+
+def _await_issue_listed(*, repository: Any, label: str, state: str, number: int, listed: bool) -> None:
+    """Issue ``number`` is in the ``state`` list of ``label`` (``listed``), or out of it, within the bounded re-list."""
+    _listed_once(
+        repository=repository,
+        label=label,
+        state=state,
+        settled=lambda issues: (number in [issue.get(FIELD_NUMBER) for issue in issues]) == listed,
+        awaited=f"a list {'with' if listed else 'without'} issue #{number}",
+    )
+
+
 def _the_open_update_issue(*, repository: Any) -> Mapping[str, Any]:
-    """The open issues labelled ``framework-update`` are exactly one, titled ``Framework update to <NEWEST_TAG>``;
-    answers it."""
-    listed = _labelled_issues(repository=repository, label=LABEL_UPDATE, state=STATE_OPEN)
-    assert [issue.get(FIELD_TITLE) for issue in listed] == [_title()], (
-        f"the open issues labelled {LABEL_UPDATE} are {_shown(issues=listed)}, not exactly one titled {_title()!r}"
+    """The open issues labelled ``framework-update`` are exactly one, titled ``Framework update to <NEWEST_TAG>``,
+    within the bounded re-list; answers it."""
+    listed = _listed_once(
+        repository=repository,
+        label=LABEL_UPDATE,
+        state=STATE_OPEN,
+        settled=lambda issues: [issue.get(FIELD_TITLE) for issue in issues] == [_title()],
+        awaited=f"exactly one titled {_title()!r}",
     )
     return listed[0]
 
@@ -785,12 +844,14 @@ def _filer_how(*, machine: Machine, invocation: Any, number: int) -> str:
 
 
 def _assert_duplicates_closed(*, repository: Any, number: int, count: int) -> None:
-    """The closed issues labelled ``framework-update`` are ``count`` issues titled for the tag, each carrying exactly
-    the comment ``Duplicate of #<number>``, marked."""
-    closed = _labelled_issues(repository=repository, label=LABEL_UPDATE, state=STATE_CLOSED)
-    assert [issue.get(FIELD_TITLE) for issue in closed] == [_title()] * count, (
-        f"the closed issues labelled {LABEL_UPDATE} are {_shown(issues=closed)}, not {count} titled {_title()!r}, one "
-        f"for each filer that closed its own"
+    """The closed issues labelled ``framework-update`` are ``count`` issues titled for the tag, within the bounded
+    re-list, each carrying exactly the comment ``Duplicate of #<number>``, marked."""
+    closed = _listed_once(
+        repository=repository,
+        label=LABEL_UPDATE,
+        state=STATE_CLOSED,
+        settled=lambda issues: [issue.get(FIELD_TITLE) for issue in issues] == [_title()] * count,
+        awaited=f"{count} titled {_title()!r}, one for each filer that closed its own",
     )
     expected = _marked(text=DUPLICATE_COMMENT.format(number=number))
     for duplicate in closed:
@@ -875,9 +936,11 @@ def test_hold_stops_take(ephemeral_repository: Any, update_machines: UpdateMachi
         repository=repository, title=HOLD_TITLE.format(run_id=repository.run_id), body=HOLD_BODY, label=LABEL_HOLD
     )
     try:
+        _await_issue_listed(repository=repository, label=LABEL_HOLD, state=STATE_OPEN, number=hold, listed=True)
         _assert_held_takes(repository=repository, update_machines=update_machines, number=number, hold=hold)
     finally:
         _close_issue(repository=repository, number=hold)
+    _await_issue_listed(repository=repository, label=LABEL_HOLD, state=STATE_OPEN, number=hold, listed=False)
     (released,) = _run_steps(runs=[(update_machines.a, [STEP_HOLD_CHECK])])
     _assert_step(machine=update_machines.a, invocation=released, status=EXIT_DONE, line=LINE_NO_HOLD)
 
@@ -942,6 +1005,8 @@ def test_closed_issue_skips_tag(ephemeral_repository: Any, update_machines: Upda
     a = update_machines.a
     number = _number(issue=_the_open_update_issue(repository=repository))
     _close_issue(repository=repository, number=number)
+    _await_issue_listed(repository=repository, label=LABEL_UPDATE, state=STATE_OPEN, number=number, listed=False)
+    _await_issue_listed(repository=repository, label=LABEL_UPDATE, state=STATE_CLOSED, number=number, listed=True)
     _write_record(machine=a, record=_available_record())
     (filed,) = _run_steps(runs=[(a, [STEP_FILE])])
     _assert_step(
@@ -1005,23 +1070,21 @@ def _assert_existing_label_created(*, repository: Any) -> None:
 
 
 def _assert_created_issue_listed(*, repository: Any) -> None:
-    """An issue labelled ``FACT_LABEL``, whose number ``create-issue`` printed, is in the next ``issue list`` of its
-    label; it is closed afterwards, in a ``finally``."""
+    """An issue labelled ``FACT_LABEL``, whose number ``create-issue`` printed, is in an ``issue list`` of its label
+    within the bounded re-list; it is closed afterwards, in a ``finally``."""
     number = _create_issue(
         repository=repository, title=FACT_TITLE.format(run_id=repository.run_id), body=FACT_BODY, label=FACT_LABEL
     )
     try:
-        listed = _labelled_issues(repository=repository, label=FACT_LABEL, state=STATE_OPEN)
-        assert number in [issue.get(FIELD_NUMBER) for issue in listed], (
-            f"the created issue #{number} is not in the next issue list of {FACT_LABEL}: {_shown(issues=listed)}"
-        )
+        _await_issue_listed(repository=repository, label=FACT_LABEL, state=STATE_OPEN, number=number, listed=True)
     finally:
         _close_issue(repository=repository, number=number)
 
 
 def test_forge_facts(ephemeral_repository: Any, update_machines: UpdateMachines) -> None:
     """AC-10.2: the forge facts the design relies on: the empty lease refuses a create push onto an existing branch,
-    a created issue is in the next list at once, and ``label create`` of an existing label exits 0."""
+    a created issue is in a list of its label within ``LIST_DEADLINE_SECONDS``, and ``label create`` of an existing
+    label exits 0."""
     _assert_empty_lease_refused(machine=update_machines.a)
     _assert_existing_label_created(repository=ephemeral_repository)
     _assert_created_issue_listed(repository=ephemeral_repository)

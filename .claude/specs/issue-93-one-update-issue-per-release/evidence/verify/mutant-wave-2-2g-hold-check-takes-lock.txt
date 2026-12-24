@@ -1,0 +1,55 @@
+# mutant 2g (wave 2): hold-check runs under the result file's lock
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..8a6a7dc 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1423,7 +1423,8 @@ def _command_take(*, arguments: argparse.Namespace, project: Project) -> Outcome
+ 
+ 
+ def _command_hold_check(*, arguments: argparse.Namespace, project: Project) -> Outcome:
+-    return hold_check_step(project=project)
++    files = project.result_files()
++    return under_lock(files=files, step=lambda: hold_check_step(project=project))
+ 
+ 
+ def _command_labels(*, arguments: argparse.Namespace, project: Project) -> Outcome:
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_hold_check_status
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_hold_check_status
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [5 items]
+
+..F.F                                                                    [100%]
+================================== FAILURES ===================================
+________ test_hold_check_status[no-hold-issue-while-the-lock-is-held] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2207: in test_hold_check_status
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=LINE_NO_HOLD)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1248: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 12, expected 0: busy: another update step of this clone is running
+E     
+E   assert 12 == 0
+E    +  where 12 = Outcome(code=12, out='busy: another update step of this clone is running\n', err='').code
+______ test_hold_check_status[an-open-hold-issue-while-the-lock-is-held] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2205: in test_hold_check_status
+    assert_outcome(outcome=outcome, code=EXIT_HELD, line=LINE_HOLD_CHECK_HELD.format(number=HOLD_NUMBER))
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1248: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 12, expected 11: busy: another update step of this clone is running
+E     
+E   assert 12 == 11
+E    +  where 12 = Outcome(code=12, out='busy: another update step of this clone is running\n', err='').code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[no-hold-issue-while-the-lock-is-held]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[an-open-hold-issue-while-the-lock-is-held]
+======================== 2 failed, 3 passed in 15.49s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)
