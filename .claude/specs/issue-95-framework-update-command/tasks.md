@@ -107,7 +107,7 @@ forge. Locally only the layout suites run, which collect every `forge_*` test an
 ephemeral repository: `python scripts/run_tests.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py`,
 saved as `evidence/green/wave-2.txt`.
 
-- [ ] T-2.1 TEST: design § End-to-end check on GitHub's ephemeral `sff-test-*` repository: the module's setup, then
+- [x] T-2.1 TEST: design § End-to-end check on GitHub's ephemeral `sff-test-*` repository: the module's setup, then
   in file order `test_ask_mode_files_the_question`, `test_waiting_issue_is_not_taken`,
   `test_approve_from_the_other_machine`, `test_approved_issue_becomes_a_pr`,
   `test_status_names_mode_hold_issue_and_record`, `test_mode_opens_a_settings_pr`,
@@ -118,7 +118,7 @@ saved as `evidence/green/wave-2.txt`.
   edited. Files:
   `test/forge/forge_framework_update_ask.py` (new). Depends: T-1.4. Validates: AC-7.1; with T-1.1, AC-1.1, AC-2.1,
   AC-2.4, AC-3.1, AC-3.4, AC-3.5, AC-3.7, AC-5.3, AC-5.4.
-- [ ] T-2.2 TEST: the same steps on GitLab's ephemeral project in its spellings (`mr create`, `gitlab.hostname`,
+- [x] T-2.2 TEST: the same steps on GitLab's ephemeral project in its spellings (`mr create`, `gitlab.hostname`,
   `gitlab.project_id`), through its suite's support module. Files: `test/forge_gitlab/forge_framework_update_ask.py`
   (new). Depends: T-1.4. Validates: as T-2.1.
 
