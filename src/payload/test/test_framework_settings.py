@@ -186,6 +186,10 @@ KEY_HOSTNAME = "gitlab.hostname"
 KEY_PROJECT_ID = "gitlab.project_id"
 KEY_IN_PROGRESS_LABEL = "gitlab.in_progress_label"
 KEY_TOKEN_TYPE = "gitlab.token_type"
+KEY_UPDATE_MODE = "update.mode"
+KEY_UPDATE_CHECK_INTERVAL_HOURS = "update.check_interval_hours"
+KEY_UPDATE_MINIMUM_RELEASE_AGE_DAYS = "update.minimum_release_age_days"
+KEY_UPDATE_SOURCE_URL = "update.source_url"
 KEY_UNKNOWN_TOP = "speedy"
 KEY_UNKNOWN_DELIVERY = "delivery.speed"
 KEY_UNKNOWN_STEWARD = "delivery.steward.batch_sise"
@@ -196,6 +200,13 @@ PATH_STEWARD_COMMENT = "delivery.steward._comment"
 PATH_GITLAB_COMMENT = "gitlab._comment"
 DELIVERY_KEYS = (KEY_MERGE, KEY_VERIFICATION, KEY_TRUNK, KEY_HOST, KEY_REMOTE)
 GITLAB_KEYS = (KEY_HOSTNAME, KEY_PROJECT_ID, KEY_IN_PROGRESS_LABEL, KEY_TOKEN_TYPE)
+#: The keys of issue #90's `update` namespace (its design D1), in schema order.
+UPDATE_KEYS = (
+    KEY_UPDATE_MODE,
+    KEY_UPDATE_CHECK_INTERVAL_HOURS,
+    KEY_UPDATE_MINIMUM_RELEASE_AGE_DAYS,
+    KEY_UPDATE_SOURCE_URL,
+)
 MACHINE_KEYS = frozenset({KEY_TOKEN_TYPE})
 
 # --- Values ---------------------------------------------------------------------------------------------------------
@@ -333,7 +344,8 @@ TODAYS_STEWARD_DEFAULTS: Dict[str, object] = {
     "reference_keywords": ["refs", "references"],
 }
 #: Every key to today's default, in the schema order of design D2: `hooklib.DELIVERY_DEFAULTS` with the steward's
-#: `remote`, the steward rows, then the GitLab wrapper's keys (`hostname` and `project_id` unset).
+#: `remote`, the steward rows, then the GitLab wrapper's keys (`hostname` and `project_id` unset), then the `update`
+#: keys of issue #90's design D1.
 TODAYS_DEFAULTS: Dict[str, object] = {
     KEY_MERGE: "direct",
     KEY_VERIFICATION: "session",
@@ -345,13 +357,18 @@ TODAYS_DEFAULTS: Dict[str, object] = {
     KEY_PROJECT_ID: "",
     KEY_IN_PROGRESS_LABEL: "in-progress",
     KEY_TOKEN_TYPE: "private",
+    KEY_UPDATE_MODE: "ask",
+    KEY_UPDATE_CHECK_INTERVAL_HOURS: 24,
+    KEY_UPDATE_MINIMUM_RELEASE_AGE_DAYS: 2,
+    KEY_UPDATE_SOURCE_URL: "",
 }
-#: The allowed values of design D2; every other key has none.
+#: The allowed values of design D2 and of issue #90's design D1; every other key has none.
 EXPECTED_ALLOWED: Dict[str, Tuple[str, ...]] = {
     KEY_MERGE: ("steward", "direct"),
     KEY_VERIFICATION: ("watcher", "session", "none"),
     KEY_HOST: ("", "github", "gitlab"),
     KEY_TOKEN_TYPE: ("private", "bearer", "job"),
+    KEY_UPDATE_MODE: ("auto", "ask", "off"),
 }
 EXPECTED_ALLOWED_SETS: Dict[str, Optional[FrozenSet[object]]] = {
     key: (frozenset(EXPECTED_ALLOWED[key]) if key in EXPECTED_ALLOWED else None) for key in TODAYS_DEFAULTS
@@ -1030,11 +1047,16 @@ NON_OBJECT_OLD_FILE_CASES = (
 # --- AC-1: the schema -----------------------------------------------------------------------------------------------
 
 
-def test_the_schema_holds_exactly_the_delivery_and_gitlab_keys() -> None:
+def test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys() -> None:
     """AC-1.1, AC-1.2: one entry per key, with a meaning, a scope and a known kind; the token is no key."""
     accessor = load_accessor()
     names = [key.name for key in accessor.SCHEMA]
-    expected = set(DELIVERY_KEYS) | {f"{STEWARD_PREFIX}{name}" for name in TODAYS_STEWARD_DEFAULTS} | set(GITLAB_KEYS)
+    expected = (
+        set(DELIVERY_KEYS)
+        | {f"{STEWARD_PREFIX}{name}" for name in TODAYS_STEWARD_DEFAULTS}
+        | set(GITLAB_KEYS)
+        | set(UPDATE_KEYS)
+    )
     assert set(names) == expected
     assert len(names) == len(set(names)), f"a key is defined twice: {names}"
     assert names == list(TODAYS_DEFAULTS), "the schema order is not design D2's"
