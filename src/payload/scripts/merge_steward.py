@@ -33,18 +33,24 @@ hold all of the state, so a lost runner or a cancelled tick loses nothing.
      moved trunk makes it fail, and then NOTHING lands — the PRs stay queued and the next tick rebuilds).
      Each landed PR and each issue it REFERENCES (``Refs #N``) gets the line
      ``merge-steward: landed <sha> (PR #<n>, ...)``; when a record cannot be written the trains stay and the
-     next tick completes them. The culprit — train L+1's newest PR — leaves the queue with ``queue-failed``
-     (or is re-queued ONCE when ``retry_culprit_once`` and it never failed a train before: a flaky suite must
-     not bounce a good change); a train that could not run CI to a result (no run, cancelled, timed out) is
-     retried once and blamed the second time. Later PRs stay queued. The trains are deleted and the deploy
-     is started.
+     next tick completes them. The culprit — train L+1's newest PR — leaves the queue with ``queue-failed``,
+     or is retried ONCE (``queue-retried``) when ``retry_culprit_once`` holds and it never failed a train
+     before (a flaky suite must not bounce a good change), and always once when its train could not run CI to
+     a result (no run, cancelled, timed out). The retry runs alone in its own train beside the next batch (a
+     solo train, its commit marked ``Steward-Solo``), never at its head, and is judged after that batch: green
+     on the trunk it was built on, it lands; green on a moved trunk, the retry ends and the PR keeps its place
+     in the queue; red or not run, the PR leaves the queue and its issues are returned. Later PRs stay queued.
+     The trains are deleted and the deploy is started.
   3. Plan the next batch: the queued PRs in enqueue order, each ELIGIBLE (open, not draft, base = trunk,
      no hold label, no closing keyword in its description or its commits under watcher verification, PR CI
      green on its current head, approved when required, every ``Depends-on: #N`` landed or earlier in the
      batch and none closed unlanded), up to ``batch_size``, preferring PRs whose changed files do not overlap
-     the batch so far. Train k = train k-1 + ``git merge --no-ff <head>`` (a message without the PR title,
-     which could carry "Fix #N"); a conflict drops that PR (``queue-conflict``), a PR whose dependency was
-     dropped waits, and the batch continues. Push the trains and start their CI.
+     the batch so far; a file ``overlap_exempt_paths`` matches (an append-only file git merges with
+     ``merge=union``) is no overlap. A PR on its retry is never in the batch: the earliest eligible one is
+     built alone on the trunk, in a solo train beside it, and the others wait (one solo retry per round).
+     Train k = train k-1 + ``git merge --no-ff <head>`` (a message without the PR title, which could carry
+     "Fix #N"); a conflict drops that PR (``queue-conflict``), a PR whose dependency was dropped waits, and
+     the batch continues. Push the trains and start their CI.
 
 ``verdict`` is the deploy pipeline's LAST job (never run for a cancelled or superseded deploy). For every
 open issue labelled ``awaiting-verification`` or ``verification-failed`` whose last landing line names an
@@ -212,7 +218,13 @@ CHECKBOX_RE = re.compile(r"^(\s*[-*]\s*)\[( |x|X)\](.*)$")
 POST_DEPLOY_MARK = "(post-deploy)"
 VERDICT_MARK = "<!-- merge-steward-verdict:{conclusion}:{sha} -->"
 RETRY_MARK = "<!-- merge-steward-retry -->"
+#: The mark of a solo train that passed on a moved trunk, with that train's SHA: its judgement is written once
+#: (`Steward._end_retry`), as `CULPRIT_MARK` makes a blame (issue #100 design D4).
+SOLO_PASSED_MARK = "<!-- merge-steward-solo-passed:{sha} -->"
 TRAILER_RE = re.compile(r"^(Steward-[A-Za-z]+):\s*(.*)$", re.MULTILINE)
+#: The trailer of a solo train's commit, `Steward-Solo: #<n>`: the train of one PR on its retry, built alone on the
+#: trunk beside the batch (issue #100 design D4). Letters only after `Steward-`, so `TRAILER_RE` reads it.
+TRAILER_SOLO = "Steward-Solo"
 TRAIN_REF_RE = re.compile(r"^refs/heads/(?P<branch>.+-(?P<batch>\d{14}[0-9a-f]{0,12})-(?P<index>\d+))$")
 
 
@@ -661,6 +673,8 @@ class Train:
     sha: str
     prs: List[int]
     base: str
+    #: A solo train: one PR on its retry alone on the trunk, its commit carrying `TRAILER_SOLO` (design D4).
+    solo: bool = False
 
 
 class HostAPI(Protocol):  # pragma: no cover — the interface the two adapters and the tests' fake implement
@@ -1308,6 +1322,7 @@ class Steward:
                 sha=sha,
                 prs=prs,
                 base=trailers.get("Steward-Base", ""),
+                solo=TRAILER_SOLO in trailers,
             )
             batches.setdefault(train.batch, []).append(train)
         for trains in batches.values():
@@ -1358,7 +1373,8 @@ class Steward:
 
     # -- 1 + 2. finish and land -----------------------------------------------------------------------
     def finish(self, trunk: str) -> bool:  # noqa: C901 — one verdict per train state, in order
-        """True when a batch is still in flight (the tick must not plan another)."""
+        """True when a batch is still in flight (the tick must not plan another). The ordinary batches are judged
+        first; a solo train only after them, and only once no ordinary batch is in flight (design D6)."""
         batches = self.trains_in_flight()
         # A batch judged and deleted here is gone from the remote, but its id must never be built again in this
         # process: a retry rebuilt within the same second would reuse it, produce byte-identical train commits,
@@ -1366,8 +1382,11 @@ class Steward:
         self._batches.update(batches)
         if not batches:
             return False
+        solo = {batch: trains for batch, trains in batches.items() if any(train.solo for train in trains)}
         in_flight = False
         for batch, trains in sorted(batches.items()):
+            if batch in solo:
+                continue
             base = trains[0].base
             landed_upto = self._landed_upto(trains, trunk)
             if base != trunk and not landed_upto:
@@ -1381,30 +1400,103 @@ class Steward:
                 # bookkeeping was done (a host error, a timeout, a lost runner). Finish that bookkeeping now —
                 # every step is idempotent — instead of abandoning PRs that already landed.
                 self.report.say(f"batch {batch}: train {landed_upto} is on the trunk already — completing the landing")
-            states = []
-            for train in trains:
-                state, url = self.host.ci_state(train.branch, train.sha)
-                if state == "missing":
-                    age = self.train_age_minutes(train)
-                    if age > 2 * float(self.s.steward["dispatch_grace_minutes"]):
-                        state = "error"
-                    elif age > float(self.s.steward["dispatch_grace_minutes"]):
-                        self._start_ci(train, "no CI run yet — dispatching again")
-                        state = "pending"
-                    else:
-                        state = "pending"
-                if state == "pending" and self.train_age_minutes(train) > float(
-                    self.s.steward["train_timeout_minutes"]
-                ):
-                    state = "error"
-                states.append((train, state, url))
+            states = self._train_states(trains=trains)
             if any(state == "pending" for _t, state, _u in states):
                 self.report.say(f"batch {batch}: " + ", ".join(f"train {t.index} {s}" for t, s, _u in states))
                 in_flight = True
                 continue
             if not self.land(batch, states, trunk, landed_upto):
                 in_flight = True  # the landing's bookkeeping is incomplete: the next tick completes it first
+        if not solo:
+            return in_flight
+        return self._finish_solo(batches=solo, beside=in_flight)
+
+    def _train_states(self, *, trains: Sequence[Train]) -> List[Tuple[Train, str, str]]:
+        """Each train with its CI state and run link. A run still `missing` past `dispatch_grace_minutes` is
+        dispatched again, and is `error` after twice that; a run `pending` past `train_timeout_minutes` is `error`.
+        Reading judges nothing (design D6)."""
+        grace = float(self.s.steward["dispatch_grace_minutes"])
+        timeout = float(self.s.steward["train_timeout_minutes"])
+        states: List[Tuple[Train, str, str]] = []
+        for train in trains:
+            state, url = self.host.ci_state(branch=train.branch, sha=train.sha)
+            if state == "missing":
+                age = self.train_age_minutes(train=train)
+                if age > 2 * grace:
+                    state = "error"
+                elif age > grace:
+                    self._start_ci(train=train, why="no CI run yet — dispatching again")
+                    state = "pending"
+                else:
+                    state = "pending"
+            if state == "pending" and self.train_age_minutes(train=train) > timeout:
+                state = "error"
+            states.append((train, state, url))
+        return states
+
+    def _finish_solo(self, *, batches: Dict[str, List[Train]], beside: bool) -> bool:
+        """The solo trains, after the ordinary batches (design D6): their CI states are read first, so a missing run
+        is dispatched again; while an ordinary batch is still in flight (`beside`) none is judged. Then each is judged
+        against the trunk as this tick's landings left it. True while a train is still in flight."""
+        read = [(batch, self._train_states(trains=trains)) for batch, trains in sorted(batches.items())]
+        if beside:
+            for _batch, states in read:
+                numbers = ", ".join(f"#{number}" for number in states[-1][0].prs)
+                self.report.say(f"the solo retry of PR {numbers} waits for the batch beside it")
+            return True
+        trunk = self.fetch()
+        in_flight = False
+        for batch, states in read:
+            if self._judge_solo(batch=batch, states=states, trunk=trunk):
+                in_flight = True
         return in_flight
+
+    def _judge_solo(self, *, batch: str, states: List[Tuple[Train, str, str]], trunk: str) -> bool:
+        """One solo train's verdict (design D6): on the trunk it was built on, or already on the trunk, `land` judges
+        it as any batch; on a moved trunk a green one ends its PR's retry and a red or unrun one drops the PR — the
+        trunk moving does not void a verdict about the PR alone. True while it is still in flight."""
+        trains = [train for train, _state, _url in states]
+        train, state, url = states[-1]
+        named = f"solo train {batch} of PR {', '.join(f'#{number}' for number in train.prs)}"
+        if any(found == "pending" for _train, found, _url in states):
+            self.report.say(f"{named}: {state}")
+            return True
+        landed_upto = self._landed_upto(trains=trains, trunk=trunk)
+        if train.base == trunk or landed_upto:
+            if landed_upto:
+                self.report.say(f"{named}: on the trunk already — completing the landing")
+            return not self.land(batch=batch, states=states, trunk=trunk, landed_upto=landed_upto)
+        if train.prs and state == "success":
+            self.report.say(f"{named}: green, but the trunk moved past its base {train.base[:12]} — the retry ends")
+            self._end_retry(number=train.prs[-1], url=url, train_sha=train.sha)
+        elif train.prs:
+            self.report.say(f"{named}: {state} — the PR leaves the queue")
+            self.after_red_train(
+                number=train.prs[-1],
+                url=url,
+                errored=state in ("error", "cancelled"),
+                train_sha=train.sha,
+                solo=True,
+            )
+        self.delete_trains(trains=trains)
+        return False
+
+    def _end_retry(self, *, number: int, url: str, train_sha: str) -> None:
+        """A green solo train on a moved trunk (design D6): its PR is no longer on its retry and, while it carries the
+        queue label, keeps its queue time and place. The comment comes before the label, so a tick interrupted
+        between them leaves the label and the train, and the next tick repeats only the label."""
+        mark = SOLO_PASSED_MARK.format(sha=train_sha)
+        if not any(mark in text for text in self.host.pr_comment_texts(number=number)):
+            self._do(
+                f"PR #{number}: comment (solo retry passed)",
+                self.host.pr_comment,
+                number,
+                f"merge-steward: its solo retry passed ({url or 'no run link'}): it was tested alone on the trunk, "
+                f"but the trunk has moved on since, so it is no longer on its retry and, while it carries the queue "
+                f"label, keeps its place for the next batch. {mark}",
+            )
+        label = self.s.label(key="retried_label")
+        self._do(f"PR #{number}: -label {label}", self.host.pr_remove_label, number, label)
 
     def _landed_upto(self, trains: Sequence[Train], trunk: str) -> int:
         """The index of the newest train of the batch the trunk already contains, 0 when none."""
@@ -1497,7 +1589,11 @@ class Steward:
             culprit_train, state, url = states[green]
             if culprit_train.prs:
                 self.after_red_train(
-                    culprit_train.prs[-1], url, errored=state in ("error", "cancelled"), train_sha=culprit_train.sha
+                    culprit_train.prs[-1],
+                    url,
+                    errored=state in ("error", "cancelled"),
+                    train_sha=culprit_train.sha,
+                    solo=culprit_train.solo,
                 )
         self.delete_trains(trains)
         return True
@@ -1566,17 +1662,20 @@ class Steward:
         if self.s.verification == "watcher":
             self._do(f"start the deploy of {sha[:12]}", self.host.trigger_deploy, sha)
 
-    def after_red_train(self, number: int, url: str, errored: bool = False, train_sha: str = "") -> None:
+    def after_red_train(
+        self, number: int, url: str, errored: bool = False, train_sha: str = "", solo: bool = False
+    ) -> None:
         """The culprit of a red train — or of a train whose CI never ran to a result (`errored`: no run, cancelled,
         timed out). A red train is retried once when `retry_culprit_once`; an errored one always once (the
-        runner, not the change, is the usual cause), and blamed the second time — a change that keeps its train
-        from running (a CI workflow it broke) must not wedge the queue."""
+        runner, not the change, is the usual cause); the retry runs alone in its own train beside the next batch.
+        The culprit of that solo train (`solo`) leaves the queue whatever its labels — a change that keeps its train
+        from running (a CI workflow it broke) must not wedge the queue (design D7)."""
         mark = CULPRIT_MARK.format(sha=train_sha) if train_sha else ""
         if mark and any(mark in text for text in self.host.pr_comment_texts(number)):
             return  # an interrupted tick already judged this train
         pr = self.host.pr(number)
         allowed = errored or bool(self.s.steward["retry_culprit_once"])
-        retry = allowed and self.s.label("retried_label") not in pr.labels
+        retry = not solo and allowed and self.s.label("retried_label") not in pr.labels
         what = (
             f"the train with this PR could not run its CI to a result (no run, cancelled or timed out: "
             f"{url or 'no run link'})"
@@ -1594,9 +1693,9 @@ class Steward:
                 f"PR #{number}: comment (re-queued once)",
                 self.host.pr_comment,
                 number,
-                f"merge-steward: {what}. It stays queued for ONE retry, because its own CI was green and a flaky "
-                f"suite or runner must not bounce a good change; a second failure takes it out of the queue. "
-                f"{RETRY_MARK} {mark}",
+                f"merge-steward: {what}. It stays queued for ONE retry, alone in its own train beside the next "
+                f"batch, because its own CI was green and a flaky suite or runner must not bounce a good change; a "
+                f"failure of that retry takes it out of the queue. {RETRY_MARK} {mark}",
             )
             return
         for label in (self.s.label("queue_label"), self.s.label("retried_label")):
@@ -1607,25 +1706,42 @@ class Steward:
             number,
             [self.s.label("failed_label")],
         )
-        link = url or "no run link"
-        if errored:
-            text = (
-                f"merge-steward: this PR left the queue — its train could not run CI to a result twice ({link}). "
-                f"The PRs ahead of it landed without it. Check that the change keeps the CI workflow "
-                f"startable on a branch (`workflow_dispatch` on GitHub) and within `train_timeout_minutes`, push "
-                f"once, and enqueue again when the PR's own CI is green."
-            )
-        else:
-            text = (
-                f"merge-steward: this PR left the queue — CI failed on the train that added it to the trunk and the "
-                f"PRs ahead of it ({link}). The PRs ahead of it landed without it. Read every failing job, fix "
-                f"them all, push once, and enqueue again when the PR's own CI is green."
-            )
+        text = self._left_the_queue(link=url or "no run link", errored=errored, solo=solo)
         self._do(f"PR #{number}: comment (left the queue)", self.host.pr_comment, number, f"{text} {mark}".strip())
         for issue in pr.issues:
             self._return_issue(
                 issue, self.s.label("rework_label"), f"merge-steward: PR #{number} left the queue — {text}"
             )
+
+    @staticmethod
+    def _left_the_queue(*, link: str, errored: bool, solo: bool) -> str:
+        """The reason a culprit leaves the queue, with its train's run `link`: its train red or not run to a result
+        (`errored`), an ordinary train or its solo retry (`solo`, design D7)."""
+        if solo and errored:
+            return (
+                f"merge-steward: this PR left the queue — its solo retry train could not run CI to a result (no run, "
+                f"cancelled or timed out), after a train with it failed before ({link}). Check that the change keeps "
+                f"the CI workflow startable on a branch (`workflow_dispatch` on GitHub) and within "
+                f"`train_timeout_minutes`, push once, and enqueue again when the PR's own CI is green."
+            )
+        if solo:
+            return (
+                f"merge-steward: this PR left the queue — CI failed on its solo retry, the train that tested it alone "
+                f"on the trunk, after a train with it failed before; the other queued PRs kept landing ({link}). Read "
+                f"every failing job, fix them all, push once, and enqueue again when the PR's own CI is green."
+            )
+        if errored:
+            return (
+                f"merge-steward: this PR left the queue — its train could not run CI to a result twice ({link}). "
+                f"The PRs ahead of it landed without it. Check that the change keeps the CI workflow "
+                f"startable on a branch (`workflow_dispatch` on GitHub) and within `train_timeout_minutes`, push "
+                f"once, and enqueue again when the PR's own CI is green."
+            )
+        return (
+            f"merge-steward: this PR left the queue — CI failed on the train that added it to the trunk and the "
+            f"PRs ahead of it ({link}). The PRs ahead of it landed without it. Read every failing job, fix "
+            f"them all, push once, and enqueue again when the PR's own CI is green."
+        )
 
     # -- 3. plan --------------------------------------------------------------------------------------
     def eligibility(  # noqa: C901 — one test per admission rule, in the order the docstring lists them
@@ -1663,24 +1779,50 @@ class Steward:
         return "eligible", ""
 
     def plan(self, trunk: str) -> List[Train]:
+        """The next batch from the queued PRs not on their retry, and beside it the solo train of the earliest
+        eligible PR on its retry, both on `trunk`; the batch is built first (design D5)."""
         queued = sorted(self.host.queued_prs(self.s.label("queue_label")), key=lambda p: (p.enqueued_at, p.number))
         if not queued:
             self.report.say("queue empty")
             return []
+        chosen, solo, deferred = self._choose(queued=queued)
+        if not chosen and solo is None:
+            self.report.say("no eligible PR this round" + (f" ({deferred} deferred)" if deferred else ""))
+            return []
+        trains = self.build(trunk=trunk, chosen=chosen) if chosen else []
+        if solo is not None:
+            trains += self.build(trunk=trunk, chosen=[solo], solo=True)
+        return trains
+
+    def _choose(self, *, queued: Sequence[PullRequest]) -> Tuple[List[PullRequest], Optional[PullRequest], int]:
+        """(the batch's PRs, the PR of the solo train or None, how many PRs overlap deferred) from the sorted queue
+        (design D5). A PR on its retry is never in the batch: the first eligible one, counted with no PR ahead of it,
+        gets the solo train and the others wait. Once the batch is full, the scan goes on only for a PR on its retry."""
         chosen: List[PullRequest] = []
         footprint: set = set()
         deferred = 0
+        solo: Optional[PullRequest] = None
         exempt: List[str] = list(self.s.steward[STEWARD_OVERLAP_EXEMPT_PATHS])
+        retried_label = self.s.label(key="retried_label")
         for pr in queued:
-            if len(chosen) >= self.s.batch_size:
-                break
-            landed, closed = self._dependencies(pr)
-            verdict, why = self.eligibility(pr, landed, [p.number for p in chosen], closed)
+            retried = retried_label in pr.labels
+            if not retried and len(chosen) >= self.s.batch_size:
+                continue
+            landed, closed = self._dependencies(pr=pr)
+            ahead: List[int] = [] if retried else [p.number for p in chosen]
+            verdict, why = self.eligibility(pr=pr, landed=landed, ahead=ahead, closed=closed)
             if verdict == "reject":
-                self.reject(pr, self.s.label("failed_label"), f"the queue cannot take it: {why}.")
+                self.reject(pr=pr, label=self.s.label(key="failed_label"), why=f"the queue cannot take it: {why}.")
                 continue
             if verdict == "wait":
                 self.report.say(f"PR #{pr.number}: waits — {why}")
+                continue
+            if retried:
+                if solo is None:
+                    solo = pr
+                    self.report.say(f"PR #{pr.number}: retried alone beside the batch, in a solo train")
+                else:
+                    self.report.say(f"PR #{pr.number}: waits — one solo retry per round (PR #{solo.number} has it)")
                 continue
             # The footprint leaves out the exempt files (design D3): a PR changing only those defers no PR, nor waits.
             changed = self.host.pr_files(number=pr.number)
@@ -1691,10 +1833,7 @@ class Steward:
                 continue
             chosen.append(pr)
             footprint |= files
-        if not chosen:
-            self.report.say("no eligible PR this round" + (f" ({deferred} deferred)" if deferred else ""))
-            return []
-        return self.build(trunk, chosen)
+        return chosen, solo, deferred
 
     def dependency_state(self, number: int) -> str:
         """`landed` / `closed` / `open` / `unknown` for the PR a `Depends-on:` names. Landed is judged by the host
@@ -1739,7 +1878,9 @@ class Steward:
                 return batch
             time.sleep(0.25)
 
-    def build(self, trunk: str, chosen: List[PullRequest]) -> List[Train]:
+    def build(self, trunk: str, chosen: List[PullRequest], *, solo: bool = False) -> List[Train]:
+        """The cumulative trains of `chosen` on `trunk`, pushed with their CI started. A `solo` build is the solo train
+        of one PR on its retry: its commit adds `TRAILER_SOLO`, and every check below applies to it (design D5)."""
         batch = self._fresh_batch(trunk)
         prefix = str(self.s.steward["train_prefix"])
         refspecs = [self.host.pr_head_refspec(pr.number) for pr in chosen]
@@ -1784,7 +1925,7 @@ class Steward:
                         f"Steward-Issues: {' '.join(f'#{n}' for n in pr.issues) or 'none'}\n"
                         f"Steward-Batch: {batch}\n"
                         f"Steward-Base: {trunk}\n"
-                    )
+                    ) + (f"{TRAILER_SOLO}: #{pr.number}\n" if solo else "")
                     ok, conflicted = work.merge(pr.head_sha, message)
                     if not ok:
                         self.reject(
@@ -1799,7 +1940,15 @@ class Steward:
                     landed_prs.append(pr.number)
                     sha = work.rev("HEAD")
                     trains.append(
-                        Train(batch, len(trains) + 1, f"{prefix}{batch}-{len(trains) + 1}", sha, list(prs_after), trunk)
+                        Train(
+                            batch=batch,
+                            index=len(trains) + 1,
+                            branch=f"{prefix}{batch}-{len(trains) + 1}",
+                            sha=sha,
+                            prs=list(prs_after),
+                            base=trunk,
+                            solo=solo,
+                        )
                     )
             finally:
                 work.close()
@@ -2080,13 +2229,17 @@ class Steward:
         return None
 
     def _landing_due(self, number: int) -> bool:
-        """True when a tick has a landing decision to take for this PR: every train of its batch has finished CI,
-        or the PR is queued and no batch at all is in flight."""
+        """True when a tick has a landing decision to take for this PR: every train of its batch has finished CI —
+        for a PR in a solo train, that train and every train of the ordinary batch beside it, which a tick judges
+        first (design D9) —, or the PR is queued and no batch at all is in flight."""
         self.fetch()
         batches = self.trains_in_flight()
         for trains in batches.values():
             if any(number in train.prs for train in trains):
-                states = [self.host.ci_state(train.branch, train.sha)[0] for train in trains]
+                judged = list(trains)
+                if any(train.solo for train in trains):
+                    judged += [t for other in batches.values() if not any(o.solo for o in other) for t in other]
+                states = [self.host.ci_state(branch=train.branch, sha=train.sha)[0] for train in judged]
                 return all(state not in ("pending", "missing") for state in states)
         # Nothing in flight: a plan is due only for a PR the queue would take now — one on hold, waiting for its
         # own CI or for a dependency gains nothing from a tick.

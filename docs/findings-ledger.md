@@ -102,3 +102,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | github wrapper 5xx | transport retries rate limits only; a 502 on merge-pr failed the PR round trip | CI run 51616354579 forge, forge_subcommands | one observation; retrying a merge PUT is a design choice | open |
 | 2026-12-24 | gitlab ephemeral project | API read by path answered 404 just after create; provision waits only for git | CI run 51616354579 forge-gitlab forge_ci_search | one observation; a readiness wait needs a forge to prove | open |
 | 2026-12-24 | merge_steward reporting | the module reports through Report.say (print), not logging (coding-standards rule 3) | #100 review/standards/iteration-01.md STD-B2, DL-008 | module-wide; converting it is outside #100 | open |
+| 2026-12-24 | forge S4 scope | merge steward forge test added; delivery CI still untested on a forge | #100 design.md D12 | the steward half of the 2026-11-12 row is #100's AC-5 | promoted #100 |
+| 2026-12-24 | merge_steward queue list | nothing refuses a listed PR whose fresh read is closed or unlabelled | merge_steward.py queued_prs, eligibility | not observed; list lag after a landing unmeasured | open |
