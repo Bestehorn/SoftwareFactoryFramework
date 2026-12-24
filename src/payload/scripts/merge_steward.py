@@ -92,6 +92,7 @@ from __future__ import annotations
 import argparse
 import base64
 import datetime as dt
+import fnmatch
 import json
 import os
 import re
@@ -352,6 +353,26 @@ def elapsed_text(start: Optional[dt.datetime], end: dt.datetime) -> str:
     return f"{minutes // 60} h {minutes % 60:02d} min"
 
 
+#: The separator of a changed file's path parts and of an exempt entry's parts (`HostAPI.pr_files` paths are
+#: '/'-separated from the repository root on both hosts).
+PATH_SEPARATOR = "/"
+
+
+def overlap_exempt(*, path: str, patterns: Sequence[str]) -> bool:
+    """Whether an entry of the exempt set `patterns` matches the changed file `path` (design D1): both are split at
+    `PATH_SEPARATOR`, and an entry matches when it has as many parts as the path and each part matches its own with
+    `fnmatch.fnmatchcase` (`*`, `?`, `[...]`, case-sensitive, no `os.path.normcase`), so a wildcard never crosses a
+    '/' and an entry is anchored at the repository root, on every OS."""
+    parts = path.split(PATH_SEPARATOR)
+    for pattern in patterns:
+        pattern_parts = pattern.split(PATH_SEPARATOR)
+        if len(pattern_parts) != len(parts):
+            continue
+        if all(fnmatch.fnmatchcase(name=part, pat=pattern_part) for part, pattern_part in zip(parts, pattern_parts)):
+            return True
+    return False
+
+
 # ---------------------------------------------------------------------------------------------- settings
 
 
@@ -385,6 +406,13 @@ KEY_STEWARD_REFERENCE_KEYWORDS = framework_settings.PREFIX_STEWARD + "reference_
 KEY_STEWARD_COOKIE_FILE = framework_settings.PREFIX_STEWARD + "cookie_file"
 KEY_STEWARD_GITLAB_URL = framework_settings.PREFIX_STEWARD + "gitlab_url"
 KEY_STEWARD_GITLAB_PROJECT = framework_settings.PREFIX_STEWARD + "gitlab_project"
+#: The exempt set (design D1): its name after `delivery.steward.`, and its key.
+STEWARD_OVERLAP_EXEMPT_PATHS = "overlap_exempt_paths"
+KEY_STEWARD_OVERLAP_EXEMPT_PATHS = framework_settings.PREFIX_STEWARD + STEWARD_OVERLAP_EXEMPT_PATHS
+#: The text an exempt entry may not hold: each would match nothing, or not what the same text means in
+#: `.gitattributes` (design D1).
+EXEMPT_BACKSLASH = "\\"
+EXEMPT_DOUBLE_STAR = "**"
 
 
 def _settings_source(*, path: Path) -> Path:
@@ -432,9 +460,28 @@ def _refuse_modes(*, source: Path, settings: Settings) -> None:
         )
 
 
+def _refuse_exempt_paths(*, source: Path, entries: Any) -> None:
+    """The exempt set (design D1) is a list of strings, possibly empty, none with an empty part (an empty entry, a
+    leading or trailing '/', '//'), a '\\' or '**': `overlap_exempt` would match nothing with any of them, or not what
+    the same text means in `.gitattributes`. A legacy delivery file's value reaches this check as held."""
+    if not isinstance(entries, list) or not all(isinstance(entry, str) for entry in entries):
+        raise ConfigError(f"{source}: {KEY_STEWARD_OVERLAP_EXEMPT_PATHS} must be a list of paths, not {entries!r}")
+    for entry in entries:
+        if "" in entry.split(PATH_SEPARATOR):
+            fault = f"an empty part (an empty entry, a leading or trailing '{PATH_SEPARATOR}', or two in a row)"
+        elif EXEMPT_BACKSLASH in entry:
+            fault = f"a '{EXEMPT_BACKSLASH}' (parts are separated by '{PATH_SEPARATOR}')"
+        elif EXEMPT_DOUBLE_STAR in entry:
+            fault = f"'{EXEMPT_DOUBLE_STAR}' (a '*' matches within one part only)"
+        else:
+            continue
+        raise ConfigError(f"{source}: {KEY_STEWARD_OVERLAP_EXEMPT_PATHS} entry {entry!r} holds {fault}")
+
+
 def _refuse_steward_shapes(*, source: Path, steward: Dict[str, Any]) -> None:
-    """The value shapes the schema does not judge (design D2): the train prefix ends with '-' and holds no '..', and
-    the reference words are a non-empty list of words, none of them a closing keyword."""
+    """The value shapes the schema does not judge (design D2): the train prefix ends with '-' and holds no '..', the
+    reference words are a non-empty list of words, none of them a closing keyword, and the exempt set's entries are
+    paths `overlap_exempt` can match (issue #100 design D1)."""
     prefix = str(steward["train_prefix"])
     if not prefix.endswith("-") or ".." in prefix:
         raise ConfigError(f"{source}: {KEY_STEWARD_TRAIN_PREFIX} must end with '-' and contain no '..'")
@@ -447,6 +494,7 @@ def _refuse_steward_shapes(*, source: Path, steward: Dict[str, Any]) -> None:
             f"{source}: {KEY_STEWARD_REFERENCE_KEYWORDS} {closing} are closing keywords — the host would close the "
             "issue at landing, before the deploy check"
         )
+    _refuse_exempt_paths(source=source, entries=steward[STEWARD_OVERLAP_EXEMPT_PATHS])
 
 
 def load_settings(path: Path = CONFIG_PATH) -> Settings:
@@ -1622,6 +1670,7 @@ class Steward:
         chosen: List[PullRequest] = []
         footprint: set = set()
         deferred = 0
+        exempt: List[str] = list(self.s.steward[STEWARD_OVERLAP_EXEMPT_PATHS])
         for pr in queued:
             if len(chosen) >= self.s.batch_size:
                 break
@@ -1633,7 +1682,9 @@ class Steward:
             if verdict == "wait":
                 self.report.say(f"PR #{pr.number}: waits — {why}")
                 continue
-            files = set(self.host.pr_files(pr.number))
+            # The footprint leaves out the exempt files (design D3): a PR changing only those defers no PR, nor waits.
+            changed = self.host.pr_files(number=pr.number)
+            files = {path for path in changed if not overlap_exempt(path=path, patterns=exempt)}
             if chosen and files & footprint:
                 deferred += 1
                 self.report.say(f"PR #{pr.number}: deferred to the next batch — its files overlap the batch")

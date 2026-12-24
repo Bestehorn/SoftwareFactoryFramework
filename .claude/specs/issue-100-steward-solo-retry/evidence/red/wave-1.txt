@@ -1,0 +1,412 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py src/payload/test/test_framework_settings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-100
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [285 items]
+
+FFFFFFFFFF.................................FFFFFFFFFFF.F.FFFF........... [ 25%]
+.................................................FF...FFFF.............. [ 50%]
+.......................F........F.F..................................... [ 75%]
+................FF...................................................    [100%]
+================================== FAILURES ===================================
+_ test_a_refused_exempt_entry_is_a_configuration_error[framework-json-two-slashes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[framework-json-a-backslash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[framework-json-two-stars] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-empty] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-a-leading-slash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-a-trailing-slash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-two-slashes] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-a-backslash] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-two-stars] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+__________________ test_the_exempt_set_is_the_configured_one __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:921: in test_the_exempt_set_is_the_configured_one
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_______ test_exempt_patterns_match_part_by_part[a-star-within-its-part] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+____ test_exempt_patterns_match_part_by_part[a-star-never-crosses-a-slash] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+________ test_exempt_patterns_match_part_by_part[anchored-at-the-root] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+__________ test_exempt_patterns_match_part_by_part[the-path-itself] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+___________ test_exempt_patterns_match_part_by_part[case-sensitive] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+_ test_exempt_patterns_match_part_by_part[case-sensitive-under-ntpath-normcase] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+__ test_exempt_patterns_match_part_by_part[a-question-mark-is-one-character] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+_____ test_exempt_patterns_match_part_by_part[a-question-mark-is-not-two] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+____________ test_exempt_patterns_match_part_by_part[a-set-member] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+__________ test_exempt_patterns_match_part_by_part[not-a-set-member] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:824: in test_exempt_patterns_match_part_by_part
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+______________ test_an_exempt_pattern_matches_paths_of_its_shape ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:834: in test_an_exempt_pattern_matches_paths_of_its_shape
+    require_overlap_exempt()
+src\payload\test\test_merge_steward.py:757: in require_overlap_exempt
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+E   AssertionError: merge_steward.overlap_exempt is missing: no exempt set is matched (design D1)
+E   assert False
+E    +  where False = hasattr(ms, 'overlap_exempt')
+___________________ test_an_append_only_file_is_not_overlap ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:862: in test_an_append_only_file_is_not_overlap
+    assert trains_prs(world=world) == ["#1", "#1 #2"], "a change to the exempt ledger deferred the second PR"
+E   AssertionError: a change to the exempt ledger deferred the second PR
+E   assert ['#1'] == ['#1', '#1 #2']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m#1 #2[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+trunk main at 302b42190d82
+PR #2: deferred to the next batch — its files overlap the batch
+push trains steward/train-20261224175653302b421-1
+train steward/train-20261224175653302b421-1: start CI (PRs #1)
+____________ test_a_pr_changing_only_exempt_files_joins_the_batch _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:882: in test_a_pr_changing_only_exempt_files_joins_the_batch
+    assert trains_prs(world=world) == ["#1", "#1 #2"], "a PR that changes only the exempt ledger was deferred"
+E   AssertionError: a PR that changes only the exempt ledger was deferred
+E   assert ['#1'] == ['#1', '#1 #2']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m#1 #2[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+trunk main at 751ee2b63caf
+PR #2: deferred to the next batch — its files overlap the batch
+push trains steward/train-20261224175709751ee2b-1
+train steward/train-20261224175709751ee2b-1: start CI (PRs #1)
+_ test_a_refused_exempt_entry_is_a_configuration_error[framework-json-empty] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[framework-json-a-leading-slash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_refused_exempt_entry_is_a_configuration_error[framework-json-a-trailing-slash] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:906: in test_a_refused_exempt_entry_is_a_configuration_error
+    require_exempt_setting()
+src\payload\test\test_merge_steward.py:764: in require_exempt_setting
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no overlap_exempt_paths: delivery.steward.overlap_exempt_paths is no steward setting yet (design D1)
+E   assert 'overlap_exempt_paths' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+________________ test_a_legacy_delivery_json_is_read_as_today _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1957: in test_a_legacy_delivery_json_is_read_as_today
+    assert typed(values=settings.steward) == typed(values={**TODAYS_STEWARD_DEFAULTS, **LEGACY_STEWARD_VALUES})
+E   AssertionError: assert {'queue_label...etried'), ...} == {'queue_label...etried'), ...}
+E     
+E     Omitting 32 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33moverlap_exempt_paths[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mlist[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                               [[33m'[39;49;00m[33mdocs/findings-ledger.md[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                [33m'[39;49;00m[33mdocs/lessons-learned.md[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                [33m'[39;49;00m[33mdocs/archive/*.md[39;49;00m[33m'[39;49;00m])}[90m[39;49;00m
+E     Use -v to get more diff
+__________________ test_the_steward_defaults_are_the_schemas __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1965: in test_the_steward_defaults_are_the_schemas
+    assert typed(values=dict(ms.STEWARD_DEFAULTS)) == typed(values=TODAYS_STEWARD_DEFAULTS)
+E   AssertionError: assert {'queue_label...etried'), ...} == {'queue_label...etried'), ...}
+E     
+E     Omitting 32 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33moverlap_exempt_paths[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mlist[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                               [[33m'[39;49;00m[33mdocs/findings-ledger.md[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                [33m'[39;49;00m[33mdocs/lessons-learned.md[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                [33m'[39;49;00m[33mdocs/archive/*.md[39;49;00m[33m'[39;49;00m])}[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1078: in test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys
+    assert set(names) == expected
+E   AssertionError: assert {'delivery.ho...orkflow', ...} == {'delivery.ho...orkflow', ...}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_only_the_token_type_is_machine_scoped __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1094: in test_only_the_token_type_is_machine_scoped
+    assert {key.name for key in accessor.SCHEMA if key.scope == SCOPE_PROJECT} == set(TODAYS_DEFAULTS) - MACHINE_KEYS
+E   AssertionError: assert {'delivery.ho...orkflow', ...} == {'delivery.ho...orkflow', ...}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_schema_json_prints_one_object_per_key __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1106: in test_schema_json_prints_one_object_per_key
+    assert keys == list(TODAYS_DEFAULTS)
+E   AssertionError: assert ['delivery.me...e_label', ...] == ['delivery.me...e_label', ...]
+E     
+E     At index 37 diff: [0m[33m'[39;49;00m[33mgitlab.hostname[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mupdate.source_url[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________________ test_every_default_is_todays _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1122: in test_every_default_is_todays
+    assert tagged(values=defaults) == tagged(values=TODAYS_DEFAULTS)
+E   AssertionError: assert {'delivery.me...tr', ''), ...} == {'delivery.me...tr', ''), ...}
+E     
+E     Omitting 45 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mlist[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                                [[33m'[39;49;00m[33mdocs/findings-ledger.md[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                                 [33m'[39;49;00m[33mdocs/lessons-learned.md[39;49;00m[33m'[39;49;00m,[90m[39;49;00m
+E                                                 [33m'[39;49;00m[33mdocs/...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_later_layer_wins_for_every_key[delivery.steward.overlap_exempt_paths] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1136: in test_a_later_layer_wins_for_every_key
+    assert key in [entry.name for entry in accessor.SCHEMA], f"{key} is not in SCHEMA"
+E   AssertionError: delivery.steward.overlap_exempt_paths is not in SCHEMA
+E   assert 'delivery.steward.overlap_exempt_paths' in ['delivery.merge', 'delivery.verification', 'delivery.trunk', 'delivery.host', 'delivery.remote', 'delivery.steward.queue_label', ...]
+___________________ test_nested_files_and_comments_are_read ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1160: in test_nested_files_and_comments_are_read
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
+src\payload\test\test_framework_settings.py:591: in assert_every_key_in_schema
+    assert missing == [], f"not in SCHEMA: {missing}"
+E   AssertionError: not in SCHEMA: ['delivery.steward.overlap_exempt_paths']
+E   assert ['delivery.st...exempt_paths'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_list_json_maps_every_key_to_value_and_origin ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1195: in test_list_json_maps_every_key_to_value_and_origin
+    assert list(listing) == list(TODAYS_DEFAULTS)
+E   AssertionError: assert ['delivery.me...e_label', ...] == ['delivery.me...e_label', ...]
+E     
+E     At index 37 diff: [0m[33m'[39;49;00m[33mgitlab.hostname[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mupdate.source_url[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_migrate_keeps_every_resolved_value_and_the_token ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1987: in test_migrate_keeps_every_resolved_value_and_the_token
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
+src\payload\test\test_framework_settings.py:591: in assert_every_key_in_schema
+    assert missing == [], f"not in SCHEMA: {missing}"
+E   AssertionError: not in SCHEMA: ['delivery.steward.overlap_exempt_paths']
+E   assert ['delivery.st...exempt_paths'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_migrate_without_a_gitlab_token_moves_the_delivery_file _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2042: in test_migrate_without_a_gitlab_token_moves_the_delivery_file
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
+src\payload\test\test_framework_settings.py:591: in assert_every_key_in_schema
+    assert missing == [], f"not in SCHEMA: {missing}"
+E   AssertionError: not in SCHEMA: ['delivery.steward.overlap_exempt_paths']
+E   assert ['delivery.st...exempt_paths'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdelivery.steward.overlap_exempt_paths[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[framework-json-two-slashes]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[framework-json-a-backslash]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[framework-json-two-stars]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-empty]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-a-leading-slash]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-a-trailing-slash]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-two-slashes]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-a-backslash]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[legacy-delivery-json-two-stars]
+FAILED src/payload/test/test_merge_steward.py::test_the_exempt_set_is_the_configured_one
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[a-star-within-its-part]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[a-star-never-crosses-a-slash]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[anchored-at-the-root]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[the-path-itself]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[case-sensitive]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[case-sensitive-under-ntpath-normcase]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[a-question-mark-is-one-character]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[a-question-mark-is-not-two]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[a-set-member]
+FAILED src/payload/test/test_merge_steward.py::test_exempt_patterns_match_part_by_part[not-a-set-member]
+FAILED src/payload/test/test_merge_steward.py::test_an_exempt_pattern_matches_paths_of_its_shape
+FAILED src/payload/test/test_merge_steward.py::test_an_append_only_file_is_not_overlap
+FAILED src/payload/test/test_merge_steward.py::test_a_pr_changing_only_exempt_files_joins_the_batch
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[framework-json-empty]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[framework-json-a-leading-slash]
+FAILED src/payload/test/test_merge_steward.py::test_a_refused_exempt_entry_is_a_configuration_error[framework-json-a-trailing-slash]
+FAILED src/payload/test/test_merge_steward.py::test_a_legacy_delivery_json_is_read_as_today
+FAILED src/payload/test/test_merge_steward.py::test_the_steward_defaults_are_the_schemas
+FAILED src/payload/test/test_framework_settings.py::test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys
+FAILED src/payload/test/test_framework_settings.py::test_only_the_token_type_is_machine_scoped
+FAILED src/payload/test/test_framework_settings.py::test_schema_json_prints_one_object_per_key
+FAILED src/payload/test/test_framework_settings.py::test_every_default_is_todays
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.overlap_exempt_paths]
+FAILED src/payload/test/test_framework_settings.py::test_nested_files_and_comments_are_read
+FAILED src/payload/test/test_framework_settings.py::test_list_json_maps_every_key_to_value_and_origin
+FAILED src/payload/test/test_framework_settings.py::test_migrate_keeps_every_resolved_value_and_the_token
+FAILED src/payload/test/test_framework_settings.py::test_migrate_without_a_gitlab_token_moves_the_delivery_file
+================= 37 failed, 248 passed in 925.73s (0:15:25) ==================

@@ -20,6 +20,11 @@ object as ``{"delivery": {...}}`` to a ``framework.json``, the project file ``lo
 write the same object as a ``delivery.json`` beside an absent ``framework.json``, which the accessor reads in its place
 for one release.
 
+The exempt set (issue #100): ``World`` also makes a PR and a trunk push that commit several files, so a row can give
+the trunk a ``.gitattributes`` that union-merges a shared file and give two PRs that each append a row to it. The rows
+that write ``delivery.steward.overlap_exempt_paths`` into a configuration first assert that the steward knows the key,
+and the rows that call ``merge_steward.overlap_exempt`` first assert that it exists.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -29,8 +34,11 @@ import copy
 import datetime as dt
 import importlib.util
 import json
+import ntpath
+import os
 import re
 import shutil
+import string
 import subprocess
 import sys
 import tempfile
@@ -38,7 +46,9 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Type
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 ROOT = Path(__file__).resolve().parents[1]
 _SPEC = importlib.util.spec_from_file_location("merge_steward", ROOT / "scripts" / "merge_steward.py")
@@ -97,7 +107,8 @@ STEWARD_SCRIPT = ROOT / "scripts" / "merge_steward.py"
 FORM_FRAMEWORK = "framework-json"
 FORM_LEGACY = "legacy-delivery-json"
 #: Today's `merge_steward.STEWARD_DEFAULTS`, copied literally: the oracle the derived dict and the schema's
-#: `delivery.steward.*` defaults are held to (AC-7.4).
+#: `delivery.steward.*` defaults are held to (AC-7.4). Issue #100 adds `overlap_exempt_paths`, last: the three paths
+#: `.gitattributes` merges with `merge=union`, and not the docs map `docs/forLLMConsumption.md` (AC-1.2).
 TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
     "queue_label": "queue",
     "failed_label": "queue-failed",
@@ -131,6 +142,7 @@ TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
     "status_label": "delivery-status",
     "landing_grace_minutes": 3,
     "reference_keywords": ["refs", "references"],
+    "overlap_exempt_paths": ["docs/findings-ledger.md", "docs/lessons-learned.md", "docs/archive/*.md"],
 }
 
 
@@ -428,20 +440,42 @@ class World:
         self.git.close()
 
     def pr(
-        self, number: int, path: str, text: str, body: str = "", base_ref: str = "main", message: str = "", **kw: object
+        self, number: int, path: str, text: str, body: str = "", base_ref: str = "main", message: str = "", **kw: Any
     ) -> str:
         """A PR branch `pr-<n>` off `base_ref` that rewrites `path`; returns its head SHA."""
+        return self.pr_with_files(
+            number=number, files={path: text}, body=body, base_ref=base_ref, message=message, **kw
+        )
+
+    def pr_with_files(
+        self,
+        number: int,
+        files: Dict[str, str],
+        body: str = "",
+        base_ref: str = "main",
+        message: str = "",
+        **kw: Any,
+    ) -> str:
+        """A PR branch `pr-<n>` off `base_ref` whose one commit rewrites each path of `files` with its text (a path in
+        a directory the branch lacks creates it); the PR changes those paths. Returns its head SHA."""
         git(self.dev, "fetch", "origin")
         git(self.dev, "checkout", "-B", f"pr-{number}", f"origin/{base_ref}")
-        (self.dev / path).write_text(text, encoding="utf-8")
-        git(self.dev, "add", path)
+        self.write_files(files=files)
+        git(self.dev, "add", *files)
         git(self.dev, "commit", "-m", message or f"change {number}")
         git(self.dev, "push", "-f", "origin", f"pr-{number}")
         head = git(self.dev, "rev-parse", "HEAD")
-        self.host.add_pr(number, head, [path], body=body or f"Refs #{100 + number}", **kw)  # type: ignore[arg-type]
+        self.host.add_pr(number=number, head=head, files=list(files), body=body or f"Refs #{100 + number}", **kw)
         if 100 + number not in self.host.issues:
-            self.host.add_issue(100 + number, labels=["in-progress"])
+            self.host.add_issue(number=100 + number, labels=["in-progress"])
         return head
+
+    def write_files(self, files: Dict[str, str]) -> None:
+        """Each path of `files` in the developer clone, holding its text."""
+        for path, text in files.items():
+            target = self.dev / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(data=text, encoding="utf-8")
 
     def amend_pr(self, number: int, path: str, text: str) -> str:
         """A follow-up commit on PR `number` (an author push after its train was built); returns the new head."""
@@ -455,10 +489,14 @@ class World:
         return head
 
     def push_main(self, path: str, text: str) -> str:
+        return self.push_main_with_files(files={path: text})
+
+    def push_main_with_files(self, files: Dict[str, str]) -> str:
+        """A direct push to the trunk whose one commit rewrites each path of `files` with its text; returns it."""
         git(self.dev, "fetch", "origin")
         git(self.dev, "checkout", "-B", "main", "origin/main")
-        (self.dev / path).write_text(text, encoding="utf-8")
-        git(self.dev, "add", path)
+        self.write_files(files=files)
+        git(self.dev, "add", *files)
         git(self.dev, "commit", "-m", "a direct push")
         git(self.dev, "push", "origin", "main")
         return git(self.dev, "rev-parse", "HEAD")
@@ -670,6 +708,233 @@ def test_overlapping_footprints_go_to_separate_batches(world: World) -> None:
     world.tick()
     assert list(world.trains()) == [1]
     assert "queue" in world.host.labels_of(2), "the overlapping PR waits for the next batch"
+
+
+# ------------------------------------------------------------------------------------ the exempt set (#100)
+
+#: The steward's names this change adds, written here: the setting's name after `delivery.steward.` and its key, and
+#: the matching function (design D1).
+OVERLAP_EXEMPT_PATHS = "overlap_exempt_paths"
+KEY_OVERLAP_EXEMPT_PATHS_LITERAL = STEWARD_PREFIX + OVERLAP_EXEMPT_PATHS
+OVERLAP_EXEMPT_FUNCTION = "overlap_exempt"
+#: The separator of an entry's parts and the wildcard that matches one whole part.
+PATH_SEPARATOR_LITERAL = "/"
+STAR = "*"
+#: `os.path`'s case folding, which `fnmatch.fnmatch` applies and `fnmatch.fnmatchcase` does not; patched to Windows'
+#: `ntpath.normcase` for the case example, so a matcher that folds case fails it on every host.
+ATTRIBUTE_NORMCASE = "normcase"
+#: The shared files of the rows: `.gitattributes`, the attribute that merges a path with git's union driver, the
+#: ledger, a second union-merged file, the head both files start with on the trunk, and the row each PR appends.
+GITATTRIBUTES_PATH = ".gitattributes"
+UNION_ATTRIBUTE = "merge=union"
+LEDGER_PATH = "docs/findings-ledger.md"
+NOTES_PATH = "docs/notes.md"
+SHARED_FILE_HEAD = "# Shared file\n\n| Date | Subject | Finding |\n|---|---|---|\n"
+ROW_ONE = "| 2026-12-24 | first | the row the first PR appends |\n"
+ROW_TWO = "| 2026-12-24 | second | the row the second PR appends |\n"
+#: An entry the steward takes, listed before each refused one, so a refusal must name the entry at fault.
+ACCEPTED_ENTRY = "docs/findings-ledger.md"
+#: The trailer that lists a train's PRs, the labels and the host's PR state the rows read.
+STEWARD_PRS_TRAILER = "Steward-PRs:"
+QUEUE_LABEL = "queue"
+CI_SUCCESS = "success"
+PR_MERGED = "merged"
+#: The bounds of AC-1.1's property: examples, the most parts of a drawn path, and the characters of a part (no
+#: wildcard, no separator, no backslash).
+PROPERTY_EXAMPLES = 200
+MAX_PATH_PARTS = 5
+MAX_PART_SIZE = 12
+SAFE_PART_ALPHABET = string.ascii_letters + string.digits + "._-"
+PATH_PARTS = st.lists(
+    elements=st.text(alphabet=SAFE_PART_ALPHABET, min_size=1, max_size=MAX_PART_SIZE),
+    min_size=1,
+    max_size=MAX_PATH_PARTS,
+)
+
+
+def require_overlap_exempt() -> None:
+    """The matching function of the exempt set exists (design D1), so a row may call it."""
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+        f"merge_steward.{OVERLAP_EXEMPT_FUNCTION} is missing: no exempt set is matched (design D1)"
+    )
+
+
+def require_exempt_setting() -> None:
+    """The steward knows the exempt set's key, so a configuration may write it (tasks.md Conventions)."""
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+        f"merge_steward.STEWARD_DEFAULTS has no {OVERLAP_EXEMPT_PATHS}: {KEY_OVERLAP_EXEMPT_PATHS_LITERAL} is no "
+        "steward setting yet (design D1)"
+    )
+
+
+def union_merged_trunk(*, world: World, paths: Sequence[str]) -> str:
+    """A trunk push of a `.gitattributes` that union-merges each of `paths`, and of each of them holding the shared
+    head; returns the trunk."""
+    attributes = "".join(f"{path} {UNION_ATTRIBUTE}\n" for path in paths)
+    files = {GITATTRIBUTES_PATH: attributes, **{path: SHARED_FILE_HEAD for path in paths}}
+    return world.push_main_with_files(files=files)
+
+
+def appended(*, row: str) -> str:
+    """A shared file as a PR leaves it: the trunk's head with `row` appended."""
+    return SHARED_FILE_HEAD + row
+
+
+def trains_prs(*, world: World) -> List[str]:
+    """The PRs each train in flight lists in its `Steward-PRs` trailer, in train order (one batch in flight)."""
+    listed: List[str] = []
+    for _index, branch in sorted(world.trains().items()):
+        message = git(world.origin, "log", "-1", "--format=%B", branch)
+        lines = [line for line in message.splitlines() if line.startswith(STEWARD_PRS_TRAILER)]
+        assert len(lines) == 1, f"{branch} carries no single {STEWARD_PRS_TRAILER} trailer: {message}"
+        listed.append(lines[0][len(STEWARD_PRS_TRAILER) :].strip())
+    return listed
+
+
+def quoted_spellings(*, entry: str) -> Tuple[str, ...]:
+    """The ways a message names `entry` quoted: Python's repr, JSON, and the entry between quotes or backticks (an
+    empty entry is visible only quoted)."""
+    return (repr(entry), json.dumps(obj=entry), f"'{entry}'", f'"{entry}"', f"`{entry}`")
+
+
+#: AC-1.1's examples: (the entry, the path, whether the entry matches it, whether `os.path.normcase` is Windows').
+EXEMPT_EXAMPLES = [
+    pytest.param("docs/archive/*.md", "docs/archive/2026-12.md", True, False, id="a-star-within-its-part"),
+    pytest.param("docs/archive/*.md", "docs/archive/incidents/a.md", False, False, id="a-star-never-crosses-a-slash"),
+    pytest.param("docs/archive/*.md", "vendor/docs/archive/a.md", False, False, id="anchored-at-the-root"),
+    pytest.param("docs/findings-ledger.md", "docs/findings-ledger.md", True, False, id="the-path-itself"),
+    pytest.param("docs/findings-ledger.md", "docs/Findings-Ledger.md", False, False, id="case-sensitive"),
+    pytest.param(
+        "docs/findings-ledger.md", "docs/Findings-Ledger.md", False, True, id="case-sensitive-under-ntpath-normcase"
+    ),
+    pytest.param("docs/?.md", "docs/a.md", True, False, id="a-question-mark-is-one-character"),
+    pytest.param("docs/?.md", "docs/ab.md", False, False, id="a-question-mark-is-not-two"),
+    pytest.param("docs/[ab].md", "docs/b.md", True, False, id="a-set-member"),
+    pytest.param("docs/[ab].md", "docs/c.md", False, False, id="not-a-set-member"),
+]
+
+
+@pytest.mark.parametrize(argnames=("entry", "path", "matches", "windows_normcase"), argvalues=EXEMPT_EXAMPLES)
+def test_exempt_patterns_match_part_by_part(
+    entry: str, path: str, matches: bool, windows_normcase: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An entry matches a path from the repository root part by part, each `/`-separated part with the wildcards
+    `*`, `?` and `[...]` and case-sensitively, so only a path of as many parts (AC-1.1); the case example holds also
+    while `os.path.normcase` folds case as on Windows."""
+    require_overlap_exempt()
+    if windows_normcase:
+        monkeypatch.setattr(target=os.path, name=ATTRIBUTE_NORMCASE, value=ntpath.normcase)
+    found = ms.overlap_exempt(path=path, patterns=[entry])
+    assert found is matches, f"overlap_exempt({path!r}, [{entry!r}]) is {found!r}, not {matches!r}"
+
+
+def test_an_exempt_pattern_matches_paths_of_its_shape() -> None:
+    """For any path of safe parts (AC-1.1): the path itself as entry matches, so does the path with any one part
+    replaced by `*`, and an entry of another part count never matches, even one of stars only; no entry, no match."""
+    require_overlap_exempt()
+
+    @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(parts=PATH_PARTS)
+    def the_shape_property(parts: List[str]) -> None:
+        path = PATH_SEPARATOR_LITERAL.join(parts)
+        assert ms.overlap_exempt(path=path, patterns=[path]) is True, f"{path!r} does not match itself"
+        assert ms.overlap_exempt(path=path, patterns=[]) is False, f"{path!r} matches an empty exempt set"
+        for index in range(len(parts)):
+            starred = PATH_SEPARATOR_LITERAL.join(parts[:index] + [STAR] + parts[index + 1 :])
+            assert ms.overlap_exempt(path=path, patterns=[starred]) is True, f"{starred!r} does not match {path!r}"
+        others = [PATH_SEPARATOR_LITERAL.join([STAR] * count) for count in range(1, MAX_PATH_PARTS + 2)]
+        others = [entry for entry in others if entry.count(PATH_SEPARATOR_LITERAL) + 1 != len(parts)]
+        others += [path + PATH_SEPARATOR_LITERAL + STAR, STAR + PATH_SEPARATOR_LITERAL + path]
+        for entry in others:
+            assert ms.overlap_exempt(path=path, patterns=[entry]) is False, f"{entry!r} matches {path!r}"
+        assert ms.overlap_exempt(path=path, patterns=[*others, path]) is True, f"{path!r} is not found among others"
+
+    the_shape_property()
+
+
+def test_an_append_only_file_is_not_overlap(world: World) -> None:
+    """Two PRs whose only common file is the union-merged ledger share one batch of two trains; both land, and the
+    trunk's ledger holds the row of each (AC-1.3, AC-4.3)."""
+    union_merged_trunk(world=world, paths=[LEDGER_PATH])
+    world.pr_with_files(number=1, files={"a.txt": "a changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    world.pr_with_files(number=2, files={"b.txt": "b changed\n", LEDGER_PATH: appended(row=ROW_TWO)})
+    world.tick()
+    assert trains_prs(world=world) == ["#1", "#1 #2"], "a change to the exempt ledger deferred the second PR"
+    tested = git(world.origin, "rev-parse", world.trains()[2])
+    world.set_trains(CI_SUCCESS, CI_SUCCESS)
+    world.tick()
+    assert world.main() == tested, "the trunk is not the batch's second train"
+    for number in (1, 2):
+        assert world.host.pr_state(number=number) == PR_MERGED, f"PR #{number} did not land"
+        assert QUEUE_LABEL not in world.host.labels_of(number=number), f"PR #{number} is still queued"
+    ledger = git(world.origin, "show", f"main:{LEDGER_PATH}")
+    for row in (ROW_ONE, ROW_TWO):
+        assert row.strip() in ledger, f"the trunk's {LEDGER_PATH} lacks {row.strip()!r}: {ledger}"
+
+
+def test_a_pr_changing_only_exempt_files_joins_the_batch(world: World) -> None:
+    """A PR whose every changed file is exempt joins a batch that has room, whatever the PRs chosen before it change
+    (AC-1.4)."""
+    union_merged_trunk(world=world, paths=[LEDGER_PATH])
+    world.pr_with_files(number=1, files={"a.txt": "a changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    world.pr_with_files(number=2, files={LEDGER_PATH: appended(row=ROW_TWO)})
+    world.tick()
+    assert trains_prs(world=world) == ["#1", "#1 #2"], "a PR that changes only the exempt ledger was deferred"
+
+
+#: AC-1.5's refused entries, by case id: an empty part (an empty entry, a leading or a trailing `/`, `//`), a `\` and
+#: `**`.
+REFUSED_EXEMPT_ENTRIES: List[Tuple[str, str]] = [
+    ("empty", ""),
+    ("a-leading-slash", "/docs/x.md"),
+    ("a-trailing-slash", "docs/"),
+    ("two-slashes", "docs//x.md"),
+    ("a-backslash", "docs\\x.md"),
+    ("two-stars", "docs/**/x.md"),
+]
+REFUSED_EXEMPT_CASES = [
+    pytest.param(form, entry, id=f"{form}-{case}")
+    for form in (FORM_FRAMEWORK, FORM_LEGACY)
+    for case, entry in REFUSED_EXEMPT_ENTRIES
+]
+
+
+@pytest.mark.parametrize(argnames=("form", "entry"), argvalues=REFUSED_EXEMPT_CASES)
+def test_a_refused_exempt_entry_is_a_configuration_error(tmp_path: Path, form: str, entry: str) -> None:
+    """An exempt entry with an empty part, a `\\` or `**` is refused by `load_settings` with a configuration error
+    naming the key and the entry (AC-1.5), in both forms of the delivery settings."""
+    require_exempt_setting()
+    delivery = {"steward": {OVERLAP_EXEMPT_PATHS: [ACCEPTED_ENTRY, entry]}}
+    project = write_settings(directory=tmp_path, form=form, delivery=delivery)
+    with pytest.raises(expected_exception=ms.ConfigError) as refused:
+        ms.load_settings(path=project)
+    message = str(refused.value)
+    assert KEY_OVERLAP_EXEMPT_PATHS_LITERAL in message, f"the refusal does not name the key: {message}"
+    spellings = quoted_spellings(entry=entry)
+    assert any(spelling in message for spelling in spellings), f"the refusal does not name {entry!r}: {message}"
+
+
+def test_the_exempt_set_is_the_configured_one(make_world) -> None:
+    """The setting, not `.gitattributes`, is the exempt set: with `["docs/notes.md"]` PRs overlapping only on it
+    share a batch while one overlapping only on the union-merged ledger is deferred; with `[]` every changed file
+    counts, the ledger included (AC-1.6)."""
+    require_exempt_setting()
+    configured = make_world(steward_settings={OVERLAP_EXEMPT_PATHS: [NOTES_PATH]})
+    union_merged_trunk(world=configured, paths=[NOTES_PATH, LEDGER_PATH])
+    configured.pr_with_files(number=1, files={"a.txt": "a changed\n", NOTES_PATH: appended(row=ROW_ONE)})
+    configured.pr_with_files(number=2, files={"b.txt": "b changed\n", NOTES_PATH: appended(row=ROW_TWO)})
+    configured.pr_with_files(number=3, files={"c.txt": "c changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    configured.pr_with_files(number=4, files={"shared.txt": "shared changed\n", LEDGER_PATH: appended(row=ROW_TWO)})
+    configured.tick()
+    assert trains_prs(world=configured) == ["#1", "#1 #2", "#1 #2 #3"], "the configured exempt set is not the one used"
+    assert QUEUE_LABEL in configured.host.labels_of(number=4), "the PR overlapping on the ledger left the queue"
+    empty = make_world(steward_settings={OVERLAP_EXEMPT_PATHS: []})
+    union_merged_trunk(world=empty, paths=[LEDGER_PATH])
+    empty.pr_with_files(number=1, files={"a.txt": "a changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    empty.pr_with_files(number=2, files={"b.txt": "b changed\n", LEDGER_PATH: appended(row=ROW_TWO)})
+    empty.tick()
+    assert trains_prs(world=empty) == ["#1"], "with an empty exempt set the ledger overlap did not defer"
+    assert QUEUE_LABEL in empty.host.labels_of(number=2), "the deferred PR left the queue"
 
 
 def test_depends_on_waits_for_the_dependency(world: World) -> None:
