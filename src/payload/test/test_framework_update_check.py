@@ -225,6 +225,20 @@ AGE_REACHED = TODAY + timedelta(days=MINIMUM_AGE_DAYS)
 COOLDOWN_UNTIL = "2026-03-03"
 WRONG_COOLDOWN_UNTIL = "2026-03-10"
 PASSED_UNTIL = "2026-01-08"
+#: AC-2.3: `until` members that are no `YYYY-MM-DD` calendar date: not a string, or a string of another shape or date.
+UNTIL_AS_NUMBER = 20261230
+UNTIL_MONTH_13 = "2026-13-01"
+UNTIL_30_FEBRUARY = "2026-02-30"
+UNTIL_WORD = "tomorrow"
+UNTIL_DATE_AND_TIME = "2026-12-30T00:00"
+INVALID_UNTILS: Tuple[Tuple[object, str], ...] = (
+    (UNTIL_AS_NUMBER, "a-number"),
+    (None, "null"),
+    (UNTIL_MONTH_13, "month-13"),
+    (UNTIL_30_FEBRUARY, "30-february"),
+    (UNTIL_WORD, "a-word"),
+    (UNTIL_DATE_AND_TIME, "a-date-and-time"),
+)
 HOST_NAME = "update-check-test-host"
 STUB_HOST_NAME = "stubbed-host-name"
 GARBAGE_STAMP = "garbage"
@@ -822,6 +836,17 @@ def start_failure() -> BaseException:
     return OSError(SIMULATED_START_FAILURE)
 
 
+def get_url_timeout_expired() -> BaseException:
+    """A `get-url` past its bound, carrying what it printed so far, the URL with its credential, as `subprocess.run`
+    hands a captured stream to `TimeoutExpired`."""
+    return subprocess.TimeoutExpired(
+        cmd=[GIT_PROGRAM, *GET_URL_TAIL],
+        timeout=GIT_TIMEOUT_SECONDS,
+        output=LEAKING_URL_BYTES,
+        stderr=LEAKING_URL_BYTES,
+    )
+
+
 NO_ANSWERS: Mapping[str, Answer] = MappingProxyType({})
 
 
@@ -1224,6 +1249,23 @@ STALE_CASES = (
         False,
         id="in-progress-without-issue",
     ),
+    # FRESH_CASES `cooldown-that-has-passed` answers from this record with PASSED_UNTIL; only `until` differs here.
+    *(
+        pytest.param(
+            FRESH_STAMP,
+            json_bytes(
+                document={
+                    **cooldown_record(tag=NEWER_TAG, installed=INSTALLED_TAG, until=PASSED_UNTIL),
+                    FIELD_UNTIL: until,
+                }
+            ),
+            True,
+            False,
+            False,
+            id=f"cooldown-until-{ident}",
+        )
+        for until, ident in INVALID_UNTILS
+    ),
 )
 
 #: AC-3.4: (id, the listing's answer, what standard error names or None).
@@ -1457,6 +1499,31 @@ STORED_URL_CASES = (
     pytest.param(URL_ABSOLUTE_PATH, URL_ABSOLUTE_PATH, id="absolute-local-path-unchanged"),
 )
 
+#: AC-7.2: the host every URL of this module names; no output of a failed `record-source` holds it.
+URL_HOST = "example.invalid"
+#: AC-7.2: what a `get-url` that exits 0 prints without naming a URL in UTF-8.
+NOT_UTF8_URL_BYTES = (
+    URL_HTTPS_TOKEN.encode(encoding=TEXT_ENCODING) + NOT_UTF8_BYTE + LINE_FEED.encode(encoding=TEXT_ENCODING)
+)
+NO_OUTPUT_BYTES = b""
+EMPTY_LINE_BYTES = LINE_FEED.encode(encoding=TEXT_ENCODING)
+WHITESPACE_ONLY_BYTES = b" \t \n"
+#: AC-7.2: (id, the scripted answer of `git -C <framework> remote get-url origin`), each a failure of that step.
+GET_URL_FAILURES: Tuple[Tuple[str, Answer], ...] = (
+    ("get-url-times-out", Answer(raises=get_url_timeout_expired)),
+    ("get-url-cannot-start", Answer(raises=start_failure)),
+    ("get-url-prints-text-that-is-not-utf-8", Answer(stdout=NOT_UTF8_URL_BYTES)),
+    ("get-url-prints-nothing", Answer(stdout=NO_OUTPUT_BYTES)),
+    ("get-url-prints-an-empty-line", Answer(stdout=EMPTY_LINE_BYTES)),
+    ("get-url-prints-whitespace-only", Answer(stdout=WHITESPACE_ONLY_BYTES)),
+)
+GET_URL_FAILURE_CASES = tuple(pytest.param(answer, id=ident) for ident, answer in GET_URL_FAILURES)
+#: AC-7.2: the project's `config/framework.json` before `record-source`: these bytes, or no file.
+RECORD_SOURCE_SETTINGS_CASES = (
+    pytest.param(settings_bytes(update={MEMBER_MODE: MODE_ASK}), id="beside-a-settings-file"),
+    pytest.param(None, id="with-no-settings-file"),
+)
+
 
 # --- AC-1.3 to AC-1.5: off, not configured and refused ----------------------------------------------------------------
 
@@ -1640,11 +1707,12 @@ def test_what_makes_the_stamp_stale(
     repos: Repositories,
 ) -> None:
     """AC-2.3: a missing, unparseable or later stamp, and a missing, undecodable, unparseable or invalid result file,
-    each make the listing run."""
+    a `held` `cooldown` record whose `until` is not a string or no `YYYY-MM-DD` calendar date included, each make the
+    listing run."""
     check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD))
     if nested:
         assert result is not None
-        with pytest.raises(RecursionError):
+        with pytest.raises(expected_exception=RecursionError):
             json.loads(s=result.decode(encoding=TEXT_ENCODING))
     project = repos.project()
     common = repos.common(project=project)
@@ -1862,7 +1930,7 @@ def test_the_newest_listed_release_tag() -> None:
     check = load_check(names=(NAME_NEWEST_TAG, NAME_ERROR))
     assert check.newest_tag(listing=NEWEST_LISTING) == COUNTER_TEN_TAG
     for listing in (b"", NO_RELEASE_TAG_LISTING):
-        with pytest.raises(check.UpdateCheckError):
+        with pytest.raises(expected_exception=check.UpdateCheckError):
             check.newest_tag(listing=listing)
 
 
@@ -1985,7 +2053,7 @@ def test_the_decision(
     check = load_check(names=(NAME_DECIDE, NAME_ERROR))
     given = copy.deepcopy(x=record)
     if expected == DECISION_REFUSED:
-        with pytest.raises(check.UpdateCheckError) as caught:
+        with pytest.raises(expected_exception=check.UpdateCheckError) as caught:
             check.decide(
                 newest=newest, installed=installed, record=given, minimum_age_days=minimum_age_days, today=today
             )
@@ -2121,6 +2189,46 @@ def test_a_failed_get_url_records_nothing(
     assert changed_paths(before=before, after=snapshot(root=project)) == []
     for argv in USAGE_ERRORS:
         assert call_main(check=check, root=project, argv=argv, monkeypatch=monkeypatch) == EXIT_USAGE, argv
+    assert changed_paths(before=before, after=snapshot(root=project)) == []
+
+
+@pytest.mark.parametrize(argnames="settings", argvalues=RECORD_SOURCE_SETTINGS_CASES)
+@pytest.mark.parametrize(argnames="answer", argvalues=GET_URL_FAILURE_CASES)
+def test_a_get_url_that_names_no_url_records_nothing(
+    answer: Answer,
+    settings: Optional[bytes],
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-7.2: a `get-url` that times out, cannot start, prints text that is not UTF-8, or exits 0 printing nothing,
+    an empty line or whitespace alone makes `record-source` exit 1 with `config/framework.json` as it was, the same
+    bytes or still absent, and nothing else written; standard error names `get-url`, and no output holds a URL."""
+    check = load_check(names=(NAME_MAIN, NAME_RECORD_SOURCE))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.clone_with_origin(name=FRAMEWORK_DIR_NAME, url=URL_HTTPS_TOKEN)
+    project = repos.project(settings=settings)
+    settings_file = project / PROJECT_FILE
+    before = snapshot(root=project)
+    capsys.readouterr()
+    with recording_processes(answers={GET_URL: answer}) as processes:
+        code = call_main(
+            check=check,
+            root=project,
+            argv=[CMD_RECORD_SOURCE, OPTION_FRAMEWORK, str(framework)],
+            monkeypatch=monkeypatch,
+        )
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    assert code == EXIT_ERROR, f"record-source returned {code!r} after a failed get-url: {out}{err}"
+    assert len(processes.git_runs(command=GET_URL)) == 1, processes.started()
+    assert out == NO_OUTPUT, f"record-source printed {out!r} after a failed get-url"
+    assert GET_URL in err, f"standard error does not name the step: {err}"
+    assert URL_HOST not in out + err, f"the output holds the URL: {out}{err}"
+    if settings is None:
+        assert not settings_file.exists(), f"{PROJECT_FILE} was written: {settings_file.read_bytes()!r}"
+    else:
+        assert settings_file.read_bytes() == settings, f"{PROJECT_FILE} changed: {settings_file.read_bytes()!r}"
     assert changed_paths(before=before, after=snapshot(root=project)) == []
 
 

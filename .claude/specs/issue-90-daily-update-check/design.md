@@ -354,7 +354,7 @@ def update_report(ctx: lib.Context) -> str
 2. `lib.read_text(path=<common>/UPDATE_RESULT_FILENAME)`, which reads a byte that is not UTF-8 as U+FFFD, then
    `json.loads`. A missing file reads as `""`, which does not parse; a `ValueError` or `RecursionError` gives `""`, and
    so does a value that is not an object.
-3. `tag` must be a string that `lib.release_tag_key` accepts. `local` is
+3. `tag` must be a string that `lib.release_tag_key` accepts and whose date is a calendar date. `local` is
    `lib.marker_tag(line=lib.local_marker(project_dir=ctx.project_dir, host=ctx.host))`. When `local` has a key and
    the tag's key is not greater, the record is not news for this checkout: `""`.
 4. `available`: `UPDATE_AVAILABLE_LINE`, with `local`, or `NO_RELEASE_TAG` when it is `""` (AC-5.1).

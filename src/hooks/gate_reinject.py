@@ -13,9 +13,10 @@ update check leaves in the shared git directory, one information line (issue #90
 
 from __future__ import annotations
 
+import datetime
 import json
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Optional
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 import hooklib as lib
 
@@ -96,12 +97,28 @@ def update_record(project_dir: Path) -> Optional[Dict[str, object]]:
     return record if isinstance(record, dict) else None
 
 
+def calendar_tag_key(tag: object) -> Optional[Tuple[int, int, int, int]]:
+    """`lib.release_tag_key` of `tag` when `tag` is a string that key accepts and whose date is a calendar date (the
+    rule of the check's `framework_update_check.tag_date`, design D7 step 3); None otherwise, so `v2026.13.45` and
+    `v2026.02.30` give None and `v2028.02.29` its key."""
+    key = lib.release_tag_key(tag=tag) if isinstance(tag, str) else None
+    if key is None:
+        return None
+    year, month, day, _ = key
+    try:
+        datetime.date(year=year, month=month, day=day)
+    except ValueError:
+        return None
+    return key
+
+
 def update_line(record: Dict[str, object], local: str) -> str:
     """The FRAMEWORK UPDATE line a record gives a checkout whose marker names the release tag `local` ("" for none),
-    without UPDATE_INFORMATION (design D7 steps 3 to 5); "" when the record is no news for this checkout, its state is
-    neither `available` nor `in-progress`, or a member has the wrong type."""
+    without UPDATE_INFORMATION (design D7 steps 3 to 5); "" when the record is no news for this checkout, its `tag` is
+    not a release tag whose date is a calendar date, its state is neither `available` nor `in-progress`, or a member
+    has the wrong type."""
     tag = record.get(lib.UPDATE_FIELD_TAG)
-    tag_key = lib.release_tag_key(tag=tag) if isinstance(tag, str) else None
+    tag_key = calendar_tag_key(tag=tag)
     if tag_key is None:
         return ""
     local_key = lib.release_tag_key(tag=local)

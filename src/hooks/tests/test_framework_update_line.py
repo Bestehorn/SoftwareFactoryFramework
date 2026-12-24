@@ -88,6 +88,14 @@ COUNTER_LOW_TAG = "v2026.01.05.2"
 COUNTER_HIGH_TAG = "v2026.01.05.10"  # after COUNTER_LOW_TAG as integers, before it as text
 NOT_A_RELEASE_TAG = "latest"
 TAG_AS_NUMBER = 7
+#: Names `RELEASE_TAG_RE` fully matches whose date is no calendar date, so no release tag (requirements Glossary).
+MONTH_13_TAG = "v2026.13.45"
+THIRTIETH_OF_FEBRUARY_TAG = "v2026.02.30"
+NO_CALENDAR_DATE_TAGS: Tuple[Tuple[str, str], ...] = (
+    (MONTH_13_TAG, "a-tag-of-month-13-day-45"),
+    (THIRTIETH_OF_FEBRUARY_TAG, "a-tag-of-30-february"),
+)
+LEAP_DAY_TAG = "v2028.02.29"  # 29 February of a leap year: a calendar date
 
 # --- the result file (design D3) --------------------------------------------------------------------------------------
 RESULT_FILENAME = "framework-update.json"
@@ -276,6 +284,11 @@ LINE_CASES = (
         claude_marker=marker_text(tag=COUNTER_LOW_TAG),
     ),
     Case(
+        name="available-for-a-leap-day-tag",
+        record=record_bytes(record=available_record(tag=LEAP_DAY_TAG)),
+        expected=available_text(tag=LEAP_DAY_TAG, local=INSTALLED_TAG),
+    ),
+    Case(
         name="in-progress-waiting-for-approval",
         record=record_bytes(record=in_progress_record(waiting=True)),
         expected=report_text(line=UPDATE_WAITING_LINE.format(tag=NEWER_TAG, issue=ISSUE_NUMBER)),
@@ -313,6 +326,19 @@ SILENT_CASES = (
         name="a-tag-that-is-a-number",
         record=record_bytes(record=available_record(tag=TAG_AS_NUMBER)),
         expected=NOTHING,
+    ),
+    # Beside INSTALLED_MARKER, an older marker: each record prints its line for a calendar-dated tag (LINE_CASES).
+    *(
+        Case(name=f"available-for-{ident}", record=record_bytes(record=available_record(tag=tag)), expected=NOTHING)
+        for tag, ident in NO_CALENDAR_DATE_TAGS
+    ),
+    *(
+        Case(
+            name=f"in-progress-for-{ident}",
+            record=record_bytes(record=in_progress_record(tag=tag, issue=ISSUE_NUMBER, waiting=True)),
+            expected=NOTHING,
+        )
+        for tag, ident in NO_CALENDAR_DATE_TAGS
     ),
     Case(
         name="no-tag",
@@ -577,8 +603,8 @@ def assert_the_block(stdout: str, what: str) -> None:
 
 @pytest.mark.parametrize(argnames="case", argvalues=LINE_CASES, ids=case_ids(cases=LINE_CASES))
 def test_the_line_for_each_record(case: Case, template: Path, tmp_path: Path) -> None:
-    """AC-5.1, AC-5.2: `available` for a tag newer than the marker gives the available line with the marker's tag,
-    or `no release tag` without one; `in-progress` gives the waiting or the in-progress line by
+    """AC-5.1, AC-5.2: `available` for a tag newer than the marker, a leap-day tag included, gives the available line
+    with the marker's tag, or `no release tag` without one; `in-progress` gives the waiting or the in-progress line by
     `waiting_for_approval`. A linked worktree reads the main checkout's record, and under `lib.KIRO` the marker read
     is `.kiro/FRAMEWORK_COMMIT`. The session start prints the line once, before the recorded place."""
     report = the_update_report()
@@ -644,11 +670,12 @@ def test_the_line_sits_after_the_framework_report(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(argnames="case", argvalues=SILENT_CASES, ids=case_ids(cases=SILENT_CASES))
 def test_no_line_for_anything_else(case: Case, template: Path, tmp_path: Path) -> None:
-    """AC-5.3, AC-5.4: `current`, `held`, an unknown state, a tag that is no release tag, a number or absent, a record
-    for the marker's own tag or an older one, an `issue` of `"7"`, `True` or `0`, a non-boolean
-    `waiting_for_approval`, a file that is not JSON, a tag holding a byte that is not UTF-8, a deeply nested array, an
-    array and no file at all give no line, and the session start still prints its block and exits 0. Under `lib.KIRO`
-    a `.kiro` marker naming the record's tag gives none either."""
+    """AC-5.3, AC-5.4: `current`, `held`, an unknown state, a tag that is no release tag, a number or absent, an
+    `available` or `in-progress` record whose tag matches the release-tag pattern but holds no calendar date (month 13,
+    30 February) beside an older marker, a record for the marker's own tag or an older one, an `issue` of `"7"`,
+    `True` or `0`, a non-boolean `waiting_for_approval`, a file that is not JSON, a tag holding a byte that is not
+    UTF-8, a deeply nested array, an array and no file at all give no line, and the session start still prints its
+    block and exits 0. Under `lib.KIRO` a `.kiro` marker naming the record's tag gives none either."""
     report = the_update_report()
     if case.name == DEEP_ARRAY_CASE:
         with pytest.raises(expected_exception=RecursionError):

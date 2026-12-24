@@ -125,3 +125,12 @@
 **Evidence:** review/test-architect/iteration-04.md "Verdict: READY"; review/security/iteration-04.md "Verdict: READY"; review/spec-review-agent/tasks-iteration-01.md#SRT1-1.
 **Supersedes:** none
 **Artifacts touched:** tasks.md
+
+## DL-015 — 2026-12-24T03:04:46Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Rework round 1 takes all three refutations: the hook requires a calendar date in the record tag (D7 step 3 restated; the security sentence "the same way" becomes true), and rows cover every record-source failure branch and an invalid until; lane notes STV-1 fixed, SE-V1 a ledger row, STV-2, STV-3 and SE-V2 no change.
+**Driver:** evidence/verify/verifier-report.md F-1 (v2026.13.45 printed), F-2 (get-url timeout and empty-output mutants survive), F-3 (_is_until mutant survives); review/standards/verify-01.md STV-1; review/security/verify-01.md SE-V1.
+**Alternatives considered:** make hooklib.release_tag_key check the date (changes the #92 freshness check, rejected); restate AC-5.3 to drop the calendar date (weakens the glossary, rejected).
+**Evidence:** evidence/verify/verifier-report.md section 5; gate_reinject.update_line; framework_update_check._origin_text, _origin_url, _is_until.
+**Supersedes:** none
+**Artifacts touched:** design.md (D7 step 3), src/hooks/gate_reinject.py, src/hooks/tests/test_framework_update_line.py, src/payload/test/test_framework_update_check.py, docs/findings-ledger.md
