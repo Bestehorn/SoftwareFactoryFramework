@@ -14,6 +14,12 @@ ends or hooks a forge test's run, ``pytest.ini`` read with ``configparser`` (AC-
 credential's setup note ``docs/forge-suite.md`` (D7), the map ``docs/forLLMConsumption.md`` and
 ``docs/ProjectPlan.md`` (D10) as text (AC-9.1 to AC-9.3).
 
+Issue #100 (design.md D12): the setup note's token table also grants Actions write and Workflows write, which the
+merge steward's forge test needs to push its workflow file and dispatch its trains' runs (AC-5.3); and that test,
+``test/forge/forge_merge_steward.py`` parsed with ``ast``, creates a repository of its own with ``provision`` and has
+no function that takes the session fixture ``ephemeral_repository``, so the session repository still holds no
+workflow file and runs no workflow (UB-11).
+
 Run: ``python scripts/run_tests.py test/test_forge_suite_layout.py``.
 """
 
@@ -152,14 +158,16 @@ REPOSITORY_ACCESS = "All repositories"
 ACCESS_READ = "read"
 ACCESS_WRITE = "write"
 # D6's table: each repository permission the forge suite's requests need, spelled as docs.github.com "Permissions
-# required for fine-grained personal access tokens" spells it, and its access.
+# required for fine-grained personal access tokens" spells it, and its access. Issue #100 D12 (AC-5.3): Actions is
+# write, for dispatching the merge steward test's train runs, and Workflows write pushes that test's workflow file.
 TOKEN_PERMISSIONS = (
     ("Administration", ACCESS_WRITE),
     ("Contents", ACCESS_WRITE),
     ("Metadata", ACCESS_READ),
     ("Issues", ACCESS_WRITE),
     ("Pull requests", ACCESS_WRITE),
-    ("Actions", ACCESS_READ),
+    ("Actions", ACCESS_WRITE),
+    ("Workflows", ACCESS_WRITE),
     ("Code scanning alerts", ACCESS_READ),
     ("Secret scanning alerts", ACCESS_READ),
     ("Dependabot secrets", ACCESS_READ),
@@ -206,6 +214,10 @@ SESSION_SCOPE = "session"
 WORKER_ID = "worker_id"
 DISTRIBUTED_RUN_REFUSAL = "refuse_distributed_run"
 PROVISION = "provision"
+# The merge steward's forge test, which pushes a workflow file and runs workflows in a repository of its own (issue
+# #100 D12; UB-11).
+STEWARD_TEST_NAME = "test/forge/forge_merge_steward.py"
+STEWARD_TEST = ROOT / STEWARD_TEST_NAME
 PYTEST_MODULE = "pytest"
 PYTEST_PACKAGES = (PYTEST_MODULE, "_pytest")
 # What skips, xfails or ends a test or the run: as an attribute of a pytest name (`pytest.skip`, `pytest.mark.xfail`,
@@ -1119,6 +1131,21 @@ def session_fixture_problems(*, function: FunctionNode, bindings: PytestBindings
     return problems
 
 
+def own_repository_problems(*, module: ForgeModule) -> list[str]:
+    """UB-11 (issue #100 D12): ``module`` creates a repository of its own with a call of ``provision``, and none of its
+    functions, methods and nested functions included, takes the session fixture ``ephemeral_repository``."""
+    nodes = list(ast.walk(node=module.tree))
+    problems = []
+    if not calls_named(nodes=nodes, name=PROVISION):
+        problems.append(f"{module.name}: calls no `{PROVISION}`, so it creates no repository of its own")
+    problems += [
+        f"{module.name}:{node.lineno}: `{node.name}` takes the session fixture `{SESSION_FIXTURE}`"
+        for node in nodes
+        if isinstance(node, FUNCTION_NODES) and SESSION_FIXTURE in parameter_names(function=node)
+    ]
+    return problems
+
+
 def test_the_forge_job_runs_beside_verify() -> None:
     workflow = read_workflow()
     triggers = workflow.get(KEY_ON)
@@ -1263,6 +1290,19 @@ def test_the_session_fixture_wraps_one_provision() -> None:
     assert len(fixtures) == 1, f"{CONFTEST_NAME} defines `{SESSION_FIXTURE}` at module level {len(fixtures)} times"
     problems = session_fixture_problems(function=fixtures[0], bindings=pytest_bindings(tree=tree))
     assert not problems, f"{CONFTEST_NAME} `{SESSION_FIXTURE}`:\n" + "\n".join(problems)
+
+
+def test_the_steward_test_owns_its_repository() -> None:
+    assert STEWARD_TEST.is_file(), f"{STEWARD_TEST_NAME}, the merge steward's forge test, does not exist"
+    module = ForgeModule(
+        name=STEWARD_TEST_NAME,
+        tree=ast.parse(source=read_document(path=STEWARD_TEST), filename=str(STEWARD_TEST)),
+        is_support=False,
+    )
+    problems = own_repository_problems(module=module)
+    assert not problems, "the merge steward's forge test does not keep to a repository of its own:\n" + "\n".join(
+        problems
+    )
 
 
 def test_the_forge_path_collects_every_forge_test() -> None:
