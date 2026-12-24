@@ -88,3 +88,11 @@
 **Alternatives considered:** a fourth iteration for TA-C6 alone (a restatement, applied without review).
 **Evidence:** review/review-latest.md#design-iteration-03; review/test-architect/iteration-03.md#TA-C6
 **Artifacts touched:** design.md, review/review-latest.md, decisions/decision-log.md
+
+## DL-011 — 2026-12-24T17:40:17Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** Approve tasks.md after tasks iteration 02; the three settings rows that read every key assert schema membership first, so wave 1 is red on an assertion (SR-T-B1 over TA-TC2).
+**Driver:** review/spec-review/tasks-iteration-02.md (READY); review/test-architect/tasks-iteration-01.md (READY); the TEST-task rule that red is an assertion, not an exception.
+**Alternatives considered:** TA-TC2, accept the accessor's unknown-key SettingsError as the red reason.
+**Evidence:** review/spec-review/tasks-iteration-01.md#SR-T-B1; review/test-architect/tasks-iteration-01.md#TA-TC2
+**Artifacts touched:** tasks.md, review/review-latest.md, decisions/decision-log.md

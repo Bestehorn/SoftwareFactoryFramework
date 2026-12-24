@@ -52,3 +52,15 @@ those is another lane's subject.
 
 TA-B9, TA-B10 and TA-B11 are resolved; all 33 criteria are covered. TA-C6 (state the zero landing grace in the AC-2.5
 row) is applied. The design is approved (DL-010).
+
+## Tasks iterations 01 and 02 (2026-12-24)
+
+| Lane | Iteration | Verdict | A | B | C | D |
+|---|---|---|---|---|---|---|
+| test-architect | 01 | READY | 0 | 0 | 3 | 1 |
+| spec-review-agent | 01 | NOT-READY | 0 | 1 | 2 | 1 |
+| spec-review-agent | 02 | READY | 0 | 0 | 1 | 0 |
+
+SR-T-B1: three settings rows would have been red on the accessor's unknown-key exception, not on an assertion; they
+now assert schema membership first (DL-011, which takes it over TA-TC2's reading). Every C and D is a restatement and
+is applied, SR-T2-C1 included. The tasks are approved.
