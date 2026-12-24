@@ -1,0 +1,1822 @@
+# tasks: T-2.1 (wave 2 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [134 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 53%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF           [100%]
+================================== FAILURES ===================================
+_____ test_file_without_available_record_changes_nothing[no-result-file] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1510: in test_file_without_available_record_changes_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_file_creates_issue_with_notes_of_releases_crossed[the-greater-trunk-marker] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1663: in test_file_creates_issue_with_notes_of_releases_crossed
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_file_without_available_record_changes_nothing[current] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1510: in test_file_without_available_record_changes_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_file_creates_issue_with_notes_of_releases_crossed[working-tree-marker-unlike-the-trunks] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1663: in test_file_creates_issue_with_notes_of_releases_crossed
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______ test_file_without_available_record_changes_nothing[held-cooldown] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1510: in test_file_without_available_record_changes_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______ test_file_creates_absent_labels_before_issue[every-label-absent] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1701: in test_file_creates_absent_labels_before_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______ test_file_without_available_record_changes_nothing[held-skipped] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1510: in test_file_without_available_record_changes_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______ test_file_creates_absent_labels_before_issue[every-label-present] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1701: in test_file_creates_absent_labels_before_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_file_without_available_record_changes_nothing[in-progress] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1510: in test_file_without_available_record_changes_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_file_creates_absent_labels_before_issue[one-label-create-fails] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1701: in test_file_creates_absent_labels_before_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_file_without_available_record_changes_nothing[no-record-at-all] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1510: in test_file_without_available_record_changes_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______________ test_reconcile_keeps_lowest_and_closes_only_own _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1744: in test_reconcile_keeps_lowest_and_closes_only_own
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_file_exits_landed_when_trunk_carries_tag[claude-marker-at-the-tag] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1556: in test_file_exits_landed_when_trunk_carries_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______________________ test_take_pushes_with_empty_lease ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1791: in test_take_pushes_with_empty_lease
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_file_exits_landed_when_trunk_carries_tag[claude-marker-newer] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1556: in test_file_exits_landed_when_trunk_carries_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_take_pushes_nothing_after_live_or_refused_claim[a-live-claim] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1840: in test_take_pushes_nothing_after_live_or_refused_claim
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_file_exits_landed_when_trunk_carries_tag[kiro-marker-only] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1556: in test_file_exits_landed_when_trunk_carries_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_pushes_nothing_after_live_or_refused_claim[the-claim-verb-refuses] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1840: in test_take_pushes_nothing_after_live_or_refused_claim
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_file_exits_landed_when_trunk_carries_tag[greater-marker] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1556: in test_file_exits_landed_when_trunk_carries_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_pushes_nothing_after_live_or_refused_claim[the-claim-check-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1840: in test_take_pushes_nothing_after_live_or_refused_claim
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______ test_file_exits_landed_when_trunk_carries_tag[working-tree-older] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1556: in test_file_exits_landed_when_trunk_carries_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_releases_claim_after_refused_push[created-at-another-commit-after-the-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1913: in test_take_releases_claim_after_refused_push
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_file_exits_landed_when_trunk_carries_tag[working-tree-carries-the-tag-trunk-not] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1556: in test_file_exits_landed_when_trunk_carries_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_releases_claim_after_refused_push[created-at-the-trunk-tip-after-the-read] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1913: in test_take_releases_claim_after_refused_push
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_file_records_lowest_open_issue_of_tag_or_newer _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1584: in test_file_records_lowest_open_issue_of_tag_or_newer
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_take_releases_claim_after_refused_push[a-failing-remote] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1913: in test_take_releases_claim_after_refused_push
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_file_creates_issue_with_notes_of_releases_crossed[one-release-crossed] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1663: in test_file_creates_issue_with_notes_of_releases_crossed
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_over_dead_holder_branch_by_lease[read-tip-an-ancestor-of-the-trunk-tip] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1991: in test_take_over_dead_holder_branch_by_lease
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_file_creates_issue_with_notes_of_releases_crossed[several-releases-crossed-in-ask] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1663: in test_file_creates_issue_with_notes_of_releases_crossed
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__ test_take_over_dead_holder_branch_by_lease[read-tip-a-commit-of-its-own] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1991: in test_take_over_dead_holder_branch_by_lease
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_file_creates_issue_with_notes_of_releases_crossed[trunk-with-no-marker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1663: in test_file_creates_issue_with_notes_of_releases_crossed
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_take_over_dead_holder_branch_by_lease[branch-moved-after-the-read] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:1991: in test_take_over_dead_holder_branch_by_lease
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_take_records_in_progress_and_keeps_claim ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2035: in test_take_records_in_progress_and_keeps_claim
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_file_retargets_without_update_pr_and_waits_with_one ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2223: in test_file_retargets_without_update_pr_and_waits_with_one
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[waiting-for-approval] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2103: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______________ test_file_records_skipped_for_closed_issue_of_tag ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2268: in test_file_records_skipped_for_closed_issue_of_tag
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[mode-off-at-the-trunk] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2103: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_mode_decides_waiting_label_and_off_calls_nothing[create-in-auto] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-closed-issue] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2103: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_mode_decides_waiting_label_and_off_calls_nothing[create-in-ask] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-foreign-title] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2103: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-auto] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[an-update-title-without-the-label] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2103: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-auto-keeps-its-label] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-lower-numbered-open-update-issue-of-its-tag] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2103: in test_take_claims_nothing_when_waiting_off_or_not_update_issue
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-ask] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___________ test_take_records_hold_before_claim[a-hold-issue-open] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2138: in test_take_records_hold_before_claim
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_mode_decides_waiting_label_and_off_calls_nothing[found-in-auto-labelled] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_take_records_hold_before_claim[no-hold-issue] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2138: in test_take_records_hold_before_claim
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_mode_decides_waiting_label_and_off_calls_nothing[found-in-ask-unlabelled] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____________________ test_hold_check_status[no-hold-issue] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2187: in test_hold_check_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_mode_decides_waiting_label_and_off_calls_nothing[off-file] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_hold_check_status[an-open-hold-issue] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2187: in test_hold_check_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_mode_decides_waiting_label_and_off_calls_nothing[off-take] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_hold_check_status[a-closed-hold-issue] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2187: in test_hold_check_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_mode_decides_waiting_label_and_off_calls_nothing[off-hold-check] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2376: in test_mode_decides_waiting_label_and_off_calls_nothing
+    _, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_hold_check_status[no-hold-issue-while-the-lock-is-held] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2187: in test_hold_check_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_forge_classes_send_each_operation_argv[github-list-open] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______ test_hold_check_status[an-open-hold-issue-while-the-lock-is-held] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2187: in test_hold_check_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_forge_classes_send_each_operation_argv[github-list-closed] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_forge_classes_send_each_operation_argv[github-claim-check-live] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_forge_classes_send_each_operation_argv[github-read] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_forge_classes_send_each_operation_argv[github-claim-check-exit-3-no-live-claim] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_forge_classes_send_each_operation_argv[github-create] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_forge_classes_send_each_operation_argv[github-claim] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_forge_classes_send_each_operation_argv[github-comment] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_forge_classes_send_each_operation_argv[github-claim-on-a-host] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_forge_classes_send_each_operation_argv[github-close] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_forge_classes_send_each_operation_argv[github-release] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_forge_classes_send_each_operation_argv[github-retitle-and-rewrite] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_forge_classes_send_each_operation_argv[gitlab-list-open] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_forge_classes_send_each_operation_argv[github-add-a-label] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_forge_classes_send_each_operation_argv[gitlab-list-closed] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_forge_classes_send_each_operation_argv[github-open-update-prs] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_forge_classes_send_each_operation_argv[gitlab-read] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_forge_classes_send_each_operation_argv[github-no-open-update-pr] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_forge_classes_send_each_operation_argv[gitlab-create] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_forge_classes_send_each_operation_argv[github-create-a-label] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_forge_classes_send_each_operation_argv[gitlab-comment] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_ test_forge_classes_send_each_operation_argv[gitlab-claim-check-exit-3-no-live-claim] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_forge_classes_send_each_operation_argv[gitlab-close] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_forge_classes_send_each_operation_argv[gitlab-claim] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_forge_classes_send_each_operation_argv[gitlab-retitle-and-rewrite] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_forge_classes_send_each_operation_argv[gitlab-claim-on-a-host] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_forge_classes_send_each_operation_argv[gitlab-add-a-label] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_forge_classes_send_each_operation_argv[gitlab-release] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_forge_classes_send_each_operation_argv[gitlab-open-update-prs] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____________ test_forge_choice_follows_delivery_host[host-github] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3022: in test_forge_choice_follows_delivery_host
+    script = load_script_copy(monkeypatch=monkeypatch, directory=copy_dir, wrappers=wrappers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:831: in load_script_copy
+    load_script(monkeypatch=monkeypatch)
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_forge_classes_send_each_operation_argv[gitlab-no-open-update-pr] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____________ test_forge_choice_follows_delivery_host[host-gitlab] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3022: in test_forge_choice_follows_delivery_host
+    script = load_script_copy(monkeypatch=monkeypatch, directory=copy_dir, wrappers=wrappers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:831: in load_script_copy
+    load_script(monkeypatch=monkeypatch)
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_forge_classes_send_each_operation_argv[gitlab-create-a-label] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___ test_forge_choice_follows_delivery_host[no-host-the-first-that-exists] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3022: in test_forge_choice_follows_delivery_host
+    script = load_script_copy(monkeypatch=monkeypatch, directory=copy_dir, wrappers=wrappers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:831: in load_script_copy
+    load_script(monkeypatch=monkeypatch)
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____ test_forge_classes_send_each_operation_argv[gitlab-claim-check-live] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:2969: in test_forge_classes_send_each_operation_argv
+    script = load_script(monkeypatch=monkeypatch, names=CLASS_NAMES)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_forge_choice_follows_delivery_host[no-host-github-alone] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3022: in test_forge_choice_follows_delivery_host
+    script = load_script_copy(monkeypatch=monkeypatch, directory=copy_dir, wrappers=wrappers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:831: in load_script_copy
+    load_script(monkeypatch=monkeypatch)
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_records_are_check_records[file-skips] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3161: in test_records_are_check_records
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_forge_choice_follows_delivery_host[no-host-gitlab-alone] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3022: in test_forge_choice_follows_delivery_host
+    script = load_script_copy(monkeypatch=monkeypatch, directory=copy_dir, wrappers=wrappers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:831: in load_script_copy
+    load_script(monkeypatch=monkeypatch)
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_records_are_check_records[take-holds] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3161: in test_records_are_check_records
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_forge_choice_follows_delivery_host[no-wrapper] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3022: in test_forge_choice_follows_delivery_host
+    script = load_script_copy(monkeypatch=monkeypatch, directory=copy_dir, wrappers=wrappers)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:831: in load_script_copy
+    load_script(monkeypatch=monkeypatch)
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_records_are_check_records[take-takes] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3161: in test_records_are_check_records
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+__________ test_wrapper_runner_forwards_the_test_marker[marker-set] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3062: in test_wrapper_runner_forwards_the_test_marker
+    script = load_script(monkeypatch=monkeypatch, names=(NAME_WRAPPER_RUNNER,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________________ test_busy_lock_does_nothing _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3197: in test_busy_lock_does_nothing
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________ test_wrapper_runner_forwards_the_test_marker[marker-not-set] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3062: in test_wrapper_runner_forwards_the_test_marker
+    script = load_script(monkeypatch=monkeypatch, names=(NAME_WRAPPER_RUNNER,))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___________ test_each_outcome_line_and_status[file-nothing-to-file] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_records_are_check_records[file-creates] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3161: in test_records_are_check_records
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______________ test_each_outcome_line_and_status[file-landed] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________ test_each_outcome_line_and_status[file-waiting-for-its-pr] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[file-found] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______________ test_each_outcome_line_and_status[file-skipped] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______________ test_each_outcome_line_and_status[file-created] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_each_outcome_line_and_status[file-off] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_each_outcome_line_and_status[file-reconciled] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[file-busy] _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_each_outcome_line_and_status[file-retargeted] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+___________ test_each_outcome_line_and_status[file-not-configured] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______________ test_each_outcome_line_and_status[take-not-taken] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[file-error] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______________ test_each_outcome_line_and_status[take-waiting] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[take-taken] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[take-held] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_each_outcome_line_and_status[take-taken-over] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_________________ test_each_outcome_line_and_status[take-off] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[take-error] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+________________ test_each_outcome_line_and_status[take-busy] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____________ test_each_outcome_line_and_status[hold-check-no-hold] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________ test_each_outcome_line_and_status[hold-check-held] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______________ test_each_outcome_line_and_status[hold-check-off] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______________ test_each_outcome_line_and_status[labels-present] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______________ test_each_outcome_line_and_status[labels-error] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+______________ test_each_outcome_line_and_status[usage-no-step] _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+____________ test_each_outcome_line_and_status[usage-unknown-step] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_each_outcome_line_and_status[usage-take-without-a-number] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____ test_each_outcome_line_and_status[usage-take-number-not-an-integer] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_______ test_each_outcome_line_and_status[usage-take-without-a-run-id] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3407: in test_each_outcome_line_and_status
+    script, world, harness = make_harness(
+src\payload\test\test_framework_update_issue.py:1237: in make_harness
+    script = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+_____________________ test_docstring_states_every_status ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_issue.py:3431: in test_docstring_states_every_status
+    script = load_script(monkeypatch=monkeypatch, names=tuple(name for name, _ in EXIT_STATUSES))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_update_issue.py:823: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\framework_update_issue.py is not a file: the update steps framework_update_issue.py are not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-93/src/payload/scripts/framework_update_issue.py').is_file
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_without_available_record_changes_nothing[no-result-file]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[the-greater-trunk-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_without_available_record_changes_nothing[current]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[working-tree-marker-unlike-the-trunks]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_without_available_record_changes_nothing[held-cooldown]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_absent_labels_before_issue[every-label-absent]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_without_available_record_changes_nothing[held-skipped]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_absent_labels_before_issue[every-label-present]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_without_available_record_changes_nothing[in-progress]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_absent_labels_before_issue[one-label-create-fails]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_without_available_record_changes_nothing[no-record-at-all]
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_keeps_lowest_and_closes_only_own
+FAILED src/payload/test/test_framework_update_issue.py::test_file_exits_landed_when_trunk_carries_tag[claude-marker-at-the-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_with_empty_lease
+FAILED src/payload/test/test_framework_update_issue.py::test_file_exits_landed_when_trunk_carries_tag[claude-marker-newer]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_nothing_after_live_or_refused_claim[a-live-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_exits_landed_when_trunk_carries_tag[kiro-marker-only]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_nothing_after_live_or_refused_claim[the-claim-verb-refuses]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_exits_landed_when_trunk_carries_tag[greater-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_nothing_after_live_or_refused_claim[the-claim-check-fails]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_exits_landed_when_trunk_carries_tag[working-tree-older]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_releases_claim_after_refused_push[created-at-another-commit-after-the-read]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_exits_landed_when_trunk_carries_tag[working-tree-carries-the-tag-trunk-not]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_releases_claim_after_refused_push[created-at-the-trunk-tip-after-the-read]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_lowest_open_issue_of_tag_or_newer
+FAILED src/payload/test/test_framework_update_issue.py::test_take_releases_claim_after_refused_push[a-failing-remote]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[one-release-crossed]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[read-tip-an-ancestor-of-the-trunk-tip]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[several-releases-crossed-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[read-tip-a-commit-of-its-own]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[trunk-with-no-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[branch-moved-after-the-read]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_in_progress_and_keeps_claim
+FAILED src/payload/test/test_framework_update_issue.py::test_file_retargets_without_update_pr_and_waits_with_one
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[waiting-for-approval]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_skipped_for_closed_issue_of_tag
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[mode-off-at-the-trunk]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[create-in-auto]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-closed-issue]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[create-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-foreign-title]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-auto]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[an-update-title-without-the-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-auto-keeps-its-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_claims_nothing_when_waiting_off_or_not_update_issue[a-lower-numbered-open-update-issue-of-its-tag]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_hold_before_claim[a-hold-issue-open]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[found-in-auto-labelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_records_hold_before_claim[no-hold-issue]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[found-in-ask-unlabelled]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[no-hold-issue]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[off-file]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[an-open-hold-issue]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[off-take]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[a-closed-hold-issue]
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[off-hold-check]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[no-hold-issue-while-the-lock-is-held]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-list-open]
+FAILED src/payload/test/test_framework_update_issue.py::test_hold_check_status[an-open-hold-issue-while-the-lock-is-held]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-list-closed]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-claim-check-live]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-read]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-claim-check-exit-3-no-live-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-create]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-comment]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-claim-on-a-host]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-close]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-release]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-retitle-and-rewrite]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-list-open]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-add-a-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-list-closed]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-open-update-prs]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-read]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-no-open-update-pr]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-create]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[github-create-a-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-comment]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-claim-check-exit-3-no-live-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-close]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-claim]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-retitle-and-rewrite]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-claim-on-a-host]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-add-a-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-release]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-open-update-prs]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_choice_follows_delivery_host[host-github]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-no-open-update-pr]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_choice_follows_delivery_host[host-gitlab]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-create-a-label]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_choice_follows_delivery_host[no-host-the-first-that-exists]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_classes_send_each_operation_argv[gitlab-claim-check-live]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_choice_follows_delivery_host[no-host-github-alone]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[file-skips]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_choice_follows_delivery_host[no-host-gitlab-alone]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[take-holds]
+FAILED src/payload/test/test_framework_update_issue.py::test_forge_choice_follows_delivery_host[no-wrapper]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[take-takes]
+FAILED src/payload/test/test_framework_update_issue.py::test_wrapper_runner_forwards_the_test_marker[marker-set]
+FAILED src/payload/test/test_framework_update_issue.py::test_busy_lock_does_nothing
+FAILED src/payload/test/test_framework_update_issue.py::test_wrapper_runner_forwards_the_test_marker[marker-not-set]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-nothing-to-file]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[file-creates]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-landed]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-waiting-for-its-pr]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-found]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-skipped]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-created]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-reconciled]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-busy]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-retargeted]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-not-configured]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-not-taken]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[file-error]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-waiting]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-taken]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-held]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-taken-over]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-error]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[take-busy]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[hold-check-no-hold]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[hold-check-held]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[hold-check-off]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[labels-present]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[labels-error]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[usage-no-step]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[usage-unknown-step]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[usage-take-without-a-number]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[usage-take-number-not-an-integer]
+FAILED src/payload/test/test_framework_update_issue.py::test_each_outcome_line_and_status[usage-take-without-a-run-id]
+FAILED src/payload/test/test_framework_update_issue.py::test_docstring_states_every_status
+============================ 134 failed in 15.68s =============================
+exit=1

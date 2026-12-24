@@ -77,7 +77,7 @@ test/test_gitlab_api_properties.py`.
 Red: `python scripts/run_tests.py src/payload/test/test_framework_update_issue.py`, every row failing on the script's
 path assertion or a `hasattr`. Green adds wave 1's red set.
 
-- [ ] T-2.1 TEST: on design § Testing Strategy's fixtures (fake `UpdateForge`; real git with local bare repositories
+- [x] T-2.1 TEST: on design § Testing Strategy's fixtures (fake `UpdateForge`; real git with local bare repositories
   as the remote and as `update.source_url`; the working tree's markers and `update.mode` set apart from the trunk's):
   - `test_file_without_available_record_changes_nothing` (AC-1.2), `test_file_exits_landed_when_trunk_carries_tag`
     (AC-1.3), `test_file_records_lowest_open_issue_of_tag_or_newer` (AC-1.4);
@@ -100,7 +100,7 @@ path assertion or a `hasattr`. Green adds wave 1's red set.
   Files: `src/payload/test/test_framework_update_issue.py` (new). Depends: T-1.10. Validates: AC-1.2 to AC-1.5,
   AC-1.7, AC-2.1, AC-2.2, AC-3.1 to AC-3.6, AC-4.1, AC-4.2, AC-5.2 to AC-5.4, AC-6.1 to AC-6.3, AC-8.1 to AC-8.3. Red:
   `python scripts/run_tests.py src/payload/test/test_framework_update_issue.py`.
-- [ ] T-2.2 IMPL: design D2 to D8 and D11's docstring contract. Files: `src/payload/scripts/framework_update_issue.py`
+- [x] T-2.2 IMPL: design D2 to D8 and D11's docstring contract. Files: `src/payload/scripts/framework_update_issue.py`
   (new). Depends: T-1.10, T-1.12, T-1.13, T-2.1. Validates: as T-2.1. Green: the wave-2 green capture.
 
 ## Wave 3 — the texts and the end-to-end check
