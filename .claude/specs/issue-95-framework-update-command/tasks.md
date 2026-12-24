@@ -32,7 +32,7 @@ test/test_setup_prompts_github_wrapper.py test/test_setup_prompts_gitlab_wrapper
 test/test_github_wrapper_contract.py test/test_gitlab_wrapper_contract.py test/test_github_graphql_contract.py
 test/test_gitlab_graphql_contract.py`.
 
-- [ ] T-1.1 TEST: on #93's fake `UpdateForge` and real git against local bare repositories (design § Testing
+- [x] T-1.1 TEST: on #93's fake `UpdateForge` and real git against local bare repositories (design § Testing
   Strategy); `ALL_LABELS` gains `framework-update-needs-operator`, so #93's rows comparing the `label create` names to
   it are red until T-1.4 and otherwise unchanged (UB-3):
   - `test_waiting_issue_body_holds_the_question` (AC-1.1, AC-1.2), `test_body_has_question_exactly_when_waiting`
@@ -57,11 +57,11 @@ test/test_gitlab_graphql_contract.py`.
 
   Files: `src/payload/test/test_framework_update_issue.py`. Depends: none. Validates: AC-1.1 to AC-1.3, AC-2.1 to
   AC-2.6, AC-3.1 to AC-3.7, AC-5.3 to AC-5.5, AC-6.5, UB-3, UB-7. Paired: T-1.4.
-- [ ] T-1.2 TEST: `test_hold_issue_body_is_allowed`: design D7's hold-issue body, written into the test as text, is
+- [x] T-1.2 TEST: `test_hold_issue_body_is_allowed`: design D7's hold-issue body, written into the test as text, is
   allowed through `assert_verified_allow`, as `test_framework_release_body_is_allowed` proves #93's body. The gate is
   unchanged, so the row passes in red. Files: `src/hooks/tests/test_gate_filing.py`. Depends: none. Validates:
   AC-3.4. Paired: T-1.4 (T-1.1 compares its create body to the same text).
-- [ ] T-1.3 TEST: phrase rows in the style of `test/test_framework_update_issue_texts.py`, the phrases design §
+- [x] T-1.3 TEST: phrase rows in the style of `test/test_framework_update_issue_texts.py`, the phrases design §
   Testing Strategy lists:
   - `test_update_run_asks_nothing` (AC-1.4); `test_select_skips_needs_operator`,
     `test_update_section_applies_the_release` and `test_update_merges_only_after_hold_check_and_issue_read` on both
@@ -73,29 +73,29 @@ test/test_gitlab_graphql_contract.py`.
 
   Files: `test/test_framework_update_command_texts.py` (new). Depends: none. Validates: AC-1.4, AC-4.1 to AC-4.9,
   AC-5.1, AC-5.2, AC-5.4, AC-6.1 to AC-6.5, UB-1, UB-2, UB-6. Paired: T-1.5 to T-1.9.
-- [ ] T-1.4 IMPL: design D1 to D10 and D13's docstring: the seven verbs as `VerbStep` subclasses, `target_issue`,
+- [x] T-1.4 IMPL: design D1 to D10 and D13's docstring: the seven verbs as `VerbStep` subclasses, `target_issue`,
   `NoUpdateIssueError`, `WorktreeError`, D2's four operations on both forge classes, `render_body`'s question,
   `Taking._refusal`'s needs-operator case, the fourth `LabelSpec`, `utc_stamp`, `HOOKED_GIT_TIMEOUT_SECONDS` and
   `GitRunner.run`'s `timeout`; each new subprocess call carries #93's `nosec B603` justification. Files:
   `src/payload/scripts/framework_update_issue.py`. Depends: T-1.1, T-1.2. Validates: as T-1.1, and AC-3.4 with T-1.2.
-- [ ] T-1.5 IMPL: design D11 in both orchestrators: SELECT's selection and exit-0 sentences, every phrase
+- [x] T-1.5 IMPL: design D11 in both orchestrators: SELECT's selection and exit-0 sentences, every phrase
   `test_select_takes_update_issue_first` reads kept; the UPDATE section after SELECT, items 1 to 8, the Kiro text with
   its own paths and tool names. Files: `clients/claude/agents/issue-work-orchestrator.md`,
   `clients/kiro/agents/issue-work-orchestrator.md`. Depends: T-1.3. Validates: AC-1.4, AC-4.1 to AC-4.7, AC-5.1,
   AC-5.2, AC-5.4, UB-2, UB-6.
-- [ ] T-1.6 IMPL: design D11's `prompts/update.txt` step 3 sentence, the date-named branch and every step phrase the
+- [x] T-1.6 IMPL: design D11's `prompts/update.txt` step 3 sentence, the date-named branch and every step phrase the
   existing text tests pin kept; `work-issue.md` Step 1's update-issue bullet. Files: `prompts/update.txt`,
   `clients/claude/commands/work-issue.md`. Depends: T-1.3. Validates: AC-4.8, AC-4.9, UB-1.
-- [ ] T-1.7 IMPL: design D12's command (the frontmatter as written, the mapping from `$ARGUMENTS`, `mode auto` then
+- [x] T-1.7 IMPL: design D12's command (the frontmatter as written, the mapping from `$ARGUMENTS`, `mode auto` then
   `approve`, the settings-PR drive, the list-lag limit) and its Kiro prompt. Files:
   `clients/claude/commands/framework-update.md` (new), `clients/kiro/prompts/framework-update.md` (new). Depends:
   T-1.3. Validates: AC-6.1, AC-6.2, AC-6.3.
-- [ ] T-1.8 IMPL: design D12's install texts: the Kiro README's Contents row, Install copy line and first-section
+- [x] T-1.8 IMPL: design D12's install texts: the Kiro README's Contents row, Install copy line and first-section
   restatement, the phrases `test_release_install_instructions.py` reads kept; `setup-kiro.txt` 8A.5, 9.4d, the
   appendix bullet and the report template's list; `setup-claude.txt` Part 6.1 and the APPENDIX, Part 13.1's counts
   kept. Files: `clients/kiro/README.md`, `prompts/setup-kiro.txt`, `prompts/setup-claude.txt`. Depends: T-1.3.
   Validates: AC-6.3, AC-6.4.
-- [ ] T-1.9 IMPL: design D13's docs: `docs/framework-update-check.md` "Files" rows and "Writers", the phrases
+- [x] T-1.9 IMPL: design D13's docs: `docs/framework-update-check.md` "Files" rows and "Writers", the phrases
   `test_docs_name_the_script` reads kept; the map's update-steps bullet. Files: `docs/framework-update-check.md`,
   `docs/forLLMConsumption.md`. Depends: T-1.3. Validates: AC-6.5.
 

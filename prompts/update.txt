@@ -40,7 +40,11 @@ reason, not delegated to a person.
 3. Isolate. Fetch the latest remote state and work in a git worktree on a new branch named
    framework-update-<YYYYMMDD> (add `-2`, `-3`, ... when a branch of that name already exists
    locally or on the remote — a second update on the same day is normal), based on the remote
-   default branch. Other workers share this clone and this machine; nothing you do may
+   default branch. An update run — the orchestrator's run of an update issue
+   `Framework update to <release tag>` that `python scripts/framework_update_issue.py take`
+   claimed — works instead in the worktree on the branch `framework-update-<release tag>`
+   that `take` pushed, fetched from the remote (the orchestrator's UPDATE section). Other
+   workers share this clone and this machine; nothing you do may
    disturb their work. ONE thing is off-limits from the worktree: `pip install -e .`, which
    re-points the shared editable install at a worktree that will be removed (add missing
    tools by name instead). Everything else the setup prompt installs, you install:

@@ -801,7 +801,7 @@ take it and hold its merge, and it imports `framework_update_check.py`,
 `framework_settings.py` and `suite_semaphore.py` from its own directory and calls the
 wrapper beside it. Once a real token is pasted, run
 `python scripts/framework_update_issue.py labels`, which creates the labels
-`framework-update`, `framework-update-hold` and `framework-update-awaiting-approval` (a
+`framework-update`, `framework-update-hold`, `framework-update-awaiting-approval` and `framework-update-needs-operator` (a
 label that already exists is success).
 
 NOTE on `gh`/`glab`: the Kiro standard forbids `gh`/`glab` because of its
@@ -1315,10 +1315,21 @@ message from a sender that is not, unless the OPERATOR's user-level settings say
 `crossSessionInbound: accept` — a project setting can only tighten that, never grant it — so
 the report says whether it is set.
 
+`.claude/commands/framework-update.md` (`/framework-update`): the operator's answer to the
+framework update, from any session, one already working issues included. `$ARGUMENTS` names
+the subcommand — `status` (also when empty), `approve [N]`, `skip [N]`, `hold`, `release` or
+`mode auto|ask|off` — and each runs `python scripts/framework_update_issue.py <verb>` (Part
+5.3), its line printed verbatim with what its status means; `mode` opens a settings PR, which
+the command drives to its landing like any PR. It never takes or applies an update (the
+orchestrator's UPDATE section does, Part 13) and never asks a question, because it is the
+answer. It carries `disable-model-invocation: true`, so the model never gives the operator's
+answer itself, and it renames no session: the session it runs in keeps its title.
+
 ```bash
-cp clients/claude/commands/close-session.md  .claude/commands/
-cp clients/claude/commands/continue-work.md  .claude/commands/
-cp clients/claude/commands/supervise.md      .claude/commands/
+cp clients/claude/commands/close-session.md    .claude/commands/
+cp clients/claude/commands/continue-work.md    .claude/commands/
+cp clients/claude/commands/supervise.md        .claude/commands/
+cp clients/claude/commands/framework-update.md .claude/commands/
 ```
 
 ### Part 6.2 — Event-driven automation → settings.json `hooks`
@@ -3906,7 +3917,10 @@ expected outcome, not a sign that something was missed.
   unfinished items, and archives the session on SESSION: CAN CLOSE after printing it), and /supervise (the host
   backstop that resumes a run an API error stopped). All of them
   carry disable-model-invocation: true, so an autonomous merge-and-close run can never begin
-  because a prompt merely mentioned an issue number.
+  because a prompt merely mentioned an issue number. Beside them, /framework-update (Part 6.1)
+  is the operator's answer to the framework update from any session — status, approve [N],
+  skip [N], hold, release, or mode auto|ask|off (a settings PR) — with the same flag; it is no
+  entry point of the orchestrator, whose UPDATE section applies the update.
 - New wrapper subcommands required (Part 5.3): GitHub get-pr, get-pr-checks, wait-run,
   approve-pr, merge-pr (direct merge only), delete-remote-branch, list-issues
   --state/--assignee/--label, reopen-issue, plus checklist (the tick) and best-effort issue

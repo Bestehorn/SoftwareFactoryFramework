@@ -10,7 +10,7 @@ and pflag keep it), and only the first create call's own words when a later chai
 double-quoted `"create-issue"` is still the create call, while `call issues/create-issue-artifact` creates no issue.
 `Origin: framework-release`, the update issue's own value (#93 design D1), is allowed in the body the update steps
 render, written here as text because this suite is installed where `src/payload/` does not exist; every other
-provenance decision stays as it was.
+provenance decision stays as it was. The hold issue's body (#95 design D7) is allowed the same way, also as text.
 Standard library + pytest only; Python 3.9 compatible.
 """
 
@@ -564,3 +564,42 @@ def test_other_origins_and_rationales_unchanged(project: Path) -> None:
     origin_line = refusal_origin_line(stderr=decision.stderr)
     for origin in (*EARLIER_ORIGINS, ORIGIN_FRAMEWORK_RELEASE):
         assert origin in origin_line, f"the refusal's Origin line {origin_line!r} does not list {origin}"
+
+
+# ---------------------------------------------------------------------------------------------------------
+# #95 design D7: the hold issue `/framework-update hold` creates when no update issue is open
+# ---------------------------------------------------------------------------------------------------------
+
+#: Design D7's `HOLD_BODY`, the body of the issue titled `Framework updates held`, as text: the installed hooks
+#: suite has no `src/payload/` to import it from.
+HOLD_ORIGIN_LINE = "Origin: human-request"
+HOLD_SUBJECT_LINE = "Subject: process"
+HOLD_RATIONALE_LINE = (
+    "Filing-rationale: HUMAN-REQUEST — /framework-update hold holds every framework update until "
+    "/framework-update release"
+)
+HOLD_BODY = (
+    f"{HOLD_ORIGIN_LINE}\n"
+    f"{HOLD_SUBJECT_LINE}\n"
+    f"{HOLD_RATIONALE_LINE}\n"
+    "\n"
+    "## Hold\n"
+    "\n"
+    "While this issue is open with the label framework-update-hold, no machine takes or merges a framework update.\n"
+    "`/framework-update release` closes it.\n"
+)
+HOLD_FILE = "framework-updates-held.md"
+HOLD_CREATE = 'python scripts/github_wrapper.py create-issue --title "Framework updates held"'
+LABEL_FRAMEWORK_UPDATE_HOLD = "framework-update-hold"
+
+
+def test_hold_issue_body_is_allowed(project: Path) -> None:
+    """AC-3.4 (#95 design D7): the create call `/framework-update hold` makes when no update issue is open, labelled
+    `framework-update-hold` alone and its body file holding `HOLD_BODY`, is allowed after the gate has read its
+    provenance, from a quoted absolute path with a space and from a relative one."""
+    spaced = project / SPACED_DIR / HOLD_FILE
+    _write(path=spaced, text=HOLD_BODY)
+    _write(path=project / HOLD_FILE, text=HOLD_BODY)
+    for body_file in (f'"{spaced.as_posix()}"', HOLD_FILE):
+        command = f"{HOLD_CREATE} --body-file {body_file} --labels {LABEL_FRAMEWORK_UPDATE_HOLD}"
+        assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)

@@ -1095,7 +1095,7 @@ a real (non-placeholder) token.
   `framework_settings.py` and `suite_semaphore.py` from its own directory and calls the
   wrapper beside it. Once a real token is pasted, run
   `python scripts/framework_update_issue.py labels`, which creates the labels
-  `framework-update`, `framework-update-hold` and `framework-update-awaiting-approval` (a
+  `framework-update`, `framework-update-hold`, `framework-update-awaiting-approval` and `framework-update-needs-operator` (a
   label that already exists is success).
 - GitHub:
   - `credentials/github-pat.txt.template` (checked in): one line
@@ -4165,14 +4165,16 @@ them.
 
 Install the never-stop autonomous backlog prompt (the counterpart of Claude Code's
 `/auto-work`, `prompts/setup-claude.txt` Part 13.1c), plus the two prompts that bracket a
-run: `@continue-work` restarts one that stopped early, `@close-session` closes one out.
+run: `@continue-work` restarts one that stopped early, `@close-session` closes one out. Install
+the memory pass and the operator's answer to the framework update beside them.
 
 ```bash
 mkdir -p .kiro/prompts
-cp clients/kiro/prompts/auto-work.md      .kiro/prompts/
-cp clients/kiro/prompts/continue-work.md  .kiro/prompts/
-cp clients/kiro/prompts/close-session.md  .kiro/prompts/
-cp clients/kiro/prompts/compile-memory.md .kiro/prompts/
+cp clients/kiro/prompts/auto-work.md        .kiro/prompts/
+cp clients/kiro/prompts/continue-work.md    .kiro/prompts/
+cp clients/kiro/prompts/close-session.md    .kiro/prompts/
+cp clients/kiro/prompts/compile-memory.md   .kiro/prompts/
+cp clients/kiro/prompts/framework-update.md .kiro/prompts/
 ```
 
 `@compile-memory` is the maintenance pass that keeps the always-loaded corpus and the memory
@@ -4181,6 +4183,19 @@ findings-ledger rows and lessons older than six weeks to `docs/archive/` (verbat
 git), turns recurring ones into tests or rules, and ends when
 `test/test_instruction_corpus_budget.py` passes. Run it when that test goes red and once per
 framework update; the mechanical half is `scripts/memory_compile.py` (PART 12).
+
+`framework-update` is the operator's answer to the framework update, the counterpart of
+Claude Code's `/framework-update` (`prompts/setup-claude.txt` Part 6.1), usable from any
+session, one already working issues included. In Kiro CLI V3 it runs as
+**`/framework-update <subcommand>`**: `$ARGUMENTS` names the subcommand — `status` (also when
+empty), `approve [N]`, `skip [N]`, `hold`, `release` or `mode auto|ask|off` — and each runs
+`python scripts/framework_update_issue.py <verb>` (PART 6.2), its line printed verbatim with
+what its status means; `mode` opens a settings PR, which the prompt drives to its landing like
+any PR. The other CLI engines invoke it as **`@framework-update`**, which interpolates no
+argument, so it runs `status` and names the subcommands to give in the next message; the IDE
+reaches the same body through the `framework-update.kiro.hook` `userTriggered` hook (Part
+9.4d). It never takes or applies an update — the orchestrator's UPDATE section does — and
+never asks a question, because it is the answer.
 
 `@close-session` is the end-of-session close-out, the counterpart of Claude Code's
 `/close-session` (`prompts/setup-claude.txt` Part 6.1). It answers "can we close this
@@ -4628,6 +4643,22 @@ a registered run its scope is simply the current working tree.
   preamble, no narration, no paragraph under the table. If something is genuinely
   blocked, add the one batched Questions block — at most four, each with a
   recommendation — and nothing more."
+
+#### 9.4d `framework-update.kiro.hook`
+
+The IDE button for the operator's answer to the framework update (the CLI reaches the same
+body with `/framework-update <subcommand>` in V3 and `@framework-update` on the other
+engines). Create it wherever 8A.5 installed `.kiro/prompts/framework-update.md`. A hook
+passes no argument, so the prompt runs `status` and names the subcommands; the operator gives
+the one to run in the next message.
+
+- name: "Framework Update"
+- description: "Answer or steer the framework update: show its status, then approve, skip,
+  hold, release, or set the update mode (a settings PR)."
+- trigger: `userTriggered`
+- action: `askAgent`
+- prompt: "Read `.kiro/prompts/framework-update.md` COMPLETELY and execute it exactly as
+  written, with no subcommand: run `status` and name the subcommands."
 
 #### 9.7 `git-push.kiro.hook`
 - name: "Git Push"
@@ -5109,7 +5140,8 @@ replaced with awslabs.aws-iac-mcp-server (CDK MCP is deprecated).
   `docs/findings-ledger.md` [created / already present], block+allow self-check
   [exit 2 / exit 0 as expected]
 - Reusable prompts in `.kiro/prompts/` (PART 8A.5): [list — e.g. auto-work,
-  continue-work, close-session, invoked as `@auto-work` etc.]
+  continue-work, close-session, compile-memory, framework-update, invoked as `@auto-work`
+  etc.]
 - Wrapper implements `issue reopen`/`reopen-issue` and the tick (GitHub
   `checklist <n> --tick`, GitLab `call plan#update-an-issue`), which
   `@close-session`'s task-item gate needs (PART 6.2): [yes / no]
@@ -5333,6 +5365,11 @@ CLI V3 (`$ARGUMENTS` interpolated), as **`@name`** on other CLI engines
   were unfinished is REOPENED, finished and re-closed rather than reported — so it needs the
   wrapper's `issue reopen`/`reopen-issue` and the checklist tick (Part 6.2). Unlike the Claude
   command it cannot archive the session (no such tool in Kiro); it recommends `/quit`.
+- `framework-update.md` → **`/framework-update <subcommand>`** in Kiro CLI V3,
+  `@framework-update` (status only) on other CLI engines: the operator's answer to the
+  framework update from any session — `status`, `approve [N]`, `skip [N]`, `hold`, `release`
+  or `mode auto|ask|off` (a settings PR) — each run through `scripts/framework_update_issue.py`
+  (Claude Code counterpart: `/framework-update`). IDE hook: Part 9.4d, which runs `status`.
 
 ### Custom-agent hook trigger types (PART 8A, Kiro CLI agent JSON `hooks`)
 Distinct from the Part 9 `.kiro.hook` triggers above. Keyed by trigger, each an array

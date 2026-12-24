@@ -100,6 +100,12 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      open (`state` `open`, GitLab `opened`), do NOT claim X: stop with the SESSION verdict — X as a
      `not started: blocked by #<M>` row naming the open blocker, or a `not started: tracking parent` row for
      an open sub-issue — and record `Phase: ABANDONED`.
+   - If X is labelled `framework-update`, it is an update issue: Step 2 claims it with
+     `python scripts/framework_update_issue.py take <X> --run-id <run id>` instead of the claim verb (any exit
+     but 0 stops with the SESSION verdict naming `take`'s line), and the agent definition's UPDATE section
+     replaces Steps 3 to 7 and Step 8's landing (a returned PR is re-claimed with `take <X> --run-id <run id>`);
+     Step 8's close-out, on the branch `framework-update-<tag>`, and its SESSION verdict follow, also where
+     UPDATE says refresh → LOAD_ISSUES.
 
 **Step 2: Claim X as in-progress BEFORE any work (the anti-duplicate-work gate)**
    - Acquire the local cross-run lock FIRST: atomically `mkdir`

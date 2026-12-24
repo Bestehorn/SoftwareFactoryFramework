@@ -1,0 +1,260 @@
+# tasks: T-1.2, T-1.3 (wave 1 red, the text and gate rows; T-1.1's red is evidence/red/wave-1-script.txt)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py test/test_framework_update_command_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-95
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [120 items]
+
+........................................................................ [ 60%]
+.................FFFFF...FFFFFFFFFFFFFFFFF.FFFFF                         [100%]
+================================== FAILURES ===================================
+_ test_update_run_asks_nothing[clients/claude/agents/issue-work-orchestrator.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:711: in test_update_run_asks_nothing
+    assert not gaps, f"AC-1.4: {orchestrator.where} does not keep the operator out as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.4: clients/claude/agents/issue-work-orchestrator.md does not keep the operator out as D11 states:
+E     clients/claude/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['clients/claude/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once\nassert 0 == 1']
+_ test_update_run_asks_nothing[clients/kiro/agents/issue-work-orchestrator.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:711: in test_update_run_asks_nothing
+    assert not gaps, f"AC-1.4: {orchestrator.where} does not keep the operator out as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.4: clients/kiro/agents/issue-work-orchestrator.md does not keep the operator out as D11 states:
+E     clients/kiro/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['clients/kiro/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once\nassert 0 == 1']
+_ test_select_skips_needs_operator[clients/claude/agents/issue-work-orchestrator.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:717: in test_select_skips_needs_operator
+    assert not gaps, (
+E   AssertionError: AC-4.1, AC-5.4, UB-2, UB-6: clients/claude/agents/issue-work-orchestrator.md SELECT does not take the update issue as D11 states:
+E     clients/claude/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: does not name 'without framework-update-awaiting-approval and framework-update-needs-operator'
+E     clients/claude/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: still names 'applies no release'
+E     clients/claude/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: no sentence names all of ('Exit 0: the update issue is issue X', 'CURRENT_ISSUE', 'go to UPDATE instead of PREPARE', 'until UPDATE ends'); not named at all: ['Exit 0: the update issue is issue X', 'CURRENT_ISSUE', 'go to UPDATE instead of PREPARE', 'until UPDATE ends']
+E   assert not ["clients/claude/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: does not name 'without f...all: ['Exit 0: the update issue is issue X', 'CURRENT_ISSUE', 'go to UPDATE instead of PREPARE', 'until UPDATE ends']"]
+_ test_select_skips_needs_operator[clients/kiro/agents/issue-work-orchestrator.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:717: in test_select_skips_needs_operator
+    assert not gaps, (
+E   AssertionError: AC-4.1, AC-5.4, UB-2, UB-6: clients/kiro/agents/issue-work-orchestrator.md SELECT does not take the update issue as D11 states:
+E     clients/kiro/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: does not name 'without framework-update-awaiting-approval and framework-update-needs-operator'
+E     clients/kiro/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: still names 'applies no release'
+E     clients/kiro/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: no sentence names all of ('Exit 0: the update issue is issue X', 'CURRENT_ISSUE', 'go to UPDATE instead of PREPARE', 'until UPDATE ends'); not named at all: ['Exit 0: the update issue is issue X', 'CURRENT_ISSUE', 'go to UPDATE instead of PREPARE', 'until UPDATE ends']
+E   assert not ["clients/kiro/agents/issue-work-orchestrator.md ## SELECT before **Returned work first.**: does not name 'without fra...all: ['Exit 0: the update issue is issue X', 'CURRENT_ISSUE', 'go to UPDATE instead of PREPARE', 'until UPDATE ends']"]
+_ test_update_section_applies_the_release[clients/claude/agents/issue-work-orchestrator.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:726: in test_update_section_applies_the_release
+    assert not gaps, (
+E   AssertionError: AC-4.1 to AC-4.3, AC-4.7, AC-5.1, AC-5.2: clients/claude/agents/issue-work-orchestrator.md UPDATE does not apply the release as D11 states:
+E     clients/claude/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['clients/claude/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once\nassert 0 == 1']
+_ test_update_section_applies_the_release[clients/kiro/agents/issue-work-orchestrator.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:726: in test_update_section_applies_the_release
+    assert not gaps, (
+E   AssertionError: AC-4.1 to AC-4.3, AC-4.7, AC-5.1, AC-5.2: clients/kiro/agents/issue-work-orchestrator.md UPDATE does not apply the release as D11 states:
+E     clients/kiro/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['clients/kiro/agents/issue-work-orchestrator.md ## UPDATE after ## SELECT: `## UPDATE` occurs 0 times, expected exactly once\nassert 0 == 1']
+_____________________ test_work_issue_takes_update_issue ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:788: in test_work_issue_takes_update_issue
+    assert not gaps, f"AC-4.9: {WORK_ISSUE} Step 1 does not hand an update issue to UPDATE:\n" + "\n".join(gaps)
+E   AssertionError: AC-4.9: clients/claude/commands/work-issue.md Step 1 does not hand an update issue to UPDATE:
+E     clients/claude/commands/work-issue.md Step 1: no bullet names all of ('python scripts/framework_update_issue.py take <X> --run-id <run id> instead of the claim verb', "UPDATE section replaces Steps 3 to 7 and Step 8's landing", 'a returned PR is re-claimed with take <X> --run-id <run id>', "Step 8's close-out, on the branch framework-update-<tag>"); not named at all: ['python scripts/framework_update_issue.py take <X> --run-id <run id> instead of the claim verb', "UPDATE section replaces Steps 3 to 7 and Step 8's landing", 'a returned PR is re-claimed with take <X> --run-id <run id>', "Step 8's close-out, on the branch framework-update-<tag>"]
+E   assert not ['clients/claude/commands/work-issue.md Step 1: no bullet names all of (\'python scripts/framework_update_issue.py tak...rned PR is re-claimed with take <X> --run-id <run id>\', "Step 8\'s close-out, on the branch framework-update-<tag>"]']
+_ test_update_merges_only_after_hold_check_and_issue_read[clients/claude/agents/issue-work-orchestrator.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:735: in test_update_merges_only_after_hold_check_and_issue_read
+    assert not gaps, (
+E   AssertionError: AC-4.4 to AC-4.6: clients/claude/agents/issue-work-orchestrator.md UPDATE item 6 does not gate the merge as D11 states:
+E     clients/claude/agents/issue-work-orchestrator.md ## UPDATE item 6: `## UPDATE` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['clients/claude/agents/issue-work-orchestrator.md ## UPDATE item 6: `## UPDATE` occurs 0 times, expected exactly once\nassert 0 == 1']
+_ test_command_maps_every_subcommand[clients/claude/commands/framework-update.md frontmatter] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:806: in test_command_maps_every_subcommand
+    assert not gaps, f"AC-6.1, AC-6.2: {site.where} does not map the subcommands as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1, AC-6.2: clients/claude/commands/framework-update.md frontmatter does not map the subcommands as D12 states:
+E     clients/claude/commands/framework-update.md does not exist
+E     assert False
+E      +  where False = is_file()
+E      +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/claude/commands/framework-update.md').is_file
+E   assert not ["clients/claude/commands/framework-update.md does not exist\nassert False\n +  where False = is_file()\n +    where i...e Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/claude/commands/framework-update.md').is_file"]
+_ test_update_merges_only_after_hold_check_and_issue_read[clients/kiro/agents/issue-work-orchestrator.md] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:735: in test_update_merges_only_after_hold_check_and_issue_read
+    assert not gaps, (
+E   AssertionError: AC-4.4 to AC-4.6: clients/kiro/agents/issue-work-orchestrator.md UPDATE item 6 does not gate the merge as D11 states:
+E     clients/kiro/agents/issue-work-orchestrator.md ## UPDATE item 6: `## UPDATE` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['clients/kiro/agents/issue-work-orchestrator.md ## UPDATE item 6: `## UPDATE` occurs 0 times, expected exactly once\nassert 0 == 1']
+_________________ test_update_prompt_names_update_run_branch __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:769: in test_update_prompt_names_update_run_branch
+    assert not gaps, f"AC-4.8: {UPDATE_PROMPT} step 3 does not name the update run's branch:\n" + "\n".join(gaps)
+E   AssertionError: AC-4.8: prompts/update.txt step 3 does not name the update run's branch:
+E     prompts/update.txt ## Task step 3: no sentence names all of ('An update run', 'Framework update to <release tag>', 'python scripts/framework_update_issue.py take', 'works instead in the worktree on the branch framework-update-<release tag> that take pushed', 'fetched from the remote', "the orchestrator's UPDATE section"); not named at all: ['An update run', 'Framework update to <release tag>', 'python scripts/framework_update_issue.py take', 'works instead in the worktree on the branch framework-update-<release tag> that take pushed', 'fetched from the remote', "the orchestrator's UPDATE section"]
+E   assert not ['prompts/update.txt ## Task step 3: no sentence names all of (\'An update run\', \'Framework update to <release tag>\...framework-update-<release tag> that take pushed\', \'fetched from the remote\', "the orchestrator\'s UPDATE section"]']
+_ test_command_maps_every_subcommand[clients/claude/commands/framework-update.md whole file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:806: in test_command_maps_every_subcommand
+    assert not gaps, f"AC-6.1, AC-6.2: {site.where} does not map the subcommands as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.1, AC-6.2: clients/claude/commands/framework-update.md whole file does not map the subcommands as D12 states:
+E     clients/claude/commands/framework-update.md does not exist
+E     assert False
+E      +  where False = is_file()
+E      +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/claude/commands/framework-update.md').is_file
+E   assert not ["clients/claude/commands/framework-update.md does not exist\nassert False\n +  where False = is_file()\n +    where i...e Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/claude/commands/framework-update.md').is_file"]
+_ test_kiro_prompt_and_install_texts[clients/kiro/prompts/framework-update.md whole file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: clients/kiro/prompts/framework-update.md whole file does not name the Kiro prompt as D12 states:
+E     clients/kiro/prompts/framework-update.md does not exist
+E     assert False
+E      +  where False = is_file()
+E      +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/kiro/prompts/framework-update.md').is_file
+E   assert not ["clients/kiro/prompts/framework-update.md does not exist\nassert False\n +  where False = is_file()\n +    where is_f...Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/kiro/prompts/framework-update.md').is_file"]
+_ test_kiro_prompt_and_install_texts[clients/kiro/prompts/framework-update.md opening paragraphs] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: clients/kiro/prompts/framework-update.md opening paragraphs does not name the Kiro prompt as D12 states:
+E     clients/kiro/prompts/framework-update.md does not exist
+E     assert False
+E      +  where False = is_file()
+E      +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/kiro/prompts/framework-update.md').is_file
+E   assert not ["clients/kiro/prompts/framework-update.md does not exist\nassert False\n +  where False = is_file()\n +    where is_f...Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-95/clients/kiro/prompts/framework-update.md').is_file"]
+__ test_kiro_prompt_and_install_texts[clients/kiro/README.md first section] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: clients/kiro/README.md first section does not name the Kiro prompt as D12 states:
+E     clients/kiro/README.md first section: still names 'prompts here read no argument'
+E     clients/kiro/README.md first section: no sentence names all of ('framework-update reads its subcommand from $ARGUMENTS', 'the others read none'); not named at all: ['framework-update reads its subcommand from $ARGUMENTS', 'the others read none']
+E   assert not ["clients/kiro/README.md first section: still names 'prompts here read no argument'", "clients/kiro/README.md first se...hers read none'); not named at all: ['framework-update reads its subcommand from $ARGUMENTS', 'the others read none']"]
+___ test_kiro_prompt_and_install_texts[clients/kiro/README.md ## Contents] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: clients/kiro/README.md ## Contents does not name the Kiro prompt as D12 states:
+E     clients/kiro/README.md ## Contents: no line names all of ('framework-update.md', '/framework-update <subcommand> (CLI V3)', '@framework-update (other CLI engines)', '"Framework Update" hook (IDE)', 'clients/claude/commands/framework-update.md'); not named at all: ['framework-update.md', '/framework-update <subcommand> (CLI V3)', '@framework-update (other CLI engines)', '"Framework Update" hook (IDE)', 'clients/claude/commands/framework-update.md']
+E   assert not ['clients/kiro/README.md ## Contents: no line names all of (\'framework-update.md\', \'/framework-update <subcommand> ...ork-update (other CLI engines)\', \'"Framework Update" hook (IDE)\', \'clients/claude/commands/framework-update.md\']']
+_______ test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt 8A.5] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: prompts/setup-kiro.txt 8A.5 does not name the Kiro prompt as D12 states:
+E     prompts/setup-kiro.txt 8A.5: does not name 'cp clients/kiro/prompts/framework-update.md .kiro/prompts/'
+E     prompts/setup-kiro.txt 8A.5: does not name '/framework-update <subcommand>'
+E     prompts/setup-kiro.txt 8A.5: does not name '@framework-update'
+E   assert not ["prompts/setup-kiro.txt 8A.5: does not name 'cp clients/kiro/prompts/framework-update.md .kiro/prompts/'", "prompts/s...A.5: does not name '/framework-update <subcommand>'", "prompts/setup-kiro.txt 8A.5: does not name '@framework-update'"]
+____ test_kiro_prompt_and_install_texts[clients/kiro/README.md ## Install] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: clients/kiro/README.md ## Install does not name the Kiro prompt as D12 states:
+E     clients/kiro/README.md ## Install: does not name 'cp clients/kiro/prompts/framework-update.md .kiro/prompts/'
+E   assert not ["clients/kiro/README.md ## Install: does not name 'cp clients/kiro/prompts/framework-update.md .kiro/prompts/'"]
+_______ test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt 9.4d] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: prompts/setup-kiro.txt 9.4d does not name the Kiro prompt as D12 states:
+E     prompts/setup-kiro.txt 9.4d: `#### 9.4d ` occurs 0 times, expected exactly once
+E     assert 0 == 1
+E   assert not ['prompts/setup-kiro.txt 9.4d: `#### 9.4d ` occurs 0 times, expected exactly once\nassert 0 == 1']
+_ test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5)] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5) does not name the Kiro prompt as D12 states:
+E     prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): no bullet names all of ('framework-update.md', '@framework-update', '9.4d'); not named at all: ['framework-update.md', '@framework-update', '9.4d']
+E   assert not ["prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5): no bullet names all of ('framework-update.md', '@framework-update', '9.4d'); not named at all: ['framework-update.md', '@framework-update', '9.4d']"]
+_ test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt report template, Reusable prompts] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:869: in test_kiro_prompt_and_install_texts
+    assert not gaps, f"AC-6.3: {site.where} does not name the Kiro prompt as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.3: prompts/setup-kiro.txt report template, Reusable prompts does not name the Kiro prompt as D12 states:
+E     prompts/setup-kiro.txt report template, Reusable prompts: does not name 'framework-update'
+E   assert not ["prompts/setup-kiro.txt report template, Reusable prompts: does not name 'framework-update'"]
+____ test_setup_claude_installs_command[prompts/setup-claude.txt Part 6.1] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:899: in test_setup_claude_installs_command
+    assert not gaps, f"AC-6.4: {site.where} does not install the command as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.4: prompts/setup-claude.txt Part 6.1 does not install the command as D12 states:
+E     prompts/setup-claude.txt Part 6.1: does not name 'cp clients/claude/commands/framework-update.md .claude/commands/'
+E     prompts/setup-claude.txt Part 6.1: does not name '/framework-update'
+E   assert not ["prompts/setup-claude.txt Part 6.1: does not name 'cp clients/claude/commands/framework-update.md .claude/commands/'", "prompts/setup-claude.txt Part 6.1: does not name '/framework-update'"]
+____ test_setup_claude_installs_command[prompts/setup-claude.txt APPENDIX] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:899: in test_setup_claude_installs_command
+    assert not gaps, f"AC-6.4: {site.where} does not install the command as D12 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.4: prompts/setup-claude.txt APPENDIX does not install the command as D12 states:
+E     prompts/setup-claude.txt APPENDIX: does not name '/framework-update'
+E   assert not ["prompts/setup-claude.txt APPENDIX: does not name '/framework-update'"]
+_ test_docs_name_the_verbs[docs/framework-update-check.md ## Files, the `in-progress` row] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:939: in test_docs_name_the_verbs
+    assert not gaps, f"AC-6.5: {site.where} does not name the new verbs as D13 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.5: docs/framework-update-check.md ## Files, the `in-progress` row does not name the new verbs as D13 states:
+E     docs/framework-update-check.md ## Files, the `in-progress` row: its last cell 'the update steps (#93, #95): `scripts/framework_update_issue.py` `file` and `take`' does not name '`approve`'
+E   assert not ["docs/framework-update-check.md ## Files, the `in-progress` row: its last cell 'the update steps (#93, #95): `scripts/framework_update_issue.py` `file` and `take`' does not name '`approve`'"]
+_ test_docs_name_the_verbs[docs/framework-update-check.md ## Files, the update steps' `held` row] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:939: in test_docs_name_the_verbs
+    assert not gaps, f"AC-6.5: {site.where} does not name the new verbs as D13 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.5: docs/framework-update-check.md ## Files, the update steps' `held` row does not name the new verbs as D13 states:
+E     docs/framework-update-check.md ## Files, the update steps' `held` row: its last cell 'the update steps (#93): `scripts/framework_update_issue.py`, `skipped` at `file`, `hold` at `take`' does not name '`skip`'
+E   assert not ["docs/framework-update-check.md ## Files, the update steps' `held` row: its last cell 'the update steps (#93): `scripts/framework_update_issue.py`, `skipped` at `file`, `hold` at `take`' does not name '`skip`'"]
+_____ test_docs_name_the_verbs[docs/framework-update-check.md ## Writers] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:939: in test_docs_name_the_verbs
+    assert not gaps, f"AC-6.5: {site.where} does not name the new verbs as D13 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.5: docs/framework-update-check.md ## Writers does not name the new verbs as D13 states:
+E     docs/framework-update-check.md ## Writers: no sentence names all of ('update steps', '`approve`', '`skip`'); not named at all: ['`approve`', '`skip`']
+E   assert not ["docs/framework-update-check.md ## Writers: no sentence names all of ('update steps', '`approve`', '`skip`'); not named at all: ['`approve`', '`skip`']"]
+________ test_docs_name_the_verbs[docs/forLLMConsumption.md ## Layout] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_command_texts.py:939: in test_docs_name_the_verbs
+    assert not gaps, f"AC-6.5: {site.where} does not name the new verbs as D13 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-6.5: docs/forLLMConsumption.md ## Layout does not name the new verbs as D13 states:
+E     docs/forLLMConsumption.md ## Layout: still names 'three labels'
+E     docs/forLLMConsumption.md ## Layout: no bullet names all of ('src/payload/scripts/framework_update_issue.py', '`approve`', '`skip`', '`hold`', '`release`', '`status`', '`mode`', '`fail`', 'framework-update', 'framework-update-hold', 'framework-update-awaiting-approval', 'framework-update-needs-operator', 'update run'); not named at all: ['`approve`', '`skip`', '`hold`', '`release`', '`status`', '`mode`', '`fail`', 'framework-update', 'framework-update-awaiting-approval', 'framework-update-needs-operator', 'update run']
+E   assert not ["docs/forLLMConsumption.md ## Layout: still names 'three labels'", "docs/forLLMConsumption.md ## Layout: no bullet na... '`fail`', 'framework-update', 'framework-update-awaiting-approval', 'framework-update-needs-operator', 'update run']"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_command_texts.py::test_update_run_asks_nothing[clients/claude/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_update_run_asks_nothing[clients/kiro/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_select_skips_needs_operator[clients/claude/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_select_skips_needs_operator[clients/kiro/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_update_section_applies_the_release[clients/claude/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_update_section_applies_the_release[clients/kiro/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_work_issue_takes_update_issue
+FAILED test/test_framework_update_command_texts.py::test_update_merges_only_after_hold_check_and_issue_read[clients/claude/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_command_maps_every_subcommand[clients/claude/commands/framework-update.md frontmatter]
+FAILED test/test_framework_update_command_texts.py::test_update_merges_only_after_hold_check_and_issue_read[clients/kiro/agents/issue-work-orchestrator.md]
+FAILED test/test_framework_update_command_texts.py::test_update_prompt_names_update_run_branch
+FAILED test/test_framework_update_command_texts.py::test_command_maps_every_subcommand[clients/claude/commands/framework-update.md whole file]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[clients/kiro/prompts/framework-update.md whole file]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[clients/kiro/prompts/framework-update.md opening paragraphs]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[clients/kiro/README.md first section]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[clients/kiro/README.md ## Contents]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt 8A.5]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[clients/kiro/README.md ## Install]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt 9.4d]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt appendix Reusable prompts (PART 8A.5)]
+FAILED test/test_framework_update_command_texts.py::test_kiro_prompt_and_install_texts[prompts/setup-kiro.txt report template, Reusable prompts]
+FAILED test/test_framework_update_command_texts.py::test_setup_claude_installs_command[prompts/setup-claude.txt Part 6.1]
+FAILED test/test_framework_update_command_texts.py::test_setup_claude_installs_command[prompts/setup-claude.txt APPENDIX]
+FAILED test/test_framework_update_command_texts.py::test_docs_name_the_verbs[docs/framework-update-check.md ## Files, the `in-progress` row]
+FAILED test/test_framework_update_command_texts.py::test_docs_name_the_verbs[docs/framework-update-check.md ## Files, the update steps' `held` row]
+FAILED test/test_framework_update_command_texts.py::test_docs_name_the_verbs[docs/framework-update-check.md ## Writers]
+FAILED test/test_framework_update_command_texts.py::test_docs_name_the_verbs[docs/forLLMConsumption.md ## Layout]
+======================== 27 failed, 93 passed in 6.88s ========================
+exit=1
