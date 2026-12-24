@@ -1,0 +1,19 @@
+# tasks: T-2.2 (wave 2 green)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py src/payload/test/test_framework_update_check.py src/hooks/tests/test_gate_filing.py src/payload/test/test_github_api_issue_list.py src/payload/test/test_github_api_list_prs.py src/payload/test/test_github_api_label.py src/payload/test/test_gitlab_api_mr.py src/payload/test/test_gitlab_api_label.py test/test_forge_support.py test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [459 items]
+
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 62%]
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+...........................                                              [100%]
+======================= 459 passed in 321.53s (0:05:21) =======================
+exit=0

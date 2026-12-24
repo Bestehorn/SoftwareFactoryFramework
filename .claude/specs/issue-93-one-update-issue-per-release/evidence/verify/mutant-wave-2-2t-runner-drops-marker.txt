@@ -1,0 +1,43 @@
+# mutant 2t (wave 2): WrapperRunner never forwards -X sff_test_marker
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..192d4e2 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -493,7 +493,7 @@ class WrapperRunner:
+         self.wrapper = wrapper
+ 
+     def argv(self, *, arguments: Sequence[str]) -> List[str]:
+-        marker = [INTERPRETER_OPTION, TEST_MARKER] if TEST_MARKER in sys._xoptions else []
++        marker: List[str] = []
+         return [sys.executable, *marker, str(self.wrapper), *arguments]
+ 
+     def run(self, *, arguments: Sequence[str]) -> subprocess.CompletedProcess[str]:
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_wrapper_runner_forwards_the_test_marker
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_wrapper_runner_forwards_the_test_marker
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+.F                                                                       [100%]
+================================== FAILURES ===================================
+__________ test_wrapper_runner_forwards_the_test_marker[marker-set] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+src\payload\test\test_framework_update_issue.py:3077: in test_wrapper_runner_forwards_the_test_marker
+    assert argv[: len(prefix)] == prefix, argv
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.EXE', 'D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-871\\popen-gw0\\test_wrapper_runner_forwards_t0\\github_wrapper.py', 'claim-check', '7']
+E   assert ['D:\\Code Wo...'claim-check'] == ['D:\\Code Wo..._test_marker']
+E     
+E     At index 1 diff: [0m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mUsers[39;49;00m[33m\\[39;49;00m[33mbestem[39;49;00m[33m\\[39;49;00m[33mAppData[39;49;00m[33m\\[39;49;00m[33mLocal[39;49;00m[33m\\[39;49;00m[33mTemp[39;49;00m[33m\\[39;49;00m[33mpytest-of-bestem[39;49;00m[33m\\[39;49;00m[33mpytest-871[39;49;00m[33m\\[39;49;00m[33mpopen-gw0[39;49;00m[33m\\[39;49;00m[33mtest_wrapper_runner_forwards_t0[39;49;00m[33m\\[39;49;00m[33mgithub_wrapper.py[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33m-X[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_wrapper_runner_forwards_the_test_marker[marker-set]
+========================= 1 failed, 1 passed in 3.98s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

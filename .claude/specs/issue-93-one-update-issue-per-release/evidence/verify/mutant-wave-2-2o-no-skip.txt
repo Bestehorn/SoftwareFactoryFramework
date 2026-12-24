@@ -1,0 +1,54 @@
+# mutant 2o (wave 2): file never records held skipped for a closed update issue of the tag
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..b92dedd 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1188,7 +1188,7 @@ class Filing:
+         older = _lowest(issues=open_issues)
+         if older is not None:
+             return self._retarget_or_wait(issue=older)
+-        if self._skipped():
++        if False:
+             write_record(files=self.files, record=held_record(tag=self.tag, reason=REASON_SKIPPED))
+             return Outcome(status=EXIT_HELD, line=LINE_HELD.format(tag=self.tag, reason=REASON_SKIPPED))
+         return self._create()
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_file_records_skipped_for_closed_issue_of_tag
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_file_records_skipped_for_closed_issue_of_tag
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_file_records_skipped_for_closed_issue_of_tag ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2298: in test_file_records_skipped_for_closed_issue_of_tag
+    the_skip_property()
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2281: in the_skip_property
+    @hypothesis.given(issues=closed_sets())
+               ^^^
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2290: in the_skip_property
+    assert_outcome(outcome=outcome, code=EXIT_HELD, line=line)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1248: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 11: in-progress v2026.01.07: issue #100 (created)
+E     
+E   assert 0 == 11
+E    +  where 0 = Outcome(code=0, out='in-progress v2026.01.07: issue #100 (created)\n', err='').code
+E   Failing test case: the_skip_property(
+E       issues=(SeedIssue(number=1,
+E         title='Framework update to v2026.01.07',
+E         waiting=False,
+E         labelled=True),),
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_records_skipped_for_closed_issue_of_tag
+============================= 1 failed in 27.04s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

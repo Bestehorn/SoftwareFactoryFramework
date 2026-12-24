@@ -1,0 +1,196 @@
+# mutant 2q (wave 2): each tag message is fenced with three backticks whatever its backtick runs
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..deac21c 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1100,7 +1100,7 @@ def render_body(*, mode: str, tag: str, installed: str, notes: Sequence[Tuple[st
+         BODY_RELEASES_HEADING,
+     ]
+     for name, message in notes:
+-        fence = FENCE_CHARACTER * max(MINIMUM_FENCE, _longest_backtick_run(text=message) + 1)
++        fence = FENCE_CHARACTER * MINIMUM_FENCE
+         lines.extend(("", BODY_RELEASE_HEADING.format(tag=name), "", fence, message, fence))
+     return LINE_END.join(lines) + LINE_END
+ 
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_file_creates_issue_with_notes_of_releases_crossed
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_file_creates_issue_with_notes_of_releases_crossed
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [5 items]
+
+.FFFF                                                                    [100%]
+================================== FAILURES ===================================
+_ test_file_creates_issue_with_notes_of_releases_crossed[trunk-with-no-marker] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1677: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1291: in assert_update_body
+    assert fenced > heading.start(), f"the body holds no fenced message of {tag} after its heading: {body}"
+E   AssertionError: the body holds no fenced message of v2026.01.06 after its heading: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST � update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has no release tag.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.04
+E     
+E     ```
+E     Release v2026.01.04: the older notes.
+E     ```
+E     
+E     ### v2026.01.05
+E     
+E     ```
+E     Release v2026.01.05: the installed notes.
+E     ```
+E     
+E     ### v2026.01.06
+E     
+E     ```
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     ```
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert -1 > 422
+E    +  where 422 = <built-in method start of re.Match object at 0x0000028B631910C0>()
+E    +    where <built-in method start of re.Match object at 0x0000028B631910C0> = <re.Match object; span=(422, 437), match='### v2026.01.06'>.start
+_ test_file_creates_issue_with_notes_of_releases_crossed[several-releases-crossed-in-ask] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1677: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1291: in assert_update_body
+    assert fenced > heading.start(), f"the body holds no fenced message of {tag} after its heading: {body}"
+E   AssertionError: the body holds no fenced message of v2026.01.06 after its heading: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST � update.mode ask files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     ```
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     ```
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert -1 > 286
+E    +  where 286 = <built-in method start of re.Match object at 0x00000247FC0013C0>()
+E    +    where <built-in method start of re.Match object at 0x00000247FC0013C0> = <re.Match object; span=(286, 301), match='### v2026.01.06'>.start
+_ test_file_creates_issue_with_notes_of_releases_crossed[the-greater-trunk-marker] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1677: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1291: in assert_update_body
+    assert fenced > heading.start(), f"the body holds no fenced message of {tag} after its heading: {body}"
+E   AssertionError: the body holds no fenced message of v2026.01.06 after its heading: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST � update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     ```
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     ```
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert -1 > 287
+E    +  where 287 = <built-in method start of re.Match object at 0x0000028B62DB1140>()
+E    +    where <built-in method start of re.Match object at 0x0000028B62DB1140> = <re.Match object; span=(287, 302), match='### v2026.01.06'>.start
+_ test_file_creates_issue_with_notes_of_releases_crossed[working-tree-marker-unlike-the-trunks] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1677: in test_file_creates_issue_with_notes_of_releases_crossed
+    assert_update_body(body=str(arguments[ARG_BODY]), mode=spec.trunk_mode, crossed=crossed)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1291: in assert_update_body
+    assert fenced > heading.start(), f"the body holds no fenced message of {tag} after its heading: {body}"
+E   AssertionError: the body holds no fenced message of v2026.01.06 after its heading: Origin: framework-release
+E     Subject: process
+E     Filing-rationale: HUMAN-REQUEST � update.mode auto files one issue per framework release
+E     
+E     ## Ask
+E     
+E     Apply framework release v2026.01.07 to this project, on the branch framework-update-v2026.01.07. The trunk has v2026.01.05.
+E     
+E     ## Releases crossed
+E     
+E     ### v2026.01.06
+E     
+E     ```
+E     Release v2026.01.06: the middle notes.
+E     
+E     ```
+E     print(1)
+E     ```
+E     /close
+E     A run of four: ````x````
+E     ```
+E     
+E     ### v2026.01.07
+E     
+E     ```
+E     Release v2026.01.07: the target notes.
+E     ```
+E     
+E   assert -1 > 287
+E    +  where 287 = <built-in method start of re.Match object at 0x00000247FC012240>()
+E    +    where <built-in method start of re.Match object at 0x00000247FC012240> = <re.Match object; span=(287, 302), match='### v2026.01.06'>.start
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[trunk-with-no-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[several-releases-crossed-in-ask]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[the-greater-trunk-marker]
+FAILED src/payload/test/test_framework_update_issue.py::test_file_creates_issue_with_notes_of_releases_crossed[working-tree-marker-unlike-the-trunks]
+======================== 4 failed, 1 passed in 20.09s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

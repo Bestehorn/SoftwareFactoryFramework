@@ -1,0 +1,41 @@
+# mutant rework-1 F-3: Taking._pushed re-raises GitStepError instead of answering not accepted; expected: test_take_releases_claim_after_push_that_cannot_run fails
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k push_that_cannot_run
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_ test_take_releases_claim_after_push_that_cannot_run[a-push-that-does-not-finish] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:2181: in test_take_releases_claim_after_push_that_cannot_run
+    assert_outcome_prefix(outcome=outcome, code=EXIT_NOT_TAKEN, prefix=not_taken_prefix())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1282: in assert_outcome_prefix
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 1, expected 16: ERROR    framework_update_issue:framework_update_issue.py:1549 git push of framework-update-v2026.01.07 did not finish within 60 seconds
+E     
+E   assert 1 == 16
+E    +  where 1 = Outcome(code=1, out='', err='ERROR    framework_update_issue:framework_update_issue.py:1549 git push of framework-update-v2026.01.07 did not finish within 60 seconds\n').code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_issue:framework_update_issue.py:1549 git push of framework-update-v2026.01.07 did not finish within 60 seconds
+_ test_take_releases_claim_after_push_that_cannot_run[a-push-that-cannot-start] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:2181: in test_take_releases_claim_after_push_that_cannot_run
+    assert_outcome_prefix(outcome=outcome, code=EXIT_NOT_TAKEN, prefix=not_taken_prefix())
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1282: in assert_outcome_prefix
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 1, expected 16: ERROR    framework_update_issue:framework_update_issue.py:1549 git push of framework-update-v2026.01.07 could not run: simulated: git cannot start
+E     
+E   assert 1 == 16
+E    +  where 1 = Outcome(code=1, out='', err='ERROR    framework_update_issue:framework_update_issue.py:1549 git push of framework-update-v2026.01.07 could not run: simulated: git cannot start\n').code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m framework_update_issue:framework_update_issue.py:1549 git push of framework-update-v2026.01.07 could not run: simulated: git cannot start
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_take_releases_claim_after_push_that_cannot_run[a-push-that-does-not-finish]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_releases_claim_after_push_that_cannot_run[a-push-that-cannot-start]
+============================= 2 failed in 26.52s ==============================
+exit=1

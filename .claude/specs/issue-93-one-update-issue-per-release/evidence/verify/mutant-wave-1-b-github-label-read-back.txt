@@ -1,0 +1,70 @@
+# mutant 1b (wave 1): GitHub label create raises the create's error with no read-back
+diff --git a/src/payload/scripts/github_api/commands/label.py b/src/payload/scripts/github_api/commands/label.py
+index d6ae739..281b05e 100644
+--- a/src/payload/scripts/github_api/commands/label.py
++++ b/src/payload/scripts/github_api/commands/label.py
+@@ -91,9 +91,7 @@ def cmd_label_create(*, transport: Transport, owner: str, repo: str, args: argpa
+             body=body,
+         )
+     except GitHubAPIError as create_error:
+-        label = _read_label(transport=transport, owner=owner, repo=repo, name=args.name)
+-        if label is None:
+-            raise create_error
++        raise create_error
+     print_json(value=label)
+ 
+ 
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_label.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [4 items]
+
+.F.F                                                                     [100%]
+================================== FAILURES ===================================
+_ test_label_create_existing_is_success[exit-1/a-refused-create-of-an-absent-label-fails-with-its-error] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_github_api_label.py:250: in test_label_create_existing_is_success
+    assert sent == list(case.sent), f"{case.name}: the requests sent were {ran.host.urls()}"
+E   AssertionError: exit-1/a-refused-create-of-an-absent-label-fails-with-its-error: the requests sent were ['https://api.github.com/repos/o/r/labels']
+E   assert [NonGetReques...'}, query={})] == [NonGetReques...ne, query={})]
+E     
+E     Right contains one more item: [0mNonGetRequest(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/labels/framework-update[39;49;00m[33m'[39;49;00m, body=[94mNone[39;49;00m, query={})[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:428 GitHub API POST "https://api.github.com/repos/o/r/labels" failed: HTTP 403
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:430 Details: {
+  "message": "Resource not accessible by personal access token",
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "403"
+}
+_ test_label_create_existing_is_success[exit-0/an-existing-label-is-read-back-and-printed] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_github_api_label.py:244: in test_label_create_existing_is_success
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: exit-0/an-existing-label-is-read-back-and-printed: exit 1, not 0; stdout ''; stderr ''
+E   assert 1 == 0
+E    +  where 1 = Ran(exit_code=1, stdout='', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001CD18E55E50>).exit_code
+E    +  and   0 = CreateCase(name='exit-0/an-existing-label-is-read-back-and-printed', create_reply=Reply(status=422, body={'message': '...'}, query={}), NonGetRequest(method='GET', path='/repos/o/r/labels/framework-update', body=None, query={})), logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:428 GitHub API POST "https://api.github.com/repos/o/r/labels" failed: HTTP 422
+[1m[31mERROR   [0m github_wrapper:github_wrapper.py:430 Details: {
+  "message": "Validation Failed",
+  "errors": [
+    {
+      "resource": "Label",
+      "code": "already_exists",
+      "field": "name"
+    }
+  ],
+  "documentation_url": "https://docs.github.com/rest",
+  "status": "422"
+}
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_label.py::test_label_create_existing_is_success[exit-1/a-refused-create-of-an-absent-label-fails-with-its-error]
+FAILED src/payload/test/test_github_api_label.py::test_label_create_existing_is_success[exit-0/an-existing-label-is-read-back-and-printed]
+========================= 2 failed, 2 passed in 3.59s =========================
+exit=1

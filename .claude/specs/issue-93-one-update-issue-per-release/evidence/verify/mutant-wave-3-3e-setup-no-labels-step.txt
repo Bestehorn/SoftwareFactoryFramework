@@ -1,0 +1,41 @@
+# mutant 3e (wave 3): setup-claude.txt no longer runs the labels step
+diff --git a/prompts/setup-claude.txt b/prompts/setup-claude.txt
+index ca5720f..16e1837 100644
+--- a/prompts/setup-claude.txt
++++ b/prompts/setup-claude.txt
+@@ -800,7 +800,7 @@ with the check: it is the update steps, which file one update issue per framewor
+ take it and hold its merge, and it imports `framework_update_check.py`,
+ `framework_settings.py` and `suite_semaphore.py` from its own directory and calls the
+ wrapper beside it. Once a real token is pasted, run
+-`python scripts/framework_update_issue.py labels`, which creates the labels
++`python scripts/framework_update_issue.py`, which creates the labels
+ `framework-update`, `framework-update-hold` and `framework-update-awaiting-approval` (a
+ label that already exists is success).
+ 
+
+## targeted: scripts/run_tests.py test/test_framework_update_issue_texts.py -k test_setup_copies_script_and_runs_labels
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py -k test_setup_copies_script_and_runs_labels
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+.F                                                                       [100%]
+================================== FAILURES ===================================
+_____ test_setup_copies_script_and_runs_labels[prompts/setup-claude.txt] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+test\test_framework_update_issue_texts.py:743: in test_setup_copies_script_and_runs_labels
+    assert not gaps, f"AC-9.1: {setup.where} does not install the update steps as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-9.1: prompts/setup-claude.txt does not install the update steps as D11 states:
+E     Part 5.3 does not name 'python scripts/framework_update_issue.py labels'
+E     Part 5.3: no sentence holds ('real token', 'python scripts/framework_update_issue.py labels')
+E   assert not ["Part 5.3 does not name 'python scripts/framework_update_issue.py labels'", "Part 5.3: no sentence holds ('real token', 'python scripts/framework_update_issue.py labels')"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_issue_texts.py::test_setup_copies_script_and_runs_labels[prompts/setup-claude.txt]
+========================= 1 failed, 1 passed in 3.52s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

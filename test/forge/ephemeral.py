@@ -11,8 +11,9 @@ workspace (D3 "The clone", D9). The runners are its one way out to a process (D1
 the product wrapper with the test marker, ``SubprocessGitRunner`` starts git, and the logic above takes a
 ``WrapperRunner`` or ``GitRunner``, so a test gives it a double; ``SubprocessWrapperRunner.run_together`` starts several
 product-wrapper processes at once, through ``_invoke_together``, for the claim race tests (issue #101 D9
-"Concurrency"). ``push_branch`` pushes one branch of the clone with one new file for the pull-request tests,
-``forge_subcommands.py`` and ``forge_issue_search.py`` (issue #84 D10).
+"Concurrency"), which can also give each process its own working directory (issue #93 DL-019). ``push_branch``
+pushes one branch of the clone with one new file for the pull-request tests, ``forge_subcommands.py`` and
+``forge_issue_search.py`` (issue #84 D10).
 
 Loaded by path, never imported by name and never collected: its name matches neither the default ``python_files`` nor
 the suite's ``forge_*.py``, and under ``--import-mode=importlib`` a test directory's utility module is not importable.
@@ -440,33 +441,57 @@ def _stop_processes(*, processes: Sequence[subprocess.Popen[bytes]]) -> None:
         process.communicate()
 
 
+def _working_directories(
+    *, count: int, directory: Optional[Path], directories: Optional[Sequence[Path]]
+) -> List[Optional[Path]]:
+    """Issue #93 DL-019: the working directory of each of ``count`` processes started together: ``directories``, one
+    per process, when given, else ``directory`` for every one; ``directories`` of another length than ``count`` raises
+    ``ForgeCommandError``."""
+    if directories is None:
+        return [directory] * count
+    if len(directories) != count:
+        raise ForgeCommandError(
+            message=(
+                f"{count} processes to start together were given {len(directories)} working directories, not one "
+                "each; none was started"
+            )
+        )
+    return list(directories)
+
+
 def _invoke_together(
-    *, argv_lists: Sequence[Sequence[str]], directory: Optional[Path]
+    *, argv_lists: Sequence[Sequence[str]], directory: Optional[Path], directories: Optional[Sequence[Path]] = None
 ) -> List[subprocess.CompletedProcess[bytes]]:
     """Issue #101 D9 "Concurrency": starts every argv of ``argv_lists`` as ``_invoke`` starts one, as a list, never
     through a shell, in ``directory`` (the current one when ``None``), with no standard input and no ``env``, both
     streams captured as bytes, and every one before it waits for the first; answers each process's exit code and
     bytes, in the order of ``argv_lists``.
 
+    ``directories`` (issue #93 DL-019), when given, holds one working directory per argv, at its place in
+    ``argv_lists``, and ``directory`` is then not read; of another length than ``argv_lists`` it raises
+    ``ForgeCommandError`` and nothing is started. Without it, ``directory`` serves every argv.
+
     Each process's ``communicate`` is bounded by ``SUBPROCESS_TIMEOUT_SECONDS``, as ``_invoke`` bounds its process.
     When a process cannot start, or outlives its bound, every started process not yet finished is stopped
-    (``_stop_processes``) and ``ForgeCommandError`` names the failing argv.
+    (``_stop_processes``) and ``ForgeCommandError`` names the failing argv and its working directory.
     """
+    working_directories = _working_directories(count=len(argv_lists), directory=directory, directories=directories)
     processes: List[subprocess.Popen[bytes]] = []
     answers: List[subprocess.CompletedProcess[bytes]] = []
     current: Sequence[str] = ()
+    current_directory: Optional[Path] = directory
     try:
-        for current in argv_lists:
+        for current, current_directory in zip(argv_lists, working_directories):
             processes.append(
                 subprocess.Popen(
                     args=current,
-                    cwd=directory,
+                    cwd=current_directory,
                     stdin=subprocess.DEVNULL,
                     stdout=subprocess.PIPE,
                     stderr=subprocess.PIPE,
                 )
             )
-        for current, process in zip(argv_lists, processes):
+        for current, current_directory, process in zip(argv_lists, working_directories, processes):
             stdout, stderr = process.communicate(timeout=SUBPROCESS_TIMEOUT_SECONDS)
             answers.append(
                 subprocess.CompletedProcess(args=current, returncode=process.returncode, stdout=stdout, stderr=stderr)
@@ -475,7 +500,7 @@ def _invoke_together(
         _stop_processes(processes=processes[len(answers) :])
         raise ForgeCommandError(
             message=(
-                f"`{' '.join(current)}` could not run in {directory}, started together with "
+                f"`{' '.join(current)}` could not run in {current_directory}, started together with "
                 f"{len(argv_lists) - 1} other processes, which were stopped: {exc}"
             )
         ) from exc

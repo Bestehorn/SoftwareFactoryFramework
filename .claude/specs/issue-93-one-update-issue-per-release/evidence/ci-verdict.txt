@@ -1,0 +1,56 @@
+# CI verdict: PR 155, head c8bc3021aebcbadcedf8b5f284708bd27b3cc3bd  # pragma: allowlist secret
+# python scripts/github_wrapper.py wait-run 51547227243 --timeout-seconds 540
+{"run_id": 51547227243, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/51547227243"}
+exit=0
+
+# python scripts/github_wrapper.py get-jobs 51547227243
+159310247884   completed    success      verify (security)
+159310248099   completed    success      verify (tests)
+159310248127   completed    success      forge-gitlab
+159310248190   completed    success      forge
+159310248314   completed    success      verify (types)
+159310248321   completed    success      verify (lint)
+159312385491   completed    success      report
+
+# python scripts/github_wrapper.py ci grep 'forge_framework_update|[0-9]+ passed|[0-9]+ failed|skipped|testpaths' 51547227243
+# (selected hits, quoted verbatim)
+verify (tests) line 402: testpaths: src/hooks/tests, src/payload/test, test
+verify (tests) line 801: ======================= 7015 passed in 188.13s (0:03:08) =======================
+verify (tests) line 819: 1055 passed in 7.00s
+verify (tests) line 824: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (security) line 550: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types) line 406: CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (lint) line 405: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+report line 223: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+
+forge line 460: test/forge/forge_framework_update.py::test_two_filers_leave_one_open_issue
+forge line 465: Machine A: `file` exited 0: in-progress v2026.01.07: issue #8 (reconciled)
+forge line 466: Machine B: `file` exited 0: in-progress v2026.01.07: issue #8 (created)
+forge line 467: The open issues labelled framework-update are [(9, 'Framework update to v2026.01.07'), (8, 'Framework update to v2026.01.07')], not exactly one titled 'Framework update to v2026.01.07' yet; listing again
+forge line 469: test/forge/forge_framework_update.py::test_hold_stops_take
+forge line 472: The open issues labelled framework-update-hold are [], not a list with issue #10 yet; listing again
+forge line 473: Machine A: `take 8 --run-id forge-run-a --host forge-host-a` exited 11: held v2026.01.07: hold
+forge line 474: Machine B: `take 8 --run-id forge-run-b --host forge-host-b` exited 11: held v2026.01.07: hold
+forge line 475: Machine A: `hold-check` exited 11: held: issue #10 carries framework-update-hold
+forge line 479: Machine A: `hold-check` exited 0: no hold
+forge line 481: test/forge/forge_framework_update.py::test_two_racing_claimers_one_holder
+forge line 483: Machine A: `take 8 --run-id forge-run-a --host forge-host-a` exited 0: taken #8: framework-update-v2026.01.07 at f69fdd2f1429540ba4a8dd85b46a8ea2fb384790  # pragma: allowlist secret
+forge line 484: Machine B: `take 8 --run-id forge-run-b --host forge-host-b` exited 16: not taken #8: the claim was refused
+forge line 485: Issue #8 went to machine A
+forge line 487: test/forge/forge_framework_update.py::test_closed_issue_skips_tag
+forge line 491: Machine A: `file` exited 11: held v2026.01.07: skipped
+forge line 493: test/forge/forge_framework_update.py::test_forge_facts
+forge line 496: The open issues labelled forge-update-fact are [], not a list with issue #11 yet; listing again
+forge line 524: ======================== 39 passed in 185.39s (0:03:05) ========================
+
+forge-gitlab line 437: test/forge_gitlab/forge_framework_update.py::test_two_filers_leave_one_open_issue
+forge-gitlab line 441: test/forge_gitlab/forge_framework_update.py::test_hold_stops_take PASSED [ 43%]
+forge-gitlab line 442: test/forge_gitlab/forge_framework_update.py::test_two_racing_claimers_one_holder PASSED [ 46%]
+forge-gitlab line 443: test/forge_gitlab/forge_framework_update.py::test_closed_issue_skips_tag PASSED [ 48%]
+forge-gitlab line 444: test/forge_gitlab/forge_framework_update.py::test_forge_facts PASSED     [ 51%]
+forge-gitlab line 485: ======================== 39 passed in 208.41s (0:03:28) ========================
+
+# Probe answers (issue checklist item "Probe (unverified)"):
+# - GitLab refuses a create push onto an existing branch: forge-gitlab test_forge_facts PASSED (AC-10.2).
+# - GitLab's list endpoint showed each new issue at once: the GitLab twin lists once, and it passed.
+# - github.com's label list did NOT show a new issue at once (forge lines 472 and 496), hence the bounded re-list (DL-024).

@@ -12,7 +12,8 @@ verbs and ``--claim-host`` on the release verb, each defaulting to ``None`` and 
 function (``claimer_host``, ``claimer_run``), so a value no claim can record is argparse's usage error (exit 2). Each
 subparser carries its handler as ``handler``, called as ``handler(transport=..., owner=..., repo=..., args=...)`` (D6).
 After the claim spellings, ``register`` adds the backlog search ``issue search`` to the same nested group with
-``_issue_search.add_search_verb`` (issue #84 design D1), which holds that verb's arguments and handler.
+``_issue_search.add_search_verb`` (issue #84 design D1), which holds that verb's arguments and handler, and then the
+issue listing ``issue list`` with ``_issue_list.add_list_verb`` (issue #93 design D9), which holds that verb's.
 
 A claim is exclusive across hosts (issue #101): a claim of issue N creates the repository label ``sff-claim-<N>``
 (``claim_label.CLAIM_LABEL_PREFIX``) and never applies it to an issue. GitHub refuses a second label of one name, so
@@ -78,6 +79,7 @@ from github_api.claim_label import (
     description_of,
 )
 from github_api.commands._common import FIELD_BODY, FIELD_LABELS, FIELD_NAME, FIELD_NUMBER, FIELD_STATE, print_json
+from github_api.commands._issue_list import add_list_verb
 from github_api.commands._issue_search import add_search_verb
 from github_api.errors import GitHubAPIError
 from github_api.transport import Transport
@@ -194,8 +196,8 @@ LABEL_ADD_HELP = (
 LABEL_REMOVE_HELP = "REMOVE exactly one label, leaving every other label intact (DELETE .../labels/{name})"
 ASSIGN_HELP = "Set or clear the assignee via the additive assignees endpoints (--me / --user LOGIN / --unassign)"
 ISSUE_GROUP_HELP = (
-    "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>', and the backlog search "
-    "'issue search QUERY'"
+    "Nested claim verbs: 'issue claim-check|start|release|label-add|label-remove|assign <n>', the backlog search "
+    "'issue search QUERY' and the issue listing 'issue list'"
 )
 FORCE_HELP = (
     "Claim an issue assigned to another login, or carrying a claim made without a claim label (a deliberate take-over; "
@@ -914,7 +916,7 @@ def _add_spelling(
 
 def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """Add each claim verb's flat spelling and the nested ``issue`` group to the entry script's ``subparsers``, the
-    group holding the claim verbs and then ``issue search``."""
+    group holding the claim verbs, then ``issue search`` and ``issue list``."""
     for subcommand in CLAIM_SUBCOMMANDS:
         _add_spelling(
             subparsers=subparsers, name=subcommand.flat_name, help_text=subcommand.flat_help, subcommand=subcommand
@@ -926,3 +928,4 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
             subparsers=nested, name=subcommand.nested_name, help_text=subcommand.nested_help, subcommand=subcommand
         )
     add_search_verb(subparsers=nested)
+    add_list_verb(subparsers=nested)

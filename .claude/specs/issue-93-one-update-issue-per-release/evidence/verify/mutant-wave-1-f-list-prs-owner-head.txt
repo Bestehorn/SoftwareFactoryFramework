@@ -1,0 +1,44 @@
+# mutant 1f (wave 1): list-prs sends head without the owner prefix
+diff --git a/src/payload/scripts/github_api/commands/list_prs.py b/src/payload/scripts/github_api/commands/list_prs.py
+index 0134a1b..36e0098 100644
+--- a/src/payload/scripts/github_api/commands/list_prs.py
++++ b/src/payload/scripts/github_api/commands/list_prs.py
+@@ -59,7 +59,7 @@ def _repository_params(*, owner: str, repo: str) -> Dict[str, Any]:
+ 
+ def head_filter(*, owner: str, branch: str) -> str:
+     """``pulls/list``'s ``head`` for ``branch`` of ``owner``: ``<owner>:<branch>``."""
+-    return f"{owner}{HEAD_SEPARATOR}{branch}"
++    return f"{branch}"
+ 
+ 
+ def cmd_list_prs(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_list_prs.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [5 items]
+
+FFFF.                                                                    [100%]
+================================== FAILURES ===================================
+_________ test_list_prs_filters_by_owner_head[state-all-on-one-page] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=framework-update-v2026.12.24&state=all&per_page=100
+_ test_list_prs_filters_by_owner_head[no-state-sends-open-and-reads-every-page] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=framework-update-v2026.12.24&state=open&per_page=100
+__ test_list_prs_filters_by_owner_head[no-pull-request-prints-an-empty-list] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=framework-update-v2026.12.24&state=open&per_page=100
+_____ test_list_prs_filters_by_owner_head[state-closed-reads-every-page] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/repos/o/r/pulls?head=framework-update-v2026.12.24&state=closed&per_page=100
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[state-all-on-one-page]
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[no-state-sends-open-and-reads-every-page]
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[no-pull-request-prints-an-empty-list]
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[state-closed-reads-every-page]
+========================= 4 failed, 1 passed in 6.44s =========================
+exit=1

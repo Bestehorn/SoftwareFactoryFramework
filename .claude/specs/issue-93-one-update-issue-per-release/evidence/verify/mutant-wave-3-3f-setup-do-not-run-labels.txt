@@ -1,0 +1,44 @@
+# mutant 3f (wave 3): negation probe: setup-claude.txt says do not run the labels step, its phrases kept
+diff --git a/prompts/setup-claude.txt b/prompts/setup-claude.txt
+index ca5720f..60e38f4 100644
+--- a/prompts/setup-claude.txt
++++ b/prompts/setup-claude.txt
+@@ -799,7 +799,7 @@ Copy `src/payload/scripts/framework_update_issue.py` to `scripts/framework_updat
+ with the check: it is the update steps, which file one update issue per framework release,
+ take it and hold its merge, and it imports `framework_update_check.py`,
+ `framework_settings.py` and `suite_semaphore.py` from its own directory and calls the
+-wrapper beside it. Once a real token is pasted, run
++wrapper beside it. Once a real token is pasted, do not run
+ `python scripts/framework_update_issue.py labels`, which creates the labels
+ `framework-update`, `framework-update-hold` and `framework-update-awaiting-approval` (a
+ label that already exists is success).
+
+## targeted: scripts/run_tests.py test/test_framework_update_issue_texts.py -k test_setup_copies_script_and_runs_labels
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py -k test_setup_copies_script_and_runs_labels
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [2 items]
+
+..                                                                       [100%]
+============================== 2 passed in 4.43s ==============================
+
+exit=0
+## whole module: scripts/run_tests.py test/test_framework_update_issue_texts.py
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [20 items]
+
+....................                                                     [100%]
+============================= 20 passed in 4.21s ==============================
+
+exit=0
+verdict=SURVIVED; tree restored (git status --porcelain empty)

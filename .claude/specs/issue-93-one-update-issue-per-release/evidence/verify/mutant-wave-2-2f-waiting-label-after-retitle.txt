@@ -1,0 +1,47 @@
+# mutant 2f (wave 2): in ask mode the waiting label is added after the retitle
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..04c84e7 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1208,9 +1208,9 @@ class Filing:
+         if self.forge.open_update_prs(branch=branch_of(tag=issue.tag)):
+             return self._recorded(issue=issue, tag=issue.tag, waiting=issue.waiting, how=HOW_WAITING_PR)
+         body = self._body()
++        self.forge.retitle_issue(number=issue.number, title=title_of(tag=self.tag), body=body)
+         if self.ask:
+             self.forge.add_label(number=issue.number, label=LABEL_AWAITING_APPROVAL)
+-        self.forge.retitle_issue(number=issue.number, title=title_of(tag=self.tag), body=body)
+         return self._recorded(issue=issue, tag=self.tag, waiting=self.ask or issue.waiting, how=HOW_RETARGETED)
+ 
+     def _create(self) -> Outcome:
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_mode_decides_waiting_label_and_off_calls_nothing
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_mode_decides_waiting_label_and_off_calls_nothing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [10 items]
+
+.....F....                                                               [100%]
+================================== FAILURES ===================================
+___ test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-ask] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2394: in test_mode_decides_waiting_label_and_off_calls_nothing
+    assert_mode_writes(forge=harness.forge, situation=situation, mode=trunk_mode, number=number)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2356: in assert_mode_writes
+    assert forge.position(operation=OP_ADD_LABEL) < forge.position(operation=OP_RETITLE), forge.operations()
+E   AssertionError: ['list_issues', 'open_update_prs', 'retitle_issue', 'add_label']
+E   assert 3 < 2
+E    +  where 3 = position(operation='add_label')
+E    +    where position = <src.payload.test.test_framework_update_issue.FakeForge object at 0x0000021812EC5BD0>.position
+E    +  and   2 = position(operation='retitle_issue')
+E    +    where position = <src.payload.test.test_framework_update_issue.FakeForge object at 0x0000021812EC5BD0>.position
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_mode_decides_waiting_label_and_off_calls_nothing[retarget-in-ask]
+======================== 1 failed, 9 passed in 27.50s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

@@ -8,6 +8,9 @@ MENTIONS (measured as a fail-open of a provenance-free body), the LAST occurrenc
 and pflag keep it), and only the first create call's own words when a later chained command — after `&&`, `;`,
 `|` or an unquoted newline — passes a flag of its own. A create word counts only where it stands on its own: a
 double-quoted `"create-issue"` is still the create call, while `call issues/create-issue-artifact` creates no issue.
+`Origin: framework-release`, the update issue's own value (#93 design D1), is allowed in the body the update steps
+render, written here as text because this suite is installed where `src/payload/` does not exist; every other
+provenance decision stays as it was.
 Standard library + pytest only; Python 3.9 compatible.
 """
 
@@ -16,6 +19,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from typing import List, Sequence, Tuple
 
 import pytest
 
@@ -389,3 +393,174 @@ def test_a_crlf_payload_is_read_like_an_lf_one(project: Path) -> None:
 )
 def test_bodyfile_argument_reads_the_words_the_shell_passes(command: str, expected: "tuple[bool, str]") -> None:
     assert gate_filing._bodyfile_argument(command) == expected
+
+
+# ---------------------------------------------------------------------------------------------------------
+# #93 design D1: `Origin: framework-release`, the update issue's own value; every other decision unchanged
+# ---------------------------------------------------------------------------------------------------------
+
+ORIGIN_HUMAN_REQUEST = "human-request"
+ORIGIN_SPAWNED_DISCOVERY = "spawned-discovery"
+ORIGIN_SPAWNED_RESIDUAL = "spawned-residual"
+ORIGIN_AGENT_SWEEP = "agent-sweep"
+ORIGIN_FRAMEWORK_RELEASE = "framework-release"
+#: The four Origin values the gate accepted before #93; the spawned ones need a `Spawned-from:` line.
+EARLIER_ORIGINS = (ORIGIN_HUMAN_REQUEST, ORIGIN_SPAWNED_DISCOVERY, ORIGIN_SPAWNED_RESIDUAL, ORIGIN_AGENT_SWEEP)
+SPAWNED_ORIGINS = (ORIGIN_SPAWNED_DISCOVERY, ORIGIN_SPAWNED_RESIDUAL)
+RATIONALE_RESEARCH = "RESEARCH"
+RATIONALE_DESIGN_OPTIONS = "DESIGN-OPTIONS"
+RATIONALE_OUT_OF_SCOPE = "OUT-OF-SCOPE"
+RATIONALE_HUMAN_REQUEST = "HUMAN-REQUEST"
+#: The only four Filing-rationale values the gate accepts (UB-2).
+RATIONALES = (RATIONALE_RESEARCH, RATIONALE_DESIGN_OPTIONS, RATIONALE_OUT_OF_SCOPE, RATIONALE_HUMAN_REQUEST)
+#: Rationale words the gate refuses: the new Origin value is no rationale (#93 DL-007).
+REFUSED_RATIONALES = ("FRAMEWORK-RELEASE", "framework-release", "DUPLICATE", "NONE")
+#: The Origin values the refused rationales are tried with: an earlier one, and the new one (#93 DL-007).
+REFUSED_RATIONALE_ORIGINS = (ORIGIN_HUMAN_REQUEST, ORIGIN_FRAMEWORK_RELEASE)
+LINE_ORIGIN = "Origin:"
+LINE_SUBJECT = "Subject:"
+LINE_SPAWNED_FROM = "Spawned-from:"
+LINE_RATIONALE = "Filing-rationale:"
+SUBJECT_PROCESS = "process"
+SPAWNED_FROM_ISSUE = "#93"
+RATIONALE_REASON = "— test"
+UNCHANGED_BODY_LEAD = "A body for the cases the update issue's Origin value leaves unchanged.\n"
+MISSING_LINES_PREFIX = "missing required provenance line(s): "
+LINE_END = "\n"
+
+#: Design D5's body as `scripts/framework_update_issue.py` renders it in `ask` mode for two releases crossed, the
+#: second's message holding a backtick fence and a `/close` line, so its fence is four backticks long.
+FRAMEWORK_RELEASE_ORIGIN_LINE = "Origin: framework-release"
+FRAMEWORK_RELEASE_SUBJECT_LINE = "Subject: process"
+FRAMEWORK_RELEASE_RATIONALE_LINE = (
+    "Filing-rationale: HUMAN-REQUEST — update.mode ask files one issue per framework release"
+)
+FRAMEWORK_RELEASE_BODY = (
+    f"{FRAMEWORK_RELEASE_ORIGIN_LINE}\n"
+    f"{FRAMEWORK_RELEASE_SUBJECT_LINE}\n"
+    f"{FRAMEWORK_RELEASE_RATIONALE_LINE}\n"
+    "\n"
+    "## Ask\n"
+    "\n"
+    "Apply framework release v2026.12.24 to this project, on the branch framework-update-v2026.12.24. The trunk has "
+    "v2026.12.20.\n"
+    "\n"
+    "## Releases crossed\n"
+    "\n"
+    "### v2026.12.21\n"
+    "\n"
+    "```\n"
+    "Name ci runs --sha and issue search in the remaining callers\n"
+    "```\n"
+    "\n"
+    "### v2026.12.24\n"
+    "\n"
+    "````\n"
+    "One framework-update issue per release across machines\n"
+    "```\n"
+    "python scripts/framework_update_issue.py file\n"
+    "```\n"
+    "/close\n"
+    "````\n"
+)
+#: Each provenance line of the framework-release body: (the name a refusal gives it, the line).
+FRAMEWORK_RELEASE_LINES = (
+    (LINE_ORIGIN, FRAMEWORK_RELEASE_ORIGIN_LINE),
+    (LINE_SUBJECT, FRAMEWORK_RELEASE_SUBJECT_LINE),
+    (LINE_RATIONALE, FRAMEWORK_RELEASE_RATIONALE_LINE),
+)
+FRAMEWORK_RELEASE_FILE = "framework-release.md"
+FRAMEWORK_RELEASE_CREATE = 'python scripts/github_wrapper.py create-issue --title "Framework update to v2026.12.24"'
+LABEL_FRAMEWORK_UPDATE = "framework-update"
+
+
+def provenance_lines(*, origin: str, rationale: str) -> List[Tuple[str, str]]:
+    """The provenance lines of a body for `origin`, each as (the name a refusal gives it, the line): `Spawned-from:`
+    after a spawned origin."""
+    lines = [(LINE_ORIGIN, f"{LINE_ORIGIN} {origin}")]
+    if origin in SPAWNED_ORIGINS:
+        lines.append((LINE_SPAWNED_FROM, f"{LINE_SPAWNED_FROM} {SPAWNED_FROM_ISSUE}"))
+    lines.append((LINE_SUBJECT, f"{LINE_SUBJECT} {SUBJECT_PROCESS}"))
+    lines.append((LINE_RATIONALE, f"{LINE_RATIONALE} {rationale} {RATIONALE_REASON}"))
+    return lines
+
+
+def body_of(*, lines: Sequence[Tuple[str, str]]) -> str:
+    return UNCHANGED_BODY_LEAD + "".join(f"{line}{LINE_END}" for _, line in lines)
+
+
+def decide_body(*, project: Path, name: str, body: str) -> Tuple[str, hooklib.Decision]:
+    """The create call whose body file `name` in the project holds `body`, and the gate's decision on it."""
+    _write(path=project / name, text=body)
+    command = CREATE + " --body-file " + name
+    return command, decide(command=command, tmp_path=project)
+
+
+def missing_lines(*, stderr: str) -> List[str]:
+    """The line names a refusal's first line gives as missing."""
+    first = stderr.splitlines()[0] if stderr else ""
+    return first.partition(MISSING_LINES_PREFIX)[2].split()
+
+
+def refusal_origin_line(*, stderr: str) -> str:
+    """The `Origin:` line of the provenance lines a refusal tells the filer to add."""
+    found = [line.strip() for line in stderr.splitlines() if line.strip().startswith(f"{LINE_ORIGIN} ")]
+    assert len(found) == 1, stderr
+    return found[0]
+
+
+def assert_each_line_is_required(*, project: Path, stem: str, body: str, lines: Sequence[Tuple[str, str]]) -> None:
+    """UB-1: `body` without any one of its provenance `lines` is refused, the refusal naming that line."""
+    for index, (name, line) in enumerate(lines):
+        without = body.replace(f"{line}{LINE_END}", "", 1)
+        assert without != body, f"{line!r} is no line of the body"
+        command, decision = decide_body(project=project, name=f"{stem}-without-{index}.md", body=without)
+        assert_block(decision=decision, command=command)
+        assert name in missing_lines(stderr=decision.stderr), decision.stderr
+
+
+def assert_rationale_refused(*, project: Path, name: str, origin: str, rationale: str) -> None:
+    """UB-2: a body whose Filing-rationale is not one of the four is refused naming that line."""
+    body = body_of(lines=provenance_lines(origin=origin, rationale=rationale))
+    command, decision = decide_body(project=project, name=name, body=body)
+    assert_block(decision=decision, command=command)
+    assert LINE_RATIONALE in missing_lines(stderr=decision.stderr), decision.stderr
+
+
+def test_framework_release_body_is_allowed(project: Path) -> None:
+    """AC-1.6 (#93 design D1, D5): the create call the update steps make, its body file holding the body design D5
+    renders, is allowed after the gate has read its provenance, from a quoted absolute path with a space and from a
+    relative one. The body is this test's own text: the installed hooks suite has no `src/payload/` to import from."""
+    spaced = project / SPACED_DIR / FRAMEWORK_RELEASE_FILE
+    _write(path=spaced, text=FRAMEWORK_RELEASE_BODY)
+    _write(path=project / FRAMEWORK_RELEASE_FILE, text=FRAMEWORK_RELEASE_BODY)
+    for body_file in (f'"{spaced.as_posix()}"', FRAMEWORK_RELEASE_FILE):
+        command = f"{FRAMEWORK_RELEASE_CREATE} --body-file {body_file} --labels {LABEL_FRAMEWORK_UPDATE}"
+        assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)
+
+
+def test_other_origins_and_rationales_unchanged(project: Path) -> None:
+    """UB-1, UB-2 (#93 design D1): the four earlier Origin values still pass with each of the four rationale values, a
+    spawned one with its Spawned-from line; a body without any one of its provenance lines, the framework-release
+    body included, is still refused naming that line; a rationale outside the four is refused for the new Origin
+    value too; and the refusal's Origin line lists framework-release beside the four earlier values."""
+    for origin in EARLIER_ORIGINS:
+        for rationale in RATIONALES:
+            body = body_of(lines=provenance_lines(origin=origin, rationale=rationale))
+            command, decision = decide_body(project=project, name=f"{origin}-{rationale}.md", body=body)
+            assert_verified_allow(decision=decision, command=command)
+        lines = provenance_lines(origin=origin, rationale=RATIONALE_HUMAN_REQUEST)
+        assert_each_line_is_required(project=project, stem=origin, body=body_of(lines=lines), lines=lines)
+    assert_each_line_is_required(
+        project=project, stem=ORIGIN_FRAMEWORK_RELEASE, body=FRAMEWORK_RELEASE_BODY, lines=FRAMEWORK_RELEASE_LINES
+    )
+    for origin in REFUSED_RATIONALE_ORIGINS:
+        for index, rationale in enumerate(REFUSED_RATIONALES):
+            name = f"refused-{origin}-{index}.md"
+            assert_rationale_refused(project=project, name=name, origin=origin, rationale=rationale)
+    command = CREATE + " --body-file " + BAD
+    decision = decide(command=command, tmp_path=project)
+    assert_block(decision=decision, command=command)
+    origin_line = refusal_origin_line(stderr=decision.stderr)
+    for origin in (*EARLIER_ORIGINS, ORIGIN_FRAMEWORK_RELEASE):
+        assert origin in origin_line, f"the refusal's Origin line {origin_line!r} does not list {origin}"

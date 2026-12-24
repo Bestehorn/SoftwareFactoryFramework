@@ -171,7 +171,9 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
      framework's release tags at most about once a day for this clone, records the answer for
      every session's start, and asks nothing of the agent; the step continues whatever it
      exits. It runs once and is never re-issued: its 11 is a held release, not a wait's
-     timeout. Its exit status is no row of the table.
+     timeout. Its exit status is no row of the table. When it exits 10, run
+     `python scripts/framework_update_issue.py file` once from the project root; it files or
+     finds the release's update issue, and the step continues whatever that exits too.
 
 **Step 4 — Your working tree is clean**
    `git status --porcelain` in your own tree (`git -C <your worktree>` if you have one), then

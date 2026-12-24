@@ -1,0 +1,59 @@
+# mutant 2r (wave 2): file runs without the lock file
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..49a984b 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1413,7 +1413,7 @@ def labels_step(*, project: Project) -> Outcome:
+ 
+ def _command_file(*, arguments: argparse.Namespace, project: Project) -> Outcome:
+     files = project.result_files()
+-    return under_lock(files=files, step=lambda: file_step(project=project, files=files))
++    return file_step(project=project, files=files)
+ 
+ 
+ def _command_take(*, arguments: argparse.Namespace, project: Project) -> Outcome:
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_busy_lock_does_nothing or test_records_are_check_records
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_busy_lock_does_nothing or test_records_are_check_records
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [5 items]
+
+.F.FF                                                                    [100%]
+================================== FAILURES ===================================
+________________ test_records_are_check_records[file-creates] _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:3184: in test_records_are_check_records
+    assert not result_writes[0].lock_free, "the record was written while the lock file was free"
+E   AssertionError: the record was written while the lock file was free
+E   assert not True
+E    +  where True = RecordWrite(path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-869/popen-gw0/test_records_ar...state": "in-progress",\n  "tag": "v2026.01.07",\n  "issue": 21,\n  "waiting_for_approval": false\n}\n', lock_free=True).lock_free
+_________________ test_records_are_check_records[file-skips] __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:3184: in test_records_are_check_records
+    assert not result_writes[0].lock_free, "the record was written while the lock file was free"
+E   AssertionError: the record was written while the lock file was free
+E   assert not True
+E    +  where True = RecordWrite(path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-869/popen-gw0/test_records_ar...work-update.json'), data=b'{\n  "state": "held",\n  "tag": "v2026.01.07",\n  "reason": "skipped"\n}\n', lock_free=True).lock_free
+_________________________ test_busy_lock_does_nothing _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:3219: in test_busy_lock_does_nothing
+    assert_outcome(outcome=outcome, code=EXIT_BUSY, line=LINE_BUSY)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1248: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 12: in-progress v2026.01.07: issue #12 (found)
+E     
+E   assert 0 == 12
+E    +  where 0 = Outcome(code=0, out='in-progress v2026.01.07: issue #12 (found)\n', err='').code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[file-creates]
+FAILED src/payload/test/test_framework_update_issue.py::test_records_are_check_records[file-skips]
+FAILED src/payload/test/test_framework_update_issue.py::test_busy_lock_does_nothing
+======================== 3 failed, 2 passed in 17.40s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

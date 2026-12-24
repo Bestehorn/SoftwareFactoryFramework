@@ -1,0 +1,46 @@
+# mutant 2p (wave 2): the takeover pushes the trunk tip even when the read tip carries its own commit
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..167ef4f 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1350,7 +1350,7 @@ class Taking:
+         if result.returncode == ANCESTOR_YES:
+             return tip
+         if result.returncode == ANCESTOR_NO:
+-            return read_tip
++            return tip
+         raise GitStepError(message=f"{STEP_ANCESTRY} exited {result.returncode}: {result.errors}")
+ 
+     def _pushed(self, *, remote: str, branch: str, commit: str, read_tip: Optional[str]) -> bool:
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_take_over_dead_holder_branch_by_lease
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_take_over_dead_holder_branch_by_lease
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [3 items]
+
+.F.                                                                      [100%]
+================================== FAILURES ===================================
+__ test_take_over_dead_holder_branch_by_lease[read-tip-a-commit-of-its-own] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2021: in test_take_over_dead_holder_branch_by_lease
+    assert_outcome(outcome=outcome, code=EXIT_DONE, line=taken_over)
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1248: in assert_outcome
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 16, expected 0: not taken #12: the push of framework-update-v2026.01.07 was refused or failed; the claim is released
+E     WARNING  framework_update_issue:framework_update_issue.py:1372 git push of framework-update-v2026.01.07 exited 0 with the flag '+': 
+E     
+E   assert 16 == 0
+E    +  where 16 = Outcome(code=16, out='not taken #12: the push of framework-update-v2026.01.07 was refused or failed; the claim is rele...k_update_issue:framework_update_issue.py:1372 git push of framework-update-v2026.01.07 exited 0 with the flag '+': \n").code
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m framework_update_issue:framework_update_issue.py:1372 git push of framework-update-v2026.01.07 exited 0 with the flag '+':
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[read-tip-a-commit-of-its-own]
+======================== 1 failed, 2 passed in 19.03s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

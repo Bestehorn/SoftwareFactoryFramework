@@ -1,0 +1,194 @@
+# tasks: T-3.1 (wave 3 red; T-3.2 and T-3.3 are written green and run in CI)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [20 items]
+
+FFFFFFFFFF..FFFFFFFF                                                     [100%]
+================================== FAILURES ===================================
+_ test_every_caller_runs_file_after_the_check[clients/claude/commands/continue-work.md Then re-establish your place from disk, step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/claude/commands/continue-work.md Then re-establish your place from disk, step 2 does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+_ test_every_caller_runs_file_after_the_check[clients/claude/agents/issue-work-orchestrator.md Remote Sync] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/claude/agents/issue-work-orchestrator.md Remote Sync does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+_ test_every_caller_runs_file_after_the_check[clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2 does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+_ test_every_caller_runs_file_after_the_check[clients/kiro/agents/issue-work-orchestrator.md Remote Sync] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/kiro/agents/issue-work-orchestrator.md Remote Sync does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+_ test_every_caller_runs_file_after_the_check[clients/claude/commands/close-session.md Step 3] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/claude/commands/close-session.md Step 3 does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+_ test_filing_texts_name_framework_release[prompts/setup-kiro.txt the provenance lines of steering issue-filing-discipline.md] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:568: in test_filing_texts_name_framework_release
+    assert not gaps, f"AC-1.6: {filing_text.where} does not list {FRAMEWORK_RELEASE!r} as D1 states:\n" + "\n".join(
+E   AssertionError: AC-1.6: prompts/setup-kiro.txt the provenance lines of steering issue-filing-discipline.md does not list 'framework-release' as D1 states:
+E     its `Origin:` line does not name 'framework-release'
+E     no sentence holds ('framework-release', 'scripts/framework_update_issue.py', 'nothing else writes it')
+E   assert not ["its `Origin:` line does not name 'framework-release'", "no sentence holds ('framework-release', 'scripts/framework_update_issue.py', 'nothing else writes it')"]
+_ test_every_caller_runs_file_after_the_check[clients/kiro/prompts/close-session.md Step 3] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/kiro/prompts/close-session.md Step 3 does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+_ test_filing_texts_name_framework_release[clients/claude/docs/issue-draft-template.md the draft template] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:568: in test_filing_texts_name_framework_release
+    assert not gaps, f"AC-1.6: {filing_text.where} does not list {FRAMEWORK_RELEASE!r} as D1 states:\n" + "\n".join(
+E   AssertionError: AC-1.6: clients/claude/docs/issue-draft-template.md the draft template does not list 'framework-release' as D1 states:
+E     its `Origin:` line does not name 'framework-release'
+E     its `Origin:` line does not name 'update steps'
+E   assert not ["its `Origin:` line does not name 'framework-release'", "its `Origin:` line does not name 'update steps'"]
+_ test_filing_texts_name_framework_release[clients/kiro/agents/issue-intake-agent.json (its 'prompt' member) the intake's draft template] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:568: in test_filing_texts_name_framework_release
+    assert not gaps, f"AC-1.6: {filing_text.where} does not list {FRAMEWORK_RELEASE!r} as D1 states:\n" + "\n".join(
+E   AssertionError: AC-1.6: clients/kiro/agents/issue-intake-agent.json (its 'prompt' member) the intake's draft template does not list 'framework-release' as D1 states:
+E     its `Origin:` line does not name 'framework-release'
+E     its `Origin:` line does not name 'update steps'
+E   assert not ["its `Origin:` line does not name 'framework-release'", "its `Origin:` line does not name 'update steps'"]
+_ test_filing_texts_name_framework_release[clients/claude/rules/issue-filing-discipline.md Filing mechanics] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:568: in test_filing_texts_name_framework_release
+    assert not gaps, f"AC-1.6: {filing_text.where} does not list {FRAMEWORK_RELEASE!r} as D1 states:\n" + "\n".join(
+E   AssertionError: AC-1.6: clients/claude/rules/issue-filing-discipline.md Filing mechanics does not list 'framework-release' as D1 states:
+E     its `Origin:` line does not name 'framework-release'
+E     no sentence holds ('framework-release', 'scripts/framework_update_issue.py', 'nothing else writes it')
+E   assert not ["its `Origin:` line does not name 'framework-release'", "no sentence holds ('framework-release', 'scripts/framework_update_issue.py', 'nothing else writes it')"]
+_ test_select_takes_update_issue_first[clients/claude/agents/issue-work-orchestrator.md ## SELECT] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:660: in test_select_takes_update_issue_first
+    assert not gaps, (
+E   AssertionError: AC-5.1: clients/claude/agents/issue-work-orchestrator.md ## SELECT does not take the update issue before `**Returned work first.**` as D10 states:
+E     does not name 'lowest-numbered open issue labelled `framework-update` of its tag'
+E     does not name 'framework-update-awaiting-approval'
+E     does not name 'scripts/framework_update_issue.py take <N> --run-id'
+E     does not name 'steps 1 to 4 never claim an issue labelled `framework-update`'
+E     does not name 'claim-check exit 3'
+E   assert not ["does not name 'lowest-numbered open issue labelled `framework-update` of its tag'", "does not name 'framework-update... "does not name 'steps 1 to 4 never claim an issue labelled `framework-update`'", "does not name 'claim-check exit 3'"]
+___________________ test_update_merge_runs_hold_check_first ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:611: in test_update_merge_runs_hold_check_first
+    assert not gaps, f"AC-4.2: {UPDATE_PROMPT} step 8 does not hold the merge as D7 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-4.2: prompts/update.txt step 8 does not hold the merge as D7 states:
+E     does not name 'python scripts/framework_update_issue.py hold-check'
+E     no sentence holds ('python scripts/framework_update_issue.py hold-check', 'merge only when it exits 0 or 13')
+E   assert not ["does not name 'python scripts/framework_update_issue.py hold-check'", "no sentence holds ('python scripts/framework_update_issue.py hold-check', 'merge only when it exits 0 or 13')"]
+_ test_select_takes_update_issue_first[clients/kiro/agents/issue-work-orchestrator.md ## SELECT] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:660: in test_select_takes_update_issue_first
+    assert not gaps, (
+E   AssertionError: AC-5.1: clients/kiro/agents/issue-work-orchestrator.md ## SELECT does not take the update issue before `**Returned work first.**` as D10 states:
+E     does not name 'lowest-numbered open issue labelled `framework-update` of its tag'
+E     does not name 'framework-update-awaiting-approval'
+E     does not name 'scripts/framework_update_issue.py take <N> --run-id'
+E     does not name 'steps 1 to 4 never claim an issue labelled `framework-update`'
+E     does not name 'claim-check exit 3'
+E   assert not ["does not name 'lowest-numbered open issue labelled `framework-update` of its tag'", "does not name 'framework-update... "does not name 'steps 1 to 4 never claim an issue labelled `framework-update`'", "does not name 'claim-check exit 3'"]
+_____ test_setup_copies_script_and_runs_labels[prompts/setup-claude.txt] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:743: in test_setup_copies_script_and_runs_labels
+    assert not gaps, f"AC-9.1: {setup.where} does not install the update steps as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-9.1: prompts/setup-claude.txt does not install the update steps as D11 states:
+E     Part 5.3 does not name 'src/payload/scripts/framework_update_issue.py'
+E     Part 5.3 does not name 'python scripts/framework_update_issue.py labels'
+E     Part 5.3: no sentence holds ('real token', 'python scripts/framework_update_issue.py labels')
+E     Part 5.3: no sentence names 'issue list' with 'GitHub'
+E     Part 5.3: no sentence names 'list-prs' with 'GitHub'
+E     Part 5.3: no sentence names 'label create' with 'GitHub'
+E     Part 5.3: no sentence names 'mr list' with 'GitLab'
+E     Part 11 Verification checklist, Framework update check does not name 'scripts/framework_update_issue.py'
+E     Shipped Python does not name 'scripts/framework_update_issue.py'
+E   assert not ["Part 5.3 does not name 'src/payload/scripts/framework_update_issue.py'", "Part 5.3 does not name 'python scripts/fra...Part 5.3: no sentence names 'list-prs' with 'GitHub'", "Part 5.3: no sentence names 'label create' with 'GitHub'", ...]
+______ test_setup_copies_script_and_runs_labels[prompts/setup-kiro.txt] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:743: in test_setup_copies_script_and_runs_labels
+    assert not gaps, f"AC-9.1: {setup.where} does not install the update steps as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-9.1: prompts/setup-kiro.txt does not install the update steps as D11 states:
+E     Part 6.2 does not name 'src/payload/scripts/framework_update_issue.py'
+E     Part 6.2 does not name 'python scripts/framework_update_issue.py labels'
+E     Part 6.2: no sentence holds ('real token', 'python scripts/framework_update_issue.py labels')
+E     Part 6.2: no sentence names 'issue list' with 'GitHub'
+E     Part 6.2: no sentence names 'list-prs' with 'GitHub'
+E     Part 6.2: no sentence names 'label create' with 'GitHub'
+E     Part 6.2: no sentence names 'mr list' with 'GitLab'
+E     PART 13 Verification checklist, Framework update check does not name 'scripts/framework_update_issue.py'
+E     Shipped Python does not name 'scripts/framework_update_issue.py'
+E   assert not ["Part 6.2 does not name 'src/payload/scripts/framework_update_issue.py'", "Part 6.2 does not name 'python scripts/fra...Part 6.2: no sentence names 'list-prs' with 'GitHub'", "Part 6.2: no sentence names 'label create' with 'GitHub'", ...]
+____ test_docs_name_the_script[docs/framework-update-check.md ## Writers] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:804: in test_docs_name_the_script
+    assert not gaps, f"AC-9.2: {doc.where} does not name {ISSUE_SCRIPT!r} as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-9.2: docs/framework-update-check.md ## Writers does not name 'scripts/framework_update_issue.py' as D11 states:
+E     no sentence holds ('the update steps', 'in-progress', 'skipped', 'hold', 'scripts/framework_update_issue.py')
+E   assert not ["no sentence holds ('the update steps', 'in-progress', 'skipped', 'hold', 'scripts/framework_update_issue.py')"]
+_______ test_docs_name_the_script[docs/forLLMConsumption.md ## Layout] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:804: in test_docs_name_the_script
+    assert not gaps, f"AC-9.2: {doc.where} does not name {ISSUE_SCRIPT!r} as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-9.2: docs/forLLMConsumption.md ## Layout does not name 'scripts/framework_update_issue.py' as D11 states:
+E     no bullet names all of ('src/payload/scripts/framework_update_check.py', 'src/payload/scripts/framework_update_issue.py')
+E   assert not ["no bullet names all of ('src/payload/scripts/framework_update_check.py', 'src/payload/scripts/framework_update_issue.py')"]
+_ test_docs_name_the_script[src/payload/scripts/framework_update_check.py (the module docstring) Writers:] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_update_issue_texts.py:804: in test_docs_name_the_script
+    assert not gaps, f"AC-9.2: {doc.where} does not name {ISSUE_SCRIPT!r} as D11 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-9.2: src/payload/scripts/framework_update_check.py (the module docstring) Writers: does not name 'scripts/framework_update_issue.py' as D11 states:
+E     no sentence holds ('the update steps', 'in-progress', 'skipped', 'hold', 'scripts/framework_update_issue.py')
+E   assert not ["no sentence holds ('the update steps', 'in-progress', 'skipped', 'hold', 'scripts/framework_update_issue.py')"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/claude/commands/continue-work.md Then re-establish your place from disk, step 2]
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/claude/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2]
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/kiro/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/claude/commands/close-session.md Step 3]
+FAILED test/test_framework_update_issue_texts.py::test_filing_texts_name_framework_release[prompts/setup-kiro.txt the provenance lines of steering issue-filing-discipline.md]
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/kiro/prompts/close-session.md Step 3]
+FAILED test/test_framework_update_issue_texts.py::test_filing_texts_name_framework_release[clients/claude/docs/issue-draft-template.md the draft template]
+FAILED test/test_framework_update_issue_texts.py::test_filing_texts_name_framework_release[clients/kiro/agents/issue-intake-agent.json (its 'prompt' member) the intake's draft template]
+FAILED test/test_framework_update_issue_texts.py::test_filing_texts_name_framework_release[clients/claude/rules/issue-filing-discipline.md Filing mechanics]
+FAILED test/test_framework_update_issue_texts.py::test_select_takes_update_issue_first[clients/claude/agents/issue-work-orchestrator.md ## SELECT]
+FAILED test/test_framework_update_issue_texts.py::test_update_merge_runs_hold_check_first
+FAILED test/test_framework_update_issue_texts.py::test_select_takes_update_issue_first[clients/kiro/agents/issue-work-orchestrator.md ## SELECT]
+FAILED test/test_framework_update_issue_texts.py::test_setup_copies_script_and_runs_labels[prompts/setup-claude.txt]
+FAILED test/test_framework_update_issue_texts.py::test_setup_copies_script_and_runs_labels[prompts/setup-kiro.txt]
+FAILED test/test_framework_update_issue_texts.py::test_docs_name_the_script[docs/framework-update-check.md ## Writers]
+FAILED test/test_framework_update_issue_texts.py::test_docs_name_the_script[docs/forLLMConsumption.md ## Layout]
+FAILED test/test_framework_update_issue_texts.py::test_docs_name_the_script[src/payload/scripts/framework_update_check.py (the module docstring) Writers:]
+======================== 18 failed, 2 passed in 3.76s =========================
+exit=1

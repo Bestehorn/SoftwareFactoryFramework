@@ -1,0 +1,123 @@
+# tasks: verify-rework-1 (DL-024 reconcile re-list, security verify C1, test-architect verify C1) - red
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k lists_again or unlisted or refspec_like
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [8 items]
+
+FFFFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+____ test_reconcile_lists_again_until_own_issue_is_listed[own-21-hidden-1] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1868: in test_reconcile_lists_again_until_own_issue_is_listed
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1312: in install_clock
+    require(module=script, names=(NAME_NOW, NAME_PAUSE))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:824: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_0 defines no _now (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_0' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-93\\src\\payload\\scripts\\framework_update_issue.py'>, '_now')
+____ test_reconcile_lists_again_until_own_issue_is_listed[own-5-hidden-1] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1868: in test_reconcile_lists_again_until_own_issue_is_listed
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1312: in install_clock
+    require(module=script, names=(NAME_NOW, NAME_PAUSE))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:824: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_0 defines no _now (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_0' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-93\\src\\payload\\scripts\\framework_update_issue.py'>, '_now')
+____ test_reconcile_lists_again_until_own_issue_is_listed[own-21-hidden-3] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1868: in test_reconcile_lists_again_until_own_issue_is_listed
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1312: in install_clock
+    require(module=script, names=(NAME_NOW, NAME_PAUSE))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:824: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_1 defines no _now (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_1' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-93\\src\\payload\\scripts\\framework_update_issue.py'>, '_now')
+____ test_reconcile_lists_again_until_own_issue_is_listed[own-5-hidden-3] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1868: in test_reconcile_lists_again_until_own_issue_is_listed
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1312: in install_clock
+    require(module=script, names=(NAME_NOW, NAME_PAUSE))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:824: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_1 defines no _now (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_1' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-93\\src\\payload\\scripts\\framework_update_issue.py'>, '_now')
+______________ test_unlisted_own_issue_fails_after_the_deadline _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1903: in test_unlisted_own_issue_fails_after_the_deadline
+    clock = install_clock(script=script, monkeypatch=monkeypatch)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1312: in install_clock
+    require(module=script, names=(NAME_NOW, NAME_PAUSE))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:824: in require
+    assert hasattr(module, name), f"{module.__name__} defines no {name} (design D2)"
+E   AssertionError: framework_update_issue_under_test_2 defines no _now (design D2)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_issue_under_test_2' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-93\\src\\payload\\scripts\\framework_update_issue.py'>, '_now')
+_ test_refspec_like_delivery_names_are_refused_before_the_fetch[trunk-forced-refspec] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1967: in test_refspec_like_delivery_names_are_refused_before_the_fetch
+    assert written.returncode != GIT_SUCCESS, f"the fetch of {value!r} wrote {REFSPEC_REF}"
+E   AssertionError: the fetch of '+main:refs/heads/written-by-the-trunk-value' wrote refs/heads/written-by-the-trunk-value
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', 'show-ref', '--verify', '--quiet', 'refs/heads/written-by-the-trunk-value'], returncode=0, stdout='', stderr='').returncode
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_issue:framework_update_issue.py:1477 delivery.trunk: '+main:refs/heads/written-by-the-trunk-value' cannot name a ref: it holds whitespace, a control character, one of * : ? [ \ ^ ~, or one of .. @{
+_ test_refspec_like_delivery_names_are_refused_before_the_fetch[trunk-refspec] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1967: in test_refspec_like_delivery_names_are_refused_before_the_fetch
+    assert written.returncode != GIT_SUCCESS, f"the fetch of {value!r} wrote {REFSPEC_REF}"
+E   AssertionError: the fetch of 'main:refs/heads/written-by-the-trunk-value' wrote refs/heads/written-by-the-trunk-value
+E   assert 0 != 0
+E    +  where 0 = CompletedProcess(args=['git', 'show-ref', '--verify', '--quiet', 'refs/heads/written-by-the-trunk-value'], returncode=0, stdout='', stderr='').returncode
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_issue:framework_update_issue.py:1477 delivery.trunk: 'main:refs/heads/written-by-the-trunk-value' cannot name a ref: it holds whitespace, a control character, one of * : ? [ \ ^ ~, or one of .. @{
+_ test_refspec_like_delivery_names_are_refused_before_the_fetch[remote-plus] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_framework_update_issue.py:1965: in test_refspec_like_delivery_names_are_refused_before_the_fetch
+    assert key in outcome.err, f"standard error does not name {key}: {outcome.err}"
+E   AssertionError: standard error does not name delivery.remote: ERROR    framework_update_issue:framework_update_issue.py:1477 git fetch of the trunk exited 128: fatal: '+origin' does not appear to be a git repository fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
+E     
+E   assert 'delivery.remote' in "ERROR    framework_update_issue:framework_update_issue.py:1477 git fetch of the trunk exited 128: fatal: '+origin' do...ould not read from remote repository. Please make sure you have the correct access rights and the repository exists.\n"
+E    +  where "ERROR    framework_update_issue:framework_update_issue.py:1477 git fetch of the trunk exited 128: fatal: '+origin' do...ould not read from remote repository. Please make sure you have the correct access rights and the repository exists.\n" = Outcome(code=1, out='', err="ERROR    framework_update_issue:framework_update_issue.py:1477 git fetch of the trunk exi...uld not read from remote repository. Please make sure you have the correct access rights and the repository exists.\n").err
+------------------------------ Captured log call ------------------------------
+[1m[31mERROR   [0m framework_update_issue:framework_update_issue.py:1477 git fetch of the trunk exited 128: fatal: '+origin' does not appear to be a git repository fatal: Could not read from remote repository. Please make sure you have the correct access rights and the repository exists.
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_lists_again_until_own_issue_is_listed[own-21-hidden-1]
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_lists_again_until_own_issue_is_listed[own-5-hidden-1]
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_lists_again_until_own_issue_is_listed[own-21-hidden-3]
+FAILED src/payload/test/test_framework_update_issue.py::test_reconcile_lists_again_until_own_issue_is_listed[own-5-hidden-3]
+FAILED src/payload/test/test_framework_update_issue.py::test_unlisted_own_issue_fails_after_the_deadline
+FAILED src/payload/test/test_framework_update_issue.py::test_refspec_like_delivery_names_are_refused_before_the_fetch[trunk-forced-refspec]
+FAILED src/payload/test/test_framework_update_issue.py::test_refspec_like_delivery_names_are_refused_before_the_fetch[trunk-refspec]
+FAILED src/payload/test/test_framework_update_issue.py::test_refspec_like_delivery_names_are_refused_before_the_fetch[remote-plus]
+============================= 8 failed in 20.67s ==============================
+exit=1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [20 items]
+
+....................                                                     [100%]
+============================= 20 passed in 3.84s ==============================
+exit=0

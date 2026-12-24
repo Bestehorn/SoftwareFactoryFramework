@@ -1,0 +1,65 @@
+# mutant 2a (wave 2): take pushes without any --force-with-lease
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index 756cb5a..6bc81bd 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1361,7 +1361,7 @@ class Taking:
+         refspec = REFSPEC_FORMAT.format(source=commit, destination=ref)
+         step = STEP_PUSH.format(branch=branch)
+         try:
+-            result = self.project.git.run(arguments=[PUSH, PORCELAIN, lease, remote, refspec], step=step)
++            result = self.project.git.run(arguments=[PUSH, PORCELAIN, remote, refspec], step=step)
+         except GitStepError as error:
+             logger.warning("%s", error.message)
+             return False
+
+## targeted: scripts/run_tests.py src/payload/test/test_framework_update_issue.py -k test_take_pushes_with_empty_lease or test_take_over_dead_holder_branch_by_lease
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_issue.py -k test_take_pushes_with_empty_lease or test_take_over_dead_holder_branch_by_lease
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [4 items]
+
+FFFF                                                                     [100%]
+================================== FAILURES ===================================
+______________________ test_take_pushes_with_empty_lease ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:1809: in test_take_pushes_with_empty_lease
+    assert EMPTY_LEASE in pushes[0], pushes[0]
+E   AssertionError: ['git', 'push', '--porcelain', 'origin', '9e36df2bbe1e6ee1c621a05c1a33fae0234b6889:refs/heads/framework-update-v2026.01.07']
+E   assert '--force-with-lease=refs/heads/framework-update-v2026.01.07:' in ['git', 'push', '--porcelain', 'origin', '9e36df2bbe1e6ee1c621a05c1a33fae0234b6889:refs/heads/framework-update-v2026.01.07']
+__ test_take_over_dead_holder_branch_by_lease[read-tip-a-commit-of-its-own] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2011: in test_take_over_dead_holder_branch_by_lease
+    assert pushes and all(lease_on(tip=read_tip) in push for push in pushes), pushes
+E   AssertionError: [['git', 'push', '--porcelain', 'origin', 'c319380e78ec794140411bd2a812cb69f6f23fb8:refs/heads/framework-update-v2026.01.07']]
+E   assert ([['git', 'push', '--porcelain', 'origin', 'c319380e78ec794140411bd2a812cb69f6f23fb8:refs/heads/framework-update-v2026.01.07']] and False)
+E    +  where False = all(<generator object test_take_over_dead_holder_branch_by_lease.<locals>.<genexpr> at 0x0000021D13D6A7A0>)
+_ test_take_over_dead_holder_branch_by_lease[read-tip-an-ancestor-of-the-trunk-tip] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2011: in test_take_over_dead_holder_branch_by_lease
+    assert pushes and all(lease_on(tip=read_tip) in push for push in pushes), pushes
+E   AssertionError: [['git', 'push', '--porcelain', 'origin', '872c549ba6e44316f9ca3d71d37e7a60ae49b2bd:refs/heads/framework-update-v2026.01.07']]
+E   assert ([['git', 'push', '--porcelain', 'origin', '872c549ba6e44316f9ca3d71d37e7a60ae49b2bd:refs/heads/framework-update-v2026.01.07']] and False)
+E    +  where False = all(<generator object test_take_over_dead_holder_branch_by_lease.<locals>.<genexpr> at 0x0000027B4B21DC60>)
+___ test_take_over_dead_holder_branch_by_lease[branch-moved-after-the-read] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_framework_update_issue.py:2011: in test_take_over_dead_holder_branch_by_lease
+    assert pushes and all(lease_on(tip=read_tip) in push for push in pushes), pushes
+E   AssertionError: [['git', 'push', '--porcelain', 'origin', '7c3cef34ab9cc8baba4e9b393d4fb98204eef53b:refs/heads/framework-update-v2026.01.07']]
+E   assert ([['git', 'push', '--porcelain', 'origin', '7c3cef34ab9cc8baba4e9b393d4fb98204eef53b:refs/heads/framework-update-v2026.01.07']] and False)
+E    +  where False = all(<generator object test_take_over_dead_holder_branch_by_lease.<locals>.<genexpr> at 0x0000021D13D7F4C0>)
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m framework_update_issue:framework_update_issue.py:1372 git push of framework-update-v2026.01.07 exited 1 with the flag '!': error: failed to push some refs to 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-852/popen-gw1/test_take_over_dead_holder_bra1/remote.git' hint: Updates were rejected because the remote contains work that you do not hint: have locally. This is usually caused by another repository pushing to hint: the same ref. If you want to integrate the remote changes, use hint: 'git pull' before pushing again. hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_issue.py::test_take_pushes_with_empty_lease
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[read-tip-a-commit-of-its-own]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[read-tip-an-ancestor-of-the-trunk-tip]
+FAILED src/payload/test/test_framework_update_issue.py::test_take_over_dead_holder_branch_by_lease[branch-moved-after-the-read]
+============================= 4 failed in 30.19s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

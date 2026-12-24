@@ -56,13 +56,13 @@ THE CALL CONTRACT
   tag is a release tag, vYYYY.MM.DD or vYYYY.MM.DD.N on a calendar date. A file of any other shape is no record, and
   the check lists again.
 
-  Writers: the check writes current, available and held cooldown; the update steps write in-progress and held skipped
-  or hold. Every writer replaces the file atomically while it holds the lock file. The check keeps a record of the
-  update steps while the newest tag is the tag it names and is newer than the calling working tree's installed tag.
-  From a working tree whose installed tag is not older than the record's tag, a throttled call, and a listing whose
-  newest tag is the record's own, answer current, and such a listing replaces the record with current; #93 owns
-  keeping its record until the update lands. The check writes the result file before the stamp, so a failure between
-  them leaves a stale stamp and the next call lists again.
+  Writers: the check writes current, available and held cooldown; the update steps, scripts/framework_update_issue.py,
+  write in-progress and held skipped or hold. Every writer replaces the file atomically while it holds the lock file.
+  The check keeps a record of the update steps while the newest tag is the tag it names and is newer than the calling
+  working tree's installed tag. From a working tree whose installed tag is not older than the record's tag, a
+  throttled call, and a listing whose newest tag is the record's own, answer current, and such a listing replaces the
+  record with current; #93 owns keeping its record until the update lands. The check writes the result file before
+  the stamp, so a failure between them leaves a stale stamp and the next call lists again.
 
   Cadence: a caller may run the check as often as it likes. While the stamp is younger than
   update.check_interval_hours hours plus this host's fixed offset of less than an hour, it answers from the record,
@@ -306,6 +306,16 @@ def _greatest(*, tags: Sequence[str]) -> str:
     return max(tags, key=lambda tag: _required_key(tag=tag))
 
 
+def marker_text_tag(*, text: str) -> str:
+    """The release tag in the third field of the first line of a marker's `text`; "" when that field holds no release
+    tag."""
+    lines = text.splitlines()
+    fields = lines[0].split() if lines else []
+    if len(fields) <= MARKER_TAG_FIELD or release_tag_key(tag=fields[MARKER_TAG_FIELD]) is None:
+        return ""
+    return fields[MARKER_TAG_FIELD]
+
+
 def _marker_tag(*, root: Path, relative: Path) -> str:
     """The release tag in the third field of the first line of the marker `root/relative`; "" when the file does not
     exist or that field holds no release tag."""
@@ -316,11 +326,7 @@ def _marker_tag(*, root: Path, relative: Path) -> str:
         data = path.read_bytes()
     except OSError as error:
         raise UpdateCheckError(message=f"{relative.as_posix()}: cannot be read: {_reason(error=error)}") from None
-    lines = data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).splitlines()
-    fields = lines[0].split() if lines else []
-    if len(fields) <= MARKER_TAG_FIELD or release_tag_key(tag=fields[MARKER_TAG_FIELD]) is None:
-        return ""
-    return fields[MARKER_TAG_FIELD]
+    return marker_text_tag(text=data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS))
 
 
 def installed_tag(*, root: Path) -> str:
@@ -329,14 +335,21 @@ def installed_tag(*, root: Path) -> str:
     return _greatest(tags=found) if found else ""
 
 
-def newest_tag(*, listing: bytes) -> str:
-    """The greatest release tag among the `<oid> TAB refs/tags/<name>` lines of `git ls-remote`'s output; every other
-    line and name is ignored. A listing with no release tag raises."""
+def release_tags(*, listing: bytes) -> List[str]:
+    """The release tags of the `<oid> TAB refs/tags/<name>` lines of `git ls-remote`'s output, in listing order; every
+    other line and name is left out."""
     names: List[str] = []
     for line in listing.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).splitlines():
         _, separator, ref = line.partition(LISTING_FIELD_SEPARATOR)
         if separator and ref.startswith(TAGS_PREFIX) and release_tag_key(tag=ref[len(TAGS_PREFIX) :]) is not None:
             names.append(ref[len(TAGS_PREFIX) :])
+    return names
+
+
+def newest_tag(*, listing: bytes) -> str:
+    """The greatest of the listing's `release_tags`; every other line and name is ignored. A listing with no release
+    tag raises."""
+    names = release_tags(listing=listing)
     if not names:
         raise UpdateCheckError(message=MESSAGE_NO_RELEASE_TAG)
     return _greatest(tags=names)
@@ -459,7 +472,8 @@ def read_record(*, path: Path) -> Optional[Dict[str, object]]:
     return _valid_record(document=document)
 
 
-def _record_bytes(*, record: Dict[str, object]) -> bytes:
+def record_bytes(*, record: Dict[str, object]) -> bytes:
+    """The result file's bytes for `record`: JSON with an indent of `JSON_INDENT` and a closing LF (design D3)."""
     return (json.dumps(obj=record, indent=JSON_INDENT) + LINE_END).encode(encoding=TEXT_ENCODING)
 
 
@@ -590,7 +604,7 @@ class _Clone:
         self.lock = common / LOCK_FILENAME
 
 
-def _listing_env() -> Dict[str, str]:
+def listing_env() -> Dict[str, str]:
     """`framework_settings.isolated_git_env()` without an askpass program and with the terminal prompt off: a mapping
     for the one child, never a shell variable."""
     inherited = framework_settings.isolated_git_env()
@@ -606,7 +620,7 @@ def _run_listing(*, argv: List[str], root: Path, output: IO[bytes], errors: IO[b
         completed = subprocess.run(  # nosec B603  # git with a fixed argv, the URL one element of it, no shell
             args=argv,
             cwd=str(root),
-            env=_listing_env(),
+            env=listing_env(),
             stdin=subprocess.DEVNULL,
             stdout=output,
             stderr=errors,
@@ -691,13 +705,15 @@ def _listed_answer(*, clone: _Clone, url: str, now: datetime, minimum_age_days: 
         today=_utc_date(now=now),
     )
     if decided is not None:
-        framework_settings.write_atomically(path=clone.result, data=_record_bytes(record=decided), name=RESULT_FILENAME)
+        framework_settings.write_atomically(path=clone.result, data=record_bytes(record=decided), name=RESULT_FILENAME)
     stamp = f"{_stamp_text(moment=now)}{LINE_END}".encode(encoding=TEXT_ENCODING)
     framework_settings.write_atomically(path=clone.stamp, data=stamp, name=STAMP_FILENAME)
     return _shown(decided=decided, record=record), SOURCE_LISTED
 
 
-def _open_lock(*, path: Path) -> int:
+def open_lock(*, path: Path) -> int:
+    """A read-write descriptor of the lock file at `path`, created where none was; the caller locks it with
+    `suite_semaphore.try_lock` and closes it. A file it cannot open raises naming the file."""
     try:
         return os.open(path=str(path), flags=os.O_RDWR | os.O_CREAT, mode=LOCK_FILE_MODE)
     except OSError as error:
@@ -709,7 +725,7 @@ def _answer_under_lock(
 ) -> Optional[_Answer]:
     """Design D2 steps 7 to 9: one non-blocking attempt on the lock file (None: another check holds it), the stamp
     judged again, then the listing; the lock is released before the call returns."""
-    descriptor = _open_lock(path=clone.lock)
+    descriptor = open_lock(path=clone.lock)
     try:
         if not suite_semaphore.try_lock(fd=descriptor):
             return None
@@ -740,6 +756,19 @@ def _integer_setting(*, settings: framework_settings.Settings, key: str) -> int:
     return value
 
 
+def url_refusals(*, url: str) -> List[str]:
+    """Design D5's URL rules: an option-like start, the transport form and user information, each refusal's message in
+    that order, naming the key and never the URL; nothing for a URL none of them refuses."""
+    problems: List[str] = []
+    if url.startswith(OPTION_PREFIX):
+        problems.append(MESSAGE_OPTION_URL)
+    if TRANSPORT_SEPARATOR in url:
+        problems.append(MESSAGE_TRANSPORT_URL)
+    if strip_user_information(url=url) != url:
+        problems.append(MESSAGE_USER_INFORMATION_URL)
+    return problems
+
+
 def _refusals(*, url: str, interval_hours: int, minimum_age_days: int) -> List[str]:
     """Design D2 step 4 and D5: each refused setting, naming its key and never its value."""
     problems = [
@@ -750,12 +779,7 @@ def _refusals(*, url: str, interval_hours: int, minimum_age_days: int) -> List[s
         )
         if value < 0
     ]
-    if url.startswith(OPTION_PREFIX):
-        problems.append(MESSAGE_OPTION_URL)
-    if TRANSPORT_SEPARATOR in url:
-        problems.append(MESSAGE_TRANSPORT_URL)
-    if strip_user_information(url=url) != url:
-        problems.append(MESSAGE_USER_INFORMATION_URL)
+    problems.extend(url_refusals(url=url))
     return problems
 
 

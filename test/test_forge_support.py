@@ -8,15 +8,16 @@ invocation (D10); the teardown guard and the leftover sweep (D9); and the provis
 test credential's refusals, the token written only to the clone, the refusal of a repository created other than private
 and the stop of a run whose listing fails (D3 "The clone", D8, D9), and the workspace removal's retries. Only local git
 runs (``git init``, ``git worktree add``, ``git credential fill``, ``git remote add``, ``git config``), in checkouts
-under pytest's ``tmp_path``; the wrapper runner's ``subprocess.run`` is replaced by a recorder, and the teardown and
+under pytest's ``tmp_path``, and this interpreter, which ``_invoke_together`` starts in directories under it to write
+their path (issue #93 DL-019); the wrapper runner's ``subprocess.run`` is replaced by a recorder, and the teardown and
 the sweep are given ``RecordingWrapperRunner``, a ``WrapperRunner`` that records each argv and answers it from the
 test's script. A provision is also given ``ScriptedGitRunner``, a ``GitRunner`` that records each argv, hands ``init``
 and ``remote`` to real local git in the clone and answers the rest (``fetch``, ``checkout``, the seed's reads) from the
 script without a process. ``remove_tree`` meets stand-ins for the ``shutil`` and ``time`` of ``ephemeral.py``, which
 refuse a removal and note a pause without waiting. For issue #101 (D9 "Concurrency"), ``_invoke_together`` and
 ``SubprocessWrapperRunner.run_together`` meet ``_PopenRecorder``, a ``subprocess.Popen`` that records each start, wait,
-kill and answer in one timeline and starts no process. No test opens a connection or needs a test credential file
-(UB-1).
+kill and answer in one timeline and starts no process; so does ``_invoke_together`` given one working directory per
+process (issue #93 AC-10.1, DL-019). No test opens a connection or needs a test credential file (UB-1).
 
 ``ephemeral.py`` is loaded by path from inside each test body through ``_ephemeral``, never at import and never in a
 fixture, and nothing at this module's level names one of its symbols: this file collects whatever ``ephemeral.py``
@@ -34,6 +35,7 @@ from __future__ import annotations
 
 import builtins
 import importlib.util
+import inspect
 import io
 import json
 import logging
@@ -2069,3 +2071,112 @@ def test_run_together_starts_each_argument_list_as_run_does(tmp_path: Path, monk
     for call in recorder.calls:
         _assert_started_as_a_list(call=call, directory=directory)
     _assert_started_before_waiting(recorder=recorder)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Processes started together, each in its own working directory (issue #93 AC-10.1, DL-019)
+# ---------------------------------------------------------------------------------------------------------------------
+
+#: Issue #93 DL-019: the keyword of ``_invoke_together`` that gives each argv its own working directory.
+DIRECTORIES_PARAMETER = "directories"
+#: The working directory of the ``index``-th process started together, as each of two machines has its own clone.
+OWN_DIRECTORY_TEMPLATE = "machine {index}"
+#: What this interpreter runs to write its working directory, as the file system encodes it, and nothing else.
+WORKING_DIRECTORY_PROGRAM = "import os, sys; sys.stdout.buffer.write(os.fsencode(os.getcwd()))"
+ISOLATED_OPTION = "-I"
+PROGRAM_OPTION = "-c"
+PROCESS_EXIT_OK = 0
+#: How many processes the run without ``directories`` starts in its one ``directory``.
+SHARED_DIRECTORY_PROCESSES = 2
+
+
+def _assert_takes_directories(*, function: Callable[..., Any]) -> None:
+    """Issue #93 DL-019: ``function`` takes ``directories`` as a keyword-only parameter with a default, so a caller
+    that gives one ``directory`` for every argv, as ``run_together`` does, need not name it; fails the calling test on
+    this assertion while it does not."""
+    signature = inspect.signature(obj=function)
+    parameter = signature.parameters.get(DIRECTORIES_PARAMETER)
+    assert parameter is not None, f"_invoke_together{signature} takes no {DIRECTORIES_PARAMETER} (issue #93 DL-019)"
+    assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, (
+        f"_invoke_together{signature} takes {DIRECTORIES_PARAMETER} as {parameter.kind.description}, not keyword-only"
+    )
+    assert parameter.default is not inspect.Parameter.empty, (
+        f"_invoke_together{signature} has no default {DIRECTORIES_PARAMETER}: a caller of one directory must name it"
+    )
+
+
+def _own_directories(*, root: Path, count: int) -> List[Path]:
+    """``count`` working directories under ``root``, created, one per process started together."""
+    directories = [root / OWN_DIRECTORY_TEMPLATE.format(index=index) for index in range(count)]
+    for directory in directories:
+        directory.mkdir()
+    return directories
+
+
+def _assert_ran_in(*, answers: Sequence[Any], directories: Sequence[Path]) -> None:
+    """Each of ``answers``, the answer of a process of ``WORKING_DIRECTORY_PROGRAM``, exited 0 having written the
+    directory at its place in ``directories``."""
+    assert len(answers) == len(directories), f"{len(directories)} processes gave {len(answers)} answers"
+    for answer, directory in zip(answers, directories):
+        assert answer.returncode == PROCESS_EXIT_OK, f"a process exited {answer.returncode}: {answer.stderr!r}"
+        written = Path(os.fsdecode(filename=answer.stdout))
+        assert written.is_dir() and written.samefile(other_path=directory), (
+            f"the process started for {directory} ran in {written}"
+        )
+
+
+def test_processes_started_together_each_start_in_their_own_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Issue #93 AC-10.1 (DL-019): ``_invoke_together`` takes ``directories``, keyword-only with a default; given one
+    directory per argv, ``subprocess.Popen`` replaced by a recorder, it starts each argv as it starts one, as a list
+    with no shell, no ``env`` and no standard input, both streams captured as bytes, in that argv's own directory, and
+    every one before it waits for the first; each ``communicate`` is bounded by ``SUBPROCESS_TIMEOUT_SECONDS``, and
+    the answers come back in the argument order. Without ``directories``, one ``directory`` serves every argv, which
+    ``test_processes_started_together_all_start_before_any_is_waited_for`` keeps proving unchanged."""
+    forge = _ephemeral()
+    _require(module=forge, names=TOGETHER_SYMBOLS)
+    _assert_takes_directories(function=forge._invoke_together)
+    directories = _own_directories(root=tmp_path, count=len(TOGETHER_SCRIPTS))
+    recorder = _together_recorder(monkeypatch=monkeypatch, forge=forge, scripted=TOGETHER_SCRIPTS)
+
+    answers = list(
+        forge._invoke_together(
+            argv_lists=[list(argv) for argv, _ in TOGETHER_SCRIPTS], directory=None, directories=directories
+        )
+    )
+
+    expected = [(script.returncode, script.stdout, script.stderr) for _, script in TOGETHER_SCRIPTS]
+    answered = [(answer.returncode, answer.stdout, answer.stderr) for answer in answers]
+    assert answered == expected, f"_invoke_together answered {answered}, not the processes' answers in order"
+    assert len(recorder.calls) == len(TOGETHER_SCRIPTS), (
+        f"{len(TOGETHER_SCRIPTS)} argv lists started {len(recorder.calls)} processes"
+    )
+    assert sorted(recorder.started()) == list(range(len(TOGETHER_SCRIPTS))), (
+        f"the processes started were {recorder.started()}, not every argv list once"
+    )
+    for call in recorder.calls:
+        own = directories[recorder.argv_lists.index(_popen_argv(call=call))]
+        _assert_started_as_a_list(call=call, directory=own)
+    _assert_started_before_waiting(recorder=recorder)
+    _assert_bounded(recorder=recorder, bound=forge.SUBPROCESS_TIMEOUT_SECONDS)
+
+
+def test_each_process_started_together_runs_in_its_own_directory(tmp_path: Path) -> None:
+    """Issue #93 AC-10.1 (DL-019): this interpreter, started by ``_invoke_together`` with one argv, the same for each
+    process, and ``directories``, one directory per process, writes its working directory: each answer, in the
+    argument order, names its own directory. The same argv given one ``directory`` and no ``directories`` runs every
+    process in that directory."""
+    forge = _ephemeral()
+    _require(module=forge, names=TOGETHER_SYMBOLS)
+    _assert_takes_directories(function=forge._invoke_together)
+    directories = _own_directories(root=tmp_path, count=len(TOGETHER_SCRIPTS))
+    argv = [sys.executable, ISOLATED_OPTION, PROGRAM_OPTION, WORKING_DIRECTORY_PROGRAM]
+
+    own = forge._invoke_together(argv_lists=[argv for _ in directories], directory=None, directories=directories)
+    shared = forge._invoke_together(
+        argv_lists=[argv for _ in range(SHARED_DIRECTORY_PROCESSES)], directory=directories[0]
+    )
+
+    _assert_ran_in(answers=own, directories=directories)
+    _assert_ran_in(answers=shared, directories=[directories[0]] * SHARED_DIRECTORY_PROCESSES)

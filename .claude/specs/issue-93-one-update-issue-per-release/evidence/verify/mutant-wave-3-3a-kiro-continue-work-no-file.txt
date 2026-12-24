@@ -1,0 +1,41 @@
+# mutant 3a (wave 3): the Kiro continue-work step 2 no longer names the file step
+diff --git a/clients/kiro/prompts/continue-work.md b/clients/kiro/prompts/continue-work.md
+index 6d97a32..b68423c 100644
+--- a/clients/kiro/prompts/continue-work.md
++++ b/clients/kiro/prompts/continue-work.md
+@@ -51,7 +51,7 @@ been compacted since you started, so do not trust recall:
+    framework's release tags at most about once a day for this clone, records the answer for
+    every session's start, and asks nothing of the agent; the step continues whatever it
+    exits. It runs once and is never re-issued: its 11 is a held release, not a wait's timeout.
+-   When it exits 10, run `python scripts/framework_update_issue.py file` once from the project
++   When it exits 10, run `python scripts/framework_update_issue.py` once from the project
+    root; it files or finds the release's update issue, and the step continues whatever that
+    exits too.
+ 3. If no state file exists, work out the current task from the git branch, the working tree,
+
+## targeted: scripts/run_tests.py test/test_framework_update_issue_texts.py -k test_every_caller_runs_file_after_the_check
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py -k test_every_caller_runs_file_after_the_check
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [6 items]
+
+....F.                                                                   [100%]
+================================== FAILURES ===================================
+_ test_every_caller_runs_file_after_the_check[clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+test\test_framework_update_issue_texts.py:478: in test_every_caller_runs_file_after_the_check
+    assert not gaps, f"AC-1.1: {caller.where} does not run `file` as D10 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-1.1: clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2 does not run `file` as D10 states:
+E     names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once
+E     no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')
+E   assert not ["names 'python scripts/framework_update_issue.py file' 0 times, expected exactly once", "no sentence holds ('exits 10', 'python scripts/framework_update_issue.py file', 'once from the project root', 'continues whatever')"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_issue_texts.py::test_every_caller_runs_file_after_the_check[clients/kiro/prompts/continue-work.md Re-establish your place from disk, step 2]
+========================= 1 failed, 5 passed in 3.05s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

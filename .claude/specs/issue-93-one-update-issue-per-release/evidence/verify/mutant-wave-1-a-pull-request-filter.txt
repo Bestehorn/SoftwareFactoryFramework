@@ -1,0 +1,49 @@
+# mutant 1a (wave 1): _issue_list.py keeps entries carrying pull_request (filter dropped)
+diff --git a/src/payload/scripts/github_api/commands/_issue_list.py b/src/payload/scripts/github_api/commands/_issue_list.py
+index 35a908a..705d430 100644
+--- a/src/payload/scripts/github_api/commands/_issue_list.py
++++ b/src/payload/scripts/github_api/commands/_issue_list.py
+@@ -73,7 +73,7 @@ def cmd_issue_list(*, transport: Transport, owner: str, repo: str, args: argpars
+             path_params=_repository_params(owner=owner, repo=repo),
+             query=query,
+         )
+-        if FIELD_PULL_REQUEST not in issue
++        if FIELD_PULL_REQUEST or issue
+     ]
+     print_json(value=issues)
+ 
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_list.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [5 items]
+
+FF.F.                                                                    [100%]
+================================== FAILURES ===================================
+_ test_issue_list_prints_every_page_without_pull_requests[state-all-and-two-labels-on-one-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_github_api_issue_list.py:316: in test_issue_list_prints_every_page_without_pull_requests
+    assert written_as_expected, f"{case.name}: {_output_difference(expected=case.printed, stdout=ran.stdout)}"
+E   AssertionError: state-all-and-two-labels-on-one-page: entry 2 is {'number': 203, 'title': 'Framework update branch', 'state': 'open', 'body': None, 'labels': [{'name': 'framework-update'}], 'html_url': 'https://github.com/o/r/issues/203', 'pull_request': {'url': 'https://api.github.com/repos/o/r/pulls/203'}}, not {'number': 204, 'title': 'Framework update to v2026.12.05', 'state': 'closed', 'body': None, 'labels': [{'name': 'framework-update'}], 'html_url': 'https://github.com/o/r/issues/204'}
+E   assert False
+_ test_issue_list_prints_every_page_without_pull_requests[no-state-sends-open-and-reads-both-pages] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_github_api_issue_list.py:316: in test_issue_list_prints_every_page_without_pull_requests
+    assert written_as_expected, f"{case.name}: {_output_difference(expected=case.printed, stdout=ran.stdout)}"
+E   AssertionError: no-state-sends-open-and-reads-both-pages: entry 6 is {'number': 7, 'title': 'Framework update to v2026.12.7', 'state': 'open', 'body': None, 'labels': [{'name': 'framework-update'}], 'html_url': 'https://github.com/o/r/issues/7', 'pull_request': {'url': 'https://api.github.com/repos/o/r/pulls/7'}}, not {'number': 8, 'title': 'Framework update to v2026.12.8', 'state': 'open', 'body': None, 'labels': [{'name': 'framework-update'}], 'html_url': 'https://github.com/o/r/issues/8'}
+E   assert False
+_ test_issue_list_prints_every_page_without_pull_requests[state-closed-reads-both-pages] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation\src\payload\test\test_github_api_issue_list.py:316: in test_issue_list_prints_every_page_without_pull_requests
+    assert written_as_expected, f"{case.name}: {_output_difference(expected=case.printed, stdout=ran.stdout)}"
+E   AssertionError: state-closed-reads-both-pages: entry 6 is {'number': 7, 'title': 'Framework update to v2026.12.7', 'state': 'closed', 'body': None, 'labels': [{'name': 'framework-update'}], 'html_url': 'https://github.com/o/r/issues/7', 'pull_request': {'url': 'https://api.github.com/repos/o/r/pulls/7'}}, not {'number': 8, 'title': 'Framework update to v2026.12.8', 'state': 'closed', 'body': None, 'labels': [{'name': 'framework-update'}], 'html_url': 'https://github.com/o/r/issues/8'}
+E   assert False
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[state-all-and-two-labels-on-one-page]
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[no-state-sends-open-and-reads-both-pages]
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[state-closed-reads-both-pages]
+========================= 3 failed, 2 passed in 3.71s =========================
+exit=1

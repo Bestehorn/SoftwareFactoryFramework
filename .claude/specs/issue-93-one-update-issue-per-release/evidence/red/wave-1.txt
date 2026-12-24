@@ -1,0 +1,311 @@
+# tasks: T-1.1 T-1.2 T-1.3 T-1.4 T-1.5 T-1.6 T-1.7 T-1.8 T-1.9 (wave 1 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py src/hooks/tests/test_gate_filing.py src/payload/test/test_github_api_issue_list.py src/payload/test/test_github_api_list_prs.py src/payload/test/test_github_api_label.py src/payload/test/test_gitlab_api_mr.py src/payload/test/test_gitlab_api_label.py test/test_forge_support.py test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [325 items]
+
+........................................................................ [ 22%]
+..................................................F..................... [ 44%]
+....................................................................FF.F [ 66%]
+FFFFFF.FFFFFFF.FFFFF.FFF...FFF.............................FF........... [ 88%]
+..................................F..                                    [100%]
+================================== FAILURES ===================================
+____________ test_the_public_helpers_answer_as_their_private_forms ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_update_check.py:2471: in test_the_public_helpers_answer_as_their_private_forms
+    assert hasattr(check, name), f"{check.__name__} defines no public {name} (#93 design D3)"
+E   AssertionError: framework_update_check_under_test_56 defines no public open_lock (#93 design D3)
+E   assert False
+E    +  where False = hasattr(<module 'framework_update_check_under_test_56' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-93\\src\\payload\\scripts\\framework_update_check.py'>, 'open_lock')
+___________________ test_framework_release_body_is_allowed ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:539: in test_framework_release_body_is_allowed
+    assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)
+src\hooks\tests\test_gate_filing.py:107: in assert_verified_allow
+    assert decision.exit_code == ALLOW, f"wrongly refused: {command!r}\n{decision.stderr}"
+E   AssertionError: wrongly refused: 'python scripts/github_wrapper.py create-issue --title "Framework update to v2026.12.24" --body-file "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-818/popen-gw1/test_framework_release_body_is0/Code Workspace/framework-release.md" --labels framework-update'
+E     BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin:
+E     
+E     First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+E       1. Blocking the current task?  -> fix it in the current change, do not file.
+E       2. Small and clear (a few lines, no design choice, no new dependency)?
+E          -> FIX IT NOW and do not file. This is the expected outcome for most
+E             defects noticed in passing.
+E       3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+E          OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+E          -> file it, and say which one.
+E       4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+E          Filing nothing is a valid and expected outcome.
+E     
+E     If the evaluation still says FILE, put these lines in the issue body (prefer
+E     delegating the filing to the issue-intake agent, which emits them):
+E       Origin: human-request|spawned-discovery|spawned-residual|agent-sweep
+E       Subject: product|process
+E       Spawned-from: #<N>            (only when Origin is spawned-*)
+E       Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST — <why>
+E     
+E   assert 2 == 0
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST — <why>\n').exit_code
+_________________ test_other_origins_and_rationales_unchanged _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_gate_filing.py:566: in test_other_origins_and_rationales_unchanged
+    assert origin in origin_line, f"the refusal's Origin line {origin_line!r} does not list {origin}"
+E   AssertionError: the refusal's Origin line 'Origin: human-request|spawned-discovery|spawned-residual|agent-sweep' does not list framework-release
+E   assert 'framework-release' in 'Origin: human-request|spawned-discovery|spawned-residual|agent-sweep'
+_ test_issue_list_prints_every_page_without_pull_requests[no-state-sends-open-and-reads-both-pages] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_issue_list.py:311: in test_issue_list_prints_every_page_without_pull_requests
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: no-state-sends-open-and-reads-both-pages: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign,search} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'list' (choose from claim-check, start, release, label-add, label-remove, assign, search)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r...e, label-add, label-remove, assign, search)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF93F7A10>).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_issue_list_prints_every_page_without_pull_requests[state-closed-reads-both-pages] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_issue_list.py:311: in test_issue_list_prints_every_page_without_pull_requests
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: state-closed-reads-both-pages: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign,search} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'list' (choose from claim-check, start, release, label-add, label-remove, assign, search)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r...e, label-add, label-remove, assign, search)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF9107C50>).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_issue_list_prints_every_page_without_pull_requests[state-all-and-two-labels-on-one-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_issue_list.py:311: in test_issue_list_prints_every_page_without_pull_requests
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: state-all-and-two-labels-on-one-page: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign,search} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'list' (choose from claim-check, start, release, label-add, label-remove, assign, search)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r...e, label-add, label-remove, assign, search)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF7DFB610>).exit_code
+E    +  and   0 = fx.EXIT_OK
+_ test_issue_list_prints_every_page_without_pull_requests[no-issue-prints-an-empty-list] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_issue_list.py:311: in test_issue_list_prints_every_page_without_pull_requests
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: no-issue-prints-an-empty-list: exit 2, not 0; stdout ''; stderr "usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-remove,assign,search} ...\n-c issue: error: argument issue_subcommand: invalid choice: 'list' (choose from claim-check, start, release, label-add, label-remove, assign, search)\n"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c issue [-h]\n                {claim-check,start,release,label-add,label-r...e, label-add, label-remove, assign, search)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF7D0AB10>).exit_code
+E    +  and   0 = fx.EXIT_OK
+____________________ test_the_usage_block_names_issue_list ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_issue_list.py:375: in test_the_usage_block_names_issue_list
+    assert verb is not None, f"the `{ISSUE}` group of {fx.PRODUCT_SCRIPT} has no `{VERB_LIST}` verb"
+E   AssertionError: the `issue` group of D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\github_wrapper.py has no `list` verb
+E   assert None is not None
+_ test_list_prs_filters_by_owner_head[no-state-sends-open-and-reads-every-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_list_prs.py:300: in test_list_prs_filters_by_owner_head
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: no-state-sends-open-and-reads-every-page: exit 2, not 0; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'list-prs' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF8AB62C0>).exit_code
+E    +  and   0 = fx.EXIT_OK
+_____ test_list_prs_filters_by_owner_head[state-closed-reads-every-page] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_list_prs.py:300: in test_list_prs_filters_by_owner_head
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: state-closed-reads-every-page: exit 2, not 0; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'list-prs' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF7F8C290>).exit_code
+E    +  and   0 = fx.EXIT_OK
+_________ test_list_prs_filters_by_owner_head[state-all-on-one-page] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_list_prs.py:300: in test_list_prs_filters_by_owner_head
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: state-all-on-one-page: exit 2, not 0; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'list-prs' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF9356CF0>).exit_code
+E    +  and   0 = fx.EXIT_OK
+__ test_list_prs_filters_by_owner_head[no-pull-request-prints-an-empty-list] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_list_prs.py:300: in test_list_prs_filters_by_owner_head
+    assert ran.exit_code == fx.EXIT_OK, (
+E   AssertionError: no-pull-request-prints-an-empty-list: exit 2, not 0; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'list-prs' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF9357460>).exit_code
+E    +  and   0 = fx.EXIT_OK
+_____________________ test_the_usage_block_names_list_prs _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_list_prs.py:371: in test_the_usage_block_names_list_prs
+    assert verb is not None, f"{fx.PRODUCT_SCRIPT}'s parser has no `{VERB_LIST_PRS}` verb"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\github_wrapper.py's parser has no `list-prs` verb
+E   assert None is not None
+_ test_label_create_existing_is_success[exit-0/an-absent-label-is-created-and-printed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_label.py:244: in test_label_create_existing_is_success
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: exit-0/an-absent-label-is-created-and-printed: exit 2, not 0; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'label' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim-ch"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF8980750>).exit_code
+E    +  and   0 = CreateCase(name='exit-0/an-absent-label-is-created-and-printed', create_reply=Reply(status=201, body={'id': 7401, 'url...k-update', 'color': '0e8a16', 'description': 'An open issue that applies a framework release'}, query={}),), logged=()).exit_code
+_ test_label_create_existing_is_success[exit-0/an-existing-label-is-read-back-and-printed] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_label.py:244: in test_label_create_existing_is_success
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: exit-0/an-existing-label-is-read-back-and-printed: exit 2, not 0; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'label' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim-ch"
+E   assert 2 == 0
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF8982A50>).exit_code
+E    +  and   0 = CreateCase(name='exit-0/an-existing-label-is-read-back-and-printed', create_reply=Reply(status=422, body={'message': '...'}, query={}), NonGetRequest(method='GET', path='/repos/o/r/labels/framework-update', body=None, query={})), logged=()).exit_code
+_ test_label_create_existing_is_success[exit-1/a-refused-create-of-an-absent-label-fails-with-its-error] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_github_api_label.py:244: in test_label_create_existing_is_success
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: exit-1/a-refused-create-of-an-absent-label-fails-with-its-error: exit 2, not 1; stdout ''; stderr "usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,list-runs,get-run,get-jobs,get-logs,rerun,cancel,wait-run,ci,claim-check,start-issue,release-issue,label-add,label-remove,assign,issue,list-issues,get-issue,get-issue-comments,comment-issue,update-issue,create-issue,reopen-issue,checklist,create-pr,get-pr,get-pr-checks,approve-pr,merge-pr,delete-remote-branch} ...\n-c: error: argument command: invalid choice: 'label' (choose from enqueue-pr, dequeue-pr, queue-status, call, list-workflows, list-runs, get-run, get-jobs, get-logs, rerun, cancel, wait-run, ci, claim-ch"
+E   assert 2 == 1
+E    +  where 2 = Ran(exit_code=2, stdout='', stderr="usage: -c [-h]\n          {enqueue-pr,dequeue-pr,queue-status,call,list-workflows,...approve-pr, merge-pr, delete-remote-branch)\n", host=<github_wrapper_fixtures.FakeGitHub object at 0x0000016FF7FFE210>).exit_code
+E    +  and   1 = CreateCase(name='exit-1/a-refused-create-of-an-absent-label-fails-with-its-error', create_reply=Reply(status=403, body...epos/o/r/labels/framework-update', body=None, query={})), logged=('Resource not accessible by personal access token',)).exit_code
+___________________ test_the_usage_block_names_label_create ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_label.py:308: in test_the_usage_block_names_label_create
+    assert group is not None, f"{fx.PRODUCT_SCRIPT}'s parser has no `{GROUP_LABEL}` group"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\scripts\github_wrapper.py's parser has no `label` group
+E   assert None is not None
+________ test_mr_list_filters_by_source_branch[no-state-sends-opened] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+_____________ test_mr_list_filters_by_source_branch[state-opened] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+_____________ test_mr_list_filters_by_source_branch[state-closed] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+_____________ test_mr_list_filters_by_source_branch[state-locked] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+_____________ test_mr_list_filters_by_source_branch[state-merged] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+______________ test_mr_list_filters_by_source_branch[state-all] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+___________ test_mr_list_filters_by_source_branch[no-merge-request] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_mr.py:290: in test_mr_list_filters_by_source_branch
+    assert run.code == EXIT_OK, f"`mr list` exits {EXIT_OK}: {run.described()}"
+E   AssertionError: `mr list` exits 0: exit 2; stdout ''; stderr "usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n"; requests []
+E   assert 2 == 0
+E    +  where 2 = Run(code=2, out='', err="usage: gitlab_wrapper.py mr [-h] action ...\ngitlab_wrapper.py mr: error: argument action: invalid choice: 'list' (choose from create, get, checks, approve, merge)\n", sent=()).code
+_____________________ test_the_usage_block_names_mr_list ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_mr.py:362: in test_the_usage_block_names_mr_list
+    assert verb is not None, f"the `{GROUP_NAME}` group of {fixtures.WRAPPER_FILE.name} has no `{VERB_NAME}` (D9)"
+E   AssertionError: the `mr` group of gitlab_wrapper.py has no `list` (D9)
+E   assert None is not None
+______ test_label_create_existing_is_success[name-taken-read-back-found] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_label.py:318: in test_label_create_existing_is_success
+    assert run.code == case.exit_code, (
+E   AssertionError: `label create` after a 409 create and a 200 read-back exits 0 (AC-7.3): exit 1; stdout ''; stderr ''; requests [('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'name': 'framework-update', 'color': '#1d76db', 'description': 'A framework release this project has not installed yet'})]
+E   assert 1 == 0
+E    +  where 1 = Run(code=1, out='', err='', sent=(('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'name': 'framework-update', 'color': '#1d76db', 'description': 'A framework release this project has not installed yet'}),)).code
+E    +  and   0 = ReadBackCase(create_status=409, create_text='Label already exists', read_status=200, read_answer={'id': 801, 'name': '... "#1d76db",\n  "description": "A framework release this project has not installed yet"\n}\n', logged=(), not_logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:472 POST https://gitlab.example.com/api/v4/projects/4242/labels answered 409: Label already exists
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:474 {"message": "Label already exists"}
+_____ test_label_create_existing_is_success[answer-lost-read-back-found] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_label.py:318: in test_label_create_existing_is_success
+    assert run.code == case.exit_code, (
+E   AssertionError: `label create` after a 500 create and a 200 read-back exits 0 (AC-7.3): exit 1; stdout ''; stderr ''; requests [('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'name': 'framework-update', 'color': '#1d76db', 'description': 'A framework release this project has not installed yet'})]
+E   assert 1 == 0
+E    +  where 1 = Run(code=1, out='', err='', sent=(('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'name': 'framework-update', 'color': '#1d76db', 'description': 'A framework release this project has not installed yet'}),)).code
+E    +  and   0 = ReadBackCase(create_status=500, create_text='500 Internal Server Error', read_status=200, read_answer={'id': 801, 'nam... "#1d76db",\n  "description": "A framework release this project has not installed yet"\n}\n', logged=(), not_logged=()).exit_code
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:472 POST https://gitlab.example.com/api/v4/projects/4242/labels answered 500: 500 Internal Server Error
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:474 {"message": "500 Internal Server Error"}
+___ test_label_create_existing_is_success[create-refused-read-back-absent] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-93\src\payload\test\test_gitlab_api_label.py:326: in test_label_create_existing_is_success
+    assert run.sent == expected, (
+E   AssertionError: the create, then one read-back of the label by its name with no query (D9): expected [('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'name': 'framework-update', 'color': '#1d76db', 'description': 'A framework release this project has not installed yet'}), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/labels/framework-update', None)]; exit 1; stdout ''; stderr ''; requests [('POST', 'https://gitlab.example.com/api/v4/projects/4242/labels', {'name': 'framework-update', 'color': '#1d76db', 'description': 'A framework release this project has not installed yet'})]
+E   assert (('POST', 'ht...alled yet'}),) == (('POST', 'ht...pdate', None))
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/4242/labels/framework-update[39;49;00m[33m'[39;49;00m, [94mNone[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:472 POST https://gitlab.example.com/api/v4/projects/4242/labels answered 403: 403 Forbidden
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:474 {"message": "403 Forbidden"}
+______ test_processes_started_together_each_start_in_their_own_directory ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_support.py:2139: in test_processes_started_together_each_start_in_their_own_directory
+    _assert_takes_directories(function=forge._invoke_together)
+test\test_forge_support.py:2099: in _assert_takes_directories
+    assert parameter is not None, f"_invoke_together{signature} takes no {DIRECTORIES_PARAMETER} (issue #93 DL-019)"
+E   AssertionError: _invoke_together(*, argv_lists: 'Sequence[Sequence[str]]', directory: 'Optional[Path]') -> 'List[subprocess.CompletedProcess[bytes]]' takes no directories (issue #93 DL-019)
+E   assert None is not None
+________ test_each_process_started_together_runs_in_its_own_directory _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_support.py:2172: in test_each_process_started_together_runs_in_its_own_directory
+    _assert_takes_directories(function=forge._invoke_together)
+test\test_forge_support.py:2099: in _assert_takes_directories
+    assert parameter is not None, f"_invoke_together{signature} takes no {DIRECTORIES_PARAMETER} (issue #93 DL-019)"
+E   AssertionError: _invoke_together(*, argv_lists: 'Sequence[Sequence[str]]', directory: 'Optional[Path]') -> 'List[subprocess.CompletedProcess[bytes]]' takes no directories (issue #93 DL-019)
+E   assert None is not None
+_ test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2810: in test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes
+    _assert_takes_directories(function=forge._REUSED._invoke_together)
+test\test_forge_gitlab_support.py:2784: in _assert_takes_directories
+    assert parameter is not None, (
+E   AssertionError: _REUSED._invoke_together(*, argv_lists: 'Sequence[Sequence[str]]', directory: 'Optional[Path]') -> 'List[subprocess.CompletedProcess[bytes]]' takes no directories (issue #93 DL-019)
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_the_public_helpers_answer_as_their_private_forms
+FAILED src/hooks/tests/test_gate_filing.py::test_framework_release_body_is_allowed
+FAILED src/hooks/tests/test_gate_filing.py::test_other_origins_and_rationales_unchanged
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[no-state-sends-open-and-reads-both-pages]
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[state-closed-reads-both-pages]
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[state-all-and-two-labels-on-one-page]
+FAILED src/payload/test/test_github_api_issue_list.py::test_issue_list_prints_every_page_without_pull_requests[no-issue-prints-an-empty-list]
+FAILED src/payload/test/test_github_api_issue_list.py::test_the_usage_block_names_issue_list
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[no-state-sends-open-and-reads-every-page]
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[state-closed-reads-every-page]
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[state-all-on-one-page]
+FAILED src/payload/test/test_github_api_list_prs.py::test_list_prs_filters_by_owner_head[no-pull-request-prints-an-empty-list]
+FAILED src/payload/test/test_github_api_list_prs.py::test_the_usage_block_names_list_prs
+FAILED src/payload/test/test_github_api_label.py::test_label_create_existing_is_success[exit-0/an-absent-label-is-created-and-printed]
+FAILED src/payload/test/test_github_api_label.py::test_label_create_existing_is_success[exit-0/an-existing-label-is-read-back-and-printed]
+FAILED src/payload/test/test_github_api_label.py::test_label_create_existing_is_success[exit-1/a-refused-create-of-an-absent-label-fails-with-its-error]
+FAILED src/payload/test/test_github_api_label.py::test_the_usage_block_names_label_create
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[no-state-sends-opened]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-opened]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-closed]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-locked]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-merged]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[state-all]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_mr_list_filters_by_source_branch[no-merge-request]
+FAILED src/payload/test/test_gitlab_api_mr.py::test_the_usage_block_names_mr_list
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_existing_is_success[name-taken-read-back-found]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_existing_is_success[answer-lost-read-back-found]
+FAILED src/payload/test/test_gitlab_api_label.py::test_label_create_existing_is_success[create-refused-read-back-absent]
+FAILED test/test_forge_support.py::test_processes_started_together_each_start_in_their_own_directory
+FAILED test/test_forge_support.py::test_each_process_started_together_runs_in_its_own_directory
+FAILED test/test_forge_gitlab_support.py::test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes
+================== 31 failed, 294 passed in 67.97s (0:01:07) ==================
+exit=1

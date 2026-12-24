@@ -1,0 +1,45 @@
+# mutant 3c (wave 3): prompts/update.txt step 8 merges before it runs hold-check
+diff --git a/prompts/update.txt b/prompts/update.txt
+index b35fd7c..e8a7596 100644
+--- a/prompts/update.txt
++++ b/prompts/update.txt
+@@ -90,11 +90,11 @@ reason, not delegated to a person.
+    user information removed, and prints no URL. `remote get-url origin` is never run on its
+    own, because its output can carry a credential.
+ 8. Verify per the setup prompt's checklist (every check run by you, in this worktree), push,
+-   open a PR against the default branch and fix every CI failure until CI is green. Where
++   open a PR against the default branch and fix every CI failure until CI is green. Then merge the PR yourself. Where
+    `scripts/framework_update_issue.py` exists, run
+    `python scripts/framework_update_issue.py hold-check` first; merge only when it exits 0 or
+    13; on any other status do not merge and report the status: an open issue labelled
+-   `framework-update-hold` holds every update. Then merge the PR yourself. Where
++   `framework-update-hold` holds every update. Where
+    `python scripts/framework_settings.py get delivery.merge` already prints
+    `"steward"`, ENQUEUE it instead (`enqueue-pr`; the `merge-steward` gate refuses a direct
+    merge) and run step 9 once its `merge-steward: landed` line is on the PR; if it has not landed within this run, step 9
+
+## targeted: scripts/run_tests.py test/test_framework_update_issue_texts.py -k test_update_merge_runs_hold_check_first
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py -k test_update_merge_runs_hold_check_first
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________________ test_update_merge_runs_hold_check_first ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+test\test_framework_update_issue_texts.py:611: in test_update_merge_runs_hold_check_first
+    assert not gaps, f"AC-4.2: {UPDATE_PROMPT} step 8 does not hold the merge as D7 states:\n" + "\n".join(gaps)
+E   AssertionError: AC-4.2: prompts/update.txt step 8 does not hold the merge as D7 states:
+E     names 'merge the PR' at plain offset 179, before 'python scripts/framework_update_issue.py hold-check' at 254
+E   assert not ["names 'merge the PR' at plain offset 179, before 'python scripts/framework_update_issue.py hold-check' at 254"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_issue_texts.py::test_update_merge_runs_hold_check_first
+============================== 1 failed in 3.58s ==============================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

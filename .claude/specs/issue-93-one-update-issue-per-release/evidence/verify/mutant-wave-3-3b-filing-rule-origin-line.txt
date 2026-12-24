@@ -1,0 +1,40 @@
+# mutant 3b (wave 3): the Claude filing rule's Origin line drops framework-release
+diff --git a/clients/claude/rules/issue-filing-discipline.md b/clients/claude/rules/issue-filing-discipline.md
+index 9ce9a90..ae5db09 100644
+--- a/clients/claude/rules/issue-filing-discipline.md
++++ b/clients/claude/rules/issue-filing-discipline.md
+@@ -55,7 +55,7 @@ unavailable — producing the same body. Every filed body carries these lines ne
+ them):
+ 
+ ```
+-Origin: human-request | spawned-discovery | spawned-residual | agent-sweep | framework-release
++Origin: human-request | spawned-discovery | spawned-residual | agent-sweep
+ Subject: product | process
+ Spawned-from: #<N>          (required when Origin is spawned-*)
+ Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <one line>
+
+## targeted: scripts/run_tests.py test/test_framework_update_issue_texts.py -k test_filing_texts_name_framework_release
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_update_issue_texts.py -k test_filing_texts_name_framework_release
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [4 items]
+
+..F.                                                                     [100%]
+================================== FAILURES ===================================
+_ test_filing_texts_name_framework_release[clients/claude/rules/issue-filing-discipline.md Filing mechanics] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.EXE
+test\test_framework_update_issue_texts.py:568: in test_filing_texts_name_framework_release
+    assert not gaps, f"AC-1.6: {filing_text.where} does not list {FRAMEWORK_RELEASE!r} as D1 states:\n" + "\n".join(
+E   AssertionError: AC-1.6: clients/claude/rules/issue-filing-discipline.md Filing mechanics does not list 'framework-release' as D1 states:
+E     its `Origin:` line does not name 'framework-release'
+E   assert not ["its `Origin:` line does not name 'framework-release'"]
+=========================== short test summary info ===========================
+FAILED test/test_framework_update_issue_texts.py::test_filing_texts_name_framework_release[clients/claude/rules/issue-filing-discipline.md Filing mechanics]
+========================= 1 failed, 3 passed in 5.16s =========================
+
+exit=1
+verdict=KILLED; tree restored (git status --porcelain empty)

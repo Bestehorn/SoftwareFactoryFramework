@@ -2,6 +2,7 @@
 
     mr create --source B --target T --title X   remove_source_branch=true
     mr get <iid>
+    mr list --source-branch B [--state S]        the merge requests of that source branch, every page
     mr checks <iid>                              the merge request's pipelines, every page
     mr approve <iid>
     mr merge <iid>                               should_remove_source_branch=true
@@ -10,6 +11,11 @@ Each handler composes the ``ai-coding`` family's merge request records by id thr
 (``rest/ai-coding.md`` "Merge requests API" and "Merge request approvals API"). A body goes as JSON. Every result is
 printed as JSON on standard output; a failure raises ``GitLabAPIError``, which the entry script logs on standard error
 and exits 1 with.
+
+``mr list`` (issue #93, design.md D9; AC-7.2) sends ``ai-coding#list-project-merge-requests`` with ``source_branch``
+and ``state``: one of ``opened``, ``closed``, ``locked``, ``merged`` and ``all``, ``opened`` when ``--state`` is not
+given, where the API's own default is ``all`` (docs.gitlab.com/api/merge_requests). It reads every page and prints one
+JSON list.
 
 The own-MR approval caveat (the skeleton's implementation notes on ``mr_approve``): approving "requires the approvals
 feature; a user cannot approve their own MR on many instances — surface that so the orchestrator polls for external
@@ -37,6 +43,7 @@ GROUP = "mr"
 # The records the handlers compose (design.md D6).
 OP_CREATE_MR = "ai-coding#create-a-merge-request"
 OP_SHOW_MR = "ai-coding#retrieve-a-merge-request"
+OP_LIST_MRS = "ai-coding#list-project-merge-requests"
 OP_LIST_MR_PIPELINES = "ai-coding#list-merge-request-pipelines"
 OP_APPROVE_MR = "ai-coding#approve-merge-request"
 OP_MERGE_MR = "ai-coding#merge-a-merge-request"
@@ -49,6 +56,12 @@ FIELD_SOURCE_BRANCH = "source_branch"
 FIELD_TARGET_BRANCH = "target_branch"
 FIELD_REMOVE_SOURCE_BRANCH = "remove_source_branch"
 FIELD_SHOULD_REMOVE_SOURCE_BRANCH = "should_remove_source_branch"
+# The query attribute `mr list` filters by besides `source_branch` (rest/ai-coding.md "List project merge requests").
+FIELD_STATE = "state"
+
+# The states `mr list --state` takes (docs.gitlab.com/api/merge_requests), and the one sent without it (design.md D9).
+MR_STATES = ("opened", "closed", "locked", "merged", "all")
+DEFAULT_MR_STATE = "opened"
 
 
 def _mr_path(*, project: str, iid: int) -> Dict[str, Any]:
@@ -75,6 +88,13 @@ def get_mr(*, transport: Transport, project: str, in_progress_label: str, args: 
     """``mr get <iid>``: the merge request."""
     values = _mr_path(project=project, iid=args.iid)
     print_json(value=registry.call(transport=transport, operation_id=OP_SHOW_MR, values=values))
+
+
+def list_mrs(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> None:
+    """``mr list --source-branch B [--state S]``: the merge requests of the source branch ``B`` in the state ``S``
+    (``opened`` unless given), every page, as one JSON list (design.md D9)."""
+    values = {PATH_PROJECT: project, FIELD_SOURCE_BRANCH: args.source_branch, FIELD_STATE: args.state}
+    print_json(value=list(registry.pages(transport=transport, operation_id=OP_LIST_MRS, values=values)))
 
 
 def checks_mr(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> None:
@@ -106,6 +126,19 @@ def register(subparsers: SubParsers) -> None:
     create.add_argument("--source", required=True, help="the source branch")
     create.add_argument("--target", required=True, help="the target branch")
     create.add_argument("--title", required=True, help="the title")
+    listed = add_command(
+        subparsers=group,
+        name="list",
+        handler=list_mrs,
+        help_text="list the merge requests of one source branch, every page",
+    )
+    listed.add_argument("--source-branch", required=True, help="the source branch")
+    listed.add_argument(
+        "--state",
+        choices=MR_STATES,
+        default=DEFAULT_MR_STATE,
+        help=f"the merge requests' state (default {DEFAULT_MR_STATE})",
+    )
     by_iid = (
         ("get", get_mr, "print one merge request"),
         ("checks", checks_mr, "list the merge request's pipelines, every page"),

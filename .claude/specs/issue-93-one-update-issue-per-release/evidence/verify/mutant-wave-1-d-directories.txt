@@ -1,0 +1,59 @@
+# mutant 1d (wave 1): test/forge/ephemeral.py _working_directories ignores directories (directory for every argv)
+diff --git a/test/forge/ephemeral.py b/test/forge/ephemeral.py
+index fa79ebb..f594899 100644
+--- a/test/forge/ephemeral.py
++++ b/test/forge/ephemeral.py
+@@ -447,7 +447,7 @@ def _working_directories(
+     """Issue #93 DL-019: the working directory of each of ``count`` processes started together: ``directories``, one
+     per process, when given, else ``directory`` for every one; ``directories`` of another length than ``count`` raises
+     ``ForgeCommandError``."""
+-    if directories is None:
++    if directories is None or True:
+         return [directory] * count
+     if len(directories) != count:
+         raise ForgeCommandError(
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_support.py test/test_forge_gitlab_support.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [70 items]
+
+..................FF................................................F.   [100%]
+================================== FAILURES ===================================
+______ test_processes_started_together_each_start_in_their_own_directory ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_support.py:2160: in test_processes_started_together_each_start_in_their_own_directory
+    _assert_started_as_a_list(call=call, directory=own)
+test\test_forge_support.py:1924: in _assert_started_as_a_list
+    assert working_directory is not None and Path(working_directory).resolve() == directory.resolve(), (
+E   AssertionError: ['forge-process', 'first'] ran in None, not in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-847\popen-gw0\test_processes_started_togethe1\machine 0
+E   assert (None is not None)
+________ test_each_process_started_together_runs_in_its_own_directory _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_support.py:2181: in test_each_process_started_together_runs_in_its_own_directory
+    _assert_ran_in(answers=own, directories=directories)
+test\test_forge_support.py:2123: in _assert_ran_in
+    assert written.is_dir() and written.samefile(other_path=directory), (
+E   AssertionError: the process started for D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-847\popen-gw0\test_each_process_started_toge0\machine 0 ran in D:\Code Workspace\CodingProjectSetupPrompt\tmp\issue-93-mutation
+E   assert (True and False)
+E    +  where True = is_dir()
+E    +    where is_dir = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-93-mutation').is_dir
+E    +  and   False = samefile(other_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-847/popen-gw0/test_each_process_started_toge0/machine 0'))
+E    +    where samefile = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/tmp/issue-93-mutation').samefile
+_ test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2831: in test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes
+    _assert_started_as_run_starts(call=call, directory=own[tuple(call.argv())])
+test\test_forge_gitlab_support.py:2655: in _assert_started_as_run_starts
+    assert working_directory is not None and Path(working_directory).resolve() == directory.resolve(), (
+E   AssertionError: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-X', 'sff_test_marker', 'D:\\Code Workspace\\CodingProjectSetupPrompt\\tmp\\issue-93-mutation\\src\\payload\\scripts\\gitlab_wrapper.py', 'issue', 'start', '7', '--host', 'forge-host-1', '--run-id', 'forge-run-1'] ran in None, not in the runner's directory D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-847\popen-gw1\test_processes_started_togethe0\machine 0
+E   assert (None is not None)
+=========================== short test summary info ===========================
+FAILED test/test_forge_support.py::test_processes_started_together_each_start_in_their_own_directory
+FAILED test/test_forge_support.py::test_each_process_started_together_runs_in_its_own_directory
+FAILED test/test_forge_gitlab_support.py::test_processes_started_together_in_their_own_directories_answer_as_run_together_decodes
+=================== 3 failed, 67 passed in 72.71s (0:01:12) ===================
+exit=1
