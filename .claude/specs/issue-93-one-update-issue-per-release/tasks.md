@@ -110,36 +110,36 @@ UB-6 row passes. Green: `python scripts/run_tests.py test src/payload/test/test_
 every phrase test of the edited texts, `test_framework_update_check_texts.py` and `test_selection_dependencies.py`
 among them, the forge layout tests and the map's cap.
 
-- [ ] T-3.1 TEST: phrase rows in the style of `test_framework_update_check_texts.py`:
+- [x] T-3.1 TEST: phrase rows in the style of `test_framework_update_check_texts.py`:
   `test_every_caller_runs_file_after_the_check` (AC-1.1), `test_filing_texts_name_framework_release` (AC-1.6),
   `test_update_merge_runs_hold_check_first` (AC-4.2), `test_select_takes_update_issue_first` (AC-5.1),
   `test_setup_copies_script_and_runs_labels` (AC-9.1), `test_docs_name_the_script` (AC-9.2),
   `test_intake_never_drafts_framework_release` (UB-6). Files: `test/test_framework_update_issue_texts.py` (new).
   Depends: none. Validates: AC-1.1, AC-1.6, AC-4.2, AC-5.1, AC-9.1, AC-9.2, UB-6. Red: `python scripts/run_tests.py
   test/test_framework_update_issue_texts.py`.
-- [ ] T-3.2 TEST: design § End-to-end check on `ephemeral_repository`: its setup, then in file order
+- [x] T-3.2 TEST: design § End-to-end check on `ephemeral_repository`: its setup, then in file order
   `test_two_filers_leave_one_open_issue`, `test_hold_stops_take`, `test_two_racing_claimers_one_holder`,
   `test_closed_issue_skips_tag`, `test_forge_facts`. Files: `test/forge/forge_framework_update.py` (new). Depends:
   T-1.12, T-1.14, T-2.2. Validates: AC-10.1, AC-10.2, AC-1.5, AC-2.1, AC-4.1, AC-4.2, AC-5.4. Local:
   `python scripts/run_tests.py test/test_forge_suite_layout.py`.
-- [ ] T-3.3 TEST: the same tests on `ephemeral_project` in GitLab's spellings. Files:
+- [x] T-3.3 TEST: the same tests on `ephemeral_project` in GitLab's spellings. Files:
   `test/forge_gitlab/forge_framework_update.py` (new). Depends: T-1.13, T-1.14, T-2.2. Validates: as T-3.2. Local:
   `python scripts/run_tests.py test/test_forge_gitlab_layout.py`.
-- [ ] T-3.4 IMPL: design D10 in both orchestrators: the `file` sentence of Remote Sync 1c, the `SELECT` step before
+- [x] T-3.4 IMPL: design D10 in both orchestrators: the `file` sentence of Remote Sync 1c, the `SELECT` step before
   step 0 (exits per DL-017). Files: `clients/claude/agents/issue-work-orchestrator.md`,
   `clients/kiro/agents/issue-work-orchestrator.md`. Depends: T-3.1. Validates: AC-1.1, AC-5.1, UB-3, UB-4. Green: the
   wave-3 green capture.
-- [ ] T-3.5 IMPL: design D10's `file` sentence in both `continue-work` and both `close-session` texts. Files:
+- [x] T-3.5 IMPL: design D10's `file` sentence in both `continue-work` and both `close-session` texts. Files:
   `clients/claude/commands/continue-work.md`, `clients/kiro/prompts/continue-work.md`,
   `clients/claude/commands/close-session.md`, `clients/kiro/prompts/close-session.md`. Depends: T-3.1. Validates:
   AC-1.1, UB-3. Green: the wave-3 green capture.
-- [ ] T-3.6 IMPL: design D1's filing rule and template texts. Files: `clients/claude/rules/issue-filing-discipline.md`,
+- [x] T-3.6 IMPL: design D1's filing rule and template texts. Files: `clients/claude/rules/issue-filing-discipline.md`,
   `clients/claude/docs/issue-draft-template.md`, `clients/kiro/agents/issue-intake-agent.json`. Depends: T-3.1.
   Validates: AC-1.6, UB-6. Green: the wave-3 green capture.
-- [ ] T-3.7 IMPL: design D11's setup rows, D1's Kiro filing-rule twin in `setup-kiro.txt`, D7's `update.txt` step 8
+- [x] T-3.7 IMPL: design D11's setup rows, D1's Kiro filing-rule twin in `setup-kiro.txt`, D7's `update.txt` step 8
   sentence. Files: `prompts/setup-claude.txt`, `prompts/setup-kiro.txt`, `prompts/update.txt`. Depends: T-3.1.
   Validates: AC-1.6, AC-4.2, AC-9.1. Green: the wave-3 green capture.
-- [ ] T-3.8 IMPL: design D11's docs: the Writers sentence in the doc and the check's docstring, the phrases
+- [x] T-3.8 IMPL: design D11's docs: the Writers sentence in the doc and the check's docstring, the phrases
   `test_the_call_contract_is_stated` reads kept; the map's bullet. Files: `docs/framework-update-check.md`,
   `docs/forLLMConsumption.md`, `src/payload/scripts/framework_update_check.py` (docstring only). Depends: T-3.1.
   Validates: AC-9.2, UB-3. Green: the wave-3 green capture.
@@ -151,12 +151,12 @@ run, and their verdict is CI's (Final checks).
 
 Each item's output is captured.
 
-- [ ] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
+- [x] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
   pass.
-- [ ] The toolchain-path diff is empty: `git diff --merge-base origin/main --name-only -- config/toolchain.json
+- [x] The toolchain-path diff is empty: `git diff --merge-base origin/main --name-only -- config/toolchain.json
   scripts .claude ':(exclude).claude/specs/issue-93-one-update-issue-per-release' .kiro docs/codebuild-ci-backup-mechanism.md
   CLAUDE.md .githooks .github/workflows test/test_instruction_corpus_budget.py` prints nothing.
-- [ ] Docs and implementation agree (deviations flagged); the map is under its cap: `python scripts/run_tests.py
+- [x] Docs and implementation agree (deviations flagged); the map is under its cap: `python scripts/run_tests.py
   test/test_instruction_corpus_budget.py -k test_llm_map_within_cap` passes.
 - [ ] E2E: the `.github/workflows/ci.yml` run on the pushed SHA, read through the wrapper: the `forge` and
   `forge-gitlab` jobs green with both `forge_framework_update.py` modules' tests passed, `verify` green; captured under

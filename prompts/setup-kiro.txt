@@ -1089,6 +1089,14 @@ a real (non-placeholder) token.
   information removed, and prints no URL. `remote get-url origin` is never run on its own,
   because its output can carry a credential. In an update, the `record-source` command waits
   for `prompts/update.txt` step 7, which runs it after the marker.
+- `scripts/framework_update_issue.py`: copy from `src/payload/scripts/framework_update_issue.py`
+  with the check: it is the update steps, which file one update issue per framework release,
+  take it and hold its merge, and it imports `framework_update_check.py`,
+  `framework_settings.py` and `suite_semaphore.py` from its own directory and calls the
+  wrapper beside it. Once a real token is pasted, run
+  `python scripts/framework_update_issue.py labels`, which creates the labels
+  `framework-update`, `framework-update-hold` and `framework-update-awaiting-approval` (a
+  label that already exists is success).
 - GitHub:
   - `credentials/github-pat.txt.template` (checked in): one line
     containing `PASTE_YOUR_GITHUB_PAT_HERE`.
@@ -1130,12 +1138,19 @@ GitHub: `list-workflows`, `list-runs`, `get-run`, `get-jobs`,
 `get-issue-comments`, `comment-issue`, `update-issue`, `create-issue`,
 `reopen-issue`.
 
+GitHub, for the update steps (`scripts/framework_update_issue.py`): `issue list`
+(`--state`, `--labels`; one JSON list, pull requests left out), `list-prs`
+(`--head <branch>`, `--state`; one JSON list) and `label create` (`--name`, `--color`,
+`--description`; a label that already exists is success).
+
 GitLab: `pipeline status`, `pipeline log`, `ci runs`, `ci grep`,
 `issue create`, `issue list`, `issue search`, `issue show`,
 `issue close`,
 `issue reopen`, `label list`, `label create`, the issue-notes read
 `call plan#list-all-issue-notes`, and the checklist route
-`call plan#update-an-issue` (the edited description).
+`call plan#update-an-issue` (the edited description). GitLab, for the update steps:
+`mr list` (`--source-branch <branch>`, `--state`; one JSON list), and its `label create`
+treats a label that already exists as success.
 
 Reopen and ticking a checklist item are NOT optional. Reopen is one call
 (GitLab `PUT /issues/{iid}` `{"state_event":"reopen"}`, GitHub
@@ -3354,10 +3369,13 @@ unavailable, and then produce the same body.
 **Mandatory provenance lines in every filed body** (the `preToolUse` gate
 `.kiro/hooks-bin/kiro-issue-filing-gate` blocks a create call without them):
 
-    Origin: human-request | spawned-discovery | spawned-residual | agent-sweep
+    Origin: human-request | spawned-discovery | spawned-residual | agent-sweep | framework-release
     Subject: product | process
     Spawned-from: #<N>          (required when Origin is spawned-*)
     Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <one line>
+
+`framework-release` is the update issue `scripts/framework_update_issue.py` files for a
+framework release; nothing else writes it.
 
 `Subject` is `product` if the change can alter behavior a user of the delivered system
 experiences (the tie-break for deploy/build tooling), else `process`.
@@ -5033,7 +5051,8 @@ step 7 does (an update writes it at that step): `.kiro/FRAMEWORK_COMMIT` holds o
     printf '%s' '{"cwd":".","tool_name":"execute_bash","tool_input":{"command":"python scripts/gitlab_wrapper.py mr merge 1"}}' \
       | python .kiro/hooks-bin/kiro_hooks.py preToolUse; echo "expect 2 under merge: steward, got $?"
     ```
-13. **Framework update check** (Part 6.2) — `scripts/framework_update_check.py` exists;
+13. **Framework update check** (Part 6.2) — `scripts/framework_update_check.py` exists, and
+    `scripts/framework_update_issue.py` beside it;
     `python scripts/framework_settings.py get update.mode` prints the answer to Rule 6's
     question (or the default `ask`, as the report says) and
     `python scripts/framework_settings.py get update.source_url` prints a URL holding no user
@@ -5259,6 +5278,8 @@ All under `src/payload/` in the prompt repository, laid out like the project:
 - `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and the
   steward read through, PART 6.2)
 - `scripts/framework_update_check.py` (the daily update check, PART 6.2)
+- `scripts/framework_update_issue.py` (the update steps: one update issue per framework
+  release, PART 6.2)
 - `scripts/gitlab_wrapper.py`
 - `scripts/gitlab_api/` (the package `scripts/gitlab_wrapper.py` imports; copied with it, PART 6.2)
 - `scripts/github_wrapper.py`

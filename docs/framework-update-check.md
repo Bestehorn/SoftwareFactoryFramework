@@ -66,8 +66,8 @@ The result file is a JSON object, written with an indent of 2 and an LF, whose `
 | `current` | `tag` (the newest tag), `installed` | the check |
 | `available` | `tag`, `installed` | the check |
 | `held` | `tag`, `installed`, `reason` `cooldown` and `until` (`YYYY-MM-DD`) | the check |
-| `held` | `tag`, `reason` `skipped` or `hold` | the update steps (#93) |
-| `in-progress` | `tag`, `issue`, `waiting_for_approval` | the update steps (#93, #95) |
+| `held` | `tag`, `reason` `skipped` or `hold` | the update steps (#93): `scripts/framework_update_issue.py`, `skipped` at `file`, `hold` at `take` |
+| `in-progress` | `tag`, `issue`, `waiting_for_approval` | the update steps (#93, #95): `scripts/framework_update_issue.py` `file` and `take` |
 
 `tag` is a release tag, `vYYYY.MM.DD` or `vYYYY.MM.DD.N` on a calendar date; `installed` is `""` when no marker holds
 a release tag; `until` is the tag's date plus `update.minimum_release_age_days`, the first UTC date on which the check
@@ -76,13 +76,13 @@ integer and `waiting_for_approval` a boolean. A file of any other shape is no re
 
 ## Writers
 
-The check writes `current`, `available` and `held` `cooldown`; the update steps write `in-progress` and `held`
-`skipped` or `hold`. Every writer replaces the file atomically while it holds the lock file. The check keeps a record
-of the update steps while the newest tag is the tag it names and is newer than the calling working tree's installed
-tag. From a working tree whose installed tag is not older than the record's tag, a throttled call, and a listing whose
-newest tag is the record's own, answer `current`, and such a listing replaces the record with `current`; #93 owns
-keeping its record until the update lands. The check writes the result file before the stamp, so a failure between
-them leaves a stale stamp and the next call lists again.
+The check writes `current`, `available` and `held` `cooldown`; the update steps, `scripts/framework_update_issue.py`,
+write `in-progress` and `held` `skipped` or `hold`. Every writer replaces the file atomically while it holds the lock
+file. The check keeps a record of the update steps while the newest tag is the tag it names and is newer than the
+calling working tree's installed tag. From a working tree whose installed tag is not older than the record's tag, a
+throttled call, and a listing whose newest tag is the record's own, answer `current`, and such a listing replaces the
+record with `current`; #93 owns keeping its record until the update lands. The check writes the result file before
+the stamp, so a failure between them leaves a stale stamp and the next call lists again.
 
 ## Cadence
 

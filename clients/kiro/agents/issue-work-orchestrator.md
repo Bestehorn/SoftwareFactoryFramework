@@ -326,7 +326,9 @@ Remote Sync(target = <this run's own worktree>; NEVER the shared main checkout):
       the project root; it lists the framework's release tags at most about once a day for
       this clone, records the answer for every session's start, and asks nothing of the
       agent; the step continues whatever it exits. It runs once and is never re-issued:
-      its 11 is a held release, not a wait's timeout.
+      its 11 is a held release, not a wait's timeout. When it exits 10, run
+      `python scripts/framework_update_issue.py file` once from the project root; it files
+      or finds the release's update issue, and the step continues whatever that exits too.
   2. The only branch you integrate is THIS run's issue branch in <target>. Rebase it onto
      the freshly-fetched origin/<main>:  git -C <target> rebase origin/<main>.
      (Before the worktree exists — the iteration-start sync — there is nothing to rebase;
@@ -392,6 +394,20 @@ iteration's list (discipline A).
    unless you are in a recorded escalation/approval wait.
 
 ## SELECT
+**The framework update first.** The lowest-numbered open issue labelled `framework-update` of its tag, when it is
+without `framework-update-awaiting-approval` and with no live claim (`claim-check` exits 3), is selected before every
+other issue, returned work included: it is first in the ranking, and nothing in flight is interrupted. Take its local
+lock `.locks/issue-<N>.lock` as step 3 does, and claim it with
+`python scripts/framework_update_issue.py take <N> --run-id <run id>` (`<run id>` as step 4 says) in place of step 4's
+claim verb. Exit 0: the run holds the issue and `framework-update-<N's tag>`, keeps the claim and step 3's local lock
+until its close-out (`@close-session` Step 6 releases both), and goes on to select its next issue; this step applies
+no release. Exit 1 keeps the local lock too, since exit 1 includes a failed release with the claim still held and the
+close-out releases the claims its lock records name, and the run goes on to select its next issue. Any other exit
+releases step 3's local lock as step 4 does when the claim verb exits non-zero, and the run goes on without it.
+Whatever `take` exits, and whether or not this step selects it, steps 1 to 4 never claim an issue labelled
+`framework-update`. The step applies only where a worker selects, so nothing in flight is interrupted; every other
+issue ranks as today.
+
 0. **Returned work first.** An open issue labelled `needs-rework` or `needs-closeout` came BACK from
    the merge steward or the verdict watcher with its claim released (`.kiro/docs/delivery.md` §4–§5): it
    outranks every new issue, because its change is already half-delivered. Issues labelled

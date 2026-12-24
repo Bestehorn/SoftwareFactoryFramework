@@ -795,6 +795,15 @@ removed, and prints no URL. `remote get-url origin` is never run on its own, bec
 output can carry a credential. In an update, the `record-source` command waits for
 `prompts/update.txt` step 7, which runs it after the marker.
 
+Copy `src/payload/scripts/framework_update_issue.py` to `scripts/framework_update_issue.py`
+with the check: it is the update steps, which file one update issue per framework release,
+take it and hold its merge, and it imports `framework_update_check.py`,
+`framework_settings.py` and `suite_semaphore.py` from its own directory and calls the
+wrapper beside it. Once a real token is pasted, run
+`python scripts/framework_update_issue.py labels`, which creates the labels
+`framework-update`, `framework-update-hold` and `framework-update-awaiting-approval` (a
+label that already exists is success).
+
 NOTE on `gh`/`glab`: the Kiro standard forbids `gh`/`glab` because of its
 token-store/SSO constraints, routing everything through the wrapper. Carry that
 rule over ONLY if those constraints apply in your environment. Claude Code has
@@ -822,6 +831,12 @@ defining `register(subparsers)`. The minimum set:
   `ci runs` (the runs its filters select, a head SHA or a branch among them) and
   `ci grep` (a pattern searched across a run's job logs) are one spelling on
   both hosts.
+- Framework update steps (REQUIRED by `scripts/framework_update_issue.py`):
+  GitHub — `issue list` (`--state`, `--labels`; one JSON list, pull requests left out),
+  `list-prs` (`--head <branch>`, `--state`; one JSON list) and `label create` (`--name`,
+  `--color`, `--description`; a label that already exists is success). GitLab — `mr list`
+  (`--source-branch <branch>`, `--state`; one JSON list) beside its `issue list` and
+  `label create`, whose existing label is success too.
 - Blocking wait (REQUIRED): GitHub `wait-run <run_id> --timeout-seconds N`, GitLab
   `pipeline wait <id> --timeout-seconds N` — poll internally and exit 0 success, 10 not
   success, 11 timeout (distinct from the wrapper's own 1/2/3). Agents run it in the
@@ -2425,7 +2440,8 @@ writes it at that step): `.claude/FRAMEWORK_COMMIT` holds one line,
     deploy-guard`, its `verdict` job runs `if: ${{ !cancelled() && needs.deploy.outputs.admitted != '' }}`,
     the CI workflow ends with the `steward-wake` job, the twelve labels exist,
     and `.gitattributes` carries the `merge=union` lines of Part 9.
-15. Framework update check (Part 5.3) — `scripts/framework_update_check.py` exists;
+15. Framework update check (Part 5.3) — `scripts/framework_update_check.py` exists, and
+    `scripts/framework_update_issue.py` beside it;
     `python scripts/framework_settings.py get update.mode` prints the answer to Rule 7's
     question (or the default `ask`, as the report says) and
     `python scripts/framework_settings.py get update.source_url` prints a URL holding no user
@@ -3796,6 +3812,8 @@ expected outcome, not a sign that something was missed.
   `scripts/framework_settings.py` (always: the settings accessor the hooks, the wrappers and
   the steward read through, Part 5.3),
   `scripts/framework_update_check.py` (the daily update check, Part 5.3),
+  `scripts/framework_update_issue.py` (the update steps: one update issue per framework
+  release, Part 5.3),
   `scripts/gitlab_wrapper.py` and its package `scripts/gitlab_api/` (copied
   together, Part 5.3), `scripts/github_wrapper.py` and its package
   `scripts/github_api/` (copied together, Part 5.3),

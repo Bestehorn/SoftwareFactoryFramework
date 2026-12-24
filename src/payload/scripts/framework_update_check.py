@@ -56,13 +56,13 @@ THE CALL CONTRACT
   tag is a release tag, vYYYY.MM.DD or vYYYY.MM.DD.N on a calendar date. A file of any other shape is no record, and
   the check lists again.
 
-  Writers: the check writes current, available and held cooldown; the update steps write in-progress and held skipped
-  or hold. Every writer replaces the file atomically while it holds the lock file. The check keeps a record of the
-  update steps while the newest tag is the tag it names and is newer than the calling working tree's installed tag.
-  From a working tree whose installed tag is not older than the record's tag, a throttled call, and a listing whose
-  newest tag is the record's own, answer current, and such a listing replaces the record with current; #93 owns
-  keeping its record until the update lands. The check writes the result file before the stamp, so a failure between
-  them leaves a stale stamp and the next call lists again.
+  Writers: the check writes current, available and held cooldown; the update steps, scripts/framework_update_issue.py,
+  write in-progress and held skipped or hold. Every writer replaces the file atomically while it holds the lock file.
+  The check keeps a record of the update steps while the newest tag is the tag it names and is newer than the calling
+  working tree's installed tag. From a working tree whose installed tag is not older than the record's tag, a
+  throttled call, and a listing whose newest tag is the record's own, answer current, and such a listing replaces the
+  record with current; #93 owns keeping its record until the update lands. The check writes the result file before
+  the stamp, so a failure between them leaves a stale stamp and the next call lists again.
 
   Cadence: a caller may run the check as often as it likes. While the stamp is younger than
   update.check_interval_hours hours plus this host's fixed offset of less than an hour, it answers from the record,

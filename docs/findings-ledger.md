@@ -87,3 +87,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-23 | gate_reinject working-tree note | the session-start working-tree note runs git status without --no-optional-locks | #92 review/best-practice verify-01 C3 | pre-existing; no lock contention observed | open |
 | 2026-12-24 | framework_update_check listing | protocol.allow not pinned in the ls-remote argv (never; always for https, ssh, file) | issue-90 design.md Residuals | would close the :// transport route; no misuse observed | open |
 | 2026-12-24 | setup-kiro.txt Step F | runs git remote get-url origin on the project's origin; a token in that URL would enter the session | issue-90 security verify-01 SE-V1 | outside issue 90; none observed | open |
+| 2026-12-24 | update-issue take | take skips the trunk-carries-tag check | #93 design.md Residuals | new scope; AC-3.6 refuses while the survivor is open | open |
+| 2026-12-24 | update-issue file | duplicate closed without GitHub state_reason duplicate | #93 review/best-practice/iteration-01.md C3 | needs a new wrapper option | open |

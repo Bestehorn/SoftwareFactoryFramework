@@ -34,7 +34,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   answer in the shared git directory (`git rev-parse --git-common-dir`): `framework-update-stamp`,
   `framework-update.json`, `framework-update.lock`. The session start shows one `FRAMEWORK UPDATE` line from the
   result file (`src/hooks/gate_reinject.py` `update_report`) and never runs the check. The call contract (command, exit
-  statuses, files, writers): `docs/framework-update-check.md`.
+  statuses, files, writers): `docs/framework-update-check.md`. Installed beside the check,
+  `src/payload/scripts/framework_update_issue.py` is the update steps (issue #93): `file` files or finds the one update
+  issue of a release, `take` claims it and takes its branch lock `framework-update-<tag>`, `hold-check` gates the
+  update merge on a `framework-update-hold` issue, `labels` creates the three labels; it writes the `in-progress` and
+  `held` records under the check's lock.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:
