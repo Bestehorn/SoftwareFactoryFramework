@@ -14,11 +14,17 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import logging
+import re
+import socket
 import sys
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, Iterator, List, Optional, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+from urllib.error import URLError
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -1198,3 +1204,542 @@ def test_graphql_errors_raise_even_with_200(data: Optional[Dict[str, Any]], fake
     assert isinstance(raised.value, api.errors.GitHubAPIError)
     assert raised.value.status_code == 200
     assert raised.value.details == GRAPHQL_ERRORS
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# #161 — a GET, HEAD or PUT answered 502, 503 or 504 is resent at most three times; no other request or answer is
+# ---------------------------------------------------------------------------------------------------------------------
+
+METHOD_HEAD = "HEAD"
+METHOD_PUT = "PUT"
+STATUS_OK = 200
+STATUS_FOUND = 302
+INTERNAL_SERVER_ERROR = 500
+BAD_GATEWAY = 502
+SERVICE_UNAVAILABLE = 503
+GATEWAY_TIMEOUT = 504
+LAST_SERVER_ERROR = 599
+#: AC-1: the answers a GET, HEAD or PUT is resent after.
+TRANSIENT_STATUSES = (BAD_GATEWAY, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT)
+#: AC-4: every other server error status, each raised on its first answer.
+OTHER_SERVER_ERRORS = tuple(
+    status for status in range(INTERNAL_SERVER_ERROR, LAST_SERVER_ERROR + 1) if status not in TRANSIENT_STATUSES
+)
+#: AC-1: the waits before the first, second and third resend; AC-2: a fourth transient answer raises.
+TRANSIENT_WAITS = (2, 4, 8)
+TRANSIENT_MAX_RETRIES = len(TRANSIENT_WAITS)
+REQUESTS_WHEN_SPENT = TRANSIENT_MAX_RETRIES + 1
+FIRST_RETRY = 1
+SERVER_ERROR_MESSAGE = "Server Error"
+FIELD_TITLE = "title"
+FIELD_STATE = "state"
+FIELD_MERGE_METHOD = "merge_method"
+READ_PATH = "/repos/o/r/issues/5"
+MERGE_PATH = "/repos/o/r/pulls/7/merge"
+CLAIM_LABEL_PATH = "/repos/o/r/labels/sff-claim-5"
+GRAPHQL_PATH = "/graphql"
+REPOSITORY_NODE_ID = "R_kgDOAbc"
+REST_ANSWER = {FIELD_NUMBER: 5}
+GRAPHQL_DATA = {FIELD_REPOSITORY: {FIELD_ID: REPOSITORY_NODE_ID}}
+LOGS_URL = f"{API}{LOGS_PATH}"
+STORAGE_HOST = urlsplit(STORAGE).netloc
+#: AC-1: a ``Retry-After`` the transport does not read for a 5xx: seconds, zero and an HTTP-date.
+RETRY_AFTER_VALUES = (("seconds", "30"), ("zero", "0"), ("http-date", "Wed, 21 Oct 2026 07:28:00 GMT"))
+
+
+@dataclass(frozen=True)
+class Call:
+    """One request through the transport: ``method`` on ``path`` with ``body`` sent as JSON, or, when ``graphql``, a
+    GraphQL query (a ``POST`` to ``/graphql``)."""
+
+    name: str
+    method: str
+    path: str
+    body: Optional[Dict[str, str]] = None
+    graphql: bool = False
+
+    @property
+    def url(self) -> str:
+        """The request's own URL, never a redirect target's."""
+        return f"{API}{self.path}"
+
+    def send(self, *, transport: Any) -> Any:
+        """Send the request: ``Transport.graphql`` for a query, else ``Transport.request``."""
+        if self.graphql:
+            return transport.graphql(document=REPOSITORY_QUERY, variables=REPOSITORY_VARIABLES)
+        return transport.request(method=self.method, path=self.path, body=self.body)
+
+    def success(self) -> Any:
+        """Its success answer (a ``fx.Reply``): a GraphQL ``data`` object for a query, else a JSON body."""
+        return fx.Reply(body={FIELD_DATA: GRAPHQL_DATA} if self.graphql else REST_ANSWER)
+
+
+GET_CALL = Call(name="get", method=METHOD_GET, path=READ_PATH)
+HEAD_CALL = Call(name="head", method=METHOD_HEAD, path=READ_PATH)
+PUT_CALL = Call(name="put-with-a-body", method=METHOD_PUT, path=MERGE_PATH, body={FIELD_MERGE_METHOD: "squash"})
+POST_CALL = Call(name="rest-post", method=METHOD_POST, path=ISSUES_PATH, body={FIELD_TITLE: "t"})
+PATCH_CALL = Call(name="patch", method=METHOD_PATCH, path=READ_PATH, body={FIELD_STATE: "closed"})
+DELETE_CALL = Call(name="delete", method=METHOD_DELETE, path=CLAIM_LABEL_PATH)
+GRAPHQL_CALL = Call(name="graphql-query", method=METHOD_POST, path=GRAPHQL_PATH, graphql=True)
+#: AC-1: the requests a transient answer is resent for; AC-3: the ones it never is.
+RESENT_CALLS = (GET_CALL, HEAD_CALL, PUT_CALL)
+NEVER_RESENT_CALLS = (POST_CALL, PATCH_CALL, DELETE_CALL, GRAPHQL_CALL)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """How one call through the transport ended: what it returned, or the ``GitHubAPIError`` it raised."""
+
+    returned: Any = None
+    raised: Any = None
+
+
+def _attempt(*, api: Api, call: Callable[[], Any]) -> Outcome:
+    """Run ``call``, catching a ``GitHubAPIError`` where the transport raises it, so that a row judges a request that
+    was not resent by its assertions, never by an escaping error."""
+    try:
+        return Outcome(returned=call())
+    except api.errors.GitHubAPIError as error:
+        return Outcome(raised=error)
+
+
+def _server_error(*, status: int, headers: Tuple[Tuple[str, str], ...] = ()) -> Any:
+    """A server error answer (a ``fx.Reply``): GitHub's ``basic-error`` body for ``status``, with ``headers``."""
+    return fx.Reply(status=status, body=_error_body(status=status), headers=dict(headers))
+
+
+def _error_body(*, status: int) -> Any:
+    """GitHub's ``basic-error`` body for ``status``."""
+    return fx.error_reply(status=status, message=SERVER_ERROR_MESSAGE).body
+
+
+def _names_number(*, text: str, number: int) -> bool:
+    """Whether ``text`` names ``number`` as a number of its own, not as the digits of a longer one."""
+    return re.search(pattern=rf"(?<!\d){number}(?!\d)", string=text) is not None
+
+
+def _assert_names(*, api: Api, message: str, method: str, url: str, numbers: Tuple[int, ...]) -> None:
+    """``message`` names ``method``, ``url`` as the transport's messages render it, and each of ``numbers`` outside that
+    URL; it is judged on those facts alone, never on its wording."""
+    rendered = api.transport.render_url(url=url)
+    assert rendered in message, f"the message names {rendered}: {message}"
+    rest = message.replace(rendered, "")
+    assert re.search(pattern=rf"\b{method}\b", string=rest), f"the message names {method}: {message}"
+    for number in numbers:
+        assert _names_number(text=rest, number=number), f"the message names {number}: {message}"
+
+
+def _warnings(*, caplog: pytest.LogCaptureFixture) -> List[str]:
+    """The message of every WARNING record captured."""
+    return [record.getMessage() for record in caplog.records if record.levelno == logging.WARNING]
+
+
+def _assert_no_token(*, outcome: Outcome, caplog: pytest.LogCaptureFixture) -> None:
+    """UB-3: the token, and so the ``Authorization`` value carrying it, is in no raised message and no log record."""
+    raised = "" if outcome.raised is None else str(outcome.raised)
+    assert TOKEN not in raised, "the raised message carries no token"
+    carrying = [record.getMessage() for record in caplog.records if TOKEN in record.getMessage()]
+    assert carrying == [], "no log record carries the token"
+    assert TOKEN not in caplog.text, "no captured log line carries the token"
+
+
+def _as_repeated(*, request: Any) -> Tuple[str, str, Optional[bytes], Dict[str, str]]:
+    """What a resend repeats: the method, the URL, the body's bytes and every header, the credential among them."""
+    return (request.method, request.url, request.body, request.headers)
+
+
+def _assert_raised_on_the_first_answer(
+    *, api: Api, outcome: Outcome, fake: Any, sleep: RecordingSleep, call: Call, answer: Any
+) -> None:
+    """``call`` was sent once, nothing was waited for, and ``answer`` (a ``fx.Reply``) raised as today."""
+    assert fake.urls() == [call.url], "sent once: a request answered so is never resent"
+    assert sleep.calls == [], "no wait"
+    assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, on the first answer"
+    assert outcome.raised.status_code == answer.status, "the answer's status"
+    assert outcome.raised.details == answer.body, "the parsed error body"
+
+
+# AC-1, AC-5, UB-3 -----------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class TransientCase:
+    """``call`` answered each of ``statuses`` in turn, every one of those answers carrying ``headers``, then its
+    success."""
+
+    name: str
+    call: Call
+    statuses: Tuple[int, ...]
+    headers: Tuple[Tuple[str, str], ...] = ()
+
+
+TRANSIENT_SEQUENCES = (
+    ("three-502s", (BAD_GATEWAY,) * TRANSIENT_MAX_RETRIES),
+    ("three-503s", (SERVICE_UNAVAILABLE,) * TRANSIENT_MAX_RETRIES),
+    ("three-504s", (GATEWAY_TIMEOUT,) * TRANSIENT_MAX_RETRIES),
+    ("502-503-504", TRANSIENT_STATUSES),
+)
+TRANSIENT_CASES = tuple(
+    TransientCase(name=f"{call.name}-{label}", call=call, statuses=statuses)
+    for call in RESENT_CALLS
+    for label, statuses in TRANSIENT_SEQUENCES
+) + tuple(
+    TransientCase(
+        name=f"get-503-with-retry-after-{label}",
+        call=GET_CALL,
+        statuses=(SERVICE_UNAVAILABLE,),
+        headers=((HEADER_RETRY_AFTER, value),),
+    )
+    for label, value in RETRY_AFTER_VALUES
+)
+
+
+@pytest.mark.parametrize("case", TRANSIENT_CASES, ids=lambda case: case.name)
+def test_a_get_head_or_put_answered_502_503_or_504_is_resent(
+    case: TransientCase, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    success = case.call.success()
+    answers = [_server_error(status=status, headers=case.headers) for status in case.statuses]
+    fake.route(method=case.call.method, url=case.call.path, replies=[*answers, success])
+
+    outcome = _attempt(api=api, call=lambda: case.call.send(transport=transport))
+    resends = len(case.statuses)
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+    assert (outcome.returned.status, outcome.returned.body) == (STATUS_OK, success.encoded()), "the success"
+    assert sleep.calls == list(TRANSIENT_WAITS[:resends]), "2, 4 and 8 seconds, whatever Retry-After the answer says"
+    first = fake.requests[0]
+    assert (first.url, first.json(), first.header(name=HEADER_AUTHORIZATION)) == (case.call.url, case.call.body, BEARER)
+    repeated = [_as_repeated(request=request) for request in fake.requests]
+    assert repeated == [_as_repeated(request=first)] * (resends + 1), "each resend: method, URL, body, every header"
+    warnings = _warnings(caplog=caplog)
+    assert len(warnings) == resends, f"one WARNING per resend: {warnings}"
+    for retry, (message, status) in enumerate(zip(warnings, case.statuses), start=FIRST_RETRY):
+        _assert_names(api=api, message=message, method=case.call.method, url=case.call.url, numbers=(status, retry))
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+# AC-2, UB-3, UB-4 -----------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SpentTransientCase:
+    """``call`` answered the four ``statuses`` in turn, the last one with ``last_body``, then a success only a
+    transport resending a fourth time reaches; ``details`` is what the raised error carries."""
+
+    name: str
+    call: Call
+    statuses: Tuple[int, ...]
+    last_body: Any
+    details: Any
+
+
+SPENT_TRANSIENT_CASES = (
+    SpentTransientCase(
+        name="get-ends-on-a-json-error-body",
+        call=GET_CALL,
+        statuses=(SERVICE_UNAVAILABLE, BAD_GATEWAY, GATEWAY_TIMEOUT, BAD_GATEWAY),
+        last_body=_error_body(status=BAD_GATEWAY),
+        details=_error_body(status=BAD_GATEWAY),
+    ),
+    SpentTransientCase(
+        name="put-ends-on-an-error-page",
+        call=PUT_CALL,
+        statuses=(BAD_GATEWAY, GATEWAY_TIMEOUT, SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT),
+        last_body=SERVER_ERROR_PAGE,
+        details=None,
+    ),
+    SpentTransientCase(
+        name="head-four-503s",
+        call=HEAD_CALL,
+        statuses=(SERVICE_UNAVAILABLE,) * REQUESTS_WHEN_SPENT,
+        last_body=_error_body(status=SERVICE_UNAVAILABLE),
+        details=_error_body(status=SERVICE_UNAVAILABLE),
+    ),
+)
+
+
+@pytest.mark.parametrize("case", SPENT_TRANSIENT_CASES, ids=lambda case: case.name)
+def test_a_fourth_502_503_or_504_raises_naming_the_requests_sent(
+    case: SpentTransientCase, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    assert len(case.statuses) == REQUESTS_WHEN_SPENT, "the request and three resends, each answered transiently"
+    *earlier, last = case.statuses
+    answers = [_server_error(status=status) for status in earlier]
+    answers.append(fx.Reply(status=last, body=case.last_body))
+    # Reached only by a transport that resends a fourth time.
+    answers.append(case.call.success())
+    fake.route(method=case.call.method, url=case.call.path, replies=answers)
+
+    outcome = _attempt(api=api, call=lambda: case.call.send(transport=transport))
+    assert fake.urls() == [case.call.url] * REQUESTS_WHEN_SPENT, "the request, then three resends, and no fourth"
+    assert sleep.calls == list(TRANSIENT_WAITS), "2, 4 and 8 seconds before the three resends, none after the fourth"
+    assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, not GitHubRateLimitError"
+    assert outcome.raised.status_code == last, "the last answer's status"
+    assert outcome.raised.details == case.details, "UB-4: the parsed error body, None when it is not JSON"
+    _assert_names(
+        api=api,
+        message=str(outcome.raised),
+        method=case.call.method,
+        url=case.call.url,
+        numbers=(last, REQUESTS_WHEN_SPENT),
+    )
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+#: AC-2, AC-6: a rate-limited answer before the four transient ones is one request more, and spends no 5xx resend.
+REQUESTS_WHEN_SPENT_AFTER_A_LIMIT = REQUESTS_WHEN_SPENT + 1
+
+
+@pytest.mark.parametrize("limit", LIMIT_CASES)
+def test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent(
+    limit: Limit, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    transients = [_server_error(status=BAD_GATEWAY) for _ in range(REQUESTS_WHEN_SPENT)]
+    # Reached only by a transport that resends after the fourth 502.
+    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[limit.reply(), *transients, GET_CALL.success()])
+
+    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
+    sent = REQUESTS_WHEN_SPENT_AFTER_A_LIMIT
+    assert fake.urls() == [GET_CALL.url] * sent, "the rate-limited request, then four 502s, and no resend after them"
+    assert sleep.calls == [limit.waited, *TRANSIENT_WAITS], "the limit's wait, then 2, 4 and 8 seconds before the 502s"
+    assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, not GitHubRateLimitError"
+    assert outcome.raised.status_code == BAD_GATEWAY, "the last answer's status"
+    assert outcome.raised.details == _error_body(status=BAD_GATEWAY), "UB-4: the parsed error body"
+    _assert_names(
+        api=api, message=str(outcome.raised), method=METHOD_GET, url=GET_CALL.url, numbers=(BAD_GATEWAY, sent)
+    )
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+# AC-3, UB-3 -----------------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("status", TRANSIENT_STATUSES, ids=[str(status) for status in TRANSIENT_STATUSES])
+@pytest.mark.parametrize("call", NEVER_RESENT_CALLS, ids=lambda call: call.name)
+def test_a_post_patch_delete_or_graphql_answered_502_503_or_504_is_not_resent(
+    call: Call, status: int, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    answer = _server_error(status=status)
+    # The success is reached only by a transport that resends the request.
+    fake.route(method=call.method, url=call.path, replies=[answer, call.success()])
+
+    outcome = _attempt(api=api, call=lambda: call.send(transport=transport))
+    _assert_raised_on_the_first_answer(api=api, outcome=outcome, fake=fake, sleep=sleep, call=call, answer=answer)
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+# AC-4, UB-3 -----------------------------------------------------------------------------------------------------------
+
+OTHER_SERVER_ERROR_CASES = [
+    pytest.param(GET_CALL, status, id=f"{GET_CALL.name}-{status}") for status in OTHER_SERVER_ERRORS
+] + [
+    pytest.param(call, INTERNAL_SERVER_ERROR, id=f"{call.name}-{INTERNAL_SERVER_ERROR}")
+    for call in (HEAD_CALL, PUT_CALL, DELETE_CALL, POST_CALL, PATCH_CALL)
+]
+
+
+@pytest.mark.parametrize(("call", "status"), OTHER_SERVER_ERROR_CASES)
+def test_a_server_error_other_than_502_503_504_is_not_resent(
+    call: Call, status: int, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    answer = _server_error(status=status)
+    # The success is reached only by a transport that resends the request.
+    fake.route(method=call.method, url=call.path, replies=[answer, call.success()])
+
+    outcome = _attempt(api=api, call=lambda: call.send(transport=transport))
+    _assert_raised_on_the_first_answer(api=api, outcome=outcome, fake=fake, sleep=sleep, call=call, answer=answer)
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+# AC-6, UB-1, UB-3 -----------------------------------------------------------------------------------------------------
+
+KIND_LIMIT = "rate-limit"
+KIND_TRANSIENT = "502"
+MIX_LIMIT = Limit(status=429, headers={HEADER_RETRY_AFTER: "7"}, waited=7)
+
+
+@dataclass(frozen=True)
+class MixCase:
+    """A GET answered ``RATE_LIMIT_MAX_RETRIES`` rate limits and three 502s before its success: ``first`` is the kind
+    answered first, and the two kinds alternate when ``alternate``, else each comes as one run."""
+
+    name: str
+    first: str
+    alternate: bool
+
+    def kinds(self, *, limits: int) -> List[str]:
+        """The kind of each answer before the success, in order."""
+        second = KIND_TRANSIENT if self.first == KIND_LIMIT else KIND_LIMIT
+        remaining = {KIND_LIMIT: limits, KIND_TRANSIENT: TRANSIENT_MAX_RETRIES}
+        if not self.alternate:
+            return [self.first] * remaining[self.first] + [second] * remaining[second]
+        kinds: List[str] = []
+        while any(remaining.values()):
+            for kind in (self.first, second):
+                if remaining[kind]:
+                    kinds.append(kind)
+                    remaining[kind] -= 1
+        return kinds
+
+
+MIX_CASES = (
+    MixCase(name="alternating-rate-limit-first", first=KIND_LIMIT, alternate=True),
+    MixCase(name="alternating-502-first", first=KIND_TRANSIENT, alternate=True),
+    MixCase(name="rate-limits-then-502s", first=KIND_LIMIT, alternate=False),
+    MixCase(name="502s-then-rate-limits", first=KIND_TRANSIENT, alternate=False),
+)
+
+
+@pytest.mark.parametrize("case", MIX_CASES, ids=lambda case: case.name)
+def test_rate_limits_and_502s_are_counted_apart(
+    case: MixCase, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    kinds = case.kinds(limits=api.transport.RATE_LIMIT_MAX_RETRIES)
+    answers = [MIX_LIMIT.reply() if kind == KIND_LIMIT else _server_error(status=BAD_GATEWAY) for kind in kinds]
+    success = GET_CALL.success()
+    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[*answers, success])
+
+    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
+    assert outcome.raised is None, f"the success after every rate limit and every 502, not: {outcome.raised}"
+    assert outcome.returned.json() == success.body, "the success"
+    transient_waits = iter(TRANSIENT_WAITS)
+    waits = [MIX_LIMIT.waited if kind == KIND_LIMIT else next(transient_waits) for kind in kinds]
+    assert sleep.calls == waits, "each rate limit waited as today, each 502 by its own count: 2, 4, 8"
+    assert fake.urls() == [GET_CALL.url] * (len(kinds) + 1), "every answer but the success resent once"
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+def _limits_spent_between_502s(*, limits: int) -> List[str]:
+    """The kinds of ``limits`` rate limits with a 502 between each of the last ones, as many as the three 5xx resends
+    allow (one more would spend them), so that the last limit comes right after a 502."""
+    between = min(limits - 1, TRANSIENT_MAX_RETRIES)
+    return [KIND_LIMIT] * (limits - between) + [KIND_TRANSIENT, KIND_LIMIT] * between
+
+
+@pytest.mark.parametrize("limit", LIMIT_CASES)
+def test_a_rate_limit_past_its_retries_raises_whatever_502s_came_between(
+    limit: Limit, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    kinds = _limits_spent_between_502s(limits=api.transport.RATE_LIMIT_MAX_RETRIES + 1)
+    assert KIND_TRANSIENT in kinds, f"a 502 between the rate limits: {kinds}"
+    answers = [limit.reply() if kind == KIND_LIMIT else _server_error(status=BAD_GATEWAY) for kind in kinds]
+    # Reached only by a transport that resends after the last rate limit, as one whose 502 reset the limit count does.
+    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[*answers, GET_CALL.success()])
+
+    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
+    assert fake.urls() == [GET_CALL.url] * len(kinds), "no resend after the last limit: no 502 resets the limit count"
+    transient_waits = iter(TRANSIENT_WAITS)
+    waits = [limit.waited if kind == KIND_LIMIT else next(transient_waits) for kind in kinds[:-1]]
+    assert sleep.calls == waits, "each limit but the last waited as today, each 502 by its own count: 2, 4, 8"
+    assert type(outcome.raised) is api.errors.GitHubRateLimitError, f"UB-1: the limit's error, not: {outcome.raised!r}"
+    assert outcome.raised.status_code == limit.status, "the last answer's status"
+    assert outcome.raised.details == RATE_LIMITED, "the parsed error body"
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+# AC-5, UB-3, UB-5 -----------------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("entry", [ENTRY_REQUEST, ENTRY_DOWNLOAD], ids=["from-request", "from-download"])
+def test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there(
+    entry: str, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    fake.route(method=METHOD_GET, url=LOGS_PATH, replies=[fx.redirect(status=STATUS_FOUND, location=STORAGE)])
+    # Answers only a request that carries no credential; one that carries it is unrouted and fails the test.
+    fake.uncredentialed_route(
+        method=METHOD_GET, url=STORAGE, replies=[_server_error(status=SERVICE_UNAVAILABLE), fx.Reply(body=LOG_ARCHIVE)]
+    )
+
+    outcome = _attempt(api=api, call=lambda: _fetch(transport=transport, entry=entry))
+    assert outcome.raised is None, f"the archive after one resend, not: {outcome.raised}"
+    received = outcome.returned if entry == ENTRY_DOWNLOAD else outcome.returned.body
+    assert received == LOG_ARCHIVE, "the storage host's answer to the resend"
+    assert fake.urls() == [LOGS_URL, STORAGE] * 2, "the request and its redirect, then both once more"
+    carried = [request.header(name=HEADER_AUTHORIZATION) for request in fake.requests]
+    assert carried == [BEARER, None] * 2, "the credential on the API host only, on the resend too"
+    assert sleep.calls == [TRANSIENT_WAITS[0]], "one wait before the one resend"
+    warnings = _warnings(caplog=caplog)
+    assert len(warnings) == 1, f"one WARNING for the one resend: {warnings}"
+    _assert_names(
+        api=api, message=warnings[0], method=METHOD_GET, url=LOGS_URL, numbers=(SERVICE_UNAVAILABLE, FIRST_RETRY)
+    )
+    naming_storage = [message for message in caplog.messages if STORAGE_HOST in message]
+    assert naming_storage == [], "no log record names the redirect target, whose query carries a storage signature"
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+# UB-6, UB-3 -----------------------------------------------------------------------------------------------------------
+
+
+class FirstConnectionFails:
+    """Stands in for ``FakeGitHub.answer``: the first request is recorded and fails as urllib's ``do_open`` fails a
+    request that gets no HTTP answer (a ``URLError`` around the ``OSError``); every later one is answered from the
+    host's routes, so a transport that resends gets the success and the row fails on its assertions."""
+
+    def __init__(self, *, host: Any, failure: OSError) -> None:
+        self._host = host
+        self._answer = host.answer
+        self._failure = failure
+        self._failed = False
+
+    def __call__(self, *, request: urllib.request.Request) -> Any:
+        if self._failed:
+            return self._answer(request=request)
+        self._failed = True
+        self._host.requests.append(fx.RecordedRequest.of(request=request))
+        raise URLError(reason=self._failure)
+
+
+# The OSError classes take their message positionally only.
+CONNECTION_FAILURES = [
+    pytest.param(ConnectionRefusedError("Connection refused"), id="refused"),
+    pytest.param(TimeoutError("timed out"), id="timed-out"),
+    pytest.param(socket.gaierror("getaddrinfo failed"), id="host-not-resolved"),
+]
+
+
+@pytest.mark.parametrize("failure", CONNECTION_FAILURES)
+def test_a_get_that_gets_no_answer_raises_without_a_resend(
+    failure: OSError,
+    fake: Any,
+    sleep: RecordingSleep,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    # Reached only by a transport that resends after a request that got no answer.
+    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[GET_CALL.success()])
+    monkeypatch.setattr(target=fake, name="answer", value=FirstConnectionFails(host=fake, failure=failure))
+
+    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
+    assert fake.urls() == [GET_CALL.url], "sent once: a request that got no answer is not resent"
+    assert sleep.calls == [], "no wait"
+    assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, at the first failure"
+    assert outcome.raised.status_code is None, "no answer, so no status"
+    _assert_no_token(outcome=outcome, caplog=caplog)

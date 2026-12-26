@@ -1,0 +1,66 @@
+# tasks: rework 1 TEST (V1-1, V1-2 rows; transports at 19013e9)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_transport.py src/payload/test/test_gitlab_api_transport.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-161
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [495 items]
+
+........................................................F..F..F......... [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 43%]
+........................................................................ [ 58%]
+........................................................................ [ 72%]
+........................................................................ [ 87%]
+...............................................................          [100%]
+================================== FAILURES ===================================
+_ test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent[429-retry-after] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1517: in test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent
+    _assert_names(
+src\payload\test\test_github_api_transport.py:1329: in _assert_names
+    assert _names_number(text=rest, number=number), f"the message names {number}: {message}"
+E   AssertionError: the message names 5: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502; still a transient server error after 4 requests
+E   assert False
+E    +  where False = _names_number(text='GitHub API GET  failed: HTTP 502; still a transient server error after 4 requests', number=5)
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m github_api.transport:transport.py:384 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the retry-after limit: waiting 7.0 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 2 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 4 seconds before retry 2 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 8 seconds before retry 3 of 3
+_ test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent[403-remaining-0-until-reset] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1517: in test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent
+    _assert_names(
+src\payload\test\test_github_api_transport.py:1329: in _assert_names
+    assert _names_number(text=rest, number=number), f"the message names {number}: {message}"
+E   AssertionError: the message names 5: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502; still a transient server error after 4 requests
+E   assert False
+E    +  where False = _names_number(text='GitHub API GET  failed: HTTP 502; still a transient server error after 4 requests', number=5)
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m github_api.transport:transport.py:384 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the "core" rate limit: waiting 60.0 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 2 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 4 seconds before retry 2 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 8 seconds before retry 3 of 3
+_ test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent[403-retry-after-before-reset] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1517: in test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent
+    _assert_names(
+src\payload\test\test_github_api_transport.py:1329: in _assert_names
+    assert _names_number(text=rest, number=number), f"the message names {number}: {message}"
+E   AssertionError: the message names 5: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502; still a transient server error after 4 requests
+E   assert False
+E    +  where False = _names_number(text='GitHub API GET  failed: HTTP 502; still a transient server error after 4 requests', number=5)
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m github_api.transport:transport.py:384 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the retry-after limit: waiting 5.0 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 2 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 4 seconds before retry 2 of 3
+[33mWARNING [0m github_api.transport:transport.py:404 GitHub API GET "https://api.github.com/repos/o/r/issues/5" answered HTTP 502: waiting 8 seconds before retry 3 of 3
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_transport.py::test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent[429-retry-after]
+FAILED src/payload/test/test_github_api_transport.py::test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent[403-remaining-0-until-reset]
+FAILED src/payload/test/test_github_api_transport.py::test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent[403-retry-after-before-reset]
+======================= 3 failed, 492 passed in 23.24s ========================
+exit=1

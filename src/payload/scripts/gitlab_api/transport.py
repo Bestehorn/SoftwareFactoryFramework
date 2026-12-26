@@ -12,8 +12,12 @@ operation record:
 - ``pages`` follows offset paging by ``Link`` ``rel="next"`` or ``x-next-page`` and keyset paging by ``Link`` only,
   never by ``x-total-pages`` (AC-2.5, AC-2.6);
 - a ``429`` waits ``Retry-After`` seconds, else backs off exponentially, and raises ``GitLabRateLimitError`` when the
-  retries are spent (AC-3.2 to AC-3.4); any other error status raises ``GitLabAPIError`` carrying the status, the raw
-  body and the text of the body's shape (AC-3.5);
+  retries are spent (AC-3.2 to AC-3.4); a GET, HEAD or PUT (idempotent, RFC 9110 section 9.2.2) answered ``502``,
+  ``503`` or ``504`` (gateway or temporary conditions, sections 15.6.3 to 15.6.5) is sent again at most three times,
+  after 2, 4 and 8 seconds whatever its ``Retry-After``, and a fourth such answer raises ``GitLabAPIError``; the two
+  kinds of retry are counted apart (issue #161 AC-1 to AC-6). Any other error status, a ``500`` and every ``5xx`` to a
+  POST, PATCH or DELETE included, raises ``GitLabAPIError`` on that answer, carrying the status, the raw body and the
+  text of the body's shape (AC-3.5); a request that gets no answer is never sent again;
 - ``graphql`` POSTs ``{"query", "variables"}`` to ``/api/graphql`` and raises on GraphQL errors at HTTP ``200``;
   ``graphql_nodes`` pages a connection by ``pageInfo.endCursor`` (AC-4.1 to AC-4.3);
 - ``graphql`` given files sends the multipart GraphQL request of ``graphql/conventions.md`` "File uploads", one
@@ -101,6 +105,7 @@ DECODE_ERRORS = "replace"
 METHOD_GET = "GET"
 METHOD_HEAD = "HEAD"
 METHOD_POST = "POST"
+METHOD_PUT = "PUT"
 # A redirect of any other method is not followed, so a POST never turns into a GET (design.md D4 "Redirects").
 FOLLOWED_REDIRECT_METHODS = frozenset({METHOD_GET, METHOD_HEAD})
 
@@ -138,6 +143,16 @@ RATE_LIMIT_MAX_RETRIES = 5
 BACKOFF_BASE_SECONDS = 2.0
 RETRY_AFTER_SECONDS = re.compile(pattern=r"[0-9]+")
 REQUEST_TIMEOUT_SECONDS = 30
+
+# Issue #161: the transient server errors a request is sent again after, counted apart from the 429 retries (AC-6).
+# RFC 9110 sections 15.6.3 to 15.6.5: a 502, 503 or 504 reports a gateway's failure or a temporary condition; a 500 is
+# an unexpected condition and raises on the first answer (DL-003).
+TRANSIENT_STATUSES = frozenset({HTTPStatus.BAD_GATEWAY, HTTPStatus.SERVICE_UNAVAILABLE, HTTPStatus.GATEWAY_TIMEOUT})
+# RFC 9110 section 9.2.2: GET, HEAD and PUT are idempotent, POST and PATCH are not; DELETE is, but is left out (DL-004).
+TRANSIENT_RETRIED_METHODS = frozenset({METHOD_GET, METHOD_HEAD, METHOD_PUT})
+# The wait before the first, second and third resend, whatever `Retry-After` the answer carries (DL-003).
+TRANSIENT_BACKOFF_SECONDS = (2.0, 4.0, 8.0)
+TRANSIENT_MAX_RETRIES = len(TRANSIENT_BACKOFF_SECONDS)
 
 # RFC 2046 section 5.1.1 allows a boundary of at most 70 characters; 16 bytes are 32 hexadecimal digits.
 MULTIPART_BOUNDARY_BYTES = 16
@@ -458,6 +473,29 @@ def retry_seconds(*, headers: Message, retry: int) -> float:
     if RETRY_AFTER_SECONDS.fullmatch(string=value):
         return float(value)
     return BACKOFF_BASE_SECONDS * 2 ** (retry - 1)
+
+
+def _is_transient(*, method: str, status: int) -> bool:
+    """Whether the answer ``status`` to ``method`` is sent again: a GET, HEAD or PUT answered 502, 503 or 504."""
+    return method in TRANSIENT_RETRIED_METHODS and status in TRANSIENT_STATUSES
+
+
+def transient_seconds(*, retry: int) -> float:
+    """The wait before the ``retry``-th resend after a 502, 503 or 504: the ``retry``-th of
+    ``TRANSIENT_BACKOFF_SECONDS``; ``Retry-After`` is not read (issue #161 DL-003)."""
+    return TRANSIENT_BACKOFF_SECONDS[retry - 1]
+
+
+def _checked(*, response: Response, method: str, url: str) -> Response:
+    """``response`` when its status is a success; any other raises ``GitLabAPIError`` carrying the status, the raw body
+    and the text of the body's shape (AC-3.5)."""
+    if not _succeeded(status=response.status):
+        raise GitLabAPIError(
+            f"{method} {url} answered {response.status}: {error_text(body=response.text)}",
+            status_code=response.status,
+            details=response.text,
+        )
+    return response
 
 
 def link_next(*, headers: Message) -> Optional[str]:
@@ -850,8 +888,17 @@ class Transport:
         headers: Sequence[Pair] = (),
         destination: Optional[Origin] = None,
     ) -> Response:
-        """Send one request to ``destination``, the configured origin by default, retrying a ``429``; an error status
-        raises (AC-3.2 to AC-3.5).
+        """Send one request to ``destination``, the configured origin by default, retrying a ``429`` and a transient
+        ``5xx``; an error status raises (AC-3.2 to AC-3.5).
+
+        The two retries are counted apart, so neither uses nor resets the other's (issue #161 AC-6). A ``429`` is waited
+        as ``retry_seconds`` gives for its own count and raises ``GitLabRateLimitError`` once ``RATE_LIMIT_MAX_RETRIES``
+        are spent. A GET, HEAD or PUT, idempotent (RFC 9110 section 9.2.2), answered ``502``, ``503`` or ``504``,
+        gateway or temporary conditions (sections 15.6.3 to 15.6.5), is sent again at most ``TRANSIENT_MAX_RETRIES``
+        times after the waits of ``TRANSIENT_BACKOFF_SECONDS``, ``Retry-After`` unread, and the next such answer raises
+        ``GitLabAPIError`` naming the requests sent (AC-1, AC-2, AC-5). A POST, PATCH or DELETE, GraphQL's included, and
+        every other status raise on the first answer, and a failure without an answer is never sent again (AC-3, AC-4,
+        UB-6).
 
         A URL on another origin raises ``GitLabAPIError`` naming it, and a header of ``headers`` that
         ``check_request_header`` refuses raises ``ValueError``, before anything is sent. Only
@@ -861,7 +908,9 @@ class Transport:
         found = origin(url=url)
         if found != expected:
             raise GitLabAPIError(f"refusing {method} {url}: its origin {found} is not the destination {expected}")
-        retries = 0
+        sent = 0
+        rate_limit_retries = 0
+        transient_retries = 0
         while True:
             request = _build_request(
                 method=method,
@@ -872,24 +921,17 @@ class Transport:
                 headers=headers,
             )
             response = self._attempt(request=request, method=method, url=url)
-            if response.status != HTTPStatus.TOO_MANY_REQUESTS:
-                break
-            if retries >= RATE_LIMIT_MAX_RETRIES:
-                raise GitLabRateLimitError(
-                    f"{method} {url} answered {response.status} on {retries + 1} attempts; the retries are spent: "
-                    f"{error_text(body=response.text)}",
-                    status_code=response.status,
-                    details=response.text,
+            sent += 1
+            if response.status == HTTPStatus.TOO_MANY_REQUESTS:
+                rate_limit_retries = self._retry_rate_limit(
+                    response=response, method=method, url=url, retries=rate_limit_retries
                 )
-            retries += 1
-            self._wait(response=response, method=method, url=url, retry=retries)
-        if not _succeeded(status=response.status):
-            raise GitLabAPIError(
-                f"{method} {url} answered {response.status}: {error_text(body=response.text)}",
-                status_code=response.status,
-                details=response.text,
-            )
-        return response
+            elif _is_transient(method=method, status=response.status):
+                transient_retries = self._retry_transient(
+                    response=response, method=method, url=url, retries=transient_retries, sent=sent
+                )
+            else:
+                return _checked(response=response, method=method, url=url)
 
     def _attempt(self, *, request: urllib.request.Request, method: str, url: str) -> Response:
         """One attempt: the response, an error status included; a failure without a response raises with status 0."""
@@ -905,7 +947,47 @@ class Transport:
             # the credential's included, so neither the text nor the exception travels on.
             raise GitLabAPIError(f"{method} {url} got no response: urllib refused the request or a redirect") from None
 
+    def _retry_rate_limit(self, *, response: Response, method: str, url: str, retries: int) -> int:
+        """The ``429`` retries once this ``429``, the answer to the ``retries + 1``-th rate-limited attempt, is waited
+        out; spent ``RATE_LIMIT_MAX_RETRIES`` raise ``GitLabRateLimitError`` (AC-3.2 to AC-3.4)."""
+        if retries >= RATE_LIMIT_MAX_RETRIES:
+            raise GitLabRateLimitError(
+                f"{method} {url} answered {response.status} on {retries + 1} attempts; the retries are spent: "
+                f"{error_text(body=response.text)}",
+                status_code=response.status,
+                details=response.text,
+            )
+        retry = retries + 1
+        self._wait(response=response, method=method, url=url, retry=retry)
+        return retry
+
+    def _retry_transient(self, *, response: Response, method: str, url: str, retries: int, sent: int) -> int:
+        """The transient resends once this ``502``, ``503`` or ``504`` is waited out, with one WARNING naming the
+        method, the request's own ``url``, the status and the retry number; the answer after ``TRANSIENT_MAX_RETRIES``
+        resends raises ``GitLabAPIError`` naming the ``sent`` requests (issue #161 AC-1, AC-2, AC-5)."""
+        if retries >= TRANSIENT_MAX_RETRIES:
+            raise GitLabAPIError(
+                f"{method} {url} answered {response.status} on the last of {sent} requests sent; the resends after a "
+                f"transient server error are spent: {error_text(body=response.text)}",
+                status_code=response.status,
+                details=response.text,
+            )
+        retry = retries + 1
+        seconds = transient_seconds(retry=retry)
+        LOGGER.warning(
+            "%s %s answered %d; resend %d of %d after a transient server error in %g seconds",
+            method,
+            url,
+            response.status,
+            retry,
+            TRANSIENT_MAX_RETRIES,
+            seconds,
+        )
+        self.sleep(seconds)
+        return retry
+
     def _wait(self, *, response: Response, method: str, url: str, retry: int) -> None:
+        """Wait out a ``429`` before its ``retry``-th retry, with one WARNING naming the request and the wait."""
         seconds = retry_seconds(headers=response.headers, retry=retry)
         LOGGER.warning(
             "%s %s answered %d; retry %d of %d in %g seconds",

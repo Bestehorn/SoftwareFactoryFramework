@@ -1,0 +1,687 @@
+# tasks: T-1, T-2 (red: transports unchanged at 2041419)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_transport.py src/payload/test/test_gitlab_api_transport.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-161
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [487 items]
+
+......................F..F..F..F..F.F..F..F..F.F..F..F..F..F.F...F..F..F [ 14%]
+........................................................................ [ 29%]
+..............................................................F..F..F..F [ 44%]
+.F..F................................................................... [ 59%]
+............F...F.F...F..F.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.F..F..F...F. [ 73%]
+.F..F................................................................... [ 88%]
+......................................FF..F............                  [100%]
+================================== FAILURES ===================================
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-three-502s] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-three-503s] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503')).raised
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-three-504s] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504')).raised
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-502-503-504] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-three-502s] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-three-503s] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503')).raised
+__ test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-three-504s] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504
+E   assert GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504') is None
+E    +  where GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504') = Outcome(returned=None, raised=GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 504')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-502-503-504] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API HEAD "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-three-502s] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-three-503s] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 503')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-three-504s] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 504
+E   assert GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 504') is None
+E    +  where GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 504') = Outcome(returned=None, raised=GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 504')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-502-503-504] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 3 resends, not: GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API PUT "https://api.github.com/repos/o/r/pulls/7/merge" failed: HTTP 502')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-503-with-retry-after-seconds] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 1 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-503-with-retry-after-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 1 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503')).raised
+_ test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-503-with-retry-after-http-date] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1410: in test_a_get_head_or_put_answered_502_503_or_504_is_resent
+    assert outcome.raised is None, f"the success after {resends} resends, not: {outcome.raised}"
+E   AssertionError: the success after 1 resends, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 503')).raised
+_ test_a_fourth_502_503_or_504_raises_naming_the_requests_sent[get-ends-on-a-json-error-body] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1480: in test_a_fourth_502_503_or_504_raises_naming_the_requests_sent
+    assert fake.urls() == [case.call.url] * REQUESTS_WHEN_SPENT, "the request, then three resends, and no fourth"
+E   AssertionError: the request, then three resends, and no fourth
+E   assert ['https://api...o/r/issues/5'] == ['https://api...o/r/issues/5']
+E     
+E     Right contains 3 more items, first extra item: [0m[33m'[39;49;00m[33mhttps://api.github.com/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_502_503_or_504_raises_naming_the_requests_sent[put-ends-on-an-error-page] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1480: in test_a_fourth_502_503_or_504_raises_naming_the_requests_sent
+    assert fake.urls() == [case.call.url] * REQUESTS_WHEN_SPENT, "the request, then three resends, and no fourth"
+E   AssertionError: the request, then three resends, and no fourth
+E   assert ['https://api...ulls/7/merge'] == ['https://api...ulls/7/merge']
+E     
+E     Right contains 3 more items, first extra item: [0m[33m'[39;49;00m[33mhttps://api.github.com/repos/o/r/pulls/7/merge[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_502_503_or_504_raises_naming_the_requests_sent[head-four-503s] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1480: in test_a_fourth_502_503_or_504_raises_naming_the_requests_sent
+    assert fake.urls() == [case.call.url] * REQUESTS_WHEN_SPENT, "the request, then three resends, and no fourth"
+E   AssertionError: the request, then three resends, and no fourth
+E   assert ['https://api...o/r/issues/5'] == ['https://api...o/r/issues/5']
+E     
+E     Right contains 3 more items, first extra item: [0m[33m'[39;49;00m[33mhttps://api.github.com/repos/o/r/issues/5[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__ test_rate_limits_and_502s_are_counted_apart[alternating-rate-limit-first] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1593: in test_rate_limits_and_502s_are_counted_apart
+    assert outcome.raised is None, f"the success after every rate limit and every 502, not: {outcome.raised}"
+E   AssertionError: the success after every rate limit and every 502, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m github_api.transport:transport.py:617 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the retry-after limit: waiting 7.0 seconds before retry 1 of 3
+_____ test_rate_limits_and_502s_are_counted_apart[alternating-502-first] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1593: in test_rate_limits_and_502s_are_counted_apart
+    assert outcome.raised is None, f"the success after every rate limit and every 502, not: {outcome.raised}"
+E   AssertionError: the success after every rate limit and every 502, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+_____ test_rate_limits_and_502s_are_counted_apart[rate-limits-then-502s] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1593: in test_rate_limits_and_502s_are_counted_apart
+    assert outcome.raised is None, f"the success after every rate limit and every 502, not: {outcome.raised}"
+E   AssertionError: the success after every rate limit and every 502, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m github_api.transport:transport.py:617 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the retry-after limit: waiting 7.0 seconds before retry 1 of 3
+[33mWARNING [0m github_api.transport:transport.py:617 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the retry-after limit: waiting 7.0 seconds before retry 2 of 3
+[33mWARNING [0m github_api.transport:transport.py:617 GitHub API GET "https://api.github.com/repos/o/r/issues/5" hit the retry-after limit: waiting 7.0 seconds before retry 3 of 3
+_____ test_rate_limits_and_502s_are_counted_apart[502s-then-rate-limits] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1593: in test_rate_limits_and_502s_are_counted_apart
+    assert outcome.raised is None, f"the success after every rate limit and every 502, not: {outcome.raised}"
+E   AssertionError: the success after every rate limit and every 502, not: GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/issues/5" failed: HTTP 502')).raised
+_ test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there[from-request] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1619: in test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there
+    assert outcome.raised is None, f"the archive after one resend, not: {outcome.raised}"
+E   AssertionError: the archive after one resend, not: GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503')).raised
+_ test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there[from-download] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_transport.py:1619: in test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there
+    assert outcome.raised is None, f"the archive after one resend, not: {outcome.raised}"
+E   AssertionError: the archive after one resend, not: GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503
+E   assert GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503') is None
+E    +  where GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503') = Outcome(returned=None, raised=GitHubAPIError('GitHub API GET "https://api.github.com/repos/o/r/actions/runs/7/logs" failed: HTTP 503')).raised
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-503-504-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-503-504-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-503-504-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-502-502-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-502-502-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-502-502-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-503-503-503-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-503-503-503-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-504-504-504-bearer] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-503-503-503-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-504-504-504-job] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-504-504-504-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-503-504-private] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-504-504-504-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-503-504-bearer] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-504-504-504-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-503-504-job] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-503-504-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-502-502-private] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-502-502-bearer] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-503-504-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-503-504-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (502, 503, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-502-502-job] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-503-503-503-private] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-502-502-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-503-503-503-bearer] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-502-502-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-503-503-503-job] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-502-502-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (502, 502, 502) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-504-504-504-private] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-503-503-503-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-504-504-504-bearer] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-503-503-503-bearer] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-504-504-504-job] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-503-503-503-job] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (503, 503, 503) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_a_503_carrying_retry_after_waits_the_back_off ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1980: in test_a_503_carrying_retry_after_waits_the_back_off
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * ONE_RESEND_REQUESTS, (
+E   AssertionError: the GET is sent again after the 503 (AC-1)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-504-504-504-private] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:1933: in test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: HEAD answered (504, 504, 504) is sent again after each transient answer, then succeeds (AC-1)
+E   assert [('HEAD', 'ht...md?ref=main')] == [('HEAD', 'ht...md?ref=main')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mHEAD[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/repository/files/README.md?ref=main[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_transient_5xx_raises_naming_the_requests_sent[GET-504-503-503-502] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2021: in test_a_fourth_transient_5xx_raises_naming_the_requests_sent
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (504, 503, 503, 502) is sent four times: the request and three resends (AC-2)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_transient_5xx_raises_naming_the_requests_sent[GET-502-504-502-503] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2021: in test_a_fourth_transient_5xx_raises_naming_the_requests_sent
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (502, 504, 502, 503) is sent four times: the request and three resends (AC-2)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_transient_5xx_raises_naming_the_requests_sent[GET-503-502-503-504] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2021: in test_a_fourth_transient_5xx_raises_naming_the_requests_sent
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: GET answered (503, 502, 503, 504) is sent four times: the request and three resends (AC-2)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_transient_5xx_raises_naming_the_requests_sent[PUT-with-a-body-504-503-503-502] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2021: in test_a_fourth_transient_5xx_raises_naming_the_requests_sent
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (504, 503, 503, 502) is sent four times: the request and three resends (AC-2)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_transient_5xx_raises_naming_the_requests_sent[PUT-with-a-body-502-504-502-503] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2021: in test_a_fourth_transient_5xx_raises_naming_the_requests_sent
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (502, 504, 502, 503) is sent four times: the request and three resends (AC-2)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_fourth_transient_5xx_raises_naming_the_requests_sent[PUT-with-a-body-503-502-503-504] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2021: in test_a_fourth_transient_5xx_raises_naming_the_requests_sent
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+E   AssertionError: PUT answered (503, 502, 503, 504) is sent four times: the request and three resends (AC-2)
+E   assert [('PUT', 'htt.../1/issues/7')] == [('PUT', 'htt.../1/issues/7')]
+E     
+E     Right contains 3 more items, first extra item: [0m([33m'[39;49;00m[33mPUT[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_a_redirected_get_answered_503_warns_naming_its_own_url _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2100: in test_a_redirected_get_answered_503_warns_naming_its_own_url
+    assert recorded_urls(fake=fake_gitlab) == [ARTIFACTS_URL, REDIRECT_TARGET] * REDIRECTED_SENDS, (
+E   AssertionError: the GET is resent from its own URL and redirected again (AC-1)
+E   assert ['https://git...ket/artifact'] == ['https://git...ket/artifact']
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/jobs/5/artifacts[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_rate_limits_and_transient_5xx_are_counted_apart[429-first] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2169: in test_rate_limits_and_transient_5xx_are_counted_apart
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * (answers + 1), (
+E   AssertionError: answered [429, 502, 429, 502, 429, 502, 429, 429], the GET is sent again after each, then succeeds: neither kind spends the other's retries (AC-6)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt...sues/7'), ...]
+E     
+E     Right contains 7 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+[33mWARNING [0m gitlab_api.transport:transport.py:910 GET https://gitlab.example.com/api/v4/projects/1/issues/7 answered 429; retry 1 of 5 in 2 seconds
+_______ test_rate_limits_and_transient_5xx_are_counted_apart[502-first] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_gitlab_api_transport.py:2169: in test_rate_limits_and_transient_5xx_are_counted_apart
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * (answers + 1), (
+E   AssertionError: answered [502, 429, 429, 502, 429, 429, 502, 429], the GET is sent again after each, then succeeds: neither kind spends the other's retries (AC-6)
+E   assert [('GET', 'htt.../1/issues/7')] == [('GET', 'htt...sues/7'), ...]
+E     
+E     Right contains 8 more items, first extra item: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-three-502s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-three-503s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-three-504s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-502-503-504]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-three-502s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-three-503s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-three-504s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[head-502-503-504]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-three-502s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-three-503s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-three-504s]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[put-with-a-body-502-503-504]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-503-with-retry-after-seconds]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-503-with-retry-after-zero]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_head_or_put_answered_502_503_or_504_is_resent[get-503-with-retry-after-http-date]
+FAILED src/payload/test/test_github_api_transport.py::test_a_fourth_502_503_or_504_raises_naming_the_requests_sent[get-ends-on-a-json-error-body]
+FAILED src/payload/test/test_github_api_transport.py::test_a_fourth_502_503_or_504_raises_naming_the_requests_sent[put-ends-on-an-error-page]
+FAILED src/payload/test/test_github_api_transport.py::test_a_fourth_502_503_or_504_raises_naming_the_requests_sent[head-four-503s]
+FAILED src/payload/test/test_github_api_transport.py::test_rate_limits_and_502s_are_counted_apart[alternating-rate-limit-first]
+FAILED src/payload/test/test_github_api_transport.py::test_rate_limits_and_502s_are_counted_apart[alternating-502-first]
+FAILED src/payload/test/test_github_api_transport.py::test_rate_limits_and_502s_are_counted_apart[rate-limits-then-502s]
+FAILED src/payload/test/test_github_api_transport.py::test_rate_limits_and_502s_are_counted_apart[502s-then-rate-limits]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there[from-request]
+FAILED src/payload/test/test_github_api_transport.py::test_a_get_whose_storage_redirect_answers_503_is_resent_without_the_credential_there[from-download]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-503-504-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-503-504-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-503-504-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-502-502-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-502-502-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-502-502-502-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-503-503-503-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-503-503-503-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-504-504-504-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-503-503-503-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-504-504-504-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-504-504-504-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-503-504-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-504-504-504-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-503-504-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[GET-504-504-504-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-503-504-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-503-504-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-502-502-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-502-502-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-503-504-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-503-504-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-502-502-502-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-503-503-503-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-502-502-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-503-503-503-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-502-502-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-503-503-503-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-502-502-502-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-504-504-504-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-503-503-503-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-504-504-504-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-503-503-503-bearer]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[PUT-with-a-body-504-504-504-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-503-503-503-job]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_503_carrying_retry_after_waits_the_back_off
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success[HEAD-504-504-504-private]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_fourth_transient_5xx_raises_naming_the_requests_sent[GET-504-503-503-502]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_fourth_transient_5xx_raises_naming_the_requests_sent[GET-502-504-502-503]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_fourth_transient_5xx_raises_naming_the_requests_sent[GET-503-502-503-504]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_fourth_transient_5xx_raises_naming_the_requests_sent[PUT-with-a-body-504-503-503-502]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_fourth_transient_5xx_raises_naming_the_requests_sent[PUT-with-a-body-502-504-502-503]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_fourth_transient_5xx_raises_naming_the_requests_sent[PUT-with-a-body-503-502-503-504]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_a_redirected_get_answered_503_warns_naming_its_own_url
+FAILED src/payload/test/test_gitlab_api_transport.py::test_rate_limits_and_transient_5xx_are_counted_apart[429-first]
+FAILED src/payload/test/test_gitlab_api_transport.py::test_rate_limits_and_transient_5xx_are_counted_apart[502-first]
+======================= 70 failed, 417 passed in 31.68s =======================
+exit=1
