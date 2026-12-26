@@ -1,0 +1,29 @@
+# tasks: V1-1 rework: the same modules under M13 (red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_search.py test/test_github_api_issue_search_properties.py src/payload/test/test_github_api_search_contract.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [260 items]
+
+........................................................................ [ 27%]
+......F................................................................. [ 55%]
+........................................................................ [ 83%]
+............................................                             [100%]
+================================== FAILURES ===================================
+_ test_a_failed_request_stops_the_verb_with_exit_1[#159 UB-2/exit-1/a-listed-holder-without-an-html-url-is-unusable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2083: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1983: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: #159 UB-2/exit-1/a-listed-holder-without-an-html-url-is-unusable: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 93,\n      "state": "open",\n      "sha": null,\n      "title": "A holder of it has no html_url",\n      "url": "https://github.com/o/r/issues/93",\n      "matched": "comment",\n      "comment_id": 991,\n      "comment_url": "https://github.com/o/r/issues/93#issuecomment-991"\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+E   assert 0 == 1
+E    +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 93,\n      "state": "open",\n ...91"\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x00000258F91D71D0>).exit_code
+E    +  and   1 = SearchCase(name='#159 UB-2/exit-1/a-listed-holder-without-an-html-url-is-unusable', criteria=('#159 UB-2', 'AC-2.6'), .../r/issues/93/comments'), query={'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[#159 UB-2/exit-1/a-listed-holder-without-an-html-url-is-unusable]
+======================= 1 failed, 259 passed in 15.90s ========================
+exit=1

@@ -1,0 +1,17 @@
+# tasks: affected tests after merging origin/main 949034c
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_search.py test/test_github_api_issue_search_properties.py src/payload/test/test_github_api_search_contract.py src/payload/test/test_gitlab_api_issue_search.py test/test_forge_suite_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [333 items]
+
+........................................................................ [ 21%]
+........................................................................ [ 43%]
+........................................................................ [ 64%]
+........................................................................ [ 86%]
+.............................................                            [100%]
+============================ 333 passed in 14.76s =============================
+exit=0
