@@ -15,8 +15,8 @@
 # `--token-file` reads (no-environment-vars: the secret itself never sits in a shell variable).
 #
 # THE TICK is event-driven: `enqueue-pr` starts a tick pipeline through the API when an MR joins the queue, and
-# every train pipeline's last job (`steward-wake`) starts one when the train's CI is done — exactly when a landing
-# becomes possible. A pipeline schedule (CI/CD > Schedules, every 30 minutes, variable MERGE_STEWARD=tick) is
+# every train pipeline's last job (`steward-wake`) starts one when the train's CI is done — when a landing may
+# have become possible. A pipeline schedule (CI/CD > Schedules, every 30 minutes, variable MERGE_STEWARD=tick) is
 # only the safety net. Every tick pipeline runs the default branch, so no MR can change the steward that merges
 # it. While MERGE_STEWARD is "tick", NO other job may run: every other job's `rules:` STARTS with the
 # `.not-on-tick` rule. `extends: .not-on-tick` is not enough — a job's own `rules:` replaces the extended list
@@ -62,6 +62,13 @@ merge-steward:
 #       - ... the project's existing rules ...
 # Train pipelines must NOT be auto-cancelled: give the test jobs `interruptible: false` on train branches, or
 # leave "Auto-cancel redundant pipelines" off for them.
+# Several batches in flight start their train pipelines together, up to the load of `delivery.md` §3. The runners
+# bound how many jobs run at once: `concurrent` ("Limits how many jobs can run concurrently, across all registered
+# runners") and each `[[runners]]` section's `limit` in the runner's config.toml
+# (docs.gitlab.com/runner/configuration/advanced-configuration/). The rest stay pending, and a pending job's wait
+# counts toward `train_timeout_minutes`, so set `batches_in_flight` to what they run at once. Each trunk push of a
+# tick starts its own trunk pipeline, so a tick that lands k batches starts k of them, whose deploys DEPLOY
+# SUPERSESSION below serializes; verification is by ancestry, so none of them loses a verdict.
 
 # The train's last job wakes the steward. It starts a tick pipeline on the default branch and does NOT mirror
 # that pipeline's status (no `strategy: depend`), and `allow_failure: true` keeps a failed wake-up from turning a

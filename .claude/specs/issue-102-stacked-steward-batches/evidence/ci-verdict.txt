@@ -1,0 +1,27 @@
+# CI verdict for PR 164 at ccecfbf56e6e, read through scripts/github_wrapper.py
+# wait-run 52014262169 --timeout-seconds 540:
+{"run_id": 52014262169, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52014262169"}
+
+# get-jobs 52014262169:
+160823536861   completed    success      verify (lint)
+160823537076   completed    success      verify (types)
+160823537082   completed    success      forge
+160823537119   completed    success      verify (security)
+160823537120   completed    success      forge-gitlab
+160823537138   completed    success      verify (tests)
+160826865896   completed    success      report
+
+# ci grep, job forge (step "Run python scripts/run_tests.py --workers 1 test/forge"), by log line:
+431: test/forge/forge_ci_security.py::test_no_workflow_has_run PASSED         [ 19%]
+578: test/forge/forge_merge_steward.py::test_a_batch_lands_past_a_failing_pr
+602: PASSED                                                                   [ 90%]
+603: test/forge/forge_merge_steward.py::test_two_stacked_batches_land
+620: PASSED                                                                   [ 92%]
+636: ======================== 52 passed in 515.49s (0:08:35) ========================
+
+# ci grep, job forge-gitlab:
+498: ======================== 49 passed in 278.28s (0:04:38) ========================
+
+# ci grep, job verify (tests) (step "Run python scripts/run_checks.py --group tests"):
+809: ======================= 7592 passed in 175.01s (0:02:55) =======================
+830: 1273 passed in 19.71s

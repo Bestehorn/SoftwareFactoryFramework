@@ -330,6 +330,16 @@ _STEWARD_ROWS: Tuple[Tuple[str, object, str], ...] = (
         "root, each '/'-separated part matched alone with the wildcards *, ? and [...] ([!...] negates); list only "
         "files git merges without conflict (merge=union in .gitattributes).",
     ),
+    (
+        "batches_in_flight",
+        2,
+        "The most ordinary batches the steward keeps in flight at once, each built on the last train of the one "
+        "before; at least 1 (1: one batch at a time, a solo retry train in flight holding the slot). Above 1 the solo "
+        "retry train is not counted. Up to batches_in_flight × batch_size train runs (batches_in_flight with "
+        "parallel_trains false) and one solo train run are in flight at once; the runs of a batch abandoned while "
+        "they still go are not cancelled (the steward deletes its branches only) and hold their runners beside the "
+        "runs of its rebuild. Keep it within what the project's CI runs at once.",
+    ),
 )
 
 #: Every key, in the order of design D2.

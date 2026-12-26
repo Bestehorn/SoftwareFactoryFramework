@@ -1,16 +1,24 @@
-"""F:merge_steward (issue #100, design.md D12; AC-5.1, AC-5.2, UB-11; end to end AC-2.1, AC-2.2, AC-2.6, AC-3.1,
-AC-3.2): the merge steward's tick, run in this process against a repository of its own on github.com, lands a batch of
-passing pull requests by fast-forward past a pull request whose train CI fails, which is retried alone beside that
-batch and then leaves the queue with its issue returned as needs-rework.
+"""F:merge_steward (issue #100 design D12, issue #102 design D14): the merge steward's tick, run in this process
+against github.com, in two scenarios, each on a module fixture and a repository of its own:
 
-Its own repository (UB-11). The module fixture ``steward_queue`` never takes the session fixture
-``ephemeral_repository``: it refuses a distributed run (``refuse_distributed_run``), then holds ``provision`` of
+- ``test_a_batch_lands_past_a_failing_pr`` on ``steward_queue``, ``batches_in_flight`` 1, one batch at a time (#100
+  AC-5.1, AC-5.2, UB-11, end to end AC-2.1, AC-2.2, AC-2.6, AC-3.1, AC-3.2; #102 UB-12): a batch of passing pull
+  requests lands by fast-forward past a pull request whose train CI fails, which is retried alone beside that batch and
+  then leaves the queue with its issue returned as needs-rework;
+- ``test_two_stacked_batches_land`` on ``stacked_queue``, ``batches_in_flight`` 2 and ``batch_size`` 1 (#102 AC-5.3,
+  AC-5.4, end to end AC-1.3, AC-1.4, AC-2.1, AC-2.4): one tick builds two batches of one train each, the upper on the
+  lower's train, and the next tick lands both by fast-forward, each pull request's landing naming the train that
+  tested it.
+
+Their own repositories (#100 UB-11, #102 DL-011). Neither fixture takes the session fixture ``ephemeral_repository``:
+each refuses a distributed run (``refuse_distributed_run``), then holds its own ``provision`` of
 ``test/forge/ephemeral.py`` open around the module, under a ``tempfile.mkdtemp`` workspace of its own, with the wrapper
 and git runners bound to ``<workspace>/clone``. This module pushes a workflow file and runs workflows, and the session
 repository's tests rely on neither ever happening there (``forge_ci_security.py`` ``test_no_workflow_has_run``,
-``forge_ci_search.py``). The sweep, the creation, the seed check and the teardown are ``provision``'s.
+``forge_ci_search.py``); the two scenarios share no repository, so neither reads the other's queue or trains. The
+sweep, the creation, the seed check and the teardown are ``provision``'s.
 
-The setup, in that repository, in this order:
+The setup, in each repository, in this order (``_set_up_queue``, the fixture's branches its parameter):
 
 - ``.github/workflows/ci.yml``, the constant ``TRAIN_WORKFLOW``: ``on: workflow_dispatch`` only, ``permissions:
   contents: read``, one job on ``ubuntu-latest`` that checks out the dispatched ref (``actions/checkout@v5``,
@@ -20,24 +28,27 @@ The setup, in that repository, in this order:
   inherits that file from the trunk it is built on;
 - the six labels the steward reads and writes, from ``call issues/create-label``: ``queue``, ``queue-failed``,
   ``queue-retried``, ``needs-rework``, ``awaiting-verification`` and ``in-progress``;
-- three issues (``create-issue``), each labelled ``in-progress`` (``label-add``);
-- the branches ``steward-culprit``, ``steward-first`` and ``steward-second``, each pushed by the support module's
-  ``push_branch`` with its one new file ``forge/<branch>.txt`` (asserted with ``git diff --name-only``), the culprit's
-  being the file the workflow refuses, and each given a pull request (``create-pr``, base the default branch, body
-  ``Refs #<its issue>``), in that order, so their numbers rise (asserted).
+- one issue per branch (``create-issue``), each labelled ``in-progress`` (``label-add``);
+- the fixture's branches, each pushed by the support module's ``push_branch`` with its one new file
+  ``forge/<branch>.txt`` (asserted with ``git diff --name-only``) and each given a pull request (``create-pr``, base
+  the default branch, body ``Refs #<its issue>``), in that order, so their numbers rise (asserted): ``steward_queue``'s
+  ``steward-culprit``, ``steward-first`` and ``steward-second``, the culprit's file being the one the workflow refuses;
+  ``stacked_queue``'s ``steward-stack-first`` and ``steward-stack-second``, whose files differ, so they do not overlap.
 
-The steward, in process. ``src/payload/scripts/merge_steward.py`` is loaded by path under the fixed ``sys.modules`` key
-``STEWARD_MODULE``, ``sys.path`` restored after the load as the support module restores it after its by-path load of
-the product wrapper. Its settings are ``{"delivery": {...}}`` in ``<workspace>/framework.json``, outside the clone,
-read with ``load_settings``: merge ``steward``, verification ``watcher``, trunk the default branch, host ``github``,
-and under ``steward`` ``retry_culprit_once`` true, ``require_pr_ci`` false (``GitHubAPI.head_ci`` reads check runs,
-and a fine-grained token has no Checks API access) and ``ci_workflow`` ``ci.yml``; every other key keeps its default
-(``deploy_workflow`` empty, so no deploy is dispatched). Its ``Git`` works in the clone, ``Git.extra`` extended by
+The steward, in process (``_steward_in_process``). ``src/payload/scripts/merge_steward.py`` is loaded by path under the
+fixed ``sys.modules`` key ``STEWARD_MODULE``, ``sys.path`` restored after the load as the support module restores it
+after its by-path load of the product wrapper. Its settings are ``{"delivery": {...}}`` in
+``<workspace>/framework.json``, outside the clone, read with ``load_settings``: merge ``steward``, verification
+``watcher``, trunk the default branch, host ``github``, and under ``steward`` ``retry_culprit_once`` true,
+``require_pr_ci`` false (``GitHubAPI.head_ci`` reads check runs, and a fine-grained token has no Checks API access)
+and ``ci_workflow`` ``ci.yml``, with the fixture's own: ``steward_queue``'s ``batches_in_flight`` 1, ``stacked_queue``'s
+``batch_size`` 1 and ``batches_in_flight`` 2; every other key keeps its default (``deploy_workflow`` empty, so no
+deploy is dispatched). Its ``Git`` works in the clone, ``Git.extra`` extended by
 ``credential_helper_arguments(clone=<clone>)``, the suite's per-command helper, so ``.git/config`` holds no token; its
 ``GitHubAPI`` takes the token ``read_test_token`` reads from the clone's credential file; then a ``Steward``. The
 product file finds its clone from its own path, so a process of it would act on this checkout, and no forge module but
 ``ephemeral.py`` may start a process (``test/test_forge_suite_layout.py`` ``module_problems``): ``Steward.tick`` is
-called directly, the code the merge-steward workflow runs after its argument parsing. The fixture closes the
+called directly, the code the merge-steward workflow runs after its argument parsing. Each fixture closes its
 steward's ``Git`` before ``provision`` deletes the repository, and with it any queued run, and removes the workspace.
 
 The rounds, ``test_a_batch_lands_past_a_failing_pr``: ``Steward.enqueue`` of the culprit, first and second, in that
@@ -58,6 +69,18 @@ train still running at ``TRAIN_DEADLINE_SECONDS`` fails the test, naming it.
   closed or merged; the culprit carries ``queue-failed`` and neither ``queue`` nor ``queue-retried``; its issue
   carries ``needs-rework`` and not ``in-progress``, with a ``merge-steward: PR #<n> left the queue`` comment naming
   ``CI failed on its solo retry`` and the solo train's run link; no ``steward/train-*`` branch remains.
+
+The rounds, ``test_two_stacked_batches_land`` (#102 D14): ``Steward.enqueue`` of first and second, in that order, each
+exiting 0 as above; the open ``queue`` list awaited until it lists exactly the two pull requests; then tick, wait,
+tick, the wait as above.
+
+- After tick 1 (AC-1.3, AC-1.4): two ordinary batches in flight, of one train each and no solo train among them: the
+  lower one's ``Steward-PRs`` names first alone and its ``Steward-Base`` is the trunk; the upper one's ``Steward-PRs``
+  names second alone and its ``Steward-Base`` is the lower train's SHA.
+- After tick 2 (AC-2.1, AC-2.4, AC-5.3): the trunk is the upper train, the SHA read after tick 1, so both batches
+  landed by fast-forward, the upper one on the lower one; first carries a ``merge-steward: landed <the lower train's
+  SHA> (PR #<n>,`` comment and second a ``merge-steward: landed <the upper train's SHA> (PR #<n>,`` comment, each
+  closed or merged; no ``steward/train-*`` branch remains.
 
 The oracle. The asserts read the repository through the product wrapper (``get-pr``, ``get-issue``,
 ``get-issue-comments``) and git (``ls-remote --heads``, and the train commits' messages, fetched into the clone), never
@@ -82,6 +105,8 @@ import re
 import sys
 import tempfile
 import time
+from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -93,8 +118,10 @@ logger = logging.getLogger(name=__name__)
 
 #: The ``sys.modules`` key of the by-path load of ``ephemeral.py`` that ``conftest.py`` registers (DL-005 of #10).
 SUPPORT_MODULE = "forge_ephemeral"
-#: The prefix of this module's own workspace directory, created under the temporary directory.
+#: The prefixes of the fixtures' own workspace directories, each created under the temporary directory:
+#: ``steward_queue``'s and ``stacked_queue``'s.
 WORKSPACE_PREFIX = "sff-forge-steward-"
+STACKED_WORKSPACE_PREFIX = "sff-forge-steward-stacked-"
 
 # The steward under test, under the checkout, and the fixed `sys.modules` key of its by-path load; the exit `tick` and
 # `enqueue` answer when they ran (the module docstring's EXIT CODES).
@@ -114,6 +141,8 @@ MEMBER_STEWARD = "steward"
 MEMBER_RETRY_CULPRIT_ONCE = "retry_culprit_once"
 MEMBER_REQUIRE_PR_CI = "require_pr_ci"
 MEMBER_CI_WORKFLOW = "ci_workflow"
+MEMBER_BATCH_SIZE = "batch_size"
+MEMBER_BATCHES_IN_FLIGHT = "batches_in_flight"
 MEMBER_GIT_USER_NAME = "git_user_name"
 MEMBER_GIT_USER_EMAIL = "git_user_email"
 MERGE_STEWARD = "steward"
@@ -123,12 +152,16 @@ JSON_INDENT = 2
 LINE_END = "\n"
 TEXT_ENCODING = "utf-8"
 
-# The three changes (D12 "The queue"): their branches, in the order their pull requests are created, and the one file
-# the support module's `push_branch` adds on each, `forge/<branch>.txt`.
+# The changes of `steward_queue` (D12 "The queue") and of `stacked_queue` (issue #102 D14 "Its queue"): their
+# branches, in the order their pull requests are created, and the one file the support module's `push_branch` adds on
+# each, `forge/<branch>.txt`, so the two of `stacked_queue` do not overlap.
 CULPRIT_BRANCH = "steward-culprit"
 FIRST_BRANCH = "steward-first"
 SECOND_BRANCH = "steward-second"
 CHANGE_BRANCHES = (CULPRIT_BRANCH, FIRST_BRANCH, SECOND_BRANCH)
+STACK_FIRST_BRANCH = "steward-stack-first"
+STACK_SECOND_BRANCH = "steward-stack-second"
+STACK_BRANCHES = (STACK_FIRST_BRANCH, STACK_SECOND_BRANCH)
 BRANCH_FILE_FORMAT = "forge/{branch}.txt"
 CULPRIT_FILE = BRANCH_FILE_FORMAT.format(branch=CULPRIT_BRANCH)
 
@@ -151,6 +184,26 @@ TRAIN_WORKFLOW = (
     "          persist-credentials: false\n"
     f"      - run: test ! -e {CULPRIT_FILE}\n"
 )
+
+# The `delivery.steward` settings each fixture writes (D12 "The steward, in process"; issue #102 D14): the shared ones,
+# then `steward_queue`'s one batch in flight (#102 UB-12) and `stacked_queue`'s two stacked batches of one train each.
+ONE_BATCH_IN_FLIGHT = 1
+STACKED_BATCHES_IN_FLIGHT = 2
+STACKED_BATCH_SIZE = 1
+SHARED_STEWARD_SETTINGS: Mapping[str, Any] = {
+    MEMBER_RETRY_CULPRIT_ONCE: True,
+    MEMBER_REQUIRE_PR_CI: False,
+    MEMBER_CI_WORKFLOW: WORKFLOW_FILE_NAME,
+}
+FAILING_PR_STEWARD_SETTINGS: Mapping[str, Any] = {
+    **SHARED_STEWARD_SETTINGS,
+    MEMBER_BATCHES_IN_FLIGHT: ONE_BATCH_IN_FLIGHT,
+}
+STACKED_STEWARD_SETTINGS: Mapping[str, Any] = {
+    **SHARED_STEWARD_SETTINGS,
+    MEMBER_BATCH_SIZE: STACKED_BATCH_SIZE,
+    MEMBER_BATCHES_IN_FLIGHT: STACKED_BATCHES_IN_FLIGHT,
+}
 
 # The labels (D12 "The queue"): the steward's defaults this module's settings keep (framework_settings.py
 # `_STEWARD_ROWS`), each created in the repository before anything carries it.
@@ -175,7 +228,8 @@ LEFT_THE_QUEUE = "merge-steward: PR #{number} left the queue — "
 RED_SOLO_REASON = "CI failed on its solo retry"
 
 # The trains (D4, `Steward.build`): their branches `<train_prefix><batch>-<index>` under the default prefix, and the
-# commit trailers that name a train's PRs and mark a solo train.
+# commit trailers that name a train's PRs, mark a solo train and name the commit its batch was built on (issue #102
+# D2: the trunk, or the last train of the batch below it).
 TRAIN_PREFIX = "steward/train-"
 GROUP_BATCH = "batch"
 GROUP_INDEX = "index"
@@ -187,6 +241,7 @@ GROUP_VALUE = "value"
 TRAILER = re.compile(pattern=r"^(?P<name>Steward-[A-Za-z]+):[ \t]*(?P<value>.*)$", flags=re.MULTILINE)
 TRAILER_PRS = "Steward-PRs"
 TRAILER_SOLO = "Steward-Solo"
+TRAILER_BASE = "Steward-Base"
 PR_REFERENCE = re.compile(pattern=r"#([1-9][0-9]*)")
 #: The `ci_state` states of a train whose CI has not reached a result (`GitHubAPI.ci_state`).
 CI_PENDING = "pending"
@@ -278,14 +333,25 @@ class QueuedChange:
 
 
 @dataclass(frozen=True)
-class StewardQueue:
-    """What ``steward_queue`` made: the repository ``provision`` yielded, the steward and its host, the workflow commit
-    the trunk is at, and the three changes."""
+class StewardQueue(ABC):
+    """What a module fixture made: the repository its ``provision`` yielded, the steward and its host, the workflow
+    commit the trunk is at, and the changes of its queue."""
 
     repository: Any
     steward: Any
     host: Any
     workflow_sha: str
+
+    @property
+    @abstractmethod
+    def changes(self) -> Tuple[QueuedChange, ...]:
+        """The changes, in the order their pull requests were created and are enqueued."""
+
+
+@dataclass(frozen=True)
+class FailingPrStewardQueue(StewardQueue):
+    """What ``steward_queue`` made (D12): its three changes, the culprit, first and second."""
+
     culprit: QueuedChange
     first: QueuedChange
     second: QueuedChange
@@ -297,15 +363,30 @@ class StewardQueue:
 
 
 @dataclass(frozen=True)
+class StackedStewardQueue(StewardQueue):
+    """What ``stacked_queue`` made (issue #102 D14): its two changes, first and second, on files of their own."""
+
+    first: QueuedChange
+    second: QueuedChange
+
+    @property
+    def changes(self) -> Tuple[QueuedChange, QueuedChange]:
+        """The two changes, in the order their pull requests were created and are enqueued."""
+        return (self.first, self.second)
+
+
+@dataclass(frozen=True)
 class RemoteTrain:
     """One train branch in flight, as git reads it from the repository: its branch, its commit, the batch and index its
-    name holds, the PRs its ``Steward-PRs`` trailer names, and those its ``Steward-Solo`` trailer names (``None`` when
-    its commit carries no such trailer)."""
+    name holds, the commit its ``Steward-Base`` trailer names (empty when its commit carries no such trailer), the PRs
+    its ``Steward-PRs`` trailer names, and those its ``Steward-Solo`` trailer names (``None`` when its commit carries
+    no such trailer)."""
 
     branch: str
     sha: str
     batch: str
     index: int
+    base: str
     prs: Tuple[int, ...]
     solo: Optional[Tuple[int, ...]]
 
@@ -482,6 +563,7 @@ def _train(*, repository: Any, branch: str, sha: str) -> RemoteTrain:
         sha=sha,
         batch=named.group(GROUP_BATCH),
         index=int(named.group(GROUP_INDEX)),
+        base=trailers.get(TRAILER_BASE, ""),
         prs=_numbers(text=trailers.get(TRAILER_PRS, "")),
         solo=None if solo is None else _numbers(text=solo),
     )
@@ -656,20 +738,16 @@ def _create_change(*, repository: Any, branch: str, issue: int, base: str) -> Qu
     return QueuedChange(branch=branch, head=head, issue=issue, pull=pull)
 
 
-def _write_settings(*, repository: Any) -> Path:
-    """``{"delivery": {...}}`` (D12 "The steward, in process") as ``framework.json`` in the workspace, the parent of the
-    clone; answers its path."""
+def _write_settings(*, repository: Any, steward: Mapping[str, Any]) -> Path:
+    """``{"delivery": {...}}`` (D12 "The steward, in process"), ``steward`` its ``delivery.steward`` settings, as
+    ``framework.json`` in the workspace, the parent of the clone; answers its path."""
     document = {
         NAMESPACE_DELIVERY: {
             MEMBER_MERGE: MERGE_STEWARD,
             MEMBER_VERIFICATION: VERIFICATION_WATCHER,
             MEMBER_TRUNK: repository.default_branch,
             MEMBER_HOST: HOST_GITHUB,
-            MEMBER_STEWARD: {
-                MEMBER_RETRY_CULPRIT_ONCE: True,
-                MEMBER_REQUIRE_PR_CI: False,
-                MEMBER_CI_WORKFLOW: WORKFLOW_FILE_NAME,
-            },
+            MEMBER_STEWARD: dict(steward),
         }
     }
     path = repository.clone.parent / SETTINGS_FILE_NAME
@@ -677,10 +755,55 @@ def _write_settings(*, repository: Any) -> Path:
     return path
 
 
+def _set_up_queue(*, repository: Any, branches: Sequence[str]) -> Tuple[str, List[QueuedChange]]:
+    """D12's setup (issue #102 D14: shared, ``branches`` its parameter): ``TRAIN_WORKFLOW`` pushed and awaited, the
+    labels, one issue per branch of ``branches``, then each branch with its pull request, in that order, their numbers
+    rising (asserted); answers the workflow commit and the changes, in the order of ``branches``."""
+    workflow_sha = _push_workflow(repository=repository)
+    _await_workflow_listed(repository=repository)
+    _create_labels(repository=repository)
+    issues = [_create_issue(repository=repository, branch=branch) for branch in branches]
+    changes = [
+        _create_change(repository=repository, branch=branch, issue=issue, base=workflow_sha)
+        for branch, issue in zip(branches, issues)
+    ]
+    pulls = [change.pull for change in changes]
+    assert all(lower < upper for lower, upper in zip(pulls, pulls[1:])), (
+        f"the pull requests of {list(branches)} are {', '.join(f'#{pull}' for pull in pulls)}: their numbers do not "
+        "rise"
+    )
+    return workflow_sha, changes
+
+
+@contextmanager
+def _steward_in_process(*, repository: Any, steward_settings: Mapping[str, Any]) -> Iterator[Tuple[Any, Any]]:
+    """D12 "The steward, in process" (issue #102 D14: shared, the settings its parameter): the steward module loaded,
+    ``steward_settings`` written and read with ``load_settings``, its ``Git`` in the clone with the suite's credential
+    helper, its ``GitHubAPI`` with the test token, then a ``Steward``; yields the steward and its host, and closes the
+    steward's ``Git`` afterwards, whether the body returned or raised."""
+    support = _support()
+    module = _load_steward()
+    settings = module.load_settings(path=_write_settings(repository=repository, steward=steward_settings))
+    git = module.Git(
+        cwd=repository.clone,
+        user_name=str(settings.steward[MEMBER_GIT_USER_NAME]),
+        user_email=str(settings.steward[MEMBER_GIT_USER_EMAIL]),
+    )
+    try:
+        git.extra.extend(support.credential_helper_arguments(clone=repository.clone))
+        token = support.read_test_token(path=repository.clone / support.CLONE_CREDENTIAL_FILE)
+        host = module.GitHubAPI(token=token, settings=settings, git=git)
+        steward = module.Steward(settings=settings, git=git, host=host, report=module.Report())
+        yield steward, host
+    finally:
+        git.close()
+
+
 @pytest.fixture(scope="module")
-def steward_queue(worker_id: str) -> Iterator[StewardQueue]:
-    """This module's own repository (UB-11) and what D12 sets up in it, then the steward in process; afterwards the
-    steward's ``Git`` is closed and ``provision`` deletes the repository and removes the workspace.
+def steward_queue(worker_id: str) -> Iterator[FailingPrStewardQueue]:
+    """This scenario's own repository (#100 UB-11) and what D12 sets up in it, then the steward in process with one
+    batch in flight (``batches_in_flight`` 1, issue #102 UB-12); afterwards the steward's ``Git`` is closed and
+    ``provision`` deletes the repository and removes the workspace.
 
     ``worker_id`` is xdist's fixture: any value but ``master`` raises ``ForgeSetupError`` before anything is created.
     The workspace is a fresh ``tempfile.mkdtemp`` directory; ``provision`` creates ``<workspace>/clone``, to which both
@@ -696,31 +819,13 @@ def steward_queue(worker_id: str) -> Iterator[StewardQueue]:
         wrapper=support.SubprocessWrapperRunner(directory=clone),
         git=support.SubprocessGitRunner(clone=clone),
     ) as repository:
-        workflow_sha = _push_workflow(repository=repository)
-        _await_workflow_listed(repository=repository)
-        _create_labels(repository=repository)
-        issues = [_create_issue(repository=repository, branch=branch) for branch in CHANGE_BRANCHES]
-        culprit, first, second = (
-            _create_change(repository=repository, branch=branch, issue=issue, base=workflow_sha)
-            for branch, issue in zip(CHANGE_BRANCHES, issues)
-        )
-        assert culprit.pull < first.pull < second.pull, (
-            f"the pull requests of {list(CHANGE_BRANCHES)} are #{culprit.pull}, #{first.pull}, #{second.pull}: their "
-            "numbers do not rise"
-        )
-        module = _load_steward()
-        settings = module.load_settings(path=_write_settings(repository=repository))
-        git = module.Git(
-            cwd=repository.clone,
-            user_name=str(settings.steward[MEMBER_GIT_USER_NAME]),
-            user_email=str(settings.steward[MEMBER_GIT_USER_EMAIL]),
-        )
-        try:
-            git.extra.extend(support.credential_helper_arguments(clone=repository.clone))
-            token = support.read_test_token(path=repository.clone / support.CLONE_CREDENTIAL_FILE)
-            host = module.GitHubAPI(token=token, settings=settings, git=git)
-            steward = module.Steward(settings=settings, git=git, host=host, report=module.Report())
-            yield StewardQueue(
+        workflow_sha, changes = _set_up_queue(repository=repository, branches=CHANGE_BRANCHES)
+        culprit, first, second = changes
+        with _steward_in_process(repository=repository, steward_settings=FAILING_PR_STEWARD_SETTINGS) as (
+            steward,
+            host,
+        ):
+            yield FailingPrStewardQueue(
                 repository=repository,
                 steward=steward,
                 host=host,
@@ -729,8 +834,40 @@ def steward_queue(worker_id: str) -> Iterator[StewardQueue]:
                 first=first,
                 second=second,
             )
-        finally:
-            git.close()
+
+
+@pytest.fixture(scope="module")
+def stacked_queue(worker_id: str) -> Iterator[StackedStewardQueue]:
+    """Issue #102 D14: this scenario's own repository (DL-011), made as ``steward_queue``'s is, and in it D12's setup
+    with the branches ``steward-stack-first`` and ``steward-stack-second``, then the steward in process with
+    ``batch_size`` 1 and ``batches_in_flight`` 2; afterwards the steward's ``Git`` is closed and ``provision`` deletes
+    the repository and removes the workspace.
+
+    ``worker_id`` is xdist's fixture: any value but ``master`` raises ``ForgeSetupError`` before anything is created.
+    The workspace is a fresh ``tempfile.mkdtemp`` directory of its own; ``provision`` creates ``<workspace>/clone``, to
+    which both runners are bound.
+    """
+    support = _support()
+    support.refuse_distributed_run(worker_id=worker_id)
+    workspace = Path(tempfile.mkdtemp(prefix=STACKED_WORKSPACE_PREFIX))
+    clone = workspace / support.CLONE_DIRECTORY
+    with support.provision(
+        checkout=support.CHECKOUT,
+        workspace=workspace,
+        wrapper=support.SubprocessWrapperRunner(directory=clone),
+        git=support.SubprocessGitRunner(clone=clone),
+    ) as repository:
+        workflow_sha, changes = _set_up_queue(repository=repository, branches=STACK_BRANCHES)
+        first, second = changes
+        with _steward_in_process(repository=repository, steward_settings=STACKED_STEWARD_SETTINGS) as (steward, host):
+            yield StackedStewardQueue(
+                repository=repository,
+                steward=steward,
+                host=host,
+                workflow_sha=workflow_sha,
+                first=first,
+                second=second,
+            )
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -756,7 +893,8 @@ def _queued_pulls(*, repository: Any) -> List[int]:
 
 
 def _await_queue_listed(*, queue: StewardQueue) -> None:
-    """The open ``queue`` list holds exactly the three pull requests, within the bounded re-list (#93 DL-024)."""
+    """The open ``queue`` list holds exactly the pull requests of the queue's changes, within the bounded re-list (#93
+    DL-024)."""
     expected = sorted(change.pull for change in queue.changes)
     _await(
         read=lambda: _queued_pulls(repository=queue.repository),
@@ -768,7 +906,8 @@ def _await_queue_listed(*, queue: StewardQueue) -> None:
 
 
 def _enqueue(*, queue: StewardQueue) -> None:
-    """``Steward.enqueue`` of the culprit, first and second, in that order, each exiting 0."""
+    """``Steward.enqueue`` of each of the queue's changes, in the order of ``changes`` (the culprit, first and second;
+    or first and second), each exiting 0."""
     for change in queue.changes:
         exit_code = queue.steward.enqueue(number=change.pull, allow_pending=False)
         assert exit_code == STEWARD_EXIT_OK, f"`enqueue {change.pull}` ({change.branch}) exited {exit_code}"
@@ -781,7 +920,7 @@ def _tick(*, queue: StewardQueue, round_number: int) -> None:
     assert exit_code == STEWARD_EXIT_OK, f"steward tick {round_number} exited {exit_code}"
 
 
-def _assert_one_batch_holding_the_culprit(*, queue: StewardQueue) -> None:
+def _assert_one_batch_holding_the_culprit(*, queue: FailingPrStewardQueue) -> None:
     """After tick 1: the trains in flight are one batch of three cumulative trains, no solo train among them, and each
     names the culprit in its ``Steward-PRs``."""
     trains = _read_trains(repository=queue.repository)
@@ -794,7 +933,7 @@ def _assert_one_batch_holding_the_culprit(*, queue: StewardQueue) -> None:
     assert not without, f"the trains {without} of tick 1 do not hold the culprit #{queue.culprit.pull}: {trains}"
 
 
-def _assert_nothing_landed(*, queue: StewardQueue) -> None:
+def _assert_nothing_landed(*, queue: FailingPrStewardQueue) -> None:
     """After tick 2: the trunk is still the workflow commit, and the culprit carries ``queue`` and ``queue-retried``
     (AC-2.1)."""
     trunk = _trunk(repository=queue.repository)
@@ -806,7 +945,7 @@ def _assert_nothing_landed(*, queue: StewardQueue) -> None:
     assert not missing, f"after tick 2 the culprit #{queue.culprit.pull} carries {labels}, without {missing}"
 
 
-def _assert_retried_alone(*, queue: StewardQueue) -> Tuple[RemoteTrain, RemoteTrain]:
+def _assert_retried_alone(*, queue: FailingPrStewardQueue) -> Tuple[RemoteTrain, RemoteTrain]:
     """After tick 2 (AC-2.2): one solo train in flight, whose ``Steward-Solo`` names the culprit alone, beside one batch
     whose trains' ``Steward-PRs`` name only first and second, its last train naming both; answers that last train and
     the solo train."""
@@ -843,7 +982,7 @@ def _assert_change_landed(*, repository: Any, change: QueuedChange, sha: str) ->
     )
 
 
-def _assert_batch_landed(*, queue: StewardQueue, last: RemoteTrain) -> None:
+def _assert_batch_landed(*, queue: FailingPrStewardQueue, last: RemoteTrain) -> None:
     """After tick 3 (AC-2.6, AC-5.1): the trunk is the batch's last train as read after tick 2, first and second
     landed, and no train branch remains."""
     trunk = _trunk(repository=queue.repository)
@@ -854,7 +993,7 @@ def _assert_batch_landed(*, queue: StewardQueue, last: RemoteTrain) -> None:
     assert not remaining, f"after tick 3 the train branches {remaining} remain"
 
 
-def _assert_culprit_returned(*, queue: StewardQueue, solo_url: str) -> None:
+def _assert_culprit_returned(*, queue: FailingPrStewardQueue, solo_url: str) -> None:
     """After tick 3 (AC-3.1, AC-3.2): the culprit carries ``queue-failed`` and neither queue label; its issue carries
     ``needs-rework`` and not ``in-progress``, with a comment of its leaving the queue that names the failed solo retry
     and the solo train's run link."""
@@ -879,7 +1018,7 @@ def _assert_culprit_returned(*, queue: StewardQueue, solo_url: str) -> None:
     )
 
 
-def test_a_batch_lands_past_a_failing_pr(steward_queue: StewardQueue) -> None:
+def test_a_batch_lands_past_a_failing_pr(steward_queue: FailingPrStewardQueue) -> None:
     """AC-5.1 (end to end AC-2.1, AC-2.2, AC-2.6, AC-3.1, AC-3.2): the three enqueues, then tick, wait, tick, wait,
     tick; the batch of first and second lands by fast-forward past the culprit, which is retried alone beside it and
     then leaves the queue, its issue returned as needs-rework."""
@@ -898,3 +1037,68 @@ def test_a_batch_lands_past_a_failing_pr(steward_queue: StewardQueue) -> None:
     _tick(queue=queue, round_number=3)
     _assert_batch_landed(queue=queue, last=last)
     _assert_culprit_returned(queue=queue, solo_url=solo_url)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The rounds of the stacked scenario (issue #102 D14)
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def _assert_two_stacked_batches(*, queue: StackedStewardQueue) -> Tuple[RemoteTrain, RemoteTrain]:
+    """After tick 1 (AC-1.3, AC-1.4): the trains in flight are two ordinary batches of one train each, the lower one's
+    ``Steward-PRs`` naming first alone and its ``Steward-Base`` the trunk, the upper one's ``Steward-PRs`` naming
+    second alone and its ``Steward-Base`` the lower train's SHA; answers the lower and the upper train."""
+    trunk = _trunk(repository=queue.repository)
+    trains = _read_trains(repository=queue.repository)
+    batches = {train.batch for train in trains}
+    ordinary = all(train.solo is None for train in trains)
+    assert ordinary and len(trains) == len(queue.changes) and len(batches) == len(trains), (
+        f"tick 1 left in flight {trains}, not {len(queue.changes)} ordinary batches of one train each"
+    )
+    on_trunk = [train for train in trains if train.base == trunk]
+    assert len(on_trunk) == 1, (
+        f"after tick 1 the trains whose {TRAILER_BASE} is the trunk {trunk} are {on_trunk}, not one: {trains}"
+    )
+    lower = on_trunk[0]
+    upper = [train for train in trains if train.branch != lower.branch][0]
+    assert lower.prs == (queue.first.pull,), (
+        f"the lower batch's train {lower} names in its {TRAILER_PRS} {lower.prs}, not first #{queue.first.pull} alone"
+    )
+    assert upper.prs == (queue.second.pull,), (
+        f"the upper batch's train {upper} names in its {TRAILER_PRS} {upper.prs}, not second #{queue.second.pull} alone"
+    )
+    assert upper.base == lower.sha, (
+        f"the upper batch's train {upper} has the {TRAILER_BASE} {upper.base}, not the lower train's SHA {lower.sha}"
+    )
+    return lower, upper
+
+
+def _assert_stack_landed(
+    *, queue: StackedStewardQueue, lower: RemoteTrain, upper: RemoteTrain, states: Mapping[str, Tuple[str, str]]
+) -> None:
+    """After tick 2 (AC-2.1, AC-2.4, AC-5.3): the trunk is the upper train as read after tick 1, first landed with the
+    lower train's SHA and second with the upper train's, and no train branch remains; ``states``, the trains' CI
+    states and run links after tick 1, are named when the trunk is not the upper train."""
+    trunk = _trunk(repository=queue.repository)
+    assert trunk == upper.sha, (
+        f"after tick 2 the trunk is {trunk}, not the upper batch's train {upper}; the lower train is {lower}; the "
+        f"trains' CI states after tick 1 were {states}"
+    )
+    _assert_change_landed(repository=queue.repository, change=queue.first, sha=lower.sha)
+    _assert_change_landed(repository=queue.repository, change=queue.second, sha=upper.sha)
+    remaining = _remote_trains(repository=queue.repository)
+    assert not remaining, f"after tick 2 the train branches {remaining} remain"
+
+
+def test_two_stacked_batches_land(stacked_queue: StackedStewardQueue) -> None:
+    """Issue #102 AC-5.3 (end to end AC-1.3, AC-1.4, AC-2.1, AC-2.4): the two enqueues, then tick, wait, tick; with
+    ``batches_in_flight`` 2 and ``batch_size`` 1, tick 1 builds the batch of second on the train of the batch of first,
+    and tick 2 lands both by fast-forward, the upper on the lower."""
+    queue = stacked_queue
+    _enqueue(queue=queue)
+    _await_queue_listed(queue=queue)
+    _tick(queue=queue, round_number=1)
+    lower, upper = _assert_two_stacked_batches(queue=queue)
+    states = _await_trains_finished(queue=queue, after="tick 1")
+    _tick(queue=queue, round_number=2)
+    _assert_stack_landed(queue=queue, lower=lower, upper=upper, states=states)

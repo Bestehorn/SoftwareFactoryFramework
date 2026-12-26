@@ -88,6 +88,16 @@ without conflict (`merge=union` in `.gitattributes`); one without those lines se
 older than this key refuses it as unknown (exit 2), so a downgrade removes it from `config/framework.json` in the
 same change.
 
+Up to `delivery.steward.batches_in_flight` (default 2) batches are in flight at once, each built on the last train of
+the one before and landed only once that one landed in full, so every landed commit is a commit CI tested. A batch
+whose predecessor lands only in part, or nothing, is built again on the new trunk in the same tick, at the cost of
+its CI runs. A PR whose files overlap a PR in flight waits for a later batch. Up to `batches_in_flight × batch_size`
+train runs (`batches_in_flight` with `parallel_trains` false) and one solo retry run are in flight at once, which the
+project's CI either runs at once or queues, and a queued run's wait counts toward `train_timeout_minutes`. The runs
+of a batch abandoned while they still go are not cancelled (the steward deletes its branches only) and hold their
+runners beside the runs of its rebuild. The value `1` keeps one batch at a time. A framework release older than
+this key refuses it as unknown (exit 2), so a downgrade removes it from `config/framework.json` in the same change.
+
 `merge: direct` + `verification: watcher`: merge per the recorded merge authority, then
 `python scripts/merge_steward.py record-landing <n>` (it posts the landing line and the
 `awaiting-verification` label), then steps 5–6.
@@ -103,6 +113,7 @@ Never keep a session alive to watch another issue or a deploy (a cron, a loop, a
 | PR's train red, a conflict, PR CI red, a closing keyword, a draft, a dependency closed unlanded | steward | the PR leaves the queue (`queue-failed` / `queue-conflict`); a first red train instead keeps it queued for one automatic retry (`queue-retried`), alone in its own train beside the next batch while the other queued PRs keep landing, and a failed retry leaves the queue; on leaving, issue `needs-rework`, claim released — the waiting session's `wait-landed` exits 10 |
 | PR's train could not run CI to a result (no run, cancelled, timed out) | steward | the green trains ahead land; the PR stays queued for ONE retry, alone in its own train beside the next batch, then `queue-failed` when that retry is red or cannot run either |
 | PR's head moved, it was dequeued or put on hold while its train ran | steward | not landed (its new commits were never tested); it stays as it is, the trains behind it are rebuilt |
+| The batch a stacked batch was built on lands only in part, or nothing | steward | the stacked batches land nothing and are built again on the new trunk in the same tick; their PRs stay queued, unblamed |
 | Green post-deploy check on a commit that CONTAINS the landing | watcher | `(post-deploy)` items ticked, `verified`; checklist complete → closed with time spent and the run; else `needs-closeout`, claim released; the environment's red streak ends |
 | Red post-deploy check, the environment green before it | watcher | a red streak starts at that commit; the issues landed since the last green deploy and contained in it: `verification-failed` + `needs-rework`, claim released |
 | Red post-deploy check during a red streak, on an issue that landed AFTER the streak began | watcher | stays `awaiting-verification` with ONE comment naming the streak — it landed into an environment that was already red, so it is not a suspect; the first green deploy containing it verifies it |

@@ -1,0 +1,82 @@
+# tasks: T-3.1 T-3.2 (wave 3 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-102
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [262 items]
+
+........................................................................ [ 27%]
+.......................................................................F [ 54%]
+..F..................................................................... [ 82%]
+..............................F.............F.                           [100%]
+================================== FAILURES ===================================
+_ test_wait_landed_waits_for_the_batch_below[solo-beside-its-green-base-batch] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2858: in test_wait_landed_waits_for_the_batch_below
+    case(make_world=make_world)
+src\payload\test\test_merge_steward.py:2825: in _a_solo_train_beside_its_green_base_batch
+    assert waited_ticks(world=world, number=1) == 1, "no single tick was dispatched once the batch on its base finished"
+E   AssertionError: no single tick was dispatched once the batch on its base finished
+E   assert 0 == 1
+E    +  where 0 = waited_ticks(world=<src.payload.test.test_merge_steward.World object at 0x0000025BC97265D0>, number=1)
+---------------------------- Captured stdout call -----------------------------
+trunk main at d2ee97df8224
+PR #1: retried alone beside the batch, in a solo train
+push trains steward/train-20261226175239d2ee97d-1
+train steward/train-20261226175239d2ee97d-1: start CI (PRs #2)
+push trains steward/train-20261226175242d2ee97d-1
+train steward/train-20261226175242d2ee97d-1: start CI (PRs #1)
+plan a batch on train 1 of batch 20261226175239d2ee97d (2a91916eb44c), the newest in flight
+push trains steward/train-202612261752442a91916-1
+train steward/train-202612261752442a91916-1: start CI (PRs #3)
+timeout: PR #1 is still queued after 0.05s — re-issue the same command
+______________________ test_status_names_each_batch_base ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2898: in test_status_names_each_batch_base
+    assert entries and not unnamed, f"status --json gives no {STATUS_FIELD_BASE!r} for the train entries of {unnamed}"
+E   AssertionError: status --json gives no 'base' for the train entries of ['steward/train-20261226175306d2ee97d-1', 'steward/train-20261226175306d2ee97d-2', 'steward/train-20261226175310e408964-1']
+E   assert ([{'train': 1, 'branch': 'steward/train-20261226175306d2ee97d-1', 'prs': [1], 'ci': 'pending'}, {'train': 2, 'branch': ...[1, 2], 'ci': 'pending'}, {'train': 1, 'branch': 'steward/train-20261226175310e408964-1', 'prs': [3], 'ci': 'pending'}] and not ['steward/train-20261226175306d2ee97d-1', 'steward/train-20261226175306d2ee97d-2', 'steward/train-20261226175310e408964-1'])
+_ test_wait_landed_waits_for_the_batch_below[upper-green-over-a-pending-lower] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2858: in test_wait_landed_waits_for_the_batch_below
+    case(make_world=make_world)
+src\payload\test\test_merge_steward.py:2773: in _the_upper_batch_green_over_a_pending_lower
+    assert waited_ticks(world=world, number=2) == 0, "a tick was dispatched for PR #2 while the batch below it runs"
+E   AssertionError: a tick was dispatched for PR #2 while the batch below it runs
+E   assert 1 == 0
+E    +  where 1 = waited_ticks(world=<src.payload.test.test_merge_steward.World object at 0x000002279CBB23D0>, number=2)
+---------------------------- Captured stdout call -----------------------------
+trunk main at d2ee97df8224
+push trains steward/train-20261226175721d2ee97d-1
+train steward/train-20261226175721d2ee97d-1: start CI (PRs #1)
+plan a batch on train 1 of batch 20261226175721d2ee97d (5f49629c573d), the newest in flight
+push trains steward/train-202612261757245f49629-1
+train steward/train-202612261757245f49629-1: start CI (PRs #2)
+dispatch a steward tick: a landing decision is due and no tick took it
+timeout: PR #2 is still queued after 0.05s (a tick was dispatched) — re-issue the same command
+__ test_wait_landed_waits_for_the_batch_below[queued-pr-beside-a-free-slot] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2858: in test_wait_landed_waits_for_the_batch_below
+    case(make_world=make_world)
+src\payload\test\test_merge_steward.py:2789: in _a_queued_pr_beside_a_free_slot
+    assert waited_ticks(world=world, number=3) == 1, "no single tick was dispatched for PR #3 beside a free slot"
+E   AssertionError: no single tick was dispatched for PR #3 beside a free slot
+E   assert 0 == 1
+E    +  where 0 = waited_ticks(world=<src.payload.test.test_merge_steward.World object at 0x000002279CBB14D0>, number=3)
+---------------------------- Captured stdout call -----------------------------
+trunk main at d2ee97df8224
+push trains steward/train-20261226175732d2ee97d-1, steward/train-20261226175732d2ee97d-2
+train steward/train-20261226175732d2ee97d-1: start CI (PRs #1)
+train steward/train-20261226175732d2ee97d-2: start CI (PRs #1 #2)
+no eligible PR this round
+timeout: PR #3 is still queued after 0.05s — re-issue the same command
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_wait_landed_waits_for_the_batch_below[solo-beside-its-green-base-batch]
+FAILED src/payload/test/test_merge_steward.py::test_status_names_each_batch_base
+FAILED src/payload/test/test_merge_steward.py::test_wait_landed_waits_for_the_batch_below[upper-green-over-a-pending-lower]
+FAILED src/payload/test/test_merge_steward.py::test_wait_landed_waits_for_the_batch_below[queued-pr-beside-a-free-slot]
+================= 4 failed, 258 passed in 1046.38s (0:17:26) ==================
+exit=1
