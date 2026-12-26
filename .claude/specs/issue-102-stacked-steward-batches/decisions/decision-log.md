@@ -114,3 +114,12 @@
 **Evidence:** tasks.md § Wave 3, § Coverage.
 **Supersedes:** none
 **Artifacts touched:** tasks.md, decisions/decision-log.md
+
+## DL-014 — 2026-12-26T18:43:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY iteration 01 is READY on all four lanes (0 A, 0 B); STD-V-1, TA-V-1 and TA-V-2 are fixed in the change, OPS-V-1, the status-key residual and the forge-deploy residual go to the findings ledger.
+**Driver:** issue-filing-discipline fix-first (the three fixes are a few lines of test and spec text); proportionality scope freeze (the other three are outside the ask or pre-existing on origin/main).
+**Alternatives considered:** converting every status --json key to a constant here (pre-existing code beyond the entry this change touched); an except/else split in finish for OPS-V-1 (a behaviour change for a C finding).
+**Evidence:** review/standards/verify-01.md#STD-V-1, review/test-architect/verify-01.md#TA-V-1, review/devops/verify-01.md#OPS-V-1, review/security/verify-01.md
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_merge_steward.py (World pin, admitted_landings), design.md § Correctness Properties, docs/findings-ledger.md

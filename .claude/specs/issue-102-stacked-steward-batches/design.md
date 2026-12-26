@@ -466,7 +466,7 @@ Per criterion (example tests unless stated):
   `batches_in_flight: 2`, last.
 - **AC-1.2** — parametrized: `0` and `-1` in both settings forms, `true` and `"2"` in the legacy form: each raises
   `ConfigError` naming `delivery.steward.batches_in_flight`.
-- **AC-1.3, AC-1.4, UB-5, UB-7** — setting 2, PRs 1, 2 and 3 on their own files, parametrized over `batch_size` 1 and
+- **AC-1.3, AC-1.4, UB-7** — setting 2, PRs 1, 2 and 3 on their own files, parametrized over `batch_size` 1 and
   `parallel_trains` false: one tick builds two batches, the lower listing `#1` with `Steward-Base` the trunk, the upper
   `#2` with `Steward-Base` the lower train's SHA, their ids distinct; PR 3 is in no train and keeps `queue` (the
   trailer half; 'no other record' is D2's constraint, held by review).

@@ -545,7 +545,7 @@ class World:
         self.dev = tmp / "dev"
         self.ci = tmp / "ci"
         delivery: Dict[str, Any] = {"merge": "steward", "verification": verification, "trunk": "main", "host": "github"}
-        pinned: Dict[str, Any] = {"retry_culprit_once": False}
+        pinned: Dict[str, Any] = {RETRY_CULPRIT_ONCE: False}
         if STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS:
             pinned[STEWARD_BATCHES_IN_FLIGHT] = WORLD_BATCHES_IN_FLIGHT
         delivery[DELIVERY_STEWARD_MEMBER] = {**pinned, **(steward_settings or {})}
@@ -2270,10 +2270,11 @@ def green_prefix(*, trains: Sequence[TrainSeen]) -> List[TrainSeen]:
     return green
 
 
-def admitted_landings(*, before: Snapshot) -> Set[str]:
+def admitted_landings(*, world: World, before: Snapshot) -> Set[str]:
     """The commits P1 admits as the trunk after the tick `before` was read for: a train in flight before it whose CI
     state was `success`, as was every lower train of its batch, built on the trunk before the tick or on the last train
-    of a batch that landed in full in it (every train of it `success`, and itself built on an admitted base)."""
+    of a batch that landed in full in it (every train of it `success`, its last train on the trunk after the tick, and
+    itself built on an admitted base)."""
     batches: Dict[str, List[TrainSeen]] = {}
     for seen in sorted(before.trains.values(), key=lambda train: train.commit.index):
         batches.setdefault(seen.commit.batch, []).append(seen)
@@ -2286,7 +2287,7 @@ def admitted_landings(*, before: Snapshot) -> Set[str]:
                 continue
             green = green_prefix(trains=trains)
             landings |= {seen.commit.sha for seen in green}
-            if len(green) == len(trains):
+            if len(green) == len(trains) and on_the_trunk(world=world, sha=trains[-1].commit.sha):
                 grown.add(trains[-1].commit.sha)
         if grown == bases:
             return landings
@@ -2302,7 +2303,7 @@ def assert_tested_landing(*, world: World, before: Snapshot) -> None:
     if after == before.trunk:
         return
     assert on_the_trunk(world=world, sha=before.trunk), f"the trunk {after} is no fast-forward of {before.trunk}"
-    admitted = admitted_landings(before=before)
+    admitted = admitted_landings(world=world, before=before)
     seen = sorted((train.commit.branch, train.commit.sha, train.base, train.state) for train in before.trains.values())
     assert after in admitted, (
         f"the trunk moved to {after}, a commit CI did not test exactly on a landable base: P1 admits only "
@@ -2358,7 +2359,7 @@ def test_a_tick_fills_every_free_slot_with_a_stacked_batch(
 ) -> None:
     """Setting 2, PRs 1, 2 and 3 on their own files, one PR a batch: one tick builds two batches, the lower listing #1
     on the trunk, the upper #2 on the lower train's SHA, their ids distinct; PR 3 is in no train and keeps the queue
-    label (AC-1.3, AC-1.4, UB-5, UB-7)."""
+    label (AC-1.3, AC-1.4, UB-7)."""
     world = stacked_world(make_world=make_world, slots=2, settings=one_pr)
     queue_prs(world=world, numbers=(1, 2, 3))
     trunk = world.main()
