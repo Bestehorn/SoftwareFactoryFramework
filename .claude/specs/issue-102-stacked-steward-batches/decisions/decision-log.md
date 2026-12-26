@@ -105,3 +105,12 @@
 **Evidence:** review/standards/iteration-03.md (STD3-D1 applied); review/test-architect/iteration-03.md (39 COVERED, 0 GAP).
 **Supersedes:** none
 **Artifacts touched:** design.md, decisions/decision-log.md
+
+## DL-013 — 2026-12-26T15:55Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** tasks.md approved at tasks iteration 01 (spec-review and test-architect READY, 0 A, 0 B); the C/D restatements applied; three waves, wave 3 holding D10 and D11 so the `merge_steward.py` change lands in two IMPL tasks.
+**Driver:** review/spec-review/tasks-iteration-01.md, review/test-architect/tasks-iteration-01.md (39 of 39 criteria mapped).
+**Alternatives considered:** two waves (one IMPL task carrying all of D1 to D12).
+**Evidence:** tasks.md § Wave 3, § Coverage.
+**Supersedes:** none
+**Artifacts touched:** tasks.md, decisions/decision-log.md
