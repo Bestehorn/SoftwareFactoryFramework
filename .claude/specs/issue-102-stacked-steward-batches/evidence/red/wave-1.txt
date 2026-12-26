@@ -1,0 +1,195 @@
+# tasks: T-1.1 T-1.2 (wave 1 red)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py src/payload/test/test_framework_settings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-102
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [326 items]
+
+........................................................................ [ 22%]
+........................................................................ [ 44%]
+.........................FF...FFFF...................................... [ 66%]
+F........F.F.......................................................FF... [ 88%]
+........FFF.F.FF......................                                   [100%]
+================================== FAILURES ===================================
+________________ test_a_legacy_delivery_json_is_read_as_today _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2657: in test_a_legacy_delivery_json_is_read_as_today
+    assert typed(values=settings.steward) == typed(values={**TODAYS_STEWARD_DEFAULTS, **LEGACY_STEWARD_VALUES})
+E   AssertionError: assert {'queue_label...etried'), ...} == {'queue_label...etried'), ...}
+E     
+E     Omitting 33 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mbatches_in_flight[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mint[39;49;00m[33m'[39;49;00m, [94m2[39;49;00m)}[90m[39;49;00m
+E     Use -v to get more diff
+__________________ test_the_steward_defaults_are_the_schemas __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2665: in test_the_steward_defaults_are_the_schemas
+    assert typed(values=dict(ms.STEWARD_DEFAULTS)) == typed(values=TODAYS_STEWARD_DEFAULTS)
+E   AssertionError: assert {'queue_label...etried'), ...} == {'queue_label...etried'), ...}
+E     
+E     Omitting 33 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mbatches_in_flight[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mint[39;49;00m[33m'[39;49;00m, [94m2[39;49;00m)}[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1084: in test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys
+    assert set(names) == expected
+E   AssertionError: assert {'delivery.ho...orkflow', ...} == {'delivery.ho..._flight', ...}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_only_the_token_type_is_machine_scoped __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1100: in test_only_the_token_type_is_machine_scoped
+    assert {key.name for key in accessor.SCHEMA if key.scope == SCOPE_PROJECT} == set(TODAYS_DEFAULTS) - MACHINE_KEYS
+E   AssertionError: assert {'delivery.ho...orkflow', ...} == {'delivery.ho..._flight', ...}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_schema_json_prints_one_object_per_key __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1112: in test_schema_json_prints_one_object_per_key
+    assert keys == list(TODAYS_DEFAULTS)
+E   AssertionError: assert ['delivery.me...e_label', ...] == ['delivery.me...e_label', ...]
+E     
+E     At index 38 diff: [0m[33m'[39;49;00m[33mgitlab.hostname[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mupdate.source_url[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________________________ test_every_default_is_todays _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1128: in test_every_default_is_todays
+    assert tagged(values=defaults) == tagged(values=TODAYS_DEFAULTS)
+E   AssertionError: assert {'delivery.me...tr', ''), ...} == {'delivery.me...tr', ''), ...}
+E     
+E     Omitting 46 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mint[39;49;00m[33m'[39;49;00m, [94m2[39;49;00m)}[90m[39;49;00m
+E     Use -v to get more diff
+__ test_a_later_layer_wins_for_every_key[delivery.steward.batches_in_flight] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1142: in test_a_later_layer_wins_for_every_key
+    assert key in [entry.name for entry in accessor.SCHEMA], f"{key} is not in SCHEMA"
+E   AssertionError: delivery.steward.batches_in_flight is not in SCHEMA
+E   assert 'delivery.steward.batches_in_flight' in ['delivery.merge', 'delivery.verification', 'delivery.trunk', 'delivery.host', 'delivery.remote', 'delivery.steward.queue_label', ...]
+___________________ test_nested_files_and_comments_are_read ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1166: in test_nested_files_and_comments_are_read
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
+src\payload\test\test_framework_settings.py:597: in assert_every_key_in_schema
+    assert missing == [], f"not in SCHEMA: {missing}"
+E   AssertionError: not in SCHEMA: ['delivery.steward.batches_in_flight']
+E   assert ['delivery.st...es_in_flight'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______________ test_list_json_maps_every_key_to_value_and_origin ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1201: in test_list_json_maps_every_key_to_value_and_origin
+    assert list(listing) == list(TODAYS_DEFAULTS)
+E   AssertionError: assert ['delivery.me...e_label', ...] == ['delivery.me...e_label', ...]
+E     
+E     At index 38 diff: [0m[33m'[39;49;00m[33mgitlab.hostname[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mupdate.source_url[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_migrate_keeps_every_resolved_value_and_the_token ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:1993: in test_migrate_keeps_every_resolved_value_and_the_token
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
+src\payload\test\test_framework_settings.py:597: in assert_every_key_in_schema
+    assert missing == [], f"not in SCHEMA: {missing}"
+E   AssertionError: not in SCHEMA: ['delivery.steward.batches_in_flight']
+E   assert ['delivery.st...es_in_flight'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_migrate_without_a_gitlab_token_moves_the_delivery_file _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2048: in test_migrate_without_a_gitlab_token_moves_the_delivery_file
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
+src\payload\test\test_framework_settings.py:597: in assert_every_key_in_schema
+    assert missing == [], f"not in SCHEMA: {missing}"
+E   AssertionError: not in SCHEMA: ['delivery.steward.batches_in_flight']
+E   assert ['delivery.st...es_in_flight'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdelivery.steward.batches_in_flight[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_a_batches_in_flight_below_one_is_refused[framework-json-zero] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2019: in test_a_batches_in_flight_below_one_is_refused
+    require_batches_in_flight_setting()
+src\payload\test\test_merge_steward.py:1993: in require_batches_in_flight_setting
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no batches_in_flight: delivery.steward.batches_in_flight is no steward setting yet (design D1)
+E   assert 'batches_in_flight' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+___ test_a_batches_in_flight_below_one_is_refused[framework-json-minus-one] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2019: in test_a_batches_in_flight_below_one_is_refused
+    require_batches_in_flight_setting()
+src\payload\test\test_merge_steward.py:1993: in require_batches_in_flight_setting
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no batches_in_flight: delivery.steward.batches_in_flight is no steward setting yet (design D1)
+E   assert 'batches_in_flight' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+__ test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-zero] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2019: in test_a_batches_in_flight_below_one_is_refused
+    require_batches_in_flight_setting()
+src\payload\test\test_merge_steward.py:1993: in require_batches_in_flight_setting
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no batches_in_flight: delivery.steward.batches_in_flight is no steward setting yet (design D1)
+E   assert 'batches_in_flight' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-minus-one] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2019: in test_a_batches_in_flight_below_one_is_refused
+    require_batches_in_flight_setting()
+src\payload\test\test_merge_steward.py:1993: in require_batches_in_flight_setting
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no batches_in_flight: delivery.steward.batches_in_flight is no steward setting yet (design D1)
+E   assert 'batches_in_flight' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-a-boolean] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2019: in test_a_batches_in_flight_below_one_is_refused
+    require_batches_in_flight_setting()
+src\payload\test\test_merge_steward.py:1993: in require_batches_in_flight_setting
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no batches_in_flight: delivery.steward.batches_in_flight is no steward setting yet (design D1)
+E   assert 'batches_in_flight' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+_ test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-a-string] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2019: in test_a_batches_in_flight_below_one_is_refused
+    require_batches_in_flight_setting()
+src\payload\test\test_merge_steward.py:1993: in require_batches_in_flight_setting
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+E   AssertionError: merge_steward.STEWARD_DEFAULTS has no batches_in_flight: delivery.steward.batches_in_flight is no steward setting yet (design D1)
+E   assert 'batches_in_flight' in {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...}
+E    +  where {'queue_label': 'queue', 'failed_label': 'queue-failed', 'conflict_label': 'queue-conflict', 'retried_label': 'queue-retried', ...} = ms.STEWARD_DEFAULTS
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_a_legacy_delivery_json_is_read_as_today
+FAILED src/payload/test/test_merge_steward.py::test_the_steward_defaults_are_the_schemas
+FAILED src/payload/test/test_framework_settings.py::test_the_schema_holds_exactly_the_delivery_gitlab_and_update_keys
+FAILED src/payload/test/test_framework_settings.py::test_only_the_token_type_is_machine_scoped
+FAILED src/payload/test/test_framework_settings.py::test_schema_json_prints_one_object_per_key
+FAILED src/payload/test/test_framework_settings.py::test_every_default_is_todays
+FAILED src/payload/test/test_framework_settings.py::test_a_later_layer_wins_for_every_key[delivery.steward.batches_in_flight]
+FAILED src/payload/test/test_framework_settings.py::test_nested_files_and_comments_are_read
+FAILED src/payload/test/test_framework_settings.py::test_list_json_maps_every_key_to_value_and_origin
+FAILED src/payload/test/test_framework_settings.py::test_migrate_keeps_every_resolved_value_and_the_token
+FAILED src/payload/test/test_framework_settings.py::test_migrate_without_a_gitlab_token_moves_the_delivery_file
+FAILED src/payload/test/test_merge_steward.py::test_a_batches_in_flight_below_one_is_refused[framework-json-zero]
+FAILED src/payload/test/test_merge_steward.py::test_a_batches_in_flight_below_one_is_refused[framework-json-minus-one]
+FAILED src/payload/test/test_merge_steward.py::test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-zero]
+FAILED src/payload/test/test_merge_steward.py::test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-minus-one]
+FAILED src/payload/test/test_merge_steward.py::test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-a-boolean]
+FAILED src/payload/test/test_merge_steward.py::test_a_batches_in_flight_below_one_is_refused[legacy-delivery-json-a-string]
+================= 17 failed, 309 passed in 594.08s (0:09:54) ==================
+exit=1

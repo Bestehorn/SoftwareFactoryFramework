@@ -31,6 +31,11 @@ the solo train by that trailer (``solo_branch``), reads the ordinary batch besid
 train's CI (``set_train``); ``trains`` and ``set_trains`` keep their meaning while one batch is in flight.
 ``FakeHost.pr_remove_label`` fails once on request, as ``issue_comment`` does.
 
+The stacked batches (issue #102): ``World`` writes ``delivery.steward.batches_in_flight: 1`` beside
+``retry_culprit_once: False``, a row's own settings winning, only while the steward knows the key, so every row
+written before it runs at one batch in flight; the rows that write the key into a configuration first assert that the
+steward knows it.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -102,7 +107,13 @@ def git(cwd: Path, *args: str) -> str:
 PROJECT_FILE_NAME = "framework.json"
 LEGACY_DELIVERY_FILE_NAME = "delivery.json"
 DELIVERY_NAMESPACE = "delivery"
+DELIVERY_STEWARD_MEMBER = "steward"
 STEWARD_PREFIX = "delivery.steward."
+#: The in-flight setting (issue #102, design D1): its name after `delivery.steward.` and its key, written here, and
+#: the value every `World` pins while the steward knows the key (one batch in flight, today's queue; AC-4.1).
+STEWARD_BATCHES_IN_FLIGHT = "batches_in_flight"
+KEY_BATCHES_IN_FLIGHT_LITERAL = STEWARD_PREFIX + STEWARD_BATCHES_IN_FLIGHT
+WORLD_BATCHES_IN_FLIGHT = 1
 #: The settings accessor beside the steward, loaded by path and never registered in `sys.modules`, and the steward.
 ACCESSOR_SCRIPT = ROOT / "scripts" / "framework_settings.py"
 ACCESSOR_MODULE_NAME = "framework_settings_beside_the_steward_under_test"
@@ -114,7 +125,8 @@ FORM_FRAMEWORK = "framework-json"
 FORM_LEGACY = "legacy-delivery-json"
 #: Today's `merge_steward.STEWARD_DEFAULTS`, copied literally: the oracle the derived dict and the schema's
 #: `delivery.steward.*` defaults are held to (AC-7.4). Issue #100 adds `overlap_exempt_paths`, last: the three paths
-#: `.gitattributes` merges with `merge=union`, and not the docs map `docs/forLLMConsumption.md` (AC-1.2).
+#: `.gitattributes` merges with `merge=union`, and not the docs map `docs/forLLMConsumption.md` (AC-1.2). Issue #102
+#: adds `batches_in_flight`, last, at 2 (its AC-1.1, UB-6).
 TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
     "queue_label": "queue",
     "failed_label": "queue-failed",
@@ -149,6 +161,7 @@ TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
     "landing_grace_minutes": 3,
     "reference_keywords": ["refs", "references"],
     "overlap_exempt_paths": ["docs/findings-ledger.md", "docs/lessons-learned.md", "docs/archive/*.md"],
+    STEWARD_BATCHES_IN_FLIGHT: 2,
 }
 
 
@@ -416,7 +429,8 @@ def build_seed(base: Path) -> Path:
 class World:
     """origin (bare) + a developer clone that makes PR branches + the CI clone the steward runs in, with the tracker
     `host_class` builds (`FakeHost`, or `MarkingHost` for the comment marker) and the steward's settings read from the
-    `delivery` object of the world's `framework.json`."""
+    `delivery` object of the world's `framework.json`: `retry_culprit_once` false, and `batches_in_flight` 1 while the
+    steward knows the key (issue #102), each unless `steward_settings` sets it."""
 
     def __init__(
         self,
@@ -438,7 +452,10 @@ class World:
         self.dev = tmp / "dev"
         self.ci = tmp / "ci"
         delivery: Dict[str, Any] = {"merge": "steward", "verification": verification, "trunk": "main", "host": "github"}
-        delivery["steward"] = {"retry_culprit_once": False, **(steward_settings or {})}
+        pinned: Dict[str, Any] = {"retry_culprit_once": False}
+        if STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS:
+            pinned[STEWARD_BATCHES_IN_FLIGHT] = WORLD_BATCHES_IN_FLIGHT
+        delivery[DELIVERY_STEWARD_MEMBER] = {**pinned, **(steward_settings or {})}
         self.settings = ms.load_settings(path=write_settings(directory=tmp, form=FORM_FRAMEWORK, delivery=delivery))
         self.host = host_class(origin=self.origin)
         self.git = ms.Git(self.ci, "merge-steward", "steward@example.invalid")
@@ -1966,6 +1983,46 @@ def test_reverify_redeploys_the_trunk_and_consumes_the_label(world: World) -> No
     world.tick()
     assert ("deploy", world.main()) in world.host.calls
     assert "reverify" not in world.host.issues[150].labels
+
+
+# ------------------------------------------------------------------------------- the stacked batches (#102)
+
+
+def require_batches_in_flight_setting() -> None:
+    """The steward knows the in-flight setting's key, so a configuration may write it (tasks.md Conventions)."""
+    assert STEWARD_BATCHES_IN_FLIGHT in ms.STEWARD_DEFAULTS, (
+        f"merge_steward.STEWARD_DEFAULTS has no {STEWARD_BATCHES_IN_FLIGHT}: {KEY_BATCHES_IN_FLIGHT_LITERAL} is no "
+        "steward setting yet (design D1)"
+    )
+
+
+#: AC-1.2's refused values, by case id: below 1, refused in both forms; no integer (a boolean included), refused in a
+#: legacy `delivery.json`, whose value reaches the steward's own check as held (the accessor judges a `framework.json`
+#: value by the key's schema kind before the steward reads it).
+BELOW_ONE_BATCHES_IN_FLIGHT: List[Tuple[str, Any]] = [("zero", 0), ("minus-one", -1)]
+NO_INTEGER_BATCHES_IN_FLIGHT: List[Tuple[str, Any]] = [("a-boolean", True), ("a-string", "2")]
+REFUSED_BATCHES_IN_FLIGHT_CASES = [
+    pytest.param(form, value, id=f"{form}-{case}")
+    for form, cases in (
+        (FORM_FRAMEWORK, BELOW_ONE_BATCHES_IN_FLIGHT),
+        (FORM_LEGACY, BELOW_ONE_BATCHES_IN_FLIGHT + NO_INTEGER_BATCHES_IN_FLIGHT),
+    )
+    for case, value in cases
+]
+
+
+@pytest.mark.parametrize(argnames=("form", "value"), argvalues=REFUSED_BATCHES_IN_FLIGHT_CASES)
+def test_a_batches_in_flight_below_one_is_refused(tmp_path: Path, form: str, value: Any) -> None:
+    """A `batches_in_flight` below 1 is refused by `load_settings` with a configuration error naming the key, in both
+    forms of the delivery settings, and so is one that is no integer, a boolean included, in a legacy `delivery.json`
+    (AC-1.2)."""
+    require_batches_in_flight_setting()
+    delivery = {DELIVERY_STEWARD_MEMBER: {STEWARD_BATCHES_IN_FLIGHT: value}}
+    project = write_settings(directory=tmp_path, form=form, delivery=delivery)
+    refused = load_refusal(project=project)
+    assert isinstance(refused, ms.ConfigError), f"{value!r} is not refused as a configuration error: {refused!r}"
+    message = str(refused)
+    assert KEY_BATCHES_IN_FLIGHT_LITERAL in message, f"the refusal of {value!r} does not name the key: {message}"
 
 
 # -------------------------------------------------------------------------------------------- the watcher

@@ -421,6 +421,11 @@ KEY_STEWARD_GITLAB_PROJECT = framework_settings.PREFIX_STEWARD + "gitlab_project
 #: The exempt set (design D1): its name after `delivery.steward.`, and its key.
 STEWARD_OVERLAP_EXEMPT_PATHS = "overlap_exempt_paths"
 KEY_STEWARD_OVERLAP_EXEMPT_PATHS = framework_settings.PREFIX_STEWARD + STEWARD_OVERLAP_EXEMPT_PATHS
+#: The ordinary batches in flight at once (issue #102 design D1): its name after `delivery.steward.`, its key, and the
+#: least value the steward accepts.
+STEWARD_BATCHES_IN_FLIGHT = "batches_in_flight"
+KEY_STEWARD_BATCHES_IN_FLIGHT = framework_settings.PREFIX_STEWARD + STEWARD_BATCHES_IN_FLIGHT
+MINIMUM_BATCHES_IN_FLIGHT = 1
 #: The text an exempt entry may not hold: each would match nothing, or not what the same text means in
 #: `.gitattributes` (design D1).
 EXEMPT_BACKSLASH = "\\"
@@ -490,10 +495,21 @@ def _refuse_exempt_paths(*, source: Path, entries: Any) -> None:
         raise ConfigError(f"{source}: {KEY_STEWARD_OVERLAP_EXEMPT_PATHS} entry {entry!r} holds {fault}")
 
 
+def _refuse_batches_in_flight(*, source: Path, value: Any) -> None:
+    """The batches in flight (issue #102 design D1) are an integer, not a boolean, of at least
+    `MINIMUM_BATCHES_IN_FLIGHT`. A legacy delivery file's value reaches this check as held."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < MINIMUM_BATCHES_IN_FLIGHT:
+        raise ConfigError(
+            f"{source}: {KEY_STEWARD_BATCHES_IN_FLIGHT} must be an integer of at least {MINIMUM_BATCHES_IN_FLIGHT}, "
+            f"not {value!r}"
+        )
+
+
 def _refuse_steward_shapes(*, source: Path, steward: Dict[str, Any]) -> None:
     """The value shapes the schema does not judge (design D2): the train prefix ends with '-' and holds no '..', the
-    reference words are a non-empty list of words, none of them a closing keyword, and the exempt set's entries are
-    paths `overlap_exempt` can match (issue #100 design D1)."""
+    reference words are a non-empty list of words, none of them a closing keyword, the exempt set's entries are
+    paths `overlap_exempt` can match (issue #100 design D1), and the batches in flight are an integer of at least
+    `MINIMUM_BATCHES_IN_FLIGHT` (issue #102 design D1)."""
     prefix = str(steward["train_prefix"])
     if not prefix.endswith("-") or ".." in prefix:
         raise ConfigError(f"{source}: {KEY_STEWARD_TRAIN_PREFIX} must end with '-' and contain no '..'")
@@ -507,6 +523,7 @@ def _refuse_steward_shapes(*, source: Path, steward: Dict[str, Any]) -> None:
             "issue at landing, before the deploy check"
         )
     _refuse_exempt_paths(source=source, entries=steward[STEWARD_OVERLAP_EXEMPT_PATHS])
+    _refuse_batches_in_flight(source=source, value=steward[STEWARD_BATCHES_IN_FLIGHT])
 
 
 def load_settings(path: Path = CONFIG_PATH) -> Settings:

@@ -20,7 +20,8 @@ own, ``git check-ignore`` answers from whatever repository encloses ``tmp_path``
 The expected values are this module's literals. ``TODAYS_DEFAULTS`` maps every key to today's default, copied from
 today's ``merge_steward.STEWARD_DEFAULTS``, ``hooklib.DELIVERY_DEFAULTS`` and the GitLab wrapper's defaults: it is the
 UB-2 oracle, and its order is the schema order of design D2. Issue #100 adds its exempt set as the last steward key
-(its design D1, AC-1.2, UB-6); a row that resolves every key first asserts each is in ``SCHEMA``.
+(its design D1, AC-1.2, UB-6), and issue #102 its ``batches_in_flight``, an integer of project scope at 2, after it
+(its design D1, AC-1.1, UB-6); a row that resolves every key first asserts each is in ``SCHEMA``.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
@@ -316,8 +317,12 @@ EXEMPT_FINDINGS_LEDGER = "docs/findings-ledger.md"
 EXEMPT_LESSONS_LEARNED = "docs/lessons-learned.md"
 EXEMPT_ARCHIVE = "docs/archive/*.md"
 TODAYS_OVERLAP_EXEMPT_PATHS: List[str] = [EXEMPT_FINDINGS_LEDGER, EXEMPT_LESSONS_LEARNED, EXEMPT_ARCHIVE]
-#: A literal copy of today's `merge_steward.STEWARD_DEFAULTS`, in its order, then issue #100's exempt set as the last
-#: key (its design D1: last, so the schema order before it is unchanged).
+#: Issue #102's number of stacked batches in flight (its design D1, AC-1.1): the steward key's name and its default,
+#: an integer, so its kind is integer and, being no machine key, its scope project.
+STEWARD_BATCHES_IN_FLIGHT = "batches_in_flight"
+TODAYS_BATCHES_IN_FLIGHT = 2
+#: A literal copy of today's `merge_steward.STEWARD_DEFAULTS`, in its order, then issue #100's exempt set, then issue
+#: #102's batches in flight as the last key (each design's D1: last, so the schema order before it is unchanged).
 TODAYS_STEWARD_DEFAULTS: Dict[str, object] = {
     "queue_label": "queue",
     "failed_label": "queue-failed",
@@ -352,6 +357,7 @@ TODAYS_STEWARD_DEFAULTS: Dict[str, object] = {
     "landing_grace_minutes": 3,
     "reference_keywords": ["refs", "references"],
     STEWARD_OVERLAP_EXEMPT_PATHS: TODAYS_OVERLAP_EXEMPT_PATHS,
+    STEWARD_BATCHES_IN_FLIGHT: TODAYS_BATCHES_IN_FLIGHT,
 }
 #: Every key to today's default, in the schema order of design D2: `hooklib.DELIVERY_DEFAULTS` with the steward's
 #: `remote`, the steward rows, then the GitLab wrapper's keys (`hostname` and `project_id` unset), then the `update`
