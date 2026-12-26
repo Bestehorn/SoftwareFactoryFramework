@@ -140,7 +140,7 @@ collecting `test_two_stacked_batches_land` and `test_the_steward_test_owns_its_r
   `test/forge/forge_merge_steward.py`. Depends: T-2.2. Validates: AC-5.3, AC-5.4, UB-12; end to end AC-1.3, AC-1.4,
   AC-2.1, AC-2.4. Run (local check): `python scripts/run_tests.py test/test_forge_suite_layout.py
   test/test_forge_gitlab_layout.py`; verdict: the `forge` job.
-- [ ] T-3.3 IMPL: D10's `_landing_due` (reading `trains_in_flight` and `_stack`; its three answers; the free slot as
+- [x] T-3.3 IMPL: D10's `_landing_due` (reading `trains_in_flight` and `_stack`; its three answers; the free slot as
   D3's loop counts it), its docstring naming `issue #102 design D10`; D11's `base` in each `status --json` train
   entry, under a module constant. Files: `src/payload/scripts/merge_steward.py`. Depends: T-2.2, T-3.1. Validates:
   AC-2.7, AC-2.8, AC-4.4, UB-8, UB-9. Run: wave 3's green command.
@@ -152,8 +152,8 @@ collecting `test_two_stacked_batches_land` and `test_the_steward_test_owns_its_r
 
 ## Final checks
 
-- [ ] The affected tests are green: the wave-3 green capture; every check below is captured.
-- [ ] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
+- [x] The affected tests are green: the wave-3 green capture; every check below is captured.
+- [x] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
   pass.
 - [ ] `git diff origin/main --stat`, reviewed, lists only design § Files' paths and this spec directory.
 - [ ] CI, read through the wrapper: the PR's run has every job green, its `forge` job with
