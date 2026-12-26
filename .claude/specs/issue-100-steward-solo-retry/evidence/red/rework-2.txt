@@ -1,0 +1,21 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_suite_layout_red_probe.py -k sentence_outside
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-100
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_a_sentence_outside_the_table_grants_no_permission ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_suite_layout_red_probe.py:1277: in test_a_sentence_outside_the_table_grants_no_permission
+    assert "the permission Actions (write)" in missing, missing
+E   AssertionError: ['the permission Administration (write)', 'the permission Contents (write)', 'the permission Metadata (read)', 'the permission Issues (write)', 'the permission Pull requests (write)', 'the permission Code scanning alerts (read)', ...]
+E   assert 'the permission Actions (write)' in ['the permission Administration (write)', 'the permission Contents (write)', 'the permission Metadata (read)', 'the permission Issues (write)', 'the permission Pull requests (write)', 'the permission Code scanning alerts (read)', ...]
+=========================== short test summary info ===========================
+FAILED test/test_forge_suite_layout_red_probe.py::test_a_sentence_outside_the_table_grants_no_permission
+============================== 1 failed in 4.73s ==============================
+exit=1

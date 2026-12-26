@@ -20,6 +20,17 @@ object as ``{"delivery": {...}}`` to a ``framework.json``, the project file ``lo
 write the same object as a ``delivery.json`` beside an absent ``framework.json``, which the accessor reads in its place
 for one release.
 
+The exempt set (issue #100): ``World`` also makes a PR and a trunk push that commit several files, so a row can give
+the trunk a ``.gitattributes`` that union-merges a shared file and give two PRs that each append a row to it. The rows
+that write ``delivery.steward.overlap_exempt_paths`` into a configuration first assert that the steward knows the key,
+and the rows that call ``merge_steward.overlap_exempt`` first assert that it exists.
+
+The solo retry (issue #100): a PR on its retry is tested alone in a solo train beside the batch, a second batch in
+flight whose train commit carries a ``Steward-Solo`` trailer. ``World`` reads the trains by batch (``batches``), finds
+the solo train by that trailer (``solo_branch``), reads the ordinary batch beside it (``batch_trains``) and sets one
+train's CI (``set_train``); ``trains`` and ``set_trains`` keep their meaning while one batch is in flight.
+``FakeHost.pr_remove_label`` fails once on request, as ``issue_comment`` does.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -29,16 +40,21 @@ import copy
 import datetime as dt
 import importlib.util
 import json
+import ntpath
+import os
 import re
 import shutil
+import string
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Type
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Type
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 ROOT = Path(__file__).resolve().parents[1]
 _SPEC = importlib.util.spec_from_file_location("merge_steward", ROOT / "scripts" / "merge_steward.py")
@@ -97,7 +113,8 @@ STEWARD_SCRIPT = ROOT / "scripts" / "merge_steward.py"
 FORM_FRAMEWORK = "framework-json"
 FORM_LEGACY = "legacy-delivery-json"
 #: Today's `merge_steward.STEWARD_DEFAULTS`, copied literally: the oracle the derived dict and the schema's
-#: `delivery.steward.*` defaults are held to (AC-7.4).
+#: `delivery.steward.*` defaults are held to (AC-7.4). Issue #100 adds `overlap_exempt_paths`, last: the three paths
+#: `.gitattributes` merges with `merge=union`, and not the docs map `docs/forLLMConsumption.md` (AC-1.2).
 TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
     "queue_label": "queue",
     "failed_label": "queue-failed",
@@ -131,6 +148,7 @@ TODAYS_STEWARD_DEFAULTS: Dict[str, Any] = {
     "status_label": "delivery-status",
     "landing_grace_minutes": 3,
     "reference_keywords": ["refs", "references"],
+    "overlap_exempt_paths": ["docs/findings-ledger.md", "docs/lessons-learned.md", "docs/archive/*.md"],
 }
 
 
@@ -292,6 +310,7 @@ class FakeHost:
                 pr.labels.append(label)
 
     def pr_remove_label(self, number: int, label: str) -> None:
+        self._maybe_fail(name="pr_remove_label")
         pr = self.prs[number]["pr"]
         if label in pr.labels:
             pr.labels.remove(label)
@@ -428,20 +447,42 @@ class World:
         self.git.close()
 
     def pr(
-        self, number: int, path: str, text: str, body: str = "", base_ref: str = "main", message: str = "", **kw: object
+        self, number: int, path: str, text: str, body: str = "", base_ref: str = "main", message: str = "", **kw: Any
     ) -> str:
         """A PR branch `pr-<n>` off `base_ref` that rewrites `path`; returns its head SHA."""
+        return self.pr_with_files(
+            number=number, files={path: text}, body=body, base_ref=base_ref, message=message, **kw
+        )
+
+    def pr_with_files(
+        self,
+        number: int,
+        files: Dict[str, str],
+        body: str = "",
+        base_ref: str = "main",
+        message: str = "",
+        **kw: Any,
+    ) -> str:
+        """A PR branch `pr-<n>` off `base_ref` whose one commit rewrites each path of `files` with its text (a path in
+        a directory the branch lacks creates it); the PR changes those paths. Returns its head SHA."""
         git(self.dev, "fetch", "origin")
         git(self.dev, "checkout", "-B", f"pr-{number}", f"origin/{base_ref}")
-        (self.dev / path).write_text(text, encoding="utf-8")
-        git(self.dev, "add", path)
+        self.write_files(files=files)
+        git(self.dev, "add", *files)
         git(self.dev, "commit", "-m", message or f"change {number}")
         git(self.dev, "push", "-f", "origin", f"pr-{number}")
         head = git(self.dev, "rev-parse", "HEAD")
-        self.host.add_pr(number, head, [path], body=body or f"Refs #{100 + number}", **kw)  # type: ignore[arg-type]
+        self.host.add_pr(number=number, head=head, files=list(files), body=body or f"Refs #{100 + number}", **kw)
         if 100 + number not in self.host.issues:
-            self.host.add_issue(100 + number, labels=["in-progress"])
+            self.host.add_issue(number=100 + number, labels=["in-progress"])
         return head
+
+    def write_files(self, files: Dict[str, str]) -> None:
+        """Each path of `files` in the developer clone, holding its text."""
+        for path, text in files.items():
+            target = self.dev / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(data=text, encoding="utf-8")
 
     def amend_pr(self, number: int, path: str, text: str) -> str:
         """A follow-up commit on PR `number` (an author push after its train was built); returns the new head."""
@@ -455,10 +496,14 @@ class World:
         return head
 
     def push_main(self, path: str, text: str) -> str:
+        return self.push_main_with_files(files={path: text})
+
+    def push_main_with_files(self, files: Dict[str, str]) -> str:
+        """A direct push to the trunk whose one commit rewrites each path of `files` with its text; returns it."""
         git(self.dev, "fetch", "origin")
         git(self.dev, "checkout", "-B", "main", "origin/main")
-        (self.dev / path).write_text(text, encoding="utf-8")
-        git(self.dev, "add", path)
+        self.write_files(files=files)
+        git(self.dev, "add", *files)
         git(self.dev, "commit", "-m", "a direct push")
         git(self.dev, "push", "origin", "main")
         return git(self.dev, "rev-parse", "HEAD")
@@ -473,6 +518,56 @@ class World:
     def set_trains(self, *states: str) -> None:
         for index, branch in self.trains().items():
             self.host.train_ci[branch] = states[index - 1]
+
+    def batches(self) -> Dict[str, Dict[int, str]]:
+        """The train branches in flight by batch id, then by train index: a batch and the solo train beside it are
+        two batches, each with its own train 1 (issue #100)."""
+        out = git(self.origin, "for-each-ref", "--format=%(refname:short)", "refs/heads/steward/")
+        found: Dict[str, Dict[int, str]] = {}
+        for name in out.split():
+            batch, index = batch_and_index(branch=name)
+            found.setdefault(batch, {})[index] = name
+        return found
+
+    def message(self, branch: str) -> str:
+        """The commit message of the train `branch` on the origin."""
+        return git(self.origin, "log", "-1", "--format=%B", branch)
+
+    def trailer(self, branch: str, name: str) -> str:
+        """The value of the one trailer line `name` (e.g. `Steward-PRs:`) of the train `branch`'s commit."""
+        message = self.message(branch=branch)
+        lines = [line for line in message.splitlines() if line.startswith(name)]
+        assert len(lines) == 1, f"{branch} carries no single {name} trailer: {message}"
+        return lines[0][len(name) :].strip()
+
+    def solo_branches(self) -> List[str]:
+        """The train branches in flight whose commit carries the `Steward-Solo` trailer (design D4)."""
+        return sorted(
+            branch
+            for trains in self.batches().values()
+            for branch in trains.values()
+            if any(line.startswith(SOLO_TRAILER_LITERAL) for line in self.message(branch=branch).splitlines())
+        )
+
+    def solo_branch(self) -> str:
+        """The one solo train in flight."""
+        found = self.solo_branches()
+        assert len(found) == 1, (
+            f"no single train in flight carries a {SOLO_TRAILER_LITERAL} trailer ({found}): no solo train was built "
+            "beside the batch (design D4, D5)"
+        )
+        return found[0]
+
+    def batch_trains(self) -> Dict[int, str]:
+        """The trains of the ordinary batch in flight, by index (none: empty): every batch but the solo train's."""
+        solo = set(self.solo_branches())
+        ordinary = [trains for trains in self.batches().values() if not solo & set(trains.values())]
+        assert len(ordinary) <= 1, f"more than one ordinary batch is in flight: {ordinary}"
+        return ordinary[0] if ordinary else {}
+
+    def set_train(self, branch: str, state: str) -> None:
+        """The CI state the host reports for the train `branch`."""
+        self.host.train_ci[branch] = state
 
     def tick(self, dry_run: bool = False) -> Any:
         report = ms.Report(dry_run=dry_run)
@@ -672,6 +767,801 @@ def test_overlapping_footprints_go_to_separate_batches(world: World) -> None:
     assert "queue" in world.host.labels_of(2), "the overlapping PR waits for the next batch"
 
 
+# ------------------------------------------------------------------------------------ the exempt set (#100)
+
+#: The steward's names this change adds, written here: the setting's name after `delivery.steward.` and its key, and
+#: the matching function (design D1).
+OVERLAP_EXEMPT_PATHS = "overlap_exempt_paths"
+KEY_OVERLAP_EXEMPT_PATHS_LITERAL = STEWARD_PREFIX + OVERLAP_EXEMPT_PATHS
+OVERLAP_EXEMPT_FUNCTION = "overlap_exempt"
+#: The separator of an entry's parts and the wildcard that matches one whole part.
+PATH_SEPARATOR_LITERAL = "/"
+STAR = "*"
+#: `os.path`'s case folding, which `fnmatch.fnmatch` applies and `fnmatch.fnmatchcase` does not; patched to Windows'
+#: `ntpath.normcase` for the case example, so a matcher that folds case fails it on every host.
+ATTRIBUTE_NORMCASE = "normcase"
+#: The shared files of the rows: `.gitattributes`, the attribute that merges a path with git's union driver, the
+#: ledger, a second union-merged file, the head both files start with on the trunk, and the row each PR appends.
+GITATTRIBUTES_PATH = ".gitattributes"
+UNION_ATTRIBUTE = "merge=union"
+LEDGER_PATH = "docs/findings-ledger.md"
+NOTES_PATH = "docs/notes.md"
+SHARED_FILE_HEAD = "# Shared file\n\n| Date | Subject | Finding |\n|---|---|---|\n"
+ROW_ONE = "| 2026-12-24 | first | the row the first PR appends |\n"
+ROW_TWO = "| 2026-12-24 | second | the row the second PR appends |\n"
+#: An entry the steward takes, listed before each refused one, so a refusal must name the entry at fault.
+ACCEPTED_ENTRY = "docs/findings-ledger.md"
+#: The trailer that lists a train's PRs, the labels and the host's PR state the rows read.
+STEWARD_PRS_TRAILER = "Steward-PRs:"
+QUEUE_LABEL = "queue"
+CI_SUCCESS = "success"
+PR_MERGED = "merged"
+#: The bounds of AC-1.1's property: examples, the most parts of a drawn path, and the characters of a part (no
+#: wildcard, no separator, no backslash).
+PROPERTY_EXAMPLES = 200
+MAX_PATH_PARTS = 5
+MAX_PART_SIZE = 12
+SAFE_PART_ALPHABET = string.ascii_letters + string.digits + "._-"
+PATH_PARTS = st.lists(
+    elements=st.text(alphabet=SAFE_PART_ALPHABET, min_size=1, max_size=MAX_PART_SIZE),
+    min_size=1,
+    max_size=MAX_PATH_PARTS,
+)
+
+
+def require_overlap_exempt() -> None:
+    """The matching function of the exempt set exists (design D1), so a row may call it."""
+    assert hasattr(ms, OVERLAP_EXEMPT_FUNCTION), (
+        f"merge_steward.{OVERLAP_EXEMPT_FUNCTION} is missing: no exempt set is matched (design D1)"
+    )
+
+
+def require_exempt_setting() -> None:
+    """The steward knows the exempt set's key, so a configuration may write it (tasks.md Conventions)."""
+    assert OVERLAP_EXEMPT_PATHS in ms.STEWARD_DEFAULTS, (
+        f"merge_steward.STEWARD_DEFAULTS has no {OVERLAP_EXEMPT_PATHS}: {KEY_OVERLAP_EXEMPT_PATHS_LITERAL} is no "
+        "steward setting yet (design D1)"
+    )
+
+
+def union_merged_trunk(*, world: World, paths: Sequence[str]) -> str:
+    """A trunk push of a `.gitattributes` that union-merges each of `paths`, and of each of them holding the shared
+    head; returns the trunk."""
+    attributes = "".join(f"{path} {UNION_ATTRIBUTE}\n" for path in paths)
+    files = {GITATTRIBUTES_PATH: attributes, **{path: SHARED_FILE_HEAD for path in paths}}
+    return world.push_main_with_files(files=files)
+
+
+def appended(*, row: str) -> str:
+    """A shared file as a PR leaves it: the trunk's head with `row` appended."""
+    return SHARED_FILE_HEAD + row
+
+
+def trains_prs(*, world: World) -> List[str]:
+    """The PRs each train in flight lists in its `Steward-PRs` trailer, in train order (one batch in flight)."""
+    listed: List[str] = []
+    for _index, branch in sorted(world.trains().items()):
+        message = git(world.origin, "log", "-1", "--format=%B", branch)
+        lines = [line for line in message.splitlines() if line.startswith(STEWARD_PRS_TRAILER)]
+        assert len(lines) == 1, f"{branch} carries no single {STEWARD_PRS_TRAILER} trailer: {message}"
+        listed.append(lines[0][len(STEWARD_PRS_TRAILER) :].strip())
+    return listed
+
+
+def quoted_spellings(*, entry: str) -> Tuple[str, ...]:
+    """The ways a message names `entry` quoted: Python's repr, JSON, and the entry between quotes or backticks (an
+    empty entry is visible only quoted)."""
+    return (repr(entry), json.dumps(obj=entry), f"'{entry}'", f'"{entry}"', f"`{entry}`")
+
+
+#: AC-1.1's examples: (the entry, the path, whether the entry matches it, whether `os.path.normcase` is Windows').
+EXEMPT_EXAMPLES = [
+    pytest.param("docs/archive/*.md", "docs/archive/2026-12.md", True, False, id="a-star-within-its-part"),
+    pytest.param("docs/archive/*.md", "docs/archive/incidents/a.md", False, False, id="a-star-never-crosses-a-slash"),
+    pytest.param("docs/archive/*.md", "vendor/docs/archive/a.md", False, False, id="anchored-at-the-root"),
+    pytest.param("docs/findings-ledger.md", "docs/findings-ledger.md", True, False, id="the-path-itself"),
+    pytest.param("docs/findings-ledger.md", "docs/Findings-Ledger.md", False, False, id="case-sensitive"),
+    pytest.param(
+        "docs/findings-ledger.md", "docs/Findings-Ledger.md", False, True, id="case-sensitive-under-ntpath-normcase"
+    ),
+    pytest.param("docs/?.md", "docs/a.md", True, False, id="a-question-mark-is-one-character"),
+    pytest.param("docs/?.md", "docs/ab.md", False, False, id="a-question-mark-is-not-two"),
+    pytest.param("docs/[ab].md", "docs/b.md", True, False, id="a-set-member"),
+    pytest.param("docs/[ab].md", "docs/c.md", False, False, id="not-a-set-member"),
+]
+
+
+@pytest.mark.parametrize(argnames=("entry", "path", "matches", "windows_normcase"), argvalues=EXEMPT_EXAMPLES)
+def test_exempt_patterns_match_part_by_part(
+    entry: str, path: str, matches: bool, windows_normcase: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An entry matches a path from the repository root part by part, each `/`-separated part with the wildcards
+    `*`, `?` and `[...]` and case-sensitively, so only a path of as many parts (AC-1.1); the case example holds also
+    while `os.path.normcase` folds case as on Windows."""
+    require_overlap_exempt()
+    if windows_normcase:
+        monkeypatch.setattr(target=os.path, name=ATTRIBUTE_NORMCASE, value=ntpath.normcase)
+    found = ms.overlap_exempt(path=path, patterns=[entry])
+    assert found is matches, f"overlap_exempt({path!r}, [{entry!r}]) is {found!r}, not {matches!r}"
+
+
+def test_an_exempt_pattern_matches_paths_of_its_shape() -> None:
+    """For any path of safe parts (AC-1.1): the path itself as entry matches, so does the path with any one part
+    replaced by `*`, and an entry of another part count never matches, even one of stars only; no entry, no match."""
+    require_overlap_exempt()
+
+    @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(parts=PATH_PARTS)
+    def the_shape_property(parts: List[str]) -> None:
+        path = PATH_SEPARATOR_LITERAL.join(parts)
+        assert ms.overlap_exempt(path=path, patterns=[path]) is True, f"{path!r} does not match itself"
+        assert ms.overlap_exempt(path=path, patterns=[]) is False, f"{path!r} matches an empty exempt set"
+        for index in range(len(parts)):
+            starred = PATH_SEPARATOR_LITERAL.join(parts[:index] + [STAR] + parts[index + 1 :])
+            assert ms.overlap_exempt(path=path, patterns=[starred]) is True, f"{starred!r} does not match {path!r}"
+        others = [PATH_SEPARATOR_LITERAL.join([STAR] * count) for count in range(1, MAX_PATH_PARTS + 2)]
+        others = [entry for entry in others if entry.count(PATH_SEPARATOR_LITERAL) + 1 != len(parts)]
+        others += [path + PATH_SEPARATOR_LITERAL + STAR, STAR + PATH_SEPARATOR_LITERAL + path]
+        for entry in others:
+            assert ms.overlap_exempt(path=path, patterns=[entry]) is False, f"{entry!r} matches {path!r}"
+        assert ms.overlap_exempt(path=path, patterns=[*others, path]) is True, f"{path!r} is not found among others"
+
+    the_shape_property()
+
+
+def test_an_append_only_file_is_not_overlap(world: World) -> None:
+    """Two PRs whose only common file is the union-merged ledger share one batch of two trains; both land, and the
+    trunk's ledger holds the row of each (AC-1.3, AC-4.3)."""
+    union_merged_trunk(world=world, paths=[LEDGER_PATH])
+    world.pr_with_files(number=1, files={"a.txt": "a changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    world.pr_with_files(number=2, files={"b.txt": "b changed\n", LEDGER_PATH: appended(row=ROW_TWO)})
+    world.tick()
+    assert trains_prs(world=world) == ["#1", "#1 #2"], "a change to the exempt ledger deferred the second PR"
+    tested = git(world.origin, "rev-parse", world.trains()[2])
+    world.set_trains(CI_SUCCESS, CI_SUCCESS)
+    world.tick()
+    assert world.main() == tested, "the trunk is not the batch's second train"
+    for number in (1, 2):
+        assert world.host.pr_state(number=number) == PR_MERGED, f"PR #{number} did not land"
+        assert QUEUE_LABEL not in world.host.labels_of(number=number), f"PR #{number} is still queued"
+    ledger = git(world.origin, "show", f"main:{LEDGER_PATH}")
+    for row in (ROW_ONE, ROW_TWO):
+        assert row.strip() in ledger, f"the trunk's {LEDGER_PATH} lacks {row.strip()!r}: {ledger}"
+
+
+def test_a_pr_changing_only_exempt_files_joins_the_batch(world: World) -> None:
+    """A PR whose every changed file is exempt joins a batch that has room, whatever the PRs chosen before it change
+    (AC-1.4)."""
+    union_merged_trunk(world=world, paths=[LEDGER_PATH])
+    world.pr_with_files(number=1, files={"a.txt": "a changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    world.pr_with_files(number=2, files={LEDGER_PATH: appended(row=ROW_TWO)})
+    world.tick()
+    assert trains_prs(world=world) == ["#1", "#1 #2"], "a PR that changes only the exempt ledger was deferred"
+
+
+#: AC-1.5's refused entries, by case id: an empty part (an empty entry, a leading or a trailing `/`, `//`), a `\` and
+#: `**`.
+REFUSED_EXEMPT_ENTRIES: List[Tuple[str, str]] = [
+    ("empty", ""),
+    ("a-leading-slash", "/docs/x.md"),
+    ("a-trailing-slash", "docs/"),
+    ("two-slashes", "docs//x.md"),
+    ("a-backslash", "docs\\x.md"),
+    ("two-stars", "docs/**/x.md"),
+]
+REFUSED_EXEMPT_CASES = [
+    pytest.param(form, entry, id=f"{form}-{case}")
+    for form in (FORM_FRAMEWORK, FORM_LEGACY)
+    for case, entry in REFUSED_EXEMPT_ENTRIES
+]
+
+
+@pytest.mark.parametrize(argnames=("form", "entry"), argvalues=REFUSED_EXEMPT_CASES)
+def test_a_refused_exempt_entry_is_a_configuration_error(tmp_path: Path, form: str, entry: str) -> None:
+    """An exempt entry with an empty part, a `\\` or `**` is refused by `load_settings` with a configuration error
+    naming the key and the entry (AC-1.5), in both forms of the delivery settings."""
+    require_exempt_setting()
+    delivery = {"steward": {OVERLAP_EXEMPT_PATHS: [ACCEPTED_ENTRY, entry]}}
+    project = write_settings(directory=tmp_path, form=form, delivery=delivery)
+    with pytest.raises(expected_exception=ms.ConfigError) as refused:
+        ms.load_settings(path=project)
+    message = str(refused.value)
+    assert KEY_OVERLAP_EXEMPT_PATHS_LITERAL in message, f"the refusal does not name the key: {message}"
+    spellings = quoted_spellings(entry=entry)
+    assert any(spelling in message for spelling in spellings), f"the refusal does not name {entry!r}: {message}"
+
+
+#: A bare-string exempt set with no `/` in it: iterated as a list, none of its characters holds an empty part, a `\`
+#: or `**`, so only the list-of-strings refusal can refuse it (design D1).
+BARE_STRING_EXEMPT_SET = "CHANGELOG.md"
+#: Exempt sets that are no list of strings (design D1), by case id: a bare string, and a list holding a number.
+NO_LIST_EXEMPT_VALUES: List[Tuple[str, Any]] = [
+    ("a-bare-string", BARE_STRING_EXEMPT_SET),
+    ("a-list-holding-a-number", [ACCEPTED_ENTRY, 7]),
+]
+#: How each form refuses an exempt set that is no list of strings: the accessor judges a `framework.json` value by the
+#: key's schema kind before the steward reads it; a legacy `delivery.json` value reaches the steward's own check as
+#: held (`_refuse_exempt_paths`).
+ACCESSOR_LIST_REFUSAL = "must be string-list"
+STEWARD_LIST_REFUSAL = "must be a list of paths"
+NO_LIST_REFUSALS = {FORM_FRAMEWORK: ACCESSOR_LIST_REFUSAL, FORM_LEGACY: STEWARD_LIST_REFUSAL}
+NO_LIST_EXEMPT_CASES = [
+    pytest.param(form, value, id=f"{form}-{case}")
+    for form in (FORM_FRAMEWORK, FORM_LEGACY)
+    for case, value in NO_LIST_EXEMPT_VALUES
+]
+
+
+def load_refusal(*, project: Path) -> Optional[Exception]:
+    """What `load_settings` raises for the project file `project`, whatever its type; None when it loads. A row that
+    holds a refusal to `ConfigError` and its text fails on its assertion, not on another exception escaping."""
+    try:
+        ms.load_settings(path=project)
+    except Exception as error:  # every type: an escaping AttributeError is a missing refusal, asserted by the caller
+        return error
+    return None
+
+
+@pytest.mark.parametrize(argnames=("form", "value"), argvalues=NO_LIST_EXEMPT_CASES)
+def test_an_exempt_set_that_is_no_list_of_strings_is_a_configuration_error(
+    tmp_path: Path, form: str, value: Any
+) -> None:
+    """An exempt set that is no list of strings is refused by `load_settings` with a configuration error naming the
+    key and saying it must be a list (design D1), in both forms: a legacy `delivery.json` value reaches the steward's
+    own check as held, and its refusal says it must be a list of paths."""
+    require_exempt_setting()
+    project = write_settings(directory=tmp_path, form=form, delivery={"steward": {OVERLAP_EXEMPT_PATHS: value}})
+    refused = load_refusal(project=project)
+    assert isinstance(refused, ms.ConfigError), f"{value!r} is not refused as a configuration error: {refused!r}"
+    message = str(refused)
+    assert KEY_OVERLAP_EXEMPT_PATHS_LITERAL in message, f"the refusal of {value!r} does not name the key: {message}"
+    expected = NO_LIST_REFUSALS[form]
+    assert expected in message, f"the refusal of {value!r} does not say the key {expected}: {message}"
+
+
+def test_the_exempt_set_is_the_configured_one(make_world) -> None:
+    """The setting, not `.gitattributes`, is the exempt set: with `["docs/notes.md"]` PRs overlapping only on it
+    share a batch while one overlapping only on the union-merged ledger is deferred; with `[]` every changed file
+    counts, the ledger included (AC-1.6)."""
+    require_exempt_setting()
+    configured = make_world(steward_settings={OVERLAP_EXEMPT_PATHS: [NOTES_PATH]})
+    union_merged_trunk(world=configured, paths=[NOTES_PATH, LEDGER_PATH])
+    configured.pr_with_files(number=1, files={"a.txt": "a changed\n", NOTES_PATH: appended(row=ROW_ONE)})
+    configured.pr_with_files(number=2, files={"b.txt": "b changed\n", NOTES_PATH: appended(row=ROW_TWO)})
+    configured.pr_with_files(number=3, files={"c.txt": "c changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    configured.pr_with_files(number=4, files={"shared.txt": "shared changed\n", LEDGER_PATH: appended(row=ROW_TWO)})
+    configured.tick()
+    assert trains_prs(world=configured) == ["#1", "#1 #2", "#1 #2 #3"], "the configured exempt set is not the one used"
+    assert QUEUE_LABEL in configured.host.labels_of(number=4), "the PR overlapping on the ledger left the queue"
+    empty = make_world(steward_settings={OVERLAP_EXEMPT_PATHS: []})
+    union_merged_trunk(world=empty, paths=[LEDGER_PATH])
+    empty.pr_with_files(number=1, files={"a.txt": "a changed\n", LEDGER_PATH: appended(row=ROW_ONE)})
+    empty.pr_with_files(number=2, files={"b.txt": "b changed\n", LEDGER_PATH: appended(row=ROW_TWO)})
+    empty.tick()
+    assert trains_prs(world=empty) == ["#1"], "with an empty exempt set the ledger overlap did not defer"
+    assert QUEUE_LABEL in empty.host.labels_of(number=2), "the deferred PR left the queue"
+
+
+# ------------------------------------------------------------------------------------ the solo retry (#100)
+
+#: The trailer this change adds to a solo train's commit (design D4), and the one naming the commit it was built on.
+SOLO_TRAILER_LITERAL = "Steward-Solo:"
+BASE_TRAILER_LITERAL = "Steward-Base:"
+#: The separator of a train branch's batch id and index: `<train_prefix><batch>-<index>`.
+TRAIN_INDEX_SEPARATOR = "-"
+#: The labels the rows read, beside `QUEUE_LABEL` and `IN_PROGRESS_LABEL`.
+RETRIED_LABEL = "queue-retried"
+FAILED_LABEL = "queue-failed"
+CONFLICT_LABEL = "queue-conflict"
+HOLD_LABEL = "do-not-merge"
+REWORK_LABEL = "needs-rework"
+AWAITING_LABEL = "awaiting-verification"
+#: The train CI states the rows set, beside `CI_SUCCESS`; the fake host reports an unset train `pending`.
+CI_FAILURE = "failure"
+CI_CANCELLED = "cancelled"
+CI_MISSING = "missing"
+CI_PENDING = "pending"
+#: The fake host's run link of a train, and the calls it records: a train's CI started, a deploy, a tick dispatched.
+CI_LINK = "https://ci/{branch}"
+CALL_CI = "ci"
+CALL_DEPLOY = "deploy"
+CALL_TICK: Tuple[str, None] = ("tick", None)
+#: The fake host's methods a row makes fail once (`FakeHost.fail_once`).
+FAIL_PR_REMOVE_LABEL = "pr_remove_label"
+FAIL_ISSUE_COMMENT = "issue_comment"
+#: The phrases of the steward's texts the rows read (design D6, D7): the retry comment, the two reasons of a failed
+#: solo retry (red, and could not run), and the comment of a solo retry that passed on a moved trunk.
+RETRY_ALONE_PHRASE = "alone in its own train beside the next batch"
+RED_SOLO_REASON = "CI failed on its solo retry"
+ERRORED_SOLO_REASON = "its solo retry train could not run CI to a result"
+SOLO_PASSED_PHRASE = "its solo retry passed"
+#: The comment marks (design D4): the solo-passed mark with the solo train's SHA, its start, and the culprit mark.
+SOLO_PASSED_MARK_LITERAL = "<!-- merge-steward-solo-passed:{sha} -->"
+SOLO_PASSED_MARK_START = "<!-- merge-steward-solo-passed:"
+CULPRIT_MARK_LITERAL = "<!-- merge-steward-culprit:{sha} -->"
+#: The record lines: a PR's return on its issue, a landing, and a dequeue with its reason.
+LEFT_THE_QUEUE_LINE = "merge-steward: PR #{number} left the queue — "
+LANDED_LINE = "merge-steward: landed {sha}"
+LANDED_PREFIX = "merge-steward: landed"
+DEQUEUED_LINE = "merge-steward: dequeued — {reason}"
+DEQUEUE_REASON = "the author withdrew it to rework the change"
+#: `Train`'s attribute that tells a solo train from a batch train (design D4).
+TRAIN_SOLO_ATTRIBUTE = "solo"
+#: The settings the rows set, and how far past a train's build the clock is set in the waits row, in dispatch
+#: graces: past one, short of two (a `missing` run is dispatched again after one grace and is an error after two).
+RETRY_CULPRIT_ONCE = "retry_culprit_once"
+LANDING_GRACE_MINUTES = "landing_grace_minutes"
+DISPATCH_GRACE_MINUTES = "dispatch_grace_minutes"
+PARALLEL_TRAINS = "parallel_trains"
+GRACE_FRACTION = 1.5
+SECONDS_PER_MINUTE = 60
+#: The members of `status --json` the status row reads, and the state of a PR the queue would take.
+STATUS_FIELD_TRUNK = "trunk"
+STATUS_FIELD_QUEUE = "queue"
+STATUS_FIELD_BATCHES = "batches"
+STATUS_FIELD_PR = "pr"
+STATUS_FIELD_STATE = "state"
+STATUS_FIELD_TRAIN = "train"
+STATUS_FIELD_BRANCH = "branch"
+STATUS_FIELD_PRS = "prs"
+STATUS_FIELD_CI = "ci"
+ELIGIBLE = "eligible"
+#: The file each PR of a red first round changes, PR n the n-th.
+OWN_FILES = ("a.txt", "b.txt", "c.txt")
+#: A failed solo train's CI state and the reason its drop names: red, or could not run CI to a result (design D7).
+SOLO_FAILURES = [
+    pytest.param(CI_FAILURE, RED_SOLO_REASON, id="red"),
+    pytest.param(CI_CANCELLED, ERRORED_SOLO_REASON, id="cancelled"),
+]
+
+
+def batch_and_index(*, branch: str) -> Tuple[str, int]:
+    """The batch id and the train index of the train branch `branch`."""
+    _prefix, batch, index = branch.rsplit(sep=TRAIN_INDEX_SEPARATOR, maxsplit=2)
+    return batch, int(index)
+
+
+def listed_prs(*, world: World, branches: Dict[int, str]) -> List[str]:
+    """The PRs each train of `branches` lists in its `Steward-PRs` trailer, in train order."""
+    return [world.trailer(branch=branch, name=STEWARD_PRS_TRAILER) for _index, branch in sorted(branches.items())]
+
+
+def failed_once(*, world: World, count: int) -> None:
+    """PRs 1 to `count`, each changing its own file, in one batch whose every train goes red; the tick that judges it
+    keeps the culprit PR 1 queued on its retry (`retry_culprit_once` true) and plans the next round."""
+    for number in range(1, count + 1):
+        world.pr(number=number, path=OWN_FILES[number - 1], text=f"change {number}\n")
+    world.tick()
+    world.set_trains(*[CI_FAILURE] * count)
+    world.tick()
+
+
+def solo_beside_a_batch(*, world: World) -> Tuple[str, Dict[int, str]]:
+    """PR 1 queued on its retry and PR 2 queued plain, planned by one tick: the solo branch of PR 1 and the trains of
+    the batch of PR 2 beside it."""
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.pr(number=2, path="b.txt", text="b changed\n")
+    world.tick()
+    solo = world.solo_branch()
+    batch = world.batch_trains()
+    assert listed_prs(world=world, branches=batch) == ["#2"], "the batch beside the solo train is not PR 2's alone"
+    return solo, batch
+
+
+def on_its_retry(*, world: World, number: int) -> bool:
+    """PR `number` is queued on its retry: it carries the queue label and the retried label, and no return label."""
+    labels = world.host.labels_of(number=number)
+    return QUEUE_LABEL in labels and RETRIED_LABEL in labels and FAILED_LABEL not in labels
+
+
+def dropped(*, world: World, number: int) -> bool:
+    """PR `number` left the queue as a failure: it carries the failed label and neither queue label."""
+    labels = world.host.labels_of(number=number)
+    return FAILED_LABEL in labels and QUEUE_LABEL not in labels and RETRIED_LABEL not in labels
+
+
+def test_a_failed_pr_is_retried_alone_beside_the_next_batch(make_world: Callable[..., World]) -> None:
+    """PRs 1, 2 and 3 all red: the culprit PR 1 stays queued, gains the retried label and a comment that it is retried
+    alone in its own train beside the next batch (AC-2.1); the same tick plans a batch of PRs 2 and 3 only and, beside
+    it, a solo train of PR 1 alone on the trunk, which `trains_in_flight` reads as solo (AC-2.2, design D4)."""
+    world = make_world(steward_settings={RETRY_CULPRIT_ONCE: True})
+    failed_once(world=world, count=3)
+    assert on_its_retry(world=world, number=1), f"the culprit is not on its retry: {world.host.labels_of(number=1)}"
+    comments = world.host.pr_comments[1]
+    assert any(RETRY_ALONE_PHRASE in text for text in comments), f"no retry comment says {RETRY_ALONE_PHRASE!r}"
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == "#1", "the solo train holds more than PR 1"
+    assert world.trailer(branch=solo, name=SOLO_TRAILER_LITERAL) == "#1", "the solo trailer does not name PR 1"
+    assert world.trailer(branch=solo, name=BASE_TRAILER_LITERAL) == world.main(), "the solo train is not on the trunk"
+    assert (CALL_CI, solo) in world.host.calls, "the solo train's CI is not started"
+    batch = world.batch_trains()
+    assert listed_prs(world=world, branches=batch) == ["#2", "#2 #3"], "the PR on its retry is in the ordinary batch"
+    steward = steward_of(world=world)
+    steward.fetch()
+    read = {train.branch: train for trains in steward.trains_in_flight().values() for train in trains}
+    assert all(hasattr(train, TRAIN_SOLO_ATTRIBUTE) for train in read.values()), "merge_steward.Train has no solo"
+    solo_flags = {branch: train.solo for branch, train in read.items()}
+    assert solo_flags == {solo: True, **{branch: False for branch in batch.values()}}, solo_flags
+
+
+#: AC-2.3's cases: the extra labels of PR 1, the PR whose solo train is built, and the retried PR that waits.
+ONE_SOLO_CASES = [
+    pytest.param((), 1, 2, id="the-earliest-retried-pr"),
+    pytest.param((HOLD_LABEL,), 2, 1, id="the-earliest-on-hold"),
+]
+
+
+@pytest.mark.parametrize(argnames=("first_extra", "solo_pr", "waiting_pr"), argvalues=ONE_SOLO_CASES)
+def test_one_solo_retry_per_round(world: World, first_extra: Tuple[str, ...], solo_pr: int, waiting_pr: int) -> None:
+    """PRs 1 and 2 on their retry and PR 3 plain: one solo train, the earliest-queued eligible retried PR's, beside a
+    batch of PR 3; the other retried PR is in no train and keeps its labels (AC-2.3). With PR 1 on hold too, the solo
+    train is PR 2's."""
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL, *first_extra))
+    world.pr(number=2, path="b.txt", text="b changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.pr(number=3, path="c.txt", text="c changed\n")
+    world.tick()
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == f"#{solo_pr}", f"the solo train is not #{solo_pr}'s"
+    assert listed_prs(world=world, branches=world.batch_trains()) == ["#3"], "the batch beside it is not PR 3's alone"
+    for trains in world.batches().values():
+        for branch in trains.values():
+            listed = world.trailer(branch=branch, name=STEWARD_PRS_TRAILER).split()
+            assert f"#{waiting_pr}" not in listed, f"{branch} holds PR #{waiting_pr}, a second PR on its retry"
+    assert on_its_retry(world=world, number=waiting_pr), f"PR #{waiting_pr} lost its place on its retry"
+
+
+def test_a_retried_pr_past_a_full_batch_gets_its_solo_train(make_world: Callable[..., World]) -> None:
+    """A batch of one (`parallel_trains` false); PRs 1 and 2 plain and PR 3 on its retry, queued in that order: PR 1
+    fills the batch, and the scan goes on past it only to find PR 3, whose solo train is built beside that batch
+    (AC-2.2, design D5); PR 2, an ordinary PR past the full batch, is in no train and stays queued."""
+    world = make_world(steward_settings={PARALLEL_TRAINS: False})
+    world.pr(number=1, path="a.txt", text="a changed\n")
+    world.pr(number=2, path="b.txt", text="b changed\n")
+    world.pr(number=3, path="c.txt", text="c changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    assert listed_prs(world=world, branches=world.batch_trains()) == ["#1"], "the full batch is not PR 1's alone"
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=SOLO_TRAILER_LITERAL) == "#3", "the solo train does not name PR 3"
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == "#3", "the solo train holds more than PR 3"
+    for trains in world.batches().values():
+        for branch in trains.values():
+            listed = world.trailer(branch=branch, name=STEWARD_PRS_TRAILER).split()
+            assert "#2" not in listed, f"{branch} holds PR #2, an ordinary PR past the full batch"
+    labels = world.host.labels_of(number=2)
+    assert QUEUE_LABEL in labels and FAILED_LABEL not in labels, f"PR #2 left the queue: {labels}"
+    assert on_its_retry(world=world, number=3), f"PR #3 left its retry: {world.host.labels_of(number=3)}"
+
+
+def _a_retried_pr_with_red_pr_ci(*, world: World) -> None:
+    """Refused: `queue-failed`, both queue labels gone, its issue returned."""
+    world.pr(number=1, path="a.txt", text="a changed\n", ci=CI_FAILURE, labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    assert dropped(world=world, number=1), f"a red PR on its retry is not refused: {world.host.labels_of(number=1)}"
+    issue = world.host.issues[101]
+    assert REWORK_LABEL in issue.labels and IN_PROGRESS_LABEL not in issue.labels, "its issue is not returned"
+    assert world.trains() == {}, "a refused PR is built"
+
+
+def _a_retried_pr_on_hold(*, world: World) -> None:
+    """Waits, on its retry still."""
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL, HOLD_LABEL))
+    world.tick()
+    assert on_its_retry(world=world, number=1), f"a held PR on its retry left it: {world.host.labels_of(number=1)}"
+    assert world.trains() == {}, "a PR on hold is built"
+
+
+def _a_retried_pr_depending_on_an_earlier_pr(*, world: World) -> None:
+    """PR 2 on its retry depends on the ordinary PR 1, queued earlier: PR 1's batch is built, PR 2 waits."""
+    world.pr(number=1, path="a.txt", text="a changed\n")
+    depending = "Refs #102\nDepends-on: #1"
+    world.pr(number=2, path="b.txt", text="b changed\n", body=depending, labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    assert trains_prs(world=world) == ["#1"], "a PR on its retry counted a batch PR ahead of it"
+    assert on_its_retry(world=world, number=2), f"the waiting PR left its retry: {world.host.labels_of(number=2)}"
+
+
+def _a_retried_pr_conflicting_with_the_trunk(*, world: World) -> None:
+    """Refused with `queue-conflict`, both queue labels gone."""
+    world.pr(number=1, path="c.txt", text="c from the PR\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.push_main(path="c.txt", text="c from the trunk\n")
+    world.tick()
+    labels = world.host.labels_of(number=1)
+    assert CONFLICT_LABEL in labels and QUEUE_LABEL not in labels and RETRIED_LABEL not in labels, labels
+    assert world.trains() == {}, "a conflicting PR is built"
+
+
+RETRIED_INELIGIBLE_CASES = [
+    pytest.param(_a_retried_pr_with_red_pr_ci, id="red-pr-ci"),
+    pytest.param(_a_retried_pr_on_hold, id="on-hold"),
+    pytest.param(_a_retried_pr_depending_on_an_earlier_pr, id="depends-on-a-batch-pr"),
+    pytest.param(_a_retried_pr_conflicting_with_the_trunk, id="conflicts-with-the-trunk"),
+]
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=RETRIED_INELIGIBLE_CASES)
+def test_a_retried_pr_must_be_eligible_for_its_solo_train(world: World, case: Callable[..., None]) -> None:
+    """A PR on its retry passes `eligibility` with no PR counted ahead of it and the checks of `build` before its solo
+    train is built, and is refused, left waiting or dropped exactly as a batch PR (AC-2.4): no solo train."""
+    case(world=world)
+    assert world.solo_branches() == [], "a solo train was built for a PR the queue would not take"
+
+
+#: The solo train's CI state in the waits row, and how many times its CI is started by then: once at the build, and
+#: once more for a run still missing past the dispatch grace.
+SOLO_WAITS_CASES = [
+    pytest.param(CI_SUCCESS, 1, id="green"),
+    pytest.param(CI_FAILURE, 1, id="red"),
+    pytest.param(CI_MISSING, 2, id="missing"),
+]
+
+
+class SteppingClock:
+    """`merge_steward.utcnow` from `start` on, one second later at each reading. A frozen clock would hold a tick that
+    builds twice in `_fresh_batch`'s wait for a new second for ever; this one lets that tick end, and the row fail."""
+
+    def __init__(self, *, start: dt.datetime) -> None:
+        self.start = start
+        self.readings = 0
+
+    def __call__(self) -> dt.datetime:
+        moment = self.start + dt.timedelta(seconds=self.readings)
+        self.readings += 1
+        return moment
+
+
+@pytest.mark.parametrize(argnames=("solo_state", "starts"), argvalues=SOLO_WAITS_CASES)
+def test_a_solo_train_waits_for_the_batch_beside_it(
+    world: World, solo_state: str, starts: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """While the batch beside it runs, a solo train is not judged, whatever its CI state (AC-2.5): the trunk, the solo
+    branch and the PR on its retry stay, and no train is planned beside them; a run still missing past the dispatch
+    grace is dispatched again. The clock is past one dispatch grace and, moving a second a reading, short of two."""
+    trunk = world.main()
+    solo, batch = solo_beside_a_batch(world=world)
+    world.set_train(branch=solo, state=solo_state)
+    grace = float(world.settings.steward[DISPATCH_GRACE_MINUTES])
+    clock = SteppingClock(start=ms.utcnow() + dt.timedelta(minutes=GRACE_FRACTION * grace))
+    monkeypatch.setattr(target=ms, name="utcnow", value=clock)
+    world.tick()
+    headroom = (2 - GRACE_FRACTION) * grace * SECONDS_PER_MINUTE
+    assert clock.readings < headroom, f"the clock passed twice the dispatch grace: {clock.readings} readings"
+    assert world.main() == trunk, "a solo train landed while the batch beside it ran"
+    assert world.solo_branch() == solo, "the solo train was judged while the batch beside it ran"
+    assert world.batch_trains() == batch, "the batch in flight changed"
+    assert on_its_retry(world=world, number=1), f"the PR left its retry: {world.host.labels_of(number=1)}"
+    assert world.host.calls.count((CALL_CI, solo)) == starts, f"the solo train's CI starts: {world.host.calls}"
+
+
+def test_a_lone_solo_train_still_running_stays_in_flight(world: World) -> None:
+    """A solo train with no batch beside it whose CI is still running at the next tick is in flight (AC-2.5, AC-2.7,
+    AC-3.1; design D6, pending: in flight): the trunk and the solo branch stay, the PR keeps `queue` and
+    `queue-retried` and gains no `queue-failed`, and its issue is not returned."""
+    trunk = world.main()
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    solo = world.solo_branch()
+    assert world.batch_trains() == {}, "a batch was built beside the lone solo train"
+    world.set_train(branch=solo, state=CI_PENDING)
+    world.tick()
+    assert world.main() == trunk, "a solo train still running moved the trunk"
+    assert world.solo_branch() == solo, "a solo train still running was judged"
+    labels = world.host.labels_of(number=1)
+    assert on_its_retry(world=world, number=1), f"the PR left its retry while its train ran: {labels}"
+    issue = world.host.issues[101]
+    assert REWORK_LABEL not in issue.labels and IN_PROGRESS_LABEL in issue.labels, f"its issue: {issue.labels}"
+
+
+def test_wait_landed_does_not_nudge_for_a_waiting_solo_train(make_world: Callable[..., World]) -> None:
+    """`wait-landed` for the PR of a green solo train dispatches no tick while the batch beside it runs, and one tick
+    once both have finished CI and no tick took them (AC-2.5, UB-8, design D9)."""
+    world = make_world(steward_settings={LANDING_GRACE_MINUTES: 0})
+    solo, batch = solo_beside_a_batch(world=world)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    code = steward_of(world=world).wait_landed(number=1, timeout_seconds=0.05, poll_seconds=0.01, eval_seconds=0)
+    assert code == ms.EXIT_WAIT_TIMEOUT
+    assert CALL_TICK not in world.host.calls, "a tick was dispatched for a solo train that waits for its batch"
+    for branch in batch.values():
+        world.set_train(branch=branch, state=CI_SUCCESS)
+    code = steward_of(world=world).wait_landed(number=1, timeout_seconds=0.05, poll_seconds=0.01, eval_seconds=0)
+    assert code == ms.EXIT_WAIT_TIMEOUT
+    assert world.host.calls.count(CALL_TICK) == 1, "no single tick was dispatched once both trains finished"
+
+
+@MADE_ON_BOTH_HOSTS
+@pytest.mark.parametrize(argnames=("solo_state", "reason"), argvalues=SOLO_FAILURES)
+def test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands(
+    make_world: Callable[..., World], solo_state: str, reason: str
+) -> None:
+    """PRs 1, 2 and 3 red, then the batch of PRs 2 and 3 green and PR 1's solo train red or not run: the batch lands,
+    judged first (AC-2.6); PR 1 leaves the queue whatever its labels (AC-3.1), with a comment naming its solo retry,
+    the solo train's run link and the culprit mark, and its issue is returned with the same reason (AC-3.2, AC-4.1)."""
+    world = make_world(steward_settings={RETRY_CULPRIT_ONCE: True})
+    failed_once(world=world, count=3)
+    solo = world.solo_branch()
+    solo_sha = git(world.origin, "rev-parse", solo)
+    batch = world.batch_trains()
+    assert listed_prs(world=world, branches=batch) == ["#2", "#2 #3"], "the batch beside the solo train"
+    last = git(world.origin, "rev-parse", batch[2])
+    for branch in batch.values():
+        world.set_train(branch=branch, state=CI_SUCCESS)
+    world.set_train(branch=solo, state=solo_state)
+    world.tick()
+    assert world.main() == last, "the trunk is not the batch's last train"
+    for number in (2, 3):
+        assert world.host.pr_state(number=number) == PR_MERGED, f"PR #{number} did not land"
+    assert dropped(world=world, number=1), f"the culprit is still queued: {world.host.labels_of(number=1)}"
+    link = CI_LINK.format(branch=solo)
+    mark = CULPRIT_MARK_LITERAL.format(sha=solo_sha)
+    said = world.host.pr_comments[1]
+    assert any(reason in text and link in text and mark in text for text in said), f"no drop comment: {said}"
+    issue = world.host.issues[101]
+    assert REWORK_LABEL in issue.labels and IN_PROGRESS_LABEL not in issue.labels, issue.labels
+    assert world.host.assignees[101] == [], "the claim is not released"
+    left = LEFT_THE_QUEUE_LINE.format(number=1)
+    returned = [text for text in issue.comments if left in text and reason in text and link in text]
+    assert len(returned) == 1, f"the issue's return does not name the solo retry and its run: {issue.comments}"
+    assert world.trains() == {}, "a train is left in flight"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_a_flaky_culprit_lands_from_its_solo_train(make_world: Callable[..., World]) -> None:
+    """One PR red, then its solo train green on the unmoved trunk: the solo train lands by fast-forward with every
+    record of a landing (AC-2.7, AC-4.2)."""
+    world = make_world(steward_settings={RETRY_CULPRIT_ONCE: True})
+    failed_once(world=world, count=1)
+    solo = world.solo_branch()
+    solo_sha = git(world.origin, "rev-parse", solo)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.tick()
+    assert world.main() == solo_sha, "the trunk is not the solo train"
+    landed = LANDED_LINE.format(sha=solo_sha)
+    assert any(landed in text for text in world.host.pr_comments[1]), "the PR carries no landing line"
+    labels = world.host.labels_of(number=1)
+    assert QUEUE_LABEL not in labels and RETRIED_LABEL not in labels, f"a landed PR is still queued: {labels}"
+    issue = world.host.issues[101]
+    assert any(landed in text for text in issue.comments), "the issue carries no landing line"
+    assert AWAITING_LABEL in issue.labels, "the issue is not handed to the watcher"
+    assert (CALL_DEPLOY, solo_sha) in world.host.calls, "the landed solo train is not deployed"
+    assert world.trains() == {}, "a train is left in flight"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue(make_world: Callable[..., World]) -> None:
+    """PRs 1 and 2 red, then the batch of PR 2 and the solo train of PR 1 both green: the batch lands (AC-2.6); PR 1,
+    whose solo train the moved trunk cannot take, stays queued without its retry, with one solo-passed comment, and
+    the same tick plans it into an ordinary batch at train 1, which lands green (AC-2.8, AC-4.2)."""
+    world = make_world(steward_settings={RETRY_CULPRIT_ONCE: True})
+    failed_once(world=world, count=2)
+    solo = world.solo_branch()
+    solo_sha = git(world.origin, "rev-parse", solo)
+    batch = world.batch_trains()
+    assert listed_prs(world=world, branches=batch) == ["#2"], "the batch beside the solo train is not PR 2's alone"
+    landed_batch = git(world.origin, "rev-parse", batch[1])
+    world.set_train(branch=batch[1], state=CI_SUCCESS)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.tick()
+    assert world.main() == landed_batch, "the trunk is not the batch's train"
+    assert world.host.pr_state(number=2) == PR_MERGED, "the batch PR did not land"
+    labels = world.host.labels_of(number=1)
+    assert QUEUE_LABEL in labels and RETRIED_LABEL not in labels and FAILED_LABEL not in labels, labels
+    mark = SOLO_PASSED_MARK_LITERAL.format(sha=solo_sha)
+    passed = [text for text in world.host.pr_comments[1] if mark in text]
+    assert len(passed) == 1 and SOLO_PASSED_PHRASE in passed[0], f"no single solo-passed comment: {passed}"
+    assert world.solo_branches() == [], "the passed solo train is still in flight"
+    assert trains_prs(world=world) == ["#1"], "the PR is not planned into an ordinary batch at train 1"
+    rebuilt = world.trains()[1]
+    assert world.trailer(branch=rebuilt, name=BASE_TRAILER_LITERAL) == landed_batch, "not built on the new trunk"
+    tested = git(world.origin, "rev-parse", rebuilt)
+    world.set_trains(CI_SUCCESS)
+    world.tick()
+    assert world.main() == tested, "the PR's ordinary train did not land"
+    assert world.host.pr_state(number=1) == PR_MERGED, "PR #1 did not land"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_an_interrupted_solo_pass_comments_once(make_world: Callable[..., World]) -> None:
+    """A green solo train on a moved trunk whose pass is interrupted (removing the retried label fails once): the tick
+    raises and keeps the label and the train; the next tick leaves one solo-passed comment, no retried label and no
+    solo train (AC-2.8, UB-5)."""
+    world = make_world()
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    solo = world.solo_branch()
+    solo_sha = git(world.origin, "rev-parse", solo)
+    world.push_main(path="b.txt", text="the trunk moved while the solo train ran\n")
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.host.fail_once[FAIL_PR_REMOVE_LABEL] = 1
+    with pytest.raises(expected_exception=ms.HostError):
+        world.tick()
+    assert world.solo_branch() == solo, "an interrupted pass did not keep the solo train for the next tick"
+    assert RETRIED_LABEL in world.host.labels_of(number=1), "an interrupted pass lost the retried label"
+    world.tick()
+    mark = SOLO_PASSED_MARK_LITERAL.format(sha=solo_sha)
+    assert sum(mark in text for text in world.host.pr_comments[1]) == 1, "the solo-passed comment is not written once"
+    labels = world.host.labels_of(number=1)
+    assert QUEUE_LABEL in labels and RETRIED_LABEL not in labels, f"the pass is not completed: {labels}"
+    assert world.solo_branches() == [], "the passed solo train is still in flight"
+
+
+@pytest.mark.parametrize(argnames=("solo_state", "reason"), argvalues=SOLO_FAILURES)
+def test_a_failed_solo_retry_drops_the_pr_whatever_its_labels(
+    make_world: Callable[..., World], solo_state: str, reason: str
+) -> None:
+    """With `retry_culprit_once` true, a solo train red or not run on a trunk that moved while it ran drops its PR even
+    after the retried label was removed by hand (AC-3.1): `queue-failed`, neither queue label, the reason named."""
+    world = make_world(steward_settings={RETRY_CULPRIT_ONCE: True})
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.tick()
+    solo = world.solo_branch()
+    world.push_main(path="b.txt", text="the trunk moved while the solo train ran\n")
+    world.host.pr_remove_label(number=1, label=RETRIED_LABEL)
+    world.set_train(branch=solo, state=solo_state)
+    world.tick()
+    assert dropped(world=world, number=1), f"a failed solo retry kept the PR queued: {world.host.labels_of(number=1)}"
+    said = world.host.pr_comments[1]
+    assert any(reason in text for text in said), f"no comment names {reason!r}: {said}"
+    assert world.solo_branches() == [], "the failed solo train is still in flight"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_an_interrupted_solo_landing_is_completed_by_the_next_tick(make_world: Callable[..., World]) -> None:
+    """One PR red, then its solo train green while the issue's landing line fails once: the trunk is the solo train,
+    which stays; the next tick writes each record once and no solo-passed comment (UB-5)."""
+    world = make_world(steward_settings={RETRY_CULPRIT_ONCE: True})
+    failed_once(world=world, count=1)
+    solo = world.solo_branch()
+    solo_sha = git(world.origin, "rev-parse", solo)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.host.fail_once[FAIL_ISSUE_COMMENT] = 1
+    world.tick()
+    assert world.main() == solo_sha, "the trunk is not the solo train"
+    assert world.solo_branch() == solo, "an incomplete landing did not keep its train for the next tick"
+    world.tick()
+    landed = LANDED_LINE.format(sha=solo_sha)
+    issue = world.host.issues[101]
+    assert sum(landed in text for text in issue.comments) == 1, f"the issue's landing line: {issue.comments}"
+    said = world.host.pr_comments[1]
+    assert sum(LANDED_PREFIX in text for text in said) == 1, f"the PR's landing line: {said}"
+    assert AWAITING_LABEL in issue.labels, "the issue is not handed to the watcher"
+    assert not any(SOLO_PASSED_MARK_START in text for text in said), "a landed solo train was read as passed"
+    assert world.trains() == {}, "a train is left in flight"
+    assert (CALL_DEPLOY, solo_sha) in world.host.calls, "the landed solo train is not deployed"
+
+
+def test_status_lists_a_batch_and_a_solo_train_in_flight(world: World, capsys: pytest.CaptureFixture[str]) -> None:
+    """`status --json` lists the queue and both batches in flight, the ordinary one and the solo train (UB-10)."""
+    solo, batch = solo_beside_a_batch(world=world)
+    capsys.readouterr()
+    assert steward_of(world=world).status(as_json=True) == ms.EXIT_OK
+    data = json.loads(s=capsys.readouterr().out)
+    assert data[STATUS_FIELD_TRUNK] == world.main()
+    queue = [(row[STATUS_FIELD_PR], row[STATUS_FIELD_STATE]) for row in data[STATUS_FIELD_QUEUE]]
+    assert queue == [(1, ELIGIBLE), (2, ELIGIBLE)], data[STATUS_FIELD_QUEUE]
+    listed = {
+        batch_id: [
+            (train[STATUS_FIELD_TRAIN], train[STATUS_FIELD_BRANCH], train[STATUS_FIELD_PRS], train[STATUS_FIELD_CI])
+            for train in trains
+        ]
+        for batch_id, trains in data[STATUS_FIELD_BATCHES].items()
+    }
+    expected = {
+        batch_and_index(branch=solo)[0]: [(1, solo, [1], CI_PENDING)],
+        batch_and_index(branch=batch[1])[0]: [(1, batch[1], [2], CI_PENDING)],
+    }
+    assert listed == expected, data[STATUS_FIELD_BATCHES]
+
+
+def test_dequeue_takes_the_pr_out_of_the_queue_with_the_reason(world: World) -> None:
+    """`dequeue` removes the queue label and comments the reason; the next tick plans nothing (UB-10)."""
+    world.pr(number=1, path="a.txt", text="a changed\n")
+    assert steward_of(world=world).dequeue(number=1, reason=DEQUEUE_REASON) == ms.EXIT_OK
+    assert QUEUE_LABEL not in world.host.labels_of(number=1), "the dequeued PR is still queued"
+    line = DEQUEUED_LINE.format(reason=DEQUEUE_REASON)
+    assert any(line in text for text in world.host.pr_comments[1]), f"no comment says {line!r}"
+    world.tick()
+    assert world.trains() == {}, "a dequeued PR was planned"
+
+
 def test_depends_on_waits_for_the_dependency(world: World) -> None:
     world.pr(2, "b.txt", "b changed\n", body="Refs #102\nDepends-on: #3", enqueued_at="2026-10-26T09:00:00Z")
     world.pr(3, "a.txt", "a changed\n")
@@ -743,12 +1633,28 @@ def test_a_pr_whose_head_moved_after_its_train_is_not_landed(world: World) -> No
     assert not any("landed" in c for c in world.host.pr_comments[1])
 
 
-def test_a_pr_dequeued_while_its_train_ran_is_not_landed(world: World) -> None:
+def _take_it_out_of_the_queue(*, host: FakeHost, number: int) -> None:
+    host.pr_remove_label(number=number, label=QUEUE_LABEL)
+
+
+def _put_it_on_hold(*, host: FakeHost, number: int) -> None:
+    host.pr_add_labels(number=number, labels=[HOLD_LABEL])
+
+
+#: What happens to PR 2 while its train runs: it leaves the queue, or it is put on hold (UB-4).
+WHILE_ITS_TRAIN_RAN = [
+    pytest.param(_take_it_out_of_the_queue, id="dequeued"),
+    pytest.param(_put_it_on_hold, id="put-on-hold"),
+]
+
+
+@pytest.mark.parametrize(argnames="meanwhile", argvalues=WHILE_ITS_TRAIN_RAN)
+def test_a_pr_dequeued_while_its_train_ran_is_not_landed(world: World, meanwhile: Callable[..., None]) -> None:
     world.pr(1, "a.txt", "a changed\n")
     world.pr(2, "b.txt", "b changed\n")
     world.tick()
     first = git(world.origin, "rev-parse", world.trains()[1])
-    world.host.pr_remove_label(2, "queue")
+    meanwhile(host=world.host, number=2)
     world.set_trains("success", "success")
     world.tick()
     assert world.main() == first, "only the prefix before the dequeued PR lands"
@@ -785,7 +1691,9 @@ def test_an_errored_train_lands_the_green_prefix_and_is_retried_once(world: Worl
     world.set_trains("cancelled")
     world.tick()
     assert "queue-failed" in world.host.labels_of(2), "the second run that cannot finish takes it out of the queue"
-    assert any("could not run CI to a result twice" in c for c in world.host.pr_comments[2])
+    assert any(ERRORED_SOLO_REASON in c for c in world.host.pr_comments[2]), (
+        f"no comment names the solo retry that could not run ({ERRORED_SOLO_REASON!r}): {world.host.pr_comments[2]}"
+    )
 
 
 @ON_BOTH_HOSTS
