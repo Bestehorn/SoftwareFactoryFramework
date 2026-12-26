@@ -45,8 +45,9 @@ attribution — strip any such line the tool adds.
 CI is where this project's test suite runs, and it is built not to fail fast — so a red run
 is the COMPLETE list of what is wrong, not the first thing wrong.
 
-1. Find the run for the pushed commit: `python scripts/github_wrapper.py list-runs --limit 5`,
-   the run whose head SHA is `git rev-parse HEAD`.
+1. Find the run for the pushed commit:
+   `python scripts/github_wrapper.py ci runs --sha $(git rev-parse HEAD)` (the full SHA); the
+   run's `id` is in its row.
 2. Do every piece of work that does not depend on the verdict FIRST (the summary draft, docs,
    the issue note). Then wait for the run to terminate, in the FOREGROUND, bounded (Bash
    `timeout` 600000):
@@ -62,7 +63,9 @@ is the COMPLETE list of what is wrong, not the first thing wrong.
 3. If the run failed:
    1. Retrieve the logs of EVERY non-successful job
       (`python scripts/github_wrapper.py get-logs <run_id> --failed-only`, read in full) and
-      enumerate every failing test and check before changing anything.
+      enumerate every failing test and check before changing anything. Beside that read,
+      `python scripts/github_wrapper.py ci grep <pattern> <run_id> --failed-only` finds each
+      failing line with its job and step; the search never replaces the read.
    2. Group them by root cause and record `N failures across M jobs → K root causes`.
    3. Fix every group (consult MCP doc servers and project docs as appropriate), committing as
       you go (Steps C–D), then loop back to Step B and push ONCE (Step E), and monitor the new

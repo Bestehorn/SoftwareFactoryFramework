@@ -169,7 +169,7 @@ committed file, so only the other keys move and the token needs a home in `crede
 - **Result, kept beside the stamp:** current; available `<tag>`; available but held (cooldown not passed, release
   skipped, mode `off`). The session-start hook reads this file only.
 - **`off`.** No check at all: the deterministic off switch. `ask` checks and files; `auto` checks, files and applies.
-- **Cooldown.** `update.minimum_release_age_days` (default proposal: 0 here, 2 elsewhere) replaces the fixed ring
+- **Cooldown.** `update.minimum_release_age_days` (decided: default 2, this repository 0) replaces the fixed ring
   schedule of the November report's decision 3 with one number per project. The age is counted from the tag's date.
 
 Only "a release is available" is shared, by the issue of section 5. "I checked and found nothing" is not shared:
@@ -218,7 +218,7 @@ kept project CI from fetching the framework. The race it removes is already clos
 
 | Mode | Check | Issue | Applies | Operator does |
 |---|---|---|---|---|
-| `auto` | yes | yes, ordinary backlog | the next free worker | nothing; non-mechanical updates still wait for approval of the PR (the November report, decision 1) |
+| `auto` | yes | yes, ordinary backlog | the next free worker, which also merges the PR once its checks are green (section 9, remaining question 2) | nothing |
 | `ask` | yes | yes, labelled as waiting for approval, body = the question | after approval | approves or declines once |
 | `off` | no | no | never | runs an update by hand when wanted |
 
@@ -338,11 +338,38 @@ direction, stopping, is immediate through the hold. Offered: a live value on the
 honouring a stricter settings PR from the moment it opens. **Answer:** "Keep file plus hold". **Decided:** decision 3
 stands unchanged; a loosening of the mode waits for its PR to merge.
 
-**Still open from the November report:** how a release is proven to be the operator's (signed tags, its decision 2).
-Inference: automatic mode makes that decision more important, because a machine then runs fetched code without a
-person in between. Its decisions 5 (one last hand update per project) and 6 (Kiro-only folders) are unchanged. Its
-decision 1 (may agents merge alone) becomes `update.mode` plus the "mechanical" test; its decision 3 (rings) becomes
-the cooldown setting; its decision 4 (background session) is answered by section 7.
+### The remaining questions (asked one at a time, 2026-12-22 to 2026-12-24)
+
+These close the November report's decisions 1, 2, 5 and 6 and the cooldown default; its decision 3 (rings) is the
+cooldown setting and its decision 4 (background session) is answered by section 7.
+
+1. "What should prove that a framework release really comes from you, before a machine installs it?" **Answer:**
+   "GitHub protection only". **Decided:** no signed tags and no signature check in the updater; trust rests on the
+   framework's GitHub account, its tag protection and immutable releases. Consequences: the signing parts of the
+   November report (its phase 1 keys, `allowed_signers`, `git verify-tag`) are dropped; tag protection and immutable
+   releases have to be switched on for the framework repository (the November report found neither on 2026-11-29;
+   not re-checked).
+2. "In automatic mode, may the worker merge the finished update pull request on its own?" The question stated that
+   with account-only trust the November report advised that agents never merge alone. **Answer:** "Every update".
+   **Decided:** in `auto` the worker merges every update whose checks are green, conflicts included once it has
+   resolved them; the "mechanical" test of the November report is dropped. Residual, stated: whoever controls the
+   framework's GitHub account can ship a release that lands unseen in every project in `auto`. What still stands
+   between: the waiting time below with this repository as the first tester, the project's own CI, and the hold.
+3. "How long should a new framework release wait before projects install it?" **Answer:** "0 days here, 2 days
+   elsewhere (Recommended)". **Decided:** `update.minimum_release_age_days` defaults to 2; this repository sets 0.
+4. "Should each [existing project] get one last update by hand now, pinned to a release, before the automatic
+   mechanism exists?" **Answer:** "No, wait for the mechanism". **Decided:** no hand update now; the projects stay on
+   their October installs until the mechanism exists, and their first update will be large.
+5. "Should the update mechanism cover [the three Kiro-only folders]?" **Answer:** "Once we have implemented the
+   changes, I will do a manual "update" to the latest version of the framework project by projectto see if this works
+   and then we will use the update mechanism for these projects to keep the automatically updated." **Decided:** yes.
+   After the mechanism is built the operator updates the projects by hand, one by one, to the newest release as the
+   trial; from then on the mechanism keeps them current. Consequence: the mechanism has to work in a project that
+   has only the Kiro files, so Kiro support is part of the first build, not a later phase (my reading of the answer;
+   the answer also sets the order for the four projects of question 4).
+
+Decided without asking, as implementation detail: the check writes the "held" state and the update-issue step
+writes "in progress, issue N" into the machine's result file.
 
 **Filed 2026-12-20** through issue intake, at the operator's request: 91 (settings, first), 90 (the check), 93 (one
 update issue and its lock), 95 (the command and the update run), 92 (machines follow; independent). Sections 3, 4, 5,

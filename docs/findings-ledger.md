@@ -106,3 +106,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | merge_steward queue list | nothing refuses a listed PR whose fresh read is closed or unlabelled | merge_steward.py queued_prs, eligibility | not observed; list lag after a landing unmeasured | open |
 | 2026-12-24 | merge_steward queue list | pointer for the row above: the analysis and when to fix it | #100 DL-012; review/devops/verify-01.md OPS-V1-C1 | scope freeze; fix if the forge job shows it | open |
 | 2026-12-24 | merge_steward status | status --json shows a solo train as a one-train batch; only the log, label and comment tell it apart | #100 review/devops/verify-01.md OPS-V1-C2 | UB-10 keeps the shape; outside #100 | open |
+| 2026-12-21 | git-push.md, Rung 0, PM dedupe | name ci runs --sha and issue search | STEP_F_GIT_PUSH, RUNG_0_LADDER, PM_DEDUPE rows | closes the 2026-12-19 #85 Residuals row | enforced test/test_wrapper_verb_instructions.py |

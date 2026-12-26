@@ -148,9 +148,12 @@ in `issue_actions.md`:
      rule, lock protocol, CI script, or agent prompt is filable only
      after it caused measured damage; name that incident. Otherwise:
      outcome D with a ledger row.
-  5. DUPLICATE AND ADJACENCY CHECK. Search open AND recently closed
-     issues (`list-issues` including a closed-state query) before
-     filing. An open issue covering it → treat as class A and comment
+  5. DUPLICATE AND ADJACENCY CHECK. Search open AND closed issues
+     before filing: `issue search "<terms>" --kind issue`, the same
+     spelling on the GitHub and the GitLab wrapper, matches titles,
+     bodies and comments and prints each hit's `state`; exit 10 is no
+     hit, and a non-empty `cut` means narrow the terms or raise
+     `--limit`. An open issue covering it → treat as class A and comment
      there. A recently closed issue covering a defect that is back →
      file as a regression referencing that issue.
 

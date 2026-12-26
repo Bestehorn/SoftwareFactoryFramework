@@ -36,6 +36,11 @@ code span of the D10 files under ``clients/`` runs a start verb, or a release ve
 where an issue is closed as resolved the release with the run id stands after the close (``update-issue``), by
 position, as the housekeeping order test orders its steps.
 
+After the release holding both verbs was promoted, the sites the two specs left for then gain rows of the same kinds:
+this repository's own ``git-push.md`` Step F and the capacity ladder's Rung 0 pick the run of a head SHA with ``ci
+runs --sha`` (issue #85's Residuals), and the product-management agents' duplicate check searches with ``issue
+search``, keeping its open-match and regression branches (issue #84's Residuals).
+
 Run: ``python scripts/run_tests.py test/test_wrapper_verb_instructions.py``.
 """
 
@@ -60,6 +65,9 @@ HOUSEKEEPING_CLAUDE = "clients/claude/agents/issue-housekeeping-agent.md"
 HOUSEKEEPING_KIRO = "clients/kiro/agents/issue-housekeeping-agent.json"
 INTAKE_CLAUDE = "clients/claude/agents/issue-intake-agent.md"
 INTAKE_KIRO = "clients/kiro/agents/issue-intake-agent.json"
+PRODUCT_MANAGEMENT_CLAUDE = "clients/claude/agents/product-management-agent.md"
+PRODUCT_MANAGEMENT_KIRO = "clients/kiro/agents/product-management-agent.json"
+GIT_PUSH_COMMAND = ".claude/commands/git-push.md"
 FILING_RULE = "clients/claude/rules/issue-filing-discipline.md"
 DELIVERY_DOC = "clients/common/docs/delivery.md"
 LADDER_DOC = "docs/ci-capacity-ladder.md"
@@ -224,11 +232,22 @@ PUSH_BULLET_SETUP_CLAUDE = Section(
     start="- **One CI run per fix batch.**",
     end=PARAGRAPH_END_RE,
 )
+# This repository's own `git-push.md`, written from that bullet and outside `config/toolchain.json`: its Step F.
+STEP_F_GIT_PUSH = Section(path=GIT_PUSH_COMMAND, label="Step F", start="## Step F: Monitor CI", end=H2_END_RE)
 
 # The intake agent (both): G.4, the duplicate and adjacency check, which ends at its paragraph's blank line.
 G4_HEAD = "G.4 DUPLICATE AND ADJACENCY CHECK"
 G4_INTAKE_CLAUDE = Section(path=INTAKE_CLAUDE, label="G.4", start=G4_HEAD, end=PARAGRAPH_END_RE)
 G4_INTAKE_KIRO = KiroAgentPromptSection(path=INTAKE_KIRO, label="G.4", start=G4_HEAD, end=PARAGRAPH_END_RE)
+
+# The product-management agent (both): filing gate step 5, its duplicate and adjacency check.
+PM_DEDUPE_HEAD = "5. DUPLICATE AND ADJACENCY CHECK"
+PM_DEDUPE_CLAUDE = Section(
+    path=PRODUCT_MANAGEMENT_CLAUDE, label="filing gate 5", start=PM_DEDUPE_HEAD, end=PARAGRAPH_END_RE
+)
+PM_DEDUPE_KIRO = KiroAgentPromptSection(
+    path=PRODUCT_MANAGEMENT_KIRO, label="filing gate 5", start=PM_DEDUPE_HEAD, end=PARAGRAPH_END_RE
+)
 
 # The capacity ladder's Rung 2 and its copy in the Kiro setup prompt's steering 8.25: the check for an existing issue.
 RUNG_2_HEAD = "## Rung 2 —"
@@ -363,6 +382,11 @@ ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
     (RUNG_2_SETUP_KIRO, "plus a title/body search on the mechanism's terms"),
     (RUNG_2_LADDER, "`list-issues`, including a closed-state query"),
     (RUNG_2_LADDER, "plus a title/body search on the mechanism's terms"),
+    # After the promotion: `git-push.md` picks the run by head SHA, not from a listing without SHAs.
+    (STEP_F_GIT_PUSH, "list-runs --limit 5"),
+    # ... and the product-management duplicate check searches rather than lists.
+    (PM_DEDUPE_CLAUDE, "`list-issues` including a closed-state query"),
+    (PM_DEDUPE_KIRO, "`list-issues` including a closed-state query"),
 )
 
 # Each verb or `call` record AC-1 names, by the site that must name it.
@@ -532,6 +556,26 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (STEP_6_KIRO, "issue release <iid> --run-id <run id>"),
     (CLAIMING_RULE, "issue release <iid> --run-id <run id>"),
     (METADATA_SETUP_KIRO, "issue release <iid> --run-id <run id>"),
+    # After the promotion: `git-push.md` Step F and the ladder's Rung 0 name `ci runs --sha`; Step F still reads the
+    # complete logs of every non-successful job, and its `ci grep` sits beside that read.
+    (STEP_F_GIT_PUSH, "ci runs --sha"),
+    (STEP_F_GIT_PUSH, "ci grep"),
+    (STEP_F_GIT_PUSH, "logs of EVERY non-successful job"),
+    (STEP_F_GIT_PUSH, "before changing anything"),
+    (STEP_F_GIT_PUSH, "the search never replaces the read"),
+    (RUNG_0_LADDER, "ci runs --sha"),
+    # ... and the product-management duplicate check names `issue search` over open AND closed issues, keeping its
+    # open-match and regression branches.
+    (PM_DEDUPE_CLAUDE, "issue search"),
+    (PM_DEDUPE_CLAUDE, "the same spelling on"),
+    (PM_DEDUPE_CLAUDE, "open AND closed"),
+    (PM_DEDUPE_CLAUDE, "treat as class A"),
+    (PM_DEDUPE_CLAUDE, "file as a regression"),
+    (PM_DEDUPE_KIRO, "issue search"),
+    (PM_DEDUPE_KIRO, "the same spelling on"),
+    (PM_DEDUPE_KIRO, "open AND closed"),
+    (PM_DEDUPE_KIRO, "treat the candidate as class A"),
+    (PM_DEDUPE_KIRO, "file it as a regression"),
 )
 
 
