@@ -1,11 +1,14 @@
 # The forge suite and its test credential
 
-The forge suite, `test/forge/`, tests the product wrapper `src/payload/scripts/github_wrapper.py` against github.com.
-Each run creates one private repository, `sff-test-<run id>`, in the organization `bestehorn-sff-test`, runs every
-forge test against it, and deletes it at the end. Before it creates its own, a run deletes every `sff-test-*`
-repository of the organization that was created more than a day earlier: what an interrupted run left behind. The
-default test collection never runs the suite; the `forge` CI job runs it on every push to `main`, every pull request
-and every manual dispatch, and the pipeline fails when it fails.
+The forge suite, `test/forge/`, tests the product wrapper `src/payload/scripts/github_wrapper.py` and the merge steward
+`src/payload/scripts/merge_steward.py` against github.com. Each run creates one private repository,
+`sff-test-<run id>`, in the organization `bestehorn-sff-test`, runs every other forge test against it, and deletes it
+at the end. Before it creates its own, a run deletes every `sff-test-*` repository of the organization that was
+created more than a day earlier: what an interrupted run left behind. The merge steward's test,
+`test/forge/forge_merge_steward.py`, creates a second repository of its own the same way and deletes it once it has
+run, because it pushes a workflow file and runs workflows there, and the other forge tests rely on neither ever
+happening in theirs. The default test collection never runs the suite; the `forge` CI job runs it on every push to
+`main`, every pull request and every manual dispatch, and the pipeline fails when it fails.
 
 ## The test credential file
 
@@ -32,14 +35,21 @@ Generate new token):
 | Metadata | read | getting and listing the repositories |
 | Issues | write | labels, issues, comments and reactions |
 | Pull requests | write | creating, getting and listing pull requests |
-| Actions | read | listing the repository's workflow runs |
+| Actions | write | listing the repository's workflows and workflow runs, dispatching the merge steward test's train runs |
+| Workflows | write | pushing the merge steward test's workflow file |
 | Code scanning alerts | read | listing the code scanning alerts |
 | Secret scanning alerts | read | listing the secret scanning alerts |
 | Dependabot secrets | read | listing the repository's Dependabot secrets |
 
-Not needed: Workflows (the suite pushes no workflow file), Dependabot alerts (not called) and Checks (GitHub gives
-fine-grained tokens no access to the Checks API). A permission the token lacks fails the test that needs it with
-GitHub's `403` "Resource not accessible by personal access token".
+Not needed: Dependabot alerts (not called) and Checks (GitHub gives fine-grained tokens no access to the Checks API). A
+permission the token lacks fails the test that needs it with GitHub's `403` "Resource not accessible by personal
+access token".
+
+The merge steward's test also needs `bestehorn-sff-test` to run GitHub-hosted Actions jobs in its private
+repositories (an organization setting, not a token permission): without it the test's train runs never start and it
+fails at its bounded wait, naming the trains it waited for. With Workflows write and Actions write the token can run
+any workflow in any repository of the organization, so `bestehorn-sff-test` holds no organization Actions secret or
+variable.
 
 ## The Actions secret
 
@@ -59,9 +69,9 @@ From the checkout's root, with the venv active:
 python scripts/run_tests.py --workers 1 test/forge
 ```
 
-`--workers 1` is required: the suite owns one repository per run and refuses a run spread over several workers. An
-interrupted local run leaves its repository to a later run's sweep, and its workspace (the clone and the clone's
-credential file) in the temporary directory.
+`--workers 1` is required: the suite owns one repository per run, the merge steward's test a second, and it refuses a
+run spread over several workers. An interrupted local run leaves its repositories to a later run's sweep, and its
+workspaces (each clone and the clone's credential file) in the temporary directory.
 
 ## The GitLab forge suite
 
