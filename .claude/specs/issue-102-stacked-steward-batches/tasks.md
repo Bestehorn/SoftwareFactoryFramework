@@ -38,7 +38,7 @@ Red: `python scripts/run_tests.py src/payload/test/test_merge_steward.py src/pay
 the rows reading a literal default oracle, the schema or every key fail on an assertion until T-1.3, the AC-1.2 row
 on `require_batches_in_flight_setting`; every other row passes. Green: the same paths and the neighbours.
 
-- [ ] T-1.1 TEST (design D1, § Testing Strategy):
+- [x] T-1.1 TEST (design D1, § Testing Strategy):
   - `STEWARD_BATCHES_IN_FLIGHT`, and `TODAYS_STEWARD_DEFAULTS` gaining it, last, at 2, so
     `test_the_steward_defaults_are_the_schemas` and `test_a_legacy_delivery_json_is_read_as_today` are red until
     T-1.3 (AC-1.1, UB-6);
@@ -48,15 +48,15 @@ on `require_batches_in_flight_setting`; every other row passes. Green: the same 
 
   Files: `src/payload/test/test_merge_steward.py`. Depends: none. Validates: AC-1.1, AC-1.2, UB-6.
   Run: `python scripts/run_tests.py src/payload/test/test_merge_steward.py`.
-- [ ] T-1.2 TEST: the key, last, at 2, in this suite's `TODAYS_STEWARD_DEFAULTS`, read by its `defaults_under` and
+- [x] T-1.2 TEST: the key, last, at 2, in this suite's `TODAYS_STEWARD_DEFAULTS`, read by its `defaults_under` and
   schema rows; the schema order unchanged before it. Every row that reads the schema, the literal defaults or every
   key of `TODAYS_DEFAULTS` is red on an assertion until T-1.3 (the `assert_every_key_in_schema` rows on that guard).
   Files: `src/payload/test/test_framework_settings.py`. Depends: none. Validates: AC-1.1, UB-6.
   Run: `python scripts/run_tests.py src/payload/test/test_framework_settings.py`.
-- [ ] T-1.3 IMPL: D1's row `("batches_in_flight", 2, <meaning>)`, last in `_STEWARD_ROWS`, kind integer, scope
+- [x] T-1.3 IMPL: D1's row `("batches_in_flight", 2, <meaning>)`, last in `_STEWARD_ROWS`, kind integer, scope
   project, with D1's meaning text. Files: `src/payload/scripts/framework_settings.py`. Depends: T-1.1, T-1.2.
   Validates: AC-1.1, UB-6. Run: wave 1's green command.
-- [ ] T-1.4 IMPL: D1's `STEWARD_BATCHES_IN_FLIGHT`, `KEY_STEWARD_BATCHES_IN_FLIGHT` and `MINIMUM_BATCHES_IN_FLIGHT`
+- [x] T-1.4 IMPL: D1's `STEWARD_BATCHES_IN_FLIGHT`, `KEY_STEWARD_BATCHES_IN_FLIGHT` and `MINIMUM_BATCHES_IN_FLIGHT`
   beside `KEY_STEWARD_OVERLAP_EXEMPT_PATHS`; `_refuse_steward_shapes` refuses a `bool`, a value that is no `int` and
   one below the minimum, with a `ConfigError` naming the key and the value, a legacy value checked as held. Files:
   `src/payload/scripts/merge_steward.py`. Depends: T-1.1, and T-1.3's row (same wave; its green run proves both).
@@ -69,7 +69,7 @@ stacked row on the stack a tick built, the setting-2 case of `test_a_solo_holds_
 expects beside the pending solo train; the cases today's steward meets and every existing row pass.
 Green: wave 1's paths and the neighbours.
 
-- [ ] T-2.1 TEST: design § Testing Strategy's helpers — `World.stack()`, `World.set_batch(trains, *states)`,
+- [x] T-2.1 TEST: design § Testing Strategy's helpers — `World.stack()`, `World.set_batch(trains, *states)`,
   `World.snapshot()`, `assert_tested_landing(world, before)` (P1), `batch_trains()` reading `stack()`, and
   `FakeHost.pr_remove_label` appending `("remove-label", (number, label))` (P2) — then, P1 asserted after every tick
   of every stacked row:
