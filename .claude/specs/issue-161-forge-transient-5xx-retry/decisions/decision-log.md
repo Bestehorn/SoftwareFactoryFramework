@@ -40,3 +40,10 @@
 **Driver:** review/combined/iteration-02.md#B1 (8,061 B on disk, CRLF); proportionality.md tier S max 2 iterations.
 **Evidence:** `wc -c change.md` 7821 after the two cuts B1 proposed, LF line endings, no line over 120 columns
 **Artifacts touched:** change.md, decisions/decision-log.md
+
+## DL-006 — 2026-12-26T13:03:21Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept V1-1 and V1-2 and rework once: GitHub's spent error names the requests actually sent, and a row on each forge pins the rate-limit bound across interleaved 5xx answers; V1-3 and V1-4 are notes.
+**Driver:** evidence/verify/verify-01.md#V1-1 (a 5xx that reset the rate-limit count survives), #V1-2 (`_transient_failure` names the constant `TRANSIENT_MAX_RETRIES + 1`).
+**Evidence:** src/payload/scripts/github_api/transport.py _transient_failure; the verifier's probe (one rate limit and four 502s: 5 sent, message says 4)
+**Artifacts touched:** decisions/decision-log.md

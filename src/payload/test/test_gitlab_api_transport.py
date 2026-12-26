@@ -29,10 +29,11 @@ What is pinned (issue #13, ``design.md`` D4 and "Correctness Properties"):
 - issue #161 (``change.md``): a GET, HEAD or PUT answered ``502``, ``503`` or ``504`` is sent again unchanged, at most
   three times, after 2, 4 and 8 seconds whatever its ``Retry-After``, and the success is returned, one WARNING per
   resend naming the method, the request's own URL, the status and the retry number (AC-1, AC-5); a fourth such answer
-  raises ``GitLabAPIError`` naming the method, the URL, the status and the four requests sent (AC-2); a POST, PATCH,
-  DELETE or GraphQL query answered one of them, and any method answered another ``5xx``, raises on that first answer
-  (AC-3, AC-4); ``429`` answers and transient ``5xx`` answers are counted apart (AC-6); no secret is reported, a
-  redirect target never gets the credential, and a request that gets no answer raises at once (UB-3, UB-5, UB-6).
+  raises ``GitLabAPIError`` naming the method, the URL, the status and the requests sent, a ``429`` before them
+  included (AC-2); a POST, PATCH, DELETE or GraphQL query answered one of them, and any method answered another
+  ``5xx``, raises on that first answer (AC-3, AC-4); ``429`` answers and transient ``5xx`` answers are counted apart,
+  and a ``429`` past its retries raises whatever ``502`` came between (AC-6, UB-1); no secret is reported, a redirect
+  target never gets the credential, and a request that gets no answer raises at once (UB-3, UB-5, UB-6).
 
 ``src/payload/scripts`` (``scripts/`` once installed) goes on ``sys.path`` so ``gitlab_api`` imports absolutely; each
 test imports the production module inside its body, so a module not written yet fails the test on an assertion. The
@@ -1752,6 +1753,9 @@ SPENT_SEQUENCES = (
     (STATUS_BAD_GATEWAY, STATUS_GATEWAY_TIMEOUT, STATUS_BAD_GATEWAY, STATUS_SERVICE_UNAVAILABLE),
     (STATUS_SERVICE_UNAVAILABLE, STATUS_BAD_GATEWAY, STATUS_SERVICE_UNAVAILABLE, STATUS_GATEWAY_TIMEOUT),
 )
+# AC-2, AC-6: a header-less 429, then four 502s: the 429 is one request more and spends no transient resend.
+LIMITED_THEN_SPENT = (STATUS_TOO_MANY_REQUESTS,) + (STATUS_BAD_GATEWAY,) * SPENT_REQUESTS
+LIMITED_THEN_SPENT_BODIES = (RATE_LIMITED_BODY, *SPENT_BODIES)
 
 
 def case_name(case: RequestCase) -> str:
@@ -1888,6 +1892,13 @@ def expected_waits(*, transport: ModuleType, statuses: Sequence[int]) -> List[fl
             waits.append(TRANSIENT_SLEEPS[transient])
             transient += 1
     return waits
+
+
+def limits_spent_between_502s(*, limits: int) -> List[int]:
+    """``limits`` header-less ``429`` statuses with a ``502`` between each of the last ones, as many as the transient
+    resends allow (one more would spend them), so that the last ``429`` comes right after a ``502`` (AC-6, UB-1)."""
+    between = min(limits - 1, TRANSIENT_MAX_RESENDS)
+    return [STATUS_TOO_MANY_REQUESTS] * (limits - between) + [STATUS_BAD_GATEWAY, STATUS_TOO_MANY_REQUESTS] * between
 
 
 def install_failing_open(
@@ -2041,6 +2052,49 @@ def test_a_fourth_transient_5xx_raises_naming_the_requests_sent(
     assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=error) == [], "UB-3"
 
 
+def test_a_fourth_transient_5xx_after_a_429_raises_naming_every_request_sent(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-2, AC-6, UB-4, UB-3: a GET answered a header-less 429, then four 502s: five requests, the 429's wait and then
+    2, 4 and 8 seconds, then ``GitLabAPIError`` itself carrying the last status and the last raw body, its message
+    naming the method, the URL, that status and the five requests sent."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    for status, body in zip(LIMITED_THEN_SPENT, LIMITED_THEN_SPENT_BODIES):
+        fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, status=status, body=body)
+    # Reached only by a transport that resends after the fourth 502.
+    fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, body=GET_ISSUE.answer)
+
+    outcome = outcome_of(case=GET_ISSUE, client=client, errors=errors)
+
+    sent = len(LIMITED_THEN_SPENT)
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * sent, (
+        f"the GET answered {LIMITED_THEN_SPENT} is sent five times: the 429 spends no transient resend (AC-2, AC-6)"
+    )
+    assert sleeper.calls == expected_waits(transport=transport, statuses=LIMITED_THEN_SPENT[:-1]), (
+        "the 429 waits as retry_seconds gives it today, then the resends 2, 4 and 8 seconds, none after the last 502"
+    )
+    error = outcome.error
+    assert error is not None, f"the fourth transient answer raises; the transport returned {outcome.answer!r}"
+    assert type(error) is errors.GitLabAPIError, (
+        f"the forge's API error itself, not the rate-limit subclass or another one: {type(error).__name__} (AC-2)"
+    )
+    assert error.status_code == STATUS_BAD_GATEWAY, "status_code is the last answer's status (AC-2)"
+    assert error.details == SPENT_BODIES[-1], "details is the last answer's raw body (UB-4)"
+    assert (
+        unnamed_facts(
+            message=str(error),
+            method=METHOD_GET,
+            url=GET_ISSUE.url,
+            numbers={FACT_STATUS: STATUS_BAD_GATEWAY, FACT_REQUESTS_SENT: sent},
+        )
+        == []
+    ), f"the message names the method, the URL, the last status and the {sent} requests sent (AC-2): {error}"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=error) == [], "UB-3"
+
+
 @pytest.mark.parametrize(argnames="status", argvalues=TRANSIENT_STATUSES, ids=str)
 @pytest.mark.parametrize(argnames="case", argvalues=UNRESENT_CASES, ids=case_name)
 def test_a_post_patch_delete_or_graphql_answered_a_transient_5xx_raises_at_once(
@@ -2176,6 +2230,42 @@ def test_rate_limits_and_transient_5xx_are_counted_apart(
     assert outcome.error is None, f"the success answer is returned, not the error: {outcome.error}"
     assert outcome.answer.value == GET_ISSUE.answer, "the success answer's body is returned (AC-6)"
     assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=outcome.error) == [], "UB-3"
+
+
+def test_a_429_past_its_retries_raises_whatever_transient_5xx_came_between(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-6, UB-1, UB-3: a GET answered RATE_LIMIT_MAX_RETRIES + 1 header-less 429s with a 502 between the last ones:
+    the last 429 raises ``GitLabRateLimitError`` after one request per answer, every earlier answer waited as today; a
+    502 that reset the 429 count would let the GET through to the success scripted after it."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    statuses = limits_spent_between_502s(limits=transport.RATE_LIMIT_MAX_RETRIES + 1)
+    assert STATUS_BAD_GATEWAY in statuses, f"a 502 between the 429s: {statuses}"
+    for status in statuses:
+        body = RATE_LIMITED_BODY if status == STATUS_TOO_MANY_REQUESTS else SERVER_ERROR_BODY
+        fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, status=status, body=body)
+    # Reached only by a transport that resends after the last 429, as one whose 502 reset the 429 count does.
+    fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, body=GET_ISSUE.answer)
+
+    outcome = outcome_of(case=GET_ISSUE, client=client, errors=errors)
+
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * len(statuses), (
+        f"answered {statuses}, the GET is sent once per answer and not after the last 429: no 502 resets the 429 "
+        "count (AC-6, UB-1)"
+    )
+    assert sleeper.calls == expected_waits(transport=transport, statuses=statuses[:-1]), (
+        f"each 429 but the last waits as retry_seconds gives its own count, each 502 2, 4 and 8 seconds (AC-6, UB-1): "
+        f"{statuses}"
+    )
+    error = outcome.error
+    assert error is not None, f"the 429 past RATE_LIMIT_MAX_RETRIES raises; the transport returned {outcome.answer!r}"
+    assert type(error) is errors.GitLabRateLimitError, f"the rate-limit error, not a {type(error).__name__} (UB-1)"
+    assert error.status_code == STATUS_TOO_MANY_REQUESTS, "status_code is the last answer's status (UB-1)"
+    assert error.details == RATE_LIMITED_BODY, "details is the last answer's raw body (UB-4)"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=error) == [], "UB-3"
 
 
 @pytest.mark.parametrize(argnames="token_type", argvalues=TOKEN_TYPES)

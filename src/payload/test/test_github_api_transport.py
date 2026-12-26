@@ -1492,6 +1492,34 @@ def test_a_fourth_502_503_or_504_raises_naming_the_requests_sent(
     _assert_no_token(outcome=outcome, caplog=caplog)
 
 
+#: AC-2, AC-6: a rate-limited answer before the four transient ones is one request more, and spends no 5xx resend.
+REQUESTS_WHEN_SPENT_AFTER_A_LIMIT = REQUESTS_WHEN_SPENT + 1
+
+
+@pytest.mark.parametrize("limit", LIMIT_CASES)
+def test_a_fourth_502_after_a_rate_limit_raises_naming_every_request_sent(
+    limit: Limit, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    transients = [_server_error(status=BAD_GATEWAY) for _ in range(REQUESTS_WHEN_SPENT)]
+    # Reached only by a transport that resends after the fourth 502.
+    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[limit.reply(), *transients, GET_CALL.success()])
+
+    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
+    sent = REQUESTS_WHEN_SPENT_AFTER_A_LIMIT
+    assert fake.urls() == [GET_CALL.url] * sent, "the rate-limited request, then four 502s, and no resend after them"
+    assert sleep.calls == [limit.waited, *TRANSIENT_WAITS], "the limit's wait, then 2, 4 and 8 seconds before the 502s"
+    assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, not GitHubRateLimitError"
+    assert outcome.raised.status_code == BAD_GATEWAY, "the last answer's status"
+    assert outcome.raised.details == _error_body(status=BAD_GATEWAY), "UB-4: the parsed error body"
+    _assert_names(
+        api=api, message=str(outcome.raised), method=METHOD_GET, url=GET_CALL.url, numbers=(BAD_GATEWAY, sent)
+    )
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
 # AC-3, UB-3 -----------------------------------------------------------------------------------------------------------
 
 
@@ -1596,6 +1624,37 @@ def test_rate_limits_and_502s_are_counted_apart(
     waits = [MIX_LIMIT.waited if kind == KIND_LIMIT else next(transient_waits) for kind in kinds]
     assert sleep.calls == waits, "each rate limit waited as today, each 502 by its own count: 2, 4, 8"
     assert fake.urls() == [GET_CALL.url] * (len(kinds) + 1), "every answer but the success resent once"
+    _assert_no_token(outcome=outcome, caplog=caplog)
+
+
+def _limits_spent_between_502s(*, limits: int) -> List[str]:
+    """The kinds of ``limits`` rate limits with a 502 between each of the last ones, as many as the three 5xx resends
+    allow (one more would spend them), so that the last limit comes right after a 502."""
+    between = min(limits - 1, TRANSIENT_MAX_RETRIES)
+    return [KIND_LIMIT] * (limits - between) + [KIND_TRANSIENT, KIND_LIMIT] * between
+
+
+@pytest.mark.parametrize("limit", LIMIT_CASES)
+def test_a_rate_limit_past_its_retries_raises_whatever_502s_came_between(
+    limit: Limit, fake: Any, sleep: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(level=logging.DEBUG)
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    kinds = _limits_spent_between_502s(limits=api.transport.RATE_LIMIT_MAX_RETRIES + 1)
+    assert KIND_TRANSIENT in kinds, f"a 502 between the rate limits: {kinds}"
+    answers = [limit.reply() if kind == KIND_LIMIT else _server_error(status=BAD_GATEWAY) for kind in kinds]
+    # Reached only by a transport that resends after the last rate limit, as one whose 502 reset the limit count does.
+    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[*answers, GET_CALL.success()])
+
+    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
+    assert fake.urls() == [GET_CALL.url] * len(kinds), "no resend after the last limit: no 502 resets the limit count"
+    transient_waits = iter(TRANSIENT_WAITS)
+    waits = [limit.waited if kind == KIND_LIMIT else next(transient_waits) for kind in kinds[:-1]]
+    assert sleep.calls == waits, "each limit but the last waited as today, each 502 by its own count: 2, 4, 8"
+    assert type(outcome.raised) is api.errors.GitHubRateLimitError, f"UB-1: the limit's error, not: {outcome.raised!r}"
+    assert outcome.raised.status_code == limit.status, "the last answer's status"
+    assert outcome.raised.details == RATE_LIMITED, "the parsed error body"
     _assert_no_token(outcome=outcome, caplog=caplog)
 
 
