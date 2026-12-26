@@ -94,3 +94,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | merge_steward status | status --json shows a solo train as a one-train batch; only the log, label and comment tell it apart | #100 review/devops/verify-01.md OPS-V1-C2 | UB-10 keeps the shape; outside #100 | open |
 | 2026-12-21 | git-push.md, Rung 0, PM dedupe | name ci runs --sha and issue search | STEP_F_GIT_PUSH, RUNG_0_LADDER, PM_DEDUPE rows | closes the 2026-12-19 #85 Residuals row | enforced test/test_wrapper_verb_instructions.py |
 | 2026-12-26 | update paths gate | no gate keeps issue work out of framework files off a framework-update-* branch | #95 operator answer 2026-12-26 | deferred to installer work: needs a framework-file list | open |
+| 2026-12-26 | github wrapper search limit | search 403: 3 retries each waited 0.0 s; two forge jobs shared the token | run 51937037639 att 1, forge_issue_search --created-to | not #161's 5xx cause; att 2 passed alone | open |

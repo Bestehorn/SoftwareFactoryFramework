@@ -35,3 +35,11 @@ ci grep: forge 49 passed; forge-gitlab 49 passed; verify (tests) 7180 passed and
 PR #157 at 74b53282eecf62544442aa1a4516d2df750e48ee (part 2 and the trunk at ca6493f merged in): run 51936960259, conclusion success.  # pragma: allowlist secret
 Jobs: forge success (50 passed, among them test/forge/forge_merge_steward.py::test_a_batch_lands_past_a_failing_pr), forge-gitlab success, verify (lint) success, verify (types) success, verify (security) success, verify (tests) success, report success.
 Forge log of the steward test: train workflow pushed to the ephemeral repository's main; tick 1 trains all failure; tick 2 two batch trains success beside the culprit's solo train failure; tick 3.
+
+PR #157 at f38a1e1 (verify rework 2, V3-1): run 51939646843, conclusion failure on both attempts, forge-gitlab only.
+Attempt 1: forge success (50 passed), verify (tests) success (7201 passed; 1055 passed), lint, types and security success;
+forge-gitlab 2 failed of 49: forge_claim_race.py::test_concurrent_claimers_leave_one_holder (GET issues/2 answered 502)
+and ::test_the_holder_reclaims_and_others_are_refused (GET /user answered 502).
+Attempt 2 (rerun --failed-only): forge success; forge-gitlab 1 failed: forge_claim_race.py::test_claim_check_counts_the_claim_label
+(POST .../issues answered 502, a gitlab.com Cloudflare "Bad gateway" page). report failed as a consequence.
+No failure is in code this change touches; the GitLab transport retries only a 429 (issue #161).

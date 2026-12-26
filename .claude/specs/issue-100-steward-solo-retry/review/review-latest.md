@@ -121,3 +121,14 @@ for the Actions and Workflows rows. Rework 2 counts table rows only (`missing_pe
 (`red/rework-2.txt`) and passes on the fix (`green/rework-2.txt`, 33 passed).
 
 V3-2 to V3-4 are paths the forge test leaves to the unit rows that already kill them, a C finding each, recorded here.
+
+## Verify iteration 04 (2026-12-26, V3-1 only)
+
+| Lane | Verdict |
+|---|---|
+| adversarial-verifier | VERIFIED |
+
+The verifier ran 18 mutants of the token-table guard. D1, verify-03's surviving edit, now fails the credential row, and
+so does every other edit that takes Actions write or Workflows write out of the table. V4-1 (P2, P5, T2) survives only
+because the note holds no confounding row, and each is killed beside such an edit: a C finding, recorded here. V4-2
+mutates code outside this diff.
