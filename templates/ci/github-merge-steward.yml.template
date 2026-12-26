@@ -1,16 +1,27 @@
 # Merge steward — the ONLY writer of the trunk (delivery.merge = steward in config/framework.json)
 # Installed from templates/ci/github-merge-steward.yml.template to .github/workflows/merge-steward.yml.
 #
-# One run is one TICK of scripts/merge_steward.py: finish the batch in flight (land the longest green train by
-# fast-forward, drop the culprit), then build and start the next batch from the PRs labelled `queue`. The tick is
-# stateless (git branches and tracker labels hold the state), so a cancelled or lost run loses nothing.
+# One run is one TICK of scripts/merge_steward.py: finish the batches in flight from the bottom up (land the longest
+# green train by fast-forward, drop the culprit), then build into every free slot of `batches_in_flight` from the PRs
+# labelled `queue`. The tick is stateless (git branches and tracker labels hold the state), so a cancelled or lost
+# run loses nothing.
+#
+# Several batches in flight start their train runs together, up to the load of `delivery.md` §3. The runners bound
+# how many run at once: for GitHub-hosted runners, the plan's concurrent-job limit (a train run takes one per job of
+# the CI workflow it runs at once) — "Total concurrent jobs" in docs.github.com "Actions limits",
+# docs.github.com/en/actions/reference/limits; for self-hosted ones, their number. The rest wait as pending toward
+# `train_timeout_minutes`, so set `batches_in_flight` to what they run at once. A `concurrency:` group in the
+# project's CI workflow that is not keyed by the ref lets one train run at a time: by default it cancels the pending
+# ones — "By default, any existing `pending` job or workflow in the same concurrency group will be canceled"
+# (docs.github.com "Control the concurrency of workflows and jobs") — which the steward reads as a train that could
+# not run; with `queue: max` they wait instead, toward `train_timeout_minutes`.
 #
 # Why the triggers are exactly these: `workflow_dispatch` and `schedule` run the DEFAULT BRANCH's copy of this file
 # and of scripts/merge_steward.py, so no pull request can change the steward that merges it. Never add a
 # `pull_request`, `pull_request_target` or `push` trigger here. The ticks are EVENT-driven, and every event is a
 # DISPATCH: `enqueue-pr` (the wrapper) dispatches one when a PR joins the queue; the `steward-wake` job at the end of
 # every train's CI run (templates/ci/github-steward-wake.yml.template, added to the project's CI workflow) dispatches
-# one when the train's verdict is in — exactly when a landing becomes possible; and `wait-landed` dispatches one when
+# one when the train's verdict is in — when a landing may have become possible; and `wait-landed` dispatches one when
 # a landing decision has been due for a few minutes and no tick took it. There is deliberately NO `workflow_run`
 # trigger: the steward starts every train's CI with GITHUB_TOKEN, and GitHub starts no workflow from an event that
 # token caused except `workflow_dispatch` — measured on a project: 39 ticks, 0 from `workflow_run`. The schedule is
