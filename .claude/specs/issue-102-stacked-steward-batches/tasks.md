@@ -94,7 +94,7 @@ Green: wave 1's paths and the neighbours.
   Files: `src/payload/test/test_merge_steward.py`. Depends: T-1.4. Validates: AC-1.3 to AC-1.7, AC-2.1 to AC-2.6,
   AC-3.1 to AC-3.4, AC-4.1 to AC-4.3, AC-5.1, AC-5.2, UB-1 to UB-5, UB-7, UB-10, UB-11.
   Run: `python scripts/run_tests.py src/payload/test/test_merge_steward.py`.
-- [ ] T-2.2 IMPL: D1's `Settings.batches_in_flight`; D2's `Steward._stack` and `Flight`; D3's fill in `tick`; D4's
+- [x] T-2.2 IMPL: D1's `Settings.batches_in_flight`; D2's `Steward._stack` and `Flight`; D3's fill in `tick`; D4's
   `plan(*, trunk, base, flight, solo_allowed)` and `build(base, chosen, *, solo)`, every call site naming its
   arguments; D5's `_choose(*, queued, flight, solo_allowed)`; D6's walk in `finish`, returning a `Flight`; D7 through
   D3 and D6; D8's `_finish_solo(*, batches, stack, settled)`; D9's `after_batch_landed`, `_landed_tip`,
@@ -102,13 +102,13 @@ Green: wave 1's paths and the neighbours.
   `Report.say` lines; D13's ONE TICK and the docstrings of `finish`, `plan`, `_choose`, `build`, `land` and
   `_finish_solo` naming `issue #102 design D<n>`. Files: `src/payload/scripts/merge_steward.py`. Depends: T-1.4,
   T-2.1. Validates: as T-2.1. Run: wave 2's green command.
-- [ ] T-2.3 DOC: D13's `delivery.md` §3 paragraph, after the batching paragraph and ending with #100's downgrade
+- [x] T-2.3 DOC: D13's `delivery.md` §3 paragraph, after the batching paragraph and ending with #100's downgrade
   sentence for this key, and its new §4 row; the existing §4 rows' text and the phrases the neighbours' text rows read
   kept. Files: `clients/common/docs/delivery.md`. Depends: T-1.3. Validates: the contract text of AC-1.1, AC-1.3,
   AC-1.6, AC-2.1 and AC-3.1; `test_delivery_md_names_the_keys`, `test_no_live_text_names_an_old_settings_file` and
   `test/test_wrapper_verb_instructions.py` stay green. Run: `python scripts/run_tests.py
   test/test_framework_settings_texts.py test/test_wrapper_verb_instructions.py test/test_layout.py`.
-- [ ] T-2.4 DOC: D13's comment texts: the header paragraph and the two header phrases of
+- [x] T-2.4 DOC: D13's comment texts: the header paragraph and the two header phrases of
   `github-merge-steward.yml.template`; THE TRAINS and THE TICK comments of `gitlab-delivery.gitlab-ci.yml.template`.
   No trigger, `concurrency` group, permission, `resource_group` or `interruptible` changes. No test reads these
   comments; `test/test_layout.py` and `test_no_live_text_names_an_old_settings_file`, which scans `templates/`, stay
@@ -125,7 +125,7 @@ the cases today's steward meets pass; the layout suites pass, `test_the_forge_pa
 collecting `test_two_stacked_batches_land` and `test_the_steward_test_owns_its_repository` holding for two
 `provision` fixtures. Green: the same paths and the neighbours.
 
-- [ ] T-3.1 TEST: `test_wait_landed_waits_for_the_batch_below` with every case Correctness Properties gives AC-2.7,
+- [x] T-3.1 TEST: `test_wait_landed_waits_for_the_batch_below` with every case Correctness Properties gives AC-2.7,
   AC-4.4 and UB-8 (`landing_grace_minutes` 0, `eval_seconds=0`), and
   `test_wait_landed_does_not_nudge_for_a_waiting_solo_train` unchanged; `test_status_names_each_batch_base`, and
   `test_status_lists_a_batch_and_a_solo_train_in_flight` unchanged (AC-2.8, UB-9). Files:
