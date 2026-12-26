@@ -5,10 +5,11 @@ The forge suite, `test/forge/`, tests the product wrapper `src/payload/scripts/g
 `sff-test-<run id>`, in the organization `bestehorn-sff-test`, runs every other forge test against it, and deletes it
 at the end. Before it creates its own, a run deletes every `sff-test-*` repository of the organization that was
 created more than a day earlier: what an interrupted run left behind. The merge steward's test,
-`test/forge/forge_merge_steward.py`, creates a second repository of its own the same way and deletes it once it has
-run, because it pushes a workflow file and runs workflows there, and the other forge tests rely on neither ever
-happening in theirs. The default test collection never runs the suite; the `forge` CI job runs it on every push to
-`main`, every pull request and every manual dispatch, and the pipeline fails when it fails.
+`test/forge/forge_merge_steward.py`, creates one repository of its own the same way for each of its two scenarios, a
+batch landing past a failing pull request and two stacked batches landing, and deletes them once it has run, because
+it pushes a workflow file and runs workflows there, and the other forge tests rely on neither ever happening in theirs.
+The default test collection never runs the suite; the `forge` CI job runs it on every push to `main`, every
+pull request and every manual dispatch, and the pipeline fails when it fails.
 
 ## The test credential file
 
@@ -69,9 +70,9 @@ From the checkout's root, with the venv active:
 python scripts/run_tests.py --workers 1 test/forge
 ```
 
-`--workers 1` is required: the suite owns one repository per run, the merge steward's test a second, and it refuses a
-run spread over several workers. An interrupted local run leaves its repositories to a later run's sweep, and its
-workspaces (each clone and the clone's credential file) in the temporary directory.
+`--workers 1` is required: the suite owns one repository per run, the merge steward's test one of its own for each of
+its two scenarios, and it refuses a run spread over several workers. An interrupted local run leaves its repositories
+to a later run's sweep, and its workspaces (each clone and the clone's credential file) in the temporary directory.
 
 ## The GitLab forge suite
 
