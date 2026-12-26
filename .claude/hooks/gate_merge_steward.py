@@ -1,6 +1,7 @@
 """merge-steward — PreToolUse(Bash) gate: where the merge steward lands the trunk, no agent writes it directly.
 
-Active only when the project's `config/delivery.json` says `"merge": "steward"` (.claude/docs/delivery.md). Then
+Active only when the project's delivery settings say `delivery.merge = steward` (.claude/docs/delivery.md), as
+`hooklib.delivery_settings` reads them through the settings accessor; the trunk it protects is `delivery.trunk`. Then
 the steward — a CI job running `scripts/merge_steward.py tick` — is the ONLY writer of the trunk: it builds
 `main` + the queued PRs on train branches, lands the longest green train by fast-forward and drops the culprit,
 so nothing reaches the trunk that CI did not test on the exact merged state. A direct merge bypasses that test,
@@ -13,11 +14,11 @@ current branch IS the trunk; and an agent running the steward's CI-only subcomma
 trust boundary is the default branch's copy in CI. Allowed: everything else, including pushing an issue branch
 and `enqueue-pr` / `dequeue-pr` / `queue-status`.
 
-Fail-open, each deliberate: no or unreadable delivery config (the defaults are today's direct-merge path); a
-command that does not parse. Commands are read by TOKENS on the quote-masked text: a quoted commit message or PR
-body that MENTIONS a merge is one token of data, never a command — while a quoted script PATH (`python
-"scripts/merge_steward.py" tick`) is restored and read like an unquoted one, and options before the subcommand
-(`--config x`, `--token-file f`, `--verbose`) are skipped, so neither hides a `tick` or a `merge-pr`.
+Fail-open, each deliberate: no delivery settings, or settings the accessor cannot read (the defaults are today's
+direct-merge path); a command that does not parse. Commands are read by TOKENS on the quote-masked text: a quoted
+commit message or PR body that MENTIONS a merge is one token of data, never a command — while a quoted script
+PATH (`python "scripts/merge_steward.py" tick`) is restored and read like an unquoted one, and options before the
+subcommand (`--config x`, `--token-file f`, `--verbose`) are skipped, so neither hides a `tick` or a `merge-pr`.
 """
 
 from __future__ import annotations
@@ -173,7 +174,7 @@ def run(ctx: lib.Context) -> lib.Decision:
     command = ctx.payload.command
     if not command:
         return lib.allow()
-    settings = lib.delivery_settings(ctx.project_dir)
+    settings = lib.delivery_settings(project_dir=ctx.project_dir)
     if settings["merge"] != "steward":
         return lib.allow()
     trunk = settings["trunk"]
@@ -195,8 +196,8 @@ def run(ctx: lib.Context) -> lib.Decision:
         return lib.allow()
     ctx.log(HOOK, "BLOCK", f"trunk={trunk} command={offending[:160]!r}")
     return lib.block(
-        f"{HOOK}: REFUSED — this project lands changes through the merge steward (config/delivery.json: merge =\n"
-        f"steward), and `{offending}` would write the trunk `{trunk}` (or run the steward) outside it. Nothing\n"
+        f"{HOOK}: REFUSED — this project lands changes through the merge steward (delivery.merge = steward),\n"
+        f"and `{offending}` would write the trunk `{trunk}` (or run the steward) outside it. Nothing\n"
         f"reaches `{trunk}` that the steward did not test on the exact merged state, so do this instead:\n"
         "  1. Push YOUR branch once (`git -C <worktree> push -u origin <branch>`), open the PR, and get the PR's own\n"
         "     CI green — every failure fixed in one pass.\n"

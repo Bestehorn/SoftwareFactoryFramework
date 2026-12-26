@@ -1,5 +1,5 @@
 ---
-description: End-of-session close-out — confirm the assigned work is actually complete (landed and closed, or landed with only its post-deploy check handed off per config/delivery.json) INCLUDING every task item on its issue (reopening an issue closed over unfinished items), wait out the PR's own running CI in the foreground, clean up this session's own files, temp residue, worktree/branch/lock and claim markers, record a terminal Phase, then report the SESSION verdict over one fixed nine-row table — and archive only after it.
+description: End-of-session close-out — confirm the assigned work is actually complete (landed and closed, or landed with only its post-deploy check handed off per the delivery settings) INCLUDING every task item on its issue (reopening an issue closed over unfinished items), wait out the PR's own running CI in the foreground, clean up this session's own files, temp residue, worktree/branch/lock and claim markers, record a terminal Phase, then report the SESSION verdict over one fixed nine-row table — and archive only after it.
 argument-hint: "[nothing]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion, CronList, CronDelete, mcp__ccd_session_mgmt__archive_session, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
@@ -61,8 +61,8 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    (issue updated, spec artifacts committed, docs touched where the change requires it —
    the issue's own task items are Step 2's subject and are checked there, mechanically).
    Read the issue and `runs/<run-id>/resume_state.md` rather than trusting recall.
-   - **Landed and handed off is done — for this session.** Where `config/delivery.json` says
-     `verification: watcher`, an issue whose PR LANDED (the `merge-steward: landed` line is on it) and for
+   - **Landed and handed off is done — for this session.** Where `delivery.verification` is
+     `watcher`, an issue whose PR LANDED (the `merge-steward: landed` line is on it) and for
      which `python scripts/<wrapper>.py check-handoff <N>` exits 0 (every queued PR landed, every open item
      `(post-deploy)`) has met the session's definition of done: the deploy and the post-deploy check belong to
      the verdict watcher. A PR that is still QUEUED is NOT done: wait for it now (`wait-landed <PR>
@@ -118,8 +118,10 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
      3) and, compressed, on the issue's line in the report's Issues block — not into a
      paragraph of the reply. Then, in order:
      1. Reopen it via the wrapper (`reopen-issue <N>` / `issue reopen <iid>`) and re-claim
-        it (`start-issue` / `issue start`) — an issue you are working is an issue you hold.
-        Re-acquire its local lock if you released one.
+        it (`start-issue <N> --run-id <run id>` / `issue start <iid> --run-id <run id>`, with
+        the `RUN_ID:` of the run that claimed it as `<run id>`: this run's registry-derived one,
+        or an earlier run's this session resumed) — an issue you are working is an issue you
+        hold. Re-acquire its local lock if you released one.
      2. **Re-arm the brake in the same breath:** APPEND to this run's `resume_state.md`
         `Status: IN_PROGRESS`, the `Phase` you are resuming, and `CURRENT_ISSUE: <N>`.
         Every gate reads the LAST occurrence of a field, so a terminal `Phase` recorded
@@ -165,6 +167,13 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
      (Rung 3) or with any job that did not execute, row 3 is ✅ with its Detail saying so
      (`merged pipeline-unrun — later run must confirm`). It lives on the repo, not the tree,
      does not block closing, and gets no extra line in the reply.
+   - Run `python scripts/framework_update_check.py` once from the project root; it lists the
+     framework's release tags at most about once a day for this clone, records the answer for
+     every session's start, and asks nothing of the agent; the step continues whatever it
+     exits. It runs once and is never re-issued: its 11 is a held release, not a wait's
+     timeout. Its exit status is no row of the table. When it exits 10, run
+     `python scripts/framework_update_issue.py file` once from the project root; it files or
+     finds the release's update issue, and the step continues whatever that exits too.
 
 **Step 4 — Your working tree is clean**
    `git status --porcelain` in your own tree (`git -C <your worktree>` if you have one), then
@@ -224,12 +233,14 @@ nothing after the SESSION verdict. Run as the last step of `/work-issue` or the 
    Derive your claim set mechanically from evidence this run wrote — its
    `.locks/issue-<N>.lock` owner records, its registry entry, its `issue_queue.md` — **never
    from topical adjacency** (an issue split out of yours, or one whose title resembles yours,
-   is not yours to unclaim). For each issue in that set, remove the claim per the convention
-   in `environment.md` (unassign and/or remove the in-progress label through the ADDITIVE
-   primitive, `label-remove <N> --label in-progress` /
-   `issue label-remove <iid> --labels in-progress`, never a whole-set `labels` write), and remove
-   the marker BEFORE removing that issue's local lock — the lock is the evidence that the claim
-   is this run's. Then release your lock under
+   is not yours to unclaim). For each issue in that set, remove the claim with the release verb,
+   `release-issue <N> --run-id <run id>` / `issue release <iid> --run-id <run id>` (the
+   `RUN_ID:` of the run that claimed it as `<run id>`: this run's registry-derived one, or an
+   earlier run's this session resumed): it retires the issue's claim label, then removes the
+   in-progress label and this login's assignment. Never remove the in-progress label and the
+   assignee by hand instead — that would leave the claim label live and the issue refused to every
+   other claimer — and never write a whole-set `labels`. Remove the marker BEFORE removing that
+   issue's local lock — the lock is the evidence that the claim is this run's. Then release your lock under
    `.claude/agent-state/issue-work-orchestrator/.locks/` — read its owner record and, only when it
    names this run, `rm -r` the directory with the record (`rmdir` refuses a non-empty one) — and
    update the registry entry.

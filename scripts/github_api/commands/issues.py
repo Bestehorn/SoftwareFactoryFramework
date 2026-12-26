@@ -13,7 +13,9 @@ writes the fork handler's standard output:
   pull requests left out and not counted; stops at ``--limit``; one ``#<number> <state> <title>`` line per issue.
 - ``get-issue``: ``issues/get``; ``get-issue-comments``: every page of ``issues/list-comments``, as one JSON list.
 - ``comment-issue``, ``create-issue``, ``update-issue``: ``issues/create-comment``, ``issues/create``,
-  ``issues/update``, the response echoed as indented JSON.
+  ``issues/update``, the response echoed as indented JSON. ``issues/create-comment`` is a comment write, so
+  ``registry.send`` adds the comment marker to the body ``comment-issue`` posts (issue #97 design D2); the issue's own
+  title and body, which ``create-issue`` and ``update-issue`` write, are sent as given.
 - ``reopen-issue``: ``issues/get``; unless the issue is open, ``issues/update`` and a verifying ``issues/get``.
   ``checklist``: ``issues/get``; for ``--tick``/``--untick``, ``issues/update`` and a verifying ``issues/get``. Each
   prints a one-line JSON verdict.
@@ -193,7 +195,9 @@ def cmd_get_issue_comments(*, transport: Transport, owner: str, repo: str, args:
 
 
 def cmd_comment_issue(*, transport: Transport, owner: str, repo: str, args: argparse.Namespace) -> None:
-    """Post ``--body`` or ``--body-file`` as a comment and print the created comment."""
+    """Post ``--body`` or ``--body-file`` as a comment and print the created comment as the forge returned it. The
+    body reaches ``registry.send`` as given, which sends its marked text: the comment marker after a blank line, unless
+    the body already carries it or holds only white space (issue #97 design D2)."""
     body = resolve_body(args=args)
     if body is None:
         raise GitHubAPIError(message=f"{CMD_COMMENT_ISSUE} requires --body or --body-file")

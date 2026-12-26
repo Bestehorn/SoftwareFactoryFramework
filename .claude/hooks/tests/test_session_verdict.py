@@ -5,14 +5,17 @@
 * issue-loop-gate: HANDED_OFF releases only after the wrapper's `check-handoff` exits 0; QUEUED says how to wait;
 * continuous-work-reinject: a released run is never told to arm a watchdog (E1);
 * no-idle-wait: a SESSION verdict is a Completion Block.
-The transcripts are written the way the harness writes them: one JSON record per line.
+The transcripts are written the way the harness writes them: one JSON record per line. The delivery settings
+(`delivery.merge`, `delivery.verification`, `delivery.host`) are written to config/framework.json beside the
+installed settings accessor, which the hooks read them through.
 """
 
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 import pytest
 
@@ -32,6 +35,42 @@ CLOSE_FORM = (
     "SESSION: CAN CLOSE — 9/9 checks\n\n| # | Check | ✓ | Detail |\n|---|---|---|---|\n"
     f"{NINE_ROWS}\n\nIssues\n- #1486 worked → landed — PR #1519\n"
 )
+# The settings accessor the hooks load by path from `<project_dir>/scripts/`. Its source is this repository's
+# product file, else (the suite installed as `.claude/hooks/tests/`) the project's installed copy.
+ACCESSOR_NAME = "framework_settings.py"
+ACCESSOR_SOURCES = (
+    HOOKS_DIR.parent / "payload" / "scripts" / ACCESSOR_NAME,
+    HOOKS_DIR.parents[1] / "scripts" / ACCESSOR_NAME,
+)
+PROJECT_FILE = Path("config") / "framework.json"
+DELIVERY = "delivery"
+MERGE = "merge"
+VERIFICATION = "verification"
+TRUNK = "trunk"
+HOST = "host"
+STEWARD = "steward"
+WATCHER = "watcher"
+MAIN = "main"
+
+
+def install_accessor(arena: Path) -> Path:
+    """Copy the accessor into the arena's `scripts/`, where a project installs it: the first of ACCESSOR_SOURCES
+    that exists, and an assertion naming both when neither does."""
+    for candidate in ACCESSOR_SOURCES:
+        if candidate.is_file():
+            target = arena / "scripts" / ACCESSOR_NAME
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src=candidate, dst=target)
+            return target
+    raise AssertionError(f"no settings accessor at {ACCESSOR_SOURCES[0]} or at {ACCESSOR_SOURCES[1]}")
+
+
+def write_project_file(arena: Path, delivery: Dict[str, str]) -> Path:
+    """config/framework.json holding `delivery` as its delivery object."""
+    path = arena / PROJECT_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({DELIVERY: delivery}), encoding="utf-8")
+    return path
 
 
 @pytest.fixture
@@ -360,10 +399,8 @@ def test_a_check_that_times_out_fails_open(arena: Path, monkeypatch: pytest.Monk
 
 
 def steward_config(arena: Path) -> None:
-    (arena / "config").mkdir(exist_ok=True)
-    (arena / "config" / "delivery.json").write_text(
-        json.dumps({"merge": "steward", "verification": "watcher", "trunk": "main"}), encoding="utf-8"
-    )
+    install_accessor(arena=arena)
+    write_project_file(arena=arena, delivery={MERGE: STEWARD, VERIFICATION: WATCHER, TRUNK: MAIN})
 
 
 def done(issue: str, phase: str = "DONE") -> str:
@@ -586,9 +623,9 @@ def two_wrappers(arena: Path, host: str = "") -> Path:
         (arena / "scripts" / f"{name}_wrapper.py").write_text(
             f"import sys\nprint('answered by {name}')\nsys.exit({code})\n", encoding="utf-8"
         )
+    install_accessor(arena=arena)
     if host:
-        (arena / "config").mkdir(exist_ok=True)
-        (arena / "config" / "delivery.json").write_text(json.dumps({"host": host}), encoding="utf-8")
+        write_project_file(arena=arena, delivery={HOST: host})
     return arena
 
 

@@ -4,7 +4,7 @@ Enforces issue-filing-discipline at the one moment that matters: the attempt to 
 recognises a CREATE call only (`create-issue`, `issue create`, with no word character, `/`, `.` or `-` directly
 before or after it, so `call issues/create-issue-artifact` creates no issue while a quoted `"create-issue"` does)
 and blocks when a required provenance line is provably absent from the command text plus any readable `--body-file`:
-    Origin:            human-request | spawned-discovery | spawned-residual | agent-sweep
+    Origin:            human-request | spawned-discovery | spawned-residual | agent-sweep | framework-release
     Subject:           product | process
     Spawned-from:      #<N>   (only when Origin is spawned-*)
     Filing-rationale:  RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST
@@ -70,7 +70,7 @@ BODYFILE_RE = re.compile(r"(?:^|\s)(?:--body-file|--description-file|-F)(?:\s+|=
 BODYFILE_FLAG_RE = re.compile(r"(?:^|\s)(?:--body-file|--description-file|-F)(?=[\s=]|$)")
 INDIRECT_RE = re.compile(r"\$\(|`|<<|\$[A-Za-z_{]")
 ORIGIN_RE = re.compile(
-    r"Origin:\s*(human-request|spawned-discovery|spawned-residual|agent-sweep)",
+    r"Origin:\s*(human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release)",
     re.IGNORECASE,
 )
 SUBJECT_RE = re.compile(r"Subject:\s*(product|process)", re.IGNORECASE)
@@ -229,7 +229,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — provenance checks, 
         "     Filing nothing is a valid and expected outcome.\n\n"
         "If the evaluation still says FILE, put these lines in the issue body (prefer\n"
         "delegating the filing to the issue-intake agent, which emits them):\n"
-        "  Origin: human-request|spawned-discovery|spawned-residual|agent-sweep\n"
+        "  Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release\n"
         "  Subject: product|process\n"
         "  Spawned-from: #<N>            (only when Origin is spawned-*)\n"
         "  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST — <why>"

@@ -1,0 +1,11 @@
+{
+  "_comment": "This is the map and single source of truth for AWS account IDs and corresponding CLI profiles that can be used to access these accounts.",
+  "accounts": {
+    "dev": {
+      "account_id": "000121429557",
+      "profile": "bestehorn-learning",
+      "region": "eu-central-1",
+      "description": "SFF - Dev environment"
+    }
+  }
+}

@@ -440,7 +440,9 @@ def test_freshness_stale_framework_not_yet_told_blocks(fw: Freshness) -> None:
     decision = fw.run()
     assert decision.exit_code == 2
     assert f"FRAMEWORK REVISION {NEW_FRAMEWORK}" in decision.stderr, "the refusal names the trunk's framework version"
-    assert "merge --ff-only origin/main" in decision.stderr, "the refusal gives the sanctioned fast-forward"
+    assert "merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main" in decision.stderr, (
+        "the refusal gives the sanctioned fast-forward"
+    )
     assert f"framework-ack-{NEW_FRAMEWORK}" in decision.stderr, "the refusal names the ack file to create"
 
 

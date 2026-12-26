@@ -28,7 +28,9 @@ the work in flight NOW, then continue:
    bounded form — the framework's: `python scripts/reap_agent_temp.py --scoped-temp tmp/os-temp
    --apply --budget-minutes 9`, again while it exits 3. An oversize ledger row: `python
    scripts/memory_compile.py reconcile --apply`. After adding a gate, re-run `python
-   .claude/hooks/hooks.py registration` (the matcher is derived from the gates).
+   .claude/hooks/hooks.py registration` and re-paste its block (the matcher is derived from the
+   gates); on a host without `python`, then run `python3 .claude/hooks/hooks.py registration
+   --local`, which records the per-host entries in the local settings file.
 10. (2026-10-10) NEVER END A TURN TO WAIT and never `sleep` in a tool call: a background task dies
     with the process and never wakes you. Do every unblocked piece of work first, then wait in the
     FOREGROUND, bounded — `python scripts/<wrapper>.py wait-run <id> --timeout-seconds 540`

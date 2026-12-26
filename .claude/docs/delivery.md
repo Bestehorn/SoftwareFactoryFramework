@@ -6,7 +6,7 @@ templates under the framework's `templates/ci/`, the `merge-steward`, `session-v
 and `stop-failure-recorder` gates. Why it
 has this shape: `docs/reports/delivery-redesign-2026-10-26.md` in the framework repository.
 
-## 1. The modes (`config/delivery.json`)
+## 1. The modes (`delivery.merge`, `delivery.verification`)
 
 | `merge` | `verification` | After PR CI is green the worker… | Who merges | Who verifies after the deploy |
 |---|---|---|---|---|
@@ -15,7 +15,9 @@ has this shape: `docs/reports/delivery-redesign-2026-10-26.md` in the framework 
 | `direct` | `watcher` | merges, records the landing, **hands off the post-deploy check** | the worker | the verdict watcher |
 | `direct` | `session` | merges, waits for the trunk pipeline and its post-deploy check, closes | the worker | the worker (the pre-2026-10-26 lifecycle) |
 
-No `config/delivery.json` = `direct` + `session`. Read the file at the PR step; never guess the mode.
+Unset = `direct` + `session`. Run `python scripts/framework_settings.py get delivery.merge` (and
+`get delivery.verification`) at the PR step; never guess the mode; `python scripts/framework_settings.py schema --json`
+lists every key.
 "PR" means a GitLab merge request on GitLab, and `#n` its `!iid` (the steward's machine lines keep the literal `PR #<n>` form on both hosts).
 
 ## 2. What the worker does before the push (everything the PR must carry)
@@ -28,7 +30,7 @@ No `config/delivery.json` = `direct` + `session`. Read the file at the PR step; 
   `- [ ] the dev smoke check passes (post-deploy)`. The watcher ticks exactly those after a green post-deploy
   check; every other item must be ticked by the worker, or the issue is not closed (§5).
 - The PR body names its issue(s) with `Refs #N` (a list: `Refs #12, #13`; a project may name other words in
-  `steward.reference_keywords`) — the ONLY form the steward reads as a reference; anything else is a mention,
+  `delivery.steward.reference_keywords`) — the ONLY form the steward reads as a reference; anything else is a mention,
   and a mentioned issue is never landed, verified or returned. NEVER a closing keyword (`Closes`/`Fixes`/`Resolves`/`Implements #N`, in the PR description or in
   any commit message on the branch) under `watcher` verification: the host would close the issue at landing,
   before the deploy check, and the steward refuses the PR. `Depends-on: #<PR>` lines order dependent PRs.
@@ -51,8 +53,10 @@ No `config/delivery.json` = `direct` + `session`. Read the file at the PR step; 
    It nudges at most one due steward tick per call; the session never dispatches the steward or a deploy.
    - exit 0 `landed <sha>` → step 5.
    - exit 10 — returned, the reason printed (`queue-failed`, `queue-conflict`, dequeued, closed): the steward
-     released the claim, so re-claim the issue (`start-issue` / `issue start`), fix every cause in ONE pass (a conflict goes to
-     `code-merge-reviewer`), push once, PR CI green, enqueue again, wait again.
+     released the claim, so re-claim the issue (`start-issue <issue> --run-id <run id>` /
+     `issue start <issue> --run-id <run id>`, with the `RUN_ID:` of the run that claimed it as `<run id>`), fix every
+     cause in
+     ONE pass (a conflict goes to `code-merge-reviewer`), push once, PR CI green, enqueue again, wait again.
    - After 3 returns, or 3 hours of waiting: APPEND `AWAITING_USER: PR #<n> has not landed after 3 h — <queue
      state>` (or the return reason) and end with `SESSION: NEEDS YOU` (§7).
 5. Landed. `verification: none`: the landing verified and closed the issue → `Phase: DONE`.
@@ -112,11 +116,11 @@ sessions never re-run, cancel or dispatch trunk, steward or deploy runs (one own
 `/close-session` treats an issue whose PR LANDED and whose open items are `(post-deploy)` only as the session's
 work done; a queued, unlanded PR is not done.
 
-The queue lives on ONE host, `config/delivery.json` `host`. A second host kept as a read-only archive or
+The queue lives on ONE host, `delivery.host`. A second host kept as a read-only archive or
 mirror has no queue: its wrapper's delivery verbs refuse (exit 2), and a PR is opened and enqueued on the
 primary host only.
 
-## 6. Labels (created once per repository; names configurable under `steward` in `config/delivery.json`)
+## 6. Labels (created once per repository; names configurable as `delivery.steward.<name>_label`)
 
 `queue`, `queue-failed`, `queue-conflict`, `queue-retried`, `do-not-merge`, `awaiting-verification`,
 `verified`, `verification-failed`, `needs-rework`, `needs-closeout`, `reverify`, `delivery-status`.

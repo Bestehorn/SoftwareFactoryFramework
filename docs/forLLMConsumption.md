@@ -43,6 +43,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   (`clients/claude/commands/framework-update.md`): `status`, `approve` and `skip` (the answers on the update issue),
   `hold`, `release`, and `mode` (a settings PR for `update.mode`). The issue-work orchestrator's UPDATE section is the
   update run: it applies the release in its own session and hands a run it cannot finish to the operator with `fail`.
+  Installed here since v2026.12.26 (the accessor, the check and the steps under `scripts/`): `config/framework.json`
+  records `update.source_url`, this repository's own origin, and leaves `update.mode` at its default, `ask`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:
@@ -116,6 +118,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `clients/claude/docs/session-title.md`: tool allowlisted, rule present),
   `test_deploy_template.py` (the GitHub deploy template guards the trunk's tip as its deploy job's first step).
 - `scripts/api_reference/` — this repository's own generator of `docs/api-reference/` (the forge API reference).
+- `config/aws_accounts.json` — this repository's AWS accounts (id, CLI profile, region). Its `dev` account hosts the
+  CodeBuild runner of the client-contract job (#99, plan `docs/reports/fleet-implementation-plan-2026-12-20.md` §11).
 - `archive/` — git-ignored, local only.
 
 ## Invariants

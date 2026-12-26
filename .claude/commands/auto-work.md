@@ -26,8 +26,10 @@ issue, probably several, in less time than a human takes to answer one question.
    the only self-initiated pauses, and both are recorded, not conversational.
 3. **CLAIM EVERY ISSUE THE MOMENT YOU PICK IT**, before you fetch, branch, or write
    anything: take the local `.locks/issue-<N>.lock` (atomic `mkdir`), then claim on the
-   tracker with the fail-closed `issue start <N>` (GitHub wrapper: `start-issue <N>`) —
-   additive labels only, never a hand-rolled `update-issue --labels` whole-set write
+   tracker with the fail-closed `issue start <N> --run-id <run id>` (GitHub wrapper:
+   `start-issue <N> --run-id <run id>`; `<run id>` is the `RUN_ID:` of the run that claimed the
+   issue: this run's registry-derived one in `resume_state.md`, or, resuming an earlier run's issue,
+   that run's) — additive labels only, never a hand-rolled `update-issue --labels` whole-set write
    (binding: `.claude/rules/issue-tracking.md`). Other agents are working this same
    backlog in parallel — an unclaimed issue is duplicated work. If the claim fails,
    release the lock and select the next candidate.
@@ -69,8 +71,8 @@ test command (`python scripts/run_tests.py` — bounded workers, no fail-fast; n
 one CI runs); apply the one-time concurrency-safe git config
 (`gc.auto 0`, `maintenance.auto false`, `gc.autoDetach false`); detect `ISSUE_MECHANISM`
 (the wrapper script — its absence is fatal: exit 3 below); record the in-progress
-convention, the delivery mode (`config/delivery.json`; absent = direct merge, session
-verification) and, for direct merge, the merge authority; arm the run watchdog
+convention, the delivery mode (`python scripts/framework_settings.py get delivery.merge`; default
+direct merge, session verification) and, for direct merge, the merge authority; arm the run watchdog
 (`continuous-work.md`); then `git fetch origin --prune --no-auto-gc`.
 
 Set `MODE: AUTO`, `Status: IN_PROGRESS`, `AWAITING_USER: none`, and
@@ -99,7 +101,9 @@ CLASSIFY (tier S/M/L) → FIX → PROOF_GATE → DOCUMENT → PR → QUEUE (merg
 `QUEUED_PRS`, go on) or HAND_OFF (direct merge with the verdict watcher) or MERGE_CLEANUP → RESOLVE → refresh
 → LOAD_ISSUES; before DONE every queued PR lands (`wait-landed`) and is handed off. Returned work — an
 issue labelled `needs-rework` or `needs-closeout` — is selected before any new issue. If an issue number was passed as `$ARGUMENTS`, work that one first,
-then continue with the rest of the backlog.
+then continue with the rest of the backlog. A named issue with an open blocked-by dependency or an open sub-issue,
+read as SELECT reads a candidate, is not claimed and the run continues with the rest of the backlog; the SESSION
+verdict rows it `not started: blocked by #<M>` or `not started: tracking parent`.
 
 # Research, and the spec process
 
@@ -165,8 +169,9 @@ already achieves:
 
 # When you may stop (the only three exits)
 
-1. **DONE** — SELECT finds no open, not-in-progress, unlocked issue in a FRESH snapshot.
-   Release it by APPENDING `Status: COMPLETED` and `Phase: DONE` at the END of this run's
+1. **DONE** — SELECT finds no open, not-in-progress, unlocked issue in a FRESH snapshot (a
+   candidate it skips for an open blocker or open sub-issue is not workable). Release it by
+   APPENDING `Status: COMPLETED` and `Phase: DONE` at the END of this run's
    `resume_state.md` — each the WHOLE value of its field (`run-identity.md` §5) — and set
    `WORKABLE_ISSUES_REMAIN: no` for the record (it releases nothing) — after every PR in `QUEUED_PRS`
    has landed and been handed off. Then reply with the agent definition's SESSION verdict — the head
@@ -177,7 +182,8 @@ already achieves:
    subcommand). Post the specifics ON the issue, APPEND an `AWAITING_USER` line naming the
    ACTUAL reason (not the literal `<reason>` — a placeholder is rejected), surface
    ONE clarity-first message — then keep working the other issues rather than idling. For
-   an ambiguous issue specifically: comment the question on the issue, `issue release <N>`,
+   an ambiguous issue specifically: comment the question on the issue,
+   `issue release <N> --run-id <run id>` (GitHub wrapper: `release-issue <N> --run-id <run id>`),
    drop the lock, remove the worktree, and move to the next issue.
 3. **A fatal environment failure** — no wrapper script / no `ISSUE_MECHANISM`. Record a
    terminal `Phase: ABANDONED` with the reason in prose, then stop with the SESSION verdict,

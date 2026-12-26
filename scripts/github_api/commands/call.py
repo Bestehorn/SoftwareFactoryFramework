@@ -543,7 +543,9 @@ def cmd_call(*, transport: Transport, owner: str, repo: str, args: argparse.Name
     D2), and D4's check. Each
     refusal is a ``ValueError``, logged, and the call returns ``EXIT_REFUSED``. Then the query and the body are built,
     and a ``Paging.LINK`` record goes through ``registry.pages``, any other through ``registry.send``, the raw body as
-    its ``data``.
+    its ``data``. A comment write (``registry.COMMENT_WRITE_OPERATIONS``, issue #97 design D2) is such a record:
+    ``registry.send`` sends its ``body`` member's marked text, with the comment marker, which is not the test marker of
+    ``marker_exception``, and every other path, query and body value as given.
     """
     operation_id = str(getattr(args, ARG_OPERATION_ID))
     if operation_id.startswith(registry.GRAPHQL_ID_PREFIX):

@@ -26,6 +26,10 @@ USAGE
     python scripts/suite_semaphore.py status          # who holds which slot
     python scripts/suite_semaphore.py selftest        # prove the exclusion works on this host
 
+    from suite_semaphore import try_lock, unlock      # the non-blocking cross-platform lock any host lock reuses
+    The pair locks the first byte of an open file: msvcrt.locking on Windows, fcntl.flock elsewhere. On Windows
+    that lock is mandatory for other handles, so lock only a dedicated lock file, never a file another process reads.
+
 THE CAP
     max(1, cpu_count // 4) slots by default — 2 on an 8-vCPU host — matching run_tests.py's per-process
     worker bound, so the two together allow about one pytest worker per two vCPUs machine-wide. Override with
@@ -39,18 +43,38 @@ WAITING
     collects the result with one bounded foreground wait (`.claude/hooks/wait_for.py`) — a stopped background
     task never re-invokes the session (parallel-by-default.md). With a timeout, a slot that never frees raises
     SuiteSlotTimeout; the CLI maps it to exit 75 (EX_TEMPFAIL) so a caller can tell "busy" from "the suite failed".
+
+WAIT LOG
+    Every wait for a slot leaves one record, for the host's capacity rule. <lock dir>/waits.jsonl holds one record
+    per wait, in the order the records were appended; `at` orders them by when each wait ended. waits.jsonl.1 is
+    the previous generation and the only one kept: an append that finds waits.jsonl at or over WAIT_LOG_MAX_BYTES
+    first moves it there. waits.lock serializes the writers only; a reader takes no lock, because the log itself is
+    never locked.
+    Each line is one JSON object in UTF-8, ending in LF, with exactly these fields:
+        at              when the wait ended, UTC, %Y-%m-%dT%H:%M:%SZ
+        label           the slot's label
+        waited_seconds  from the first refused pass to the end of the wait
+        outcome         acquired (the slot was taken), timeout (SuiteSlotTimeout), interrupted (another exception)
+        pid             the waiting process
+    Only a wait writes a record: a slot taken on the first pass writes nothing. A wait still in progress has no
+    record yet, and a waiter killed without an exception writes none. A reader of recent waits reads waits.jsonl.1,
+    then waits.jsonl, and must skip any line that does not parse as a JSON object with these fields: a write that
+    failed part-way (and the record appended right after it), or two appends made without the lock on Windows.
+    A failure to write is a warning on stderr; it never fails or changes the acquisition.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import shutil
 import subprocess  # nosec B404  # the wrapped command's own argv, never a shell
 import sys
 import tempfile
 import time
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -61,6 +85,26 @@ POLL_SECONDS = 2.0
 ANNOUNCE_EVERY_SECONDS = 60.0
 EXIT_BUSY = 75  # EX_TEMPFAIL: the slot never freed within the timeout; nothing was run
 _IS_WINDOWS = sys.platform == "win32"
+
+WAIT_LOG_FILENAME = "waits.jsonl"
+WAIT_LOG_PREVIOUS_FILENAME = "waits.jsonl.1"
+WAIT_LOG_LOCK_FILENAME = "waits.lock"
+WAIT_LOG_MAX_BYTES = 1024 * 1024  # one MiB: at or over it, the log is rotated before an append
+WAIT_LOG_LOCK_ATTEMPTS = 20  # with the poll below, a log-lock bound of about one second
+WAIT_LOG_LOCK_POLL_SECONDS = 0.05
+WAIT_LOG_FILE_MODE = 0o600  # owner-only on POSIX: the log keeps labels after the slot is released
+FIELD_AT = "at"
+FIELD_LABEL = "label"
+FIELD_WAITED_SECONDS = "waited_seconds"
+FIELD_OUTCOME = "outcome"
+FIELD_PID = "pid"
+OUTCOME_ACQUIRED = "acquired"
+OUTCOME_TIMEOUT = "timeout"
+OUTCOME_INTERRUPTED = "interrupted"
+UTC_STAMP_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+BINARY_FLAG = getattr(os, "O_BINARY", 0)  # Windows: without it the CRT writes the record's LF as CRLF
+
+logger = logging.getLogger(name="suite_semaphore")
 
 
 class SuiteSlotTimeout(RuntimeError):
@@ -85,12 +129,17 @@ def configured_cap(lock_dir: Path, cpu_count: int | None = None) -> int:
     try:
         text = (lock_dir / CAP_FILENAME).read_text(encoding="utf-8").strip()
     except OSError:
-        return default_cap(cpu_count)
-    return int(text) if text.isdigit() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count)
+        return default_cap(cpu_count=cpu_count)
+    # isdecimal, not isdigit: "²" is a digit that int() rejects, and a cap file holding one crashed this function.
+    return int(text) if text.isdecimal() and 1 <= int(text) <= MAX_CAP else default_cap(cpu_count=cpu_count)
 
 
-def _try_lock(fd: int) -> bool:
-    """One non-blocking attempt on the first byte of the open file; False when another process holds it."""
+def try_lock(*, fd: int) -> bool:
+    """One non-blocking attempt on the first byte of the open file; False when another process holds it.
+
+    Public, so every host-wide lock reuses this one cross-platform primitive. On Windows the lock is mandatory for
+    other handles, so lock only a dedicated lock file, never a file another process reads.
+    """
     if sys.platform == "win32":
         import msvcrt  # noqa: PLC0415 — platform-conditional
 
@@ -109,7 +158,8 @@ def _try_lock(fd: int) -> bool:
     return True
 
 
-def _unlock(fd: int) -> None:
+def unlock(*, fd: int) -> None:
+    """Release the first byte that try_lock took; an OSError (nothing held) is swallowed."""
     if sys.platform == "win32":
         import msvcrt  # noqa: PLC0415
 
@@ -125,6 +175,19 @@ def _unlock(fd: int) -> None:
         fcntl.flock(fd, fcntl.LOCK_UN)
     except OSError:
         pass
+
+
+class _Wait:
+    """One call of SuiteSlot.acquire: `started` is the monotonic time the first pass was refused, None until then.
+
+    A plain class, not a dataclass: @dataclass looks the module up in sys.modules to resolve a string annotation,
+    so it would break a loader that executes this file without registering it there first.
+    """
+
+    __slots__ = ("started",)
+
+    def __init__(self) -> None:
+        self.started: float | None = None
 
 
 class SuiteSlot:
@@ -158,7 +221,7 @@ class SuiteSlot:
         self.lock_dir.mkdir(parents=True, exist_ok=True)
         for index in range(self.cap):
             fd = os.open(str(self._lock_path(index)), os.O_RDWR | os.O_CREAT)
-            if _try_lock(fd):
+            if try_lock(fd=fd):
                 self.index, self._fd = index, fd
                 self._write_info(index)
                 return True
@@ -166,10 +229,30 @@ class SuiteSlot:
         return False
 
     def acquire(self) -> int:
+        wait = _Wait()
+        try:
+            self._poll_until_taken(wait=wait)
+        except SuiteSlotTimeout:
+            self._record_wait(wait=wait, outcome=OUTCOME_TIMEOUT)
+            raise
+        except BaseException:
+            self._record_wait(wait=wait, outcome=OUTCOME_INTERRUPTED)
+            raise
+        if self.index is None:  # the loop returns only with a slot; stated so -O cannot remove the check
+            raise RuntimeError("suite_semaphore: acquire() ended without a slot")
+        index = self.index
+        # Outside the try: an interrupt during this record's log-lock retries cannot add a second record.
+        self._record_wait(wait=wait, outcome=OUTCOME_ACQUIRED)
+        return index
+
+    def _poll_until_taken(self, *, wait: "_Wait") -> None:
+        """Pass over the slots until one is taken, announcing and sleeping between passes; notes when waiting began."""
         deadline = None if self.timeout is None else time.monotonic() + max(self.timeout, 0.0)
         announced_at: float | None = None
         while not self.try_acquire():
             now = time.monotonic()
+            if wait.started is None:  # set before the deadline check, so a zero-timeout wait still records
+                wait.started = now
             if deadline is not None and now >= deadline:
                 raise SuiteSlotTimeout(
                     f"suite_semaphore: all {self.cap} slot(s) stayed busy for {self.timeout:g}s "
@@ -183,9 +266,21 @@ class SuiteSlot:
                 self.announce.flush()
                 announced_at = now
             time.sleep(POLL_SECONDS)
-        if self.index is None:  # the loop above returns only with a slot; stated so -O cannot remove the check
-            raise RuntimeError("suite_semaphore: acquire() ended without a slot")
-        return self.index
+
+    def _record_wait(self, *, wait: "_Wait", outcome: str) -> None:
+        """Append the wait's record — only when a pass was refused: a slot taken at once is not a wait."""
+        if wait.started is None:
+            return
+        _append_wait_record(
+            lock_dir=self.lock_dir,
+            record={
+                FIELD_AT: datetime.now(tz=timezone.utc).strftime(UTC_STAMP_FORMAT),
+                FIELD_LABEL: self.label,
+                FIELD_WAITED_SECONDS: time.monotonic() - wait.started,
+                FIELD_OUTCOME: outcome,
+                FIELD_PID: os.getpid(),
+            },
+        )
 
     def release(self) -> None:
         if self._fd is None:
@@ -197,7 +292,7 @@ class SuiteSlot:
                 self._info_path(index).unlink()
         except OSError:
             pass
-        _unlock(fd)
+        unlock(fd=fd)
         os.close(fd)
 
     def __enter__(self) -> "SuiteSlot":
@@ -240,8 +335,8 @@ def holders(lock_dir: Path, cap: int) -> list[tuple[int, dict | None]]:
             continue
         fd = os.open(str(lock_path), os.O_RDWR | os.O_CREAT)
         try:
-            if _try_lock(fd):
-                _unlock(fd)
+            if try_lock(fd=fd):
+                unlock(fd=fd)
                 result.append((index, None))
                 continue
         finally:
@@ -253,6 +348,71 @@ def holders(lock_dir: Path, cap: int) -> list[tuple[int, dict | None]]:
             info = {"label": "(unknown holder)", "pid": "?"}
         result.append((index, info if isinstance(info, dict) else {"label": "(unknown holder)"}))
     return result
+
+
+def _take_log_lock(*, fd: int) -> bool:
+    """Up to WAIT_LOG_LOCK_ATTEMPTS non-blocking attempts on waits.lock, WAIT_LOG_LOCK_POLL_SECONDS apart."""
+    for attempt in range(WAIT_LOG_LOCK_ATTEMPTS):
+        if attempt:
+            time.sleep(WAIT_LOG_LOCK_POLL_SECONDS)
+        if try_lock(fd=fd):
+            return True
+    return False
+
+
+def _append_wait_record(*, lock_dir: Path, record: Mapping[str, object]) -> None:
+    """Append one record to the wait log (WAIT LOG in the module docstring); a failure is a warning, never raised.
+
+    Appends are serialized on waits.lock, never on the log, which a reader opens with no lock: on Windows the lock
+    is mandatory. Without the log lock after the bounded attempts, the record is appended anyway and not rotated.
+    """
+    line = (json.dumps(obj=record) + "\n").encode(encoding="utf-8")  # ensure_ascii: one line whatever the label
+    log_path = lock_dir / WAIT_LOG_FILENAME
+    lock_fd: int | None = None
+    locked = False
+    try:
+        try:
+            lock_fd = os.open(
+                path=lock_dir / WAIT_LOG_LOCK_FILENAME, flags=os.O_RDWR | os.O_CREAT, mode=WAIT_LOG_FILE_MODE
+            )
+        except OSError:
+            lock_fd = None  # an unopenable log lock counts as one not obtained
+        locked = lock_fd is not None and _take_log_lock(fd=lock_fd)
+        if locked:
+            _rotate_wait_log(lock_dir=lock_dir)
+        try:
+            fd = os.open(
+                path=log_path, flags=os.O_WRONLY | os.O_APPEND | os.O_CREAT | BINARY_FLAG, mode=WAIT_LOG_FILE_MODE
+            )
+            try:
+                os.write(fd, line)  # one write per record; a short write is not retried (WAIT LOG: readers skip it)
+            finally:
+                os.close(fd=fd)
+        except OSError as exc:
+            logger.warning("suite_semaphore: could not append a wait record to %s: %s", log_path, exc)
+    finally:
+        if lock_fd is not None:
+            if locked:
+                unlock(fd=lock_fd)
+            try:
+                os.close(fd=lock_fd)
+            except OSError as exc:  # the record is already written or reported; a close error must not fail acquire
+                logger.warning(
+                    "suite_semaphore: could not close the wait-log lock %s: %s", lock_dir / WAIT_LOG_LOCK_FILENAME, exc
+                )
+
+
+def _rotate_wait_log(*, lock_dir: Path) -> None:
+    """Under the log lock: move a log at or over WAIT_LOG_MAX_BYTES to waits.jsonl.1, replacing the old one."""
+    log_path = lock_dir / WAIT_LOG_FILENAME
+    try:
+        if os.stat(path=log_path).st_size < WAIT_LOG_MAX_BYTES:
+            return
+        os.replace(src=log_path, dst=lock_dir / WAIT_LOG_PREVIOUS_FILENAME)
+    except FileNotFoundError:
+        return  # no log yet: nothing to rotate
+    except OSError as exc:  # e.g. Windows, while another handle holds either file open: append to the current log
+        logger.warning("suite_semaphore: could not rotate the wait log %s: %s", log_path, exc)
 
 
 def suite_slot(

@@ -38,14 +38,15 @@ chat.
 ## Metadata (set what the host supports)
 
 - **Claiming (DETERMINISTIC, fail-closed):** claim with the wrapper's single verified
-  command — GitLab `issue start <iid>` / GitHub `start-issue <n>`. It is idempotent and
-  fail-closed: adds the in-progress label ADDITIVELY, assigns, re-reads and verifies
-  both, exits non-zero otherwise. **NEVER set labels via a whole-set
-  `issue update --labels` replace** — it silently drops other labels and has repeatedly
-  caused claims to vanish and duplicate work. Use the additive `issue label-add` /
-  `issue label-remove` primitives for every label change. If claim verification fails or
-  someone else holds the issue: do not start work; release your local lock and pick
-  another. Release an unactionable claim with `issue release <iid>`.
+  command — GitLab `issue start <iid> --run-id <run id>` / GitHub
+  `start-issue <n> --run-id <run id>`. It is idempotent and fail-closed: adds the
+  in-progress label ADDITIVELY, assigns, re-reads and verifies both, exits non-zero
+  otherwise. **NEVER set labels via a whole-set `issue update --labels` replace** — it
+  silently drops other labels and has repeatedly caused claims to vanish and duplicate
+  work. Use the additive `issue label-add` / `issue label-remove` primitives for every
+  label change. If claim verification fails or someone else holds the issue: do not start
+  work; release your local lock and pick another. Release an unactionable claim with
+  `issue release <iid> --run-id <run id>`.
 - **Start date**: record when work started (field, else a dated comment).
 - **Time tracking**: record time spent on completion (e.g. GitLab `/spend`, else in the
   closing comment).

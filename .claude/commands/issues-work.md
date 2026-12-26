@@ -1,5 +1,5 @@
 ---
-description: Autonomously work the open-issue backlog end to end — select the highest-priority not-in-progress issue, fix it via the spec/TDD cycle with proof, open a PR, drive its CI green, queue it with the merge steward until it lands (or merge it, per config/delivery.json), hand only the post-deploy check to the verdict watcher, clean up, repeat, and end with the one-glance SESSION verdict. Resumable.
+description: Autonomously work the open-issue backlog end to end — select the highest-priority not-in-progress issue, fix it via the spec/TDD cycle with proof, open a PR, drive its CI green, queue it with the merge steward until it lands (or merge it, per the delivery settings, delivery.merge), hand only the post-deploy check to the verdict watcher, clean up, repeat, and end with the one-glance SESSION verdict. Resumable.
 argument-hint: "[optional: a specific issue number to start with, or blank to work the whole backlog]"
 disable-model-invocation: true
 allowed-tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, CronCreate, CronDelete, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
@@ -35,7 +35,10 @@ it holds only the seeded `Status: NOT_STARTED`, start fresh by appending to that
 ## Scope, and what does NOT let you stop
 
 If $ARGUMENTS names a specific issue number, prioritize that issue first; otherwise work the
-whole backlog by impact/urgency/severity. Either way, the `issue-loop-gate` gate blocks turn-end
+whole backlog by impact/urgency/severity. A named issue with an open blocked-by dependency or an
+open sub-issue, read as SELECT reads a candidate, is not claimed and the run continues with the
+rest of the backlog; the SESSION verdict rows it `not started: blocked by #<M>` or
+`not started: tracking parent`. Either way, the `issue-loop-gate` gate blocks turn-end
 while this run has CLAIMED tracked work and has not AFFIRMATIVELY released. Record
 `MODE: ISSUE_LOOP` alongside `Status` at the start of the run, so the claim holds across the
 window between two issues as well as during one.
@@ -49,15 +52,16 @@ and the no-claim release is never a way out of an issue you have already claimed
 ## The lifecycle to run
 
 Run the lifecycle from `issue-work-orchestrator.md`: Discovery (venv, ISSUE_MECHANISM
-via the wrapper script, in-progress convention, the delivery mode from `config/delivery.json`
-and — for direct merge — the merge authority, the run watchdog, clean tree) → the outer
+via the wrapper script, in-progress convention, the delivery mode from
+`python scripts/framework_settings.py get delivery.merge` and — for direct merge — the merge authority, the run watchdog, clean tree) → the outer
 loop LOAD_ISSUES → SELECT (returned `needs-rework` work first) → PREPARE (worktree + branch)
 → CLASSIFY (tier S/M/L; every open question asked now, in one batch) → FIX (embedded spec/TDD
 core, proof with evidence) → PROOF_GATE → DOCUMENT (before the push) → PR (rebase,
 line-by-line conflict resolution, push, open, the PR's CI awaited in the foreground, bounded)
 → QUEUE (merge steward: enqueue, record it in `QUEUED_PRS`, go on) or HAND_OFF (direct merge with the
 verdict watcher) or, for direct merge with session verification, self-approve+merge → MERGE_CLEANUP →
-RESOLVE → refresh, until no not-in-progress open issue remains; then every PR in `QUEUED_PRS` must LAND
+RESOLVE → refresh, until no not-in-progress open issue remains (a candidate SELECT skips for an open blocker
+or open sub-issue is not workable); then every PR in `QUEUED_PRS` must LAND
 (`wait-landed`, returns fixed) and be handed off before DONE (`.claude/docs/delivery.md` §3). A queued or
 handed-off issue keeps its claim, so SELECT skips it. The run ends with the SESSION verdict — the agent
 definition's "The SESSION verdict" section — and nothing after it. In the Claude desktop app the session

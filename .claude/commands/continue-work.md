@@ -71,7 +71,13 @@ not the truth — **reality wins; reconcile the file to it**, never the reverse:
    `git -C <worktree> status` and `git -C <worktree> log --oneline` for the branch and its
    commits; the issue and the PR through the project's git wrapper script (`get-issue`,
    `get-pr`/`get-pr-checks`); `git fetch origin --prune --no-auto-gc` before reasoning about
-   `origin/<main>`.
+   `origin/<main>`. Then run `python scripts/framework_update_check.py` once from the project
+   root; it lists the framework's release tags at most about once a day for this clone,
+   records the answer for every session's start, and asks nothing of the agent; the step
+   continues whatever it exits. It runs once and is never re-issued: its 11 is a held
+   release, not a wait's timeout. When it exits 10, run
+   `python scripts/framework_update_issue.py file` once from the project root; it files or finds
+   the release's update issue, and the step continues whatever that exits too.
 3. APPEND a block reconciling every field that disagreed, and append a `DL-NNN` entry naming
    what diverged and which side you took.
 4. If no state file exists at all, work out the current task from the git branch, the working
@@ -116,8 +122,8 @@ under `.stop-gate-counters/`.
 
 **Then continue the recorded phase to a terminal state.** Never restart completed work and
 never redo a step the evidence shows is done. If an issue is in flight, drive it to its
-definition of done — merged and closed, or, under `config/delivery.json`'s steward or watcher
-mode, LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed,
+definition of done — merged and closed, or, under the steward or watcher mode (`delivery.merge` is
+`steward`, or `delivery.verification` is `watcher`), LANDED with only its post-deploy check handed off (claim still held, spec artifacts committed,
 tests green with captured evidence, the PR landed, `check-handoff` passed, worktree and local branch torn
 down, the hand-off note posted), then the SESSION verdict. Honor the agent definition's mandates
 throughout: complete command output (`no-output-shortening.md`), evidence for every claim and

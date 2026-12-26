@@ -58,6 +58,9 @@ bandit_results.json
 *.swp
 *.swo
 
+# This machine's framework settings (scripts/framework_settings.py); config/framework.json is tracked.
+config/framework.local.json
+
 # Git host credentials (templates and README are tracked).
 credentials/*
 !credentials/*.template
