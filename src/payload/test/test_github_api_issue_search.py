@@ -1710,6 +1710,10 @@ COMMENT_951 = with_field(
     mapping=listed_comment(comment_id=951, item=UNUSABLE_COMMENTS_ISSUE, body=OTHER_BODY), name=fx.FIELD_ID, value="951"
 )
 COMMENT_952 = listed_comment(comment_id=952, item=UNUSABLE_COMMENTS_ISSUE, body=HOLDER_BODY)
+NO_URL_COMMENTS_ISSUE = quoted_item(number=93, title="A holder of it has no html_url")
+#: A holder as ``issues/get-comment`` would answer it, and as ``issues/list-comments`` answers it: ``html_url`` null.
+COMMENT_991_AS_READ = listed_comment(comment_id=991, item=NO_URL_COMMENTS_ISSUE, body=HOLDER_BODY)
+COMMENT_991 = with_field(mapping=COMMENT_991_AS_READ, name=fx.FIELD_HTML_URL, value=None)
 UNHELD_ISSUE = quoted_item(number=90, title="No comment holds the phrase")
 COMMENT_961 = listed_comment(comment_id=961, item=UNHELD_ISSUE, body=None)
 COMMENT_962 = listed_comment(comment_id=962, item=UNHELD_ISSUE, body=NEAR_MISS_BODY)
@@ -1827,6 +1831,8 @@ def _comment_read_failure_cases() -> Tuple[SearchCase, ...]:
     failing = comments_of(item=FAILING_COMMENTS_ISSUE, pages=((),))
     unusable_issues = _quoted_search_answering(items=(UNUSABLE_COMMENTS_ISSUE,))
     unusable = comments_of(item=UNUSABLE_COMMENTS_ISSUE, pages=((COMMENT_951, COMMENT_952),))
+    no_url_issues = _quoted_search_answering(items=(NO_URL_COMMENTS_ISSUE,))
+    no_url = comments_of(item=NO_URL_COMMENTS_ISSUE, pages=((COMMENT_991,),))
     return (
         search_case(
             criteria=(ISSUE_159_UB_2, AC_2_6),
@@ -1843,6 +1849,14 @@ def _comment_read_failure_cases() -> Tuple[SearchCase, ...]:
             exit_code=EXIT_HOST_FAILURE,
             routes=(*unusable_issues.routes(), *unusable.routes(), comment_route(comment=COMMENT_952)),
             sent=(*unusable_issues.sent(pages=1), *unusable.sent()),
+        ),
+        search_case(
+            criteria=(ISSUE_159_UB_2, AC_2_6),
+            slug="a-listed-holder-without-an-html-url-is-unusable",
+            arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_HOST_FAILURE,
+            routes=(*no_url_issues.routes(), *no_url.routes(), comment_route(comment=COMMENT_991_AS_READ)),
+            sent=(*no_url_issues.sent(pages=1), *no_url.sent()),
         ),
     )
 
