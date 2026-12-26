@@ -123,3 +123,12 @@
 **Evidence:** review/standards/verify-01.md#STD-V-1, review/test-architect/verify-01.md#TA-V-1, review/devops/verify-01.md#OPS-V-1, review/security/verify-01.md
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_merge_steward.py (World pin, admitted_landings), design.md § Correctness Properties, docs/findings-ledger.md
+
+## DL-015 — 2026-12-26T19:59:00Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verify iteration 01 is REFUTED; TA-V-1 is rejected and its oracle term reverted, and V1-1 to V1-3 are closed by two new rows that put an earlier complete landing before the failing one in the same tick.
+**Driver:** verify/verify-01.md V1-4 (mutant O-1: the term admits what the old oracle did) and V1-1 to V1-3 (mutants M2-c, S-1, S-2 survive the whole file).
+**Alternatives considered:** keeping the term as a harmless guard (it claims a tightening it does not make); a P1 that also reads dequeued PRs (new oracle machinery; AC-2.4 is already killed there by the row's own asserts).
+**Evidence:** verify/verify-01.md#V1-1, #V1-2, #V1-3, #V1-4
+**Supersedes:** DL-014 (its TA-V-1 disposition only)
+**Artifacts touched:** src/payload/test/test_merge_steward.py (admitted_landings; the two rows and FakeHost.trigger_deploy failure injection to come)

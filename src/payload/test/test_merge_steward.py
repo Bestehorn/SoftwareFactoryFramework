@@ -2270,11 +2270,10 @@ def green_prefix(*, trains: Sequence[TrainSeen]) -> List[TrainSeen]:
     return green
 
 
-def admitted_landings(*, world: World, before: Snapshot) -> Set[str]:
+def admitted_landings(*, before: Snapshot) -> Set[str]:
     """The commits P1 admits as the trunk after the tick `before` was read for: a train in flight before it whose CI
     state was `success`, as was every lower train of its batch, built on the trunk before the tick or on the last train
-    of a batch that landed in full in it (every train of it `success`, its last train on the trunk after the tick, and
-    itself built on an admitted base)."""
+    of a batch that landed in full in it (every train of it `success`, and itself built on an admitted base)."""
     batches: Dict[str, List[TrainSeen]] = {}
     for seen in sorted(before.trains.values(), key=lambda train: train.commit.index):
         batches.setdefault(seen.commit.batch, []).append(seen)
@@ -2287,7 +2286,7 @@ def admitted_landings(*, world: World, before: Snapshot) -> Set[str]:
                 continue
             green = green_prefix(trains=trains)
             landings |= {seen.commit.sha for seen in green}
-            if len(green) == len(trains) and on_the_trunk(world=world, sha=trains[-1].commit.sha):
+            if len(green) == len(trains):
                 grown.add(trains[-1].commit.sha)
         if grown == bases:
             return landings
@@ -2303,7 +2302,7 @@ def assert_tested_landing(*, world: World, before: Snapshot) -> None:
     if after == before.trunk:
         return
     assert on_the_trunk(world=world, sha=before.trunk), f"the trunk {after} is no fast-forward of {before.trunk}"
-    admitted = admitted_landings(world=world, before=before)
+    admitted = admitted_landings(before=before)
     seen = sorted((train.commit.branch, train.commit.sha, train.base, train.state) for train in before.trains.values())
     assert after in admitted, (
         f"the trunk moved to {after}, a commit CI did not test exactly on a landable base: P1 admits only "
