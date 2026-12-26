@@ -38,7 +38,8 @@ steward knows it. ``World`` reads the ordinary batches in flight bottom-up by th
 sets one batch's CI by train index (``set_batch``) and reads the trunk, the trains and the tracker before a tick
 (``snapshot``); ``batch_trains`` reads the stack. After every tick of a stacked row ``assert_tested_landing`` holds the
 trunk to a commit CI tested exactly (P1). ``FakeHost.pr_remove_label`` records each removal in ``calls``, so a row
-can prove that no PR of a batch that waited or was abandoned left the queue (P2).
+can prove that no PR of a batch that waited or was abandoned left the queue (P2). ``FakeHost.trigger_deploy`` fails
+once on request, as ``issue_comment`` does, so a row can leave a tick's landings to the next tick's deploy (D9).
 
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
@@ -223,6 +224,9 @@ def steward_marked(text: str) -> str:
 
 #: The call `FakeHost.pr_remove_label` records for each removal it makes, with `(number, label)` (issue #102 P2).
 CALL_REMOVE_LABEL = "remove-label"
+#: The `FakeHost.fail_once` key that makes `trigger_deploy` raise, as `issue_comment` and `pr_remove_label` raise on
+#: theirs (issue #102 design D9: a deploy dispatch that raises leaves the tick's landings to the next tick).
+FAIL_TRIGGER_DEPLOY = "trigger_deploy"
 
 
 class FakeHost:
@@ -397,6 +401,8 @@ class FakeHost:
         return self.train_ci.get(branch, "pending"), f"https://ci/{branch}"
 
     def trigger_deploy(self, sha: str) -> None:
+        """Records the deploy of `sha` as `("deploy", sha)`; a dispatch made to fail (`fail_once`) records nothing."""
+        self._maybe_fail(name=FAIL_TRIGGER_DEPLOY)
         self.calls.append(("deploy", sha))
 
     def redeploy(self, sha: str) -> None:
@@ -2337,10 +2343,16 @@ def assert_held(*, world: World, before: Snapshot) -> None:
     assert not deploys, f"a tick that left a landing's records incomplete dispatched a deploy: {deploys}"
 
 
-def checked_tick(*, world: World) -> Snapshot:
-    """One tick of a stacked row, P1 asserted after it; answers the snapshot read before it."""
+def checked_tick(*, world: World, interrupted: bool = False) -> Snapshot:
+    """One tick of a stacked row, P1 asserted after it; answers the snapshot read before it. An `interrupted` tick is
+    one that a host call made to fail (`FakeHost.fail_once`) ends with `HostError`, and P1 holds after it all the
+    same."""
     before = world.snapshot()
-    world.tick()
+    if interrupted:
+        with pytest.raises(expected_exception=ms.HostError):
+            world.tick()
+    else:
+        world.tick()
     assert_tested_landing(world=world, before=before)
     return before
 
@@ -2569,6 +2581,101 @@ def test_an_incomplete_landing_holds_the_stack(make_world: Callable[..., World])
     assert world.main() == shas[2], "the trunk is not the upper batch's train"
     assert deploy_calls(world=world) == [(CALL_DEPLOY, shas[2])], "not one deploy, of the upper train"
     assert PR_REFERENCE.format(number=3) in prs_listed(world=world), "PR #3 was not planned"
+
+
+#: The deploy rows' settings beside the in-flight setting: a deploy workflow configured
+#: (`delivery.steward.deploy_workflow`), so each landing tick has a deploy to dispatch (AC-2.6).
+DEPLOY_WORKFLOW = "deploy_workflow"
+DEPLOY_WORKFLOW_FILE = "deploy.yml"
+DEPLOYING: Dict[str, object] = {BATCH_SIZE: 1, DEPLOY_WORKFLOW: DEPLOY_WORKFLOW_FILE}
+#: The body of a PR that references no issue: its landing writes no issue comment, so the first `issue_comment` of
+#: a tick that lands it and the batch above is the upper landing's.
+NO_ISSUE_BODY = "A change with no tracked issue."
+
+
+def assert_landing_lines_once(*, world: World, shas: Dict[int, str], with_issue: Sequence[int]) -> None:
+    """Each PR of `shas` has one landing line, of its SHA in `shas`, as has the issue of each PR of `with_issue`."""
+    for number, sha in shas.items():
+        said = world.host.pr_comments[number]
+        assert sum(LANDED_PREFIX in text for text in said) == 1, f"PR #{number}'s landing lines: {said}"
+        assert any(LANDED_LINE.format(sha=sha) in text for text in said), f"PR #{number} does not name {sha}: {said}"
+    for number in with_issue:
+        issue = world.host.issues[ISSUE_OFFSET + number]
+        line = LANDED_LINE.format(sha=shas[number])
+        assert sum(line in text for text in issue.comments) == 1, f"issue #{issue.number}: {issue.comments}"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_a_failed_deploy_dispatch_deploys_the_newest_landing_next_tick(make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1, a deploy workflow configured: the lower batch #1 and the upper #2 both green, and the
+    deploy dispatch of the tick that lands both fails once: the trunk is the upper train and both batches stay. The
+    next tick completes both landings without a push, each record written once, and starts exactly one deploy, of the
+    upper train, the trunk's tip, never of the lower (AC-2.6, design D9's ancestry rule)."""
+    world = stacked_world(make_world=make_world, slots=2, settings=DEPLOYING)
+    queue_prs(world=world, numbers=(1, 2))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the tick did not stack two batches"
+    stack = world.stack()
+    lower, upper = stack
+    shas = {1: last_sha(world=world, trains=lower), 2: last_sha(world=world, trains=upper)}
+    world.set_batch(lower, CI_SUCCESS)
+    world.set_batch(upper, CI_SUCCESS)
+    world.host.fail_once[FAIL_TRIGGER_DEPLOY] = 1
+    checked_tick(world=world, interrupted=True)
+    assert world.host.fail_once[FAIL_TRIGGER_DEPLOY] == 0, "the tick that landed both batches dispatched no deploy"
+    assert world.main() == shas[2], "the trunk is not the upper batch's train"
+    assert world.stack() == stack, "the landings whose deploy dispatch failed did not keep their trains"
+    assert deploy_calls(world=world) == [], f"a failed dispatch recorded a deploy: {deploy_calls(world=world)}"
+    before = checked_tick(world=world)
+    assert before.trunk == shas[2] and world.main() == shas[2], "the tick that completed the landings moved the trunk"
+    deploys = deploy_calls(world=world)
+    assert deploys == [(CALL_DEPLOY, shas[2])], f"not one deploy, of the upper train {shas[2]}: {deploys}"
+    assert_landing_lines_once(world=world, shas=shas, with_issue=(1, 2))
+    assert world.batches() == {}, "a train is left in flight"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_an_incomplete_upper_landing_holds_the_solo_train_and_every_deploy(make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1, a deploy workflow configured: the lower batch #1 (PR 1 references no issue) and the
+    upper #2 green, PR 3 queued, PR 4 on its retry with its solo train green on the old trunk beside the lower batch,
+    the upper landing's issue line failing once. The tick lands the lower batch with every record and leaves the
+    upper landing incomplete: it builds no train and starts no deploy, not even of the lower landing it recorded
+    (P3, AC-2.6), and judges neither PR 4 nor its issue, though the solo train's base is no batch still in flight
+    (AC-2.5). The next tick completes the upper landing and starts one deploy, of the upper train."""
+    world = stacked_world(make_world=make_world, slots=2, settings=DEPLOYING)
+    world.pr(number=1, path=STACK_FILES[0], text="change 1\n", body=NO_ISSUE_BODY)
+    queue_prs(world=world, numbers=(2, 3))
+    world.pr(number=4, path=STACK_FILES[3], text="change 4\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    trunk = world.main()
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == batch_listing(4)[0], "the solo train is not PR 4's"
+    assert world.trailer(branch=solo, name=BASE_TRAILER_LITERAL) == trunk, "the solo train is not on the old trunk"
+    shas = {1: last_sha(world=world, trains=lower), 2: last_sha(world=world, trains=upper)}
+    world.set_batch(lower, CI_SUCCESS)
+    world.set_batch(upper, CI_SUCCESS)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.host.fail_once[FAIL_ISSUE_COMMENT] = 1
+    before = checked_tick(world=world)
+    assert world.host.fail_once[FAIL_ISSUE_COMMENT] == 0, "no landing record failed in the tick"
+    assert world.main() == shas[2], "the trunk is not the upper batch's train"
+    assert_held(world=world, before=before)
+    assert_unjudged(world=world, before=before, numbers=(4,))
+    assert_landing_lines_once(world=world, shas={1: shas[1]}, with_issue=())
+    assert QUEUE_LABEL not in world.host.labels_of(number=1), "the lower landing's records are incomplete"
+    issue = world.host.issues[ISSUE_OFFSET + 2]
+    assert not any(LANDED_PREFIX in text for text in issue.comments), f"issue #{issue.number}: {issue.comments}"
+    in_flight = set(world.train_commits())
+    assert set(upper.values()) <= in_flight, "the upper batch's incomplete landing did not keep its trains"
+    assert solo in in_flight and on_its_retry(world=world, number=4), "PR 4's solo retry did not stay"
+    assert PR_REFERENCE.format(number=3) not in prs_listed(world=world), "PR #3 was planned"
+    checked_tick(world=world)
+    assert world.main() == shas[2], "the tick that completed the upper landing moved the trunk"
+    assert_landing_lines_once(world=world, shas=shas, with_issue=(2,))
+    deploys = deploy_calls(world=world)
+    assert deploys == [(CALL_DEPLOY, shas[2])], f"not one deploy, of the upper train {shas[2]}: {deploys}"
 
 
 def _red_second_train(*, world: World, lower: Dict[int, str]) -> None:
