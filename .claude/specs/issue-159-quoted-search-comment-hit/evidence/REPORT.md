@@ -33,7 +33,8 @@ In passing, a shape error that read "answered a issue comment" now reads "answer
   `html_url` left unchecked, survived, because no row answered a holder without one (UB-2). The rework adds the row
   `a-listed-holder-without-an-html-url-is-unusable` (exit 1, nothing printed, no `issues/get-comment`); M13 now fails
   it. The other survivor (M18) differs only on an out-of-schema `object_type` and was not refuted.
-- Verify iteration 02 (`verify/verify-02.md`): VERIFY_PENDING.
+- Verify iteration 02 (`verify/verify-02.md`): VERIFIED. M13 and a second mutant on the same line fail the new row
+  on its exit code; against the base `_issue_search.py` the new row fails too, and on the fix 260 rows pass.
 
 ## CI
 

@@ -2079,7 +2079,8 @@ def test_a_failed_request_stops_the_verb_with_exit_1(
     request; so does an answer of HTTP 200 of a shape D4 cannot read: a search page that is not an object holding
     ``items`` (a list of objects), ``total_count`` and ``incomplete_results``, an item missing a field a hit or a filter
     reads or holding it in another type, and a ``created_at`` that is no time while a created end is given. Issue #159
-    UB-2: so does an error answer of ``issues/list-comments``, or a comment of it without an integer ``id``."""
+    UB-2: so does an error answer of ``issues/list-comments``, or a comment of it without an integer ``id`` or a string
+    ``html_url``."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
