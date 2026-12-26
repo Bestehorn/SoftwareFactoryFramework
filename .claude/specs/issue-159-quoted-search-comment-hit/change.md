@@ -106,11 +106,11 @@ case against the run's `sff-test-*` repository, on the PR and the merged trunk r
 Wave 1 (red: T-1, T-2; then green: T-3; one commit). Red: the AC-1, AC-2, UB-2 and UB-3 rows fail on an assertion
 (today the item hit prints and no `issues/list-comments` is sent); the other rows pass before and after.
 
-- [ ] T-1 TEST: the fakes, the unit rows, the module docstring's row account. Files:
+- [x] T-1 TEST: the fakes, the unit rows, the module docstring's row account. Files:
   `src/payload/test/test_github_api_issue_search.py`. Validates: AC-1 to AC-3, UB-1 to UB-5.
-- [ ] T-2 TEST: the forge case, the module docstring's case list. Files: `test/forge/forge_issue_search.py`.
+- [x] T-2 TEST: the forge case, the module docstring's case list. Files: `test/forge/forge_issue_search.py`.
   Validates: AC-1, AC-2, UB-3.
-- [ ] T-3 IMPL: the read, the attribution, `complete`, the module docstring. Files:
+- [x] T-3 IMPL: the read, the attribution, `complete`, the module docstring. Files:
   `src/payload/scripts/github_api/commands/_issue_search.py`. Validates: AC-1 to AC-3, UB-1 to UB-5.
 
 ## Residuals

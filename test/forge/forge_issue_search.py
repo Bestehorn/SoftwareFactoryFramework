@@ -35,6 +35,9 @@ hit is printed, it must hold D8's nine keys in order and equal the hit the fixtu
 
 - ``issue search <COMMENT_WORD>``: the comment hit of A, ``matched`` ``comment``, the comment's id and web URL, exit 0
   (AC-6.1);
+- ``issue search '"comment <COMMENT_WORD>"'`` (issue #159 AC-1, AC-2, UB-3), ``QUOTED_COMMENT_PHRASE``: two words of
+  ``COMMENT_BODY`` quoted as one phrase, which A's title and body do not hold together: the same comment hit, exit 0,
+  and the document it is printed in holds no hit of A with ``matched`` ``title_or_body``;
 - ``issue search <CLOSED_WORD>``: the item hit of B with ``state`` ``closed``;
 - ``issue search <PULL_REQUEST_WORD> --kind pr``: the item hit of the pull request, ``kind`` ``pr``;
 - ``issue search <COMMENT_WORD>`` with each filter alone, ``--label forge-search-label``, ``--author <login>``,
@@ -119,6 +122,8 @@ STATE_CLOSED = "closed"
 NO_HIT_DOCUMENT = {KEY_HITS: [], KEY_CUT: []}
 # The keys a case waits for, which name the hit it awaits; the rest of the hit is asserted once it is printed.
 COMMENT_HIT_KEYS = (KEY_KIND, KEY_NUMBER, KEY_MATCHED)
+#: The keys that name an item, whichever way it matched.
+ITEM_KEYS = (KEY_KIND, KEY_NUMBER)
 CLOSED_HIT_KEYS = (KEY_KIND, KEY_NUMBER, KEY_STATE)
 PULL_REQUEST_HIT_KEYS = (KEY_KIND, KEY_NUMBER)
 COMMIT_HIT_KEYS = (KEY_KIND, KEY_SHA)
@@ -188,6 +193,11 @@ COMMENT_BODY = "The forge search's comment " + COMMENT_WORD + "."
 COMMENT_MARKER = "<!-- software-factory-framework -->"
 COMMENT_MARKER_SEPARATOR = "\n\n"
 MARKED_COMMENT_BODY = COMMENT_BODY + COMMENT_MARKER_SEPARATOR + COMMENT_MARKER
+# Issue #159: the two words ``comment <COMMENT_WORD>`` of ``COMMENT_BODY``, quoted as one phrase; A's title and body
+# hold no ``COMMENT_WORD``, so only A's comment holds the phrase.
+PHRASE_QUOTE = '"'
+COMMENT_PHRASE = "comment " + COMMENT_WORD
+QUOTED_COMMENT_PHRASE = PHRASE_QUOTE + COMMENT_PHRASE + PHRASE_QUOTE
 CLOSED_TITLE = "The forge search's closed issue " + CLOSED_WORD
 CLOSED_BODY = "The body of the issue the forge search closes."
 BRANCH = "forge-search-pull-request"
@@ -443,9 +453,11 @@ def _holds(*, hit: Mapping[str, Any], awaited: Mapping[str, Any]) -> bool:
     return all(key in hit and hit[key] == value for key, value in awaited.items())
 
 
-def _await_hit(*, repository: Any, arguments: Sequence[str], awaited: Mapping[str, Any]) -> Mapping[str, Any]:
-    """D10's bounded wait: the first hit of ``issue search <arguments>`` that holds ``awaited``, once the search exits 0
-    printing one.
+def _await_hit(
+    *, repository: Any, arguments: Sequence[str], awaited: Mapping[str, Any]
+) -> Tuple[Mapping[str, Any], Dict[str, Any]]:
+    """D10's bounded wait: the first hit of ``issue search <arguments>`` that holds ``awaited``, and the document it is
+    printed in, once the search exits 0 printing one.
 
     Exit 10, or exit 0 without such a hit, is GitHub's search index lagging: the search runs again
     ``SEARCH_PAUSE_SECONDS`` later (``time.sleep``), until ``SEARCH_DEADLINE_SECONDS`` after the first try began
@@ -458,7 +470,7 @@ def _await_hit(*, repository: Any, arguments: Sequence[str], awaited: Mapping[st
         returncode, document = _search(repository=repository, arguments=arguments)
         found = [hit for hit in document[KEY_HITS] if _holds(hit=hit, awaited=awaited)]
         if returncode == EXIT_OK and found:
-            return found[0]
+            return found[0], document
         assert time.monotonic() < deadline, (
             f"`{command}` printed no hit holding {dict(awaited)} {SEARCH_DEADLINE_SECONDS:g} seconds after the first "
             f"try; the last try exited {returncode} and printed {document}"
@@ -469,14 +481,16 @@ def _await_hit(*, repository: Any, arguments: Sequence[str], awaited: Mapping[st
 
 def _assert_found(
     *, repository: Any, arguments: Sequence[str], expected: Mapping[str, Any], awaited_keys: Sequence[str]
-) -> None:
+) -> Dict[str, Any]:
     """``issue search <arguments>`` exits 0, after ``_await_hit``'s wait, printing the hit that holds ``expected``'s
-    ``awaited_keys``; that hit holds D8's nine keys in their order and equals ``expected``."""
+    ``awaited_keys``; that hit holds D8's nine keys in their order and equals ``expected``. Returns the document the
+    hit is printed in."""
     awaited = {key: expected[key] for key in awaited_keys}
-    hit = _await_hit(repository=repository, arguments=arguments, awaited=awaited)
+    hit, document = _await_hit(repository=repository, arguments=arguments, awaited=awaited)
     command = _command(arguments=[ISSUE, VERB_SEARCH, *arguments])
     assert tuple(hit) == HIT_KEYS, f"`{command}` printed a hit with the keys {list(hit)}, not {list(HIT_KEYS)}"
     assert hit == dict(expected), f"`{command}` printed the hit {hit}, not {dict(expected)}"
+    return document
 
 
 def test_a_comment_only_match_prints_its_comment_hit(ephemeral_repository: Any, search_backlog: SearchBacklog) -> None:
@@ -487,6 +501,29 @@ def test_a_comment_only_match_prints_its_comment_hit(ephemeral_repository: Any, 
         arguments=[COMMENT_WORD],
         expected=search_backlog.comment_hit,
         awaited_keys=COMMENT_HIT_KEYS,
+    )
+
+
+def test_a_quoted_comment_only_phrase_prints_its_comment_hit(
+    ephemeral_repository: Any, search_backlog: SearchBacklog
+) -> None:
+    """Issue #159 AC-1, AC-2, UB-3: ``issue search '"comment <comment word>"'``, a phrase of A's comment that A's
+    title and body do not hold together, exits 0 with A's comment hit naming the comment's id and web URL, and the
+    document it is printed in holds no hit of A with ``matched`` ``title_or_body``."""
+    arguments = [QUOTED_COMMENT_PHRASE]
+    document = _assert_found(
+        repository=ephemeral_repository,
+        arguments=arguments,
+        expected=search_backlog.comment_hit,
+        awaited_keys=COMMENT_HIT_KEYS,
+    )
+    item_hit = {key: search_backlog.comment_hit[key] for key in ITEM_KEYS}
+    item_hit[KEY_MATCHED] = MATCHED_TITLE_OR_BODY
+    title_or_body = [hit for hit in document[KEY_HITS] if _holds(hit=hit, awaited=item_hit)]
+    command = _command(arguments=[ISSUE, VERB_SEARCH, *arguments])
+    assert not title_or_body, (
+        f"`{command}` printed A's comment hit and also the hits {title_or_body} of A with {KEY_MATCHED} "
+        f"{MATCHED_TITLE_OR_BODY}, though only A's comment holds the phrase: {document}"
     )
 
 
