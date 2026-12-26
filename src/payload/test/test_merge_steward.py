@@ -2664,8 +2664,9 @@ def test_a_completed_landing_under_an_incomplete_one_deploys_nothing(
 ) -> None:
     """Both batches landed and their deploy dispatch failed; in the next tick, which completes the landings without a
     push, the lower completes and PR 2's label removal fails once, so the upper's records stay incomplete: that tick
-    builds no train and starts no deploy, not even of the lower landing it completed (P3, AC-2.6). The tick after
-    completes the upper landing and starts one deploy, of the upper train."""
+    starts no deploy, not even of the lower landing it completed (P3's deploy half, AC-2.6; no PR is queued, so the
+    no-train half is the incomplete-upper-landing row's). The tick after completes the upper landing and starts one
+    deploy, of the upper train."""
     world, shas = landed_with_a_failed_dispatch(make_world=make_world)
     fired = fail_one_removal(monkeypatch=monkeypatch, world=world, target=2)
     before = checked_tick(world=world)
