@@ -131,7 +131,7 @@ collecting `test_two_stacked_batches_land` and `test_the_steward_test_owns_its_r
   `test_status_lists_a_batch_and_a_solo_train_in_flight` unchanged (AC-2.8, UB-9). Files:
   `src/payload/test/test_merge_steward.py`. Depends: T-2.2. Validates: AC-2.7, AC-2.8, AC-4.4, UB-8, UB-9.
   Run: `python scripts/run_tests.py src/payload/test/test_merge_steward.py`.
-- [ ] T-3.2 TEST: design D14 — the module fixture `stacked_queue`, made as `steward_queue` is
+- [x] T-3.2 TEST: design D14 — the module fixture `stacked_queue`, made as `steward_queue` is
   (`refuse_distributed_run`, then its own `provision` under its own `tempfile.mkdtemp` workspace), the setup helpers
   shared with the branch names and the settings as their parameters; `RemoteTrain.base`, read from `Steward-Base`;
   `test_two_stacked_batches_land` with D14's queue, rounds and asserts; `steward_queue`'s settings gaining
@@ -144,7 +144,7 @@ collecting `test_two_stacked_batches_land` and `test_the_steward_test_owns_its_r
   D3's loop counts it), its docstring naming `issue #102 design D10`; D11's `base` in each `status --json` train
   entry, under a module constant. Files: `src/payload/scripts/merge_steward.py`. Depends: T-2.2, T-3.1. Validates:
   AC-2.7, AC-2.8, AC-4.4, UB-8, UB-9. Run: wave 3's green command.
-- [ ] T-3.4 DOC: D13's `docs/forge-suite.md`: where the opening paragraph and "Running the suite locally" say the
+- [x] T-3.4 DOC: D13's `docs/forge-suite.md`: where the opening paragraph and "Running the suite locally" say the
   steward's test creates "a second" repository, they say it creates one of its own for each of its two scenarios;
   `test_the_setup_note_names_the_credential` and `test/test_forge_gitlab_layout.py`'s setup-note rows stay green.
   Files: `docs/forge-suite.md`. Depends: none (it describes T-3.2). Validates: the setup text of AC-5.3.
