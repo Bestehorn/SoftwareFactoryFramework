@@ -72,8 +72,8 @@ After the last wave is committed:
 
 Where the project deploys, the E2E script committed in the final wave runs in the
 pipeline's post-deploy stage after the merge; its verdict on the merged SHA is the E2E
-evidence, captured from the wrapper — or, where `config/delivery.json` names the verdict
-watcher, judged by the deploy's last job on the first deployed commit that CONTAINS the
+evidence, captured from the wrapper — or, where `delivery.verification` is `watcher` (the verdict
+watcher), judged by the deploy's last job on the first deployed commit that CONTAINS the
 landing, which ticks the issue's `(post-deploy)` items and closes it. The agent never deploys a branch to a shared
 environment, never takes a deploy lock or asks for a merge freeze, and never asks the
 operator to sign in, copy a response or observe a screen. A red post-merge E2E is a
