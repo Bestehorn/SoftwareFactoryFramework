@@ -24,7 +24,11 @@ Each red capture passed `red_for_right_reason.py` ("failure is a genuine asserti
 
 ## CI (`ci-verdict.txt`)
 
-- Pending: the PR's run on the pushed head.
+- At ccecfbf (PR #164): run 52014262169, success, 7 of 7 jobs. `forge` 52 passed, among them
+  `test/forge/forge_merge_steward.py::test_two_stacked_batches_land` and `::test_a_batch_lands_past_a_failing_pr`
+  (AC-5.3, AC-5.4, UB-12) and `forge_ci_security.py::test_no_workflow_has_run`; `forge-gitlab` 49 passed;
+  `verify (tests)` 7592 + 1273 passed.
+- The run on the head that records this verdict is the merge verdict.
 
 ## Verification
 

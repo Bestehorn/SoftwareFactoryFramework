@@ -156,11 +156,11 @@ collecting `test_two_stacked_batches_land` and `test_the_steward_test_owns_its_r
 - [x] `python scripts/run_checks.py --group lint --group types --group security` passes, every failure fixed in one
   pass.
 - [x] `git diff origin/main --stat`, reviewed, lists only design § Files' paths and this spec directory.
-- [ ] CI, read through the wrapper: the PR's run has every job green, its `forge` job with
+- [x] CI, read through the wrapper: the PR's run has every job green, its `forge` job with
   `test_two_stacked_batches_land` and `test_a_batch_lands_past_a_failing_pr` collected and passed and
   `forge_ci_security.py` `test_no_workflow_has_run` passed (AC-5.3, AC-5.4, UB-12); captured under `evidence/`.
-- [ ] `evidence/REPORT.md` names the red and green captures and the CI run.
-- [ ] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
+- [x] `evidence/REPORT.md` names the red and green captures and the CI run.
+- [x] `tmp/` holds no file of this issue; `git status --porcelain` prints nothing.
 
 ## Coverage
 
