@@ -27,6 +27,8 @@ security`, 5 of 5 passed each.
   rate-limit count) and V1-2 (the GitHub spent error named a constant 4). Rework 1 adds a row on each forge for both and
   names the requests actually sent (DL-006). V1-3 and V1-4 are notes. The security lens found no path for the token to
   leave its origin on a resend.
+- Verify iteration 02 (`verify/verify-02.md`), a delta pass on V1-1 and V1-2: 15 mutants, 15 killed (9 GitHub, 6
+  GitLab), red for the right reason, no behaviour change beyond the count in the message. VERIFIED.
 
 ## CI
 
