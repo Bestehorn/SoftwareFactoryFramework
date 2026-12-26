@@ -34,7 +34,11 @@ train's CI (``set_train``); ``trains`` and ``set_trains`` keep their meaning whi
 The stacked batches (issue #102): ``World`` writes ``delivery.steward.batches_in_flight: 1`` beside
 ``retry_culprit_once: False``, a row's own settings winning, only while the steward knows the key, so every row
 written before it runs at one batch in flight; the rows that write the key into a configuration first assert that the
-steward knows it.
+steward knows it. ``World`` reads the ordinary batches in flight bottom-up by their ``Steward-Base`` chain (``stack``),
+sets one batch's CI by train index (``set_batch``) and reads the trunk, the trains and the tracker before a tick
+(``snapshot``); ``batch_trains`` reads the stack. After every tick of a stacked row ``assert_tested_landing`` holds the
+trunk to a commit CI tested exactly (P1). ``FakeHost.pr_remove_label`` records each removal in ``calls``, so a row
+can prove that no PR of a batch that waited or was abandoned left the queue (P2).
 
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
@@ -53,9 +57,10 @@ import string
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Type
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Type
 
 import hypothesis
 import pytest
@@ -216,6 +221,9 @@ def steward_marked(text: str) -> str:
 
 # ------------------------------------------------------------------------------------------- the fake host
 
+#: The call `FakeHost.pr_remove_label` records for each removal it makes, with `(number, label)` (issue #102 P2).
+CALL_REMOVE_LABEL = "remove-label"
+
 
 class FakeHost:
     """An in-memory tracker over a real bare origin: a PR is MERGED when its head is reachable from main."""
@@ -323,7 +331,10 @@ class FakeHost:
                 pr.labels.append(label)
 
     def pr_remove_label(self, number: int, label: str) -> None:
+        """Removes `label` from PR `number` and records the call as `("remove-label", (number, label))`, as the CI
+        dispatch records `("ci", branch)`; a removal made to fail (`fail_once`) records nothing."""
         self._maybe_fail(name="pr_remove_label")
+        self.calls.append((CALL_REMOVE_LABEL, (number, label)))
         pr = self.prs[number]["pr"]
         if label in pr.labels:
             pr.labels.remove(label)
@@ -426,11 +437,93 @@ def build_seed(base: Path) -> Path:
     return base
 
 
+#: The train branches on the origin, and the `for-each-ref` format that reads each one's short name, commit SHA and
+#: commit message in one git call: fields separated by NUL, each record ended by \x01 (issue #102).
+TRAIN_REF_PREFIX = "refs/heads/steward/"
+TRAIN_RECORD_FORMAT = "--format=%(refname:short)%00%(objectname)%00%(contents)%01"
+TRAIN_FIELD_SEPARATOR = "\x00"
+TRAIN_RECORD_SEPARATOR = "\x01"
+RECORD_LEADING_NEWLINE = "\n"
+
+
+@dataclass(frozen=True)
+class TrainCommit:
+    """One train branch in flight on the origin: its batch id and index, its commit's SHA and message (issue #102)."""
+
+    branch: str
+    batch: str
+    index: int
+    sha: str
+    message: str
+
+    def trailer(self, *, name: str) -> str:
+        """The value of the one trailer line `name` (e.g. `Steward-Base:`) of the train's commit."""
+        lines = [line for line in self.message.splitlines() if line.startswith(name)]
+        assert len(lines) == 1, f"{self.branch} carries no single {name} trailer: {self.message}"
+        return lines[0][len(name) :].strip()
+
+    @property
+    def solo(self) -> bool:
+        """The train's commit carries the `Steward-Solo` trailer (issue #100 design D4)."""
+        return any(line.startswith(SOLO_TRAILER_LITERAL) for line in self.message.splitlines())
+
+
+@dataclass(frozen=True)
+class TrainSeen:
+    """A train in flight as `World.snapshot` read it before a tick: its commit, its `Steward-Base` and the CI state the
+    host reported for it."""
+
+    commit: TrainCommit
+    base: str
+    state: str
+
+
+@dataclass(frozen=True)
+class Snapshot:
+    """What `World.snapshot` reads before a tick (issue #102 P1 to P3): the trunk, the trains in flight by branch, each
+    PR's labels and comments, each issue's labels and comments, and how many calls the host had recorded."""
+
+    trunk: str
+    trains: Dict[str, TrainSeen]
+    pr_labels: Dict[int, List[str]]
+    pr_comments: Dict[int, List[str]]
+    issue_labels: Dict[int, List[str]]
+    issue_comments: Dict[int, List[str]]
+    call_count: int
+
+
+def ordinary_batches(*, commits: Dict[str, TrainCommit]) -> Dict[str, Dict[int, TrainCommit]]:
+    """The trains of `commits` by batch id, then by index, leaving out every batch a solo train is in."""
+    batches: Dict[str, Dict[int, TrainCommit]] = {}
+    for commit in commits.values():
+        batches.setdefault(commit.batch, {})[commit.index] = commit
+    return {batch: trains for batch, trains in batches.items() if not any(train.solo for train in trains.values())}
+
+
+def stack_chain(*, batches: Dict[str, Dict[int, TrainCommit]]) -> List[str]:
+    """The ids of `batches`, bottom-up by their `Steward-Base` chain: the bottom batch's base is the last train of no
+    other batch, each batch above is built on the last train of the one below; every batch is on that one chain."""
+    last = {batch: trains[max(trains)].sha for batch, trains in batches.items()}
+    base = {batch: trains[min(trains)].trailer(name=BASE_TRAILER_LITERAL) for batch, trains in batches.items()}
+    chain = [batch for batch in sorted(batches) if base[batch] not in last.values()]
+    assert len(chain) <= 1, f"more than one ordinary batch in flight starts a stack: {chain} (bases {base})"
+    while chain:
+        above = sorted(batch for batch in batches if base[batch] == last[chain[-1]])
+        assert len(above) <= 1, f"more than one ordinary batch is built on the last train of {chain[-1]}: {above}"
+        if not above or above[0] in chain:
+            break
+        chain += above
+    assert len(chain) == len(batches), f"an ordinary batch in flight is on no stack: {sorted(batches)}, chain {chain}"
+    return chain
+
+
 class World:
     """origin (bare) + a developer clone that makes PR branches + the CI clone the steward runs in, with the tracker
     `host_class` builds (`FakeHost`, or `MarkingHost` for the comment marker) and the steward's settings read from the
     `delivery` object of the world's `framework.json`: `retry_culprit_once` false, and `batches_in_flight` 1 while the
-    steward knows the key (issue #102), each unless `steward_settings` sets it."""
+    steward knows the key (issue #102), each unless `steward_settings` sets it. It reads the trains in flight by batch
+    (`batches`), the ordinary batches bottom-up by their `Steward-Base` chain (`stack`), and a snapshot of the trunk,
+    the trains and the tracker before a tick (`snapshot`)."""
 
     def __init__(
         self,
@@ -576,15 +669,65 @@ class World:
         return found[0]
 
     def batch_trains(self) -> Dict[int, str]:
-        """The trains of the ordinary batch in flight, by index (none: empty): every batch but the solo train's."""
-        solo = set(self.solo_branches())
-        ordinary = [trains for trains in self.batches().values() if not solo & set(trains.values())]
-        assert len(ordinary) <= 1, f"more than one ordinary batch is in flight: {ordinary}"
-        return ordinary[0] if ordinary else {}
+        """The trains of the ordinary batch in flight, by index (none: empty): every batch but the solo train's, read
+        from `stack` (issue #102), which holds one batch while one ordinary batch is in flight."""
+        stack = self.stack()
+        assert len(stack) <= 1, f"more than one ordinary batch is in flight: {stack}"
+        return stack[0] if stack else {}
+
+    def train_commits(self) -> Dict[str, TrainCommit]:
+        """Every train branch in flight on the origin, by branch, with its batch id, index, SHA and commit message,
+        read in one git call (issue #102)."""
+        out = git(self.origin, "for-each-ref", TRAIN_RECORD_FORMAT, TRAIN_REF_PREFIX)
+        found: Dict[str, TrainCommit] = {}
+        for record in out.split(sep=TRAIN_RECORD_SEPARATOR):
+            if not record.strip():
+                continue
+            branch, sha, message = record.lstrip(RECORD_LEADING_NEWLINE).split(sep=TRAIN_FIELD_SEPARATOR, maxsplit=2)
+            batch, index = batch_and_index(branch=branch)
+            found[branch] = TrainCommit(branch=branch, batch=batch, index=index, sha=sha, message=message)
+        return found
+
+    def stack(self) -> List[Dict[int, str]]:
+        """The ordinary batches in flight, bottom-up by their `Steward-Base` chain, each by train index to branch: the
+        test's own reading of the trailers, not `Steward._stack` (issue #102). The bottom batch is built on the trunk
+        (or on a trunk since moved), each batch above on the last train of the one below; none: empty."""
+        batches = ordinary_batches(commits=self.train_commits())
+        return [
+            {index: commit.branch for index, commit in sorted(batches[batch].items())}
+            for batch in stack_chain(batches=batches)
+        ]
 
     def set_train(self, branch: str, state: str) -> None:
         """The CI state the host reports for the train `branch`."""
         self.host.train_ci[branch] = state
+
+    def set_batch(self, trains: Dict[int, str], *states: str) -> None:
+        """The CI state the host reports for each train of one batch, `trains` by index: train k gets `states[k-1]`."""
+        for index, branch in trains.items():
+            self.host.train_ci[branch] = states[index - 1]
+
+    def snapshot(self) -> Snapshot:
+        """The trunk, each train in flight with its `Steward-Base` and the CI state the host reports for it, every
+        PR's labels and comments, every issue's labels and comments, and how many calls the host has recorded: read
+        before a tick, for P1 to P3 (issue #102)."""
+        trains = {
+            branch: TrainSeen(
+                commit=commit,
+                base=commit.trailer(name=BASE_TRAILER_LITERAL),
+                state=self.host.ci_state(branch=branch, sha=commit.sha)[0],
+            )
+            for branch, commit in self.train_commits().items()
+        }
+        return Snapshot(
+            trunk=self.main(),
+            trains=trains,
+            pr_labels={number: self.host.labels_of(number=number) for number in self.host.prs},
+            pr_comments={number: list(texts) for number, texts in self.host.pr_comments.items()},
+            issue_labels={number: list(issue.labels) for number, issue in self.host.issues.items()},
+            issue_comments={number: list(issue.comments) for number, issue in self.host.issues.items()},
+            call_count=len(self.host.calls),
+        )
 
     def tick(self, dry_run: bool = False) -> Any:
         report = ms.Report(dry_run=dry_run)
@@ -2023,6 +2166,567 @@ def test_a_batches_in_flight_below_one_is_refused(tmp_path: Path, form: str, val
     assert isinstance(refused, ms.ConfigError), f"{value!r} is not refused as a configuration error: {refused!r}"
     message = str(refused)
     assert KEY_BATCHES_IN_FLIGHT_LITERAL in message, f"the refusal of {value!r} does not name the key: {message}"
+
+
+#: The file each PR of a stacked row changes, PR n the n-th: the seed's four files, no two PRs sharing one.
+STACK_FILES = ("a.txt", "b.txt", "c.txt", "shared.txt")
+#: How a train's `Steward-PRs` trailer names a PR, and the separator between the PRs it names.
+PR_REFERENCE = "#{number}"
+PR_SEPARATOR = " "
+#: `World.pr` makes PR n reference the issue `ISSUE_OFFSET + n`, and the trunk branch on the origin.
+ISSUE_OFFSET = 100
+TRUNK_BRANCH = "main"
+#: The batch size the stacked rows set, beside `PARALLEL_TRAINS` and `RETRY_CULPRIT_ONCE`.
+BATCH_SIZE = "batch_size"
+#: A PR body that references its issue and depends on PR 1 (AC-1.7).
+DEPENDS_ON_ONE = "Refs #102\nDepends-on: #1"
+#: The text a trunk push outside the queue writes (AC-3.2).
+OUTSIDE_PUSH_TEXT = "the trunk moved outside the queue\n"
+#: `git merge-base --is-ancestor`'s exit codes: an ancestor, and not one; any other code is an error.
+IS_ANCESTOR = 0
+NOT_AN_ANCESTOR = 1
+
+
+def batch_listing(*numbers: int) -> List[str]:
+    """What the trains of a batch of the PRs `numbers`, in that order, list in their `Steward-PRs` trailers: train k
+    the first k of them."""
+    names = [PR_REFERENCE.format(number=number) for number in numbers]
+    return [PR_SEPARATOR.join(names[:count]) for count in range(1, len(names) + 1)]
+
+
+def stacked_world(
+    *, make_world: Callable[..., World], slots: int, settings: Optional[Dict[str, object]] = None
+) -> World:
+    """A world whose steward keeps up to `slots` ordinary batches in flight, with `settings` beside it; the key is
+    asserted to be a steward setting first (tasks.md Conventions)."""
+    require_batches_in_flight_setting()
+    return make_world(steward_settings={STEWARD_BATCHES_IN_FLIGHT: slots, **(settings or {})})
+
+
+def queue_prs(*, world: World, numbers: Sequence[int]) -> None:
+    """PRs `numbers`, queued in that order, PR n changing the n-th of `STACK_FILES`."""
+    for number in numbers:
+        world.pr(number=number, path=STACK_FILES[number - 1], text=f"change {number}\n")
+
+
+def on_the_trunk(*, world: World, sha: str) -> bool:
+    """The commit `sha` is the origin's trunk or an ancestor of it."""
+    done = subprocess.run(
+        args=["git", *IDENTITY, "merge-base", "--is-ancestor", sha, TRUNK_BRANCH],
+        cwd=str(world.origin),
+        env=ms.isolated_git_env(),
+        capture_output=True,
+        text=True,
+        check=False,
+        stdin=subprocess.DEVNULL,
+    )
+    assert done.returncode in (IS_ANCESTOR, NOT_AN_ANCESTOR), f"git merge-base --is-ancestor {sha}: {done.stderr}"
+    return done.returncode == IS_ANCESTOR
+
+
+def last_sha(*, world: World, trains: Dict[int, str]) -> str:
+    """The SHA of the last train of the batch `trains`, by index."""
+    return git(world.origin, "rev-parse", trains[max(trains)])
+
+
+def stack_prs(*, world: World) -> List[List[str]]:
+    """What each train of each batch of the stack lists, bottom-up, each batch in train order."""
+    return [listed_prs(world=world, branches=trains) for trains in world.stack()]
+
+
+def prs_listed(*, world: World, leaving_out: Sequence[str] = ()) -> Set[str]:
+    """Every PR (`#n`) a train in flight lists in its `Steward-PRs` trailer, the trains `leaving_out` left out."""
+    return {
+        number
+        for branch, commit in world.train_commits().items()
+        if branch not in leaving_out
+        for number in commit.trailer(name=STEWARD_PRS_TRAILER).split()
+    }
+
+
+def deploy_calls(*, world: World) -> List[Tuple[str, object]]:
+    """Every deploy the host was asked to start, in order."""
+    return [call for call in world.host.calls if call[0] == CALL_DEPLOY]
+
+
+def assert_stacked(*, world: World, stack: List[Dict[int, str]], trunk: str) -> None:
+    """Every train of the bottom batch of `stack` is built on `trunk`, and every train of each batch above on the last
+    train of the batch below it (AC-1.3, AC-1.4)."""
+    base = trunk
+    for position, trains in enumerate(stack):
+        for branch in trains.values():
+            found = world.trailer(branch=branch, name=BASE_TRAILER_LITERAL)
+            assert found == base, f"{branch}, in batch {position + 1} of the stack, is built on {found}, not {base}"
+        base = last_sha(world=world, trains=trains)
+
+
+def green_prefix(*, trains: Sequence[TrainSeen]) -> List[TrainSeen]:
+    """The trains of one batch, in index order, up to the first whose CI state was not `success`."""
+    green: List[TrainSeen] = []
+    for seen in trains:
+        if seen.state != CI_SUCCESS:
+            break
+        green.append(seen)
+    return green
+
+
+def admitted_landings(*, before: Snapshot) -> Set[str]:
+    """The commits P1 admits as the trunk after the tick `before` was read for: a train in flight before it whose CI
+    state was `success`, as was every lower train of its batch, built on the trunk before the tick or on the last train
+    of a batch that landed in full in it (every train of it `success`, and itself built on an admitted base)."""
+    batches: Dict[str, List[TrainSeen]] = {}
+    for seen in sorted(before.trains.values(), key=lambda train: train.commit.index):
+        batches.setdefault(seen.commit.batch, []).append(seen)
+    bases = {before.trunk}
+    landings: Set[str] = set()
+    while True:
+        grown = set(bases)
+        for trains in batches.values():
+            if trains[0].base not in bases:
+                continue
+            green = green_prefix(trains=trains)
+            landings |= {seen.commit.sha for seen in green}
+            if len(green) == len(trains):
+                grown.add(trains[-1].commit.sha)
+        if grown == bases:
+            return landings
+        bases = grown
+
+
+def assert_tested_landing(*, world: World, before: Snapshot) -> None:
+    """P1 (I1, I2; AC-2.4, UB-1): after the tick `before` was read for, the trunk is the trunk before it, or a
+    fast-forward of it to the commit of a train in flight before it whose CI state was `success`, as was every lower
+    train of its batch, and whose `Steward-Base` was the trunk before the tick or the last train of a batch that
+    landed in full in that tick."""
+    after = world.main()
+    if after == before.trunk:
+        return
+    assert on_the_trunk(world=world, sha=before.trunk), f"the trunk {after} is no fast-forward of {before.trunk}"
+    admitted = admitted_landings(before=before)
+    seen = sorted((train.commit.branch, train.commit.sha, train.base, train.state) for train in before.trains.values())
+    assert after in admitted, (
+        f"the trunk moved to {after}, a commit CI did not test exactly on a landable base: P1 admits only "
+        f"{sorted(admitted)}; the trains before the tick (branch, SHA, base, CI state): {seen}"
+    )
+
+
+def assert_unjudged(*, world: World, before: Snapshot, numbers: Sequence[int]) -> None:
+    """P2 (I4; AC-2.3, AC-3.3): no PR of `numbers`, of a batch that waited or was abandoned in the tick `before` was
+    read for, gained a label or a comment (a culprit mark included), nor did its issue, and the host was asked for no
+    removal of the queue label from it."""
+    since = world.host.calls[before.call_count :]
+    for number in numbers:
+        gained = sorted(set(world.host.labels_of(number=number)) - set(before.pr_labels[number]))
+        assert not gained, f"PR #{number} gained {gained} in a tick that judged none of its trains"
+        said = world.host.pr_comments[number][len(before.pr_comments[number]) :]
+        assert not said, f"PR #{number} gained comments in a tick that judged none of its trains: {said}"
+        removal = (CALL_REMOVE_LABEL, (number, QUEUE_LABEL))
+        assert removal not in since, f"the tick removed {QUEUE_LABEL} from PR #{number}: {since}"
+        issue = world.host.issues[ISSUE_OFFSET + number]
+        gained = sorted(set(issue.labels) - set(before.issue_labels[issue.number]))
+        assert not gained, f"issue #{issue.number} of PR #{number} gained {gained}"
+        said = issue.comments[len(before.issue_comments[issue.number]) :]
+        assert not said, f"issue #{issue.number} of PR #{number} gained comments: {said}"
+
+
+def assert_held(*, world: World, before: Snapshot) -> None:
+    """P3 (I5; AC-2.5): the tick `before` was read for built no train and dispatched no deploy."""
+    built = sorted(set(world.train_commits()) - set(before.trains))
+    assert not built, f"a tick that left a landing's records incomplete built trains: {built}"
+    deploys = [call for call in world.host.calls[before.call_count :] if call[0] == CALL_DEPLOY]
+    assert not deploys, f"a tick that left a landing's records incomplete dispatched a deploy: {deploys}"
+
+
+def checked_tick(*, world: World) -> Snapshot:
+    """One tick of a stacked row, P1 asserted after it; answers the snapshot read before it."""
+    before = world.snapshot()
+    world.tick()
+    assert_tested_landing(world=world, before=before)
+    return before
+
+
+#: AC-1.3's two ways to a batch of one PR: `batch_size` 1, and `parallel_trains` false (UB-7).
+ONE_PR_PER_BATCH = [
+    pytest.param({BATCH_SIZE: 1}, id="batch-size-1"),
+    pytest.param({PARALLEL_TRAINS: False}, id="parallel-trains-false"),
+]
+
+
+@pytest.mark.parametrize(argnames="one_pr", argvalues=ONE_PR_PER_BATCH)
+def test_a_tick_fills_every_free_slot_with_a_stacked_batch(
+    make_world: Callable[..., World], one_pr: Dict[str, object]
+) -> None:
+    """Setting 2, PRs 1, 2 and 3 on their own files, one PR a batch: one tick builds two batches, the lower listing #1
+    on the trunk, the upper #2 on the lower train's SHA, their ids distinct; PR 3 is in no train and keeps the queue
+    label (AC-1.3, AC-1.4, UB-5, UB-7)."""
+    world = stacked_world(make_world=make_world, slots=2, settings=one_pr)
+    queue_prs(world=world, numbers=(1, 2, 3))
+    trunk = world.main()
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the tick did not fill both slots"
+    lower, upper = world.stack()
+    assert_stacked(world=world, stack=[lower, upper], trunk=trunk)
+    ids = {batch_and_index(branch=trains[min(trains)])[0] for trains in (lower, upper)}
+    assert len(ids) == 2, f"the two batches share an id: {ids}"
+    assert PR_REFERENCE.format(number=3) not in prs_listed(world=world), "PR #3 is in a train past the free slots"
+    assert QUEUE_LABEL in world.host.labels_of(number=3), "PR #3 left the queue"
+
+
+def _a_pr_in_a_stacked_batch(*, make_world: Callable[..., World]) -> None:
+    """Setting 2: PRs 1 and 2 make one batch and no second; PR 3, enqueued while the batch is pending, is stacked
+    alone on it by the next tick."""
+    world = stacked_world(make_world=make_world, slots=2)
+    queue_prs(world=world, numbers=(1, 2))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2)], "a PR in flight was planned into a second batch"
+    lower = world.stack()[0]
+    queue_prs(world=world, numbers=(3,))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2), batch_listing(3)], "PR #3 was not stacked alone"
+    assert world.stack()[0] == lower, "the batch in flight changed"
+
+
+def _a_pr_in_the_solo_train(*, make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1: PRs 1 and 2 on their retry, PR 3 plain make PR 1's solo train and a batch of PR 3;
+    with the retried label then removed from PR 1, the next tick, all pending, builds no second solo train, lists PR 1
+    in no train but its solo train, and PR 2 stays on its retry in no train."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1})
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.pr(number=2, path="b.txt", text="b changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.pr(number=3, path="c.txt", text="c changed\n")
+    checked_tick(world=world)
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == batch_listing(1)[0], "the solo train is not PR 1's"
+    stack = world.stack()
+    assert stack_prs(world=world) == [batch_listing(3)], "the batch beside the solo train is not PR 3's alone"
+    world.host.pr_remove_label(number=1, label=RETRIED_LABEL)
+    checked_tick(world=world)
+    assert world.stack() == stack, "a batch was planned while every PR was in flight or on its retry"
+    assert world.solo_branches() == [solo], "a second solo train was built"
+    one, two = PR_REFERENCE.format(number=1), PR_REFERENCE.format(number=2)
+    assert one not in prs_listed(world=world, leaving_out=[solo]), "PR #1 is in a train beside its solo train"
+    assert two not in prs_listed(world=world), "PR #2, on its retry beside a solo train, is in a train"
+    assert on_its_retry(world=world, number=2), f"PR #2 left its retry: {world.host.labels_of(number=2)}"
+
+
+IN_FLIGHT_CASES = [
+    pytest.param(_a_pr_in_a_stacked_batch, id="in-the-batch"),
+    pytest.param(_a_pr_in_the_solo_train, id="in-the-solo-train"),
+]
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=IN_FLIGHT_CASES)
+def test_a_pr_in_flight_is_not_planned_again(make_world: Callable[..., World], case: Callable[..., None]) -> None:
+    """`plan` leaves out every PR a train in flight lists, of an ordinary batch or of the solo train (AC-1.5), and a
+    solo train takes no slot above setting 1 (AC-4.2)."""
+    case(make_world=make_world)
+
+
+def test_a_pr_overlapping_the_stack_waits(make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1: PRs 1 and 2 change `shared.txt`, PR 3 `b.txt`: the lower batch is #1, the upper #3;
+    PR 2 keeps the queue label, gains no label and is in no train (AC-1.6)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1})
+    world.pr(number=1, path="shared.txt", text="line one changed\nline 2\nline 3\n")
+    world.pr(number=2, path="shared.txt", text="line 1\nline 2\nline three changed\n")
+    world.pr(number=3, path="b.txt", text="b changed\n")
+    before = checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(3)], "the PR overlapping the stack was stacked"
+    labels = world.host.labels_of(number=2)
+    assert QUEUE_LABEL in labels and labels == before.pr_labels[2], f"the deferred PR #2's labels changed: {labels}"
+    assert PR_REFERENCE.format(number=2) not in prs_listed(world=world), "the deferred PR #2 is in a train"
+
+
+def _a_dependency_in_a_lower_batch(*, make_world: Callable[..., World]) -> None:
+    """PR 2 depends on PR 1, in the batch below: it is stacked on PR 1's batch."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1})
+    world.pr(number=1, path="a.txt", text="a changed\n")
+    world.pr(number=2, path="b.txt", text="b changed\n", body=DEPENDS_ON_ONE)
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the dependent PR was not stacked"
+
+
+def _a_dependency_in_the_solo_train(*, make_world: Callable[..., World]) -> None:
+    """PR 2 depends on PR 1, in the solo train, which is never a base: PR 2 waits in no train."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1})
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    world.pr(number=2, path="b.txt", text="b changed\n", body=DEPENDS_ON_ONE)
+    before = checked_tick(world=world)
+    assert stack_prs(world=world) == [], "a PR depending on the solo train's PR was built"
+    assert world.trailer(branch=world.solo_branch(), name=STEWARD_PRS_TRAILER) == batch_listing(1)[0]
+    assert PR_REFERENCE.format(number=2) not in prs_listed(world=world), "the waiting PR #2 is in a train"
+    labels = world.host.labels_of(number=2)
+    assert QUEUE_LABEL in labels and labels == before.pr_labels[2], f"the waiting PR #2's labels changed: {labels}"
+
+
+DEPENDENCY_CASES = [
+    pytest.param(_a_dependency_in_a_lower_batch, id="in-the-stack"),
+    pytest.param(_a_dependency_in_the_solo_train, id="in-the-solo-train"),
+]
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=DEPENDENCY_CASES)
+def test_a_dependency_in_the_stack_counts_as_ahead(make_world: Callable[..., World], case: Callable[..., None]) -> None:
+    """Setting 2, `batch_size` 1: a `Depends-on` naming a PR of the stack counts as a PR ahead; one naming the PR of
+    the solo train does not (AC-1.7)."""
+    case(make_world=make_world)
+
+
+@MADE_ON_BOTH_HOSTS
+def test_two_stacked_batches_land_in_one_tick(make_world: Callable[..., World]) -> None:
+    """The lower batch #1 and the upper #2 both green, one tick: the trunk is the upper train; PR 1's landing line
+    names the lower train's SHA and PR 2's the upper's; both issues carry it and `awaiting-verification`; the host is
+    asked for exactly one deploy, of the upper SHA; no train is left (AC-2.1, AC-2.2, AC-2.6, AC-5.1)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1})
+    queue_prs(world=world, numbers=(1, 2))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    shas = {1: last_sha(world=world, trains=lower), 2: last_sha(world=world, trains=upper)}
+    world.set_batch(lower, CI_SUCCESS)
+    world.set_batch(upper, CI_SUCCESS)
+    checked_tick(world=world)
+    assert world.main() == shas[2], "the trunk is not the upper batch's train"
+    for number, sha in shas.items():
+        line = LANDED_LINE.format(sha=sha)
+        assert any(line in text for text in world.host.pr_comments[number]), f"PR #{number} does not say {line!r}"
+        issue = world.host.issues[ISSUE_OFFSET + number]
+        assert any(line in text for text in issue.comments), f"issue #{issue.number} does not say {line!r}"
+        assert AWAITING_LABEL in issue.labels, f"issue #{issue.number} is not handed to the watcher"
+    assert deploy_calls(world=world) == [(CALL_DEPLOY, shas[2])], "not one deploy, of the upper train"
+    assert world.batches() == {}, "a train is left in flight"
+
+
+#: The upper batch's CI state in AC-2.3's row, and how many times its CI is started by then: once at the build, and
+#: once more for a run still missing past the dispatch grace.
+UPPER_WAITS_CASES = [
+    pytest.param(CI_SUCCESS, 1, id="green"),
+    pytest.param(CI_FAILURE, 1, id="red"),
+    pytest.param(CI_MISSING, 2, id="missing"),
+]
+
+
+@pytest.mark.parametrize(argnames=("upper_state", "starts"), argvalues=UPPER_WAITS_CASES)
+def test_a_stacked_batch_waits_for_the_batch_below(
+    make_world: Callable[..., World], upper_state: str, starts: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """While the batch below it is in flight (its train 1 red, its train 2 pending), a stacked batch is neither judged
+    nor abandoned, whatever its CI state: the trunk and both batches stay, no PR is touched (P2), and a run still
+    missing past the dispatch grace is dispatched again (AC-2.3). The clock is past one dispatch grace and, moving a
+    second a reading, short of two."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 2})
+    queue_prs(world=world, numbers=(1, 2, 3))
+    trunk = world.main()
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2), batch_listing(3)], "the tick did not stack two batches"
+    stack = world.stack()
+    lower, upper = stack
+    world.set_batch(lower, CI_FAILURE, CI_PENDING)
+    world.set_batch(upper, upper_state)
+    grace = float(world.settings.steward[DISPATCH_GRACE_MINUTES])
+    clock = SteppingClock(start=ms.utcnow() + dt.timedelta(minutes=GRACE_FRACTION * grace))
+    monkeypatch.setattr(target=ms, name="utcnow", value=clock)
+    before = checked_tick(world=world)
+    headroom = (2 - GRACE_FRACTION) * grace * SECONDS_PER_MINUTE
+    assert clock.readings < headroom, f"the clock passed twice the dispatch grace: {clock.readings} readings"
+    assert world.main() == trunk, "the trunk moved while the batch below the stacked one ran"
+    assert world.stack() == stack, "a batch was judged or abandoned while the batch below it ran"
+    assert_unjudged(world=world, before=before, numbers=(1, 2, 3))
+    assert world.host.calls.count((CALL_CI, upper[1])) == starts, f"the upper train's CI starts: {world.host.calls}"
+
+
+def test_an_incomplete_landing_holds_the_stack(make_world: Callable[..., World]) -> None:
+    """Both batches green, PR 3 queued, PR 4's solo train green beside the lower batch, the issue's landing line
+    failing once: the trunk is the lower train, the upper batch, the solo train and PR 4's retry stay, PR 3 is in no
+    train and no deploy is started (P3); the next tick writes each landing line once, lands the upper train, starts
+    one deploy, of it, and plans PR 3 (AC-2.5, UB-4)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1})
+    queue_prs(world=world, numbers=(1, 2, 3))
+    world.pr(number=4, path=STACK_FILES[3], text="change 4\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == batch_listing(4)[0], "the solo train is not PR 4's"
+    shas = {1: last_sha(world=world, trains=lower), 2: last_sha(world=world, trains=upper)}
+    world.set_batch(lower, CI_SUCCESS)
+    world.set_batch(upper, CI_SUCCESS)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.host.fail_once[FAIL_ISSUE_COMMENT] = 1
+    before = checked_tick(world=world)
+    assert world.main() == shas[1], "the trunk is not the lower batch's train"
+    in_flight = set(world.train_commits())
+    assert set(upper.values()) <= in_flight, "the upper batch was dropped while the landing below it is incomplete"
+    assert solo in in_flight and RETRIED_LABEL in world.host.labels_of(number=4), "PR 4's solo retry did not stay"
+    assert PR_REFERENCE.format(number=3) not in prs_listed(world=world), "PR #3 was planned"
+    assert_held(world=world, before=before)
+    checked_tick(world=world)
+    for number, sha in shas.items():
+        line = LANDED_LINE.format(sha=sha)
+        issue = world.host.issues[ISSUE_OFFSET + number]
+        assert sum(line in text for text in issue.comments) == 1, f"issue #{issue.number}: {issue.comments}"
+        said = world.host.pr_comments[number]
+        assert sum(LANDED_PREFIX in text for text in said) == 1, f"PR #{number}'s landing lines: {said}"
+    assert world.main() == shas[2], "the trunk is not the upper batch's train"
+    assert deploy_calls(world=world) == [(CALL_DEPLOY, shas[2])], "not one deploy, of the upper train"
+    assert PR_REFERENCE.format(number=3) in prs_listed(world=world), "PR #3 was not planned"
+
+
+def _red_second_train(*, world: World, lower: Dict[int, str]) -> None:
+    """The lower batch's train 2 red."""
+    world.set_batch(lower, CI_SUCCESS, CI_FAILURE)
+
+
+def _second_pr_dequeued(*, world: World, lower: Dict[int, str]) -> None:
+    """The lower batch green, its PR 2 dequeued while its train ran."""
+    world.set_batch(lower, CI_SUCCESS, CI_SUCCESS)
+    _take_it_out_of_the_queue(host=world.host, number=2)
+
+
+def _the_red_pr_left_the_queue(*, world: World, before: Snapshot) -> None:
+    """PR 2, the culprit, carries `queue-failed` and no queue label."""
+    assert dropped(world=world, number=2), f"the red PR #2 did not leave the queue: {world.host.labels_of(number=2)}"
+
+
+def _the_dequeued_pr_is_untouched(*, world: World, before: Snapshot) -> None:
+    """PR 2, dequeued, gained no label or comment, nor did its issue."""
+    assert_unjudged(world=world, before=before, numbers=(2,))
+
+
+#: AC-3.1's partial landings of the lower batch, and what each leaves on its PR 2.
+PARTIAL_LANDINGS = [
+    pytest.param(_red_second_train, _the_red_pr_left_the_queue, id="train-2-red"),
+    pytest.param(_second_pr_dequeued, _the_dequeued_pr_is_untouched, id="pr-2-dequeued"),
+]
+
+
+@MADE_ON_BOTH_HOSTS
+@pytest.mark.parametrize(argnames=("partial", "second_pr"), argvalues=PARTIAL_LANDINGS)
+def test_a_partial_landing_rebuilds_the_stacked_batch(
+    make_world: Callable[..., World], partial: Callable[..., None], second_pr: Callable[..., None]
+) -> None:
+    """`batch_size` 2: the lower batch #1, #1 #2 lands only its train 1 (its train 2 red, or PR 2 dequeued), the upper
+    #3, #3 #4 green: one tick puts the trunk at the lower's train 1; PRs 3 and 4 are untouched (P2) and keep the queue
+    label; no upper train is on the trunk; the same tick builds #3, #3 #4 on the new trunk (AC-3.1, AC-3.3, AC-3.4,
+    AC-5.2)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 2})
+    queue_prs(world=world, numbers=(1, 2, 3, 4))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2), batch_listing(3, 4)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    first = git(world.origin, "rev-parse", lower[1])
+    upper_shas = [git(world.origin, "rev-parse", branch) for branch in upper.values()]
+    world.set_batch(upper, CI_SUCCESS, CI_SUCCESS)
+    partial(world=world, lower=lower)
+    before = checked_tick(world=world)
+    assert world.main() == first, "the trunk is not the lower batch's train 1"
+    second_pr(world=world, before=before)
+    assert_unjudged(world=world, before=before, numbers=(3, 4))
+    for number in (3, 4):
+        assert QUEUE_LABEL in world.host.labels_of(number=number), f"PR #{number} left the queue"
+    landed = [sha for sha in upper_shas if on_the_trunk(world=world, sha=sha)]
+    assert not landed, f"a train of the batch on the partly landed one is on the trunk: {landed}"
+    assert stack_prs(world=world) == [batch_listing(3, 4)], "the same tick did not build PRs 3 and 4 again"
+    assert_stacked(world=world, stack=world.stack(), trunk=world.main())
+
+
+def _lowest_red(*, world: World, stack: List[Dict[int, str]]) -> None:
+    """The lowest batch red as well."""
+    world.set_batch(stack[0], CI_FAILURE)
+
+
+def _trunk_moved(*, world: World, stack: List[Dict[int, str]]) -> None:
+    """The lowest batch green, and the trunk moved outside the queue."""
+    world.set_batch(stack[0], CI_SUCCESS)
+    world.push_main(path=STACK_FILES[3], text=OUTSIDE_PUSH_TEXT)
+
+
+#: AC-3.2's cases: how the lowest batch lands nothing, the PRs left unjudged, and the stack the same tick builds.
+NOTHING_LANDS_BELOW = [
+    pytest.param(_lowest_red, (2, 3), [batch_listing(2), batch_listing(3)], id="lowest-red"),
+    pytest.param(_trunk_moved, (1, 2, 3), [batch_listing(1), batch_listing(2), batch_listing(3)], id="trunk-moved"),
+]
+
+
+@pytest.mark.parametrize(argnames=("below", "unjudged", "rebuilt"), argvalues=NOTHING_LANDS_BELOW)
+def test_a_batch_below_that_lands_nothing_abandons_the_stack(
+    make_world: Callable[..., World], below: Callable[..., None], unjudged: Tuple[int, ...], rebuilt: List[List[str]]
+) -> None:
+    """Setting 3, `batch_size` 1, three stacked batches of PRs 1, 2 and 3, the upper two red: when the lowest is red,
+    PRs 2 and 3 are untouched (P2) and the same tick builds #2 on the trunk and stacks #3 on it; when the trunk moved,
+    PRs 1, 2 and 3 are untouched and the same tick builds #1 on the moved trunk, #2 on it and #3 on that (AC-3.1,
+    AC-3.2, AC-3.3)."""
+    world = stacked_world(make_world=make_world, slots=3, settings={BATCH_SIZE: 1})
+    queue_prs(world=world, numbers=(1, 2, 3))
+    checked_tick(world=world)
+    expected = [batch_listing(1), batch_listing(2), batch_listing(3)]
+    assert stack_prs(world=world) == expected, "the tick did not stack three batches"
+    stack = world.stack()
+    abandoned = set(world.train_commits())
+    world.set_batch(stack[1], CI_FAILURE)
+    world.set_batch(stack[2], CI_FAILURE)
+    below(world=world, stack=stack)
+    before = checked_tick(world=world)
+    assert_unjudged(world=world, before=before, numbers=unjudged)
+    left = sorted(abandoned & set(world.train_commits()))
+    assert not left, f"a train of a batch that landed nothing, or of one on it, is still in flight: {left}"
+    assert stack_prs(world=world) == rebuilt, "the same tick did not build the abandoned PRs again"
+    assert_stacked(world=world, stack=world.stack(), trunk=world.main())
+
+
+#: AC-4.2's settings and what a tick beside a pending lone solo train builds: no batch at 1, a batch of PR 2 at 2.
+SOLO_SLOT_CASES = [
+    pytest.param(1, [], id="setting-1"),
+    pytest.param(2, [batch_listing(2)], id="setting-2"),
+]
+
+
+@pytest.mark.parametrize(argnames=("slots", "beside"), argvalues=SOLO_SLOT_CASES)
+def test_a_solo_holds_the_slot_only_at_one(
+    make_world: Callable[..., World], slots: int, beside: List[List[str]]
+) -> None:
+    """PR 1 on its retry alone makes a lone solo train; PR 2 enqueued, the next tick, with the solo train pending,
+    builds no batch at setting 1 and a batch of #2 on the trunk at setting 2, and no second solo train (AC-4.2)."""
+    world = stacked_world(make_world=make_world, slots=slots)
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    checked_tick(world=world)
+    solo = world.solo_branch()
+    assert world.stack() == [], "a batch was built beside the lone solo train"
+    world.set_train(branch=solo, state=CI_PENDING)
+    world.pr(number=2, path="b.txt", text="b changed\n")
+    checked_tick(world=world)
+    assert stack_prs(world=world) == beside, f"at setting {slots} the tick beside the pending solo train: {beside}"
+    assert_stacked(world=world, stack=world.stack(), trunk=world.main())
+    assert world.solo_branches() == [solo], "a second solo train was built"
+
+
+def test_a_solo_train_waits_only_for_the_batch_on_its_base(make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1, `retry_culprit_once` true: PR 1 on its retry, PRs 2 and 3 make a solo train of PR 1,
+    the lower #2 and the upper #3; the lower and the solo train green, the upper pending: one tick lands the lower,
+    ends PR 1's retry (one solo-passed comment, the queue label kept, the retried label gone, no solo train) and keeps
+    the upper (AC-4.3)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1, RETRY_CULPRIT_ONCE: True})
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    queue_prs(world=world, numbers=(2, 3))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(2), batch_listing(3)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == batch_listing(1)[0], "the solo train is not PR 1's"
+    landed = last_sha(world=world, trains=lower)
+    solo_sha = git(world.origin, "rev-parse", solo)
+    world.set_batch(lower, CI_SUCCESS)
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.set_batch(upper, CI_PENDING)
+    checked_tick(world=world)
+    assert world.main() == landed, "the trunk is not the lower batch's train"
+    mark = SOLO_PASSED_MARK_LITERAL.format(sha=solo_sha)
+    passed = [text for text in world.host.pr_comments[1] if mark in text]
+    assert len(passed) == 1 and SOLO_PASSED_PHRASE in passed[0], f"no single solo-passed comment: {passed}"
+    labels = world.host.labels_of(number=1)
+    assert QUEUE_LABEL in labels and RETRIED_LABEL not in labels, f"PR 1's retry did not end: {labels}"
+    assert world.solo_branches() == [], "the passed solo train is still in flight"
+    stack = world.stack()
+    assert stack and stack[0] == upper, f"the upper batch was not kept at the bottom of the stack: {stack}"
 
 
 # -------------------------------------------------------------------------------------------- the watcher
