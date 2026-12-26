@@ -2708,6 +2708,28 @@ credential.
   `--max-budget-usd` bound the first run, but `--max-budget-usd` is a client-side estimate. The hard bound is the
   concurrent-build limit (step 6); a budget action (step 8) stops spend only hours after a threshold.
 
+**The account (operator's answer, 2026-12-26).** The runner goes into the `dev` entry of `config/aws_accounts.json`:
+account 000121429557, CLI profile `bestehorn-learning`, region eu-central-1. The operator's words: "This account and CLI
+profile should be used to run the CodeBuild pieces". That replaces step 1's candidate. Reads through that profile on
+2026-12-26:
+
+- `codebuild list-source-credentials` and `codebuild list-projects` in eu-central-1 both return empty lists. The region
+  can therefore take the GitHub credential as its default (step 1).
+- `bedrock list-inference-profiles` lists `eu.anthropic.claude-opus-5-5` and
+  `eu.anthropic.claude-sonnet-4-5-20250929-v1:0` as ACTIVE, and an eu-* region gives Claude Code the `eu.` prefix.
+  Each profile routes to the foundation model in eu-central-1, eu-west-1, eu-west-3, eu-north-1, eu-south-1 and
+  eu-south-2. The policy's `arn:aws:bedrock:*::foundation-model/anthropic.*` covers all six.
+- `bedrock get-foundation-model-availability` for `anthropic.claude-opus-5-5` and
+  `anthropic.claude-sonnet-4-5-20250929-v1:0` answers AUTHORIZED, with entitlement and agreement AVAILABLE. Step 2 is
+  met for both default models.
+- `iam get-role --role-name sff-codebuild-runner-role` answers NoSuchEntity: steps 5 and 6 are still to do.
+
+What remains, in order: step 3, the account owner's acceptance. Step 4, the token, which only the operator creates and
+stores (CodeBuild console of eu-central-1, default source credential for GitHub). Step 5, with 000121429557 and
+eu-central-1 in place of `<account-id>` and `<region>` in both policies. Step 6, after step 4, because CodeBuild
+creates the webhook with the stored credential. Steps 7 and 8. Steps 5 and 6 take no secret and can be made with the
+profile. X1's workflow then sets `AWS_REGION=eu-central-1` in its settings file.
+
 **The routes not taken.**
 
 - The gateway's own mechanism: an IAM user with an access key in a repository secret, written to a named profile with

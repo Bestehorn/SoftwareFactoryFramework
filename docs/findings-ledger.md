@@ -33,20 +33,6 @@ deleted from git; what changes is what a session loads.
 | 2026-11-11 | gitlab_api agent-foundations | flow trigger and restart declared; call refuses both | issue-15 DL-002 | closes the flow part of the issue-38 DL-005 row | enforced src/payload/test/test_gitlab_api_agent_foundations.py |
 | 2026-11-11 | gitlab_api dedicated | archive imports and import-relation declared, call refuses each | issue-15 DL-002 | closes the imports of the issue-38 DL-005 row | enforced src/payload/test/test_gitlab_api_gitlab_dedicated.py |
 | 2026-11-11 | gitlab_api package | PUT projects/:id/ (container registry visibility) declared; call refuses it | issue-15 DL-002 | closes the issue-43 DL-006 row | enforced src/payload/test/test_gitlab_api_package.py |
-| 2026-11-12 | forge provision | failed wrapper load before provision's try leaves an empty temp dir | test/forge/ephemeral.py provision; #10 task 4.5 | not observed; reaper clears it | open |
-| 2026-11-12 | forge S4 scope | merge steward and delivery CI not yet tested against a real forge (S4 names them) | #10 design.md Residuals | outside #10's ask | open |
-| 2026-11-12 | forge origin guard | the marker guard judges the repository name only, not the owner | #10 requirements.md Residuals | the token reaches only the test org | open |
-| 2026-11-12 | ci.yml report job | report uses if: always(); GitHub advises !cancelled() for a job that checks out | #10 review best-practice iteration-01 C1 | pre-existing, workflow-wide | open |
-| 2026-11-12 | ci.yml action pins | checkout@v4 and setup-python@v5 declare the deprecated Node 20 runtime | #10 review best-practice iteration-01 C2 | workflow-wide; runners still run them | open |
-| 2026-11-12 | forge CI secret | no protected deployment environment gates SFF_TEST_TOKEN | #10 review security iteration-01 | same-repo authors are trusted; outside the ask | open |
-| 2026-11-12 | github wrapper origin | without the marker an owner holding @ is still accepted | #10 review security iteration-01 | pre-existing; UB-3 keeps it | open |
-| 2026-11-12 | github wrapper 403 | a 403 refusal does not print X-Accepted-GitHub-Permissions | #10 review devops iteration-01 | enhancement; GitHub's message suffices | open |
-| 2026-11-12 | forge token expiry | an expired test token fails every forge job until secret and file are renewed | #10 review devops iteration-01 | operator duty; docs/forge-suite.md | open |
-| 2026-11-12 | forge local interrupt | an interrupted local run leaves its workspace with the clone's token copy in temp | #10 design.md Residuals | reap_agent_temp --scoped-temp --apply clears it | open |
-| 2026-11-12 | forge CI credential | write_test_credential writes the CI file with the default mode | #10 review security verify-01 C1 | hosted runners are single-use VMs | open |
-| 2026-11-12 | forge create answer | a create exiting 0 with an unreadable answer keeps created None; repo left for the sweep | #10 review spec-review verify-01 C1 | not observed | open |
-| 2026-11-12 | forge checks family | the checks family is named, not called: fine-grained tokens cannot call the Checks API | #10 design.md D6 | token-kind limit | open |
-| 2026-11-13 | forge local credential | the main checkout has no credentials/github-sff-testing-pat.txt; only local forge runs need it | #10 comment 6834467302 | operator machine setup; docs/forge-suite.md | open |
 | 2026-11-22 | forge-gitlab rate limit | gitlab.com's proposed Free per-user limit (git included) is not in effect; runs of one service account would share it | issue-11 review devops iter-01 C4 | not yet in effect | open |
 | 2026-11-22 | forge-gitlab git helper | reused SubprocessGitRunner resets helpers only for authenticated commands; an unauthenticated remote one asks the user's helper | issue-11 security iter-01 C3 | no such command | open |
 | 2026-11-22 | forge-gitlab confinement | the layout rule confines create-a-project and delete-a-project only; create-a-project-for-a-user would pass it | issue-11 task 3.2 report; design D6 | D6 calls no such record | open |
@@ -102,3 +88,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | github wrapper 5xx | transport retries rate limits only; a 502 on merge-pr failed the PR round trip | CI run 51616354579 forge, forge_subcommands | one observation; retrying a merge PUT is a design choice | open |
 | 2026-12-24 | gitlab ephemeral project | API read by path answered 404 just after create; provision waits only for git | CI run 51616354579 forge-gitlab forge_ci_search | one observation; a readiness wait needs a forge to prove | open |
 | 2026-12-21 | git-push.md, Rung 0, PM dedupe | name ci runs --sha and issue search | STEP_F_GIT_PUSH, RUNG_0_LADDER, PM_DEDUPE rows | closes the 2026-12-19 #85 Residuals row | enforced test/test_wrapper_verb_instructions.py |
+| 2026-12-26 | update paths gate | no gate keeps issue work out of framework files off a framework-update-* branch | #95 operator answer 2026-12-26 | deferred to installer work: needs a framework-file list | open |
