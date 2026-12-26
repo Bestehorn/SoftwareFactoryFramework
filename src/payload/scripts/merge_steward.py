@@ -235,6 +235,9 @@ TRAILER_RE = re.compile(r"^(Steward-[A-Za-z]+):\s*(.*)$", re.MULTILINE)
 #: The trailer of a solo train's commit, `Steward-Solo: #<n>`: the train of one PR on its retry, built alone on the
 #: trunk beside the batch (issue #100 design D4). Letters only after `Steward-`, so `TRAILER_RE` reads it.
 TRAILER_SOLO = "Steward-Solo"
+#: The member of a `status --json` train entry naming the base its batch is built on, its `Steward-Base`: the trunk,
+#: or the last train of the batch below it in the stack (issue #102 design D11).
+STATUS_FIELD_BASE = "base"
 TRAIN_REF_RE = re.compile(r"^refs/heads/(?P<branch>.+-(?P<batch>\d{14}[0-9a-f]{0,12})-(?P<index>\d+))$")
 
 
@@ -2182,9 +2185,8 @@ class Steward:
         if not flight.settled:
             return EXIT_OK  # the next tick completes the landing before anything else
         trunk = self.fetch()
-        slots = self.s.batches_in_flight
         first = True
-        while len(flight.stack) + (1 if flight.solo and slots == 1 else 0) < slots:
+        while self._free_slot(flight=flight):
             base = flight.stack[-1][-1].sha if flight.stack else trunk
             built = self.plan(trunk=trunk, base=base, flight=flight, solo_allowed=first and not flight.solo)
             first = False
@@ -2194,6 +2196,13 @@ class Steward:
                 break
             flight.stack.append(ordinary)
         return EXIT_OK
+
+    def _free_slot(self, *, flight: Flight) -> bool:
+        """Whether the stack has a free slot (issue #102 design D3): fewer ordinary batches in flight than
+        `batches_in_flight`, a solo train in flight holding the one slot at 1. The fill of `tick` and `_landing_due`
+        count it alike."""
+        slots = self.s.batches_in_flight
+        return len(flight.stack) + (1 if flight.solo and slots == 1 else 0) < slots
 
     # -- verdict --------------------------------------------------------------------------------------
     def verdict(self, sha: str, conclusion: str, run_url: str, environment: str) -> int:  # noqa: C901 — per-issue outcomes
@@ -2442,21 +2451,35 @@ class Steward:
         return None
 
     def _landing_due(self, number: int) -> bool:
-        """True when a tick has a landing decision to take for this PR: every train of its batch has finished CI —
-        for a PR in a solo train, that train and every train of the ordinary batch beside it, which a tick judges
-        first (design D9) —, or the PR is queued and no batch at all is in flight."""
+        """True when a tick has a decision to take for this PR (issue #102 design D10), read from the trains in flight
+        and their stack: for a PR of an ordinary batch, no train of its batch or of a batch below it in the stack is
+        pending or missing, since a tick judges a stacked batch only once the batch below it is judged; for the PR of
+        a solo train, no train of it or of an ordinary batch on its base is pending or missing, which a tick judges
+        first (issue #100 design D9, at issue #102 design D8's judging point); for a queued PR in no train, the stack
+        has a free slot as the tick's fill counts it (at `batches_in_flight` 1 a solo train in flight holds it) and
+        the queue would take the PR now."""
         self.fetch()
         batches = self.trains_in_flight()
-        for trains in batches.values():
+        ordinary = {batch: trains for batch, trains in batches.items() if not any(train.solo for train in trains)}
+        solo = {batch: trains for batch, trains in batches.items() if batch not in ordinary}
+        stack = self._stack(ordinary=ordinary)
+        for position, trains in enumerate(stack):
             if any(number in train.prs for train in trains):
-                judged = list(trains)
-                if any(train.solo for train in trains):
-                    judged += [t for other in batches.values() if not any(o.solo for o in other) for t in other]
-                states = [self.host.ci_state(branch=train.branch, sha=train.sha)[0] for train in judged]
-                return all(state not in ("pending", "missing") for state in states)
-        # Nothing in flight: a plan is due only for a PR the queue would take now — one on hold, waiting for its
-        # own CI or for a dependency gains nothing from a tick.
-        return not batches and self.check(number)[0]
+                return self._finished_ci(trains=[train for lower in stack[: position + 1] for train in lower])
+        for trains in solo.values():
+            if any(number in train.prs for train in trains):
+                beside = [train for lower in stack if lower[0].base == trains[-1].base for train in lower]
+                return self._finished_ci(trains=trains + beside)
+        # In no train: a plan is due only into a free slot, and only for a PR the queue would take now — one on hold,
+        # waiting for its own CI or for a dependency gains nothing from a tick.
+        flight = Flight(stack=stack, solo=[train for trains in solo.values() for train in trains])
+        return self._free_slot(flight=flight) and self.check(number=number)[0]
+
+    def _finished_ci(self, *, trains: Sequence[Train]) -> bool:
+        """Whether every one of these trains has finished CI: none is pending or missing. Reading dispatches nothing,
+        unlike `_train_states`."""
+        states = [self.host.ci_state(branch=train.branch, sha=train.sha)[0] for train in trains]
+        return all(state not in ("pending", "missing") for state in states)
 
     def _returned(self, number: int, state: str) -> Optional[str]:
         pr = self.host.pr(number)
@@ -2627,7 +2650,13 @@ class Steward:
             rows.append({"pr": pr.number, "state": verdict, "why": why, "enqueued_at": pr.enqueued_at})
         batches = {
             batch: [
-                {"train": t.index, "branch": t.branch, "prs": t.prs, "ci": self.host.ci_state(t.branch, t.sha)[0]}
+                {
+                    "train": t.index,
+                    "branch": t.branch,
+                    "prs": t.prs,
+                    "ci": self.host.ci_state(t.branch, t.sha)[0],
+                    STATUS_FIELD_BASE: t.base,
+                }
                 for t in trains
             ]
             for batch, trains in self.trains_in_flight().items()
