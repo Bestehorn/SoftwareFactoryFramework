@@ -79,6 +79,15 @@ it), records `Phase: LOAD_ISSUES` and works the next issue; before DONE it runs 
 then step 5 for each landed issue — the brake refuses a loop's DONE while `python scripts/<wrapper>.py
 check-landed <QUEUED_PRS…>` (exit 0 all landed, 4 not: one line per PR) reports one that has not landed.
 
+The steward batches queued PRs whose changed files do not overlap and defers a PR whose files overlap the batch
+to the next one. Changes to the files of `delivery.steward.overlap_exempt_paths` do not count as overlap — by
+default `docs/findings-ledger.md`, `docs/lessons-learned.md` and `docs/archive/*.md`, so PRs that each append a
+ledger row share a batch. Each entry is a path from the repository root whose `/`-separated parts are matched one
+by one, case-sensitively, with the wildcards `*`, `?` and `[...]`. A project lists there only files git merges
+without conflict (`merge=union` in `.gitattributes`); one without those lines sets it to `[]`. A framework release
+older than this key refuses it as unknown (exit 2), so a downgrade removes it from `config/framework.json` in the
+same change.
+
 `merge: direct` + `verification: watcher`: merge per the recorded merge authority, then
 `python scripts/merge_steward.py record-landing <n>` (it posts the landing line and the
 `awaiting-verification` label), then steps 5–6.
@@ -91,8 +100,8 @@ Never keep a session alive to watch another issue or a deploy (a cron, a loop, a
 | Event | Who | Effect on the issue |
 |---|---|---|
 | PR lands (train green) | steward | comment `merge-steward: landed <sha> (PR #n, …)`, label `awaiting-verification` |
-| PR's train red, a conflict, PR CI red, a closing keyword, a draft, a dependency closed unlanded | steward | the PR leaves the queue (`queue-failed` / `queue-conflict`, one automatic retry for a first red train); issue `needs-rework`, claim released — the waiting session's `wait-landed` exits 10 |
-| PR's train could not run CI to a result (no run, cancelled, timed out) | steward | the green trains ahead land; the PR stays queued for ONE retry, then `queue-failed` |
+| PR's train red, a conflict, PR CI red, a closing keyword, a draft, a dependency closed unlanded | steward | the PR leaves the queue (`queue-failed` / `queue-conflict`); a first red train instead keeps it queued for one automatic retry (`queue-retried`), alone in its own train beside the next batch while the other queued PRs keep landing, and a failed retry leaves the queue; on leaving, issue `needs-rework`, claim released — the waiting session's `wait-landed` exits 10 |
+| PR's train could not run CI to a result (no run, cancelled, timed out) | steward | the green trains ahead land; the PR stays queued for ONE retry, alone in its own train beside the next batch, then `queue-failed` when that retry is red or cannot run either |
 | PR's head moved, it was dequeued or put on hold while its train ran | steward | not landed (its new commits were never tested); it stays as it is, the trains behind it are rebuilt |
 | Green post-deploy check on a commit that CONTAINS the landing | watcher | `(post-deploy)` items ticked, `verified`; checklist complete → closed with time spent and the run; else `needs-closeout`, claim released; the environment's red streak ends |
 | Red post-deploy check, the environment green before it | watcher | a red streak starts at that commit; the issues landed since the last green deploy and contained in it: `verification-failed` + `needs-rework`, claim released |

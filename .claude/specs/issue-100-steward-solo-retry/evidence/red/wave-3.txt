@@ -1,0 +1,21 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-100
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [23 items]
+
+....F..................                                                  [100%]
+================================== FAILURES ===================================
+__________________ test_the_setup_note_names_the_credential ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_suite_layout.py:1262: in test_the_setup_note_names_the_credential
+    assert not missing, f"{SETUP_NOTE_NAME} does not name: {missing}"
+E   AssertionError: docs/forge-suite.md does not name: ['the permission Actions (write)', 'the permission Workflows (write)']
+E   assert not ['the permission Actions (write)', 'the permission Workflows (write)']
+=========================== short test summary info ===========================
+FAILED test/test_forge_suite_layout.py::test_the_setup_note_names_the_credential
+======================== 1 failed, 22 passed in 16.45s ========================
+exit=1

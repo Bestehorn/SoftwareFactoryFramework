@@ -249,7 +249,12 @@ _STEWARD_ROWS: Tuple[Tuple[str, object, str], ...] = (
     ("queue_label", "queue", "The label that puts a PR in the merge queue."),
     ("failed_label", "queue-failed", "The label of a PR that left the queue because its train failed."),
     ("conflict_label", "queue-conflict", "The label of a PR dropped from a train by a merge conflict."),
-    ("retried_label", "queue-retried", "The label of a culprit PR re-queued once after a failed train."),
+    (
+        "retried_label",
+        "queue-retried",
+        "The label of a PR on its one retry after a failed train: it is tested alone in its own train beside the "
+        "next batch.",
+    ),
     ("hold_label", "do-not-merge", "The label that keeps a PR out of every batch."),
     (
         "rework_label",
@@ -278,7 +283,8 @@ _STEWARD_ROWS: Tuple[Tuple[str, object, str], ...] = (
     (
         "retry_culprit_once",
         True,
-        "Whether the culprit of a failed train that never failed a train before is re-queued once.",
+        "Whether the culprit of a red train that does not carry retried_label is retried once, alone in its own "
+        "train beside the next batch (a train that could not run its CI is always retried so).",
     ),
     ("ci_workflow", "ci.yml", "The CI workflow a train runs."),
     ("deploy_workflow", "", "The deploy workflow the steward starts after a landing; empty: none is started."),
@@ -316,6 +322,13 @@ _STEWARD_ROWS: Tuple[Tuple[str, object, str], ...] = (
         "reference_keywords",
         ["refs", "references"],
         "The words that make '<word> #N' a reference the steward acts on; never a closing keyword.",
+    ),
+    (
+        "overlap_exempt_paths",
+        ["docs/findings-ledger.md", "docs/lessons-learned.md", "docs/archive/*.md"],
+        "The files whose changes do not count as overlap when the steward plans a batch: paths from the repository "
+        "root, each '/'-separated part matched alone with the wildcards *, ? and [...] ([!...] negates); list only "
+        "files git merges without conflict (merge=union in .gitattributes).",
     ),
 )
 
