@@ -19,7 +19,8 @@ own, ``git check-ignore`` answers from whatever repository encloses ``tmp_path``
 
 The expected values are this module's literals. ``TODAYS_DEFAULTS`` maps every key to today's default, copied from
 today's ``merge_steward.STEWARD_DEFAULTS``, ``hooklib.DELIVERY_DEFAULTS`` and the GitLab wrapper's defaults: it is the
-UB-2 oracle, and its order is the schema order of design D2.
+UB-2 oracle, and its order is the schema order of design D2. Issue #100 adds its exempt set as the last steward key
+(its design D1, AC-1.2, UB-6); a row that resolves every key first asserts each is in ``SCHEMA``.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
@@ -308,7 +309,15 @@ KIND_STRING_OR_INTEGER = "string-or-integer"
 FORBIDDEN_CONSTRUCTS = frozenset({"dataclass", "dataclasses", "NamedTuple"})
 
 # --- Today's defaults: the UB-2 oracle ------------------------------------------------------------------------------
-#: A literal copy of today's `merge_steward.STEWARD_DEFAULTS`, in its order.
+#: Issue #100's exempt set (its design D1, AC-1.2): the steward key's name and its default, the three paths
+#: `.gitattributes` merges with `merge=union`, and not `docs/forLLMConsumption.md` (design D2).
+STEWARD_OVERLAP_EXEMPT_PATHS = "overlap_exempt_paths"
+EXEMPT_FINDINGS_LEDGER = "docs/findings-ledger.md"
+EXEMPT_LESSONS_LEARNED = "docs/lessons-learned.md"
+EXEMPT_ARCHIVE = "docs/archive/*.md"
+TODAYS_OVERLAP_EXEMPT_PATHS: List[str] = [EXEMPT_FINDINGS_LEDGER, EXEMPT_LESSONS_LEARNED, EXEMPT_ARCHIVE]
+#: A literal copy of today's `merge_steward.STEWARD_DEFAULTS`, in its order, then issue #100's exempt set as the last
+#: key (its design D1: last, so the schema order before it is unchanged).
 TODAYS_STEWARD_DEFAULTS: Dict[str, object] = {
     "queue_label": "queue",
     "failed_label": "queue-failed",
@@ -342,6 +351,7 @@ TODAYS_STEWARD_DEFAULTS: Dict[str, object] = {
     "status_label": "delivery-status",
     "landing_grace_minutes": 3,
     "reference_keywords": ["refs", "references"],
+    STEWARD_OVERLAP_EXEMPT_PATHS: TODAYS_OVERLAP_EXEMPT_PATHS,
 }
 #: Every key to today's default, in the schema order of design D2: `hooklib.DELIVERY_DEFAULTS` with the steward's
 #: `remote`, the steward rows, then the GitLab wrapper's keys (`hostname` and `project_id` unset), then the `update`
@@ -571,6 +581,14 @@ def run_main(*, accessor: ModuleType, root: Path, argv: Sequence[str], monkeypat
         return accessor.main(argv=list(argv))
     except SystemExit as exit_request:
         return exit_request.code
+
+
+def assert_every_key_in_schema(*, accessor: ModuleType, keys: Sequence[str]) -> None:
+    """Each of `keys` is a key of `accessor.SCHEMA`: a row that resolves every key through `Settings.value` asserts
+    this first, so a key the schema lacks fails it on this assertion and not on the accessor's refusal."""
+    names = [entry.name for entry in accessor.SCHEMA]
+    missing = [key for key in keys if key not in names]
+    assert missing == [], f"not in SCHEMA: {missing}"
 
 
 def assert_token_absent(
@@ -1139,6 +1157,7 @@ def test_a_later_layer_wins_for_every_key(key: str, tmp_path: Path) -> None:
 def test_nested_files_and_comments_are_read(tmp_path: Path) -> None:
     """AC-2.2: `_comment` at every level is skipped; a file with one key resolves it and defaults the rest."""
     accessor = load_accessor()
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
     pairs = {
         COMMENT_MEMBER: COMMENT_TEXT,
         PATH_DELIVERY_COMMENT: COMMENT_TEXT,
@@ -1965,6 +1984,7 @@ def test_migrate_keeps_every_resolved_value_and_the_token(
     """AC-5.8: every key and the token resolve the same before and after; an existing project file and machine
     file win and are kept; a failed read-back keeps both old files and exits 1."""
     accessor = load_accessor()
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
     caplog.set_level(logging.DEBUG)
     delivery = legacy_document(namespace=NAMESPACE_DELIVERY, pairs=LEGACY_DELIVERY_VALUES)
     gitlab = legacy_document(namespace=NAMESPACE_GITLAB, pairs=LEGACY_GITLAB_WITH_TOKEN_VALUES)
@@ -2019,6 +2039,7 @@ def test_migrate_without_a_gitlab_token_moves_the_delivery_file(
     any source, migrates: exit 0, the project file wraps the delivery object without `_comment`, the old file is
     deleted, no token file or machine file is made, and every key resolves as before."""
     accessor = load_accessor()
+    assert_every_key_in_schema(accessor=accessor, keys=list(TODAYS_DEFAULTS))
     root = tmp_path / "github-project"
     delivery = legacy_document(namespace=NAMESPACE_DELIVERY, pairs=GITHUB_DELIVERY_VALUES)
     write_json(path=root / DELIVERY_FILE, document=with_comment(document=delivery))

@@ -1,0 +1,546 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-100
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [202 items]
+
+..............................F.F.F.....F......FF.F.F.......FFFFFF.F..F. [ 35%]
+F.F..F..F.FF.F..............F..F........................................ [ 71%]
+..........................................................               [100%]
+================================== FAILURES ===================================
+___________ test_a_failed_pr_is_retried_alone_beside_the_next_batch ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1147: in test_a_failed_pr_is_retried_alone_beside_the_next_batch
+    assert any(RETRY_ALONE_PHRASE in text for text in comments), f"no retry comment says {RETRY_ALONE_PHRASE!r}"
+E   AssertionError: no retry comment says 'alone in its own train beside the next batch'
+E   assert False
+E    +  where False = any(<generator object test_a_failed_pr_is_retried_alone_beside_the_next_batch.<locals>.<genexpr> at 0x0000021C56CEB850>)
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185312a9e2c7a-1, steward/train-20261224185312a9e2c7a-2, steward/train-20261224185312a9e2c7a-3
+train steward/train-20261224185312a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185312a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185312a9e2c7a-3: start CI (PRs #1 #2 #3)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185312a9e2c7a-1, steward/train-20261224185312a9e2c7a-2, steward/train-20261224185312a9e2c7a-3
+push trains steward/train-20261224185322a9e2c7a-1, steward/train-20261224185322a9e2c7a-2, steward/train-20261224185322a9e2c7a-3
+train steward/train-20261224185322a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185322a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185322a9e2c7a-3: start CI (PRs #1 #2 #3)
+___________ test_one_solo_retry_per_round[the-earliest-retried-pr] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1179: in test_one_solo_retry_per_round
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185335a9e2c7a-1, steward/train-20261224185335a9e2c7a-2, steward/train-20261224185335a9e2c7a-3
+train steward/train-20261224185335a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185335a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185335a9e2c7a-3: start CI (PRs #1 #2 #3)
+_____________ test_one_solo_retry_per_round[the-earliest-on-hold] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1179: in test_one_solo_retry_per_round
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+PR #1: waits — it carries do-not-merge
+push trains steward/train-20261224185349a9e2c7a-1, steward/train-20261224185349a9e2c7a-2
+train steward/train-20261224185349a9e2c7a-1: start CI (PRs #2)
+train steward/train-20261224185349a9e2c7a-2: start CI (PRs #2 #3)
+_ test_a_retried_pr_must_be_eligible_for_its_solo_train[depends-on-a-batch-pr] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1239: in test_a_retried_pr_must_be_eligible_for_its_solo_train
+    case(world=world)
+src\payload\test\test_merge_steward.py:1213: in _a_retried_pr_depending_on_an_earlier_pr
+    assert trains_prs(world=world) == ["#1"], "a PR on its retry counted a batch PR ahead of it"
+E   AssertionError: a PR on its retry counted a batch PR ahead of it
+E   assert ['#1', '#1 #2'] == ['#1']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33m#1 #2[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185407a9e2c7a-1, steward/train-20261224185407a9e2c7a-2
+train steward/train-20261224185407a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185407a9e2c7a-2: start CI (PRs #1 #2)
+___________ test_a_solo_train_waits_for_the_batch_beside_it[green] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1259: in test_a_solo_train_waits_for_the_batch_beside_it
+    solo, batch = solo_beside_a_batch(world=world)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:1121: in solo_beside_a_batch
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185427a9e2c7a-1, steward/train-20261224185427a9e2c7a-2
+train steward/train-20261224185427a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185427a9e2c7a-2: start CI (PRs #1 #2)
+____________ test_a_solo_train_waits_for_the_batch_beside_it[red] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1259: in test_a_solo_train_waits_for_the_batch_beside_it
+    solo, batch = solo_beside_a_batch(world=world)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:1121: in solo_beside_a_batch
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185437a9e2c7a-1, steward/train-20261224185437a9e2c7a-2
+train steward/train-20261224185437a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185437a9e2c7a-2: start CI (PRs #1 #2)
+__________ test_a_solo_train_waits_for_the_batch_beside_it[missing] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1259: in test_a_solo_train_waits_for_the_batch_beside_it
+    solo, batch = solo_beside_a_batch(world=world)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:1121: in solo_beside_a_batch
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185448a9e2c7a-1, steward/train-20261224185448a9e2c7a-2
+train steward/train-20261224185448a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185448a9e2c7a-2: start CI (PRs #1 #2)
+__________ test_wait_landed_does_not_nudge_for_a_waiting_solo_train ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1276: in test_wait_landed_does_not_nudge_for_a_waiting_solo_train
+    solo, batch = solo_beside_a_batch(world=world)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:1121: in solo_beside_a_batch
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185458a9e2c7a-1, steward/train-20261224185458a9e2c7a-2
+train steward/train-20261224185458a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185458a9e2c7a-2: start CI (PRs #1 #2)
+____ test_a_failed_solo_retry_drops_the_pr_whatever_its_labels[cancelled] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1413: in test_a_failed_solo_retry_drops_the_pr_whatever_its_labels
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185510a9e2c7a-1
+train steward/train-20261224185510a9e2c7a-1: start CI (PRs #1)
+_ test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[red-FakeHost] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1298: in test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185511a9e2c7a-1, steward/train-20261224185511a9e2c7a-2, steward/train-20261224185511a9e2c7a-3
+train steward/train-20261224185511a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185511a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185511a9e2c7a-3: start CI (PRs #1 #2 #3)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185511a9e2c7a-1, steward/train-20261224185511a9e2c7a-2, steward/train-20261224185511a9e2c7a-3
+push trains steward/train-20261224185519a9e2c7a-1, steward/train-20261224185519a9e2c7a-2, steward/train-20261224185519a9e2c7a-3
+train steward/train-20261224185519a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185519a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185519a9e2c7a-3: start CI (PRs #1 #2 #3)
+__ test_an_interrupted_solo_landing_is_completed_by_the_next_tick[FakeHost] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1430: in test_an_interrupted_solo_landing_is_completed_by_the_next_tick
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185517a9e2c7a-1
+train steward/train-20261224185517a9e2c7a-1: start CI (PRs #1)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185517a9e2c7a-1
+push trains steward/train-20261224185522a9e2c7a-1
+train steward/train-20261224185522a9e2c7a-1: start CI (PRs #1)
+_ test_an_interrupted_solo_landing_is_completed_by_the_next_tick[MarkingHost] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1430: in test_an_interrupted_solo_landing_is_completed_by_the_next_tick
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185529a9e2c7a-1
+train steward/train-20261224185529a9e2c7a-1: start CI (PRs #1)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185529a9e2c7a-1
+push trains steward/train-20261224185534a9e2c7a-1
+train steward/train-20261224185534a9e2c7a-1: start CI (PRs #1)
+_ test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[red-MarkingHost] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1298: in test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185532a9e2c7a-1, steward/train-20261224185532a9e2c7a-2, steward/train-20261224185532a9e2c7a-3
+train steward/train-20261224185532a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185532a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185532a9e2c7a-3: start CI (PRs #1 #2 #3)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185532a9e2c7a-1, steward/train-20261224185532a9e2c7a-2, steward/train-20261224185532a9e2c7a-3
+push trains steward/train-20261224185539a9e2c7a-1, steward/train-20261224185539a9e2c7a-2, steward/train-20261224185539a9e2c7a-3
+train steward/train-20261224185539a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185539a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185539a9e2c7a-3: start CI (PRs #1 #2 #3)
+____________ test_status_lists_a_batch_and_a_solo_train_in_flight _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1451: in test_status_lists_a_batch_and_a_solo_train_in_flight
+    solo, batch = solo_beside_a_batch(world=world)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:1121: in solo_beside_a_batch
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185543a9e2c7a-1, steward/train-20261224185543a9e2c7a-2
+train steward/train-20261224185543a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185543a9e2c7a-2: start CI (PRs #1 #2)
+_ test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[cancelled-FakeHost] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1298: in test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185554a9e2c7a-1, steward/train-20261224185554a9e2c7a-2, steward/train-20261224185554a9e2c7a-3
+train steward/train-20261224185554a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185554a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185554a9e2c7a-3: start CI (PRs #1 #2 #3)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185554a9e2c7a-1, steward/train-20261224185554a9e2c7a-2, steward/train-20261224185554a9e2c7a-3
+push trains steward/train-20261224185602a9e2c7a-1, steward/train-20261224185602a9e2c7a-2, steward/train-20261224185602a9e2c7a-3
+train steward/train-20261224185602a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185602a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185602a9e2c7a-3: start CI (PRs #1 #2 #3)
+_ test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[cancelled-MarkingHost] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1298: in test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185615a9e2c7a-1, steward/train-20261224185615a9e2c7a-2, steward/train-20261224185615a9e2c7a-3
+train steward/train-20261224185615a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185615a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185615a9e2c7a-3: start CI (PRs #1 #2 #3)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185615a9e2c7a-1, steward/train-20261224185615a9e2c7a-2, steward/train-20261224185615a9e2c7a-3
+push trains steward/train-20261224185624a9e2c7a-1, steward/train-20261224185624a9e2c7a-2, steward/train-20261224185624a9e2c7a-3
+train steward/train-20261224185624a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185624a9e2c7a-2: start CI (PRs #1 #2)
+train steward/train-20261224185624a9e2c7a-3: start CI (PRs #1 #2 #3)
+__________ test_a_flaky_culprit_lands_from_its_solo_train[FakeHost] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1330: in test_a_flaky_culprit_lands_from_its_solo_train
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185632a9e2c7a-1
+train steward/train-20261224185632a9e2c7a-1: start CI (PRs #1)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185632a9e2c7a-1
+push trains steward/train-20261224185637a9e2c7a-1
+train steward/train-20261224185637a9e2c7a-1: start CI (PRs #1)
+_________ test_a_flaky_culprit_lands_from_its_solo_train[MarkingHost] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1330: in test_a_flaky_culprit_lands_from_its_solo_train
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185644a9e2c7a-1
+train steward/train-20261224185644a9e2c7a-1: start CI (PRs #1)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185644a9e2c7a-1
+push trains steward/train-20261224185649a9e2c7a-1
+train steward/train-20261224185649a9e2c7a-1: start CI (PRs #1)
+___ test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue[FakeHost] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1353: in test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185658a9e2c7a-1, steward/train-20261224185658a9e2c7a-2
+train steward/train-20261224185658a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185658a9e2c7a-2: start CI (PRs #1 #2)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185658a9e2c7a-1, steward/train-20261224185658a9e2c7a-2
+push trains steward/train-20261224185704a9e2c7a-1, steward/train-20261224185704a9e2c7a-2
+train steward/train-20261224185704a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185704a9e2c7a-2: start CI (PRs #1 #2)
+_ test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue[MarkingHost] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1353: in test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185714a9e2c7a-1, steward/train-20261224185714a9e2c7a-2
+train steward/train-20261224185714a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185714a9e2c7a-2: start CI (PRs #1 #2)
+trunk main at a9e2c7a22b4f
+PR #1: +label queue-retried
+PR #1: comment (re-queued once)
+delete train branches steward/train-20261224185714a9e2c7a-1, steward/train-20261224185714a9e2c7a-2
+push trains steward/train-20261224185720a9e2c7a-1, steward/train-20261224185720a9e2c7a-2
+train steward/train-20261224185720a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185720a9e2c7a-2: start CI (PRs #1 #2)
+____________ test_an_interrupted_solo_pass_comments_once[FakeHost] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1387: in test_an_interrupted_solo_pass_comments_once
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185730a9e2c7a-1
+train steward/train-20261224185730a9e2c7a-1: start CI (PRs #1)
+__________ test_an_interrupted_solo_pass_comments_once[MarkingHost] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1387: in test_an_interrupted_solo_pass_comments_once
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185738a9e2c7a-1
+train steward/train-20261224185738a9e2c7a-1: start CI (PRs #1)
+_______ test_a_failed_solo_retry_drops_the_pr_whatever_its_labels[red] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1413: in test_a_failed_solo_retry_drops_the_pr_whatever_its_labels
+    solo = world.solo_branch()
+           ^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_merge_steward.py:555: in solo_branch
+    assert len(found) == 1, (
+E   AssertionError: no single train in flight carries a Steward-Solo: trailer ([]): no solo train was built beside the batch (design D4, D5)
+E   assert 0 == 1
+E    +  where 0 = len([])
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185745a9e2c7a-1
+train steward/train-20261224185745a9e2c7a-1: start CI (PRs #1)
+_ test_an_errored_train_lands_the_green_prefix_and_is_retried_once[FakeHost] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1612: in test_an_errored_train_lands_the_green_prefix_and_is_retried_once
+    assert any(ERRORED_SOLO_REASON in c for c in world.host.pr_comments[2]), (
+E   AssertionError: no comment names the solo retry that could not run ('its solo retry train could not run CI to a result'): ['merge-steward: the train with this PR could not run its CI to a result (no run, cancelled or timed out: https://ci/steward/train-20261224185838a9e2c7a-2). It stays queued for ONE retry, because its own CI was green and a flaky suite or runner must not bounce a good change; a second failure takes it out of the queue. <!-- merge-steward-retry --> <!-- merge-steward-culprit:ffbad11363c89c865ff07dba7736f78b9bb39d4b -->', "merge-steward: this PR left the queue — its train could not run CI to a result twice (https://ci/steward/train-20261224185847f69fb39-1). The PRs ahead of it landed without it. Check that the change keeps the CI workflow startable on a branch (`workflow_dispatch` on GitHub) and within `train_timeout_minutes`, push once, and enqueue again when the PR's own CI is green. <!-- merge-steward-culprit:17e55a9f07841ed97ab8b0ef32def81073618428 -->"]
+E   assert False
+E    +  where False = any(<generator object test_an_errored_train_lands_the_green_prefix_and_is_retried_once.<locals>.<genexpr> at 0x0000012B955AA740>)
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185838a9e2c7a-1, steward/train-20261224185838a9e2c7a-2
+train steward/train-20261224185838a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185838a9e2c7a-2: start CI (PRs #1 #2)
+trunk main at a9e2c7a22b4f
+land f69fb39d34cb on main (train 1 of batch 20261224185838a9e2c7a)
+PR #1: comment landed
+PR #1: -label queue
+PR #1: -label queue-retried
+issue #101: landing line
+issue #101: +label awaiting-verification
+start the deploy of f69fb39d34cb
+PR #2: +label queue-retried
+PR #2: comment (re-queued once)
+delete train branches steward/train-20261224185838a9e2c7a-1, steward/train-20261224185838a9e2c7a-2
+push trains steward/train-20261224185847f69fb39-1
+train steward/train-20261224185847f69fb39-1: start CI (PRs #2)
+trunk main at f69fb39d34cb
+PR #2: -label queue
+PR #2: -label queue-retried
+PR #2: +label queue-failed
+PR #2: comment (left the queue)
+issue #102: +label needs-rework
+issue #102: release claim
+issue #102: comment
+delete train branches steward/train-20261224185847f69fb39-1
+queue empty
+_ test_an_errored_train_lands_the_green_prefix_and_is_retried_once[MarkingHost] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:1612: in test_an_errored_train_lands_the_green_prefix_and_is_retried_once
+    assert any(ERRORED_SOLO_REASON in c for c in world.host.pr_comments[2]), (
+E   AssertionError: no comment names the solo retry that could not run ('its solo retry train could not run CI to a result'): ['merge-steward: the train with this PR could not run its CI to a result (no run, cancelled or timed out: https://ci/steward/train-20261224185900a9e2c7a-2). It stays queued for ONE retry, because its own CI was green and a flaky suite or runner must not bounce a good change; a second failure takes it out of the queue. <!-- merge-steward-retry --> <!-- merge-steward-culprit:aa6b594f7456465eac20f3ce8e535f2a716888d7 -->\n\n<!-- software-factory-framework -->', "merge-steward: this PR left the queue — its train could not run CI to a result twice (https://ci/steward/train-20261224185911facf952-1). The PRs ahead of it landed without it. Check that the change keeps the CI workflow startable on a branch (`workflow_dispatch` on GitHub) and within `train_timeout_minutes`, push once, and enqueue again when the PR's own CI is green. <!-- merge-steward-culprit:c024827861c86d89e68878c53e1e22d329544924 -->\n\n<!-- software-factory-framework -->"]
+E   assert False
+E    +  where False = any(<generator object test_an_errored_train_lands_the_green_prefix_and_is_retried_once.<locals>.<genexpr> at 0x0000012B96340930>)
+---------------------------- Captured stdout call -----------------------------
+trunk main at a9e2c7a22b4f
+push trains steward/train-20261224185900a9e2c7a-1, steward/train-20261224185900a9e2c7a-2
+train steward/train-20261224185900a9e2c7a-1: start CI (PRs #1)
+train steward/train-20261224185900a9e2c7a-2: start CI (PRs #1 #2)
+trunk main at a9e2c7a22b4f
+land facf95232e61 on main (train 1 of batch 20261224185900a9e2c7a)
+PR #1: comment landed
+PR #1: -label queue
+PR #1: -label queue-retried
+issue #101: landing line
+issue #101: +label awaiting-verification
+start the deploy of facf95232e61
+PR #2: +label queue-retried
+PR #2: comment (re-queued once)
+delete train branches steward/train-20261224185900a9e2c7a-1, steward/train-20261224185900a9e2c7a-2
+push trains steward/train-20261224185911facf952-1
+train steward/train-20261224185911facf952-1: start CI (PRs #2)
+trunk main at facf95232e61
+PR #2: -label queue
+PR #2: -label queue-retried
+PR #2: +label queue-failed
+PR #2: comment (left the queue)
+issue #102: +label needs-rework
+issue #102: release claim
+issue #102: comment
+delete train branches steward/train-20261224185911facf952-1
+queue empty
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_a_failed_pr_is_retried_alone_beside_the_next_batch
+FAILED src/payload/test/test_merge_steward.py::test_one_solo_retry_per_round[the-earliest-retried-pr]
+FAILED src/payload/test/test_merge_steward.py::test_one_solo_retry_per_round[the-earliest-on-hold]
+FAILED src/payload/test/test_merge_steward.py::test_a_retried_pr_must_be_eligible_for_its_solo_train[depends-on-a-batch-pr]
+FAILED src/payload/test/test_merge_steward.py::test_a_solo_train_waits_for_the_batch_beside_it[green]
+FAILED src/payload/test/test_merge_steward.py::test_a_solo_train_waits_for_the_batch_beside_it[red]
+FAILED src/payload/test/test_merge_steward.py::test_a_solo_train_waits_for_the_batch_beside_it[missing]
+FAILED src/payload/test/test_merge_steward.py::test_wait_landed_does_not_nudge_for_a_waiting_solo_train
+FAILED src/payload/test/test_merge_steward.py::test_a_failed_solo_retry_drops_the_pr_whatever_its_labels[cancelled]
+FAILED src/payload/test/test_merge_steward.py::test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[red-FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_an_interrupted_solo_landing_is_completed_by_the_next_tick[FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_an_interrupted_solo_landing_is_completed_by_the_next_tick[MarkingHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[red-MarkingHost]
+FAILED src/payload/test/test_merge_steward.py::test_status_lists_a_batch_and_a_solo_train_in_flight
+FAILED src/payload/test/test_merge_steward.py::test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[cancelled-FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_deterministic_culprit_leaves_the_queue_while_the_batch_lands[cancelled-MarkingHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_flaky_culprit_lands_from_its_solo_train[FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_flaky_culprit_lands_from_its_solo_train[MarkingHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue[FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_flaky_culprit_beside_a_landing_batch_rejoins_the_queue[MarkingHost]
+FAILED src/payload/test/test_merge_steward.py::test_an_interrupted_solo_pass_comments_once[FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_an_interrupted_solo_pass_comments_once[MarkingHost]
+FAILED src/payload/test/test_merge_steward.py::test_a_failed_solo_retry_drops_the_pr_whatever_its_labels[red]
+FAILED src/payload/test/test_merge_steward.py::test_an_errored_train_lands_the_green_prefix_and_is_retried_once[FakeHost]
+FAILED src/payload/test/test_merge_steward.py::test_an_errored_train_lands_the_green_prefix_and_is_retried_once[MarkingHost]
+================= 25 failed, 177 passed in 732.61s (0:12:12) ==================
+exit=1
