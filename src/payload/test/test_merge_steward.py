@@ -2605,12 +2605,10 @@ def assert_landing_lines_once(*, world: World, shas: Dict[int, str], with_issue:
         assert sum(line in text for text in issue.comments) == 1, f"issue #{issue.number}: {issue.comments}"
 
 
-@MADE_ON_BOTH_HOSTS
-def test_a_failed_deploy_dispatch_deploys_the_newest_landing_next_tick(make_world: Callable[..., World]) -> None:
+def landed_with_a_failed_dispatch(*, make_world: Callable[..., World]) -> Tuple[World, Dict[int, str]]:
     """Setting 2, `batch_size` 1, a deploy workflow configured: the lower batch #1 and the upper #2 both green, and the
-    deploy dispatch of the tick that lands both fails once: the trunk is the upper train and both batches stay. The
-    next tick completes both landings without a push, each record written once, and starts exactly one deploy, of the
-    upper train, the trunk's tip, never of the lower (AC-2.6, design D9's ancestry rule)."""
+    deploy dispatch of the tick that lands both fails once; asserts the trunk is the upper train, both batches stay and
+    no deploy is recorded. Answers the world and each PR's train SHA."""
     world = stacked_world(make_world=make_world, slots=2, settings=DEPLOYING)
     queue_prs(world=world, numbers=(1, 2))
     checked_tick(world=world)
@@ -2626,8 +2624,56 @@ def test_a_failed_deploy_dispatch_deploys_the_newest_landing_next_tick(make_worl
     assert world.main() == shas[2], "the trunk is not the upper batch's train"
     assert world.stack() == stack, "the landings whose deploy dispatch failed did not keep their trains"
     assert deploy_calls(world=world) == [], f"a failed dispatch recorded a deploy: {deploy_calls(world=world)}"
+    return world, shas
+
+
+def fail_one_removal(*, monkeypatch: pytest.MonkeyPatch, world: World, target: int) -> List[int]:
+    """PR `target`'s next `pr_remove_label` raises a 502 `HostError` and removes nothing, every other removal as the
+    host makes it; answers the list the failure is noted in, empty until it fired."""
+    fired: List[int] = []
+    removal = world.host.pr_remove_label
+
+    def remove(number: int, label: str) -> None:
+        if number == target and not fired:
+            fired.append(number)
+            raise ms.HostError(message=f"pr_remove_label: 502 (injected for PR #{target})", status=502)
+        removal(number=number, label=label)
+
+    monkeypatch.setattr(target=world.host, name="pr_remove_label", value=remove)
+    return fired
+
+
+@MADE_ON_BOTH_HOSTS
+def test_a_failed_deploy_dispatch_deploys_the_newest_landing_next_tick(make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1, a deploy workflow configured: the lower batch #1 and the upper #2 both green, and the
+    deploy dispatch of the tick that lands both fails once: the trunk is the upper train and both batches stay. The
+    next tick completes both landings without a push, each record written once, and starts exactly one deploy, of the
+    upper train, the trunk's tip, never of the lower (AC-2.6, design D9's ancestry rule)."""
+    world, shas = landed_with_a_failed_dispatch(make_world=make_world)
     before = checked_tick(world=world)
     assert before.trunk == shas[2] and world.main() == shas[2], "the tick that completed the landings moved the trunk"
+    deploys = deploy_calls(world=world)
+    assert deploys == [(CALL_DEPLOY, shas[2])], f"not one deploy, of the upper train {shas[2]}: {deploys}"
+    assert_landing_lines_once(world=world, shas=shas, with_issue=(1, 2))
+    assert world.batches() == {}, "a train is left in flight"
+
+
+@MADE_ON_BOTH_HOSTS
+def test_a_completed_landing_under_an_incomplete_one_deploys_nothing(
+    make_world: Callable[..., World], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Both batches landed and their deploy dispatch failed; in the next tick, which completes the landings without a
+    push, the lower completes and PR 2's label removal fails once, so the upper's records stay incomplete: that tick
+    builds no train and starts no deploy, not even of the lower landing it completed (P3, AC-2.6). The tick after
+    completes the upper landing and starts one deploy, of the upper train."""
+    world, shas = landed_with_a_failed_dispatch(make_world=make_world)
+    fired = fail_one_removal(monkeypatch=monkeypatch, world=world, target=2)
+    before = checked_tick(world=world)
+    assert fired == [2], "PR 2's label removal did not fail in the tick that completed the landings"
+    assert before.trunk == shas[2] and world.main() == shas[2], "the tick that completed the landings moved the trunk"
+    assert_held(world=world, before=before)
+    checked_tick(world=world)
+    assert world.main() == shas[2], "the tick that completed the upper landing moved the trunk"
     deploys = deploy_calls(world=world)
     assert deploys == [(CALL_DEPLOY, shas[2])], f"not one deploy, of the upper train {shas[2]}: {deploys}"
     assert_landing_lines_once(world=world, shas=shas, with_issue=(1, 2))
