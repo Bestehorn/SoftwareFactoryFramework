@@ -55,7 +55,7 @@ unavailable — producing the same body. Every filed body carries these lines ne
 them):
 
 ```
-Origin: human-request | spawned-discovery | spawned-residual | agent-sweep
+Origin: human-request | spawned-discovery | spawned-residual | agent-sweep | framework-release
 Subject: product | process
 Spawned-from: #<N>          (required when Origin is spawned-*)
 Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <one line>
@@ -63,7 +63,9 @@ Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <
 
 `Origin` values: `human-request` — a person asked, or reported the symptom;
 `spawned-discovery` — found while working another issue; `spawned-residual` — scope split
-out of another issue; `agent-sweep` — an autonomous audit not anchored to one issue.
+out of another issue; `agent-sweep` — an autonomous audit not anchored to one issue;
+`framework-release` — the update issue `scripts/framework_update_issue.py` files for a
+framework release; nothing else writes it.
 `Subject` is `product` if the change can alter behavior a user of the delivered system
 experiences (the tie-break for deploy/build tooling), else `process`.
 

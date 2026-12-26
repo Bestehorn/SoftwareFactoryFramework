@@ -7,18 +7,151 @@ implementation handed one session another run's issue, branch and worktree as it
 
 SessionStart stdout is injected as context; exit 2 would show stderr to the user only. So this always exits 0,
 prints a small block, and writes nothing but its decision-log line. It also carries the two live-session
-migration channels: the framework revision notice and the trunk-freshness check.
+migration channels: the framework revision notice and the trunk-freshness check; and, from the record the framework
+update check leaves in the shared git directory, one information line (issue #90).
 """
 
 from __future__ import annotations
 
-from typing import List
+import datetime
+import json
+from pathlib import Path
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 import hooklib as lib
 
 HOOK = "continuous-work-reinject"
 EVENT = "session-start"  # the dispatcher runs this gate on this event
 ORDER = 30  # framework gates 10..90; a project gate takes >100 (or <10 to run first)
+
+#: The lag report every stale checkout gets, a linked worktree included (issue #92, design D6, AC-5.2).
+STALE_HEAD = "FRAMEWORK STALE: {ref} carries release {trunk}; this checkout runs {local}"
+#: Added to the head when the release is a contract change (design D2).
+CONTRACT_LAG = "; CONTRACT_VERSION {local} -> {trunk}"
+#: How the head names a side whose marker holds no release tag.
+NO_RELEASE_TAG = "no release tag"
+#: What a stale session start adds to its decision-log line; the verdict only in a main checkout (DL-008).
+LOG_VERDICT = " framework={verdict}"
+LOG_TRUNK = " trunk={key}"
+
+#: The information line of the framework update check's record (issue #90, design D7, AC-5.1, AC-5.2), each followed
+#: by UPDATE_INFORMATION (AC-5.3).
+UPDATE_AVAILABLE_LINE = "FRAMEWORK UPDATE: release {tag} is available; this checkout runs {local}."
+UPDATE_WAITING_LINE = "FRAMEWORK UPDATE: the update to {tag} waits for approval on issue #{issue}."
+UPDATE_IN_PROGRESS_LINE = "FRAMEWORK UPDATE: the update to {tag} is in progress, issue #{issue}."
+UPDATE_INFORMATION = " Information only: nothing to do in this session."
+UPDATE_LINE_END = "\n"
+
+
+class FrameworkReport(NamedTuple):
+    """What session start says about the framework the fetched trunk carries."""
+
+    text: str  # the FRAMEWORK STALE block; "" when the checkout is current
+    log: str  # what the gate's decision-log line adds; "" when the checkout is current
+
+
+def framework_report(ctx: lib.Context) -> FrameworkReport:
+    """The lag report of a stale checkout and, in a main checkout only, the verdict's lines after it (design D6).
+    No git call here moves the checkout: the agent runs the printed command (UB-5)."""
+    stale = lib.framework_stale_cached(
+        project_dir=ctx.project_dir,
+        local_version=ctx.contract_version,
+        host=ctx.host,
+        cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME,
+    )
+    if stale is None:
+        return FrameworkReport(text="", log="")
+    head = STALE_HEAD.format(
+        ref=lib.REMOTE_REFS_PREFIX + stale.ref,
+        trunk=stale.trunk_tag or NO_RELEASE_TAG,
+        local=stale.local_tag or NO_RELEASE_TAG,
+    )
+    if stale.contract_change:
+        head += CONTRACT_LAG.format(local=stale.local_contract, trunk=stale.trunk_contract)
+    lines = [head]
+    log = LOG_TRUNK.format(key=lib.framework_ack_key(stale=stale))
+    if lib.is_main_checkout(project_dir=ctx.project_dir):
+        verdict = lib.framework_follow_verdict(project_dir=ctx.project_dir, stale=stale, session=ctx.session_id)
+        lines.extend(
+            lib.framework_follow_lines(
+                project_dir=ctx.project_dir,
+                stale=stale,
+                verdict=verdict,
+                host=ctx.host,
+                wrapper=lib.wrapper_text(project_dir=ctx.project_dir),
+            )
+        )
+        log = LOG_VERDICT.format(verdict=verdict.verdict) + log
+    return FrameworkReport(text="\n".join(lines) + "\n", log=log)
+
+
+def update_record(project_dir: Path) -> Optional[Dict[str, object]]:
+    """The framework update check's result file in the shared git directory of `project_dir`, as a JSON object
+    (design D7 steps 1 and 2); None when `.git` names no git directory or the file holds no object. File reads only:
+    no process starts. Raises OSError for a file it cannot read, ValueError (a file that is not JSON, a missing one
+    included) and RecursionError (one nested beyond the parser's depth) for one it cannot parse."""
+    common = lib._git_common_dir_noexec(project_dir=project_dir)  # noqa: SLF001 — library helper
+    if common is None:
+        return None
+    record = json.loads(s=lib.read_text(path=common / lib.UPDATE_RESULT_FILENAME))
+    return record if isinstance(record, dict) else None
+
+
+def calendar_tag_key(tag: object) -> Optional[Tuple[int, int, int, int]]:
+    """`lib.release_tag_key` of `tag` when `tag` is a string that key accepts and whose date is a calendar date (the
+    rule of the check's `framework_update_check.tag_date`, design D7 step 3); None otherwise, so `v2026.13.45` and
+    `v2026.02.30` give None and `v2028.02.29` its key."""
+    key = lib.release_tag_key(tag=tag) if isinstance(tag, str) else None
+    if key is None:
+        return None
+    year, month, day, _ = key
+    try:
+        datetime.date(year=year, month=month, day=day)
+    except ValueError:
+        return None
+    return key
+
+
+def update_line(record: Dict[str, object], local: str) -> str:
+    """The FRAMEWORK UPDATE line a record gives a checkout whose marker names the release tag `local` ("" for none),
+    without UPDATE_INFORMATION (design D7 steps 3 to 5); "" when the record is no news for this checkout, its `tag` is
+    not a release tag whose date is a calendar date, its state is neither `available` nor `in-progress`, or a member
+    has the wrong type."""
+    tag = record.get(lib.UPDATE_FIELD_TAG)
+    tag_key = calendar_tag_key(tag=tag)
+    if tag_key is None:
+        return ""
+    local_key = lib.release_tag_key(tag=local)
+    if local_key is not None and tag_key <= local_key:
+        return ""
+    state = record.get(lib.UPDATE_FIELD_STATE)
+    if state == lib.UPDATE_STATE_AVAILABLE:
+        return UPDATE_AVAILABLE_LINE.format(tag=tag, local=local or NO_RELEASE_TAG)
+    if state != lib.UPDATE_STATE_IN_PROGRESS:
+        return ""
+    issue = record.get(lib.UPDATE_FIELD_ISSUE)
+    waiting = record.get(lib.UPDATE_FIELD_WAITING)
+    if isinstance(issue, bool) or not isinstance(issue, int) or issue <= 0 or not isinstance(waiting, bool):
+        return ""
+    line = UPDATE_WAITING_LINE if waiting else UPDATE_IN_PROGRESS_LINE
+    return line.format(tag=tag, issue=issue)
+
+
+def update_report(ctx: lib.Context) -> str:
+    """The framework update check's information line for this session, UPDATE_INFORMATION and an LF; "" when the
+    record is no news for this checkout or anything cannot be read or parsed (issue #90, design D7, AC-5.1 to AC-5.4).
+    It reads the result file in the shared git directory and the session's marker,
+    `<ctx.host.config_dir>/FRAMEWORK_COMMIT`, as files: it starts no process, loads no settings and never raises."""
+    try:
+        record = update_record(project_dir=ctx.project_dir)
+        if record is None:
+            return ""
+        local = lib.marker_tag(line=lib.local_marker(project_dir=ctx.project_dir, host=ctx.host))
+    except (OSError, ValueError, RecursionError):
+        return ""
+    line = update_line(record=record, local=local)
+    return line + UPDATE_INFORMATION + UPDATE_LINE_END if line else ""
+
 
 CONTRACT = """A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
 proven it:
@@ -83,20 +216,12 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
     if notice:
         out.append(notice)
 
-    stale = lib.framework_stale_cached(
-        ctx.project_dir, ctx.contract_version, ctx.host, cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME
-    )
-    if stale is not None:
-        ref, version = stale
-        out.append(
-            f"FRAMEWORK STALE: {ref} carries framework {version}; this checkout runs {ctx.contract_version}. The "
-            f"rules,\n"
-            "phases and agents you were loaded with were replaced. If `git status --porcelain` in the checkout prints\n"
-            f"nothing and HEAD is an ancestor of {ref}, run `git merge --ff-only {ref}` there (the one sanctioned "
-            f"move\n"
-            f"of local main); otherwise ask the operator, in five lines, to update the checkout. Then read\n"
-            f"{ctx.host.hooks_dir}/REVISION_NOTICE.md.\n"
-        )
+    framework = framework_report(ctx=ctx)
+    if framework.text:
+        out.append(framework.text)
+    update = update_report(ctx=ctx)
+    if update:
+        out.append(update)
 
     sid = ctx.session_id
     out.append("## Your recorded place in the work\n")
@@ -159,7 +284,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
                 "evidence shows is done. Correct a field by APPENDING a new block at the END of that file: every hook\n"
                 "reads the LAST occurrence, so an edit at the top is read by nobody.\n"
             )
-        ctx.log(HOOK, "INJECTED", f"run={sid[:8]} source={source}")
+        ctx.log(HOOK, "INJECTED", f"run={sid[:8]} source={source}{framework.log}")
     elif verdict == lib.BROKEN:
         expected = (run_dir / lib.RESUME_FILENAME) if run_dir is not None else "(unknown)"
         out.append(
@@ -170,7 +295,7 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             "because the gates key on the registry run id and a hand-chosen name puts your state where nothing\n"
             f"reads it. Include a plain `SESSION_ID: {sid}` line. Then carry on with the work.\n"
         )
-        ctx.log(HOOK, "BROKEN", f"run={sid[:8]} expected={expected}")
+        ctx.log(HOOK, "BROKEN", f"run={sid[:8]} expected={expected}{framework.log}")
     else:
         out.append(
             "No orchestrator/spec run is registered for this session, so there is no recorded place to restore.\n"
@@ -191,10 +316,10 @@ def run(ctx: lib.Context) -> lib.Decision:  # noqa: C901 — one block per verdi
             ctx.log(
                 HOOK,
                 "UNREGISTERED_SINGLETON",
-                f"session={sid[:8]} spec_state={singleton}",
+                f"session={sid[:8]} spec_state={singleton}{framework.log}",
             )
         else:
-            ctx.log(HOOK, "UNREGISTERED", f"session={sid[:8]}")
+            ctx.log(HOOK, "UNREGISTERED", f"session={sid[:8]}{framework.log}")
 
     dirty = lib._git(["status", "--porcelain"], ctx.project_dir)  # noqa: SLF001 — library helper
     if dirty and dirty.strip():

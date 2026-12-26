@@ -1,6 +1,9 @@
 """The delivery redesign's hook layer (2026-10-26, docs/reports/delivery-redesign-2026-10-26.md):
 
-* merge-steward: where config/delivery.json says merge = steward, no agent writes the trunk directly;
+* merge-steward: where the delivery settings say `delivery.merge` = steward, no agent writes the trunk directly.
+  The hooks read them through the settings accessor, `scripts/framework_settings.py`, loaded by path and never
+  registered: from config/framework.json, or for one release from config/delivery.json. Each steward-gate row runs
+  on both forms, and the hooks fail open whenever the accessor cannot answer;
 * HANDED_OFF releases a SINGLE-issue run and never a loop run (the issue-loop brake);
 * the run watchdog: the brake names it when the Stop payload shows none armed; the re-inject arms it;
 * stop-failure-recorder + supervisor.py: an API-error turn end is recorded and judged for a resume;
@@ -9,10 +12,14 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType
+from typing import Dict, List
 
 import pytest
 
@@ -28,6 +35,39 @@ import wait_for
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 SID = "feed1234-1111-2222-3333-444455556666"
 
+# The settings accessor the hooks load by path from `<project_dir>/scripts/`. Its source is this repository's
+# product file, else (the suite installed as `.claude/hooks/tests/`) the project's installed copy.
+ACCESSOR_NAME = "framework_settings.py"
+ACCESSOR_SOURCES = (
+    HOOKS_DIR.parent / "payload" / "scripts" / ACCESSOR_NAME,
+    HOOKS_DIR.parents[1] / "scripts" / ACCESSOR_NAME,
+)
+LOADED_ACCESSOR_NAME = "_test_delivery_gates_framework_settings"
+PROJECT_FILE = Path("config") / "framework.json"
+LEGACY_FILE = Path("config") / "delivery.json"
+# The two forms of the delivery settings: nested under `delivery` in the project file, or flat in the old file.
+FRAMEWORK_FORM = "framework"
+LEGACY_FORM = "legacy"
+DELIVERY = "delivery"
+KEY_PREFIX = DELIVERY + "."
+MERGE = "merge"
+VERIFICATION = "verification"
+TRUNK = "trunk"
+HOST = "host"
+STEWARD = "steward"
+DIRECT = "direct"
+WATCHER = "watcher"
+MAIN = "main"
+DEVELOP = "develop"
+BROKEN_JSON = "{not json"
+STEWARD_PROJECT_TEXT = json.dumps({DELIVERY: {MERGE: STEWARD}})
+# UB-2: today's delivery defaults, the literal both the hooks' fallback and the schema must equal.
+TODAYS_DELIVERY_DEFAULTS = {MERGE: DIRECT, VERIFICATION: "session", TRUNK: MAIN, HOST: ""}
+# UB-3: the ways an installed accessor cannot answer, each appended to a copy of the real accessor.
+SYNTAX_ERROR_TAIL = "\n\ndef read_settings(*, root:\n"
+IMPORT_ERROR_TAIL = '\n\nraise RuntimeError("the settings accessor fails at import")\n'
+READ_SETTINGS_RAISES_TAIL = '\n\ndef read_settings(**kwargs):\n    raise RuntimeError("read_settings fails")\n'
+
 
 @pytest.fixture
 def arena(tmp_path: Path) -> Path:
@@ -36,12 +76,69 @@ def arena(tmp_path: Path) -> Path:
     return root
 
 
-def steward_project(arena: Path, trunk: str = "main") -> Path:
-    (arena / "config").mkdir(exist_ok=True)
-    (arena / "config" / "delivery.json").write_text(
-        json.dumps({"merge": "steward", "verification": "watcher", "trunk": trunk}), encoding="utf-8"
-    )
+@pytest.fixture(params=[FRAMEWORK_FORM, LEGACY_FORM])
+def source(request: pytest.FixtureRequest) -> str:
+    """The form a steward-gate row runs on: config/framework.json, or the one-release config/delivery.json."""
+    return str(request.param)
+
+
+def accessor_source() -> Path:
+    """The accessor to install: the first of ACCESSOR_SOURCES that exists; an assertion names both otherwise."""
+    for candidate in ACCESSOR_SOURCES:
+        if candidate.is_file():
+            return candidate
+    raise AssertionError(f"no settings accessor at {ACCESSOR_SOURCES[0]} or at {ACCESSOR_SOURCES[1]}")
+
+
+def install_accessor(arena: Path) -> Path:
+    """Copy the accessor into the arena's `scripts/`, where a project installs it; the installed path."""
+    target = arena / "scripts" / ACCESSOR_NAME
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src=accessor_source(), dst=target)
+    return target
+
+
+def load_accessor(path: Path) -> ModuleType:
+    """The accessor loaded by path under a private name, with no `sys.modules` entry, as the hooks load it."""
+    spec = importlib.util.spec_from_file_location(name=LOADED_ACCESSOR_NAME, location=path)
+    if spec is None or spec.loader is None:
+        raise AssertionError(f"{path} cannot be loaded as a module")
+    module = importlib.util.module_from_spec(spec=spec)
+    spec.loader.exec_module(module=module)
+    return module
+
+
+def settings_file(arena: Path, source: str) -> Path:
+    """The file the form `source` keeps the delivery settings in."""
+    return arena / (PROJECT_FILE if source == FRAMEWORK_FORM else LEGACY_FILE)
+
+
+def write_delivery(arena: Path, source: str, delivery: Dict[str, object]) -> Path:
+    """Write the delivery object in the form `source` names: nested under `delivery` in config/framework.json, or
+    flat in config/delivery.json."""
+    path = settings_file(arena=arena, source=source)
+    document: object = {DELIVERY: delivery} if source == FRAMEWORK_FORM else delivery
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(document), encoding="utf-8")
+    return path
+
+
+def steward_project(arena: Path, trunk: str = MAIN, *, source: str) -> Path:
+    """A steward project in the form `source` names, with the accessor installed (both forms read through it)."""
+    install_accessor(arena=arena)
+    write_delivery(arena=arena, source=source, delivery={MERGE: STEWARD, VERIFICATION: WATCHER, TRUNK: trunk})
     return arena
+
+
+def modules_loaded_from(path: Path) -> List[str]:
+    """The `sys.modules` names whose module was loaded from `path`."""
+    target = path.resolve()
+    found: List[str] = []
+    for name, module in list(sys.modules.items()):
+        location = getattr(module, "__file__", None)
+        if isinstance(location, str) and Path(location).name == target.name and Path(location).resolve() == target:
+            found.append(name)
+    return found
 
 
 def bash(arena: Path, command: str) -> lib.Decision:
@@ -94,8 +191,8 @@ def stop(arena: Path, **extra: object) -> lib.Decision:
         "git push --signed=if-asked origin main",
     ],
 )
-def test_the_trunk_is_written_only_by_the_steward(arena: Path, command: str) -> None:
-    decision = bash(steward_project(arena), command)
+def test_the_trunk_is_written_only_by_the_steward(arena: Path, source: str, command: str) -> None:
+    decision = bash(arena=steward_project(arena=arena, source=source), command=command)
     assert decision.exit_code == 2, command
     assert "enqueue-pr" in decision.stderr
 
@@ -122,25 +219,90 @@ def test_the_trunk_is_written_only_by_the_steward(arena: Path, command: str) -> 
         "git push --signed origin issue-7-fix-timeout",
     ],
 )
-def test_everything_else_passes(arena: Path, command: str) -> None:
-    assert bash(steward_project(arena), command).exit_code == 0, command
+def test_everything_else_passes(arena: Path, source: str, command: str) -> None:
+    assert bash(arena=steward_project(arena=arena, source=source), command=command).exit_code == 0, command
 
 
-def test_a_project_without_the_steward_is_not_judged(arena: Path) -> None:
-    assert bash(arena, "python scripts/github_wrapper.py merge-pr 77").exit_code == 0
-    assert bash(arena, "git push origin main").exit_code == 0
+def test_a_project_without_the_steward_is_not_judged(arena: Path, source: str) -> None:
+    """UB-1: no settings file at all is direct merge; so is a file of the form that names `direct`."""
+    install_accessor(arena=arena)
+    assert bash(arena=arena, command="python scripts/github_wrapper.py merge-pr 77").exit_code == 0
+    assert bash(arena=arena, command="git push origin main").exit_code == 0
+    write_delivery(arena=arena, source=source, delivery={MERGE: DIRECT, VERIFICATION: WATCHER, TRUNK: MAIN})
+    assert bash(arena=arena, command="python scripts/github_wrapper.py merge-pr 77").exit_code == 0
+    assert bash(arena=arena, command="git push origin main").exit_code == 0
 
 
-def test_the_configured_trunk_name_is_the_one_protected(arena: Path) -> None:
-    steward_project(arena, trunk="develop")
-    assert bash(arena, "git push origin develop").exit_code == 2
-    assert bash(arena, "git push origin main").exit_code == 0
+def test_the_configured_trunk_name_is_the_one_protected(arena: Path, source: str) -> None:
+    steward_project(arena=arena, trunk=DEVELOP, source=source)
+    assert bash(arena=arena, command="git push origin develop").exit_code == 2
+    assert bash(arena=arena, command="git push origin main").exit_code == 0
 
 
-def test_a_broken_delivery_config_fails_open(arena: Path) -> None:
-    (arena / "config").mkdir()
-    (arena / "config" / "delivery.json").write_text("{not json", encoding="utf-8")
-    assert bash(arena, "git push origin main").exit_code == 0
+def test_a_broken_delivery_config_fails_open(arena: Path, source: str) -> None:
+    install_accessor(arena=arena)
+    path = settings_file(arena=arena, source=source)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(BROKEN_JSON, encoding="utf-8")
+    assert bash(arena=arena, command="git push origin main").exit_code == 0
+
+
+def test_delivery_settings_reads_through_the_accessor(arena: Path, tmp_path: Path) -> None:
+    """AC-7.1: the hooks answer from the accessor's read of config/framework.json, the accessor loaded by path and
+    never registered in `sys.modules`; a legacy value comes back stripped, as today."""
+    installed = install_accessor(arena=arena)
+    write_delivery(arena=arena, source=FRAMEWORK_FORM, delivery={MERGE: STEWARD, TRUNK: DEVELOP})
+    settings = lib.delivery_settings(project_dir=arena)
+    assert settings == {**TODAYS_DELIVERY_DEFAULTS, MERGE: STEWARD, TRUNK: DEVELOP}, settings
+    registered = modules_loaded_from(path=installed)
+    assert registered == [], f"the accessor is loaded by path without a sys.modules entry, found {registered}"
+    legacy = tmp_path / "legacy"
+    install_accessor(arena=legacy)
+    write_delivery(arena=legacy, source=LEGACY_FORM, delivery={MERGE: "  steward ", TRUNK: " develop "})
+    stripped = lib.delivery_settings(project_dir=legacy)
+    assert stripped == {**TODAYS_DELIVERY_DEFAULTS, MERGE: STEWARD, TRUNK: DEVELOP}, stripped
+    # A legacy value reaches the reader unchecked (AC-5.2): one that is not a string, or blank, gives the default.
+    unchecked = tmp_path / "unchecked"
+    install_accessor(arena=unchecked)
+    write_delivery(arena=unchecked, source=LEGACY_FORM, delivery={MERGE: 5, TRUNK: "  "})
+    defaults = lib.delivery_settings(project_dir=unchecked)
+    assert defaults == TODAYS_DELIVERY_DEFAULTS, defaults
+
+
+@pytest.mark.parametrize(
+    ("installed", "tail", "project_text"),
+    [
+        pytest.param(False, "", STEWARD_PROJECT_TEXT, id="accessor-absent"),
+        pytest.param(True, SYNTAX_ERROR_TAIL, STEWARD_PROJECT_TEXT, id="accessor-syntax-error"),
+        pytest.param(True, IMPORT_ERROR_TAIL, STEWARD_PROJECT_TEXT, id="accessor-raises-at-import"),
+        pytest.param(True, READ_SETTINGS_RAISES_TAIL, STEWARD_PROJECT_TEXT, id="read-settings-raises"),
+        pytest.param(True, "", BROKEN_JSON, id="project-file-broken"),
+    ],
+)
+def test_the_hooks_fail_open_without_a_working_accessor(
+    arena: Path, installed: bool, tail: str, project_text: str
+) -> None:
+    """UB-3: an accessor that is absent, does not compile, raises at import or raises in `read_settings`, and a
+    broken project file, each give the built-in defaults and an open gate. Every case but the broken file sits beside
+    a valid steward config/framework.json, so a reader that bypasses the accessor answers `steward` and fails."""
+    if installed:
+        target = install_accessor(arena=arena)
+        if tail:
+            target.write_bytes(target.read_bytes() + tail.encode("utf-8"))
+    project_file = arena / PROJECT_FILE
+    project_file.parent.mkdir(parents=True, exist_ok=True)
+    project_file.write_text(project_text, encoding="utf-8")
+    assert lib.delivery_settings(project_dir=arena) == lib.DELIVERY_DEFAULTS
+    assert bash(arena=arena, command="git push origin main").exit_code == 0
+
+
+def test_the_built_in_defaults_equal_the_schema() -> None:
+    """UB-2: the hooks' built-in fallback equals the schema's delivery defaults, and both are today's."""
+    accessor = load_accessor(path=accessor_source())
+    assert hasattr(accessor, "SCHEMA"), "the accessor holds its schema as SCHEMA"
+    schema = {key.name: key.default for key in accessor.SCHEMA}
+    assert lib.DELIVERY_DEFAULTS == TODAYS_DELIVERY_DEFAULTS
+    assert {name: schema.get(KEY_PREFIX + name) for name in TODAYS_DELIVERY_DEFAULTS} == TODAYS_DELIVERY_DEFAULTS
 
 
 # ------------------------------------------------------------------------------------------------ hand-off

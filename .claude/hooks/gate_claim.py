@@ -34,7 +34,7 @@ def run(ctx: lib.Context) -> lib.Decision:
     issue = match.group(1)
 
     project = ctx.project_dir
-    wrapper = lib.project_wrapper(project)  # the queue host's wrapper first (config/delivery.json `host`)
+    wrapper = lib.project_wrapper(project)  # the queue host's wrapper first (the `delivery.host` setting)
     if wrapper is None:
         return lib.allow()
     interpreter = lib.python_interpreter(project)

@@ -13,7 +13,7 @@ permits does that work, at the size the tier permits.
 ```
 # <Concise title, imperative mood, ~70 chars or fewer>
 
-Origin: human-request | spawned-discovery | spawned-residual | agent-sweep
+Origin: human-request | spawned-discovery | spawned-residual | agent-sweep   (framework-release is the update steps' own value, never drafted)
 Subject: product | process
 Spawned-from: #<N>
 Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <one line from gate G.3>

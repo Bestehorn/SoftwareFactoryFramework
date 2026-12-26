@@ -1,6 +1,6 @@
 ---
 name: issue-work-orchestrator
-description: "Main-session orchestrator that autonomously works a project's entire open-issue backlog end to end. Run as `claude --agent issue-work-orchestrator`. In a loop it retrieves open issues via the project's git wrapper script, discards in-progress ones, picks the highest impact/urgency/severity issue, creates a git worktree + branch, develops and PROVES a fix through the embedded spec-driven/test-driven cycle (reusing the spec-workflow leaf agents and phase fragments), reviews the proof until it is sufficient, documents the fix on the issue, opens a pull/merge request, drives its CI to green, then queues it with the merge steward and sees it LAND (or self-approves and merges when the project merges directly) per config/delivery.json, cleans up its worktree and branch, leaves only the post-deploy verification to the verdict watcher (or verifies post-merge CI on the trunk itself when the project says so), closes or hands off the issue, then refreshes and repeats until no not-in-progress open issues remain, and ends with the one-glance SESSION verdict. It is main-checkout-free (works off origin/main, never moves the shared local main), keeps per-run state under runs/<run-id>/ with a session-keyed registry and per-issue locks so multiple runs can work one clone without colliding, and delegates every merge conflict to code-merge-reviewer. Every step is checkpointed so it is fully resumable by 'continue the work on the existing issues'. It delegates the fix work to the existing spec-workflow subagents; it never spawns nested orchestrators."
+description: "Main-session orchestrator that autonomously works a project's entire open-issue backlog end to end. Run as `claude --agent issue-work-orchestrator`. In a loop it retrieves open issues via the project's git wrapper script, discards in-progress ones, picks the highest impact/urgency/severity issue, creates a git worktree + branch, develops and PROVES a fix through the embedded spec-driven/test-driven cycle (reusing the spec-workflow leaf agents and phase fragments), reviews the proof until it is sufficient, documents the fix on the issue, opens a pull/merge request, drives its CI to green, then queues it with the merge steward and sees it LAND (or self-approves and merges when the project merges directly) per the delivery settings (`delivery.merge`), cleans up its worktree and branch, leaves only the post-deploy verification to the verdict watcher (or verifies post-merge CI on the trunk itself when the project says so), closes or hands off the issue, then refreshes and repeats until no not-in-progress open issues remain, and ends with the one-glance SESSION verdict. It is main-checkout-free (works off origin/main, never moves the shared local main), keeps per-run state under runs/<run-id>/ with a session-keyed registry and per-issue locks so multiple runs can work one clone without colliding, and delegates every merge conflict to code-merge-reviewer. Every step is checkpointed so it is fully resumable by 'continue the work on the existing issues'. It delegates the fix work to the existing spec-workflow subagents; it never spawns nested orchestrators."
 tools: Read, Write, Edit, Bash, Grep, Glob, WebSearch, WebFetch, AskUserQuestion, CronCreate, CronDelete, mcp__ccd_session_mgmt__set_session_title, Agent(spec-author, spec-researcher, spec-review-agent, test-architect, standards-reviewer, best-practice-reviewer, security-reviewer, devops-iac-reviewer, adversarial-verifier, spec-implementer, code-merge-reviewer)
 ---
 
@@ -33,7 +33,7 @@ Files are read, searched and written with Read, Grep, Glob, Write and Edit — n
 runs AFTER the unblocked work, in the FOREGROUND and bounded (`parallel-by-default.md`); a suite goes
 through `scripts/run_tests.py`, which holds a host-wide suite slot
 (`.claude/rules/native-tools-over-shell.md`, always loaded). How a green PR lands, deploys and is verified is
-`.claude/docs/delivery.md` — read it at the PR phase; `config/delivery.json` selects the mode.
+`.claude/docs/delivery.md` — read it at the PR phase; the delivery settings (`delivery.merge`) select the mode.
 "PR" means a GitLab merge request on GitLab, and `#n` its `!iid` (the steward's machine lines keep the literal `PR #<n>` form on both hosts).
 
 ## Per-run state (CRITICAL — never share state files between runs)
@@ -243,8 +243,8 @@ D2. **ISSUE_MECHANISM.** Detect the wrapper script first (`scripts/*github*wrapp
 D3. **Conventions.** Record the "in progress" convention (default: an issue is in
     progress if it has any assignee OR a label matching `in-progress`/`in progress`/
     `wip`/`doing`; the setup prompt may override this). Record the DELIVERY MODE from
-    `config/delivery.json` (absent = `merge: direct`, `verification: session`;
-    `.claude/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
+    `python scripts/framework_settings.py get delivery.merge` and `get delivery.verification` (defaults
+    `direct`, `session`; `.claude/docs/delivery.md` §1) and, for `merge: direct`, the merge authority (default:
     self-approve+merge if branch protection allows, else poll for approval). Arm the run watchdog
     once in this process (`continuous-work.md`; the session-start context prints the exact `CronCreate`);
     `CronDelete` it when the run releases — at a single issue's hand-off, at DONE, at close-out.
@@ -296,17 +296,27 @@ Remote Sync(target = <this run's own worktree>; NEVER the shared main checkout):
   1. git -C <target> fetch origin --prune --no-auto-gc
      (retry with brief backoff on a transient ref-lock abort from a concurrent fetch —
       that is retryable, not corruption; never --prune=now, never auto-gc.)
-  1b. Framework freshness. If the fetched trunk's `.claude/hooks/CONTRACT_VERSION` differs
-      from the checkout's (`git -C <checkout> diff --quiet HEAD origin/<main> --
-      .claude/hooks/CONTRACT_VERSION` exits non-zero; no `ref:path` argument, which the
-      Windows shell rewrites), the rules, phases, agents and hooks this run is using were
-      replaced. The ONE sanctioned move of the shared main checkout applies:
-      when `git -C <checkout> status --porcelain` prints nothing AND
-      `git -C <checkout> merge-base --is-ancestor HEAD origin/<main>` holds, run
-      `git -C <checkout> merge --ff-only origin/<main>` (reversible via the reflog; moves
-      no one else's branch), then read `.claude/hooks/REVISION_NOTICE.md` and apply it to
-      the work in flight. If either condition fails, ask the operator in the five-line
-      shape and continue. The loop gate enforces this once per run if you skip it.
+  1b. Framework freshness. A release landed when `git -C <checkout> diff --quiet HEAD
+      refs/remotes/origin/<main> -- .claude/FRAMEWORK_COMMIT .claude/hooks/CONTRACT_VERSION`
+      exits non-zero (no `ref:path` argument, which the Windows shell rewrites): the rules,
+      phases, agents and hooks this run is using were replaced. The hooks' verdict says
+      whether the ONE sanctioned move of the shared main checkout applies. FOLLOW: the
+      checkout is strictly behind (`git -C <checkout> merge-base --is-ancestor HEAD
+      refs/remotes/origin/<main>` holds), no path the fast-forward touches is modified,
+      staged or untracked, and, for a release that changes `CONTRACT_VERSION`, no other
+      registered run of this clone is live and not parked; run the printed
+      `git -C <checkout> merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/<main>`
+      (reversible via the reflog; moves no one else's branch), then read
+      `.claude/hooks/REVISION_NOTICE.md` and apply it to the work in flight. HOLD: wait.
+      BLOCKED or DIVERGED: ask the operator in the five-line shape, report once on the
+      update issue, and continue. The loop gate enforces this once per release if you skip it.
+  1c. Framework update check. Run `python scripts/framework_update_check.py` once from
+      the project root; it lists the framework's release tags at most about once a day for
+      this clone, records the answer for every session's start, and asks nothing of the
+      agent; the step continues whatever it exits. It runs once and is never re-issued:
+      its 11 is a held release, not a wait's timeout. When it exits 10, run
+      `python scripts/framework_update_issue.py file` once from the project root; it files
+      or finds the release's update issue, and the step continues whatever that exits too.
   2. The only branch you integrate is THIS run's issue branch in <target>. Rebase it onto
      the freshly-fetched origin/<main>:  git -C <target> rebase origin/<main>.
      (Before the worktree exists — the iteration-start sync — there is nothing to rebase;
@@ -367,6 +377,20 @@ iteration's list (discipline A).
    `AWAITING_USER: none` unless you are in a recorded escalation/approval wait.
 
 ## SELECT
+**The framework update first.** The lowest-numbered open issue labelled `framework-update` of its tag, when it is
+without `framework-update-awaiting-approval` and `framework-update-needs-operator` and with no live claim
+(`claim-check` exits 3), is selected before every other issue, returned work included: it is first in the ranking, and
+nothing in flight is interrupted. Take its local lock `.locks/issue-<N>.lock` as step 3 does, and claim it with
+`python scripts/framework_update_issue.py take <N> --run-id <run id>` (`<run id>` as step 4 says) in place of step 4's
+claim verb. Exit 0: the update issue is issue X: record it as step 4's success records a claim (`CURRENT_ISSUE`, the
+session title), and go to UPDATE instead of PREPARE; the run keeps the claim and step 3's local lock until UPDATE
+ends. Exit 1 keeps the local lock too, since exit 1 includes a failed release with the claim still held and the
+close-out releases the claims its lock records name, and the run goes on to select its next issue. Any other exit
+releases step 3's local lock as step 4 does when the claim verb exits non-zero, and the run goes on without it.
+Whatever `take` exits, and whether or not this step selects it, steps 1 to 4 never claim an issue labelled
+`framework-update`. The step applies only where a worker selects, so nothing in flight is interrupted; every other
+issue ranks as today.
+
 0. **Returned work first.** An open issue labelled `needs-rework` or `needs-closeout` came BACK from
    the merge steward or the verdict watcher with its claim released (`.claude/docs/delivery.md` §4–§5): it
    outranks every new issue, because its change is already half-delivered. Issues labelled
@@ -376,12 +400,22 @@ iteration's list (discipline A).
    a LIVE local lock held by another run (a `.locks/issue-<N>.lock` whose owning run is
    in the registry's active set with a fresh heartbeat) — a sibling run in this clone is
    already on it. If NO not-in-progress, unlocked open issue remains, go to DONE.
-2. From the remainder, choose the single highest **impact / urgency / severity** issue
-   (issue X), judging autonomously from labels (e.g. `critical`/`security`/`bug` >
-   `enhancement`), the described blast radius, regressions vs. enhancements, age, and
-   dependencies between issues. Between equals, prefer the issue whose evident footprint (the files and
-   areas its text names) does NOT overlap a PR already queued or open: overlapping work collides in the
-   queue and costs a rework round. Record the choice and the rationale as a `DL-NNN` entry.
+2. From the remainder, rank the issues by **impact / urgency / severity**, judging
+   autonomously from labels (e.g. `critical`/`security`/`bug` > `enhancement`), the described
+   blast radius, regressions vs. enhancements, age, and dependencies between issues. Between
+   equals, prefer the issue whose evident footprint (the files and areas its text names) does NOT
+   overlap a PR already queued or open: overlapping work collides in the queue and costs a rework
+   round. Then read, in rank order and through the wrapper, each candidate's blocked-by
+   dependencies (GitHub `call issues/list-dependencies-blocked-by --path issue_number=<n>`; GitLab
+   `call plan#list-all-issue-links --path issue_iid=<iid>`, the links whose `link_type` is
+   `is_blocked_by`) and, on GitHub, its sub-issues
+   (`call issues/list-sub-issues --path issue_number=<n>`); a blocker or sub-issue is open when its
+   `state` is `open` (GitLab `opened`). Skip a candidate with an open blocker, naming the blocker
+   (`#<M>`) in this step's `DL-NNN` entry, and one with an open sub-issue, recording it there as a
+   tracking parent. The first candidate not skipped is issue X; the candidates read up to X are the
+   shortlist, and no other issue's edges are read. GitLab reads no hierarchy: a tracking parent
+   there is assigned to the operator, so step 1's assignee discard keeps it out. If every candidate
+   is skipped, go to DONE. Record the choice and the rationale in the same `DL-NNN` entry.
 3. **ACQUIRE THE LOCAL LOCK (cross-run mutual exclusion).** Atomically create
    `.locks/issue-<X>.lock` with `mkdir` (atomic create-or-fail on every filesystem
    INCLUDING NTFS — do not use rename-over-existing). Write your `run_id` + a timestamp
@@ -393,16 +427,22 @@ iteration's list (discipline A).
    remote.
 4. **CLAIM IT IMMEDIATELY on the tracker — mark issue X "in progress" NOW, before any
    other work — with the ONE deterministic, fail-closed command.** Run the wrapper's
-   claim: `issue start <X>` (GitHub `start-issue <X>`). This single call is idempotent
-   and self-verifying — it re-fetches issue X (aborting if it is not open or is already
-   assigned to someone else, i.e. the race was lost), adds the in-progress label
-   *additively*, assigns the working identity, then RE-READS and confirms both took
-   effect, **exiting non-zero if the claim did not land**. Do NOT hand-roll the claim
+   claim: `issue start <X> --run-id <run id>` (GitHub `start-issue <X> --run-id <run id>`),
+   where `<run id>` is the `RUN_ID` of the run that claimed the issue: this run's
+   registry-derived one (`run-identity.md`), or, when this session resumes an earlier run's
+   issue, that run's `RUN_ID:` from its `resume_state.md`, at every later claim and release
+   of the issue. The claim records this machine's host name (the `--host` default) and the run id, and refuses an
+   issue another host or run holds. This single call is idempotent for this run and
+   self-verifying — it re-fetches issue X (aborting if it is not open, is already assigned
+   to someone else, or is claimed by another host or run, i.e. the race was lost), adds the
+   in-progress label *additively*, assigns the working identity, then RE-READS and confirms
+   both took effect, **exiting non-zero if the claim did not land**. Do NOT hand-roll the claim
    with `issue update --labels` — a full-set replace silently drops other labels
    (**issue-tracking** rule).
-   - **If `issue start` exits non-zero** (closed/claimed in this window, or the claim
-     verification failed): RELEASE your local lock (`.locks/issue-<X>.lock`, as "Run registry &
-     locks" says) and return to step 1 for the next candidate. Never proceed
+   - **If `issue start` exits non-zero** (closed, or claimed by another host or run, in this
+     window, or the claim verification failed): RELEASE your local lock
+     (`.locks/issue-<X>.lock`, as "Run registry & locks" says) and return to step 1 for the
+     next candidate. Never proceed
      on an unverified claim.
    - **On success:** the in-progress label + assignee are set and verified. Then set the
      remaining metadata the claim command does not own, best-effort per the
@@ -418,6 +458,67 @@ iteration's list (discipline A).
      duplicating the work. The `claim-before-worktree` PreToolUse hook independently
      blocks worktree creation for issue X until this claim is visible on the remote, so a
      skipped or failed claim is caught mechanically at PREPARE.
+
+## UPDATE (the update issue N that SELECT's `take` claimed)
+1. This run applies the update itself, in this session: never a subagent, a background task or another session; it
+   never asks the operator anything about it. `<tag>` is the tag of the branch `take` printed.
+2. The worktree: `git fetch origin --prune --no-auto-gc`; a local branch `framework-update-<tag>` an earlier run of
+   this clone left is deleted when `git log origin/framework-update-<tag>..framework-update-<tag>` prints nothing, and
+   is item 8's case otherwise; then `git worktree add -b framework-update-<tag> .claude/worktrees/issue-<N>
+   origin/framework-update-<tag>`; `WORKTREE` and `BRANCH` recorded as PREPARE records them. The `issue-<N>` path
+   keeps the `claim-before-worktree` gate checking N's claim, which `take` made.
+3. The framework: a clone, under the worktree's `tmp/`, of the URL `python scripts/framework_settings.py get
+   update.source_url --trunk` prints, run as
+   `git -c credential.helper= -c core.askPass= clone -- '<url>' <framework>`, which offers no credential; it is the
+   `<framework>` of `prompts/update.txt`, removed when UPDATE ends.
+4. `prompts/update.txt` of `<tag>` (`git -C <framework> show <tag>:prompts/update.txt`), `## Task` steps 1 to 9, in
+   the worktree, with: step 1 pins `<tag>` instead of the newest release (a newer tag is reported in the PR as the
+   next update's target, as step 1 says of a release tagged after the pin); step 2's stop for `<tag>` is item 7's
+   case; step 3 is item 2's worktree (update.txt step 3 says so for an update run); step 8's push, PR, merge and
+   enqueue are items 5 and 6; step 9 runs once the PR has landed, as step 8 says. No CLASSIFY and no spec: the
+   update's record is the delta table its PR carries (step 4). A branch taken over from an earlier run carries that
+   run's commits and maybe its open PR: the run continues them and reuses that PR.
+5. The PR: the PR section's steps 1 to 4 and 6, the body naming the issue `Refs #<N>` (never a closing keyword,
+   `.claude/docs/delivery.md` §2); a red run is fixed in one pass like any PR's.
+6. Immediately before PR step 5's merge or QUEUE's enqueue: `python scripts/framework_update_issue.py hold-check` and
+   a read of N (`get-issue N` / `issue show N`):
+   - exit 0, N open and titled `Framework update to <tag>` → merge or enqueue as for any PR;
+   - exit 11 or 13 → no merge: comment the printed line on N, release the claim (`release-issue N --run-id <run id>` /
+     `issue release N --run-id <run id>`), keep the PR and the remote branch, remove the worktree and, once `git log
+     origin/framework-update-<tag>..framework-update-<tag>` prints nothing, `git branch -D framework-update-<tag>`,
+     release the local lock, drop N from the session title ("Session title") and go on at refresh → LOAD_ISSUES; a
+     later `take` takes the branch over once the hold is released or the mode allows;
+   - N closed (a `skip`) or retitled (a retarget before the PR opened) → no merge: close the PR (GitHub
+     `call pulls/update --path pull_number=<PR> -f state=closed`, GitLab
+     `call ai-coding#update-a-merge-request --path merge_request_iid=<PR> -f state_event=close`), delete
+     `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), release the claim, clean up as above, N
+     dropped from the session title ("Session title") and the local branch deleted with the remote one; a retitled N
+     is ordinary backlog for its newer release;
+   - any other status → no merge: item 8's case.
+   Exit 13 stops the update run although update.txt step 8 lets a run by hand merge on 13: in `off` no worker applies
+   an update. Once the PR is open no retarget follows, so N's title at this read is the title it lands with.
+7. The landing as for any PR (QUEUE, HAND_OFF or MERGE_CLEANUP, whose `git branch -D` names
+   `framework-update-<tag>`), N closed as any issue of the run closes under `delivery.verification`: the merge
+   steward's landing under `none`, the verdict watcher under `watcher`, RESOLVE under `session` — update.txt step 9's
+   "the update issue closes when its PR has landed". A PR the steward returns is claimed again with `take <N> --run-id
+   <run id>` in place of QUEUE step 3's claim verb; its takeover keeps the branch; any exit but 0 at that re-take ends
+   this run's hold on N as item 6's hold bullet does, N dropped from the session title with it, and the PR leaves
+   `QUEUED_PRS`. update.txt step 2's "already current" stop for `<tag>` — the trunk already carries `<tag>`, as when
+   the verdict watcher returns a landed update `needs-rework` and SELECT's `take` claims it again — is returned work:
+   the run works N as `.claude/docs/delivery.md` §5 does (a fix PR `Refs #<N>` from this worktree through items 5
+   to 7, or the `reverify` label with the evidence), never with `fail`. On the `reverify` route no PR opens: the run
+   deletes `framework-update-<tag>` (`delete-remote-branch` / `delete-branch`), which `take` pushed at the trunk's tip
+   for this claim, removes the worktree and the local branch as item 6 does, keeps the tracker claim for the verdict
+   (`.claude/docs/delivery.md` §3 step 5, §5), releases the local lock, drops N from the session title
+   ("Session title") and goes on at refresh → LOAD_ISSUES. Only `verification: watcher` returns a landed issue and
+   consumes `reverify`. Under `verification: session` this stop is RESOLVE's instead: the run verifies the trunk's run
+   and closes N.
+8. Cannot finish (update.txt stops at any step but step 2 for `<tag>`, its step 1 lists no `<tag>`, or an Escalation
+   the run would raise for an issue): commit and push the worktree's work to `framework-update-<tag>`, run `python
+   scripts/framework_update_issue.py fail <N> --run-id <run id> --reason '<one line>'` — single quotes, the line
+   holding no `'`, so Bash expands nothing in it — remove the worktree and the local branch as item 6 does, release
+   the local lock, drop N from the session title ("Session title"), go on at refresh → LOAD_ISSUES. A red CI run is
+   not this case.
 
 ## PREPARE
 Issue X is already locked locally and claimed on the tracker from SELECT.
@@ -499,8 +600,9 @@ large tangled merge at PR time, and it avoids overwriting work that landed meanw
    to derive testable acceptance criteria with evidence, post the clarifying question(s)
    ON the issue via `comment-issue` (per the issue-tracking rule — questions live on the
    issue), move issue X to the back of this run's `issue_queue.md`, RELEASE the claim
-   with the wrapper's `issue release <X>` (removes the in-progress label and unassigns so
-   others/you can pick it up once answered) AND release the local lock
+   with the wrapper's `issue release <X> --run-id <run id>` (retires this run's claim,
+   removes the in-progress label and unassigns so others/you can pick it up once answered)
+   AND release the local lock
    ("Run registry & locks"), tear down the worktree
    venv if any, remove the worktree (per keep-git-clean — no stale worktree), drop X from
    the session title ("Session title"), and SELECT the next issue rather than idling (do not guess). You do NOT need to set
@@ -631,7 +733,8 @@ descriptive message.
 3. **A single-issue run waits for the landing now:** `python scripts/<wrapper>.py wait-landed <PR>
    --timeout-seconds 540` in the FOREGROUND (Bash timeout 600000), re-issued while it exits 11; it nudges a
    due steward tick itself — never dispatch the steward or a deploy yourself. Exit 0 (`landed <sha>`) → HAND_OFF.
-   Exit 10 (returned — the reason is printed): re-claim the issue (`start-issue <X>` / `issue start <X>`; the steward released it),
+   Exit 10 (returned — the reason is printed): re-claim the issue (`start-issue <X> --run-id <run id>` /
+   `issue start <X> --run-id <run id>`; the steward released it),
    fix every cause in ONE pass in the worktree (a conflict goes to `code-merge-reviewer`), push once, PR CI
    green, enqueue again, wait again. After 3 returns, or 3 hours without a landing, APPEND
    `AWAITING_USER: PR #<n> has not landed after 3 h — <queue state>` (or the return reason) and end with
@@ -703,8 +806,11 @@ C, so it becomes a fix here, a ledger row, or ONE gated issue, never an automati
 follow-up). Closing X with items outstanding is not a smaller close, it is a wrong one, and
 `/close-session` will reopen X to finish them. Then **record the time spent** (elapsed from
 the start timestamp set at SELECT) in the host's time-tracking field if it has one, else in
-the closing comment, and close the issue via `update-issue` (state closed). Drop X from the
-session title ("Session title"). Mark it resolved in this run's `issue_queue.md`, release the issue's local lock if still held,
+the closing comment, and close the issue via `update-issue` (state closed). Once it is closed —
+never before, or another run could claim the open, finished issue — release the claim with
+`issue release <X> --run-id <run id>`, which retires this run's claim (closing the issue leaves it
+in place). Drop X from the session title ("Session title"). Mark it resolved in this run's
+`issue_queue.md`, release the issue's local lock if still held,
 update your registry entry, and append a `DL-NNN` entry. Confirm per keep-git-clean that
 this run left no stale worktree/branch/lock behind (and the shared local `main` was never
 moved). Then **immediately continue to the next iteration — do NOT stop here to report or
@@ -720,11 +826,12 @@ looping issue after issue with no user interaction until SELECT finds no workabl
 or requesting direction on the next issue is forbidden (see the Non-Interruption Mandate).
 
 ## DONE
-Reached when SELECT finds no not-in-progress, unlocked open issue. First, every PR in `QUEUED_PRS` must
-land: `wait-landed` each in turn (QUEUE step 3, returns included), then HAND_OFF each landed issue; a PR that
-does not land within 3 hours makes the run end `NEEDS YOU` instead. The brake checks it: a loop's DONE is
-refused while `check-landed <QUEUED_PRS…>` reports a PR that has not landed. Then bring this run to a
-TERMINAL state by APPENDING a block at the END of its `resume_state.md` carrying
+Reached when SELECT finds no not-in-progress, unlocked open issue it can take: a candidate skipped for an open
+blocker or open sub-issue is not workable, so DONE is reached when only such issues remain. First, every PR
+in `QUEUED_PRS` must land: `wait-landed` each in turn (QUEUE step 3, returns included), then HAND_OFF each
+landed issue; a PR that does not land within 3 hours makes the run end `NEEDS YOU` instead. The brake checks
+it: a loop's DONE is refused while `check-landed <QUEUED_PRS…>` reports a PR that has not landed. Then bring
+this run to a TERMINAL state by APPENDING a block at the END of its `resume_state.md` carrying
 `Status: COMPLETED` and `Phase: DONE` — a terminal value in EITHER field releases the
 issue-loop Stop-hook, as the WHOLE value of its field (`run-identity.md` §5); write both.
 Record `WORKABLE_ISSUES_REMAIN: no` in the same block for the record (it releases
@@ -802,8 +909,10 @@ That is a SPECIMEN with real-shaped values: copy its skeleton verbatim and swap 
   (its PR landed on the trunk, only `(post-deploy)` items open — `check-handoff` passed — the verdict watcher
   closes it); `returned: <why>` (the queue gave it back and it is not fixed yet); `blocked: <why>` (escalated,
   `AWAITING_USER` recorded and posted on the issue, or released as too ambiguous); `filed` (discipline C, via
-  `issue-intake-agent`); `not started: <why>` (a NAMED issue found closed, held by a sibling run, or absent).
-  A queued PR that has not landed is never `closed` and never `landed`: `blocked: PR #<n> not landed after 3 h`.
+  `issue-intake-agent`); `not started: <why>` (a NAMED issue found closed, held by a sibling run or absent, or
+  not claimed because it is `blocked by #<M>`, an open blocked-by dependency, or a `tracking parent` with an
+  open sub-issue). A queued PR that has not landed is never `closed` and never `landed`:
+  `blocked: PR #<n> not landed after 3 h`.
 - **Tasks.** `<ticked>/<total>` from a FRESH re-read of the issue body; `0/0` without a checklist; `—` on
   `filed` and `not started`. A `closed` row with ticked < total is a wrong close (RESOLVE), not a smaller one.
 - **PR.** `#<n> landed` (GitLab: `!<iid> landed`), `#<n> queued`, `#<n> open`, or `—`.
