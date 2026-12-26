@@ -2729,6 +2729,188 @@ def test_a_solo_train_waits_only_for_the_batch_on_its_base(make_world: Callable[
     assert stack and stack[0] == upper, f"the upper batch was not kept at the bottom of the stack: {stack}"
 
 
+#: One `wait_landed` call of the due rows (AC-2.7, AC-4.4, UB-8): it waits and polls this long, in seconds, and judges
+#: the queue at every poll (`eval_seconds` 0) until it nudges; nothing lands in it, so it times out.
+WAIT_TIMEOUT_SECONDS = 0.05
+WAIT_POLL_SECONDS = 0.01
+WAIT_EVAL_SECONDS = 0
+#: The due rows' settings beside the in-flight setting: a landing decision due is nudged at once (landing grace 0).
+DUE_AT_ONCE: Dict[str, object] = {LANDING_GRACE_MINUTES: 0}
+#: The file PR 5 changes, one no PR of `STACK_FILES` changes (the seed lacks it: the PR creates it).
+FIFTH_PR_FILE = "e.txt"
+
+
+def waited_ticks(*, world: World, number: int) -> int:
+    """How many steward ticks one `wait_landed` call for PR `number` dispatched; the call times out, since nothing
+    lands while it waits."""
+    before = world.host.calls.count(CALL_TICK)
+    code = steward_of(world=world).wait_landed(
+        number=number,
+        timeout_seconds=WAIT_TIMEOUT_SECONDS,
+        poll_seconds=WAIT_POLL_SECONDS,
+        eval_seconds=WAIT_EVAL_SECONDS,
+    )
+    assert code == ms.EXIT_WAIT_TIMEOUT, f"wait-landed for PR #{number} ended with {code}, not the timeout"
+    return world.host.calls.count(CALL_TICK) - before
+
+
+def assert_eligible(*, world: World, number: int) -> None:
+    """The queue would take PR `number` now (`Steward.check`)."""
+    admitted, why = steward_of(world=world).check(number=number)
+    assert admitted, f"PR #{number} is not eligible: {why}"
+
+
+def _the_upper_batch_green_over_a_pending_lower(*, make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1, the lower batch #1 and the upper #2: with the upper green and the lower pending,
+    `wait_landed` for PR 2 dispatches no tick; with the lower green too, one (AC-2.7, UB-8)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1, **DUE_AT_ONCE})
+    queue_prs(world=world, numbers=(1, 2))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1), batch_listing(2)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    world.set_batch(upper, CI_SUCCESS)
+    world.set_batch(lower, CI_PENDING)
+    assert waited_ticks(world=world, number=2) == 0, "a tick was dispatched for PR #2 while the batch below it runs"
+    world.set_batch(lower, CI_SUCCESS)
+    assert waited_ticks(world=world, number=2) == 1, "no single tick was dispatched once the batch below finished"
+
+
+def _a_queued_pr_beside_a_free_slot(*, make_world: Callable[..., World]) -> None:
+    """Setting 2, one batch #1, #1 #2 pending, PR 3 queued after it and eligible: the stack has a free slot, so
+    `wait_landed` for PR 3 dispatches one tick (AC-2.7, UB-8)."""
+    world = stacked_world(make_world=make_world, slots=2, settings=DUE_AT_ONCE)
+    queue_prs(world=world, numbers=(1, 2))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2)], "the tick did not build one batch of PRs 1 and 2"
+    (lower,) = world.stack()
+    world.set_batch(lower, CI_PENDING, CI_PENDING)
+    queue_prs(world=world, numbers=(3,))
+    assert_eligible(world=world, number=3)
+    assert waited_ticks(world=world, number=3) == 1, "no single tick was dispatched for PR #3 beside a free slot"
+
+
+def _a_queued_pr_beside_a_full_stack(*, make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 2, the lower batch #1, #1 #2 and the upper #3, #3 #4 both pending, PR 5 queued after
+    them and eligible: the stack has no free slot, so `wait_landed` for PR 5 dispatches no tick (AC-2.7, UB-8)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 2, **DUE_AT_ONCE})
+    queue_prs(world=world, numbers=(1, 2, 3, 4))
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2), batch_listing(3, 4)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    world.set_batch(lower, CI_PENDING, CI_PENDING)
+    world.set_batch(upper, CI_PENDING, CI_PENDING)
+    world.pr(number=5, path=FIFTH_PR_FILE, text="change 5\n")
+    assert_eligible(world=world, number=5)
+    assert waited_ticks(world=world, number=5) == 0, "a tick was dispatched for PR #5 while the stack has no free slot"
+
+
+def _a_solo_train_beside_its_green_base_batch(*, make_world: Callable[..., World]) -> None:
+    """Setting 2, `batch_size` 1: PR 1 on its retry, PRs 2 and 3 make a solo train of PR 1 and the lower #2, both on
+    the trunk, and the upper #3 on the lower; with the solo train and the lower green and the upper pending,
+    `wait_landed` for PR 1 dispatches one tick (AC-4.4, UB-8)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 1, **DUE_AT_ONCE})
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    queue_prs(world=world, numbers=(2, 3))
+    trunk = world.main()
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(2), batch_listing(3)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    assert_stacked(world=world, stack=[lower, upper], trunk=trunk)
+    solo = world.solo_branch()
+    assert world.trailer(branch=solo, name=STEWARD_PRS_TRAILER) == batch_listing(1)[0], "the solo train is not PR 1's"
+    assert world.trailer(branch=solo, name=BASE_TRAILER_LITERAL) == trunk, "the solo train is not on the trunk"
+    world.set_train(branch=solo, state=CI_SUCCESS)
+    world.set_batch(lower, CI_SUCCESS)
+    world.set_batch(upper, CI_PENDING)
+    assert waited_ticks(world=world, number=1) == 1, "no single tick was dispatched once the batch on its base finished"
+
+
+def _a_queued_pr_beside_a_solo_train_at_one(*, make_world: Callable[..., World]) -> None:
+    """Setting 1: PR 1 on its retry alone makes a lone solo train, pending; PR 2, queued after it and eligible, finds
+    the one slot held by the solo train, so `wait_landed` for PR 2 dispatches no tick (AC-2.7, UB-8)."""
+    world = stacked_world(make_world=make_world, slots=1, settings=DUE_AT_ONCE)
+    world.pr(number=1, path="a.txt", text="a changed\n", labels=(QUEUE_LABEL, RETRIED_LABEL))
+    checked_tick(world=world)
+    solo = world.solo_branch()
+    assert world.stack() == [], "a batch was built beside the lone solo train"
+    world.set_train(branch=solo, state=CI_PENDING)
+    world.pr(number=2, path="b.txt", text="b changed\n")
+    assert_eligible(world=world, number=2)
+    assert waited_ticks(world=world, number=2) == 0, "a tick was dispatched for PR #2 while a solo train holds the slot"
+
+
+#: AC-2.7's, AC-4.4's and UB-8's cases of `wait_landed`, by what is in flight when it is called.
+WAIT_BELOW_CASES = [
+    pytest.param(_the_upper_batch_green_over_a_pending_lower, id="upper-green-over-a-pending-lower"),
+    pytest.param(_a_queued_pr_beside_a_free_slot, id="queued-pr-beside-a-free-slot"),
+    pytest.param(_a_queued_pr_beside_a_full_stack, id="queued-pr-beside-a-full-stack"),
+    pytest.param(_a_solo_train_beside_its_green_base_batch, id="solo-beside-its-green-base-batch"),
+    pytest.param(_a_queued_pr_beside_a_solo_train_at_one, id="setting-1-queued-pr-beside-a-solo"),
+]
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=WAIT_BELOW_CASES)
+def test_wait_landed_waits_for_the_batch_below(make_world: Callable[..., World], case: Callable[..., None]) -> None:
+    """`wait-landed`, its landing grace 0, nudges a tick for a PR of an ordinary batch only once no train of its batch
+    or of a batch below it is pending or missing, for a queued PR in no train only while the stack has a free slot (at
+    setting 1 a solo train in flight holds it), and for the PR of a solo train once the ordinary batch on its base has
+    finished CI, whatever a batch stacked above that one does; at most one tick per call (AC-2.7, AC-4.4, UB-8)."""
+    case(make_world=make_world)
+
+
+#: The member of a `status --json` train entry naming its batch's base (issue #102 design D11), the member listing
+#: the issues awaiting verification, and the members `status --json` holds (UB-9).
+STATUS_FIELD_BASE = "base"
+STATUS_FIELD_AWAITING = "awaiting_verification"
+STATUS_FIELDS = (STATUS_FIELD_TRUNK, STATUS_FIELD_QUEUE, STATUS_FIELD_BATCHES, STATUS_FIELD_AWAITING)
+
+
+def status_train(*, index: int, branch: str, prs: List[int], base: str) -> Dict[str, Any]:
+    """The `status --json` entry of train `index` on `branch`, listing `prs`, its CI pending, in a batch built on
+    `base`: today's members and `base` (AC-2.8, design D11)."""
+    return {
+        STATUS_FIELD_TRAIN: index,
+        STATUS_FIELD_BRANCH: branch,
+        STATUS_FIELD_PRS: prs,
+        STATUS_FIELD_CI: CI_PENDING,
+        STATUS_FIELD_BASE: base,
+    }
+
+
+def test_status_names_each_batch_base(make_world: Callable[..., World], capsys: pytest.CaptureFixture[str]) -> None:
+    """Setting 2, `batch_size` 2, the lower batch #1, #1 #2 and the upper #3: `status --json` gives each train entry
+    `base`, the trunk for every train of the lower batch and the lower batch's last train for the upper, beside
+    `train`, `branch`, `prs` and `ci`, and still holds `trunk`, `queue`, `batches` and `awaiting_verification`
+    (AC-2.8, UB-9)."""
+    world = stacked_world(make_world=make_world, slots=2, settings={BATCH_SIZE: 2})
+    queue_prs(world=world, numbers=(1, 2, 3))
+    trunk = world.main()
+    checked_tick(world=world)
+    assert stack_prs(world=world) == [batch_listing(1, 2), batch_listing(3)], "the tick did not stack two batches"
+    lower, upper = world.stack()
+    capsys.readouterr()
+    assert steward_of(world=world).status(as_json=True) == ms.EXIT_OK
+    data = json.loads(s=capsys.readouterr().out)
+    absent = [field for field in STATUS_FIELDS if field not in data]
+    assert not absent, f"status --json no longer holds {absent}: {sorted(data)}"
+    entries = [entry for trains in data[STATUS_FIELD_BATCHES].values() for entry in trains]
+    unnamed = [entry.get(STATUS_FIELD_BRANCH) for entry in entries if STATUS_FIELD_BASE not in entry]
+    assert entries and not unnamed, f"status --json gives no {STATUS_FIELD_BASE!r} for the train entries of {unnamed}"
+    assert data[STATUS_FIELD_TRUNK] == trunk, "status --json names another trunk"
+    queue = [(row[STATUS_FIELD_PR], row[STATUS_FIELD_STATE]) for row in data[STATUS_FIELD_QUEUE]]
+    assert queue == [(1, ELIGIBLE), (2, ELIGIBLE), (3, ELIGIBLE)], data[STATUS_FIELD_QUEUE]
+    upper_base = last_sha(world=world, trains=lower)
+    expected = {
+        batch_and_index(branch=lower[1])[0]: [
+            status_train(index=1, branch=lower[1], prs=[1], base=trunk),
+            status_train(index=2, branch=lower[2], prs=[1, 2], base=trunk),
+        ],
+        batch_and_index(branch=upper[1])[0]: [status_train(index=1, branch=upper[1], prs=[3], base=upper_base)],
+    }
+    assert data[STATUS_FIELD_BATCHES] == expected, data[STATUS_FIELD_BATCHES]
+    assert data[STATUS_FIELD_AWAITING] == [], data[STATUS_FIELD_AWAITING]
+
+
 # -------------------------------------------------------------------------------------------- the watcher
 
 
