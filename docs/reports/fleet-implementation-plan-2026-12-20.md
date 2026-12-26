@@ -2443,6 +2443,16 @@ Researched on 2026-12-20 and revised on 2026-12-21, when the operator ruled GitH
 CANNOT use github as an identity provider. This will cause issues with the security scanning on these AWS accounts."
 Each point names the source it was checked against; the points that were not checked are listed under "Not verified".
 
+Re-checked on 2026-12-25 against the current AWS, GitHub and Claude Code documentation and the runner projects of the
+gateway and chess. Three things had moved under the 2026-12-21 text. Bedrock launched Opus 5.6 and Sonnet 5.6 on
+2026-12-21 (their model cards), Claude Code's unpinned Bedrock defaults are now those two models under the us. and
+global. prefixes, and Bedrock refuses Opus 5.6 until the region's data-retention mode allows human review
+(code.claude.com/docs/en/amazon-bedrock, "Pin model versions" and "Data retention on Amazon Bedrock"). A new runner
+project gets a filter group of the event alone, which gives a runner to every queued job that names its label
+(CodeBuild, action-runner.html, step 1). And CodeBuild's account quota for concurrently running Linux/Small builds is
+listed with a default of 1 (CodeBuild, limits.html). The operator setup, the permissions policy, the job and "Not
+verified" below follow the re-check.
+
 **Where CI runs.** Every job of `.github/workflows/ci.yml` (verify, forge, forge-gitlab, report) declares
 `runs-on: ubuntu-latest`, and run 50757271580 ran all seven of its jobs on GitHub-hosted runners. CodeBuild appears only
 as the backup route in `docs/codebuild-ci-backup-mechanism.md`, and no workflow uses a runner project.
@@ -2506,22 +2516,32 @@ repositories" (docs.github.com, secure use reference). No workflow file can hold
 the workflows do:
 
 1. The webhook's one filter group: `EVENT` `WORKFLOW_JOB_QUEUED`, `ACTOR_ACCOUNT_ID` `^35574067$` (the owner) and
-   `WORKFLOW_NAME` `^client-contract$`. CodeBuild matches `ACTOR_ACCOUNT_ID` against the sender id of the webhook
-   payload, and `WORKFLOW_NAME` works with `WORKFLOW_JOB_QUEUED` events (CodeBuild, "GitHub webhook events"). A job of
-   a fork's pull request then gets no runner, and GitHub ends it after 24 hours. `WORKFLOW_NAME` matches the run's
-   name, so the workflow declares no `run-name:`, and it binds a name, not a file: any branch's workflow may declare
-   `name: client-contract`. The sender is what the filter holds. Chess declined a sender filter because only its
-   owner pushes to its private repository, so this repository's filter has no precedent there.
-2. Settings → Actions → General: require approval of workflow runs for all external contributors.
+   `WORKFLOW_NAME` `^client-contract$`. CodeBuild matches `ACTOR_ACCOUNT_ID` (`ACTOR_ID` in the console) against the
+   numeric id of the webhook payload's sender, never a login, and `WORKFLOW_NAME` works with `WORKFLOW_JOB_QUEUED`
+   events only. Patterns are RE2, and a build starts when any one group matches (CodeBuild, "GitHub webhook events" and
+   the `WebhookFilter` API reference). A job of a fork's pull request then gets no runner, and GitHub ends it after 24
+   hours. `WORKFLOW_NAME` matches the run's name (chess measured that a `workflow_job` delivery carries the run's name
+   as `workflow_name`), so the workflow declares no `run-name:`, and it binds a name, not a file: any branch's workflow
+   may declare `name: client-contract`. The sender is what the filter holds. Chess declined a sender filter because its
+   owner's agents push as the owner, so the filter would not narrow its boundary. Here too every push comes from the
+   owner's login; what the filter refuses is a job whose sender is anyone else, such as a fork's pull request author.
+2. Settings → Actions → General → "Approval for running fork pull request workflows from contributors": require
+   approval for all external contributors. On 2026-12-25 the repository's policy was `first_time_contributors` (the
+   wrapper, `actions/get-fork-pr-contributor-approval-permissions-repository`). GitHub warns that on a self-hosted
+   runner an approved fork run executes on that runner (GitHub, "Managing GitHub Actions settings for a repository"),
+   so a fork's run of client-contract is never approved.
 3. A fork's commits are never pushed to a branch of this repository before its changes to `.github/` and `.claude/` are
    read: whoever pushes them becomes the sender.
 
 Every account with write access can reach the role. Today that is the owner, whose login the fleet's workers also use.
 
 **The GitHub credential.** CodeBuild needs a GitHub credential to create the webhook and register the runners. A
-fine-grained personal access token limited to this repository needs Contents read, Commit statuses read and write,
-Webhooks read and write, and Administration read and write (CodeBuild, "GitHub and GitHub Enterprise Server access
-token"). Stored as the region's default source credential, CodeBuild reads it itself and the service role needs no
+fine-grained personal access token limited to this repository needs Commit statuses read and write, Webhooks read and
+write, and Administration read and write, plus Contents read for a private repository (CodeBuild, "GitHub and GitHub
+Enterprise Server access token"). The console stores it from a project's credential field: Default source credential,
+Manage default source credential, credential type Personal access token, service CodeBuild. The service Secrets
+Manager would turn it into a secret the role must read (CodeBuild, multiple-access-tokens.html). Stored as the region's
+default source credential, CodeBuild reads it itself and the service role needs no
 access to it: the gateway's and chess's runner roles hold no read of their tokens, and their runners dispatched. A
 project-level credential, a Secrets Manager secret or a CodeConnections connection, needs
 `secretsmanager:GetSecretValue` or `codeconnections:GetConnectionToken` on the role, so every step could read a token
@@ -2534,43 +2554,122 @@ gateway's credential is. If no such region suits, the token goes into a Secrets 
 as its custom source credential, and the decision log records that steps can read it; such a secret also draws Security
 Hub's rotation findings (SecretsManager.1 and .4), which chess's risk register accepts for its stored token.
 
-**Operator setup (AWS console, GitHub settings).**
+**Operator setup (AWS console, GitHub settings).** In this order. The identity doing it needs administrator rights in
+the account, the account needs a valid AWS Marketplace payment method (Bedrock, model-access.html), and the AWS CLI
+is a current v2 release (the data-retention commands are recent).
 
-1. Pick the account and region. One candidate is the gateway's dev account (its `config/aws_accounts.json`). The region
-   needs Bedrock and no GITHUB entry in `aws codebuild list-source-credentials --region <region>`. Claude Code derives
-   the inference-profile prefix from the region: us-* gives us., eu-* gives eu., ap-* gives apac., and any other region
-   gives global. With no model pinned it uses Opus 5.5 as the primary model, billed at the Opus rate, and Sonnet 4.5 as
-   the small model (code.claude.com/docs/en/amazon-bedrock); `aws bedrock list-inference-profiles --region <region>`
-   must list both.
-2. Submit the Anthropic first-time-use form once for the account, in the Bedrock console or with the
-   PutUseCaseForModelAccess API, and invoke each default model once as an administrator, so that the Marketplace
-   subscription exists before CI runs (docs.aws.amazon.com/bedrock/latest/userguide/model-access.html).
-3. Ask the account's security contact to accept two things: a CodeBuild GitHub source credential (the account already
-   holds the gateway's in us-west-2) and a CodeBuild service role that may invoke Anthropic models.
-4. On GitHub, create the fine-grained token: resource owner the repository's owner, only this repository, the four
-   permissions above, and an expiry date. An expired token shows only as jobs that wait for a runner, so X1 may record
-   the date as chess does: in a file a test reads, failing 14 days before it. In the CodeBuild console of the region,
-   store it as the default source credential for GitHub, of the type personal access token. (The CLI form,
-   `aws codebuild import-source-credentials`, leaves the token in the shell history.)
-5. Create the IAM role `sff-codebuild-runner-role` with the trust policy below, and attach the permissions policy below
-   as an inline policy.
-6. Create the CodeBuild project `sff-github-actions-runner` in the region: project type runner project, provider
-   GitHub, this repository, the default source credential; image `aws/codebuild/standard:7.0` (Ubuntu, which the native
-   Claude Code installer supports; the gateway ran setup-python on it), small compute, privileged mode off, no
-   buildspec, build-status reporting off, build timeout 120 minutes, queued timeout 30 minutes, a concurrent-build limit
-   of 4 as the cost ceiling, the role from step 5, logs to `/aws/codebuild/sff-github-actions-runner`, and the webhook
-   with the filter group above. The limit is the only hard bound on how many jobs call Bedrock at once. It must stay
-   above the client-contract jobs one run queues at once, each matrix leg counted: a job queued at the limit is
-   refused, never redelivered, and waits 24 hours. Create the project before X1's workflow lands, because a job queued
-   before the webhook existed never gets a build. Leave CodeBuild's pull request comment approval at its default. It is
-   not part of the boundary, because CodeBuild does not document whether it holds a runner job.
-7. On GitHub: Settings → Webhooks lists the webhook CodeBuild created, delivering Workflow jobs events; Settings →
-   Actions → General requires approval for all external contributors.
-8. Optional: an AWS Budgets alarm on the account's Bedrock spend. An alarm only notifies; a budget action that
-   attaches a deny policy to `sff-codebuild-runner-role` at a threshold also stops further calls (AWS Budgets,
-   "Configuring a budget action"), hours late, since Budgets evaluates spend up to three times a day.
-9. Post the account, region, project name and role name on #99. Of everything in this list only the token is a
-   secret, and it goes only into CodeBuild.
+1. Pick the account and region. One candidate is the gateway's dev account (its `config/aws_accounts.json`), where
+   us-west-2 is out because the gateway's credential is there. The region needs no GITHUB entry in
+   `aws codebuild list-source-credentials --region <region>`. Claude Code derives the inference-profile prefix from the
+   region: us-* gives us., eu-* gives eu., ap-* gives apac., and any other region gives global. With no model pinned it
+   uses Opus 5.6 as the primary model, billed at the Opus rate, and Sonnet 5.6 as the small model under the us. and
+   global. prefixes; under eu., Opus 5.5 and Sonnet 4.5 stay the defaults until the account lists a 5.6 version there
+   (code.claude.com/docs/en/amazon-bedrock, "Pin model versions"). The region is us-east-1, us-east-2 or us-west-1, or
+   us-west-2 in another account. An eu-* region ties the small model to Sonnet 4.5, which reaches end of life on
+   2027-04-08, and none of Opus 5.5, Opus 5.6, Sonnet 4.5 and Sonnet 5.6 has an apac. profile (their Bedrock model
+   cards). Any other region gets global. profiles, which route to any commercial region and fail under a region-deny
+   SCP that does not allow `unspecified` (Bedrock, global-cross-region-inference.html).
+   `aws bedrock list-inference-profiles --region <region> --type-equals SYSTEM_DEFINED` must list
+   `us.anthropic.claude-opus-5-6` and `us.anthropic.claude-sonnet-5-6`, and `us.anthropic.claude-opus-5-5` under
+   option A of step 2. It shows what the region offers, not whether the account has access; step 5 checks that. Last,
+   in the Service Quotas console, AWS CodeBuild's "Concurrently running builds for Linux/Small environment"
+   (L-9D07B6EF, adjustable) must be at least the project limit of step 7, which cannot exceed it (CodeBuild,
+   limits.html and create-project.html).
+2. Decide with the security contact how CI meets Opus 5.6's data-retention gate. Unless the account is approved for
+   zero retention, Bedrock refuses Opus 5.6 with a ValidationException until the region's mode is `aws_review` or the
+   legacy `provider_data_share`. Under `aws_review`, AWS keeps the model's inputs and outputs for up to 30 days and may
+   review flagged traffic, and the mode binds every Bedrock caller of the account in that region (Bedrock,
+   data-retention.html; code.claude.com/docs/en/amazon-bedrock, "Data retention on Amazon Bedrock"). Option A
+   (recommended): X1's settings file pins the primary model to the Opus 5.5 profile and pins the Sonnet model too,
+   because an Opus-only pin also moves the background tasks to Opus (code.claude.com, "Pin model versions"). CI then
+   runs Opus 5.5, not the default Opus 5.6, the account setting stays as it is, and the pin is moved by hand when Opus
+   5.5 is retired. Decision 10 decided that the framework pins no model for its workers; this pin is this CI job's
+   only. Option B: step 5 sets `aws_review`; the job pins nothing and runs the default models.
+3. Ask the account's security contact to accept:
+   - a CodeBuild GitHub source credential, which every CodeBuild project of the account and region shares (the account
+     already holds the gateway's in us-west-2);
+   - a service role that may invoke Anthropic models, which any principal of the account allowed to start a build of
+     the project can use (chess's threat model records the same exposure for its runners);
+   - under option B, the `aws_review` mode;
+   - the Anthropic licence, which the first invocation accepts; to approve it first, the model is denied by IAM or SCP
+     until then (Bedrock, model-access.html);
+   - that no SCP blocks a destination of the us. profile (us-east-1, us-east-2, us-west-2 and the source region), since
+     a blocked destination fails the request (Bedrock, inference-profiles-support.html);
+   - tags on the new role where the account runs the tagging standard (Security Hub IAM.24).
+
+   For the review: Security Hub's CodeBuild.1 to CodeBuild.4 pass with this design while CloudWatch logs stay on, and
+   IAM.1 and IAM.21 do not evaluate inline policies (Security Hub, codebuild-controls.html and iam-controls.html).
+4. On GitHub, set the fork approval under "Who gets a runner", item 2. Do it before step 7: until step 8, the project's
+   filter group gives a runner to every queued job that names its label.
+5. Prepare Bedrock once per account. Under option B, read `aws bedrock get-account-data-retention --region <region>`
+   first: `aws_review` or `provider_data_share` needs nothing, `none` goes back to the security contact, and otherwise
+   run `aws bedrock put-account-data-retention --mode aws_review --region <region>`; there is no console page (Bedrock,
+   data-retention.html). The Anthropic first-time-use form is required only for models older than Claude Opus 4.7, so
+   the us. defaults and the Opus 5.5 pin need none (Bedrock, model-access.html). Invoke each model CI will use once as
+   an administrator, in the Bedrock playground. The first call accepts the licence and starts the Marketplace
+   subscription, which takes up to 15 minutes, and calls may succeed before it fails on a missing prerequisite. Then
+   `aws bedrock get-foundation-model-availability --model-id <id> --region <region>` must report
+   `agreementAvailability.status` `AVAILABLE` for each, with the model card's model id (`anthropic.claude-opus-5-5`,
+   `anthropic.claude-opus-5-6`, `anthropic.claude-sonnet-5-6`), not a profile id (same page; the model cards).
+6. Create the IAM role `sff-codebuild-runner-role` with the trust policy below (Roles, Create role, Custom trust
+   policy; the AWS service choice for CodeBuild writes a trust with no project condition: CodeBuild,
+   setting-up-service-role.html), and attach the permissions policy below as an inline policy (Permissions, Add
+   permissions, Create inline policy, JSON). Whoever creates the project in step 7 needs `iam:PassRole` on it
+   (CodeBuild, auth-and-access-control-iam-identity-based-access-control.html).
+7. Create the CodeBuild project `sff-github-actions-runner` in the region before X1's workflow lands, because a job
+   queued before the webhook existed never gets a build. Generate the token while the project form is open: GitHub
+   shows it once, and the console stores it from the project's credential field. The token is made under Settings,
+   Developer settings, Fine-grained tokens: resource owner the repository's owner, only this repository, the
+   permissions under "The GitHub credential", and an expiry date chosen on purpose. The form defaults to 30 days
+   (GitHub, "Managing your personal access tokens"), and an expired token shows only as jobs that wait for a runner,
+   so X1 may record the date as chess does: in a file a test reads, failing 14 days before it. The project:
+   - project type Runner project, Runner provider GitHub, Runner location Repository, this repository, and the
+     credential as under "The GitHub credential";
+   - image `aws/codebuild/standard:7.0` (Ubuntu, which the native Claude Code installer supports; the gateway ran
+     setup-python on it) on EC2 Small, whose 4 GiB is Claude Code's minimum (code.claude.com/docs/en/setup; CodeBuild,
+     build-env-ref-compute-types.html);
+   - privileged mode off, and the buildspec left as it is, since a runner build ignores it;
+   - build timeout 120 minutes and queued timeout 30 minutes;
+   - the existing role from step 6, never a new service role;
+   - CloudWatch logs to `/aws/codebuild/sff-github-actions-runner`;
+   - a concurrent-build limit of 4 as the cost ceiling.
+
+   Build-status reporting stays off, but a webhook-started build reports its status anyway, so the token keeps Commit
+   statuses (CodeBuild, create-project.html). Leave CodeBuild's pull request comment approval at its default: it is not
+   part of the boundary, because CodeBuild does not document whether it holds a runner job. The limit is the only hard
+   bound on how many jobs call Bedrock at once. Over it a build is refused, not queued, so the queued timeout bounds
+   only account-level queueing (CodeBuild, builds-working.html); GitHub never redelivers the refused delivery, and the
+   job waits 24 hours. Set 4 now. X1 states its jobs per run, each matrix leg counted, and how many runs can overlap;
+   if their product exceeds 4, the limit and step 1's quota are raised to it, or X1 records that the overflow is
+   refused. Chess's limit, sized for one run, was hit daily until it was sized for overlapping runs (its runner
+   project construct). A refused job is recovered by cancelling its run and re-running it (chess's stuck-job recovery
+   workflow).
+8. Replace the project's filter groups with the one group under "Who gets a runner": the tutorial's project gets a
+   group of the event alone, and a build starts when any group matches (CodeBuild, "GitHub webhook events"). Write the
+   group to a file and run `aws codebuild update-webhook --project-name sff-github-actions-runner --filter-groups
+   file://<file> --region <region>`. `aws codebuild batch-get-projects --names sff-github-actions-runner --region
+   <region> --query "projects[0].webhook.filterGroups"` must then show exactly that group. On GitHub, Settings →
+   Webhooks lists the webhook CodeBuild created, Active and delivering Workflow jobs events. Its URL carries a secret
+   and is copied nowhere (chess's wrapper never prints a hook URL's path or query). After the first build, give the log
+   group CodeBuild created a retention period.
+9. Optional: a budget on the account's Anthropic spend. Anthropic models are billed through AWS Marketplace under the
+   model provider, not under Amazon Bedrock (each Claude model card, "Pricing"), so a budget filtered on the Amazon
+   Bedrock service sees none of it. Filter on the product attribute Provider = Anthropic, which allows actual-cost
+   alerts only (AWS Budgets, budgets-create-filters.html). It counts every caller of the account, the gateway's too in
+   its dev account, so its deny action can stop CI for spend CI did not cause; only an AI cost budget filtered on the
+   IAM principal sees the role alone, and it only alerts (AWS Budgets, create-ai-cost-budget.html). Classic budgets
+   update up to three times a day, and Marketplace billing data can lag a day or two (AWS Budgets,
+   budgets-managing-costs.html; the AWS Cost Management blog on AI cost governance). A budget action that stops calls
+   attaches a customer-managed deny policy to `sff-codebuild-runner-role` through an execution role trusted by
+   budgets.amazonaws.com, and runs at the threshold when set to run automatically (AWS Budgets, "Configuring a budget
+   action"); the pages read document only a manual Reverse, no removal at a new period (AWS Budgets, "Reviewing and
+   approving your budget action"). AI cost budgets update within minutes but block a whole account, through an SCP set
+   from the Organizations management account; in the gateway's dev account that stops the gateway's calls too (AWS
+   Budgets, budgets-action-block-bedrock.html).
+10. Post on #99 the region, the project and role names, the token's expiry date, the quota value, option A or B, each
+    model's availability and the security contact's answers. The token goes only into CodeBuild, and the webhook URL
+    nowhere. The account id stays off #99: AWS calls account ids not secret but to be shared carefully (AWS Account
+    Management, manage-acct-identifiers.html), the repository is public, and X1 needs only the names.
 
 **Trust policy.** Only CodeBuild may assume the role, and only for this project of this account (CodeBuild's
 cross-service confused deputy guard).
@@ -2593,23 +2692,40 @@ cross-service confused deputy guard).
 }
 ```
 
-**Permissions policy.** It allows only Anthropic models, through inference profiles in the region and on the
-foundation models those profiles route to. It also allows profile discovery, the first-use Marketplace subscription
-when Bedrock is the caller, and the writes to the project's own log group. It grants nothing on the GitHub
-credential.
+**Permissions policy.** It allows only Anthropic models, and only through the region's inference profiles: the
+foundation-model statement holds only for a request made through such a profile, because it is conditioned on
+`bedrock:InferenceProfileArn`, which Bedrock sets on the foundation-model evaluations only (Bedrock,
+inference-profiles-prereq.html and global-cross-region-inference.html). Its region-less ARN is the one a global profile
+is authorized against. The policy also allows profile discovery, the first-use Marketplace subscription when Bedrock
+is the caller, and the writes to the project's own log group. The subscription statement holds
+`aws-marketplace:Unsubscribe`, which Bedrock lists beside Subscribe and ViewSubscriptions (model-access.html). The
+policy grants nothing on the GitHub credential, and no `bedrock:CountTokens`: the count-tokens API is not supported for
+Opus 5.6, Sonnet 5.6 and Opus 5.5 (their model cards). The 2026-12-21 version allowed the foundation models without
+the condition, which also allowed direct on-demand calls in any region.
 
 ```json
 {
   "Version": "2012-10-17",
   "Statement": [
     {
-      "Sid": "InvokeAnthropicModels",
+      "Sid": "InvokeAnthropicInferenceProfiles",
+      "Effect": "Allow",
+      "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
+      "Resource": "arn:aws:bedrock:<region>:<account-id>:inference-profile/*anthropic.*"
+    },
+    {
+      "Sid": "InvokeAnthropicModelsThroughProfiles",
       "Effect": "Allow",
       "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
       "Resource": [
-        "arn:aws:bedrock:<region>:<account-id>:inference-profile/*anthropic.*",
-        "arn:aws:bedrock:*::foundation-model/anthropic.*"
-      ]
+        "arn:aws:bedrock:*::foundation-model/anthropic.*",
+        "arn:aws:bedrock:::foundation-model/anthropic.*"
+      ],
+      "Condition": {
+        "StringLike": {
+          "bedrock:InferenceProfileArn": "arn:aws:bedrock:<region>:<account-id>:inference-profile/*anthropic.*"
+        }
+      }
     },
     {
       "Sid": "DiscoverInferenceProfiles",
@@ -2623,7 +2739,7 @@ credential.
     {
       "Sid": "FirstUseMarketplaceSubscription",
       "Effect": "Allow",
-      "Action": ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe"],
+      "Action": ["aws-marketplace:ViewSubscriptions", "aws-marketplace:Subscribe", "aws-marketplace:Unsubscribe"],
       "Resource": "*",
       "Condition": {"StringEquals": {"aws:CalledViaLast": "bedrock.amazonaws.com"}}
     },
@@ -2679,21 +2795,28 @@ credential.
 - Install the current Claude Code release and record its version; the autoupdater stays off for the run, and no
   version is pinned (Decision 10). Judge the stream-json `result` event (`is_error` false, subtype `success`), not only
   the exit code.
+- Under option A of operator step 2, the settings file's env block also pins the primary model to the region's Opus
+  5.5 profile and pins the Sonnet model, with the variables of code.claude.com/docs/en/amazon-bedrock, "Pin model
+  versions"; under option B it pins none. The client version floats either way.
 
 **Not verified.**
 
 - Four steps past what chess measured: Claude Code's own binary reading the container credentials with no profile,
   the variables' names in a runner build, a non-root user receiving them, and the service role's own session invoking
-  Bedrock. The probe settles all four on the first run; if one fails, the route fails there, before any scenario runs.
+  Bedrock through the profile-only condition of the permissions policy. The probe settles all four on the first run;
+  if one fails, the route fails there, before any scenario runs.
 - Whether the accounts' security scanning accepts a CodeBuild GitHub source credential and a service role that may
   invoke Anthropic models (operator step 3).
-- Whether the chosen account and region offer both default models and have the first-use form on file (operator
-  steps 1 and 2).
-- Whether the fine-grained token registers runners for this user-owned repository. The CodeBuild documentation lists
-  its permissions; a re:Post answer reports fine-grained tokens failing for an organisation's private repository.
-  Chess's runners register with a broad token it inferred to be fine-grained, on a user-owned private repository. If
-  the CodeBuild console refuses it, the fallback is the gateway's classic token with `repo` and `admin:repo_hook`,
-  which reaches every repository of the account and expires.
+- Whether the chosen account and region offer the models CI uses, with access `AVAILABLE` (operator steps 1 and 5).
+- Whether the fine-grained token registers runners for this user-owned repository. AWS lists the token's
+  Administration permission for the runner feature, and GitHub documents fine-grained tokens registering self-hosted
+  runners (its Actions Runner Controller authentication page); neither names a user-owned repository, and the re:Post
+  failures found are on organisations' private repositories. Chess's runners register with a broad token it inferred
+  to be fine-grained, on a user-owned private repository. A refused token shows as a build failing in DOWNLOAD_SOURCE
+  with "GitHub runner JIT configuration unavailable". The fallback is a classic token with `repo`, which alone covers
+  the webhook (CodeBuild: `admin:repo_hook` is not needed with `repo`), reaches every repository of the account and of
+  every organization it belongs to (GitHub, "Managing your personal access tokens"), and expires; it needs the
+  security contact's acceptance again.
 - Which sender a scheduled run's job event carries. The public aws-samples repository sample-collaborative-ai-dlc
   runs push, schedule and manual runs on a runner project filtered by `ACTOR_ACCOUNT_ID`, and reports that a fork pull
   request's job event names the pull request's author even after a maintainer approved the run (its CI runners page,
@@ -2702,11 +2825,19 @@ credential.
   filter miss and HTTP 400 at the concurrency limit. The wrapper reads that log
   (`call repos/list-webhook-deliveries --path hook_id=<id>`). Chess's scheduled jobs do get runner builds, through
   projects with no sender filter; a weekly run may start hours late (chess measured 7 to 8).
+  Chess also counted 14 of 177 schedule ticks of one workflow becoming runs since 2026-11-01, so a weekly tick can
+  be dropped. GitHub keeps a webhook's deliveries for 3 days and shows them only to repository admins (GitHub,
+  "Viewing webhook deliveries").
 - Whether X1's workflow is a product file under templates/ci/ or this repository's own: project-specific.md's table
   names `.github/workflows/` as toolchain, and the manifest does not list it. X1 already reconciles the two.
 - How this project's Stop and StopFailure gates behave in an unregistered CI session. `--max-turns` and
   `--max-budget-usd` bound the first run, but `--max-budget-usd` is a client-side estimate. The hard bound is the
-  concurrent-build limit (step 6); a budget action (step 8) stops spend only hours after a threshold.
+  concurrent-build limit (step 7); a budget action (step 9) stops spend a day or more after a threshold, since classic
+  budgets update up to three times a day and Marketplace billing data lags a day or two.
+- Under option B, whether the data-retention mode must also be set in the destination regions of the us. profile: the
+  Bedrock pages read on 2026-12-25 call the mode per region and per endpoint without saying.
+- Whether a budget action attaches to a budget filtered by a product attribute. If the console refuses it, the service
+  filter must name every Anthropic listing, and each new model is a new listing (operator step 9).
 
 **The account (operator's answer, 2026-12-26).** The runner goes into the `dev` entry of `config/aws_accounts.json`:
 account 000121429557, CLI profile `bestehorn-learning`, region eu-central-1. The operator's words: "This account and CLI
