@@ -2,7 +2,11 @@
 
 ``Transport`` sends every request through ``_send``, which refuses a URL off the origin the credential belongs to,
 sets the headers ``conventions.md`` "Headers, media types and API versions" requires, waits out a rate limit a bounded
-number of times, and turns every failure into a ``GitHubAPIError``. ``request`` sends a JSON body to ``API_ROOT``;
+number of times, resends a ``GET``, ``HEAD`` or ``PUT`` (idempotent, RFC 9110 section 9.2.2) answered ``502``, ``503``
+or ``504`` (a gateway's or a temporary failure, RFC 9110 sections 15.6.3 to 15.6.5) at most ``TRANSIENT_MAX_RETRIES``
+times after the waits of ``TRANSIENT_BACKOFF_SECONDS``, counted apart from the rate-limit retries, and turns every
+failure into a ``GitHubAPIError``. A ``POST``, ``PATCH`` or ``DELETE`` (GraphQL included) and every other status raise
+on their first answer. ``request`` sends a JSON body to ``API_ROOT``;
 ``request_raw`` sends a body that is not JSON, its bytes unchanged under the given ``Content-Type``, to a root of
 ``REST_ROOTS`` (``API_ROOT`` or ``UPLOAD_ORIGIN``), and refuses any other root with ``ValueError`` before anything is
 sent. ``CredentialStrippingRedirectHandler`` follows a redirect and drops ``Authorization`` when the target is on
@@ -82,9 +86,19 @@ QUERY_NAME = "name"
 QUERY_LABEL = "label"
 
 METHOD_GET = "GET"
+METHOD_HEAD = "HEAD"
+METHOD_PUT = "PUT"
 METHOD_POST = "POST"
 METHOD_PATCH = "PATCH"
 METHOD_DELETE = "DELETE"
+#: RFC 9110 sections 15.6.3 to 15.6.5: a bad gateway, an unavailable service, a gateway timeout; a ``500`` is not one.
+TRANSIENT_STATUSES = frozenset({502, 503, 504})
+#: RFC 9110 section 9.2.2: the idempotent methods resent after a transient status; a ``DELETE`` is not (a label deleted
+#: by name could be one created after the lost answer).
+TRANSIENT_RETRIED_METHODS = frozenset({METHOD_GET, METHOD_HEAD, METHOD_PUT})
+#: The seconds waited before the first, second and third resend; ``Retry-After`` is not read for a transient status.
+TRANSIENT_BACKOFF_SECONDS = (2, 4, 8)
+TRANSIENT_MAX_RETRIES = len(TRANSIENT_BACKOFF_SECONDS)
 #: ``conventions.md`` "Downloads and redirects": the ``307`` that ``PATCH``/``DELETE /repos/{owner}/{repo}`` declare.
 STATUS_TEMPORARY_REDIRECT = 307
 #: The methods whose same-origin ``307`` is re-sent once; urllib follows a ``307`` of ``GET`` and ``HEAD`` only.
@@ -147,6 +161,15 @@ class _RateLimit:
 
     seconds: float
     name: str
+
+
+@dataclass
+class _Retries:
+    """The resends one request has used, counted apart: after a rate limit, and after a ``TRANSIENT_STATUSES``
+    answer; neither kind uses or resets the other's count."""
+
+    rate_limit: int = 0
+    transient: int = 0
 
 
 @dataclass(frozen=True)
@@ -315,10 +338,15 @@ def _rate_limit_of(*, error: HTTPError, now: float) -> Optional[_RateLimit]:
     return None
 
 
+def _failed(*, method: str, url: str, error: HTTPError) -> str:
+    """How a message names a request ``error`` answered: its method, its own ``url`` rendered, and the status."""
+    return f"GitHub API {method} {render_url(url=url)} failed: HTTP {error.code}"
+
+
 def _http_failure(*, method: str, url: str, error: HTTPError, limit: Optional[_RateLimit]) -> GitHubAPIError:
     """The error an unretried ``HTTPError`` raises: ``GitHubRateLimitError`` once a limit's retries are spent, else
     ``GitHubAPIError``; each with the status and the parsed error body."""
-    failed = f"GitHub API {method} {render_url(url=url)} failed: HTTP {error.code}"
+    failed = _failed(method=method, url=url, error=error)
     details = _http_error_details(error=error)
     if limit is None:
         return GitHubAPIError(message=failed, status_code=error.code, details=details)
@@ -327,6 +355,74 @@ def _http_failure(*, method: str, url: str, error: HTTPError, limit: Optional[_R
         status_code=error.code,
         details=details,
     )
+
+
+def _transient_failure(*, method: str, url: str, error: HTTPError) -> GitHubAPIError:
+    """The error a ``TRANSIENT_STATUSES`` answer raises once ``TRANSIENT_MAX_RETRIES`` resends are spent: the plain
+    ``GitHubAPIError`` with the last status, the parsed error body, and the number of requests sent."""
+    return GitHubAPIError(
+        message=(
+            f"{_failed(method=method, url=url, error=error)}; still a transient server error after "
+            f"{TRANSIENT_MAX_RETRIES + 1} requests"
+        ),
+        status_code=error.code,
+        details=_http_error_details(error=error),
+    )
+
+
+def _is_transient(*, method: str, error: HTTPError) -> bool:
+    """Whether ``error`` answered a ``TRANSIENT_RETRIED_METHODS`` request with one of ``TRANSIENT_STATUSES``."""
+    return method in TRANSIENT_RETRIED_METHODS and error.code in TRANSIENT_STATUSES
+
+
+def _rate_limit_wait(*, method: str, url: str, error: HTTPError, limit: _RateLimit, retries: _Retries) -> float:
+    """The seconds ``limit`` asks for before the next resend, which is counted in ``retries`` and logged; once
+    ``RATE_LIMIT_MAX_RETRIES`` are spent, raises ``GitHubRateLimitError``."""
+    if retries.rate_limit >= RATE_LIMIT_MAX_RETRIES:
+        raise _http_failure(method=method, url=url, error=error, limit=limit) from error
+    retries.rate_limit += 1
+    logger.warning(
+        "GitHub API %s %s hit %s: waiting %s seconds before retry %d of %d",
+        method,
+        render_url(url=url),
+        limit.name,
+        limit.seconds,
+        retries.rate_limit,
+        RATE_LIMIT_MAX_RETRIES,
+    )
+    return limit.seconds
+
+
+def _transient_wait(*, method: str, url: str, error: HTTPError, retries: _Retries) -> float:
+    """The ``TRANSIENT_BACKOFF_SECONDS`` wait before the next resend after a ``TRANSIENT_STATUSES`` answer, whatever
+    its ``Retry-After``; the resend is counted in ``retries`` and logged with the request's own ``url``, never the
+    ``HTTPError``'s, which may be a redirect target's. Once ``TRANSIENT_MAX_RETRIES`` are spent, raises."""
+    if retries.transient >= TRANSIENT_MAX_RETRIES:
+        raise _transient_failure(method=method, url=url, error=error) from error
+    seconds = TRANSIENT_BACKOFF_SECONDS[retries.transient]
+    retries.transient += 1
+    logger.warning(
+        "GitHub API %s %s answered HTTP %d: waiting %d seconds before retry %d of %d",
+        method,
+        render_url(url=url),
+        error.code,
+        seconds,
+        retries.transient,
+        TRANSIENT_MAX_RETRIES,
+    )
+    return seconds
+
+
+def _resend_wait(*, method: str, url: str, error: HTTPError, now: float, retries: _Retries) -> float:
+    """The seconds to wait before resending a request ``error`` answered, or the error it ends in, raised: a rate
+    limit ``_rate_limit_of`` recognises at ``now`` is waited out; a ``TRANSIENT_STATUSES`` answer to a
+    ``TRANSIENT_RETRIED_METHODS`` request is waited ``TRANSIENT_BACKOFF_SECONDS``; every other answer raises."""
+    limit = _rate_limit_of(error=error, now=now)
+    if limit is not None:
+        return _rate_limit_wait(method=method, url=url, error=error, limit=limit, retries=retries)
+    if _is_transient(method=method, error=error):
+        return _transient_wait(method=method, url=url, error=error, retries=retries)
+    raise _http_failure(method=method, url=url, error=error, limit=None) from error
 
 
 def _next_url(*, link: Optional[str]) -> Optional[str]:
@@ -599,31 +695,25 @@ class Transport:
         allowed_origin: str,
     ) -> Response:
         """The one send. ``api_version`` is the ``X-GitHub-Api-Version`` of a REST request, ``None`` for GraphQL;
-        ``allowed_origin`` is the root whose origin alone may receive the token (``API_ROOT`` or ``UPLOAD_ORIGIN``)."""
+        ``allowed_origin`` is the root whose origin alone may receive the token (``API_ROOT`` or ``UPLOAD_ORIGIN``).
+
+        A rate limit is waited out at most ``RATE_LIMIT_MAX_RETRIES`` times. A ``GET``, ``HEAD`` or ``PUT``
+        (idempotent, RFC 9110 section 9.2.2) answered ``502``, ``503`` or ``504`` (RFC 9110 sections 15.6.3 to 15.6.5)
+        is resent unchanged at most ``TRANSIENT_MAX_RETRIES`` times, after ``TRANSIENT_BACKOFF_SECONDS``, and a fourth
+        such answer raises ``GitHubAPIError`` naming the requests sent; the two kinds are counted apart. Any other
+        method or status raises on its first answer; a request that gets no answer raises without a resend."""
         if origin(url=url) != origin(url=allowed_origin):
             raise GitHubAPIError(
                 message=f"Refusing to send the GitHub credential to {render_url(url=url)}: not on {allowed_origin}"
             )
-        retries = 0
+        retries = _Retries()
         while True:
             request = self._build_request(method=method, url=url, data=data, headers=headers, api_version=api_version)
             try:
                 return self._open(request=request, url=url)
             except HTTPError as error:
-                limit = _rate_limit_of(error=error, now=self._clock())
-                if limit is None or retries >= RATE_LIMIT_MAX_RETRIES:
-                    raise _http_failure(method=method, url=url, error=error, limit=limit) from error
-                retries += 1
-                logger.warning(
-                    "GitHub API %s %s hit %s: waiting %s seconds before retry %d of %d",
-                    method,
-                    render_url(url=url),
-                    limit.name,
-                    limit.seconds,
-                    retries,
-                    RATE_LIMIT_MAX_RETRIES,
-                )
-                self._sleep(limit.seconds)  # positional: time.sleep takes its seconds positional-only
+                seconds = _resend_wait(method=method, url=url, error=error, now=self._clock(), retries=retries)
+                self._sleep(seconds)  # positional: time.sleep takes its seconds positional-only
             except URLError as error:
                 raise GitHubAPIError(
                     message=f"GitHub API {method} {render_url(url=url)} failed: {json.dumps(str(error.reason))}"

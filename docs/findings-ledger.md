@@ -89,3 +89,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-24 | gitlab ephemeral project | API read by path answered 404 just after create; provision waits only for git | CI run 51616354579 forge-gitlab forge_ci_search | one observation; a readiness wait needs a forge to prove | open |
 | 2026-12-21 | git-push.md, Rung 0, PM dedupe | name ci runs --sha and issue search | STEP_F_GIT_PUSH, RUNG_0_LADDER, PM_DEDUPE rows | closes the 2026-12-19 #85 Residuals row | enforced test/test_wrapper_verb_instructions.py |
 | 2026-12-26 | update paths gate | no gate keeps issue work out of framework files off a framework-update-* branch | #95 operator answer 2026-12-26 | deferred to installer work: needs a framework-file list | open |
+| 2026-12-26 | github transport getresponse | an error from h.getresponse escapes Transport._send unwrapped; urllib do_open wraps only h.request | CPython urllib.request do_open; #161 T-1 report | read in source, not seen in a run | open |

@@ -25,7 +25,14 @@ What is pinned (issue #13, ``design.md`` D4 and "Correctness Properties"):
   ``/jwt/auth`` success answer that is not a JSON object, or whose ``token`` is not a non-empty string, raises
   ``GitLabAPIError`` whose message and ``details`` hold neither its body nor a secret (AC-5.3, UB-2); a request
   header is sent beside ``Accept``, the ``Content-Type`` and the credential, and a name the transport owns or a value
-  holding CR, LF or NUL is refused before anything is sent (AC-6.2).
+  holding CR, LF or NUL is refused before anything is sent (AC-6.2);
+- issue #161 (``change.md``): a GET, HEAD or PUT answered ``502``, ``503`` or ``504`` is sent again unchanged, at most
+  three times, after 2, 4 and 8 seconds whatever its ``Retry-After``, and the success is returned, one WARNING per
+  resend naming the method, the request's own URL, the status and the retry number (AC-1, AC-5); a fourth such answer
+  raises ``GitLabAPIError`` naming the method, the URL, the status and the four requests sent (AC-2); a POST, PATCH,
+  DELETE or GraphQL query answered one of them, and any method answered another ``5xx``, raises on that first answer
+  (AC-3, AC-4); ``429`` answers and transient ``5xx`` answers are counted apart (AC-6); no secret is reported, a
+  redirect target never gets the credential, and a request that gets no answer raises at once (UB-3, UB-5, UB-6).
 
 ``src/payload/scripts`` (``scripts/`` once installed) goes on ``sys.path`` so ``gitlab_api`` imports absolutely; each
 test imports the production module inside its body, so a module not written yet fails the test on an assertion. The
@@ -40,17 +47,22 @@ from __future__ import annotations
 
 import base64
 import email.message
+import http.client
 import importlib
 import importlib.util
 import json
 import logging
 import pathlib
 import re
+import socket
 import sys
+import urllib.error
 import urllib.parse
+import urllib.request
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, List, Mapping, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import pytest
 
@@ -1583,3 +1595,637 @@ def test_a_request_header_is_sent_beside_the_transport_headers(
         f"raise ValueError (D5); not refused: {not_refused}"
     )
     assert fake_gitlab.requests[sent_before:] == [], "a refused header is refused before anything is sent (D5)"
+
+
+# --- issue #161 the transient 5xx retry (change.md AC-1 to AC-6, UB-1, UB-3 to UB-6) ----------------------------------
+
+METHOD_GET = "GET"
+METHOD_HEAD = "HEAD"
+METHOD_PUT = "PUT"
+METHOD_POST = "POST"
+METHOD_PATCH = "PATCH"
+METHOD_DELETE = "DELETE"
+
+STATUS_OK = 200
+STATUS_FOUND = 302
+STATUS_TOO_MANY_REQUESTS = 429
+STATUS_INTERNAL_SERVER_ERROR = 500
+STATUS_BAD_GATEWAY = 502
+STATUS_SERVICE_UNAVAILABLE = 503
+STATUS_GATEWAY_TIMEOUT = 504
+# RFC 9110 section 15.6: the server error class, 500 to 599.
+SERVER_ERROR_FIRST = 500
+SERVER_ERROR_END = 600
+# RFC 9110 sections 15.6.3 to 15.6.5: the gateway and temporary conditions a GET, HEAD or PUT is resent after (DL-003).
+TRANSIENT_STATUSES = (STATUS_BAD_GATEWAY, STATUS_SERVICE_UNAVAILABLE, STATUS_GATEWAY_TIMEOUT)
+# AC-1: at most three resends, after 2, 4 and 8 seconds, whatever `Retry-After` says; AC-2: the fourth answer raises.
+TRANSIENT_SLEEPS = (2, 4, 8)
+TRANSIENT_MAX_RESENDS = len(TRANSIENT_SLEEPS)
+SPENT_REQUESTS = TRANSIENT_MAX_RESENDS + 1
+FIRST_RETRY = 1
+ONE_RESEND_REQUESTS = 2
+# errors.py: `status_code` is 0 when no response caused the error.
+NO_ANSWER_STATUS = 0
+# An integer `Retry-After` unlike every back-off: a transport that honoured it would wait 30 seconds.
+TRANSIENT_RETRY_AFTER = "30"
+# A load balancer's text body (no Content-Type); `details` carries it raw (UB-4).
+SERVER_ERROR_BODY = "upstream connect error or disconnect/reset before headers"
+# Four bodies told apart without a digit: `details` shows which answer raised, and no digit joins the message.
+SPENT_BODIES = (
+    "the first upstream failure",
+    "the second upstream failure",
+    "the third upstream failure",
+    "the fourth upstream failure",
+)
+ID_SEPARATOR = "-"
+
+RETRY_ISSUE_PATH = "/projects/1/issues/7"
+RETRY_ISSUE_URL = f"{REST_BASE}{RETRY_ISSUE_PATH}"
+RETRY_ISSUE_ANSWER = {"iid": 7}
+RETRY_ISSUE_UPDATE = {"title": "Resend a transient answer", "labels": ["bug", "ci"]}
+RETRY_FILE_PATH = "/projects/1/repository/files/README.md"
+RETRY_FILE_QUERY = (("ref", "main"),)
+RETRY_FILE_URL = f"{REST_BASE}{RETRY_FILE_PATH}?ref=main"
+RETRY_NOTES_PATH = "/projects/1/issues/7/notes"
+RETRY_NOTES_URL = f"{REST_BASE}{RETRY_NOTES_PATH}"
+RETRY_NOTE = {"body": "a note"}
+RETRY_NOTE_ANSWER = {"id": 9}
+RETRY_LABEL_PATH = "/projects/1/labels/5"
+RETRY_LABEL_URL = f"{REST_BASE}{RETRY_LABEL_PATH}"
+RETRY_GRAPHQL_ANSWER = {FIELD_DATA: {"project": {"id": "gid://gitlab/Project/1", "name": "project"}}}
+
+# UB-5: the artifact store a job's artifacts redirect to, on another origin; each send of the GET is redirected there.
+REDIRECT_TARGET = "https://objects.example.net/bucket/artifact"
+REDIRECT_TARGET_HOST = "objects.example.net"
+REDIRECT_ANSWER = "artifact"
+REDIRECTED_SENDS = 2
+
+# The facts a #161 message names, by what the assertion calls them.
+FACT_STATUS = "the status"
+FACT_RETRY = "the retry number"
+FACT_REQUESTS_SENT = "the requests sent"
+
+
+@dataclass(frozen=True)
+class RequestCase:
+    """One request a #161 row sends: its method, the URL that carries it, its path and query under ``/api/v4`` (a
+    GraphQL query has none), its JSON body, and the body of the success answer scripted for it."""
+
+    name: str
+    method: str
+    url: str
+    path: str = ""
+    query: Tuple[Tuple[str, str], ...] = ()
+    json_body: Optional[Mapping[str, Any]] = None
+    answer: Any = None
+    graphql: bool = False
+
+    def send(self, *, client: Any) -> Any:
+        """The transport's answer: a ``Response`` for a REST request, the ``data`` of a GraphQL query."""
+        if self.graphql:
+            return client.graphql(document=PROJECT_QUERY, variables=PROJECT_VARIABLES)
+        return client.request(method=self.method, path=self.path, query=self.query, json_body=self.json_body)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """What a row's request came to: the answer, or the ``GitLabAPIError`` raised in its place."""
+
+    answer: Any
+    error: Any
+
+
+GET_ISSUE = RequestCase(
+    name=METHOD_GET, method=METHOD_GET, url=RETRY_ISSUE_URL, path=RETRY_ISSUE_PATH, answer=RETRY_ISSUE_ANSWER
+)
+HEAD_FILE = RequestCase(
+    name=METHOD_HEAD, method=METHOD_HEAD, url=RETRY_FILE_URL, path=RETRY_FILE_PATH, query=RETRY_FILE_QUERY
+)
+PUT_ISSUE = RequestCase(
+    name="PUT-with-a-body",
+    method=METHOD_PUT,
+    url=RETRY_ISSUE_URL,
+    path=RETRY_ISSUE_PATH,
+    json_body=RETRY_ISSUE_UPDATE,
+    answer=RETRY_ISSUE_ANSWER,
+)
+POST_NOTE = RequestCase(
+    name=METHOD_POST,
+    method=METHOD_POST,
+    url=RETRY_NOTES_URL,
+    path=RETRY_NOTES_PATH,
+    json_body=RETRY_NOTE,
+    answer=RETRY_NOTE_ANSWER,
+)
+PATCH_CONTROL = RequestCase(
+    name=METHOD_PATCH,
+    method=METHOD_PATCH,
+    url=EXTERNAL_CONTROL_URL,
+    path=EXTERNAL_CONTROL_PATH,
+    json_body=EXTERNAL_CONTROL_BODY,
+    answer=EXTERNAL_CONTROL_BODY,
+)
+DELETE_LABEL = RequestCase(name=METHOD_DELETE, method=METHOD_DELETE, url=RETRY_LABEL_URL, path=RETRY_LABEL_PATH)
+GRAPHQL_QUERY = RequestCase(
+    name="graphql-query", method=METHOD_POST, url=GRAPHQL_URL, answer=RETRY_GRAPHQL_ANSWER, graphql=True
+)
+GET_ARTIFACTS = RequestCase(
+    name="GET-redirected", method=METHOD_GET, url=ARTIFACTS_URL, path=ARTIFACTS_PATH, answer=REDIRECT_ANSWER
+)
+
+# AC-1 (resent), AC-2 (spent), AC-3 (never resent), AC-4 (the other methods, answered 500).
+RESENT_CASES = (GET_ISSUE, HEAD_FILE, PUT_ISSUE)
+SPENT_CASES = (GET_ISSUE, PUT_ISSUE)
+UNRESENT_CASES = (POST_NOTE, PATCH_CONTROL, DELETE_LABEL, GRAPHQL_QUERY)
+OTHER_METHOD_CASES = (HEAD_FILE, PUT_ISSUE, DELETE_LABEL, POST_NOTE, PATCH_CONTROL)
+
+# AC-1: the three transient statuses in turn, and each of them three times.
+TRANSIENT_SEQUENCES = (
+    TRANSIENT_STATUSES,
+    (STATUS_BAD_GATEWAY,) * TRANSIENT_MAX_RESENDS,
+    (STATUS_SERVICE_UNAVAILABLE,) * TRANSIENT_MAX_RESENDS,
+    (STATUS_GATEWAY_TIMEOUT,) * TRANSIENT_MAX_RESENDS,
+)
+# AC-2: four transient answers, each ending on a status its first answer is not, so `status_code` shows the last.
+SPENT_SEQUENCES = (
+    (STATUS_GATEWAY_TIMEOUT, STATUS_SERVICE_UNAVAILABLE, STATUS_SERVICE_UNAVAILABLE, STATUS_BAD_GATEWAY),
+    (STATUS_BAD_GATEWAY, STATUS_GATEWAY_TIMEOUT, STATUS_BAD_GATEWAY, STATUS_SERVICE_UNAVAILABLE),
+    (STATUS_SERVICE_UNAVAILABLE, STATUS_BAD_GATEWAY, STATUS_SERVICE_UNAVAILABLE, STATUS_GATEWAY_TIMEOUT),
+)
+
+
+def case_name(case: RequestCase) -> str:
+    return case.name
+
+
+def statuses_name(statuses: Sequence[int]) -> str:
+    return ID_SEPARATOR.join(str(status) for status in statuses)
+
+
+# AC-4: a GET answered every 5xx but the three transient ones (the whole domain), and every other method answered 500.
+FIRST_ANSWER_FAILURES = [
+    *(
+        pytest.param(GET_ISSUE, status, id=f"{METHOD_GET}{ID_SEPARATOR}{status}")
+        for status in range(SERVER_ERROR_FIRST, SERVER_ERROR_END)
+        if status not in TRANSIENT_STATUSES
+    ),
+    *(
+        pytest.param(case, STATUS_INTERNAL_SERVER_ERROR, id=f"{case.name}{ID_SEPARATOR}{STATUS_INTERNAL_SERVER_ERROR}")
+        for case in OTHER_METHOD_CASES
+    ),
+]
+
+# AC-6: where the three 502s fall among the RATE_LIMIT_MAX_RETRIES header-less 429s of one GET.
+INTERLEAVINGS = [
+    pytest.param((1, 3, 5), id="429-first"),
+    pytest.param((0, 3, 6), id="502-first"),
+]
+
+# UB-6: what an open raises when no HTTP answer arrives: urllib's URLError around a refused connection or a connect
+# timeout, a read that exceeds the timeout, a reset connection, a server that closes without answering.
+TIMED_OUT = "timed out"
+NO_ANSWER_FAILURES = [
+    pytest.param(urllib.error.URLError(reason=ConnectionRefusedError("Connection refused")), id="connection-refused"),
+    pytest.param(urllib.error.URLError(reason=socket.timeout(TIMED_OUT)), id="connect-timeout"),
+    pytest.param(socket.timeout(TIMED_OUT), id="read-timeout"),
+    pytest.param(ConnectionResetError("Connection reset by peer"), id="connection-reset"),
+    pytest.param(
+        http.client.RemoteDisconnected("Remote end closed connection without response"), id="remote-disconnected"
+    ),
+]
+
+
+def outcome_of(*, case: RequestCase, client: Any, errors: ModuleType) -> Outcome:
+    """The answer ``case`` gets, or the ``GitLabAPIError`` the transport raised instead: a row asserts on either, so a
+    transport that raises where the row expects an answer fails the row on an assertion, not on the exception."""
+    try:
+        return Outcome(answer=case.send(client=client), error=None)
+    except errors.GitLabAPIError as error:
+        return Outcome(answer=None, error=error)
+
+
+def sent_pairs(*, fake: Any) -> List[Tuple[str, str]]:
+    return [(request.method, request.url) for request in fake.requests]
+
+
+def warning_messages(*, caplog: pytest.LogCaptureFixture) -> List[str]:
+    """The text of every captured WARNING record, in order."""
+    return [record.getMessage() for record in caplog.records if record.levelno == logging.WARNING]
+
+
+def stands_alone(*, word: str, text: str) -> bool:
+    """Whether ``word`` occurs in ``text`` not inside another word or number (``1`` in ``retry 1``, ``1st``, ``1/3``;
+    not in ``v1``, ``10`` or ``2.1``)."""
+    pattern = rf"(?<!\w)(?<!\d\.){re.escape(word)}(?:st|nd|rd|th)?(?!\w)(?!\.\d)"
+    return re.search(pattern=pattern, string=text) is not None
+
+
+def unnamed_facts(*, message: str, method: str, url: str, numbers: Mapping[str, int]) -> List[str]:
+    """The facts ``message`` leaves out: ``url`` verbatim, and, in the text around it (so the URL's own digits name
+    nothing), the method and each of ``numbers`` standing alone. Wording is not pinned beyond these facts."""
+    missing = [] if url in message else [f"the URL {url}"]
+    around = message.replace(url, " ")
+    named = {f"the method {method}": method, **{f"{fact} {number}": str(number) for fact, number in numbers.items()}}
+    missing.extend(fact for fact, word in named.items() if not stands_alone(word=word, text=around))
+    return missing
+
+
+def leaked_secrets(*, caplog: pytest.LogCaptureFixture, token_type: str, error: Any) -> List[str]:
+    """Where the configured token or the credential header's value shows: every captured log record, the captured log,
+    and the raised error's message and details (UB-3)."""
+    reported: Dict[str, str] = {
+        "the captured log": caplog.text,
+        **{f"log record {index}": record.getMessage() for index, record in enumerate(caplog.records)},
+    }
+    if error is not None:
+        reported["the message"] = str(error)
+        reported["the details"] = str(error.details)
+    withheld = {
+        "the configured token": TOKEN,
+        **{f"the {name} header's value": value for name, value in EXPECTED_CREDENTIAL[token_type].items()},
+    }
+    return sorted(
+        f"{where} holds {what}" for where, text in reported.items() for what, value in withheld.items() if value in text
+    )
+
+
+def assert_raised_on_the_first_answer(
+    *, fake: Any, sleeper: RecordingSleep, outcome: Outcome, case: RequestCase, status: int, errors: ModuleType
+) -> None:
+    """``case`` answered ``status`` raised on that answer: sent once, no wait, the forge's API error carrying the status
+    and the raw body (AC-3, AC-4, UB-4)."""
+    assert sent_pairs(fake=fake) == [(case.method, case.url)], f"{case.method} answered {status} is sent once"
+    assert sleeper.calls == [], f"{case.method} answered {status} waits for nothing: {sleeper.calls}"
+    error = outcome.error
+    assert error is not None, f"{case.method} answered {status} raises; it returned {outcome.answer!r}"
+    assert type(error) is errors.GitLabAPIError, f"the forge's API error, not a {type(error).__name__}"
+    assert error.status_code == status, "status_code is the answer's status"
+    assert error.details == SERVER_ERROR_BODY, "details is the raw body (UB-4)"
+
+
+def script_redirect_answered_503(*, fake: Any) -> None:
+    """The artifacts GET redirected to another origin on each of its two sends: the target answers 503 the first time
+    and the artifact the second (UB-5)."""
+    for _ in range(REDIRECTED_SENDS):
+        fake.script(
+            method=METHOD_GET, url=ARTIFACTS_URL, status=STATUS_FOUND, headers=[(HEADER_LOCATION, REDIRECT_TARGET)]
+        )
+    fake.script(method=METHOD_GET, url=REDIRECT_TARGET, status=STATUS_SERVICE_UNAVAILABLE, body=SERVER_ERROR_BODY)
+    fake.script(method=METHOD_GET, url=REDIRECT_TARGET, body=REDIRECT_ANSWER)
+
+
+def expected_waits(*, transport: ModuleType, statuses: Sequence[int]) -> List[float]:
+    """The waits AC-6 pins: the n-th ``429`` waits what ``retry_seconds`` gives the n-th retry of a header-less ``429``
+    today, the k-th transient answer the k-th of ``TRANSIENT_SLEEPS``; neither kind advances the other's count."""
+    waits: List[float] = []
+    rate_limited = 0
+    transient = 0
+    for status in statuses:
+        if status == STATUS_TOO_MANY_REQUESTS:
+            rate_limited += 1
+            waits.append(transport.retry_seconds(headers=email.message.Message(), retry=rate_limited))
+        else:
+            waits.append(TRANSIENT_SLEEPS[transient])
+            transient += 1
+    return waits
+
+
+def install_failing_open(
+    *, monkeypatch: pytest.MonkeyPatch, fake: Any, failure: BaseException
+) -> List[Optional[float]]:
+    """Make every HTTPS open of the test record its request on ``fake`` and then raise ``failure`` instead of
+    answering, as a refused, reset or timed-out connection does; the timeout each open was given is returned."""
+    timeouts: List[Optional[float]] = []
+
+    def fail(handler: urllib.request.BaseHandler, req: urllib.request.Request) -> Any:
+        fake.serve(request=req)
+        timeouts.append(req.timeout)
+        raise failure
+
+    monkeypatch.setattr(target=urllib.request.HTTPSHandler, name="https_open", value=fail)
+    return timeouts
+
+
+@pytest.mark.parametrize(argnames="token_type", argvalues=TOKEN_TYPES)
+@pytest.mark.parametrize(argnames="statuses", argvalues=TRANSIENT_SEQUENCES, ids=statuses_name)
+@pytest.mark.parametrize(argnames="case", argvalues=RESENT_CASES, ids=case_name)
+def test_a_get_head_or_put_answered_a_transient_5xx_is_resent_until_the_success(
+    fake_gitlab: Any,
+    sleeper: RecordingSleep,
+    caplog: pytest.LogCaptureFixture,
+    case: RequestCase,
+    statuses: Tuple[int, ...],
+    token_type: str,
+) -> None:
+    """AC-1, AC-5, UB-3: three transient answers, then the success: the same request four times, waits of 2, 4 and 8
+    seconds, the success returned, one WARNING per resend naming the method, the URL, the status and the retry number,
+    and no secret reported."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper, token_type=token_type)
+    caplog.set_level(level=logging.DEBUG)
+    for status in statuses:
+        fake_gitlab.script(method=case.method, url=case.url, status=status, body=SERVER_ERROR_BODY)
+    fake_gitlab.script(method=case.method, url=case.url, body=case.answer)
+
+    outcome = outcome_of(case=case, client=client, errors=errors)
+
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+        f"{case.method} answered {statuses} is sent again after each transient answer, then succeeds (AC-1)"
+    )
+    assert sleeper.calls == list(TRANSIENT_SLEEPS), "the resends wait 2, 4 and 8 seconds (AC-1)"
+    assert outcome.error is None, f"the success answer is returned, not the error: {outcome.error}"
+    assert outcome.answer.status == STATUS_OK, "the success answer is returned (AC-1)"
+    assert outcome.answer.value == case.answer, "the success answer's body is returned (AC-1)"
+    first = fake_gitlab.requests[0]
+    assert fake_gitlab.requests == [first] * SPENT_REQUESTS, (
+        "every resend repeats the method, the URL, the headers and the body (AC-1)"
+    )
+    assert credentials_sent(request=first) == EXPECTED_CREDENTIAL[token_type], "each send carries the one credential"
+    assert (None if first.body is None else first.json()) == case.json_body, "each send carries the request's body"
+    warnings = warning_messages(caplog=caplog)
+    assert len(warnings) == TRANSIENT_MAX_RESENDS, f"one WARNING per resend (AC-5): {warnings}"
+    unnamed = [
+        unnamed_facts(
+            message=message, method=case.method, url=case.url, numbers={FACT_STATUS: status, FACT_RETRY: retry}
+        )
+        for retry, (message, status) in enumerate(zip(warnings, statuses), start=1)
+    ]
+    assert unnamed == [[]] * TRANSIENT_MAX_RESENDS, (
+        f"each WARNING names the method, the URL, its answer's status and its retry number (AC-5): {warnings}"
+    )
+    assert leaked_secrets(caplog=caplog, token_type=token_type, error=outcome.error) == [], "UB-3"
+
+
+def test_a_503_carrying_retry_after_waits_the_back_off(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-1, AC-5, UB-3: a 503 carrying ``Retry-After``, then the success: one resend after 2 seconds, the header not
+    read."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    fake_gitlab.script(
+        method=METHOD_GET,
+        url=GET_ISSUE.url,
+        status=STATUS_SERVICE_UNAVAILABLE,
+        headers=[(HEADER_RETRY_AFTER, TRANSIENT_RETRY_AFTER)],
+        body=SERVER_ERROR_BODY,
+    )
+    fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, body=GET_ISSUE.answer)
+
+    outcome = outcome_of(case=GET_ISSUE, client=client, errors=errors)
+
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * ONE_RESEND_REQUESTS, (
+        "the GET is sent again after the 503 (AC-1)"
+    )
+    assert sleeper.calls == [TRANSIENT_SLEEPS[0]], "a 503's Retry-After is not read: the resend waits 2 seconds (AC-1)"
+    assert outcome.error is None, f"the success answer is returned, not the error: {outcome.error}"
+    assert outcome.answer.value == GET_ISSUE.answer, "the success answer's body is returned (AC-1)"
+    warnings = warning_messages(caplog=caplog)
+    assert len(warnings) == 1, f"one WARNING for the one resend (AC-5): {warnings}"
+    assert (
+        unnamed_facts(
+            message=warnings[0],
+            method=METHOD_GET,
+            url=GET_ISSUE.url,
+            numbers={FACT_STATUS: STATUS_SERVICE_UNAVAILABLE, FACT_RETRY: FIRST_RETRY},
+        )
+        == []
+    ), f"the WARNING names the method, the URL, the status and the retry number (AC-5): {warnings}"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=outcome.error) == [], "UB-3"
+
+
+@pytest.mark.parametrize(argnames="statuses", argvalues=SPENT_SEQUENCES, ids=statuses_name)
+@pytest.mark.parametrize(argnames="case", argvalues=SPENT_CASES, ids=case_name)
+def test_a_fourth_transient_5xx_raises_naming_the_requests_sent(
+    fake_gitlab: Any,
+    sleeper: RecordingSleep,
+    caplog: pytest.LogCaptureFixture,
+    case: RequestCase,
+    statuses: Tuple[int, ...],
+) -> None:
+    """AC-2, UB-4, UB-3: four transient answers: four requests, waits of 2, 4 and 8 seconds, then ``GitLabAPIError``
+    itself, carrying the last status and the last raw body, its message naming the method, the URL, that status and the
+    four requests sent."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    for status, body in zip(statuses, SPENT_BODIES):
+        fake_gitlab.script(method=case.method, url=case.url, status=status, body=body)
+
+    outcome = outcome_of(case=case, client=client, errors=errors)
+
+    assert sent_pairs(fake=fake_gitlab) == [(case.method, case.url)] * SPENT_REQUESTS, (
+        f"{case.method} answered {statuses} is sent four times: the request and three resends (AC-2)"
+    )
+    assert sleeper.calls == list(TRANSIENT_SLEEPS), "the resends wait 2, 4 and 8 seconds before the error (AC-2)"
+    error = outcome.error
+    assert error is not None, f"the fourth transient answer raises; the transport returned {outcome.answer!r}"
+    assert type(error) is errors.GitLabAPIError, (
+        f"the forge's API error itself, not the rate-limit subclass or another one: {type(error).__name__} (AC-2)"
+    )
+    assert error.status_code == statuses[-1], "status_code is the last answer's status (AC-2)"
+    assert error.details == SPENT_BODIES[-1], "details is the last answer's raw body (UB-4)"
+    assert (
+        unnamed_facts(
+            message=str(error),
+            method=case.method,
+            url=case.url,
+            numbers={FACT_STATUS: statuses[-1], FACT_REQUESTS_SENT: SPENT_REQUESTS},
+        )
+        == []
+    ), f"the message names the method, the URL, the last status and the 4 requests sent (AC-2): {error}"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=error) == [], "UB-3"
+
+
+@pytest.mark.parametrize(argnames="status", argvalues=TRANSIENT_STATUSES, ids=str)
+@pytest.mark.parametrize(argnames="case", argvalues=UNRESENT_CASES, ids=case_name)
+def test_a_post_patch_delete_or_graphql_answered_a_transient_5xx_raises_at_once(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture, case: RequestCase, status: int
+) -> None:
+    """AC-3, UB-3: a POST, PATCH, DELETE or GraphQL query answered 502, 503 or 504 raises on that answer; the success
+    scripted after it is never asked for."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    fake_gitlab.script(method=case.method, url=case.url, status=status, body=SERVER_ERROR_BODY)
+    fake_gitlab.script(method=case.method, url=case.url, body=case.answer)
+
+    outcome = outcome_of(case=case, client=client, errors=errors)
+
+    assert_raised_on_the_first_answer(
+        fake=fake_gitlab, sleeper=sleeper, outcome=outcome, case=case, status=status, errors=errors
+    )
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=outcome.error) == [], "UB-3"
+
+
+@pytest.mark.parametrize(argnames=("case", "status"), argvalues=FIRST_ANSWER_FAILURES)
+def test_a_5xx_other_than_502_503_and_504_raises_at_once(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture, case: RequestCase, status: int
+) -> None:
+    """AC-4, UB-3: a GET answered any 5xx but 502, 503 and 504, and every other method answered 500, raises on that
+    answer; the success scripted after it is never asked for."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    fake_gitlab.script(method=case.method, url=case.url, status=status, body=SERVER_ERROR_BODY)
+    fake_gitlab.script(method=case.method, url=case.url, body=case.answer)
+
+    outcome = outcome_of(case=case, client=client, errors=errors)
+
+    assert_raised_on_the_first_answer(
+        fake=fake_gitlab, sleeper=sleeper, outcome=outcome, case=case, status=status, errors=errors
+    )
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=outcome.error) == [], "UB-3"
+
+
+def test_a_redirected_get_answered_503_warns_naming_its_own_url(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5, UB-5, UB-3: a GET redirected to another origin that answers 503, then the artifact: the GET is resent
+    from its own URL, and the one WARNING names that URL, never the redirect target."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    script_redirect_answered_503(fake=fake_gitlab)
+
+    outcome = outcome_of(case=GET_ARTIFACTS, client=client, errors=errors)
+
+    assert recorded_urls(fake=fake_gitlab) == [ARTIFACTS_URL, REDIRECT_TARGET] * REDIRECTED_SENDS, (
+        "the GET is resent from its own URL and redirected again (AC-1)"
+    )
+    assert sleeper.calls == [TRANSIENT_SLEEPS[0]], "the resend waits 2 seconds (AC-1)"
+    assert outcome.error is None, f"the redirect target's success is returned, not the error: {outcome.error}"
+    assert outcome.answer.value == REDIRECT_ANSWER, "the artifact is returned"
+    warnings = warning_messages(caplog=caplog)
+    assert len(warnings) == 1, f"one WARNING for the one resend (AC-5): {warnings}"
+    assert (
+        unnamed_facts(
+            message=warnings[0],
+            method=METHOD_GET,
+            url=ARTIFACTS_URL,
+            numbers={FACT_STATUS: STATUS_SERVICE_UNAVAILABLE, FACT_RETRY: FIRST_RETRY},
+        )
+        == []
+    ), f"the WARNING names the method, the request's own URL, the status and the retry number (AC-5): {warnings}"
+    assert REDIRECT_TARGET_HOST not in warnings[0], f"the WARNING never names the redirect target (AC-5): {warnings}"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=outcome.error) == [], "UB-3"
+
+
+@pytest.mark.parametrize(argnames="token_type", argvalues=TOKEN_TYPES)
+def test_a_redirect_answered_503_never_carries_the_credential_to_the_other_origin(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture, token_type: str
+) -> None:
+    """UB-5, UB-3: however often the GET is sent, each send carries the credential to the configured origin and none
+    to the redirect target on the other origin (``CredentialStrippingRedirectHandler``, as today)."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper, token_type=token_type)
+    caplog.set_level(level=logging.DEBUG)
+    script_redirect_answered_503(fake=fake_gitlab)
+
+    outcome = outcome_of(case=GET_ARTIFACTS, client=client, errors=errors)
+
+    urls = recorded_urls(fake=fake_gitlab)
+    sends = len(urls) // REDIRECTED_SENDS
+    assert sends >= 1, f"the GET reaches the redirect target: {urls}"
+    assert urls == [ARTIFACTS_URL, REDIRECT_TARGET] * sends, f"each send of the GET is redirected once: {urls}"
+    assert [credentials_sent(request=request) for request in fake_gitlab.requests] == [
+        EXPECTED_CREDENTIAL[token_type],
+        {},
+    ] * sends, "the credential reaches the configured origin on every send and the other origin on none (UB-5)"
+    assert leaked_secrets(caplog=caplog, token_type=token_type, error=outcome.error) == [], "UB-3"
+
+
+@pytest.mark.parametrize(argnames="transient_positions", argvalues=INTERLEAVINGS)
+def test_rate_limits_and_transient_5xx_are_counted_apart(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture, transient_positions: Tuple[int, ...]
+) -> None:
+    """AC-6, UB-1, UB-3: a GET answered RATE_LIMIT_MAX_RETRIES header-less 429s and three 502s, interleaved, then the
+    success: every 429 waits what ``retry_seconds`` gives its own count, every 502 the next of 2, 4 and 8 seconds, and
+    neither bound is spent by the other kind."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    answers = transport.RATE_LIMIT_MAX_RETRIES + TRANSIENT_MAX_RESENDS
+    assert max(transient_positions) < answers, f"the 502 positions {transient_positions} fall within {answers} answers"
+    statuses = [
+        STATUS_BAD_GATEWAY if index in transient_positions else STATUS_TOO_MANY_REQUESTS for index in range(answers)
+    ]
+    for status in statuses:
+        body = RATE_LIMITED_BODY if status == STATUS_TOO_MANY_REQUESTS else SERVER_ERROR_BODY
+        fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, status=status, body=body)
+    fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, body=GET_ISSUE.answer)
+
+    outcome = outcome_of(case=GET_ISSUE, client=client, errors=errors)
+
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)] * (answers + 1), (
+        f"answered {statuses}, the GET is sent again after each, then succeeds: neither kind spends the other's "
+        "retries (AC-6)"
+    )
+    assert sleeper.calls == expected_waits(transport=transport, statuses=statuses), (
+        f"the 429s wait as retry_seconds gives them today, the 502s 2, 4 and 8 seconds (AC-6, UB-1): {statuses}"
+    )
+    assert outcome.error is None, f"the success answer is returned, not the error: {outcome.error}"
+    assert outcome.answer.value == GET_ISSUE.answer, "the success answer's body is returned (AC-6)"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=outcome.error) == [], "UB-3"
+
+
+@pytest.mark.parametrize(argnames="token_type", argvalues=TOKEN_TYPES)
+@pytest.mark.parametrize(argnames="case", argvalues=RESENT_CASES, ids=case_name)
+def test_no_secret_is_reported_on_a_resend_or_once_the_resends_are_spent(
+    fake_gitlab: Any, sleeper: RecordingSleep, caplog: pytest.LogCaptureFixture, case: RequestCase, token_type: str
+) -> None:
+    """UB-3: a GET, HEAD or PUT answered a transient 5xx every time raises, and neither the error nor any log record of
+    its resends carries the token or the credential header's value."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper, token_type=token_type)
+    caplog.set_level(level=logging.DEBUG)
+    for status, body in zip(SPENT_SEQUENCES[0], SPENT_BODIES):
+        fake_gitlab.script(method=case.method, url=case.url, status=status, body=body)
+
+    outcome = outcome_of(case=case, client=client, errors=errors)
+
+    assert outcome.error is not None, f"a transient 5xx on every answer raises; it returned {outcome.answer!r}"
+    assert leaked_secrets(caplog=caplog, token_type=token_type, error=outcome.error) == [], (
+        "no exception message, details or log record carries the token or the credential header's value (UB-3)"
+    )
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=NO_ANSWER_FAILURES)
+def test_a_get_that_gets_no_answer_raises_at_once(
+    fake_gitlab: Any,
+    sleeper: RecordingSleep,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: BaseException,
+) -> None:
+    """UB-6, UB-3: a GET whose open raises (a refused or reset connection, a timeout past REQUEST_TIMEOUT_SECONDS, a
+    server closing without an answer) is opened once, waits for nothing and raises ``GitLabAPIError`` with no status."""
+    transport = gitlab_module(name="transport")
+    errors = gitlab_module(name="errors")
+    client = make_client(transport=transport, sleeper=sleeper)
+    caplog.set_level(level=logging.DEBUG)
+    for _ in range(SPENT_REQUESTS):
+        fake_gitlab.script(method=METHOD_GET, url=GET_ISSUE.url, body=GET_ISSUE.answer)
+    timeouts = install_failing_open(monkeypatch=monkeypatch, fake=fake_gitlab, failure=failure)
+
+    outcome = outcome_of(case=GET_ISSUE, client=client, errors=errors)
+
+    assert sent_pairs(fake=fake_gitlab) == [(METHOD_GET, GET_ISSUE.url)], "a request without an answer is not resent"
+    assert timeouts == [transport.REQUEST_TIMEOUT_SECONDS], "the one attempt is bounded by REQUEST_TIMEOUT_SECONDS"
+    assert sleeper.calls == [], f"a request without an answer waits for nothing: {sleeper.calls}"
+    error = outcome.error
+    assert error is not None, f"a request without an answer raises; it returned {outcome.answer!r}"
+    assert type(error) is errors.GitLabAPIError, f"the forge's API error, not a {type(error).__name__}"
+    assert error.status_code == NO_ANSWER_STATUS, "no answer, no status (errors.py)"
+    assert GET_ISSUE.url in str(error), f"the message names the URL: {error}"
+    assert leaked_secrets(caplog=caplog, token_type=TOKEN_TYPE_PRIVATE, error=error) == [], "UB-3"

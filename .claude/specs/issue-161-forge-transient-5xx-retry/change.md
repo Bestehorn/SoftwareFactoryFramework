@@ -102,10 +102,10 @@ not an exception); the AC-3, AC-4 and UB rows pass before and after.
 
 Every task validates AC-1 to AC-6 and UB-1 to UB-6.
 
-- [ ] T-1 TEST: the GitHub rows of Tests. Files: `src/payload/test/test_github_api_transport.py`.
-- [ ] T-2 TEST: the GitLab rows of Tests. Files: `src/payload/test/test_gitlab_api_transport.py`.
-- [ ] T-3 IMPL: the 5xx retry of the GitHub `Transport._send`. Files: `src/payload/scripts/github_api/transport.py`.
-- [ ] T-4 IMPL: the 5xx retry of the GitLab `Transport._send`. Files: `src/payload/scripts/gitlab_api/transport.py`.
+- [x] T-1 TEST: the GitHub rows of Tests. Files: `src/payload/test/test_github_api_transport.py`.
+- [x] T-2 TEST: the GitLab rows of Tests. Files: `src/payload/test/test_gitlab_api_transport.py`.
+- [x] T-3 IMPL: the 5xx retry of the GitHub `Transport._send`. Files: `src/payload/scripts/github_api/transport.py`.
+- [x] T-4 IMPL: the 5xx retry of the GitLab `Transport._send`. Files: `src/payload/scripts/gitlab_api/transport.py`.
 
 ## Residuals
 
