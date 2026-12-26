@@ -1,0 +1,93 @@
+# tasks: T-1, T-2 (wave 1 TEST; _issue_search.py at 1e43fc3)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_search.py test/test_github_api_issue_search_properties.py src/payload/test/test_github_api_search_contract.py test/test_forge_suite_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [270 items]
+
+...............................F..F..F..F.F........................F.F.. [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+......................................................                   [100%]
+================================== FAILURES ===================================
+_ test_the_hits_of_an_item_and_its_comments[#159 AC-1/exit-0/an-unattributed-match-prints-the-comment-holding-its-phrase] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2010: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1975: in judge
+    assert written_as_expected, _output_difference(case=case, stdout=ran.stdout)
+E   AssertionError: #159 AC-1/exit-0/an-unattributed-match-prints-the-comment-holding-its-phrase: hit 0 is {'kind': 'issue', 'number': 85, 'state': 'open', 'sha': None, 'title': 'Search the backlog for a phrase', 'url': 'https://github.com/o/r/issues/85', 'matched': 'title_or_body', 'comment_id': None, 'comment_url': None}, not {'kind': 'issue', 'number': 85, 'state': 'open', 'sha': None, 'title': 'Search the backlog for a phrase', 'url': 'https://github.com/o/r/issues/85', 'matched': 'comment', 'comment_id': 912, 'comment_url': 'https://github.com/o/r/issues/85#issuecomment-912'}
+E   assert False
+_ test_the_hits_of_an_item_and_its_comments[#159 AC-2/exit-0/every-holder-on-every-page-in-answer-order] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2010: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1975: in judge
+    assert written_as_expected, _output_difference(case=case, stdout=ran.stdout)
+E   AssertionError: #159 AC-2/exit-0/every-holder-on-every-page-in-answer-order: hit 0 is {'kind': 'issue', 'number': 86, 'state': 'open', 'sha': None, 'title': 'Holders on two comment pages', 'url': 'https://github.com/o/r/issues/86', 'matched': 'title_or_body', 'comment_id': None, 'comment_url': None}, not {'kind': 'issue', 'number': 86, 'state': 'open', 'sha': None, 'title': 'Holders on two comment pages', 'url': 'https://github.com/o/r/issues/86', 'matched': 'comment', 'comment_id': 921, 'comment_url': 'https://github.com/o/r/issues/86#issuecomment-921'}
+E   assert False
+_ test_the_hits_of_an_item_and_its_comments[#159 AC-2/exit-0/a-comment-named-both-ways-prints-once] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2010: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1975: in judge
+    assert written_as_expected, _output_difference(case=case, stdout=ran.stdout)
+E   AssertionError: #159 AC-2/exit-0/a-comment-named-both-ways-prints-once: 2 hits were printed, not 3
+E   assert False
+_ test_the_hits_of_an_item_and_its_comments[#159 UB-3/exit-0/a-phrase-no-comment-holds-keeps-the-item-hit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2010: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1977: in judge
+    assert sent == list(case.sent), f"{case.name}: the requests sent were {described(requests=ran.requests)}"
+E   AssertionError: #159 UB-3/exit-0/a-phrase-no-comment-holds-keeps-the-item-hit: the requests sent were ['GET https://api.github.com/search/issues?q=%22The+operator%27s+deferral+recorded+at+design+time%22+repo%3Ao%2Fr+is%3Aissue&per_page=100 Accept=application/vnd.github.text-match+json X-GitHub-Api-Version=2022-11-28']
+E   assert [Sent(method=...'2022-11-28')] == [Sent(method=...'2022-11-28')]
+E     
+E     Right contains one more item: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, endpoint=Endpoint(scheme=[33m'[39;49;00m[33mhttps[39;49;00m[33m'[39;49;00m, userinfo=[33m'[39;49;00m[33m'[39;49;00m, host=[33m'[39;49;00m[33mapi.github.com[39;49;00m[33m'[39;49;00m, port=[94m443[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/issues/90/comments[39;49;00m[33m'[39;49;00m), query={[33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m: [[33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m]}, accept=[33m'[39;49;00m[33mapplicatio...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_hits_of_an_item_and_its_comments[#159 UB-3/exit-0/a-phrase-of-no-letter-or-digit-keeps-the-item-hit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2010: in test_the_hits_of_an_item_and_its_comments
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1977: in judge
+    assert sent == list(case.sent), f"{case.name}: the requests sent were {described(requests=ran.requests)}"
+E   AssertionError: #159 UB-3/exit-0/a-phrase-of-no-letter-or-digit-keeps-the-item-hit: the requests sent were ['GET https://api.github.com/search/issues?q=%22The+operator%27s+deferral+recorded+at+design+time%22+repo%3Ao%2Fr+is%3Aissue&per_page=100 Accept=application/vnd.github.text-match+json X-GitHub-Api-Version=2022-11-28']
+E   assert [Sent(method=...'2022-11-28')] == [Sent(method=...'2022-11-28')]
+E     
+E     Right contains one more item: [0mSent(method=[33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, endpoint=Endpoint(scheme=[33m'[39;49;00m[33mhttps[39;49;00m[33m'[39;49;00m, userinfo=[33m'[39;49;00m[33m'[39;49;00m, host=[33m'[39;49;00m[33mapi.github.com[39;49;00m[33m'[39;49;00m, port=[94m443[39;49;00m, path=[33m'[39;49;00m[33m/repos/o/r/issues/91/comments[39;49;00m[33m'[39;49;00m), query={[33m'[39;49;00m[33mper_page[39;49;00m[33m'[39;49;00m: [[33m'[39;49;00m[33m100[39;49;00m[33m'[39;49;00m]}, accept=[33m'[39;49;00m[33mapplicatio...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_a_failed_request_stops_the_verb_with_exit_1[#159 UB-2/exit-1/an-issues-list-comments-read-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2069: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1969: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: #159 UB-2/exit-1/an-issues-list-comments-read-fails: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 88,\n      "state": "open",\n      "sha": null,\n      "title": "Its comments cannot be read",\n      "url": "https://github.com/o/r/issues/88",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    },\n    {\n      "kind": "pr",\n      "number": 7,\n      "state": "open",\n      "sha": null,\n      "title": "Thread the needle through the parser",\n      "url": "https://github.com/o/r/pull/7",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+E   assert 0 == 1
+E    +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 88,\n      "state": "open",\n ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001E104B50710>).exit_code
+E    +  and   1 = SearchCase(name='#159 UB-2/exit-1/an-issues-list-comments-read-fails', criteria=('#159 UB-2', 'AC-2.6'), argv=('issue'.../r/issues/88/comments'), query={'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+_ test_a_failed_request_stops_the_verb_with_exit_1[#159 UB-2/exit-1/an-issues-list-comments-answer-is-unusable] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:2069: in test_a_failed_request_stops_the_verb_with_exit_1
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-159\src\payload\test\test_github_api_issue_search.py:1969: in judge
+    assert ran.exit_code == case.exit_code, (
+E   AssertionError: #159 UB-2/exit-1/an-issues-list-comments-answer-is-unusable: exit 0, not 1; stdout '{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 89,\n      "state": "open",\n      "sha": null,\n      "title": "A comment of it has no integer id",\n      "url": "https://github.com/o/r/issues/89",\n      "matched": "title_or_body",\n      "comment_id": null,\n      "comment_url": null\n    }\n  ],\n  "cut": []\n}\n'; stderr ''
+E   assert 0 == 1
+E    +  where 0 = Ran(exit_code=0, stdout='{\n  "hits": [\n    {\n      "kind": "issue",\n      "number": 89,\n      "state": "open",\n ...ull\n    }\n  ],\n  "cut": []\n}\n', stderr='', host=<github_wrapper_fixtures.FakeGitHub object at 0x000001E104C3FC50>).exit_code
+E    +  and   1 = SearchCase(name='#159 UB-2/exit-1/an-issues-list-comments-answer-is-unusable', criteria=('#159 UB-2', 'AC-2.6'), argv=.../r/issues/89/comments'), query={'per_page': ['100']}, accept='application/vnd.github+json', api_version='2022-11-28'))).exit_code
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[#159 AC-1/exit-0/an-unattributed-match-prints-the-comment-holding-its-phrase]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[#159 AC-2/exit-0/every-holder-on-every-page-in-answer-order]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[#159 AC-2/exit-0/a-comment-named-both-ways-prints-once]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[#159 UB-3/exit-0/a-phrase-no-comment-holds-keeps-the-item-hit]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_hits_of_an_item_and_its_comments[#159 UB-3/exit-0/a-phrase-of-no-letter-or-digit-keeps-the-item-hit]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[#159 UB-2/exit-1/an-issues-list-comments-read-fails]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_failed_request_stops_the_verb_with_exit_1[#159 UB-2/exit-1/an-issues-list-comments-answer-is-unusable]
+======================= 7 failed, 263 passed in 20.90s ========================
+exit=1

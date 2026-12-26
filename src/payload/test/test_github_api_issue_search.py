@@ -21,10 +21,11 @@ The forge's answers are static routes (``FakeGitHub.route``), one per page of a 
 for with D4's ``q`` and ``per_page=100``, each later page at the ``link`` ``rel="next"`` target the page before names,
 and every page but an AC-2.6 row's unusable one is an object holding ``total_count``, ``incomplete_results`` and
 ``items``, the response schema's required keys (D4). The item search (``search/issues-and-pull-requests``) is sent
-with ``Accept: application/vnd.github.text-match+json``, the commit search (``search/commits``) and
-``issues/get-comment`` with their records' ``application/vnd.github+json``, each with ``X-GitHub-Api-Version:
+with ``Accept: application/vnd.github.text-match+json``, the commit search (``search/commits``), ``issues/get-comment``
+and ``issues/list-comments`` with their records' ``application/vnd.github+json``, each with ``X-GitHub-Api-Version:
 2022-11-28``. ``list_failure`` answers a search whose first page fails, a static route a later page or an
-``issues/get-comment`` read that fails, and a page past the last one a row expects has no route.
+``issues/get-comment`` or ``issues/list-comments`` read that fails, and a page past the last one a row expects has no
+route.
 
 Rows by criterion: AC-1.1 the two item searches ``is:issue`` then ``is:pull-request`` with no ``--kind``, both sent with
 ``--limit 1`` while the first holds more hits; AC-1.2 one search per ``--kind``; AC-1.3 D4's hits of an item and its
@@ -39,6 +40,20 @@ item of another shape, a ``created_at`` that is no time under a created end), ex
 and no later request; AC-2.7 every kind and filter exiting 0; AC-3.1 the round merge, every search's first page and no
 page past the one holding the extra hit; AC-3.2 the cut ``--limit``, ``result_cap`` per search and at the cap page, and
 ``incomplete_results``; AC-3.3 a cut leaving the exit code; AC-4.1 and AC-4.2 the commit search.
+
+Issue #159's rows (``.claude/specs/issue-159-quoted-search-comment-hit/change.md``), each named by its first #159
+criterion and run by the test of the #84 criterion it also names (AC-1.3, AC-1.4 or AC-2.6), hold an item whose text
+match names no object, as GitHub answers a quoted phrase only a comment holds (``unattributed_match``: ``object_type``
+null, ``object_url`` the API root, ``matches`` empty, the ``fragment`` the phrase, ``\\x1f\\x1e`` and text no comment
+holds); ``Comments`` answers ``issues/list-comments`` of its ``number``, ``per_page=100`` and later pages by ``link``.
+AC-1 and AC-2: a comment hit for each comment holding the phrase, letters and digits casefolded (one re-wrapped, in
+another case, with Markdown and an apostrophe; holders on two pages in answer order; a comment named by a comment
+match and as a holder printed once, in first-naming order), its ``comment_url`` the answered ``html_url`` and no
+``issues/get-comment`` read; UB-2: an ``issues/list-comments`` read that fails, or answers a comment without an integer
+``id``, exits 1 with nothing printed and no later request; UB-3: a phrase no comment holds (one ``body`` null), or of
+no letter or digit (one ``fragment`` null), keeps the item hit; UB-4: an item the filters drop reads no comments.
+Before issue #159's change the item hit printed and no ``issues/list-comments`` was sent, so the AC-1, AC-2, UB-2 and
+UB-3 rows fail on an assertion and the UB-4 row passes.
 
 Every vocabulary name, option string, query, header value and expected document is this module's own literal, never
 read from the module under test; D9's docstring test alone reads the verb's option strings from the entry script's
@@ -121,6 +136,14 @@ MAIN_CASE_CRITERIA = (
     AC_4_1,
     AC_4_2,
 )
+#: Issue #159's criteria (``.claude/specs/issue-159-quoted-search-comment-hit/change.md``): each of its rows names one
+#: first, and also the criterion above whose test runs it (AC-1.3, AC-1.4 or AC-2.6).
+ISSUE_159_AC_1 = "#159 AC-1"
+ISSUE_159_AC_2 = "#159 AC-2"
+ISSUE_159_UB_1 = "#159 UB-1"
+ISSUE_159_UB_2 = "#159 UB-2"
+ISSUE_159_UB_3 = "#159 UB-3"
+ISSUE_159_UB_4 = "#159 UB-4"
 
 # The verb (D1) and its arguments (D3).
 ISSUE = "issue"
@@ -224,6 +247,13 @@ MATCH_ROOT = f"{fx.API_ORIGIN}/repositories/1300192"
 MATCHED_WORD = "needle"
 MATCH_FRAGMENT = "... the needle is here ..."
 MATCH_INDICES = [8, 14]
+#: Issue #159 probe comment: a text match on a quoted phrase only a comment holds names the API root as its
+#: ``object_url``, and its ``fragment`` starts with the phrase followed by these two characters.
+UNATTRIBUTED_OBJECT_URL = fx.API_ORIGIN
+PHRASE_END = "\x1f\x1e"
+#: What an unattributed match's ``fragment`` holds after ``PHRASE_END``: text no comment of a row holds, so a comment
+#: holds the fragment's phrase only.
+FRAGMENT_TAIL = " and the rest of an excerpt the search cut"
 CREATED_AT = "2026-12-10T08:00:00Z"
 ITEM_BODY = "A body the search may or may not have matched."
 COMMENT_BODY = "The needle is in this comment."
@@ -279,6 +309,19 @@ def comment_match(*, comment_id: int) -> Dict[str, Any]:
         object_type=OBJECT_ISSUE_COMMENT,
         matched_property=PROPERTY_BODY,
     )
+
+
+def unattributed_match(*, phrase: str) -> Dict[str, Any]:
+    """A text match that names no object, as GitHub answers a quoted phrase only a comment holds (issue #159 probe
+    comment): ``object_type`` null, ``object_url`` the API root, ``property`` ``body``, ``matches`` empty, and a
+    ``fragment`` of ``phrase``, ``PHRASE_END`` and ``FRAGMENT_TAIL``."""
+    return {
+        FIELD_OBJECT_URL: UNATTRIBUTED_OBJECT_URL,
+        FIELD_OBJECT_TYPE: None,
+        FIELD_PROPERTY: PROPERTY_BODY,
+        FIELD_FRAGMENT: f"{phrase}{PHRASE_END}{FRAGMENT_TAIL}",
+        FIELD_MATCHES: [],
+    }
 
 
 def _item(
@@ -408,7 +451,7 @@ def comment_hit(
     *, item: Mapping[str, Any], comment: Mapping[str, Any], kind: str, state: str = STATE_OPEN
 ) -> Dict[str, Any]:
     """D8's comment hit of ``comment`` on ``item``: its item's number, ``state``, title and web URL, ``matched``
-    ``comment``, the comment's id and the ``html_url`` ``issues/get-comment`` answered."""
+    ``comment``, the comment's id and the ``html_url`` ``issues/get-comment`` or ``issues/list-comments`` answered."""
     return {
         KEY_KIND: kind,
         KEY_NUMBER: item[fx.FIELD_NUMBER],
@@ -615,6 +658,68 @@ def comment_route(*, comment: Mapping[str, Any], reply: Optional[Any] = None) ->
 def comment_sent(*, comment: Mapping[str, Any]) -> Sent:
     """The ``issues/get-comment`` read of ``comment``, with its record's ``Accept``."""
     return sent_get(path=comment_path(comment=comment), query={}, accept=ACCEPT_JSON)
+
+
+@dataclass(frozen=True)
+class Comments:
+    """``issues/list-comments`` of the item ``number`` as a row answers it (docs.github.com/en/rest/issues/comments
+    "List issue comments": a list of issue comments by ascending id, a pull request's too): its pages in order, each a
+    list of comments. The first page is asked for with ``per_page=100``, each later one at the ``link`` ``rel="next"``
+    target the page before names; every page but the last links the next."""
+
+    number: int
+    pages: Tuple[Tuple[Mapping[str, Any], ...], ...]
+
+    @property
+    def path(self) -> str:
+        """The path of ``issues/list-comments`` of the item."""
+        return f"{fx.REPOSITORY_PATH}/issues/{self.number}/comments"
+
+    def query(self, *, page: int) -> Dict[str, Any]:
+        """The query of page ``page``: ``per_page`` on the first, then the ``page`` the link names."""
+        query: Dict[str, Any] = {fx.QUERY_PER_PAGE: LARGEST_PAGE}
+        if page > FIRST_PAGE:
+            query[fx.QUERY_PAGE] = page
+        return query
+
+    def page_url(self, *, page: int) -> str:
+        """The absolute URL of page ``page``: what a ``link`` names, followed as given."""
+        return f"{fx.API_ORIGIN}{self.path}?{urlencode(query=self.query(page=page))}"
+
+    def routes(self) -> Tuple[Any, ...]:
+        """One static route per page, each answering its comments with a ``link`` to the next where one follows."""
+        routes: List[Any] = []
+        for index, comments in enumerate(self.pages):
+            number = index + FIRST_PAGE
+            headers: Dict[str, str] = {}
+            if number < len(self.pages):
+                headers[fx.HEADER_LINK] = f'<{self.page_url(page=number + 1)}>; rel="next"'
+            routes.append(
+                fx.StaticRouteSpec(
+                    method=fx.METHOD_GET,
+                    url=self.path,
+                    query=self.query(page=number),
+                    replies=(fx.Reply(body=[dict(comment) for comment in comments], headers=headers),),
+                )
+            )
+        return tuple(routes)
+
+    def failing_page(self, *, page: int, reply: Any) -> Any:
+        """A static route answering page ``page`` with ``reply``."""
+        return fx.StaticRouteSpec(method=fx.METHOD_GET, url=self.path, query=self.query(page=page), replies=(reply,))
+
+    def sent_page(self, *, page: int) -> Sent:
+        """The request for page ``page``, with its record's ``Accept``."""
+        return sent_get(path=self.path, query=self.query(page=page), accept=ACCEPT_JSON)
+
+    def sent(self) -> Tuple[Sent, ...]:
+        """The requests for every page, in order."""
+        return tuple(self.sent_page(page=index + FIRST_PAGE) for index in range(len(self.pages)))
+
+
+def comments_of(*, item: Mapping[str, Any], pages: Sequence[Sequence[Mapping[str, Any]]]) -> Comments:
+    """``issues/list-comments`` of ``item``, answering ``pages`` in order."""
+    return Comments(number=item[fx.FIELD_NUMBER], pages=tuple(tuple(page) for page in pages))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1553,6 +1658,237 @@ def _commit_cases() -> Tuple[SearchCase, ...]:
     )
 
 
+# Issue #159: a quoted phrase only a comment holds. The phrase as typed, and D4's ``q`` of each search, written out.
+QUOTED_QUERY = '"The operator\'s deferral recorded at design time"'
+Q_QUOTED_ISSUES = '"The operator\'s deferral recorded at design time" repo:o/r is:issue'
+Q_QUOTED_PULLS = '"The operator\'s deferral recorded at design time" repo:o/r is:pull-request'
+Q_QUOTED_LABEL = '"The operator\'s deferral recorded at design time" repo:o/r is:issue label:"help wanted"'
+#: The phrase as the ``fragment`` of GitHub's text match writes it: on one line, its apostrophe removed (issue #159
+#: probe comment: "Markdown, quotes and apostrophes are removed, and the text is re-wrapped").
+QUOTED_PHRASE = "The operators deferral recorded at design time"
+#: A comment holding the phrase re-wrapped, in another case, with Markdown and an apostrophe.
+HOLDER_BODY = "Closing note: **the OPERATOR'S deferral** recorded at\ndesign time stands."
+#: Another comment holding the phrase, re-wrapped elsewhere and in emphasis.
+HOLDER_AGAIN_BODY = "_The operators deferral recorded_\nat design time, said again."
+#: A comment holding words of the phrase, never all of them in its order.
+NEAR_MISS_BODY = "The deferral is recorded once the operator has seen the design."
+#: A comment holding no word of the phrase.
+OTHER_BODY = "Unrelated: the CI run is green."
+#: A ``fragment``'s phrase of no letter or digit, and a comment holding it as written.
+PUNCTUATION_PHRASE = "--- *** ---"
+PUNCTUATION_BODY = "Notes\n\n--- *** ---\n"
+
+
+def listed_comment(*, comment_id: int, item: Mapping[str, Any], body: Optional[str]) -> Dict[str, Any]:
+    """The comment ``comment_id`` on ``item`` as ``issues/list-comments`` answers it: ``comment_entry``'s ``id``,
+    ``user`` and ``html_url``, and ``body`` (``None``: null)."""
+    return with_field(mapping=comment_entry(comment_id=comment_id, item=item), name=fx.FIELD_BODY, value=body)
+
+
+def quoted_item(*, number: int, title: str, labels: Sequence[str] = ()) -> Dict[str, Any]:
+    """An issue whose one text match names no object: ``unattributed_match`` of ``QUOTED_PHRASE``."""
+    return issue_item(number=number, title=title, labels=labels, matches=(unattributed_match(phrase=QUOTED_PHRASE),))
+
+
+QUOTED_ISSUE = quoted_item(number=85, title="Search the backlog for a phrase")
+COMMENT_911 = listed_comment(comment_id=911, item=QUOTED_ISSUE, body=NEAR_MISS_BODY)
+COMMENT_912 = listed_comment(comment_id=912, item=QUOTED_ISSUE, body=HOLDER_BODY)
+PAGED_ISSUE = quoted_item(number=86, title="Holders on two comment pages")
+COMMENT_921 = listed_comment(comment_id=921, item=PAGED_ISSUE, body=HOLDER_BODY)
+COMMENT_922 = listed_comment(comment_id=922, item=PAGED_ISSUE, body=OTHER_BODY)
+COMMENT_923 = listed_comment(comment_id=923, item=PAGED_ISSUE, body=HOLDER_AGAIN_BODY)
+BOTH_WAYS_ISSUE = issue_item(
+    number=87,
+    matches=(title_match(number=87), comment_match(comment_id=932), unattributed_match(phrase=QUOTED_PHRASE)),
+)
+COMMENT_931 = listed_comment(comment_id=931, item=BOTH_WAYS_ISSUE, body=HOLDER_BODY)
+COMMENT_932 = listed_comment(comment_id=932, item=BOTH_WAYS_ISSUE, body=HOLDER_AGAIN_BODY)
+FAILING_COMMENTS_ISSUE = quoted_item(number=88, title="Its comments cannot be read")
+UNUSABLE_COMMENTS_ISSUE = quoted_item(number=89, title="A comment of it has no integer id")
+#: A comment whose ``id`` is a text: no ``issue-comment`` (its schema requires an integer ``id``).
+COMMENT_951 = with_field(
+    mapping=listed_comment(comment_id=951, item=UNUSABLE_COMMENTS_ISSUE, body=OTHER_BODY), name=fx.FIELD_ID, value="951"
+)
+COMMENT_952 = listed_comment(comment_id=952, item=UNUSABLE_COMMENTS_ISSUE, body=HOLDER_BODY)
+NO_URL_COMMENTS_ISSUE = quoted_item(number=93, title="A holder of it has no html_url")
+#: A holder as ``issues/get-comment`` would answer it, and as ``issues/list-comments`` answers it: ``html_url`` null.
+COMMENT_991_AS_READ = listed_comment(comment_id=991, item=NO_URL_COMMENTS_ISSUE, body=HOLDER_BODY)
+COMMENT_991 = with_field(mapping=COMMENT_991_AS_READ, name=fx.FIELD_HTML_URL, value=None)
+UNHELD_ISSUE = quoted_item(number=90, title="No comment holds the phrase")
+COMMENT_961 = listed_comment(comment_id=961, item=UNHELD_ISSUE, body=None)
+COMMENT_962 = listed_comment(comment_id=962, item=UNHELD_ISSUE, body=NEAR_MISS_BODY)
+#: Two text matches naming no object: a phrase of no letter or digit, and a ``fragment`` that is null.
+PUNCTUATION_ISSUE = issue_item(
+    number=91,
+    title="A phrase of punctuation alone",
+    matches=(
+        unattributed_match(phrase=PUNCTUATION_PHRASE),
+        with_field(mapping=unattributed_match(phrase=PUNCTUATION_PHRASE), name=FIELD_FRAGMENT, value=None),
+    ),
+)
+COMMENT_971 = listed_comment(comment_id=971, item=PUNCTUATION_ISSUE, body=PUNCTUATION_BODY)
+DROPPED_ISSUE = quoted_item(number=92, title="Outside the label filter", labels=("wontfix",))
+COMMENT_981 = listed_comment(comment_id=981, item=DROPPED_ISSUE, body=HOLDER_BODY)
+
+
+def _quoted_search_answering(*, q: str = Q_QUOTED_ISSUES, items: Sequence[Mapping[str, Any]]) -> Search:
+    """The item search of the quoted phrase whose ``q`` is ``q``, answering ``items`` on one page."""
+    return item_search(q=q, pages=(page_of(items=items),))
+
+
+def _quoted_case(
+    *,
+    criteria: Sequence[str],
+    slug: str,
+    item: Mapping[str, Any],
+    comments: Comments,
+    hits: Sequence[Mapping[str, Any]],
+    unread: Sequence[Any] = (),
+) -> SearchCase:
+    """``issue search <QUOTED_QUERY> --kind issue`` whose one page answers ``item``, ``comments`` answering its
+    ``issues/list-comments``: it prints ``hits`` and exits 0, having sent the search page, then every comment page;
+    ``unread`` are routes the row sends no request to, so a request to one fails on the requests sent."""
+    issues = _quoted_search_answering(items=(item,))
+    return search_case(
+        criteria=criteria,
+        slug=slug,
+        arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE),
+        exit_code=EXIT_OK,
+        document=document_of(hits=hits),
+        routes=(*issues.routes(), *comments.routes(), *unread),
+        sent=(*issues.sent(pages=1), *comments.sent()),
+    )
+
+
+def _attributed_cases() -> Tuple[SearchCase, ...]:
+    """Issue #159 AC-1, AC-2, UB-1: an item whose text match names no object prints a comment hit for each comment of
+    its ``issues/list-comments`` holding the match's phrase, letters and digits casefolded, and no item hit when every
+    text match is a comment match or held; one hit per distinct comment id, in the order the text matches first name
+    them, the holders of one match in answer order; each ``comment_url`` the answered ``html_url``, so no
+    ``issues/get-comment`` is read."""
+    return (
+        _quoted_case(
+            criteria=(ISSUE_159_AC_1, ISSUE_159_AC_2, AC_1_3),
+            slug="an-unattributed-match-prints-the-comment-holding-its-phrase",
+            item=QUOTED_ISSUE,
+            comments=comments_of(item=QUOTED_ISSUE, pages=((COMMENT_911, COMMENT_912),)),
+            hits=(comment_hit(item=QUOTED_ISSUE, comment=COMMENT_912, kind=KIND_ISSUE),),
+            unread=(comment_route(comment=COMMENT_912),),
+        ),
+        _quoted_case(
+            criteria=(ISSUE_159_AC_2, AC_1_3),
+            slug="every-holder-on-every-page-in-answer-order",
+            item=PAGED_ISSUE,
+            comments=comments_of(item=PAGED_ISSUE, pages=((COMMENT_921, COMMENT_922), (COMMENT_923,))),
+            hits=(
+                comment_hit(item=PAGED_ISSUE, comment=COMMENT_921, kind=KIND_ISSUE),
+                comment_hit(item=PAGED_ISSUE, comment=COMMENT_923, kind=KIND_ISSUE),
+            ),
+        ),
+        _quoted_case(
+            criteria=(ISSUE_159_AC_2, ISSUE_159_UB_1, AC_1_3),
+            slug="a-comment-named-both-ways-prints-once",
+            item=BOTH_WAYS_ISSUE,
+            comments=comments_of(item=BOTH_WAYS_ISSUE, pages=((COMMENT_931, COMMENT_932),)),
+            hits=(
+                item_hit(item=BOTH_WAYS_ISSUE, kind=KIND_ISSUE),
+                comment_hit(item=BOTH_WAYS_ISSUE, comment=COMMENT_932, kind=KIND_ISSUE),
+                comment_hit(item=BOTH_WAYS_ISSUE, comment=COMMENT_931, kind=KIND_ISSUE),
+            ),
+            unread=(comment_route(comment=COMMENT_931), comment_route(comment=COMMENT_932)),
+        ),
+    )
+
+
+def _unheld_cases() -> Tuple[SearchCase, ...]:
+    """Issue #159 UB-3: an unattributed match no comment holds keeps the item hit, its ``issues/list-comments`` read:
+    a phrase no comment's ``body`` holds (one ``body`` null), and a phrase of no letter or digit or a null
+    ``fragment``, whose empty key no comment holds, read once for the item."""
+    return (
+        _quoted_case(
+            criteria=(ISSUE_159_UB_3, AC_1_3),
+            slug="a-phrase-no-comment-holds-keeps-the-item-hit",
+            item=UNHELD_ISSUE,
+            comments=comments_of(item=UNHELD_ISSUE, pages=((COMMENT_961, COMMENT_962),)),
+            hits=(item_hit(item=UNHELD_ISSUE, kind=KIND_ISSUE),),
+        ),
+        _quoted_case(
+            criteria=(ISSUE_159_UB_3, AC_1_3),
+            slug="a-phrase-of-no-letter-or-digit-keeps-the-item-hit",
+            item=PUNCTUATION_ISSUE,
+            comments=comments_of(item=PUNCTUATION_ISSUE, pages=((COMMENT_971,),)),
+            hits=(item_hit(item=PUNCTUATION_ISSUE, kind=KIND_ISSUE),),
+        ),
+    )
+
+
+def _comment_read_failure_cases() -> Tuple[SearchCase, ...]:
+    """Issue #159 UB-2 (AC-2.6): an ``issues/list-comments`` read that fails, or answers a comment that is not an
+    object holding an integer ``id`` and a string ``html_url``, stops the verb: exit 1, nothing on standard output, no
+    later request (with no ``--kind``, the pull-request search is not sent)."""
+    issues = _quoted_search_answering(items=(FAILING_COMMENTS_ISSUE,))
+    pulls = _quoted_search_answering(q=Q_QUOTED_PULLS, items=(OPEN_PULL,))
+    failing = comments_of(item=FAILING_COMMENTS_ISSUE, pages=((),))
+    unusable_issues = _quoted_search_answering(items=(UNUSABLE_COMMENTS_ISSUE,))
+    unusable = comments_of(item=UNUSABLE_COMMENTS_ISSUE, pages=((COMMENT_951, COMMENT_952),))
+    no_url_issues = _quoted_search_answering(items=(NO_URL_COMMENTS_ISSUE,))
+    no_url = comments_of(item=NO_URL_COMMENTS_ISSUE, pages=((COMMENT_991,),))
+    return (
+        search_case(
+            criteria=(ISSUE_159_UB_2, AC_2_6),
+            slug="an-issues-list-comments-read-fails",
+            arguments=(QUOTED_QUERY,),
+            exit_code=EXIT_HOST_FAILURE,
+            routes=(*issues.routes(), failing.failing_page(page=1, reply=fx.NOT_FOUND), *pulls.routes()),
+            sent=(*issues.sent(pages=1), failing.sent_page(page=1)),
+        ),
+        search_case(
+            criteria=(ISSUE_159_UB_2, AC_2_6),
+            slug="an-issues-list-comments-answer-is-unusable",
+            arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_HOST_FAILURE,
+            routes=(*unusable_issues.routes(), *unusable.routes(), comment_route(comment=COMMENT_952)),
+            sent=(*unusable_issues.sent(pages=1), *unusable.sent()),
+        ),
+        search_case(
+            criteria=(ISSUE_159_UB_2, AC_2_6),
+            slug="a-listed-holder-without-an-html-url-is-unusable",
+            arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE),
+            exit_code=EXIT_HOST_FAILURE,
+            routes=(*no_url_issues.routes(), *no_url.routes(), comment_route(comment=COMMENT_991_AS_READ)),
+            sent=(*no_url_issues.sent(pages=1), *no_url.sent()),
+        ),
+    )
+
+
+def _dropped_comment_cases() -> Tuple[SearchCase, ...]:
+    """Issue #159 UB-4 (AC-1.4): an item with an unattributed match that ``--label`` does not admit prints no hit and
+    sends no ``issues/list-comments`` (exit 10), though a comment of it would hold the phrase."""
+    issues = _quoted_search_answering(q=Q_QUOTED_LABEL, items=(DROPPED_ISSUE,))
+    comments = comments_of(item=DROPPED_ISSUE, pages=((COMMENT_981,),))
+    return (
+        search_case(
+            criteria=(ISSUE_159_UB_4, AC_1_3, AC_1_4),
+            slug="a-dropped-item-reads-no-comments",
+            arguments=(QUOTED_QUERY, OPTION_KIND, KIND_ISSUE, OPTION_LABEL, LABEL_SPACED),
+            exit_code=EXIT_NO_HIT,
+            document=document_of(),
+            routes=(*issues.routes(), *comments.routes()),
+            sent=issues.sent(pages=1),
+        ),
+    )
+
+
+def _quoted_cases() -> Tuple[SearchCase, ...]:
+    """Issue #159's rows: a quoted phrase only a comment holds."""
+    return (
+        *_attributed_cases(),
+        *_unheld_cases(),
+        *_comment_read_failure_cases(),
+        *_dropped_comment_cases(),
+    )
+
+
 #: Every row of this suite, each run through ``main`` on the fake host.
 SEARCH_CASES: Tuple[SearchCase, ...] = (
     *_search_cases(),
@@ -1568,6 +1904,7 @@ SEARCH_CASES: Tuple[SearchCase, ...] = (
     *_result_cap_cases(),
     *_incomplete_cases(),
     *_commit_cases(),
+    *_quoted_cases(),
 )
 
 
@@ -1680,7 +2017,10 @@ def test_the_hits_of_an_item_and_its_comments(
     has none; then one comment hit per distinct ``IssueComment`` id in first-appearance order, a comment-only match
     giving its comment hit alone with its item's number, state, title and URL; ``issues/get-comment`` read for each
     printed comment hit, in printed order, its ``html_url`` the ``comment_url``, and for no unprinted one. An item with
-    a null ``user``, or answered with no ``text_matches`` key, prints its hits as any other item does."""
+    a null ``user``, or answered with no ``text_matches`` key, prints its hits as any other item does. Issue #159: an
+    item with a text match naming no object reads every page of ``issues/list-comments`` once, and each comment whose
+    ``body`` holds the match's phrase (letters and digits, casefolded) is a comment hit, its ``comment_url`` the
+    answered ``html_url``, with no ``issues/get-comment`` read; a phrase no comment holds keeps the item hit."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -1692,7 +2032,8 @@ def test_the_filters_narrow_the_query_and_every_answered_item(
     ``>=<from>``, ``<=<to>`` or ``<from>..<to>``, each instant ``YYYY-MM-DDTHH:MM:SS+00:00``; every answered item is
     checked again, a label and an author compared casefolded, both created ends inclusive, so an item outside a filter
     prints no hit even when GitHub read the filter's value as further terms; an item with a null ``user`` names no
-    author, so ``--author`` admits no hit from it."""
+    author, so ``--author`` admits no hit from it; an item outside a filter sends no ``issues/list-comments`` (issue
+    #159 UB-4)."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
@@ -1737,7 +2078,9 @@ def test_a_failed_request_stops_the_verb_with_exit_1(
     ``issues/get-comment`` read or from the commit search exits 1, writes nothing to standard output and sends no later
     request; so does an answer of HTTP 200 of a shape D4 cannot read: a search page that is not an object holding
     ``items`` (a list of objects), ``total_count`` and ``incomplete_results``, an item missing a field a hit or a filter
-    reads or holding it in another type, and a ``created_at`` that is no time while a created end is given."""
+    reads or holding it in another type, and a ``created_at`` that is no time while a created end is given. Issue #159
+    UB-2: so does an error answer of ``issues/list-comments``, or a comment of it without an integer ``id`` or a string
+    ``html_url``."""
     judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
 
 
