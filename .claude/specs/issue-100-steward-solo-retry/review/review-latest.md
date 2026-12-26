@@ -102,3 +102,22 @@ On PR #157 head fccc90b (CI run 51671592764, all seven jobs success).
 
 V1-1 to V1-4 are closed. Every re-applied mutant fails a row on an assertion within bounded time, and the rework adds
 no skip, xfail or weakened assertion. Part 1 is verified. Part 2 has no CI verdict until Q-001 is answered.
+
+## Verify iteration 03 (2026-12-26, part 2)
+
+Q-001 was answered on 2026-12-26: the token has both permissions. Part 2 and the trunk at ca6493f are merged onto PR
+#157. CI run 51936960259 on 74b5328 passed all seven jobs, and its `forge` job ran
+`test_a_batch_lands_past_a_failing_pr`: PASSED, 50 passed.
+
+| Lane | Verdict |
+|---|---|
+| adversarial-verifier | REFUTED (V3-1) |
+
+The forge test holds: each old behaviour fails a named assertion, and the CI log's ticks match them.
+
+V3-1: the token-table row counted any line naming a permission and "write", so the sentence added in 563b40a stood in
+for the Actions and Workflows rows. Rework 2 counts table rows only (`missing_permissions`, `table_cells`). A new row,
+`test_a_sentence_outside_the_table_grants_no_permission`, fails on an AssertionError against the old helper
+(`red/rework-2.txt`) and passes on the fix (`green/rework-2.txt`, 33 passed).
+
+V3-2 to V3-4 are paths the forge test leaves to the unit rows that already kill them, a C finding each, recorded here.

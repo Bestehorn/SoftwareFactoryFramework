@@ -31,3 +31,7 @@ get-jobs 51671592764:
 159727506594   completed    success      report
 
 ci grep: forge 49 passed; forge-gitlab 49 passed; verify (tests) 7180 passed and 1055 passed; CHECK SUMMARY 2 passed, 0 failed
+
+PR #157 at 74b53282eecf62544442aa1a4516d2df750e48ee (part 2 and the trunk at ca6493f merged in): run 51936960259, conclusion success.  # pragma: allowlist secret
+Jobs: forge success (50 passed, among them test/forge/forge_merge_steward.py::test_a_batch_lands_past_a_failing_pr), forge-gitlab success, verify (lint) success, verify (types) success, verify (security) success, verify (tests) success, report success.
+Forge log of the steward test: train workflow pushed to the ephemeral repository's main; tick 1 trains all failure; tick 2 two batch trains success beside the culprit's solo train failure; tick 3.

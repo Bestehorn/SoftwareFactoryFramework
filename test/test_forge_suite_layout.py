@@ -172,6 +172,7 @@ TOKEN_PERMISSIONS = (
     ("Secret scanning alerts", ACCESS_READ),
     ("Dependabot secrets", ACCESS_READ),
 )
+TABLE_ROW = re.compile(r"^\s*\|")
 READ_WORD = re.compile(r"\bread\b", re.IGNORECASE)
 WRITE_WORD = re.compile(r"\bwrite\b", re.IGNORECASE)
 # The words of one sentence saying that only a machine running the forge suite locally needs the file.
@@ -841,13 +842,21 @@ def grants(*, line: str, access: str) -> bool:
     return READ_WORD.search(line) is not None and not writes
 
 
+def table_cells(*, line: str) -> list[str]:
+    """The stripped cells of a Markdown table row ``line``; empty for a line that is no table row."""
+    if TABLE_ROW.match(line) is None:
+        return []
+    return [cell.strip() for cell in line.strip().strip("|").split("|")]
+
+
 def missing_permissions(*, text: str) -> list[str]:
-    """The permissions of D6's table that no line of ``text`` names together with their access."""
-    lines = text.splitlines()
+    """The permissions of D6's table that no table row of ``text`` names in its first cell with their access in its
+    second. A sentence outside the table that names a permission and "write" grants nothing (verify-03 V3-1)."""
+    rows = [cells for cells in (table_cells(line=line) for line in text.splitlines()) if len(cells) >= 2]
     missing = []
     for permission, access in TOKEN_PERMISSIONS:
         name = phrase_pattern(phrase=permission)
-        if not any(name.search(line) and grants(line=line, access=access) for line in lines):
+        if not any(name.fullmatch(cells[0]) and grants(line=cells[1], access=access) for cells in rows):
             missing.append(f"the permission {permission} ({access})")
     return missing
 
@@ -1260,6 +1269,22 @@ def test_the_setup_note_names_the_credential() -> None:
     if not says_only_local_machines_need_it(text=text):
         missing.append(LOCAL_ONLY_CLAIM)
     assert not missing, f"{SETUP_NOTE_NAME} does not name: {missing}"
+
+
+def test_a_sentence_outside_the_table_grants_no_permission() -> None:
+    """verify-03 V3-1: prose that names a permission and "write" does not stand in for the table row that grants it."""
+    text = "\n".join(
+        (
+            "| Permission | Access | Needed for |",
+            "|---|---|---|",
+            "| Actions | read | listing the runs |",
+            "",
+            "With Workflows write and Actions write the token can run any workflow.",
+        )
+    )
+    missing = missing_permissions(text=text)
+    assert "the permission Actions (write)" in missing, missing
+    assert "the permission Workflows (write)" in missing, missing
 
 
 def test_the_map_names_the_forge_suite() -> None:
