@@ -78,7 +78,7 @@ and update through the command line in a new `e2e` job of `.github/workflows/ci.
   | shared | `templates/setup-hooks.sh.template` → `scripts/setup-hooks.sh`; `templates/docs/codebuild-ci-backup-mechanism.md` → `docs/` | Parts 2.2, 9 |
   | shared, group `github` | `src/payload/scripts/github_wrapper.py`, `src/payload/scripts/github_api/` → `scripts/` | Part 5.3 |
   | shared, group `gitlab` | `src/payload/scripts/gitlab_wrapper.py`, `src/payload/scripts/gitlab_api/` → `scripts/` | Part 5.3 |
-  | shared, group `steward` | `merge_steward.py` → `scripts/`; `test_merge_steward.py`, `test_wrapper_delivery.py` → `test/` | Part 7.1 |
+  | shared, group `steward` | `src/payload/scripts/merge_steward.py` → `scripts/`; `src/payload/test/{test_merge_steward,test_wrapper_delivery}.py` → `test/` | Part 7.1 |
 
   - The rewrite `kiro` is the ordered list (`.claude/rules/` → `.kiro/steering/`, `.claude/hooks/` →
     `.kiro/hooks-bin/`, `.claude/` → `.kiro/`). It is the `sed` program of setup-kiro `### 8A.1`, applied as
@@ -328,7 +328,10 @@ The verbs:
 - **Unit and component.** These tests live in `src/payload/test/`, one module per engine module, with
   `test_framework_installer_cache.py` covering `git.CacheGit` and `test_framework_installer_commands.py` covering
   `cli` as well:
-  - `test_framework_installer_{paths,checksums,layout,lock,planning}.py` (pure);
+  - `test_framework_installer_{paths,checksums,layout,lock,planning}.py` (pure). In
+    `test_framework_installer_paths.py::test_target_on_disk_refuses_links`, `target_on_disk` refuses a target that is
+    a directory link and a target whose parent below the root is one, made with the host's kind of directory link (a
+    junction on Windows, a symlink elsewhere);
   - `test_framework_installer_{git,cache,release,project,verifying}.py` (real git under `tmp_path`, git asserted on
     PATH);
   - `test_framework_installer_commands.py` (`cli.main(argv=...)` in-process, plus the entry script as a child).
@@ -339,7 +342,7 @@ The verbs:
     cover each row kind: exact, prefix, `exclude`, `group`, `rewrite`, `executable`;
   - `make_project(tmp_path, trees)`, with an `origin` at a missing path and the end-to-end projects' committed
     `.gitignore`;
-  - `snapshot(root)`, mapping each path outside `.git/` to its bytes, or with `.git/`, except
+  - `snapshot(root)`, mapping each path outside `.git/` to its bytes, and a variant that also maps `.git/` except
     `.git/framework-cache.git/` (AC-1.4);
   - the `recording_processes` and `recording_opens` seams.
 
@@ -365,9 +368,9 @@ The verbs:
   AC-5.3's branch rule, AC-6.1, AC-6.3, the D6 rewrite and the path rule.
 - **End-to-end (AC-11).** `test/e2e/e2e_installer.py`.
   - **Framework fixture.** It copies the tracked files of `clients/`, `src/`, `templates/` and `prompts/` from this
-    checkout into a temporary work repository, reading CRLF as LF. It commits them with `-c core.autocrlf=false` and
-    `-c user.name=... -c user.email=...` options, and tags the commit `v2000.01.01`. On top it builds two more
-    commits:
+    checkout into a temporary work repository, reading CRLF as LF. It commits and tags with the options of
+    `UpdateProject.identity` in `test_framework_update_check_e2e.py` (hooks off, a fixed user, no signing,
+    `core.autocrlf=false`), and tags the first commit `v2000.01.01`. On top it builds two more commits:
     - `v2000.01.02`, the older release;
     - `v2000.01.03`, the newer release, which changes, adds and removes a file in each tree, a Kiro rewrite source
       among them.
@@ -381,8 +384,7 @@ The verbs:
     the project's installed `scripts/framework_install.py`.
   - **Steps.** For each project it runs AC-11.2's sequence, plus AC-11.3's cases. The Claude-only project reads its
     source from `update.source_url`, set with the installed `scripts/framework_settings.py set`. Each project commits
-    the install, the Claude-only project's `config/framework.json` and AC-11.3's edit, with the options of
-    `UpdateProject.identity` in `test_framework_update_check_e2e.py` (hooks off, a fixed user, no signing), before
+    the install, the Claude-only project's `config/framework.json` and AC-11.3's edit with the same options, before
     `git worktree add -b framework-update-v2000.01.03`, the worktree `apply` runs in.
   - **Checksum oracle.** The checksum file is compared with one the test computes from the release blobs with
     `hashlib`, which is the AC-3.5 oracle on both runners. On both runners, the SHA-256 of every framework file
@@ -429,8 +431,8 @@ The verbs:
   `recording_opens` shows nothing under `credentials/`.
 - **AC-2.1** — Example: the lock JSON's `release_tag` and `files` equal the fixture's literal.
 - **AC-2.2** — Hypothesis over path→content maps: `render_checksums` gives exactly one line per path, and
-  `parse_checksums` returns the map. `read_lock` refuses an extra or a missing line, and a lock whose `files` key is
-  `../x`.
+  `parse_checksums` returns the map. `read_lock` refuses an extra or a missing line, and a lock whose `files` key and
+  checksum line are both `../x`.
 - **AC-2.3** — Example: the checksum file checked with `sha256sum --check` where it is on PATH (asserted on Linux),
   and otherwise with a GNU-format reader independent of `checksums.parse_checksums`, reports every line `OK`.
 - **AC-2.4** — Example: neither file holds `://`, `@` or a 40- or 64-hex run in the JSON, and the PART 3 block
@@ -505,9 +507,10 @@ The verbs:
 - **AC-9.4** — Example text rows: both `## UPDATE` item 4s name both commands, `in the worktree` and
   `config/framework-lock.json`.
 - **AC-10.1** — Example table over the verbs: success exits 0; each refusal exits 22 with a reason line; a git
-  failure (a fetch from a source path that does not exist, whose standard error names that path) exits 1 with one
-  reason line that names the step and carries git's message, and the source appears in the output in none of the
-  forms that Git calls "Process" replaces.
+  failure (a fetch from an existing directory, whose name holds a space, that is not a git repository: D8 passes it
+  as a `file:` URL, and git's standard error names its decoded path) exits 1 with one reason line that names the step
+  and carries git's message, and the source appears in the output in none of the forms that § Git calls, "Process",
+  replaces.
 - **AC-10.2** — Example: `verify` reaches 0, 20, 21 and 1 (a corrupt lock), four distinct constants.
 - **AC-10.3** — Example: every refusal case above asserts the `snapshot`, the lock and the markers unchanged.
 - **AC-11.1** — End-to-end: the bare repository's `main` holds both release tags, and each project's `origin` is a
@@ -559,7 +562,7 @@ The verbs:
 
   It checks each source path and each install path, from the release and from the lock. `target_on_disk` refuses a
   target that is itself a symlink or a junction, or that has such an ancestor below the root (on Windows, an entry
-  whose `os.lstat` `st_reparse_tag` is `stat.IO_REPARSE_TAG_MOUNT_POINT`, both Python 3.8;
+  whose `Path.lstat()` `st_reparse_tag` is `stat.IO_REPARSE_TAG_MOUNT_POINT`, both Python 3.8;
   https://docs.python.org/3/library/os.html, https://docs.python.org/3/library/stat.html), so no write, delete or read
   of a framework file leaves the root.
 - **Links in a release.** A symlink (`120000`) or gitlink (`160000`) under a row is refused with `ReleaseError`
@@ -582,8 +585,9 @@ The verbs:
   tags, paths or the git step, never the source.
 - **The cache.** It can be deleted at any time; the next call that needs a release fetches again. If two engines
   fetch into one cache at once, git's ref locks fail one of them with exit 1, and the call is run again. A fetch
-  that exits 1 with no git message met a tag that differs from its cached commit (Security, The cache). Running
-  again completes that call, but every later fetch fails the same way: check the source, then delete the cache.
+  that exits 1 with no git message met a ref that differs from its cached one: a re-pointed tag, or a `main` that is
+  not a fast-forward (Security, The cache). Running again gets past the fetch, but every later fetch fails the same
+  way: check the source, then delete the cache.
 - **Recovery.** A failed `apply` leaves the uncommitted writes it names in the update worktree. Discarding the
   worktree undoes them. `install` writes the lock last, so a failed install leaves no lock and can run again. When
   `plan` refuses an unknown layout `format`, run `plan` and `apply` from
