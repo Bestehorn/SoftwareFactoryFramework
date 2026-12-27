@@ -229,8 +229,9 @@ their tests need no git.
   `framework_update_check._run_listing` and `framework_update_issue.GitRunner` run them (issue-90 design D5, "No
   pipes"). Each call is bounded by `GIT_TIMEOUT_SECONDS`, except a fetch, which has the engine's own
   `FETCH_TIMEOUT_SECONDS`. A failure raises `GitCallError` naming the step, git's exit status and git's standard
-  error folded to one line, as `framework_update_issue.GitStepError` and `framework_update_check._listing` do. Each
-  occurrence of the source in that line, as given and as passed to git, is replaced by `<source>`.
+  error folded to one line, as `framework_update_issue.GitRunner.check` and `framework_update_check._listing` do.
+  Each occurrence of the source in that line is replaced by `<source>`, longest form first: as given, as passed to
+  git, and, for a directory source, as `Path.resolve().as_posix()`, the form git prints for a `file:` URL.
 - **Calls.**
   - Project: `rev-parse --show-toplevel`, `rev-parse --git-common-dir`, `symbolic-ref --quiet --short HEAD` and
     `status --porcelain --untracked-files=normal`.
@@ -312,8 +313,8 @@ The verbs:
 ### Existing patterns followed
 
 - A script dir on `sys.path` with module imports by name: `framework_update_check.py`.
-- Results on stdout and reasons through `logging.basicConfig(format="%(message)s")`: the `__main__` block of
-  `framework_update_check.py`.
+- Results on stdout and reasons through `logging.basicConfig(level=logging.INFO, format="%(message)s")`: the
+  `__main__` block of `framework_update_check.py`.
 - Errors with `details=None`, grouped under one base: `UpdateCheckError`, `SettingsError`.
 - Atomic writes: `framework_settings.write_atomically`.
 - A credential-free fetch into a temporary bare repository: `framework_update_issue.release_notes`.
@@ -338,7 +339,8 @@ The verbs:
     cover each row kind: exact, prefix, `exclude`, `group`, `rewrite`, `executable`;
   - `make_project(tmp_path, trees)`, with an `origin` at a missing path and the end-to-end projects' committed
     `.gitignore`;
-  - `snapshot(root)`, mapping each path outside `.git/` to its bytes;
+  - `snapshot(root)`, mapping each path outside `.git/` to its bytes, or with `.git/`, except
+    `.git/framework-cache.git/` (AC-1.4);
   - the `recording_processes` and `recording_opens` seams.
 
   Expected path sets and contents are literals of the fixture.
@@ -350,8 +352,8 @@ The verbs:
     `MIGRATION.md`, `clients/common/phases/` → `.kiro/specs/_workflow/phases/` and `clients/common/docs/` →
     `.kiro/docs/` with rewrite `kiro`;
   - its `kiro` rewrite equals the `sed` program quoted in setup-kiro `### 8A.1`;
-  - every blob a `shared` row maps has the target `toolchain_manifest.install_path(source=...)` gives its source
-    from `LAYOUT`;
+  - its `shared` rows are exactly D6's `shared` rows, with D6's `group` and `executable` values, and every blob a
+    `shared` row maps has the target `toolchain_manifest.install_path(source=...)` gives its source from `LAYOUT`;
   - every row resolves against the current product tree (`git ls-files`).
 - **Texts.** `test/test_framework_install_texts.py` pins D14's sentences by site and phrase, on the folding and
   token rules of `test/test_release_install_instructions.py`.
@@ -377,15 +379,16 @@ The verbs:
     engine's imports write `__pycache__/` under `scripts/` before `apply` reads `status --porcelain`.
   - **Install.** `install` runs from the checkout's `src/payload/scripts/framework_install.py`. Every later step runs
     the project's installed `scripts/framework_install.py`.
-  - **Steps.** For each project it runs AC-11.2's sequence, plus AC-11.3's cases. Each project commits the install,
-    and AC-11.3's edit, before `git worktree add -b framework-update-v2000.01.03`, the worktree `apply` runs in. The
-    Claude-only project reads its source from `update.source_url`, set with the installed
-    `scripts/framework_settings.py set`.
+  - **Steps.** For each project it runs AC-11.2's sequence, plus AC-11.3's cases. The Claude-only project reads its
+    source from `update.source_url`, set with the installed `scripts/framework_settings.py set`. Each project commits
+    the install, the Claude-only project's `config/framework.json` and AC-11.3's edit, with the options of
+    `UpdateProject.identity` in `test_framework_update_check_e2e.py` (hooks off, a fixed user, no signing), before
+    `git worktree add -b framework-update-v2000.01.03`, the worktree `apply` runs in.
   - **Checksum oracle.** The checksum file is compared with one the test computes from the release blobs with
     `hashlib`, which is the AC-3.5 oracle on both runners. On both runners, the SHA-256 of every framework file
     `install` or `apply` wrote, over its bytes as read back from disk without the CRLF reading, equals its line in the
     checksum file that verb wrote. On Linux, `sha256sum` is on PATH (asserted) and `sha256sum --check` must pass in
-    each project tree. On Windows the `hashlib` oracles alone apply.
+    each project tree right after `install`, before AC-11.3's edit. On Windows the `hashlib` oracles alone apply.
   - **Repository check.** `git status --porcelain -- .claude .kiro config` of this checkout must be the same before
     and after (AC-11.5).
 - **The CI job.** `.github/workflows/ci.yml` gains a job `e2e`:
@@ -416,7 +419,7 @@ The verbs:
 - **AC-1.3** — Example: each present tree's marker is one line whose fields are the fixture's tag commit, the UTC date
   read just before or just after the call, and the tag, and `installed_tag(root=...)` returns the tag.
 - **AC-1.4** — Example: the `--plan-only` paths equal the paths a real install writes in a twin project, and the
-  `snapshot`, extended to `.git/` except `.git/framework-cache.git/`, is unchanged.
+  `snapshot` variant with `.git/` is unchanged.
 - **AC-1.5** — Example: with a lock, and with no tree, the exit is 22 and the `snapshot` is unchanged.
 - **AC-1.6** — Example: `main`, `v2026.13.01` and the side-branch tag each exit 22, naming the tag, with the
   `snapshot` unchanged.
@@ -426,7 +429,8 @@ The verbs:
   `recording_opens` shows nothing under `credentials/`.
 - **AC-2.1** — Example: the lock JSON's `release_tag` and `files` equal the fixture's literal.
 - **AC-2.2** — Hypothesis over path→content maps: `render_checksums` gives exactly one line per path, and
-  `parse_checksums` returns the map. `read_lock` refuses an extra or a missing line.
+  `parse_checksums` returns the map. `read_lock` refuses an extra or a missing line, and a lock whose `files` key is
+  `../x`.
 - **AC-2.3** — Example: the checksum file checked with `sha256sum --check` where it is on PATH (asserted on Linux),
   and otherwise with a GNU-format reader independent of `checksums.parse_checksums`, reports every line `OK`.
 - **AC-2.4** — Example: neither file holds `://`, `@` or a 40- or 64-hex run in the JSON, and the PART 3 block
@@ -465,8 +469,9 @@ The verbs:
   The path sets equal `plan`'s output for the same state.
 - **AC-5.2** — Example: the new checksum file holds the target digest of every target file, the changed ones
   included, and `left_to_merge` equals the changed target paths.
-- **AC-5.3** — Hypothesis over branch names: `BranchRule` accepts exactly D2's forms. Examples with a dirty tree,
-  `main`, another release's branch and a detached HEAD each exit 22 with the `snapshot` unchanged.
+- **AC-5.3** — Hypothesis over branch names: `BranchRule` accepts exactly D2's forms. Examples with a modified, a
+  staged and an untracked file (the last under `status.showUntrackedFiles=no` in the project's config), `main`,
+  another release's branch and a detached HEAD each exit 22 with the `snapshot` unchanged.
 - **AC-5.4** — Example: HEAD, every ref and the index are unchanged after `apply`; the seam shows no
   `commit`/`push`/remote call and the prefix on every argv.
 - **AC-5.5** — Example: a `FileWriter` seam that fails on a later write gives exit 1, and the log names every path
@@ -500,8 +505,9 @@ The verbs:
 - **AC-9.4** — Example text rows: both `## UPDATE` item 4s name both commands, `in the worktree` and
   `config/framework-lock.json`.
 - **AC-10.1** — Example table over the verbs: success exits 0; each refusal exits 22 with a reason line; a git
-  failure exits 1 with one reason line that names the step and carries git's message, and the source string does not
-  appear in the output.
+  failure (a fetch from a source path that does not exist, whose standard error names that path) exits 1 with one
+  reason line that names the step and carries git's message, and the source appears in the output in none of the
+  forms that Git calls "Process" replaces.
 - **AC-10.2** — Example: `verify` reaches 0, 20, 21 and 1 (a corrupt lock), four distinct constants.
 - **AC-10.3** — Example: every refusal case above asserts the `snapshot`, the lock and the markers unchanged.
 - **AC-11.1** — End-to-end: the bare repository's `main` holds both release tags, and each project's `origin` is a
@@ -552,8 +558,10 @@ The verbs:
     period.
 
   It checks each source path and each install path, from the release and from the lock. `target_on_disk` refuses a
-  target that is itself a symlink or that has a symlinked ancestor below the root, so no write, delete or read of a
-  framework file leaves the root.
+  target that is itself a symlink or a junction, or that has such an ancestor below the root (on Windows, an entry
+  whose `os.lstat` `st_reparse_tag` is `stat.IO_REPARSE_TAG_MOUNT_POINT`, both Python 3.8;
+  https://docs.python.org/3/library/os.html, https://docs.python.org/3/library/stat.html), so no write, delete or read
+  of a framework file leaves the root.
 - **Links in a release.** A symlink (`120000`) or gitlink (`160000`) under a row is refused with `ReleaseError`
   (https://git-scm.com/docs/git-ls-tree).
 - **Project-side calls.** The project's own `git status` runs with `core.fsmonitor=false`, so no configured monitor
@@ -573,9 +581,9 @@ The verbs:
 - **Logs.** Each output line is a path with its category or state. Each refusal or error is one reason line naming
   tags, paths or the git step, never the source.
 - **The cache.** It can be deleted at any time; the next call that needs a release fetches again. If two engines
-  fetch into one cache at once, git's ref locks fail one of them with exit 1, and the call is run again. Running
-  again does not cure a fetch that git rejects because a tag differs from the cached one: check the source, then
-  delete the cache.
+  fetch into one cache at once, git's ref locks fail one of them with exit 1, and the call is run again. A fetch
+  that exits 1 with no git message met a tag that differs from its cached commit (Security, The cache). Running
+  again completes that call, but every later fetch fails the same way: check the source, then delete the cache.
 - **Recovery.** A failed `apply` leaves the uncommitted writes it names in the update worktree. Discarding the
   worktree undoes them. `install` writes the lock last, so a failed install leaves no lock and can run again. When
   `plan` refuses an unknown layout `format`, run `plan` and `apply` from
@@ -645,7 +653,7 @@ The verbs:
 | AC-11.2 | e2e | `e2e_installer.py::test_install_and_update` |
 | AC-11.3 | e2e | `e2e_installer.py::test_edited_file`, `::test_kiro_only`, `::test_refusals` |
 | AC-11.4 | ci.yml | `test/test_framework_install_ci_job.py::test_e2e_job_and_report` |
-| AC-11.5 | e2e | `e2e_installer.py::test_writes_only_in_tmp` |
+| AC-11.5 | e2e | `e2e_installer.py::test_repositories_in_tmp_checkout_unchanged` |
 | UB-1 | — | CI: `test_framework_update_check.py`, `test_framework_update_check_e2e.py`, `test_framework_update_issue.py` |
 | UB-2 | commands | `…commands.py::test_marker_reads_with_installed_tag` |
 | UB-3 | update.txt | `…texts.py::test_step_5_merge_rules_kept` |
