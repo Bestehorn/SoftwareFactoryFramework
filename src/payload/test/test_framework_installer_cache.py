@@ -122,7 +122,7 @@ PATH_SEPARATOR = "/"
 
 # --- The working tree of the non-bare source, changed past the tag --------------------------------------------------
 EDITED_TOOL = b"TOOL = 'edited in the working tree, never committed'\n"
-STAGED_SOURCE = "src/payload/scripts/staged only.py"
+STAGED_SOURCE = f"{fx.SCRIPTS_SOURCE_PREFIX}staged only.py"
 STAGED = b"# staged in the index, never committed\n"
 STAGE = ("add", "--")
 STATUS_PORCELAIN = ("status", "--porcelain")

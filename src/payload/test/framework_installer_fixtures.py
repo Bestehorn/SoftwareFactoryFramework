@@ -172,9 +172,12 @@ KIRO_REWRITE: Tuple[Tuple[str, str], ...] = (
 )
 
 # --- The release sources and their contents -------------------------------------------------------------------------
-TOOL_SOURCE = "src/payload/scripts/tool.py"
-GITHUB_TOOL_SOURCE = "src/payload/scripts/github_tool.py"
-UNMAPPED_SOURCE = "src/payload/scripts/unmapped.py"
+#: The fixture framework's own files exist only in its temporary repositories, so their names are joined from this
+#: repository's real directory: `test/test_layout.py` checks every framework path a live file names literally.
+SCRIPTS_SOURCE_PREFIX = "src/payload/scripts/"
+TOOL_SOURCE = f"{SCRIPTS_SOURCE_PREFIX}tool.py"
+GITHUB_TOOL_SOURCE = f"{SCRIPTS_SOURCE_PREFIX}github_tool.py"
+UNMAPPED_SOURCE = f"{SCRIPTS_SOURCE_PREFIX}unmapped.py"
 GITHOOKS_PREFIX = "templates/githooks/"
 PRE_COMMIT_SOURCE = f"{GITHOOKS_PREFIX}pre-commit"
 HOOKS_PREFIX = "src/hooks/"

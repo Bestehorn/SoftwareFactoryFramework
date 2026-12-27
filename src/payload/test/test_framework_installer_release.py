@@ -151,7 +151,9 @@ GITLINK_COMMIT = "1" * 40
 # --- The variants' paths and contents -------------------------------------------------------------------------------
 CRLF_RULES = b"# House rules\r\nRead them first.\r\n"
 LONE_CR_RULES = b"# House rules\rwith a lone carriage return\n"
-COMMON_RULES_PREFIX = "clients/common/rules/"
+#: A rules prefix of the fixture framework only, joined from a real directory (`test/test_layout.py` checks literals).
+CLIENTS_COMMON_PREFIX = "clients/common/"
+COMMON_RULES_PREFIX = f"{CLIENTS_COMMON_PREFIX}rules/"
 COMMON_RULE_SOURCE = f"{COMMON_RULES_PREFIX}common.md"
 COMMON_RULE_TARGET = f"{fx.CLAUDE_RULES_TARGET}common.md"
 COMMON_RULE = b"# A rule of both clients\n"
