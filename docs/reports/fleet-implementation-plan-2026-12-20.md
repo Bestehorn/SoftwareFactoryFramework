@@ -2586,8 +2586,8 @@ is a current v2 release (the data-retention commands are recent).
    5.5 is retired. Decision 10 decided that the framework pins no model for its workers; this pin is this CI job's
    only. Option B: step 5 sets `aws_review`; the job pins nothing and runs the default models.
 3. Ask the account's security contact to accept:
-   - a CodeBuild GitHub source credential, which every CodeBuild project of the account and region shares (the account
-     already holds the gateway's in us-west-2);
+   - a CodeBuild GitHub source credential, which every CodeBuild project of the account and region shares (the chosen
+     account holds none in eu-central-1: "The account" below);
    - a service role that may invoke Anthropic models, which any principal of the account allowed to start a build of
      the project can use (chess's threat model records the same exposure for its runners);
    - under option B, the `aws_review` mode;
@@ -2668,8 +2668,9 @@ is a current v2 release (the data-retention commands are recent).
    Budgets, budgets-action-block-bedrock.html).
 10. Post on #99 the region, the project and role names, the token's expiry date, the quota value, option A or B, each
     model's availability and the security contact's answers. The token goes only into CodeBuild, and the webhook URL
-    nowhere. The account id stays off #99: AWS calls account ids not secret but to be shared carefully (AWS Account
-    Management, manage-acct-identifiers.html), the repository is public, and X1 needs only the names.
+    nowhere. The account id is not posted: it is recorded in `config/aws_accounts.json` ("The account" below), and X1
+    needs only the names. AWS calls account ids not secret but to be shared carefully (AWS Account Management,
+    manage-acct-identifiers.html).
 
 **Trust policy.** Only CodeBuild may assume the role, and only for this project of this account (CodeBuild's
 cross-service confused deputy guard).
@@ -2807,7 +2808,8 @@ the condition, which also allowed direct on-demand calls in any region.
   if one fails, the route fails there, before any scenario runs.
 - Whether the accounts' security scanning accepts a CodeBuild GitHub source credential and a service role that may
   invoke Anthropic models (operator step 3).
-- Whether the chosen account and region offer the models CI uses, with access `AVAILABLE` (operator steps 1 and 5).
+- Whether and when the account lists eu. versions of Opus 5.6 and Sonnet 5.6, and their access; Opus 5.5 and Sonnet
+  4.5 were read ACTIVE and AVAILABLE in eu-central-1 on 2026-12-26 ("The account", operator steps 1 and 5).
 - Whether the fine-grained token registers runners for this user-owned repository. AWS lists the token's
   Administration permission for the runner feature, and GitHub documents fine-grained tokens registering self-hosted
   runners (its Actions Runner Controller authentication page); neither names a user-owned repository, and the re:Post
@@ -2834,32 +2836,40 @@ the condition, which also allowed direct on-demand calls in any region.
   `--max-budget-usd` bound the first run, but `--max-budget-usd` is a client-side estimate. The hard bound is the
   concurrent-build limit (step 7); a budget action (step 9) stops spend a day or more after a threshold, since classic
   budgets update up to three times a day and Marketplace billing data lags a day or two.
-- Under option B, whether the data-retention mode must also be set in the destination regions of the us. profile: the
-  Bedrock pages read on 2026-12-25 call the mode per region and per endpoint without saying.
+- Under option B, whether the data-retention mode must also be set in the destination regions of the region's profile
+  (the eu. profile's six for eu-central-1): the Bedrock pages read on 2026-12-25 call the mode per region and per
+  endpoint without saying.
 - Whether a budget action attaches to a budget filtered by a product attribute. If the console refuses it, the service
   filter must name every Anthropic listing, and each new model is a new listing (operator step 9).
 
 **The account (operator's answer, 2026-12-26).** The runner goes into the `dev` entry of `config/aws_accounts.json`:
 account 000121429557, CLI profile `bestehorn-learning`, region eu-central-1. The operator's words: "This account and CLI
-profile should be used to run the CodeBuild pieces". That replaces step 1's candidate. Reads through that profile on
-2026-12-26:
+profile should be used to run the CodeBuild pieces". That replaces step 1's candidate and its us-* region. Reads
+through that profile on 2026-12-26:
 
 - `codebuild list-source-credentials` and `codebuild list-projects` in eu-central-1 both return empty lists. The region
   can therefore take the GitHub credential as its default (step 1).
 - `bedrock list-inference-profiles` lists `eu.anthropic.claude-opus-5-5` and
   `eu.anthropic.claude-sonnet-4-5-20250929-v1:0` as ACTIVE, and an eu-* region gives Claude Code the `eu.` prefix.
   Each profile routes to the foundation model in eu-central-1, eu-west-1, eu-west-3, eu-north-1, eu-south-1 and
-  eu-south-2. The policy's `arn:aws:bedrock:*::foundation-model/anthropic.*` covers all six.
+  eu-south-2. The policy's `arn:aws:bedrock:*::foundation-model/anthropic.*` covers all six, and step 3's SCP check
+  covers these six in place of the us. destinations.
 - `bedrock get-foundation-model-availability` for `anthropic.claude-opus-5-5` and
-  `anthropic.claude-sonnet-4-5-20250929-v1:0` answers AUTHORIZED, with entitlement and agreement AVAILABLE. Step 2 is
-  met for both default models.
-- `iam get-role --role-name sff-codebuild-runner-role` answers NoSuchEntity: steps 5 and 6 are still to do.
+  `anthropic.claude-sonnet-4-5-20250929-v1:0` answers AUTHORIZED, with entitlement and agreement AVAILABLE. Step 5 is
+  met for both default models, so their licence is already accepted and step 3's licence item no longer applies to
+  them.
+- `iam get-role --role-name sff-codebuild-runner-role` answers NoSuchEntity: steps 6 and 7 are still to do.
 
-What remains, in order: step 3, the account owner's acceptance. Step 4, the token, which only the operator creates and
-stores (CodeBuild console of eu-central-1, default source credential for GitHub). Step 5, with 000121429557 and
-eu-central-1 in place of `<account-id>` and `<region>` in both policies. Step 6, after step 4, because CodeBuild
-creates the webhook with the stored credential. Steps 7 and 8. Steps 5 and 6 take no secret and can be made with the
-profile. X1's workflow then sets `AWS_REGION=eu-central-1` in its settings file.
+In eu-central-1 the unpinned defaults are Opus 5.5 and Sonnet 4.5 (step 1), so step 2's data-retention gate does not
+arise until the account lists an eu. version of Opus 5.6; option A's pin keeps CI on Opus 5.5 when it does. Sonnet 4.5
+reaches end of life on 2027-04-08 (step 1), so under option A the Sonnet pin is moved by hand by that date.
+
+What remains, in order: step 1's quota check (L-9D07B6EF in eu-central-1 at least 4), step 2's choice, step 3, the
+security contact's acceptance, and step 4, the fork approval. Step 6, with 000121429557 and eu-central-1 in place of
+`<account-id>` and `<region>` in both policies. Step 7, the token, which only the operator creates and stores
+(CodeBuild console of eu-central-1, default source credential for GitHub), together with the project, because
+CodeBuild creates the webhook with the stored credential. Steps 8 to 10. Steps 6 and 8 take no secret and can be made
+with the profile. X1's workflow then sets `AWS_REGION=eu-central-1` in its settings file.
 
 **The routes not taken.**
 
