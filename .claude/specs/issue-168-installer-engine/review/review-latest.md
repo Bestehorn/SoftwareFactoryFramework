@@ -1,31 +1,34 @@
-# Review — latest (design iteration 01, issue #168)
+# Review — latest (design iteration 02, delta over a2c6c0d, issue #168)
 
-Panel (6 lanes, one dispatch): spec-review-agent NOT-CLEAN (1 A, 1 B); test-architect NOT-CLEAN (0 A, 3 B),
-NOT-TEST-READY (52 OK, 3 GAP); standards-reviewer NOT-CLEAN (0 A, 1 B); best-practice-reviewer NOT-CLEAN (0 A, 2 B);
-security-reviewer CLEAN; devops-iac-reviewer NOT-CLEAN (0 A, 1 B).
+Panel (6 lanes, one dispatch): spec-review-agent CLEAN; test-architect NOT-CLEAN (0 A, 1 B), NOT-TEST-READY (54 OK,
+1 GAP: AC-1.1); standards-reviewer CLEAN; best-practice-reviewer CLEAN; security-reviewer CLEAN; devops-iac-reviewer
+CLEAN. Every iteration-01 A/B (F1–F7) is confirmed fixed by the lane that raised it.
 
-Materiality gate: every A/B names an acceptance criterion or a failure class and carries a concrete edit; none
-rejected or downgraded. Deduplicated: standards B1 = best-practice BP1-1; test-architect B2 = spec-review B1.
+Combined A+B: 1 (0 A, 1 B).
 
-Combined A+B after dedupe: 7 (1 A, 6 B).
-
-## A/B to fix (apply each lane's Proposed-edit; the lane file is the text)
+## A/B to fix (the lane file is the text)
 
 | id | lane source | site | defect |
 |---|---|---|---|
-| F1 (A) | spec-review A1 | design D14, update.txt step 2 sentence | "already current" never fires with a left-to-merge path |
-| F2 (B) | test-architect B2 + spec-review B1 | Testing Strategy "Shipped layout"; AC-1.1 | shipped `kiro` and `shared` rows have no oracle |
-| F3 (B) | test-architect B1 | Testing Strategy "Checksum oracle"; AC-3.5 | no Windows check of raw installed bytes |
-| F4 (B) | test-architect B3 | fixture `snapshot`; AC-1.4 | snapshot omits `.git/` outside the cache |
-| F5 (B) | standards B1 + best-practice BP1-1 | Git calls "Process"; D9 | output streams must be temporary files, never pipes |
-| F6 (B) | best-practice BP1-2 | End-to-end "Projects"; `make_project` | `__pycache__/` makes the update worktree unclean |
-| F7 (B) | devops B1 | Git calls "Process"; AC-10.1 property; Operability | git failure reason dropped; source must read `<source>` |
+| G1 (B) | test-architect B4 | Testing Strategy "Shipped layout"; AC-1.1 | the `shared` row set, its `group` and `executable` values have no oracle |
 
 ## C/D to apply in the same pass (restate, tighten, delete; never add a requirement)
 
-- test-architect C1–C7; standards C1–C5 (C5: a residual line only); best-practice BP1-3, BP1-4; devops C1–C4 (C4 as
-  an Operability recovery sentence); security C1, C2 (the existing `checked_path` rule, applied also to lock paths);
-  spec-review C1–C5, D1–D3.
+Deduplicated: security C1 = devops C1 = spec-review C2; best-practice BP2-1 = spec-review C1 (with test-architect C8);
+best-practice BP2-3 = spec-review C4 second half; spec-review C3 = test-architect C9; spec-review C4 first half =
+test-architect C10.
+
+- Rejected-fetch contradiction (Operability vs Security, The cache): take devops C1's replacement sentence.
+- `<source>` replacement also covers `Path.resolve().as_posix()` (BP2-1); AC-10.1's check uses a failure that prints
+  the source — a fetch from a source path that does not exist (test-architect C8).
+- Directory junctions (BP2-2): the existing symlink refusal also refuses a path part whose reparse tag is
+  `stat.IO_REPARSE_TAG_MOUNT_POINT`; no new verb or requirement.
+- End-to-end commits reuse the commit options of the helper in `test_framework_update_check_e2e.py` (BP2-3); the
+  Claude-only project commits `config/framework.json` before `git worktree add` (C10); `sha256sum --check` runs right
+  after `install` (C9).
+- standards C1 (quote the full `logging.basicConfig(level=logging.INFO, format="%(message)s")`), C2 (cite
+  `framework_update_issue.GitRunner.check`).
+- test-architect C11 (an AC-5.3 example with an untracked file), C12 (a `read_lock` refusal example), D1, D2.
 
 ## Rejections
 
@@ -33,4 +36,4 @@ None.
 
 ## Coverage (test-architect)
 
-52 OK, 3 GAP: AC-1.1 (F2), AC-1.4 (F4), AC-3.5 (F3).
+54 OK, 1 GAP: AC-1.1 (G1).
