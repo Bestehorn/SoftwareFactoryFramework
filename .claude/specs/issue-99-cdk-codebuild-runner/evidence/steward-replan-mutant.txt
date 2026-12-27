@@ -1,0 +1,77 @@
+=== the guard disabled: if False and self._head_landed(pr=pr): in Steward._choose; restored byte for byte afterwards
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py::test_a_landed_pr_the_queued_listing_still_lists_is_passed_over
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2 items]
+
+FF                                                                       [100%]
+================================== FAILURES ===================================
+__ test_a_landed_pr_the_queued_listing_still_lists_is_passed_over[setting-1] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2571: in test_a_landed_pr_the_queued_listing_still_lists_is_passed_over
+    assert not left, f"after the landing tick the train branches {left} remain; the trunk is {world.main()}"
+E   AssertionError: after the landing tick the train branches {'steward/train-2026122720322196d892c-1': '96d892c283b31878b6a02e0306190cdec1385f12', 'steward/train-2026122720322196d892c-2': '96d892c283b31878b6a02e0306190cdec1385f12'} remain; the trunk is 96d892c283b31878b6a02e0306190cdec1385f12  # pragma: allowlist secret
+E   assert not {'steward/train-2026122720322196d892c-1': '96d892c283b31878b6a02e0306190cdec1385f12', 'steward/train-2026122720322196d892c-2': '96d892c283b31878b6a02e0306190cdec1385f12'}  # pragma: allowlist secret
+---------------------------- Captured stdout call -----------------------------
+trunk main at ea7d5e1421cb
+push trains steward/train-20261227203213ea7d5e1-1, steward/train-20261227203213ea7d5e1-2
+train steward/train-20261227203213ea7d5e1-1: start CI (PRs #1)
+train steward/train-20261227203213ea7d5e1-2: start CI (PRs #1 #2)
+trunk main at ea7d5e1421cb
+land 96d892c283b3 on main (train 2 of batch 20261227203213ea7d5e1)
+PR #1: comment landed
+PR #1: -label queue
+PR #1: -label queue-retried
+issue #101: landing line
+issue #101: +label awaiting-verification
+PR #2: comment landed
+PR #2: -label queue
+PR #2: -label queue-retried
+issue #102: landing line
+issue #102: +label awaiting-verification
+start the deploy of 96d892c283b3
+delete train branches steward/train-20261227203213ea7d5e1-1, steward/train-20261227203213ea7d5e1-2
+push trains steward/train-2026122720322196d892c-1, steward/train-2026122720322196d892c-2
+train steward/train-2026122720322196d892c-1: start CI (PRs #1)
+train steward/train-2026122720322196d892c-2: start CI (PRs #1 #2)
+_ test_a_landed_pr_the_queued_listing_still_lists_is_passed_over[setting-2-batch-size-1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:2571: in test_a_landed_pr_the_queued_listing_still_lists_is_passed_over
+    assert not left, f"after the landing tick the train branches {left} remain; the trunk is {world.main()}"
+E   AssertionError: after the landing tick the train branches {'steward/train-20261227203224d166f6d-1': 'd166f6ded443205bd7e63a58f87aa284a68bc795', 'steward/train-20261227203226d166f6d-1': 'd166f6ded443205bd7e63a58f87aa284a68bc795'} remain; the trunk is d166f6ded443205bd7e63a58f87aa284a68bc795  # pragma: allowlist secret
+E   assert not {'steward/train-20261227203224d166f6d-1': 'd166f6ded443205bd7e63a58f87aa284a68bc795', 'steward/train-20261227203226d166f6d-1': 'd166f6ded443205bd7e63a58f87aa284a68bc795'}  # pragma: allowlist secret
+---------------------------- Captured stdout call -----------------------------
+trunk main at ea7d5e1421cb
+push trains steward/train-20261227203213ea7d5e1-1
+train steward/train-20261227203213ea7d5e1-1: start CI (PRs #1)
+plan a batch on train 1 of batch 20261227203213ea7d5e1 (ba9045c387ed), the newest in flight
+push trains steward/train-20261227203216ba9045c-1
+train steward/train-20261227203216ba9045c-1: start CI (PRs #2)
+trunk main at ea7d5e1421cb
+land ba9045c387ed on main (train 1 of batch 20261227203213ea7d5e1)
+PR #1: comment landed
+PR #1: -label queue
+PR #1: -label queue-retried
+issue #101: landing line
+issue #101: +label awaiting-verification
+land d166f6ded443 on main (train 1 of batch 20261227203216ba9045c)
+PR #2: comment landed
+PR #2: -label queue
+PR #2: -label queue-retried
+issue #102: landing line
+issue #102: +label awaiting-verification
+start the deploy of d166f6ded443
+delete train branches steward/train-20261227203213ea7d5e1-1, steward/train-20261227203216ba9045c-1
+push trains steward/train-20261227203224d166f6d-1
+train steward/train-20261227203224d166f6d-1: start CI (PRs #1)
+plan a batch on train 1 of batch 20261227203224d166f6d (d166f6ded443), the newest in flight
+push trains steward/train-20261227203226d166f6d-1
+train steward/train-20261227203226d166f6d-1: start CI (PRs #2)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_a_landed_pr_the_queued_listing_still_lists_is_passed_over[setting-1]
+FAILED src/payload/test/test_merge_steward.py::test_a_landed_pr_the_queued_listing_still_lists_is_passed_over[setting-2-batch-size-1]
+============================= 2 failed in 26.40s ==============================

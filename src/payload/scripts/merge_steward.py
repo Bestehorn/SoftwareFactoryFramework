@@ -1950,12 +1950,15 @@ class Steward:
         self, *, queued: Sequence[PullRequest], flight: Flight, solo_allowed: bool
     ) -> Tuple[List[PullRequest], Optional[PullRequest], int]:
         """(the batch's PRs, the PR of the solo train or None, how many PRs overlap deferred) from the sorted queue
-        (issue #100 design D5, issue #102 design D5). Every PR a train of `flight` lists is passed over, silently. A
-        PR on its retry is never in the batch: when `solo_allowed`, the first eligible one, counted with no PR ahead
-        of it, gets the solo train and the others wait; otherwise each waits. An ordinary PR counts the PRs of
-        `flight.stack` and the batch so far as ahead of it, and is deferred when its files overlap theirs (the solo
-        train's files do not count: it is built on the trunk). Once the batch is full, the scan goes on only for a PR
-        on its retry."""
+        (issue #100 design D5, issue #102 design D5). First, a PR whose head the fetched trunk already contains is
+        passed over, on its retry or not, with no label, comment or rejection, and reported once per tick: the
+        forge's queued listing can lag a landing's removal of the queue label, so the plan that follows the landing
+        in the same tick can still be given the landed PR, and building it would push a no-op train at the trunk (CI
+        run 52159116377). Every PR a train of `flight` lists is passed over, silently. A PR on its retry is never in
+        the batch: when `solo_allowed`, the first eligible one, counted with no PR ahead of it, gets the solo train
+        and the others wait; otherwise each waits. An ordinary PR counts the PRs of `flight.stack` and the batch so
+        far as ahead of it, and is deferred when its files overlap theirs (the solo train's files do not count: it is
+        built on the trunk). Once the batch is full, the scan goes on only for a PR on its retry."""
         stacked = self._stacked_prs(stack=flight.stack)
         in_flight = set(stacked) | {number for train in flight.solo for number in train.prs}
         exempt: List[str] = list(self.s.steward[STEWARD_OVERLAP_EXEMPT_PATHS])
@@ -1967,6 +1970,8 @@ class Steward:
         solo: Optional[PullRequest] = None
         retried_label = self.s.label(key="retried_label")
         for pr in queued:
+            if self._head_landed(pr=pr):
+                continue
             retried = retried_label in pr.labels
             if pr.number in in_flight or self._retry_waits(pr=pr, retried=retried, flight=flight, allowed=solo_allowed):
                 continue
@@ -2032,6 +2037,23 @@ class Steward:
             self.report.say(text=f"{said} — one solo retry per round (PR {holder} has it)")
         return True
 
+    def _on_the_trunk(self, *, sha: str) -> bool:
+        """Whether the commit `sha` is in this clone and the fetched trunk (`trunk_ref`) contains it."""
+        if not sha or not self.git.has_commit(sha=sha):
+            return False
+        return self.git.is_ancestor(ancestor=sha, descendant=self.trunk_ref)
+
+    def _head_landed(self, *, pr: PullRequest) -> bool:
+        """Whether the plan passes over the queued PR `pr` because the fetched trunk already contains its head (the
+        rule `_choose` names). Reported once per tick, by the first plan that passes it over, as `_retry_waits`
+        reports a waiting retry."""
+        if not self._on_the_trunk(sha=pr.head_sha):
+            return False
+        said = f"PR #{pr.number}: passed over — its head {pr.head_sha[:12]} is on the trunk already"
+        if said not in self.report.lines:
+            self.report.say(text=said)
+        return True
+
     def dependency_state(self, number: int) -> str:
         """`landed` / `closed` / `open` / `unknown` for the PR a `Depends-on:` names. Landed is judged by the host
         AND by ancestry (the PR's head on the trunk), so a dependency the steward landed and then closed counts;
@@ -2043,7 +2065,7 @@ class Steward:
             head = self.host.pr(number).head_sha
         except HostError:
             return "unknown"
-        if head and self.git.has_commit(head) and self.git.is_ancestor(head, self.trunk_ref):
+        if self._on_the_trunk(sha=head):
             return "landed"
         return "closed" if state == "closed" else "open"
 

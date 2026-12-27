@@ -103,3 +103,6 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
 - 2026-12-27 19:08Z: PR 189 opened; CI run 52154800370 green. The verifier refuted five coverage gaps (R1 to R5),
   three with surviving mutants; tests were added for each (DL-014), and all five mutants now fail their tests
   (evidence/verify-fix-mutants.txt). The credentials README row of T4.1 was graded from the committed file.
+- 2026-12-27 19:36Z: CI run 52159116377 red in the forge job: the merge steward re-planned a PR it had just landed
+  because the queued list lagged the label removal; fixed here with a unit test, red then green (DL-015). The second
+  verification closed R1 to R5 and found one more surviving mutant in the app entry, now killed.

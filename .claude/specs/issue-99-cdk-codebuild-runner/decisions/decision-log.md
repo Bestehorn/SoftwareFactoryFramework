@@ -125,3 +125,12 @@
 **Evidence:** evidence/verifier-report.md#R1 to #R5; coverage TOTAL 97% with the missing lines listed there.
 **Supersedes:** none
 **Artifacts touched:** test/cdk/test_app.py, test/cdk/test_accounts.py, test/cdk/test_token_store.py, test/cdk/test_verify.py, test/cdk/test_deploy.py
+
+## DL-015 — 2026-12-27T19:36:57Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Fix the merge steward inside this change: _choose passes over a queued PR whose head is already on the fetched trunk.
+**Driver:** CI run 52159116377 forge job: test_two_stacked_batches_land left a train at the trunk SHA be32d6c; the queued list still named PR #4 after it landed (ledger row 2026-12-24, merge_steward queue list).
+**Alternatives considered:** re-check the queue label on the fresh /pulls read in GitHubHost.queued_prs (rejected: GitHub only; GitLab lists without a fresh read); re-run the job (forbidden).
+**Evidence:** CI run 52159116377 job forge log: push trains steward/train-20261227193128be32d6c-1 / start CI (PRs #4) after PR #4: -label queue; src/payload/scripts/merge_steward.py _choose, build.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/merge_steward.py, src/payload/test/test_merge_steward.py, docs/findings-ledger.md
