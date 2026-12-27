@@ -219,7 +219,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Final
 
-- [ ] F.1 TEST: `test/test_framework_install_ci_job.py::test_e2e_job_and_report` asserts, through
+- [x] F.1 TEST: `test/test_framework_install_ci_job.py::test_e2e_job_and_report` asserts, through
   `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of` and `run_commands`, the `e2e` job's matrix
   `os: [ubuntu-latest, windows-latest]`, its `fail-fast: false`, its one command
   `python scripts/run_checks.py --group e2e` and the report's `e2e` guard; the expected `needs` of
@@ -235,7 +235,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   (task F.3) runs it through `python scripts/run_checks.py --group e2e` on `ubuntu-latest` and `windows-latest` for
   every pull request. — Files: test/e2e/e2e_installer.py — Validates: AC-2.3, AC-3.5, AC-11.1, AC-11.2, AC-11.3,
   AC-11.5
-- [ ] F.3 IMPL: (for F.1) the `e2e` job of `.github/workflows/ci.yml` per § Testing Strategy "The CI job"
+- [x] F.3 IMPL: (for F.1) the `e2e` job of `.github/workflows/ci.yml` per § Testing Strategy "The CI job"
   (`strategy.fail-fast: false`, the matrix, `actions/checkout@v4` with `persist-credentials: false`,
   `actions/setup-python@v5` with Python 3.10, `pip install -e ".[dev]"`, one check command), the report's `needs` and
   its two verdict lines before `cat verdict.txt`, and the header comment; `test/e2e/pytest.ini`, a `[pytest]` section
