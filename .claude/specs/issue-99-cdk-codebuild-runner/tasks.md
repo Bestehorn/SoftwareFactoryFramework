@@ -198,12 +198,12 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
 
 ## Verification
 
-- [ ] V.1 Each wave's affected tests, red after its TEST tasks and green after its IMPL tasks (wave 4 green only):
+- [x] V.1 Each wave's affected tests, red after its TEST tasks and green after its IMPL tasks (wave 4 green only):
   the tasks' interpreter with `scripts/run_tests.py` and, for wave 1, `test/cdk/test_accounts.py`
   `test/cdk/test_boundaries.py` `test/test_layout.py` `test/test_toolchain_integrity.py`; wave 2 `test/cdk/test_app.py`
   `test/cdk/test_token_stack.py` `test/cdk/test_runner_stack.py` `test/cdk/test_token_store.py`
   `test/cdk/test_verify.py`; wave 3 `test/cdk/test_deploy.py` `test/test_e2e_layout.py`; wave 4 T4.1's paths.
-- [ ] V.2 The other checks, every failure fixed in one pass:
+- [x] V.2 The other checks, every failure fixed in one pass:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_checks.py --group lint --group types --group security
   ```

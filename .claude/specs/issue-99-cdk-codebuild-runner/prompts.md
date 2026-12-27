@@ -95,3 +95,8 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
 - 2026-12-27 16:57Z: design review iteration 03: security ready; devops 1 B, a "missing" refusal that pointed into
   the run's worktree (DL-012). Iteration 04: one test example restated; the design approved at the tier's cap
   (DL-013). Tasks review 01: five B findings, all applied as proposed.
+- 2026-12-27, from 17:05Z: implementation in four waves, each red on assertions and then green, captured under
+  evidence/: the loader, errors and settings (4545023); the stacks, the token store and the verifier (7a6ed7e); the
+  deploy command and the end-to-end check (d5c3bdd); the operator page, the map, plan section 11 and the credentials
+  README (62a5941).
+- 2026-12-27 18:38Z: lint, types and security in one pass: 5 passed, 0 failed.
