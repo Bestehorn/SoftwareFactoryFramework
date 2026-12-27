@@ -161,7 +161,7 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
 
 ## Wave 4 — documentation
 
-- [ ] T4.1 TEST (inspection by the verifier, no red run): AC-8.3's rule and map lines; AC-8.4's
+- [x] T4.1 TEST (inspection by the verifier, no red run): AC-8.3's rule and map lines; AC-8.4's
   contents of `docs/aws-runner.md`, the token saved once in the operator's checkout (DL-011); AC-8.5's dated note
   with the per-entry names; AC-8.6's README row; AC-8.1's markers and self-reference; UB-2 and UB-6: the diff touches
   nothing under `.github/workflows/`, nor `config/aws_accounts.json` or `src/payload/src/aws_config.py`.

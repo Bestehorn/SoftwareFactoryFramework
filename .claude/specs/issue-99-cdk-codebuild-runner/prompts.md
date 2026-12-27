@@ -100,3 +100,6 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
   deploy command and the end-to-end check (d5c3bdd); the operator page, the map, plan section 11 and the credentials
   README (62a5941).
 - 2026-12-27 18:38Z: lint, types and security in one pass: 5 passed, 0 failed.
+- 2026-12-27 19:08Z: PR 189 opened; CI run 52154800370 green. The verifier refuted five coverage gaps (R1 to R5),
+  three with surviving mutants; tests were added for each (DL-014), and all five mutants now fail their tests
+  (evidence/verify-fix-mutants.txt). The credentials README row of T4.1 was graded from the committed file.

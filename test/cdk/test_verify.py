@@ -15,6 +15,12 @@ refused call, yields exactly its mismatch while every check still runs (AC-7.1);
 filter group, and on success, the webhook's sentinel ``url``, ``payloadUrl`` and ``secret`` reach neither the raised
 error's text nor its ``details`` nor any log record at DEBUG (AC-7.3).
 
+Proven of the shapes D8 reads beyond the deployed one (AC-7.1): a trust giving a single value as a list of one, or its
+statement as one object (in a dict or in URL-encoded text), passes, while a list holding AC-4.2's value beside another,
+in either order, is that field's one mismatch, as is a field of a one-object statement that differs; a trust that is no
+policy document (text that is not JSON, the JSON of a list, no document) is one mismatch; filter groups not shaped as
+lists of filter objects are one mismatch that shows none of the webhook's sentinels (AC-7.3).
+
 Oracles (Testing Strategy "Oracles"): every name, ARN, number and the filter group are literals written here as AC-4.2
 to AC-4.6 and the glossary spell them; nothing comes from ``cdk/settings.py``. A mismatch is one string of the error's
 ``details``, which D8 makes the list of mismatches. A mismatch reports a deviation when it names the check, case
@@ -783,6 +789,188 @@ EXPECTED_CALLS = {
     call_key(service=LOGS, operation=DESCRIBE_LOG_GROUPS, arguments={LOG_GROUP_NAME_PREFIX_ARGUMENT: LOG_GROUP_NAME}),
 }
 
+# The shapes D8 reads beyond the deployed one: IAM's grammar takes a single principal, action or condition value as it
+# is or as a list of one, and a statement as a list or as one object; the trust comes as a dict or as URL-encoded text.
+TRUST_DOCUMENT_PATH: tuple[PathKey, ...] = (ROLE_SECTION, ASSUME_ROLE_POLICY_DOCUMENT_FIELD)
+PRINCIPAL_SERVICE_PATH: tuple[PathKey, ...] = (*TRUST_STATEMENT_PATH, PRINCIPAL_FIELD, SERVICE_PRINCIPAL_FIELD)
+ACTION_PATH: tuple[PathKey, ...] = (*TRUST_STATEMENT_PATH, ACTION_FIELD)
+SOURCE_ACCOUNT_PATH: tuple[PathKey, ...] = (*CONDITION_PATH, STRING_EQUALS, SOURCE_ACCOUNT_CONDITION)
+SOURCE_ARN_PATH: tuple[PathKey, ...] = (*CONDITION_PATH, ARN_LIKE, SOURCE_ARN_CONDITION)
+#: The filter group's actor pattern, which every filter-groups mismatch shows as expected.
+THE_ACTOR_PATTERN = "^35574067$"
+#: A trust as text that is not JSON (a Python dict's text), and a filter written as text instead of an object.
+NOT_JSON_TRUST_TEXT = "{'Effect': 'Allow'}"
+FILTER_AS_TEXT = "ACTOR_ACCOUNT_ID ^35574067$"
+#: The plain words by which a mismatch names a trust that is no policy document.
+POLICY_DOCUMENT_WORDS = "policy document"
+
+# A trust in another spelling the grammar allows, which D8 reads as equal to AC-4.2's.
+SERVICE_AS_A_LIST_OF_ONE = Change(path=PRINCIPAL_SERVICE_PATH, value=[CODEBUILD_PRINCIPAL])
+ACTION_AS_A_LIST_OF_ONE = Change(path=ACTION_PATH, value=[ASSUME_ROLE_ACTION])
+SOURCE_ACCOUNT_AS_A_LIST_OF_ONE = Change(path=SOURCE_ACCOUNT_PATH, value=[ACCOUNT_ID])
+SOURCE_ARN_AS_A_LIST_OF_ONE = Change(path=SOURCE_ARN_PATH, value=[PROJECT_ARN])
+TRUST_SPELLING_VARIANTS = [
+    pytest.param((SERVICE_AS_A_LIST_OF_ONE,), id="principal-service-as-a-list-of-one"),
+    pytest.param((ACTION_AS_A_LIST_OF_ONE,), id="action-as-a-list-of-one"),
+    pytest.param((SOURCE_ACCOUNT_AS_A_LIST_OF_ONE,), id="source-account-as-a-list-of-one"),
+    pytest.param((SOURCE_ARN_AS_A_LIST_OF_ONE,), id="source-arn-as-a-list-of-one"),
+    pytest.param(
+        (
+            SERVICE_AS_A_LIST_OF_ONE,
+            ACTION_AS_A_LIST_OF_ONE,
+            SOURCE_ACCOUNT_AS_A_LIST_OF_ONE,
+            SOURCE_ARN_AS_A_LIST_OF_ONE,
+        ),
+        id="every-single-value-as-a-list-of-one",
+    ),
+    pytest.param((Change(path=STATEMENT_PATH, value=trust_statement()),), id="statement-as-one-object"),
+    pytest.param(
+        (
+            Change(
+                path=TRUST_DOCUMENT_PATH,
+                value=urllib.parse.quote(
+                    string=json.dumps(obj={VERSION_FIELD: POLICY_VERSION, STATEMENT_FIELD: trust_statement()})
+                ),
+            ),
+        ),
+        id="statement-as-one-object-in-url-encoded-text",
+    ),
+]
+
+# A trust field that differs from AC-4.2's in a shape beyond the deployed one, and the field its mismatch names.
+TRUST_PRINCIPAL_OF_CODEBUILD_AND_ANOTHER = Deviation(
+    label="trust-principal-of-codebuild-and-another-service",
+    change=Change(path=PRINCIPAL_SERVICE_PATH, value=[CODEBUILD_PRINCIPAL, OTHER_PRINCIPAL]),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, CODEBUILD_PRINCIPAL, OTHER_PRINCIPAL),
+)
+TRUST_PRINCIPAL_OF_ANOTHER_AND_CODEBUILD = Deviation(
+    label="trust-principal-of-another-service-and-codebuild",
+    change=Change(path=PRINCIPAL_SERVICE_PATH, value=[OTHER_PRINCIPAL, CODEBUILD_PRINCIPAL]),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, CODEBUILD_PRINCIPAL, OTHER_PRINCIPAL),
+)
+TRUST_ACTION_AND_ANOTHER = Deviation(
+    label="trust-action-and-another-action",
+    change=Change(path=ACTION_PATH, value=[ASSUME_ROLE_ACTION, OTHER_ACTION]),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, ASSUME_ROLE_ACTION, OTHER_ACTION),
+)
+TRUST_SOURCE_ACCOUNT_AND_ANOTHER = Deviation(
+    label="trust-source-account-and-another-account",
+    change=Change(path=SOURCE_ACCOUNT_PATH, value=[ACCOUNT_ID, OTHER_ACCOUNT_ID]),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, ACCOUNT_ID, OTHER_ACCOUNT_ID),
+)
+TRUST_SOURCE_ARN_AND_ANOTHER = Deviation(
+    label="trust-source-arn-and-another-project",
+    change=Change(path=SOURCE_ARN_PATH, value=[PROJECT_ARN, OTHER_PROJECT_ARN]),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, PROJECT_ARN, OTHER_PROJECT_ARN),
+)
+TRUST_ONE_OBJECT_STATEMENT_DENYING = Deviation(
+    label="trust-statement-as-one-object-denying",
+    change=Change(path=STATEMENT_PATH, value={**trust_statement(), EFFECT_FIELD: DENY}),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, ALLOW, DENY),
+)
+TRUST_FIELD_DEVIATIONS = [
+    pytest.param(deviation, field, id=deviation.label)
+    for deviation, field in (
+        (TRUST_PRINCIPAL_OF_CODEBUILD_AND_ANOTHER, PRINCIPAL_FIELD),
+        (TRUST_PRINCIPAL_OF_ANOTHER_AND_CODEBUILD, PRINCIPAL_FIELD),
+        (TRUST_ACTION_AND_ANOTHER, ACTION_FIELD),
+        (TRUST_SOURCE_ACCOUNT_AND_ANOTHER, CONDITION_FIELD),
+        (TRUST_SOURCE_ARN_AND_ANOTHER, CONDITION_FIELD),
+        (TRUST_ONE_OBJECT_STATEMENT_DENYING, EFFECT_FIELD),
+    )
+]
+
+# A trust that is no policy document.
+TRUST_NOT_JSON = Deviation(
+    label="trust-as-text-that-is-not-json",
+    change=Change(path=TRUST_DOCUMENT_PATH, value=NOT_JSON_TRUST_TEXT),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, NOT_JSON_TRUST_TEXT),
+)
+TRUST_JSON_OF_A_LIST = Deviation(
+    label="trust-as-the-json-of-a-statement-list",
+    change=Change(path=TRUST_DOCUMENT_PATH, value=urllib.parse.quote(string=json.dumps(obj=[trust_statement()]))),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME, CODEBUILD_PRINCIPAL),
+)
+TRUST_ABSENT = Deviation(
+    label="trust-absent",
+    change=Change(path=TRUST_DOCUMENT_PATH, value=REMOVED),
+    names=TRUST_NAMES,
+    holds=(ROLE_NAME,),
+)
+TRUST_NOT_A_DOCUMENT = [
+    pytest.param(deviation, id=deviation.label) for deviation in (TRUST_NOT_JSON, TRUST_JSON_OF_A_LIST, TRUST_ABSENT)
+]
+
+# Filter groups not shaped as a list of filter-object lists.
+FILTER_GROUPS_A_FLAT_LIST = Deviation(
+    label="filter-groups-a-flat-list-of-filters",
+    change=Change(path=FILTER_GROUPS_PATH, value=webhook_filters(group=THE_FILTER_GROUP)),
+    names=FILTER_GROUP_NAMES,
+    holds=(PROJECT_NAME, THE_ACTOR_PATTERN),
+)
+FILTER_GROUPS_AN_OBJECT = Deviation(
+    label="filter-groups-an-object",
+    change=Change(path=FILTER_GROUPS_PATH, value={FILTER_TYPE_FIELD: "EVENT", PATTERN_FIELD: "WORKFLOW_JOB_QUEUED"}),
+    names=FILTER_GROUP_NAMES,
+    holds=(PROJECT_NAME, THE_ACTOR_PATTERN),
+)
+FILTER_GROUP_BESIDE_A_TEXT = Deviation(
+    label="the-filter-group-beside-a-text",
+    change=Change(path=FILTER_GROUPS_PATH, value=[webhook_filters(group=THE_FILTER_GROUP), FILTER_AS_TEXT]),
+    names=FILTER_GROUP_NAMES,
+    holds=(PROJECT_NAME, THE_ACTOR_PATTERN, FILTER_AS_TEXT),
+)
+FILTER_GROUPS_ABSENT = Deviation(
+    label="filter-groups-absent",
+    change=Change(path=FILTER_GROUPS_PATH, value=REMOVED),
+    names=FILTER_GROUP_NAMES,
+    holds=(PROJECT_NAME, THE_ACTOR_PATTERN),
+)
+FILTER_AS_A_TEXT = Deviation(
+    label="a-filter-written-as-text",
+    change=Change(path=(*FILTER_GROUPS_PATH, 0, 1), value=FILTER_AS_TEXT),
+    names=FILTER_GROUP_NAMES,
+    holds=(PROJECT_NAME, THE_ACTOR_PATTERN, FILTER_AS_TEXT),
+)
+FILTER_GROUPS_SHAPE_DEVIATIONS = [
+    pytest.param(deviation, id=deviation.label)
+    for deviation in (
+        FILTER_GROUPS_A_FLAT_LIST,
+        FILTER_GROUPS_AN_OBJECT,
+        FILTER_GROUP_BESIDE_A_TEXT,
+        FILTER_GROUPS_ABSENT,
+        FILTER_AS_A_TEXT,
+    )
+]
+
+
+def reported_alone(*, session: FakeSession) -> tuple[BaseException, str]:
+    """The raised error and its one mismatch, after every check ran; the error's message lists the mismatch and names
+    the entry (AC-7.2)."""
+    error, mismatches = raised_mismatches(session=session)
+    assert_every_check_ran(session=session)
+    assert len(mismatches) == 1, f"expected exactly one mismatch, got {mismatches}"
+    message = str(error)
+    assert mismatches[0] in message, f"the error's message {message!r} does not list the mismatch {mismatches[0]!r}"
+    assert ENTRY_IN_MESSAGE.search(string=message), f"the error's message {message!r} does not name the entry"
+    return error, mismatches[0]
+
+
+def assert_reports(*, mismatch: str, deviation: Deviation) -> None:
+    """The mismatch reports the deviation (``satisfies``)."""
+    assert satisfies(mismatch=mismatch, deviation=deviation), (
+        f"{deviation.label}: the mismatch {mismatch!r} names none of {deviation.names}"
+        f" or lacks one of {deviation.holds}"
+    )
+
 
 # AC-7.1
 
@@ -810,6 +998,34 @@ def test_each_single_deviation_yields_exactly_its_mismatch(deviation: Deviation)
     assert satisfies(mismatch=mismatches[0], deviation=deviation), (
         f"{deviation.label}: the mismatch {mismatches[0]!r} names none of {deviation.names}"
         f" or lacks one of {deviation.holds}"
+    )
+
+
+@pytest.mark.parametrize(argnames="changes", argvalues=TRUST_SPELLING_VARIANTS)
+def test_a_trust_in_another_spelling_the_grammar_allows_passes(changes: tuple[Change, ...]) -> None:
+    """A single value as a list of one, and the statement as one object, are AC-4.2's trust as IAM may return it."""
+    session = FakeSession(state=apply_changes(state=matching_state(), changes=changes))
+    assert verify_entry(session=session, entry=ENTRY) is None
+    assert_every_check_ran(session=session)
+
+
+@pytest.mark.parametrize(argnames=("deviation", "field"), argvalues=TRUST_FIELD_DEVIATIONS)
+def test_a_trust_field_differing_in_another_shape_is_its_one_mismatch(deviation: Deviation, field: str) -> None:
+    """A list of AC-4.2's value and another is no list of one, in either order; a one-object statement is still
+    compared field by field."""
+    session = FakeSession(state=apply_changes(state=matching_state(), changes=(deviation.change,)))
+    _, mismatch = reported_alone(session=session)
+    assert_reports(mismatch=mismatch, deviation=deviation)
+    assert field.lower() in mismatch.lower(), f"{deviation.label}: the mismatch {mismatch!r} does not name {field}"
+
+
+@pytest.mark.parametrize(argnames="deviation", argvalues=TRUST_NOT_A_DOCUMENT)
+def test_a_trust_that_is_no_policy_document_is_one_mismatch(deviation: Deviation) -> None:
+    session = FakeSession(state=apply_changes(state=matching_state(), changes=(deviation.change,)))
+    _, mismatch = reported_alone(session=session)
+    assert_reports(mismatch=mismatch, deviation=deviation)
+    assert POLICY_DOCUMENT_WORDS in mismatch.lower(), (
+        f"{deviation.label}: the mismatch {mismatch!r} does not say a policy document was expected"
     )
 
 
@@ -865,5 +1081,24 @@ def test_a_passing_verification_logs_none_of_the_webhook_s_values(caplog: pytest
     session = FakeSession(state=state)
     verify_entry(session=session, entry=ENTRY)
     assert_every_check_ran(session=session)
+    in_log = leaks(texts=record_texts(records=caplog.records))
+    assert not in_log, f"a log record holds the webhook's {in_log}"
+
+
+@pytest.mark.parametrize(argnames="deviation", argvalues=FILTER_GROUPS_SHAPE_DEVIATIONS)
+def test_filter_groups_not_shaped_as_filter_lists_are_one_mismatch_showing_no_webhook_value(
+    deviation: Deviation, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-7.1: filter groups that are no list of filter lists, or a filter that is no object, are not the filter
+    group; AC-7.3: the mismatch shows none of the webhook's ``url``, ``payloadUrl`` and ``secret``."""
+    caplog.set_level(level=logging.DEBUG)
+    state = apply_changes(state=matching_state(), changes=(deviation.change,))
+    webhook = state[PROJECT_SECTION][WEBHOOK_FIELD]
+    held = (webhook[URL_FIELD], webhook[PAYLOAD_URL_FIELD], webhook[WEBHOOK_SIGNING_FIELD])
+    assert held == (SENTINEL_URL, SENTINEL_PAYLOAD_URL, SENTINEL_SIGNING_VALUE), "the fake webhook lacks a sentinel"
+    error, mismatch = reported_alone(session=FakeSession(state=state))
+    assert_reports(mismatch=mismatch, deviation=deviation)
+    in_error = leaks(texts=error_texts(error=error))
+    assert not in_error, f"the raised error's text or details hold the webhook's {in_error}"
     in_log = leaks(texts=record_texts(records=caplog.records))
     assert not in_log, f"a log record holds the webhook's {in_log}"

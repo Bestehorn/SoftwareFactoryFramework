@@ -15,6 +15,13 @@ value and puts the stripped token once for a different or absent one, returning 
 is in an error it raises or in a log record captured at DEBUG (AC-5.3, AC-5.4). The tracked template holds, as its one
 line, the placeholder the store refuses (AC-8.6).
 
+The two refusals of a file that cannot be decoded or read (AC-5.1, AC-5.4): a file that is not UTF-8 (a marker, then a
+byte that starts no UTF-8 sequence) is refused with that reason, its bytes in no text of the refusal or of the store's
+error, which carries no cause and no context, in no record captured at DEBUG, and with no AWS call; a directory at the
+token file's path, which ``Path.read_text`` cannot open on POSIX or on Windows, is refused as a file that cannot be
+read, naming the path and the OS's message and nothing the directory holds. No criterion words these two reasons, so
+they are written here as ``cdk/token_store.py`` words them.
+
 Oracles (Testing Strategy "Oracles"): the token pattern, the secret name, the token file's path within a working tree
 and the template's path are written here as the criteria and the glossary spell them; nothing comes from
 ``cdk/settings.py``. A refusal names its reason when the reason holds the criterion's own word for it (``missing``,
@@ -204,6 +211,30 @@ EXAMPLES = (
         _Example(refusal=NOT_TOKEN_SHAPED, text="ghp_Holds\u00e9ANonAsciiLetter" + LINE_END), id="a-non-ascii-letter"
     ),
 )
+
+# The refusals of a file that cannot be decoded or read, whose reasons no criterion words: written here as
+# ``cdk/token_store.py`` words them.
+NOT_UTF8_REASON = "the file is not UTF-8 text"
+UNREADABLE_REASON_PREFIX = "the file cannot be read: "
+#: A token file that is not UTF-8: a marker a refusal must not echo, then a byte that starts no UTF-8 sequence.
+NOT_UTF8_MARKER = "sentinel-not-a-token-"
+ASCII = "ascii"
+INVALID_UTF8_BYTE = b"\xff"
+NOT_UTF8_BYTES = NOT_UTF8_MARKER.encode(encoding=ASCII) + INVALID_UTF8_BYTE
+# The forms those bytes may take in a text: the marker, their ``repr``, and their decodings as Latin-1, as UTF-8 with
+# replacement characters, and as UTF-8 with backslash escapes.
+LATIN_1 = "latin-1"
+REPLACE_ERRORS = "replace"
+BACKSLASH_REPLACE_ERRORS = "backslashreplace"
+NOT_UTF8_FORMS = (
+    NOT_UTF8_MARKER,
+    repr(NOT_UTF8_BYTES),
+    NOT_UTF8_BYTES.decode(encoding=LATIN_1),
+    NOT_UTF8_BYTES.decode(encoding=TEXT_ENCODING, errors=REPLACE_ERRORS),
+    NOT_UTF8_BYTES.decode(encoding=TEXT_ENCODING, errors=BACKSLASH_REPLACE_ERRORS),
+)
+#: The file a directory at the token file's path holds; it holds the token-shaped ``TOKEN_SENTINEL``.
+HELD_FILE_NAME = "held-by-the-directory.txt"
 
 # AC-5.1's generated contents: up to three lines in surrounding whitespace. A line is a token (a prefix and token
 # characters), a near miss (a token with one character no token holds inside it), another prefix's value, or any text
@@ -397,6 +428,94 @@ def test_a_token_file_is_accepted_exactly_when_it_holds_one_token(
     refusal = _refusal(path=path)
     leaked = _leaked(fragments=fragments, texts=refusal.texts())
     assert leaked == [], f"the refusal of {text!r} holds its content {leaked}: {refusal.texts()}"
+
+
+# AC-5.1, AC-5.4: a file that cannot be decoded or read
+
+
+def _byte_token_file(*, tree: Path, data: bytes) -> Path:
+    """``tree``'s token file, ``credentials/codebuild-github-token.txt``, holding the bytes ``data``; asserts that it
+    did not exist before and holds ``data`` now."""
+    path = tree / CREDENTIALS_DIRECTORY / TOKEN_FILE_BASENAME
+    assert not path.exists(), f"{path} exists before the test"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data=data)
+    assert path.is_file() and path.read_bytes() == data, f"the test's token file {path} was not written"
+    return path
+
+
+def _error_texts(*, error: BaseException) -> list[str]:
+    """Every text ``error`` carries: its message, its ``repr``, its details' ``repr``, and each key and value of its
+    details."""
+    details = getattr(error, DETAILS_ATTRIBUTE, None)
+    texts = [str(error), repr(error), repr(details)]
+    if isinstance(details, Mapping):
+        texts.extend(str(part) for item in details.items() for part in item)
+    return texts
+
+
+def _record_texts(*, caplog: pytest.LogCaptureFixture) -> list[str]:
+    """Every captured record's message, and the whole captured log text."""
+    return [*(record.getMessage() for record in caplog.records), caplog.text]
+
+
+def test_a_file_that_is_not_utf_8_is_refused_holding_none_of_its_bytes(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5.1, AC-5.4: a token file whose bytes are a marker and then a byte that starts no UTF-8 sequence is refused
+    in D6's form with the reason ``the file is not UTF-8 text``, by ``read_token`` and by ``store_token`` before any
+    AWS call; the store's error carries no cause and no context (a ``UnicodeDecodeError`` holds the file's bytes), and
+    neither the marker nor the bytes, in their ``repr`` or a decoding, are in a refusal's message, ``repr`` or
+    details (every key and value), nor in any record captured at DEBUG."""
+    caplog.set_level(level=logging.DEBUG)
+    with pytest.raises(expected_exception=UnicodeDecodeError):
+        NOT_UTF8_BYTES.decode(encoding=TEXT_ENCODING)
+    path = _byte_token_file(tree=tmp_path, data=NOT_UTF8_BYTES)
+    in_the_path = _leaked(fragments=NOT_UTF8_FORMS, texts=_spellings(path=path))
+    assert in_the_path == [], f"the test's path {path} holds the file's bytes {in_the_path}"
+    refusal = _refusal(path=path)
+    session, journal = _fake_session(script=_script(get=_stored(value=STORED_SENTINEL), put=PUT_RESPONSE))
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+        store_token(session=session, entry=ENTRY, token_path=path)
+    assert journal == [], f"the store called AWS before its token file was refused: {journal}"
+    texts = [*refusal.texts(), *_error_texts(error=refused.value), *_record_texts(caplog=caplog)]
+    leaked = _leaked(fragments=NOT_UTF8_FORMS, texts=texts)
+    assert leaked == [], f"a refusal or a captured record holds the file's bytes {leaked}: {texts}"
+    chained = (refused.value.__cause__, refused.value.__context__)
+    assert chained == (None, None), f"the store's refusal carries the cause and context {chained!r}"
+    assert refusal.reason == NOT_UTF8_REASON, f"the refusal's reason is {refusal.reason!r}, not {NOT_UTF8_REASON!r}"
+    assert str(refused.value) == refusal.message, (
+        f"the store's refusal {str(refused.value)!r} is not read_token's {refusal.message!r}"
+    )
+
+
+def test_a_token_path_that_cannot_be_read_is_refused_naming_the_os_message(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5.1, AC-5.4: a directory at the token file's path, which ``Path.read_text`` cannot open (an ``OSError`` that
+    is no ``FileNotFoundError``: ``IsADirectoryError`` on POSIX, ``PermissionError`` on Windows), is refused in D6's
+    form, naming the path, with the reason ``the file cannot be read: <the OS's message>``; the token-shaped sentinel
+    the directory holds is in neither the refusal nor any record captured at DEBUG."""
+    caplog.set_level(level=logging.DEBUG)
+    path = tmp_path / CREDENTIALS_DIRECTORY / TOKEN_FILE_BASENAME
+    path.mkdir(parents=True)
+    held = path / HELD_FILE_NAME
+    held.write_bytes(data=(TOKEN_SENTINEL + LINE_END).encode(encoding=TEXT_ENCODING))
+    assert path.is_dir() and held.is_file(), f"the test's directory {path} or its file {held} was not made"
+    with pytest.raises(expected_exception=OSError) as observed:
+        path.read_text(encoding=TEXT_ENCODING)
+    os_message = observed.value.strerror
+    assert not isinstance(observed.value, FileNotFoundError) and isinstance(os_message, str) and os_message, (
+        f"reading the directory {path} raised {observed.value!r}, not an OSError with a message other than not found"
+    )
+    refusal = _refusal(path=path)
+    assert refusal.reason.startswith(UNREADABLE_REASON_PREFIX), (
+        f"the refusal's reason {refusal.reason!r} does not start with {UNREADABLE_REASON_PREFIX!r}"
+    )
+    expected_reason = UNREADABLE_REASON_PREFIX + os_message
+    assert refusal.reason == expected_reason, f"the refusal's reason is {refusal.reason!r}, not {expected_reason!r}"
+    holding = [text for text in (*refusal.texts(), *_record_texts(caplog=caplog)) if TOKEN_SENTINEL in text]
+    assert holding == [], f"a refusal or a captured record holds what the directory holds: {holding}"
 
 
 # ---------------------------------------------------------------------------------------------------------------------

@@ -116,3 +116,12 @@
 **Evidence:** review/devops/iteration-04.md#B2; review/test-architect/tasks-iteration-01.md; review/spec-review/tasks-iteration-01.md.
 **Supersedes:** none
 **Artifacts touched:** design.md, tasks.md
+
+## DL-014 — 2026-12-27T19:09:59Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept the verifier's refutations R1-R5 and close them with tests only; production code changes only if a new test fails.
+**Driver:** evidence/verifier-report.md R1-R5: mutants S1 (app main drops its stacks), S2 (non-UTF-8 token bytes in the error), S3 (_canonical keeps a list's first element) survive the whole test set.
+**Alternatives considered:** treat the uncovered lines as trivial and merge (rejected: S2 is a token-leak path and S3 a trust-check hole).
+**Evidence:** evidence/verifier-report.md#R1 to #R5; coverage TOTAL 97% with the missing lines listed there.
+**Supersedes:** none
+**Artifacts touched:** test/cdk/test_app.py, test/cdk/test_accounts.py, test/cdk/test_token_store.py, test/cdk/test_verify.py, test/cdk/test_deploy.py

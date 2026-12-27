@@ -7,7 +7,11 @@ is given, its token stack always, and a version id set in the app's context reac
 both stacks of every entry carry the entry's account and region and the tag ``sff:component`` = ``codebuild-runner``
 (AC-2.2); a version context key set to anything but a non-empty string is refused naming the key, and a non-empty
 string is returned (AC-2.3); appending a second entry adds exactly that entry's two stacks and leaves the first entry's
-templates as they were (AC-2.4); ``cdk.json`` parses to exactly its three keys and values (AC-8.2).
+templates as they were (AC-2.4); ``cdk.json`` parses to exactly its three keys and values (AC-8.2); ``main``, called
+in-process and run as ``python -m cdk.app`` runs it (``runpy``, ``run_name="__main__"``), synthesizes into the CLI's
+output directory every entry's token stack and the runner stack of exactly the entry whose version id the context
+holds (AC-2.1, AC-8.2). There ``App`` is replaced by a callable returning a new real ``App`` per call, with that
+context and a ``tmp_path`` output directory, and ``load_accounts`` by one returning ``DEV`` and ``STAGING``.
 
 Oracles (Testing Strategy "Oracles"): the stack ids, context keys, tag, account ids, regions and ``cdk.json``'s values
 are written here as the criteria spell them; nothing comes from ``cdk/settings.py``. The fixture's two entries are
@@ -23,14 +27,20 @@ Run: ``python scripts/run_tests.py test/cdk/test_app.py``.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+import runpy
+import sys
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+import aws_cdk
 import pytest
 from aws_cdk import App, Stack
 from aws_cdk.assertions import Template
+from aws_cdk.cx_api import CloudAssembly, CloudFormationStackArtifact
 
+from cdk import accounts as cdk_accounts
+from cdk import app as cdk_app
 from cdk.accounts import AccountEntry
 from cdk.app import build_app, read_token_versions
 from cdk.errors import AppContextError
@@ -73,6 +83,18 @@ APP_KEY = "app"
 OUTPUT_KEY = "output"
 VERSION_REPORTING_KEY = "versionReporting"
 EXPECTED_CDK_JSON = {APP_KEY: "python -m cdk.app", OUTPUT_KEY: "tmp/cdk.out", VERSION_REPORTING_KEY: False}
+
+# AC-2.1 and AC-8.2 through ``main``: the module ``cdk.json``'s app runs, the names ``main`` reads that the tests
+# replace, the cloud assembly's manifest, and the output directory under ``tmp_path``.
+APP_MODULE = "cdk.app"
+MAIN_RUN_NAME = "__main__"
+APP_ATTRIBUTE = "App"
+LOAD_ACCOUNTS_ATTRIBUTE = "load_accounts"
+MANIFEST_FILE = "manifest.json"
+OUTPUT_DIRECTORY = "cdk.out"
+#: The context the CLI's ``-c`` sets for ``main``: a version id for ``DEV`` alone.
+MAIN_CONTEXT = {DEV_CONTEXT_KEY: DEV_VERSION_ID}
+MAIN_EXPECTED_STACKS = {DEV_TOKEN_STACK, DEV_RUNNER_STACK, STAGING_TOKEN_STACK}
 
 # AC-2.1: the version ids ``build_app`` is given for the two entries, and the stacks the app then holds.
 STACKS_PER_VERSION_IDS = [
@@ -118,6 +140,39 @@ def assert_built_from_the_fixture_entries(*, apps: Any) -> None:
     assert set(apps.two_entry.token_versions) == {DEV.name, STAGING.name}, (
         f"{apps.two_entry.token_versions} lacks {DEV.name!r} or {STAGING.name!r}"
     )
+
+
+def cli_app_factory(*, outdir: Path) -> Callable[[], App]:
+    """A stand-in for ``App`` in ``cdk/app.py``: each call returns a new real ``App`` holding ``MAIN_CONTEXT`` and
+    writing its assembly into ``outdir``, as the CLI's ``-c`` and ``output`` give it."""
+
+    def cli_app() -> App:
+        return App(context=dict(MAIN_CONTEXT), outdir=str(outdir))
+
+    return cli_app
+
+
+def fixture_accounts() -> tuple[AccountEntry, ...]:
+    """A stand-in for ``load_accounts`` in ``cdk/app.py``: the fixture's entries, ``DEV`` then ``STAGING``."""
+    return (DEV, STAGING)
+
+
+def synthesized_stacks(*, outdir: Path) -> dict[str, CloudFormationStackArtifact]:
+    """The stack artifacts of the cloud assembly in ``outdir`` by stack name, asserting that an assembly was written."""
+    manifest = outdir / MANIFEST_FILE
+    assert manifest.is_file(), f"no cloud assembly was synthesized into {outdir}: {manifest} does not exist"
+    return {stack.stack_name: stack for stack in CloudAssembly(directory=str(outdir)).stacks}
+
+
+def assert_main_synthesized_the_context_s_stacks(*, outdir: Path) -> None:
+    """The assembly in ``outdir`` holds both entries' token stacks and ``DEV``'s runner stack, whose template holds
+    the version id the context gave."""
+    stacks = synthesized_stacks(outdir=outdir)
+    assert set(stacks) == MAIN_EXPECTED_STACKS, (
+        f"main synthesized the stacks {sorted(stacks)}, not {sorted(MAIN_EXPECTED_STACKS)}"
+    )
+    template_text = json.dumps(obj=stacks[DEV_RUNNER_STACK].template)
+    assert DEV_VERSION_ID in template_text, f"the version id {DEV_VERSION_ID} is not in {DEV_RUNNER_STACK}'s template"
 
 
 def assert_second_entry_appended(*, apps: Any) -> None:
@@ -249,3 +304,32 @@ def test_cdk_json_holds_exactly_the_app_the_output_and_no_version_reporting() ->
     document = read_json(path=CDK_JSON)
     assert document == EXPECTED_CDK_JSON
     assert document[VERSION_REPORTING_KEY] is False, f"{VERSION_REPORTING_KEY} is {document[VERSION_REPORTING_KEY]!r}"
+
+
+# AC-2.1 and AC-8.2: the app the CLI runs
+
+
+def test_main_synthesizes_every_token_stack_and_the_runner_stack_its_context_names(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``main`` reads the context of the ``App`` it creates, builds the stacks on that ``App`` and synthesizes it."""
+    outdir = tmp_path / OUTPUT_DIRECTORY
+    monkeypatch.setattr(target=cdk_app, name=APP_ATTRIBUTE, value=cli_app_factory(outdir=outdir))
+    monkeypatch.setattr(target=cdk_app, name=LOAD_ACCOUNTS_ATTRIBUTE, value=fixture_accounts)
+    cdk_app.main()
+    assert_main_synthesized_the_context_s_stacks(outdir=outdir)
+
+
+def test_running_the_module_as_the_cli_does_synthesizes_the_same_stacks(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """``python -m cdk.app`` (``cdk.json``'s app): the module run as ``__main__`` calls ``main``. ``runpy`` runs the
+    module's code in a new namespace whose imports read ``aws_cdk.App`` and ``cdk.accounts.load_accounts``, so those
+    are the names replaced; ``cdk.app`` is taken out of ``sys.modules`` for the run, as in a fresh ``python -m``
+    process (``runpy`` warns about a module already imported), and ``monkeypatch`` puts it back."""
+    outdir = tmp_path / OUTPUT_DIRECTORY
+    monkeypatch.setattr(target=aws_cdk, name=APP_ATTRIBUTE, value=cli_app_factory(outdir=outdir))
+    monkeypatch.setattr(target=cdk_accounts, name=LOAD_ACCOUNTS_ATTRIBUTE, value=fixture_accounts)
+    monkeypatch.delitem(dic=sys.modules, name=APP_MODULE)
+    runpy.run_module(mod_name=APP_MODULE, run_name=MAIN_RUN_NAME)
+    assert_main_synthesized_the_context_s_stacks(outdir=outdir)

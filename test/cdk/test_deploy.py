@@ -15,10 +15,13 @@ missing CLI is refused before any step, the default runner starts a list from th
 ``shell`` nor ``env``, ``os.environ`` is the same before, at each CLI call and after, and a version id outside
 DL-010's pattern fails its entry before any process starts, also as a property over generated ids (AC-6.6); a failed
 step stops its entry, the next entry runs every step, each failure is logged as ``entry '<env>' failed at step
-'<step>'`` and the command returns 1 (AC-6.7); in a full ``deploy`` with the real token store, once succeeding and
-once each with a refused get, a refused put and a runner-stack call exiting 1, neither the token nor the stored value
-is in a log record captured at DEBUG or in an argv, and the token is only in the put's ``SecretString`` (AC-5.4);
-every AWS operation a command makes is a read D6 to D8 name or the put on the token secret (UB-3).
+'<step>'`` and the command returns 1, and under ``synth`` and ``diff`` a ``describe_secret`` refused with another code
+than ``ResourceNotFoundException`` is such a failure at the verb, its line naming the code, with no process started
+for the entry (AC-6.3, AC-6.7); in a full ``deploy`` with the real token store, once succeeding and once each with a
+refused get, a refused put and a runner-stack call exiting 1, neither the token nor the stored value is in a log
+record captured at DEBUG or in an argv, and the token is only in the put's ``SecretString`` (AC-5.4); every AWS
+operation a command makes is a read D6 to D8 name or the put on the token secret (UB-3); and
+``python -m cdk.deploy --help``, run in-process through ``runpy`` as ``__main__``, exits 0 printing the usage (D7).
 
 Oracles (Testing Strategy "Oracles"): stack ids, context keys, bootstrap targets, argv elements, step names, the
 failure line, the secret name and exit codes are literals written here as the glossary, D7 and the criteria spell
@@ -59,6 +62,7 @@ import functools
 import logging
 import os
 import re
+import runpy
 import shlex
 import shutil
 import string
@@ -212,6 +216,19 @@ RUN_ATTRIBUTE = "run"
 WHICH_ATTRIBUTE = "which"
 SESSION_ATTRIBUTE = "Session"
 EXECUTABLE_ATTRIBUTE = "executable"
+ARGV_ATTRIBUTE = "argv"
+
+# D7's module entry: the module ``python -m`` runs and the name it runs it under, the option asking for the usage, and
+# the usage's literals, the commands as D7 spells them.
+DEPLOY_MODULE = "cdk.deploy"
+MAIN_RUN_NAME = "__main__"
+HELP_OPTION = "--help"
+USAGE_PREFIX = "usage: "
+COMMAND_CHOICES = "{synth,diff,deploy,verify}"
+HELP_SECTION_BREAK = "\n\n"
+#: An SGR escape, which argparse colours its help with from Python 3.14 when the host forces colour; removed before the
+#: usage is read, so the literals match either way.
+ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;]*m")
 
 
 @dataclass(frozen=True)
@@ -1337,6 +1354,38 @@ def test_each_failed_entry_is_named_with_its_step_and_the_others_run_every_step(
     assert_not_logged(caplog=caplog, phrase=failure_prefix(name="charlie"))
 
 
+@pytest.mark.parametrize(argnames="verb", argvalues=(SYNTH, DIFF))
+def test_a_describe_secret_refused_with_another_code_than_not_found_fails_its_entry_and_the_next_entry_runs(
+    verb: str, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-6.3, AC-6.7: under ``synth`` and ``diff``, ``describe_secret`` refused with ``AccessDeniedException`` for the
+    first of two entries fails it at the verb: one record holds the failure line and the code, no process starts for
+    it and no line says its runner stack waits, unlike ``ResourceNotFoundException``, which names the token stack
+    alone and returns 0; the second entry runs every step and the command returns 1."""
+    caplog.set_level(level=logging.DEBUG)
+    harness = Harness(entries=(ALPHA, BRAVO), token_path=token_file(directory=tmp_path))
+    refused = client_error(code=ACCESS_DENIED, operation_name=DESCRIBE_OPERATION_NAME)
+    harness.script(names=ALPHA, service=SECRETS_MANAGER, operation=DESCRIBE_SECRET, answer=refused)
+    code = harness.run_command(command=verb, env_names=["alpha", "bravo"])
+    expected = [
+        describe_call(names=ALPHA),
+        describe_call(names=BRAVO),
+        synth_call(names=BRAVO, verb=verb, version_id=BRAVO.version_id),
+    ]
+    assert harness.steps() == expected, f"{verb} recorded {harness.steps()}, not {expected}"
+    assert code == 1, f"{verb} with a describe_secret refused with {ACCESS_DENIED} returned {code!r}"
+    line = failure_line(name="alpha", step=verb)
+    naming_the_code = [message for message in messages(caplog=caplog) if line in message and ACCESS_DENIED in message]
+    assert naming_the_code, f"no record holds {line!r} and {ACCESS_DENIED}: {messages(caplog=caplog)}"
+    waiting = [
+        record.getMessage() for record in caplog.records if says_the_runner_stack_waits(record=record, name="alpha")
+    ]
+    assert waiting == [], f"records say the runner stack of alpha waits after {ACCESS_DENIED}: {waiting}"
+    assert_not_logged(caplog=caplog, phrase=failure_prefix(name="bravo"))
+    assert (SECRETS_MANAGER, GET_SECRET_VALUE) not in harness.operations(), f"{verb} read the secret's value"
+    assert_no_aws_write_but_the_token_put(harness=harness)
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # AC-5.4: the token in a full deploy
 # ---------------------------------------------------------------------------------------------------------------------
@@ -1456,3 +1505,33 @@ def test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret(
     harness.run_command(command=command, env_names=["alpha"])
     assert reached in harness.operations(), f"{command} never called {reached}: {harness.operations()}"
     assert_no_aws_write_but_the_token_put(harness=harness)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# D7: the module entry behind ``python -m cdk.deploy``
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+def test_python_m_cdk_deploy_help_reaches_main_and_exits_0_with_the_usage(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """D7: ``python -m cdk.deploy --help``, run in-process by ``runpy`` as ``__main__`` with ``sys.argv`` replaced,
+    reaches ``main``: it exits 0 with a usage on stdout naming the four commands and ``--env``, and asks for no CLI,
+    builds no session and starts no process. ``cdk.deploy`` is out of ``sys.modules`` for the run (restored after),
+    so ``runpy`` runs the module afresh without warning that it was imported already."""
+    harness = main_harness(monkeypatch=monkeypatch, directory=tmp_path)
+    monkeypatch.setattr(target=sys, name=ARGV_ATTRIBUTE, value=[DEPLOY_MODULE, HELP_OPTION])
+    monkeypatch.delitem(dic=sys.modules, name=DEPLOY_MODULE)
+    with pytest.raises(expected_exception=SystemExit) as exited:
+        runpy.run_module(mod_name=DEPLOY_MODULE, run_name=MAIN_RUN_NAME)
+    assert exited.value.code == 0, f"python -m {DEPLOY_MODULE} {HELP_OPTION} exited {exited.value.code!r}, not 0"
+    out = ANSI_ESCAPE.sub(repl="", string=capsys.readouterr().out)
+    usage = out.split(HELP_SECTION_BREAK)[0]
+    assert usage.startswith(USAGE_PREFIX), f"python -m {DEPLOY_MODULE} {HELP_OPTION} printed no usage: {out!r}"
+    assert COMMAND_CHOICES in usage, f"the usage {usage!r} does not name the commands {COMMAND_CHOICES}"
+    assert ENV_OPTION in usage, f"the usage {usage!r} does not name {ENV_OPTION}"
+    assert harness.which_names == [], f"{HELP_OPTION} asked shutil.which for {harness.which_names}"
+    assert harness.boto3_sessions == [] and harness.subprocess_calls == [], (
+        f"{HELP_OPTION} built sessions {harness.boto3_sessions} or started {harness.subprocess_calls}"
+    )
+    assert harness.journal == [], f"{HELP_OPTION} recorded {harness.journal}"

@@ -2,10 +2,11 @@
 
 ``cdk/accounts.py`` ``load_accounts`` is given accounts files this module writes under pytest's temporary directories,
 and the repository's own ``config/aws_accounts.json``, which it only reads. Proven: valid entries come back in file
-order with their four values (AC-1.1); each file-level defect is refused naming the file and the defect (AC-1.2); a
-name, account id, region or profile is accepted exactly when it full-matches AC-1.3's pattern, as a property over
-generated values, beside the design's examples (AC-1.3); two entries sharing an account id and a region are refused
-naming both, and one account in two regions is accepted (AC-1.4).
+order with their four values (AC-1.1); each file-level defect is refused naming the file and the defect, and a file
+that is not UTF-8 (D2 step 1) naming the file and ``UTF-8`` without echoing its bytes (AC-1.2); a name, account id,
+region or profile is accepted exactly when it full-matches AC-1.3's pattern, as a property over generated values,
+beside the design's examples (AC-1.3); two entries sharing an account id and a region are refused naming both, and one
+account in two regions is accepted (AC-1.4).
 
 Oracles (Testing Strategy "Oracles"): AC-1.3's four patterns are written here as the criterion spells them and applied
 with ``re.fullmatch``; nothing comes from ``cdk/settings.py``. A refusal names the file when its message holds the
@@ -163,6 +164,18 @@ FILE_DEFECTS = [
     pytest.param(json.dumps(obj={ACCOUNTS_KEY: {}}), (ACCOUNTS_KEY, "empty"), id="accounts-empty"),
 ]
 
+# D2 step 1 reads the file as UTF-8: a file that is not, and how its bytes would read if a refusal echoed them.
+ASCII_ENCODING = "ascii"
+#: Text the file holds, which its refusal must not repeat.
+UNECHOED_TEXT = "sff-unechoed-4f9c"
+#: A profile holding ``UNECHOED_TEXT`` then the byte 0xE9 (Latin-1's ``é``), which opens a three-byte UTF-8 sequence
+#: that the closing quote does not continue.
+NOT_UTF8_BYTES = b'{"accounts": {"dev": {"profile": "' + UNECHOED_TEXT.encode(encoding=ASCII_ENCODING) + b'\xe9"}}}'
+#: The file's text, its invalid byte as Python's ``repr`` writes it, and that byte read as Latin-1.
+ECHOES = (UNECHOED_TEXT, "\\xe9", LATIN_E_ACUTE)
+#: The part of a refusal an echo is reported in, beside ``details``.
+MESSAGE_PART = "message"
+
 
 def entry_fields(
     *, account_id: Any = VALID_ACCOUNT_ID, profile: Any = VALID_PROFILE, region: Any = VALID_REGION
@@ -295,6 +308,30 @@ def test_a_file_level_defect_is_refused_naming_the_file_and_the_defect(
     with pytest.raises(expected_exception=AccountsFileError) as refused:
         load_accounts(path=path)
     assert_names_defect(error=refused.value, path=path, words=words)
+
+
+def test_a_file_that_is_not_utf_8_is_refused_naming_it_without_echoing_its_bytes(tmp_path: Path) -> None:
+    """The message names the file and ``UTF-8``, the details hold the path and no entry or field, and neither the
+    message beside the path nor the details beside the path hold the file's text or its invalid byte."""
+    with pytest.raises(expected_exception=UnicodeDecodeError):
+        NOT_UTF8_BYTES.decode(encoding=TEXT_ENCODING)
+    path = tmp_path / ACCOUNTS_FILE_NAME
+    path.write_bytes(data=NOT_UTF8_BYTES)
+    assert path.is_file(), f"the test's accounts file {path} was not written"
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+        load_accounts(path=path)
+    assert_names_defect(error=refused.value, path=path, words=("utf-8",))
+    details = getattr(refused.value, DETAILS_ATTRIBUTE, None)
+    assert isinstance(details, Mapping), f"the refusal's details are {details!r}, not a mapping"
+    assert str(details.get(PATH_DETAIL)) in (str(path), path.as_posix()), f"details {details!r} lack the path {path}"
+    assert details.get(ENTRY_DETAIL) is None, f"details {details!r} name an entry"
+    assert details.get(FIELD_DETAIL) is None, f"details {details!r} name a field"
+    beside_the_path = {
+        MESSAGE_PART: message_without_path(error=refused.value, path=path),
+        DETAILS_ATTRIBUTE: repr({key: value for key, value in details.items() if key != PATH_DETAIL}),
+    }
+    echoed = [(where, echo) for where, text in beside_the_path.items() for echo in ECHOES if echo in text]
+    assert not echoed, f"the refusal {str(refused.value)!r} with details {details!r} echoes the file: {echoed}"
 
 
 def test_a_name_that_occurs_twice_is_refused_naming_it(tmp_path: Path) -> None:
