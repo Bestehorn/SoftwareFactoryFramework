@@ -89,3 +89,6 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
 - 2026-12-27 16:05Z: the profile pattern and `versionReporting` decided (DL-008).
 - 2026-12-27 16:19Z: design review iteration 01, six lanes: 0 A, 13 B, grouped in review/review-latest.md;
   termination protection removed from both stacks (DL-009) and the version-id pattern check kept (DL-010).
+- 2026-12-27 16:37Z: design review iteration 02 (delta, five lanes): four READY, devops 1 B — the run deploys from a
+  linked worktree that holds no token file; the token file is now found as the forge tests find their credential
+  (DL-011). The spec author applies it with the remaining C items and writes tasks.md.

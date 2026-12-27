@@ -89,3 +89,12 @@
 **Evidence:** review/security/iteration-01.md#C1 (botocore `secretsmanager/2017-10-17/service-2.json` `ClientRequestTokenType`).
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-011 — 2026-12-27T16:37:09Z — issue-work-orchestrator — phase:SPEC_REVIEW
+
+**Decision:** `main` reads the token from the checkout's own `credentials/codebuild-github-token.txt`, else from the main working tree's (`git rev-parse --path-format=absolute --git-common-dir`, its parent), else names the checkout's own path in AC-5.1's "missing" refusal.
+**Driver:** devops iteration-02 B1: after G6 the run deploys from a linked worktree, whose `credentials/` holds only tracked files, so a token saved in the main checkout is never found.
+**Alternatives considered:** the operator saves the token into the run's worktree at a path the run names (devops' wording) — rejected: the worktree is removed after the deploy, every rotation would need a new copy, and the operator was already asked to save it in `credentials/` of their checkout.
+**Evidence:** review/devops/iteration-02.md#B1; precedent `test/forge/ephemeral.py` `find_test_credential` and `main_working_tree`; `.gitignore` `credentials/*`.
+**Supersedes:** none
+**Artifacts touched:** design.md
