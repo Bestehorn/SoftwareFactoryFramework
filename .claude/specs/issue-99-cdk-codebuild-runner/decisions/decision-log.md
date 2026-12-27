@@ -98,3 +98,21 @@
 **Evidence:** review/devops/iteration-02.md#B1; precedent `test/forge/ephemeral.py` `find_test_credential` and `main_working_tree`; `.gitignore` `credentials/*`.
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-012 — 2026-12-27T16:57:36Z — issue-work-orchestrator — phase:SPEC_REVIEW
+
+**Decision:** With no token file in either tree, `find_token_file` returns the main working tree's path; when git cannot run or exits non-zero, the checkout's own path.
+**Driver:** devops iteration-03 B1: returning the linked worktree's own path made the "missing" refusal send the operator's one manual act into the run's worktree, which is removed after the run; devops C1 (git failure unspecified).
+**Alternatives considered:** none beyond devops' proposed edit, applied as written.
+**Evidence:** review/devops/iteration-03.md#B1, #C1; design.md § D6 `find_token_file`.
+**Supersedes:** DL-011 (its last clause only: "else names the checkout's own path")
+**Artifacts touched:** design.md
+
+## DL-013 — 2026-12-27T17:04:12Z — issue-work-orchestrator — phase:SPEC_REVIEW
+
+**Decision:** The design is approved as reviewed after iteration 04, with devops iteration-04 B2 applied as proposed and no fifth iteration; the tasks fixes of tasks review 01 are applied as proposed, and a tasks delta review (iteration 02) runs beside wave 1.
+**Driver:** proportionality.md tier M: at most 4 design iterations; devops iteration-04 B2 is a restatement of one test example (D6's git call replaced instead of a real non-repository directory), which T2.3's tests prove.
+**Alternatives considered:** a fifth design iteration — refused by the tier cap.
+**Evidence:** review/devops/iteration-04.md#B2; review/test-architect/tasks-iteration-01.md; review/spec-review/tasks-iteration-01.md.
+**Supersedes:** none
+**Artifacts touched:** design.md, tasks.md

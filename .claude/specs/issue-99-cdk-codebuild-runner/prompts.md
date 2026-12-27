@@ -92,3 +92,6 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
 - 2026-12-27 16:37Z: design review iteration 02 (delta, five lanes): four READY, devops 1 B — the run deploys from a
   linked worktree that holds no token file; the token file is now found as the forge tests find their credential
   (DL-011). The spec author applies it with the remaining C items and writes tasks.md.
+- 2026-12-27 16:57Z: design review iteration 03: security ready; devops 1 B, a "missing" refusal that pointed into
+  the run's worktree (DL-012). Iteration 04: one test example restated; the design approved at the tier's cap
+  (DL-013). Tasks review 01: five B findings, all applied as proposed.

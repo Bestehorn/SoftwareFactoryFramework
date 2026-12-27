@@ -1,17 +1,17 @@
-# Review — latest (design iteration 02, delta)
+# Review — latest (design iterations 03–04, tasks iteration 01)
 
-Lanes: spec-review READY, best-practice READY, security READY, test-architect READY (44 rows COVERED, 0 GAP),
-devops NOT-READY (1 B). Standards was READY in iteration 01. Total 0 A, 1 B.
+Design 03 (delta): security READY (1 C); devops NOT-READY, 1 B — with no token in either tree the refusal named the
+run's worktree (DL-012). Design 04 (devops delta): DL-012 resolved; 1 new B — the non-repository example fails where
+`tmp_path` lies inside a working tree (the scoped temp directory); applied as proposed, and the design is approved as
+reviewed at the tier's cap (DL-013).
 
-| Group | Finding | Root cause | Fix |
-|---|---|---|---|
-| G7 | devops B1 | the G6 fix runs the deploy from a linked worktree, which holds no git-ignored token file | resolve the token file as the forge tests resolve their credential (DL-011) |
+Tasks 01: test-architect NOT-READY (4 B), spec-review NOT-READY (1 B), 5 B → 5 causes, all applied as proposed:
+T2.5's green run needs T2.6's `cdk.json`; T3.1's stub lacks the two names its `main` tests replace; T2.3's
+`find_token_file` stub passed two of its own examples; T4.2's layout check reads only staged files; F.1 named a bare
+`python`. Accepted C/D: one preamble rule "a test first asserts that what it reads exists"; Hypothesis files via
+`tmp_path_factory`; T4.1 after T4.2–T4.5; wording of T1.2, T4.5; the wave-2 aws-cdk-lib note; security C1 (AC-6.6
+replaces `find_token_file`). Not taken: spec-review C5 (moving `conftest.py` to T1.2 would make T1.1's tests depend on
+a sibling task's file inside the wave). Residual (test-architect C4): AC-8.1's version markers are checked by
+inspection only.
 
-Accepted C/D (restatements): spec-review C1, D1, D2; best-practice C1, D1; security C1 (says how the run learns of a
-missing token), C2 (the `main` example replaces `subprocess.run` and `shutil.which` and reads no live file), C3 (a
-36-character id holding `&`), C4 (`store_token` errors checked under `pytest.raises`); devops C1 (the run's deploy
-under `suite_semaphore.py run --`), C2 (a botocore error ends the entry, AC-6.7), D1 (`AppContextError`);
-test-architect C1–C5 (C2 merged with security C2; C4 adds UUID-shaped fake version ids).
-
-Iteration 03: devops and security review the delta (DL-011 and the C items); test-architect and spec-review review
-tasks.md (tasks iteration 01) in the same dispatch.
+Next: tasks delta review 02 (test-architect) beside wave 1.

@@ -1,8 +1,9 @@
 # Tasks — issue #99: the CodeBuild runner of plan §11, through CDK only
 
-Tier: M. Per wave: the TEST tasks together, the wave's tests red on assertions (never an import error), the IMPL
-tasks together, the tests green, one commit. A TEST task's stub holds only the names its tests import. Commands run
-from the worktree root `D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99`.
+Tier: M. Per wave: the TEST tasks together, the wave's tests red on assertions (never an import error), the IMPL tasks
+together, the tests green, one commit. A TEST task's stub holds only the names its tests import; a test first asserts
+that what it reads exists. Commands run from the worktree root
+`D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99`.
 
 ## User Prompts
 
@@ -31,22 +32,20 @@ The answer that started this spec (verbatim, #99 comment 8123716714, 2026-12-27)
 
 ## Wave 1 — foundation: errors, settings, the accounts loader, the layout, the boundaries
 
-- [ ] T1.1 TEST — `test/cdk/conftest.py`: the root on `sys.path` (D0.10) and Testing Strategy's session fixture,
-  which imports `cdk.app` inside its body (wave 2 uses it); `test/cdk/test_accounts.py`: Correctness Properties
-  AC-1.1 to AC-1.4, AC-1.3 as a property. Stubs: `cdk/__init__.py`; `cdk/errors.py` (`RunnerAppError`,
-  `AccountsFileError`, no `details`); `cdk/accounts.py` (`AccountEntry`, `ACCOUNTS_FILE`, `load_accounts` returning
-  `()`). The unchanged `test/test_layout.py` is AC-8.3's red once `cdk/` is staged.
-  Files: `test/cdk/conftest.py`, `test/cdk/test_accounts.py`, the three stubs.
-  Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-8.3. Depends: none.
-  Done-when: after `git add cdk test/cdk`, red on assertions in `test_accounts.py` and in
+- [ ] T1.1 TEST — `test/cdk/conftest.py`: the root on `sys.path` (D0.10) and Testing Strategy's session fixture, which
+  imports `cdk.app` inside its body (wave 2 uses it); `test/cdk/test_accounts.py`: Correctness Properties AC-1.1 to
+  AC-1.4, AC-1.3 as a property (files via `tmp_path_factory`). Stubs: `cdk/__init__.py`; `cdk/errors.py`
+  (`RunnerAppError`, `AccountsFileError`, no `details`); `cdk/accounts.py` (`AccountEntry`, `ACCOUNTS_FILE`,
+  `load_accounts` returning `()`). The unchanged `test/test_layout.py` is AC-8.3's red once `cdk/` is staged. Files:
+  `test/cdk/conftest.py`, `test/cdk/test_accounts.py`, the three stubs. Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4,
+  AC-8.3. Depends: none. Done-when: after `git add cdk test/cdk`, red on assertions in `test_accounts.py` and in
   `test_python_lives_only_in_src_test_and_scripts`:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_accounts.py test/test_layout.py
   ```
 - [ ] T1.2 TEST — `test/cdk/test_boundaries.py`: UB-1's `ast` walk over `src/hooks/` and `src/payload/`, UB-2's
-  `runs-on:` values of `ci.yml`; `test/test_toolchain_integrity.py` beside it (UB-5). Guards: they pass when written.
-  Files: `test/cdk/test_boundaries.py`. Validates: UB-1, UB-2, UB-5. Depends: none.
-  Done-when: passes:
+  `runs-on:` values of `ci.yml`; the unchanged `test/test_toolchain_integrity.py` beside it (UB-5). Guards: they pass
+  when written. Files: `test/cdk/test_boundaries.py`. Validates: UB-1, UB-2, UB-5. Depends: none. Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
   ```
@@ -67,14 +66,12 @@ The answer that started this spec (verbatim, #99 comment 8123716714, 2026-12-27)
 
 ## Wave 2 — the stacks and the app, the token store, the verifier (four tracks)
 
-The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
+The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and the venv's aws-cdk-lib.
 
-- [ ] T2.1 TEST — `test/cdk/test_app.py`: Correctness Properties AC-2.1 to AC-2.4 and AC-8.2, each first asserting
-  that the stacks it reads exist. Stub `cdk/app.py`: `read_token_versions` returning `{}`, `build_app` returning its
-  `app` (else a new `App()`) with no stack, `main` doing nothing.
-  Files: `test/cdk/test_app.py`, stub `cdk/app.py`. Validates: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-8.2.
-  Depends: T1.1, T1.3.
-  Done-when: red on assertions:
+- [ ] T2.1 TEST — `test/cdk/test_app.py`: Correctness Properties AC-2.1 to AC-2.4 and AC-8.2. Stub `cdk/app.py`:
+  `read_token_versions` returning `{}`, `build_app` returning its `app` (else a new `App()`) with no stack, `main` doing
+  nothing. Files: `test/cdk/test_app.py`, stub `cdk/app.py`. Validates: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-8.2. Depends:
+  T1.1, T1.3. Done-when: red on assertions:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_app.py
   ```
@@ -87,13 +84,12 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_token_stack.py test/cdk/test_runner_stack.py
   ```
-- [ ] T2.3 TEST — `test/cdk/test_token_store.py`: Correctness Properties AC-5.1 (the examples, the property, and
-  `find_token_file` over a `git init` repository and a `git worktree add` worktree under `tmp_path`), AC-5.2, AC-5.3,
-  AC-5.4's `store_token` checks under `pytest.raises`, AC-8.6's template line. Stub `cdk/token_store.py`: D6's names,
-  `find_token_file` returning `checkout / TOKEN_FILE_NAME`, `read_token` and `store_token` returning `""`.
-  Files: `test/cdk/test_token_store.py`, stub `cdk/token_store.py`.
-  Validates: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-8.6. Depends: T1.1, T1.3.
-  Done-when: red on assertions:
+- [ ] T2.3 TEST — `test/cdk/test_token_store.py`: Correctness Properties AC-5.1 (the examples, the property with files
+  via `tmp_path_factory`, and `find_token_file` over a `git init` repository and a `git worktree add` worktree under
+  `tmp_path`), AC-5.2, AC-5.3, AC-5.4's `store_token` checks under `pytest.raises`, AC-8.6's template line. Stub
+  `cdk/token_store.py`: D6's names, `find_token_file` returning `Path()`, `read_token` and `store_token` returning `""`.
+  Files: `test/cdk/test_token_store.py`, stub `cdk/token_store.py`. Validates: AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-8.6.
+  Depends: T1.1, T1.3. Done-when: red on assertions:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_token_store.py
   ```
@@ -106,7 +102,7 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
   ```
 - [ ] T2.5 IMPL — `cdk/token_stack.py` (D4), `cdk/runner_stack.py` (D5), `cdk/app.py` (D3).
   Files: those three. Validates: AC-2.1 to AC-2.4, AC-3.1, AC-4.1 to AC-4.8, UB-4. Depends: T2.1, T2.2.
-  Done-when: passes:
+  Done-when: in the wave's green run (T2.6 writes `cdk.json`), passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_app.py test/cdk/test_token_stack.py test/cdk/test_runner_stack.py
   ```
@@ -118,11 +114,9 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" -m pip install -e ".[dev]"
   ```
 - [ ] T2.7 IMPL — `cdk/token_store.py` (D6); `credentials/codebuild-github-token.txt.template` holding
-  `TOKEN_PLACEHOLDER` as its one line, written by a small Python script that creates that one file (the session's
-  settings deny the Read tool under `credentials/`); it never lists the directory or opens another file in it.
-  Files: `cdk/token_store.py`, `credentials/codebuild-github-token.txt.template`.
-  Validates: AC-5.1 to AC-5.4, AC-8.6. Depends: T2.3.
-  Done-when: passes:
+  `TOKEN_PLACEHOLDER` as its one line, written by a small Python script that creates that one file; it never lists the
+  directory or opens another file in it. Files: `cdk/token_store.py`, `credentials/codebuild-github-token.txt.template`.
+  Validates: AC-5.1 to AC-5.4, AC-8.6. Depends: T2.3. Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_token_store.py
   ```
@@ -138,15 +132,14 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
 - [ ] T3.1 TEST — `test/cdk/test_deploy.py`: Correctness Properties AC-5.4 (the `deploy` runs), AC-6.1 to AC-6.7 and
   UB-3, through `run` with the journal fakes and through `main` with `cdk.deploy.load_accounts`,
   `cdk.deploy.find_token_file`, `subprocess.run`, `shutil.which` and `boto3.session.Session` replaced. Stub
-  `cdk/deploy.py`: `app_command` returning `""`, `run` returning `0`, `main` doing nothing.
-  Files: `test/cdk/test_deploy.py`, stub `cdk/deploy.py`. Validates: AC-5.4, AC-6.1, AC-6.2, AC-6.3, AC-6.4,
-  AC-6.5, AC-6.6, AC-6.7, UB-3. Depends: T1.3, T2.7, T2.8.
-  Done-when: red on assertions:
+  `cdk/deploy.py`: `app_command` returning `""`, `run` returning `0`, `main` doing nothing; it imports `load_accounts`
+  and `find_token_file`. Files: `test/cdk/test_deploy.py`, stub `cdk/deploy.py`. Validates: AC-5.4, AC-6.1, AC-6.2,
+  AC-6.3, AC-6.4, AC-6.5, AC-6.6, AC-6.7, UB-3. Depends: T1.3, T2.7, T2.8. Done-when: red on assertions:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_deploy.py
   ```
 - [ ] T3.2 TEST — `test/test_e2e_layout.py`: Correctness Properties AC-7.4's three oracles, as
-  `test/test_forge_suite_layout.py` does for `test/forge`, each first asserting that `test/e2e/pytest.ini` exists.
+  `test/test_forge_suite_layout.py` does for `test/forge`.
   Files: `test/test_e2e_layout.py`. Validates: AC-7.4. Depends: T1.3, T2.8.
   Done-when: red on assertions:
   ```
@@ -168,18 +161,18 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
 
 ## Wave 4 — documentation
 
-- [ ] T4.1 TEST (inspection by the verifier, no red run) — after T4.2 to T4.5: AC-8.3's rule and map lines; AC-8.4's
+- [ ] T4.1 TEST (inspection by the verifier, no red run): AC-8.3's rule and map lines; AC-8.4's
   contents of `docs/aws-runner.md`, the token saved once in the operator's checkout (DL-011); AC-8.5's dated note
   with the per-entry names; AC-8.6's README row; AC-8.1's markers and self-reference; UB-2 and UB-6: the diff touches
   nothing under `.github/workflows/`, nor `config/aws_accounts.json` or `src/payload/src/aws_config.py`.
-  Files: none written. Validates: AC-8.1, AC-8.3, AC-8.4, AC-8.5, AC-8.6, UB-2, UB-6. Depends: T1.4, T2.6, T2.7.
+  Files: none written. Validates: AC-8.1, AC-8.3, AC-8.4, AC-8.5, AC-8.6, UB-2, UB-6. Depends: T4.2, T4.3, T4.4, T4.5.
   Done-when: the verifier confirms every item, and passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_layout.py test/test_instruction_corpus_budget.py test/test_toolchain_integrity.py
   ```
 - [ ] T4.2 IMPL — `docs/aws-runner.md` (D10), every framework path it names existing.
   Files: `docs/aws-runner.md`. Validates: AC-8.4. Depends: T3.3, T3.4.
-  Done-when: passes:
+  Done-when: after `git add docs/aws-runner.md`, passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_layout.py
   ```
@@ -195,10 +188,10 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_layout.py
   ```
-- [ ] T4.5 IMPL — `credentials/README.md`: D10's row, edited as T2.7 writes the template: a small Python script
+- [ ] T4.5 IMPL — `credentials/README.md`: D10's row, by a small Python script
   touching that one tracked file, never listing the directory or opening another file in it.
   Files: `credentials/README.md`. Validates: AC-8.6. Depends: T2.7.
-  Done-when: the status lists only `credentials/README.md` and the template under `credentials/`:
+  Done-when: the status lists nothing under `credentials/` but `credentials/README.md`:
   ```
   git status --porcelain -- credentials/
   ```
@@ -216,9 +209,9 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports.
   ```
 - [ ] V.3 The full suite, `test/cdk/` included: CI's `verify` job (`python scripts/run_checks.py --group tests`) on
   the pushed SHA, its verdict read through `scripts/github_wrapper.py`.
-- [ ] F.1 E2E — after the merge, in a linked worktree of merged main with its venv, once the operator has saved the
-  token (DL-011): the deploy, whose last step is the verifier, then `test/e2e/e2e_runner_deployed.py` against every
-  entry's account through the e2e group (DL-007); CI holds no AWS access.
+- [ ] F.1 E2E — after the merge, in a linked worktree of merged main, each `python` below being its venv's absolute
+  interpreter (D1), once the operator has saved the token (DL-011): the deploy, whose last step is the verifier,
+  then `test/e2e/e2e_runner_deployed.py` through the e2e group (DL-007); CI holds no AWS access.
   ```
   python scripts/suite_semaphore.py run -- python -m cdk.deploy deploy
   python scripts/run_checks.py --group e2e

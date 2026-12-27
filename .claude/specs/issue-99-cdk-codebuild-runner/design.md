@@ -1,7 +1,7 @@
 # Design — issue #99: the CodeBuild runner of plan §11, through CDK only
 
 Tier: M. Requirements: `requirements.md` (AC-1.1 to AC-8.6, UB-1 to UB-6). Decisions: `decisions/decision-log.md`
-DL-001 to DL-011, cited by id below. Values come from plan §11 (`docs/reports/fleet-implementation-plan-2026-12-20.md`).
+DL-001 to DL-012, cited by id below. Values come from plan §11 (`docs/reports/fleet-implementation-plan-2026-12-20.md`).
 
 ## User Prompts
 
@@ -238,9 +238,10 @@ grants to the role), `AWS::Logs::LogGroup`, `AWS::CodeBuild::Project`, and nothi
 
 `TOKEN_FILE_NAME = Path("credentials/codebuild-github-token.txt")`, relative to a working tree.
 `find_token_file(*, checkout) -> Path` returns `checkout / TOKEN_FILE_NAME` when it is a file; else the main working
-tree's (the parent of `git rev-parse --path-format=absolute --git-common-dir` run in `checkout`) when that is a file;
-else the checkout's own path, so AC-5.1's "missing" refusal names it (DL-011; precedent `test/forge/ephemeral.py`
-`find_test_credential`). `TOKEN_PLACEHOLDER` is a plain phrase that is not token-shaped;
+tree's (the parent of `git rev-parse --path-format=absolute --git-common-dir` run in `checkout`), whether or not it
+is a file, so AC-5.1's "missing" refusal names the file the operator saves (in the main working tree the two paths are
+one); when git cannot run or exits non-zero, the checkout's own path (DL-011, DL-012; precedent
+`test/forge/ephemeral.py` `find_test_credential`). `TOKEN_PLACEHOLDER` is a plain phrase that is not token-shaped;
 `credentials/codebuild-github-token.txt.template` holds it as its one line (a test holds the two equal).
 
 `read_token(*, path) -> str` reads UTF-8, strips surrounding whitespace and refuses, in this order: missing, empty,
@@ -432,19 +433,20 @@ Example tests unless marked property; template checks read the `Template` the fi
   `ManagedPolicyArns`. **AC-4.4 to AC-4.8** each property the criterion lists, plus no `BuildSpec` and no `codebuild:`
   action on the role (AC-4.5), `Triggers.FilterGroups` exactly the glossary's group, written in the test (AC-4.6),
   and the credential's logical id in the project's `DependsOn` (AC-4.7).
-- **AC-5.1** one example per refusal, and the property that generated contents, drawn to occur in neither the path
-  nor a reason, that are not token-shaped are refused and appear in neither message nor details; `find_token_file`
-  over a real repository and a linked worktree under `tmp_path` (`git init`, `git worktree add`, as
-  `test/test_forge_support.py` does): the own file is preferred, the main tree's is found from the linked worktree,
-  and with neither the own path is returned. **AC-5.2** another
-  account's identity refuses with no Secrets Manager call recorded. **AC-5.3** an equal value gives no put and the
-  get's id; a different value or `ResourceNotFoundException` one put and its id, the token file ending in a newline
-  and the put's `SecretString` equal to the stripped token; another code `TokenStoreError` naming it. **AC-5.4** a
-  token sentinel and a stored-`SecretString` sentinel; a full `deploy` once succeeding, and once each with
-  `get_secret_value` answering `AccessDeniedException`, `put_secret_value` answering a `ClientError`, and the
-  runner-stack CDK call exiting 1; with `caplog` at DEBUG neither sentinel is in any record or any recorded argv; the
-  token appears only in the put's `SecretString`; the same failing get and put through `store_token` directly, under
-  `pytest.raises`, give an error whose text and `details` hold neither sentinel.
+- **AC-5.1** one example per refusal, and the property that generated contents, drawn to occur in neither the path nor a
+  reason, that are not token-shaped are refused and appear in neither message nor details; `find_token_file` over a real
+  repository and a linked worktree under `tmp_path` (`git init`, `git worktree add`, as `test/test_forge_support.py`
+  does): the own file is preferred, the main tree's is found from the linked worktree, with neither the main tree's path
+  is returned from the linked worktree, and with `subprocess.run` (D6's git call) replaced so that it once returns exit
+  code 128 and once raises `FileNotFoundError`, the checkout's own path is returned. **AC-5.2** another account's
+  identity refuses with no Secrets Manager call recorded. **AC-5.3** an equal value gives no put and the get's id; a
+  different value or `ResourceNotFoundException` one put and its id, the token file ending in a newline and the put's
+  `SecretString` equal to the stripped token; another code `TokenStoreError` naming it. **AC-5.4** a token sentinel and
+  a stored-`SecretString` sentinel; a full `deploy` once succeeding, and once each with `get_secret_value` answering
+  `AccessDeniedException`, `put_secret_value` answering a `ClientError`, and the runner-stack CDK call exiting 1; with
+  `caplog` at DEBUG neither sentinel is in any record or any recorded argv; the token appears only in the put's
+  `SecretString`; the same failing get and put through `store_token` directly, under `pytest.raises`, give an error
+  whose text and `details` hold neither sentinel.
 - **AC-6.1** recorded operations and argv are the step table's sequence in the one journal, two entries in file
   order. **AC-6.2** every CDK argv starts with the executable and holds `--app app_command()` and `--profile`; deploys
   hold `--exclusively` and `--require-approval never`; `app_command` for `"nt"` and `"posix"`, with a
@@ -455,7 +457,8 @@ Example tests unless marked property; template checks read the `Template` the fi
   refused with nothing recorded. **AC-6.6** under `synth`, `diff` and `deploy`, no executable is refused with nothing
   recorded; the default runner, `subprocess.run` replaced, gets a list, the root as `cwd`, neither `shell` nor `env`;
   under `synth`, a 36-character version id holding `&` fails the entry before any process starts;
-  `main(argv=["verify"])`, with `cdk.deploy.load_accounts`, `subprocess.run`, `shutil.which` and
+  `main(argv=["verify"])`, with `cdk.deploy.load_accounts`, `cdk.deploy.find_token_file` (returning a path under
+  `tmp_path`), `subprocess.run`, `shutil.which` and
   `boto3.session.Session` replaced, gives the factory each entry's profile and region; `os.environ` is equal before
   and after and at each fake process call. **AC-6.7** a failed bootstrap of the first of two
   entries stops it, the second runs every step, the command returns 1 and logs entry and step; with three entries,
