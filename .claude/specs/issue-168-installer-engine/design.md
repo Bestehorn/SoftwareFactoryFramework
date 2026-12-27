@@ -338,7 +338,7 @@ The verbs:
   - `test_framework_installer_commands.py` (`cli.main(argv=...)` in-process, plus the entry script as a child).
 
   They share `src/payload/test/framework_installer_fixtures.py`. It is not a `test_*.py` file. It provides:
-  - `load_installer()`, which uses `monkeypatch.syspath_prepend` of `src/payload/scripts`;
+  - `load_installer(*, monkeypatch)`, which uses `monkeypatch.syspath_prepend` of `src/payload/scripts`;
   - `make_framework(tmp_path, releases)`, a bare fixture framework with a small fixture `layout.json` whose rows
     cover each row kind: exact, prefix, `exclude`, `group`, `rewrite`, `executable`;
   - `make_project(tmp_path, trees)`, with an `origin` at a missing path and the end-to-end projects' committed
@@ -640,7 +640,7 @@ The verbs:
 | AC-6.1 | verifying | `test_framework_installer_verifying.py::test_offline_report` |
 | AC-6.2 | verifying, commands | `…commands.py::test_verify_offline_no_process_no_socket` |
 | AC-6.3 | verifying, checksums | `…verifying.py::test_crlf_not_named` |
-| AC-6.4 | verifying, release | `…commands.py::test_verify_online_names_release_mismatch` |
+| AC-6.4 | verifying, release | `…commands.py::test_verify_online_names_release_mismatch`, `…verifying.py::test_release_report` |
 | AC-6.5 | commands | `…commands.py::test_verify_no_lock` |
 | AC-7.1 | commands | `…commands.py::test_status_prints_tag_and_paths` |
 | AC-7.2 | commands | `…commands.py::test_status_reads_only_lock` |

@@ -1,28 +1,16 @@
-# Review — latest (tasks iteration 01, over 5b8a97f, issue #168)
+# Review — latest (tasks iteration 02, delta over 30e7d7b, issue #168)
 
-The design review closed at iteration 03 (A+B 0, TEST-READY; history in git and the lane `iteration-03.md` files).
+Light panel (one dispatch): spec-review-agent CLEAN; test-architect CLEAN — TASKS-READY (55 covered, 0 GAP).
+Tasks iteration 01's T1 (`framework_installer/__init__.py`) and T2 (the `e2e` job in `## Final`) are confirmed fixed.
 
-Light panel (one dispatch): spec-review-agent NOT-CLEAN (0 A, 2 B); test-architect NOT-CLEAN (0 A, 1 B) —
-NOT-TASKS-READY, coverage complete (55 criteria, 0 GAP). Deduplicated: spec-review B1 = test-architect B1.
+Combined A+B: 0. The tasks review loop exits at iteration 02 of 3; the spec is approved for implementation.
 
-Combined A+B after dedupe: 2.
+## C/D applied by the conductor in one pass, no further round
 
-Conductor notes, both upheld by both lanes: F.1 is the test of Requirement 11 (AC-11.1, AC-11.2, AC-11.3, AC-11.5);
-the design's "depend on `errors.py` only" sentence is restated (spec-review C1).
-
-## A/B to fix (the lane file is the text)
-
-| id | lane source | site | defect |
-|---|---|---|---|
-| T1 (B) | spec-review B1 + test-architect B1 | task 1.5 | no task creates the empty `framework_installer/__init__.py`; `mypy src` fails |
-| T2 (B) | spec-review B2 | tasks 1.4, 1.8; `## Final` | the `e2e` job, its test and `test/e2e/pytest.ini` belong to the final wave |
-
-## C/D to apply in the same pass
-
-- spec-review C1 (the design sentence, as proposed), C2 (the side-branch tag in `make_framework`), C3 (Wave 1 reruns
-  D14's existing text test modules), C4 (accepted as written: no edit).
-- test-architect C1 (each test loads the engine inside its own body, so a missing module is an assertion-level
-  `FAILED`, and no `monkeypatch` argument on a `@given` test) and C2–C5, D1.
+- test-architect C1: task 4.2's `test_release_report` also asserts an entry equal to its `ReleaseFile` is not named.
+- test-architect C2: task 2.8 adds the cache creation beside 1.5's `CacheGit` constructor and leaves it unchanged.
+- spec-review D1: `load_installer(*, monkeypatch)`, keyword-only as `load_hooklib` (tasks preamble, 1.1, design).
+- spec-review D2: design's AC-6.4 mapping row names `…verifying.py::test_release_report`.
 
 ## Rejections
 

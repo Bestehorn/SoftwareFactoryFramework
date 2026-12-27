@@ -3,16 +3,17 @@
 Paths are relative to the worktree root. Engine modules are named by file in the task text, under
 `src/payload/scripts/framework_installer/`. An IMPL task names the TEST tasks it pairs with.
 
-Every TEST task inherits this rule: a test that uses the engine calls `load_installer()` in its own body, inside
-`pytest.MonkeyPatch.context()`, and a test of the shipped `layout.json` reads it there too. Neither is loaded at module
-level, in a pytest fixture, or through a `monkeypatch` argument of a `@given` test.
+Every TEST task inherits this rule: a test that uses the engine calls `load_installer(monkeypatch=...)` in its own
+body, inside `pytest.MonkeyPatch.context()`, and a test of the shipped `layout.json` reads it there too. Neither is
+loaded at module level, in a pytest fixture, or through a `monkeypatch` argument of a `@given` test.
 
 ## Wave 1 — Git runner, update texts, project check
 
-- [ ] 1.1 TEST: the shared fixtures and the git runner. Fixtures: `load_installer()` (`syspath_prepend` of
-  `src/payload/scripts` on the preamble's `pytest.MonkeyPatch.context()`); `make_framework(tmp_path, releases)`, a
-  bare fixture framework whose fixture `layout.json` holds an exact, a prefix, an `exclude`, a `group`, a `rewrite` and
-  an `executable` row, and with a release tag on a side commit that `main` does not contain;
+- [ ] 1.1 TEST: the shared fixtures and the git runner. Fixtures: `load_installer(*, monkeypatch)` (`syspath_prepend`
+  of `src/payload/scripts` on the preamble's `pytest.MonkeyPatch.context()`, keyword-only as `load_hooklib`);
+  `make_framework(tmp_path, releases)`, a bare fixture framework whose fixture `layout.json` holds an exact, a prefix,
+  an `exclude`, a `group`, a `rewrite` and an `executable` row, and with a release tag on a side commit that `main`
+  does not contain;
   `make_project(tmp_path, trees)` with an `origin` at a missing path and a committed `.gitignore` holding
   `__pycache__/`; `snapshot(root)` and its variant that also maps `.git/` except `.git/framework-cache.git/`; the
   `recording_processes` and `recording_opens` seams. Tests: `test_parse_batch_by_position` (Hypothesis over name lists
@@ -100,10 +101,11 @@ level, in a pytest fixture, or through a `monkeypatch` argument of a `@given` te
   — Files: src/payload/scripts/framework_installer/checksums.py — Validates: AC-2.2, AC-3.5
 - [ ] 2.7 IMPL: (for 2.3) `LAYOUT_FORMAT`, `LayoutRow`, `Layout`, `parse_layout`, `apply_rewrite` per D5. — Files:
   src/payload/scripts/framework_installer/layout.py — Validates: AC-1.1, AC-1.2
-- [ ] 2.8 IMPL: (for 2.4) `CacheGit`: `<git common dir>/framework-cache.git` made with `init --quiet --bare` and an
-  empty `hooks-off/`; `-c core.hooksPath=<cache>/hooks-off`; the source per D8 "Source refusals"
-  (`url_refusals`, an existing directory passed as `Path.resolve().as_uri()`, never printed or logged) with § Git
-  calls' three forms replaced by `<source>` in a `GitCallError`; the fetch only when
+- [ ] 2.8 IMPL: (for 2.4) `CacheGit`, beside 1.5's constructor and leaving it unchanged:
+  `<git common dir>/framework-cache.git` made with `init --quiet --bare` and an empty `hooks-off/`;
+  `-c core.hooksPath=<cache>/hooks-off`; the source per D8 "Source refusals" (`url_refusals`, an existing directory
+  passed as `Path.resolve().as_uri()`, never printed or logged) with § Git calls' three forms replaced by `<source>`
+  in a `GitCallError`; the fetch only when
   `rev-parse --verify --quiet refs/tags/<tag>^{commit}` fails, bounded by `FETCH_TIMEOUT_SECONDS`; the release check
   through `merge-base --is-ancestor` with the values of `ANCESTOR_YES` and `ANCESTOR_NO`; `ls-tree -r -z --full-tree`.
   — Files: src/payload/scripts/framework_installer/git.py — Validates: AC-3.2, AC-3.3, AC-4.2
@@ -152,7 +154,8 @@ level, in a pytest fixture, or through a `monkeypatch` argument of a `@given` te
   the `left to merge` lines are those that are listed, and the report is drift exactly when the first set is
   non-empty); `test_crlf_not_named` (Hypothesis: a file equal to its recorded content except for CRLF is never named);
   `test_release_report` (an entry whose source path or digest is not the given `ReleaseFile`'s is named
-  `release differs`). — Files: src/payload/test/test_framework_installer_verifying.py — Validates: AC-6.1, AC-6.3,
+  `release differs`, and an entry that equals its `ReleaseFile` is not named). — Files:
+  src/payload/test/test_framework_installer_verifying.py — Validates: AC-6.1, AC-6.3,
   AC-6.4
 - [ ] 4.3 IMPL: (for 4.1) `Category`, `PlanEntry`, `Plan`, `make_plan(lock, states, target)` per § Data flow
   "`make_plan`". — Files: src/payload/scripts/framework_installer/planning.py — Validates: AC-4.5, AC-4.6
