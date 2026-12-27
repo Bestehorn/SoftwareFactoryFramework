@@ -1,0 +1,64 @@
+# Decision Log
+
+## DL-001 — 2026-12-27T15:45:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier L, kept as one issue; the three work-item groups are the split order if it outgrows L.
+**Driver:** The ask is a new subsystem (engine, lock, bare cache) across the update run, the CI templates and both clients; `proportionality.md` tier L row.
+**Alternatives considered:** Split now into three issues (lock and verify; plan and apply; install) — rejected: the issue itself names one deliverable and the split only as a fallback.
+**Evidence:** issue #168 body, "Tier:" line and "Work items"; `.claude/rules/proportionality.md` tiers table.
+**Supersedes:** none
+**Artifacts touched:** prompt.md, qa_log.md, prompts.md
+
+## DL-002 — 2026-12-27T16:20:00Z — issue-work-orchestrator — phase:REQUIREMENTS
+
+**Decision:** Before the design review opens, restate AC-5.2 and Requirements 6 and 8 so a path `apply` left `changed since install` is recorded in the lock as left to the update run's merge: `verify --offline` lists it apart and does not count it as drift, and `plan` keeps naming it `changed since install` while it differs from the recorded release content.
+**Driver:** requirements.md residual 1 and the author's report: with AC-5.2 recording the target release's digest for every file, a merged file differs after the update run's merge (UB-3), so `verify --offline` (AC-6.1) fails the update PR's own CI (AC-8.2) — wrong behaviour for every update with a conflict.
+**Alternatives considered:** record the merged content's digest (the next `plan` would name the path `replace` and drop the project's customisation); leave CI non-failing on drift until #170 (contradicts the issue's AC-4 intent that drift is caught).
+**Evidence:** requirements.md § Requirement 5 AC-5.2, § Requirement 6 AC-6.1, § Requirement 8 AC-8.2, § Residuals; `prompts/update.txt` `## Task` step 5.
+**Supersedes:** none
+**Artifacts touched:** requirements.md (via spec-author), design.md
+
+## DL-003 — 2026-12-27T16:28:30Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Q1: the lock is two new files, `config/framework-lock.json` and `config/framework-lock.sha256`; the engine never reads or writes `config/toolchain.json`, and `scripts/toolchain_manifest.py` stays this repository's promotion tool.
+**Driver:** UB-4 (this repository's promotion, integrity test and `gate_toolchain_paths._manifest` read `config/toolchain.json`); a shared file would make this repository's CI verify a manifest without digests. Correction for the record: DL-002's timestamp should read 2026-12-27T15:55Z, not 16:20Z.
+**Alternatives considered:** extend `config/toolchain.json` (November report 5.2) — rejected: couples this repository's manifest to every project's lock.
+**Evidence:** design.md § Decisions D1; `scripts/toolchain_manifest.py` `string_section`, `derive`; `test/test_toolchain_integrity.py`.
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-004 — 2026-12-27T16:28:30Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Q2: `apply` accepts `framework-update-<tag>` (tag equal to `--release`) and the hand-run `framework-update-<YYYYMMDD>[-N]`; Q3: no `RELEASE` file, the marker's third field carries the tag.
+**Driver:** AC-9.1 sends every update run of a project with a lock, hand runs included, to `apply`; UB-2 marker format.
+**Alternatives considered:** only `framework-update-<tag>` (would make a hand run unable to use the engine).
+**Evidence:** design.md § Decisions D2, D3; `prompts/update.txt` `## Task` step 3; `framework_update_check.installed_tag`, `marker_text_tag`.
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-005 — 2026-12-27T16:28:30Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The release file set ships as data in each release (`src/payload/scripts/framework_installer/layout.json`, read from the target release in the cache), and project CI runs `verify --offline` as the `framework-verify` check of the `lint` group of `run_checks.py`, so no workflow file or setup PART 7 text changes.
+**Driver:** an installed, older engine plans a newer release (update.txt steps 4–5); every PART 7 job runs one `run_checks.py --group` command.
+**Alternatives considered:** layout compiled into the engine (an old engine would plan with an old file set); a new CI job per project (PART 7 and every project workflow change).
+**Evidence:** design.md § Decisions D5, D6, D13; `src/payload/scripts/run_checks.py` `CHECKS`, `hook_suite_argv`; `prompts/setup-claude.txt` PART 7.
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-006 — 2026-12-27T16:28:54Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Accept D7 (`kiro_hooks.py` installs into `.claude/hooks/`) and D9 (the engine's own stdin-capable git runner and batch parser; `framework_settings.py` unchanged).
+**Driver:** `test_kiro_host_follows_through_kiro_hooks` runs it from the installed hooks directory; `GitRunner` fixes stdin to DEVNULL, `_next_answer` splits headers on spaces, `common_git_dir` lacks `-c credential.helper=` (AC-3.4).
+**Alternatives considered:** follow setup-claude Part 12.1 ("not kiro_hooks.py"); fix `_next_answer` in place (touches every settings caller).
+**Evidence:** design.md § Decisions D7, D9; research/R2-git-bare-cache.md §2, §6.
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-007 — 2026-12-27T16:28:54Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Read AC-9.1 narrowly (`plan` replaces step 4's inventory only for paths the lock records; CLAUDE.md, settings, CI and steering are still inventoried as today) and accept the author's restatement of AC-2.3 ("no framework file is missing or differs") made for DL-002.
+**Driver:** paths the lock does not record would otherwise drop out of the update; AC-2.3 as written contradicted DL-002's left-to-merge paths.
+**Alternatives considered:** none
+**Evidence:** requirements.md § Requirement 2 AC-2.3, § Requirement 9 AC-9.1; design.md § D14.
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
