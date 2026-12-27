@@ -164,7 +164,7 @@ PathCase = Tuple[bool, str, bool]
 
 # --- The control file of `test_crlf_not_named` ----------------------------------------------------------------------
 CONTROL_TARGET = "scripts/control.py"
-CONTROL_SOURCE = "src/payload/scripts/control.py"
+CONTROL_SOURCE = f"{fx.SCRIPTS_SOURCE_PREFIX}control.py"
 CONTROL_RECORDED = b"CONTROL = 'recorded'\n"
 CONTROL_ON_DISK = b"CONTROL = 'edited'\n"
 

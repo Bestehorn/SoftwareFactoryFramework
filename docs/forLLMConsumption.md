@@ -45,6 +45,14 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   update run: it applies the release in its own session and hands a run it cannot finish to the operator with `fail`.
   Installed here since v2026.12.26 (the accessor, the check and the steps under `scripts/`): `config/framework.json`
   records `update.source_url`, this repository's own origin, and leaves `update.mode` at its default, `ask`.
+- `src/payload/scripts/framework_install.py` — the installer engine (issue #168), backed by the package
+  `framework_installer/`: `install [--plan-only]`, `plan --release <tag>`, `apply --release <tag>` (on a
+  `framework-update-*` branch with a clean tree), `verify [--offline]` and `status`. It reads a release only from a bare
+  cache in the git common directory, takes the file set from the release's own `framework_installer/layout.json`, and
+  records the installation in `config/framework-lock.json` plus `config/framework-lock.sha256` (never in
+  `config/toolchain.json`). Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
+  `verify --offline` as the `framework-verify` check of the `lint` group; the `e2e` job of `ci.yml` runs
+  `test/e2e/e2e_installer.py` on Ubuntu and Windows. Design: `.claude/specs/issue-168-installer-engine/design.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:
@@ -156,6 +164,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `python scripts/run_tests.py --workers 1 test/forge_gitlab`. Token in `credentials/gitlab-sff-testing-pat.txt`
   (setup: `docs/forge-suite.md`). In CI the `forge-gitlab` job runs beside `verify` and `forge` with the secret
   `SFF_GITLAB_TEST_TOKEN`; `report` fails unless it succeeded. <!-- pragma: allowlist secret -->
+- The end-to-end suite `test/e2e/`: modules `e2e_*.py`, collected only by `test/e2e/pytest.ini`, run by
+  `python scripts/run_checks.py --group e2e` (local temporary repositories, no forge, no token). In CI the `e2e` job
+  runs it on `ubuntu-latest` and `windows-latest`; `report` fails unless it succeeded.
 
 ## Common commands
 - `python scripts/run_tests.py <paths>` — affected tests; no paths = all three suites (pyproject `testpaths`).

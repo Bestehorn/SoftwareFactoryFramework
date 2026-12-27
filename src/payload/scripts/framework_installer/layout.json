@@ -1,0 +1,213 @@
+{
+  "format": 1,
+  "rewrites": {
+    "kiro": [
+      [
+        ".claude/rules/",
+        ".kiro/steering/"
+      ],
+      [
+        ".claude/hooks/",
+        ".kiro/hooks-bin/"
+      ],
+      [
+        ".claude/",
+        ".kiro/"
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "source": "clients/claude/agents/",
+      "target": ".claude/agents/",
+      "tree": "claude"
+    },
+    {
+      "source": "clients/claude/commands/",
+      "target": ".claude/commands/",
+      "tree": "claude"
+    },
+    {
+      "source": "clients/claude/docs/",
+      "target": ".claude/docs/",
+      "tree": "claude"
+    },
+    {
+      "source": "clients/claude/rules/",
+      "target": ".claude/rules/",
+      "tree": "claude"
+    },
+    {
+      "source": "clients/common/docs/",
+      "target": ".claude/docs/",
+      "tree": "claude"
+    },
+    {
+      "source": "clients/common/phases/",
+      "target": ".claude/specs/_workflow/phases/",
+      "tree": "claude"
+    },
+    {
+      "source": "src/hooks/",
+      "target": ".claude/hooks/",
+      "tree": "claude",
+      "exclude": [
+        "ruff.toml"
+      ]
+    },
+    {
+      "source": "clients/kiro/agents/",
+      "target": ".kiro/agents/",
+      "tree": "kiro"
+    },
+    {
+      "source": "clients/kiro/prompts/",
+      "target": ".kiro/prompts/",
+      "tree": "kiro"
+    },
+    {
+      "source": "src/hooks/",
+      "target": ".kiro/hooks-bin/",
+      "tree": "kiro",
+      "exclude": [
+        "ruff.toml",
+        "MIGRATION.md"
+      ]
+    },
+    {
+      "source": "clients/common/phases/",
+      "target": ".kiro/specs/_workflow/phases/",
+      "tree": "kiro",
+      "rewrite": "kiro"
+    },
+    {
+      "source": "clients/common/docs/",
+      "target": ".kiro/docs/",
+      "tree": "kiro",
+      "rewrite": "kiro"
+    },
+    {
+      "source": "src/payload/scripts/run_tests.py",
+      "target": "scripts/run_tests.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/suite_semaphore.py",
+      "target": "scripts/suite_semaphore.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/run_checks.py",
+      "target": "scripts/run_checks.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/ci_outage_mode.py",
+      "target": "scripts/ci_outage_mode.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/framework_settings.py",
+      "target": "scripts/framework_settings.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/framework_update_check.py",
+      "target": "scripts/framework_update_check.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/framework_update_issue.py",
+      "target": "scripts/framework_update_issue.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/reap_agent_temp.py",
+      "target": "scripts/reap_agent_temp.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/memory_compile.py",
+      "target": "scripts/memory_compile.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/framework_install.py",
+      "target": "scripts/framework_install.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/framework_installer/",
+      "target": "scripts/framework_installer/",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/test/test_reap_agent_temp.py",
+      "target": "test/test_reap_agent_temp.py",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/test/test_instruction_corpus_budget.py",
+      "target": "test/test_instruction_corpus_budget.py",
+      "tree": "shared"
+    },
+    {
+      "source": "templates/githooks/",
+      "target": ".githooks/",
+      "tree": "shared",
+      "executable": true
+    },
+    {
+      "source": "templates/setup-hooks.sh.template",
+      "target": "scripts/setup-hooks.sh",
+      "tree": "shared"
+    },
+    {
+      "source": "templates/docs/codebuild-ci-backup-mechanism.md",
+      "target": "docs/codebuild-ci-backup-mechanism.md",
+      "tree": "shared"
+    },
+    {
+      "source": "src/payload/scripts/github_wrapper.py",
+      "target": "scripts/github_wrapper.py",
+      "tree": "shared",
+      "group": "github"
+    },
+    {
+      "source": "src/payload/scripts/github_api/",
+      "target": "scripts/github_api/",
+      "tree": "shared",
+      "group": "github"
+    },
+    {
+      "source": "src/payload/scripts/gitlab_wrapper.py",
+      "target": "scripts/gitlab_wrapper.py",
+      "tree": "shared",
+      "group": "gitlab"
+    },
+    {
+      "source": "src/payload/scripts/gitlab_api/",
+      "target": "scripts/gitlab_api/",
+      "tree": "shared",
+      "group": "gitlab"
+    },
+    {
+      "source": "src/payload/scripts/merge_steward.py",
+      "target": "scripts/merge_steward.py",
+      "tree": "shared",
+      "group": "steward"
+    },
+    {
+      "source": "src/payload/test/test_merge_steward.py",
+      "target": "test/test_merge_steward.py",
+      "tree": "shared",
+      "group": "steward"
+    },
+    {
+      "source": "src/payload/test/test_wrapper_delivery.py",
+      "target": "test/test_wrapper_delivery.py",
+      "tree": "shared",
+      "group": "steward"
+    }
+  ]
+}

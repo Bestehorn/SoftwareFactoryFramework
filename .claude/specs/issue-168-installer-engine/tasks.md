@@ -202,7 +202,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   a fetch from an existing directory, whose name holds a space, that is not a git repository) and
   `test_refusals_change_nothing`. — Files: src/payload/test/test_framework_installer_commands.py — Validates: AC-4.1,
   AC-4.3, AC-4.4, AC-4.7, AC-4.8, AC-5.1, AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-10.1, AC-10.3, UB-3
-- [ ] 6.2 TEST: `test/test_framework_install_layout.py::test_layout_matches_setup_prompts` parses the shipped
+- [x] 6.2 TEST: `test/test_framework_install_layout.py::test_layout_matches_setup_prompts` parses the shipped
   `layout.json` and checks the five points of § Testing Strategy "Shipped layout": the `claude` rows against
   `LAYOUT`'s `.claude/` rows, `ruff.toml` excluded; the `kiro` rows against the glossary's Kiro layout; the `kiro`
   rewrite against setup-kiro `### 8A.1`'s `sed` program; the `shared` rows against D6's, with D6's `group` and
@@ -214,7 +214,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   before the first write (D4). — Files: src/payload/scripts/framework_installer/commands.py,
   src/payload/scripts/framework_installer/cli.py — Validates: AC-4.1, AC-4.3, AC-4.4, AC-4.7, AC-4.8, AC-5.1,
   AC-5.2, AC-5.3, AC-5.4, AC-5.5, AC-10.1, AC-10.3, UB-3
-- [ ] 6.4 IMPL: (for 6.2) `layout.json` with `format`, the `kiro` rewrite and D6's rows. — Files:
+- [x] 6.4 IMPL: (for 6.2) `layout.json` with `format`, the `kiro` rewrite and D6's rows. — Files:
   src/payload/scripts/framework_installer/layout.json — Validates: AC-1.1
 
 ## Final

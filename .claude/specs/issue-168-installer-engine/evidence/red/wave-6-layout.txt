@@ -1,0 +1,24 @@
+# tasks: 6.2
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________________ test_layout_matches_setup_prompts ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_install_layout.py:420: in test_layout_matches_setup_prompts
+    assert LAYOUT_FILE.is_file(), LAYOUT_MISSING
+E   AssertionError: src/payload/scripts/framework_installer/layout.json is not a file: the shipped layout.json is not written yet (issue #168, task 6.4)
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-168/src/payload/scripts/framework_installer/layout.json').is_file
+=========================== short test summary info ===========================
+FAILED test/test_framework_install_layout.py::test_layout_matches_setup_prompts
+============================= 1 failed in 19.35s ==============================
+exit=1
