@@ -32,7 +32,7 @@ The answer that started this spec (verbatim, #99 comment 8123716714, 2026-12-27)
 
 ## Wave 1 — foundation: errors, settings, the accounts loader, the layout, the boundaries
 
-- [ ] T1.1 TEST — `test/cdk/conftest.py`: the root on `sys.path` (D0.10) and Testing Strategy's session fixture, which
+- [x] T1.1 TEST — `test/cdk/conftest.py`: the root on `sys.path` (D0.10) and Testing Strategy's session fixture, which
   imports `cdk.app` inside its body (wave 2 uses it); `test/cdk/test_accounts.py`: Correctness Properties AC-1.1 to
   AC-1.4, AC-1.3 as a property (files via `tmp_path_factory`). Stubs: `cdk/__init__.py`; `cdk/errors.py`
   (`RunnerAppError`, `AccountsFileError`, no `details`); `cdk/accounts.py` (`AccountEntry`, `ACCOUNTS_FILE`,
@@ -43,20 +43,20 @@ The answer that started this spec (verbatim, #99 comment 8123716714, 2026-12-27)
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_accounts.py test/test_layout.py
   ```
-- [ ] T1.2 TEST — `test/cdk/test_boundaries.py`: UB-1's `ast` walk over `src/hooks/` and `src/payload/`, UB-2's
+- [x] T1.2 TEST — `test/cdk/test_boundaries.py`: UB-1's `ast` walk over `src/hooks/` and `src/payload/`, UB-2's
   `runs-on:` values of `ci.yml`; the unchanged `test/test_toolchain_integrity.py` beside it (UB-5). Guards: they pass
   when written. Files: `test/cdk/test_boundaries.py`. Validates: UB-1, UB-2, UB-5. Depends: none. Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
   ```
-- [ ] T1.3 IMPL — `cdk/errors.py` (D1's hierarchy, `details=None`); `cdk/settings.py` (every name, value and helper
+- [x] T1.3 IMPL — `cdk/errors.py` (D1's hierarchy, `details=None`); `cdk/settings.py` (every name, value and helper
   of D1's row, D2's patterns among them); `cdk/accounts.py` (D2). `cdk/__init__.py` stays as stubbed.
   Files: `cdk/errors.py`, `cdk/settings.py`, `cdk/accounts.py`. Validates: AC-1.1 to AC-1.4. Depends: T1.1.
   Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_accounts.py
   ```
-- [ ] T1.4 IMPL — D10's `test/test_layout.py` change (`allowed`, the message) and `.claude/rules/file-organization.md`
+- [x] T1.4 IMPL — D10's `test/test_layout.py` change (`allowed`, the message) and `.claude/rules/file-organization.md`
   rule 2 line (`config/toolchain.json` does not list the rule).
   Files: `test/test_layout.py`, `.claude/rules/file-organization.md`. Validates: AC-8.3. Depends: T1.1.
   Done-when: passes:
@@ -68,14 +68,14 @@ The answer that started this spec (verbatim, #99 comment 8123716714, 2026-12-27)
 
 The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and the venv's aws-cdk-lib.
 
-- [ ] T2.1 TEST — `test/cdk/test_app.py`: Correctness Properties AC-2.1 to AC-2.4 and AC-8.2. Stub `cdk/app.py`:
+- [x] T2.1 TEST — `test/cdk/test_app.py`: Correctness Properties AC-2.1 to AC-2.4 and AC-8.2. Stub `cdk/app.py`:
   `read_token_versions` returning `{}`, `build_app` returning its `app` (else a new `App()`) with no stack, `main` doing
   nothing. Files: `test/cdk/test_app.py`, stub `cdk/app.py`. Validates: AC-2.1, AC-2.2, AC-2.3, AC-2.4, AC-8.2. Depends:
   T1.1, T1.3. Done-when: red on assertions:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_app.py
   ```
-- [ ] T2.2 TEST — `test/cdk/test_token_stack.py` (AC-3.1, UB-4) and `test/cdk/test_runner_stack.py` (AC-4.1 to
+- [x] T2.2 TEST — `test/cdk/test_token_stack.py` (AC-3.1, UB-4) and `test/cdk/test_runner_stack.py` (AC-4.1 to
   AC-4.8, UB-4) over the fixture's `Template`s, every oracle a literal (Testing Strategy "Oracles"); in CI their
   `aws_cdk` and `constructs` imports are AC-8.1's check.
   Files: `test/cdk/test_token_stack.py`, `test/cdk/test_runner_stack.py`.
@@ -84,7 +84,7 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_token_stack.py test/cdk/test_runner_stack.py
   ```
-- [ ] T2.3 TEST — `test/cdk/test_token_store.py`: Correctness Properties AC-5.1 (the examples, the property with files
+- [x] T2.3 TEST — `test/cdk/test_token_store.py`: Correctness Properties AC-5.1 (the examples, the property with files
   via `tmp_path_factory`, and `find_token_file` over a `git init` repository and a `git worktree add` worktree under
   `tmp_path`), AC-5.2, AC-5.3, AC-5.4's `store_token` checks under `pytest.raises`, AC-8.6's template line. Stub
   `cdk/token_store.py`: D6's names, `find_token_file` returning `Path()`, `read_token` and `store_token` returning `""`.
@@ -93,34 +93,34 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_token_store.py
   ```
-- [ ] T2.4 TEST — `test/cdk/test_verify.py`: Correctness Properties AC-7.1 to AC-7.3 over a fake session. Stub
+- [x] T2.4 TEST — `test/cdk/test_verify.py`: Correctness Properties AC-7.1 to AC-7.3 over a fake session. Stub
   `cdk/verify.py`: `verify_entry` returning `None`.
   Files: `test/cdk/test_verify.py`, stub `cdk/verify.py`. Validates: AC-7.1, AC-7.2, AC-7.3. Depends: T1.1, T1.3.
   Done-when: red on assertions:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_verify.py
   ```
-- [ ] T2.5 IMPL — `cdk/token_stack.py` (D4), `cdk/runner_stack.py` (D5), `cdk/app.py` (D3).
+- [x] T2.5 IMPL — `cdk/token_stack.py` (D4), `cdk/runner_stack.py` (D5), `cdk/app.py` (D3).
   Files: those three. Validates: AC-2.1 to AC-2.4, AC-3.1, AC-4.1 to AC-4.8, UB-4. Depends: T2.1, T2.2.
   Done-when: in the wave's green run (T2.6 writes `cdk.json`), passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_app.py test/cdk/test_token_stack.py test/cdk/test_runner_stack.py
   ```
-- [ ] T2.6 IMPL — `cdk.json` (D1); `pyproject.toml`: D10's `cdk` extra and `dev`'s
+- [x] T2.6 IMPL — `cdk.json` (D1); `pyproject.toml`: D10's `cdk` extra and `dev`'s
   `"software-factory-framework[cdk]"`, then the install below.
   Files: `cdk.json`, `pyproject.toml`. Validates: AC-8.1, AC-8.2. Depends: T2.1, T2.2.
   Done-when: the install exits 0, and in the wave's green run `test/cdk/test_app.py` passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" -m pip install -e ".[dev]"
   ```
-- [ ] T2.7 IMPL — `cdk/token_store.py` (D6); `credentials/codebuild-github-token.txt.template` holding
+- [x] T2.7 IMPL — `cdk/token_store.py` (D6); `credentials/codebuild-github-token.txt.template` holding
   `TOKEN_PLACEHOLDER` as its one line, written by a small Python script that creates that one file; it never lists the
   directory or opens another file in it. Files: `cdk/token_store.py`, `credentials/codebuild-github-token.txt.template`.
   Validates: AC-5.1 to AC-5.4, AC-8.6. Depends: T2.3. Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_token_store.py
   ```
-- [ ] T2.8 IMPL — `cdk/verify.py` (D8).
+- [x] T2.8 IMPL — `cdk/verify.py` (D8).
   Files: `cdk/verify.py`. Validates: AC-7.1, AC-7.2, AC-7.3. Depends: T2.4.
   Done-when: passes:
   ```

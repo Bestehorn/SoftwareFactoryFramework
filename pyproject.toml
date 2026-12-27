@@ -24,6 +24,14 @@ dev = [
     "bandit[toml]",
     "detect-secrets",   # backs the pre-commit secret scan
     "pre-commit",
+    "software-factory-framework[cdk]",  # so CI's install of .[dev] synthesizes the stacks of test/cdk/
+]
+# This repository's own AWS infrastructure (cdk/, docs/aws-runner.md); not shipped. aws-cdk-lib requires Python 3.10
+# or later, so each package is marked for it.
+cdk = [
+    "aws-cdk-lib>=2.279.0,<3; python_version >= '3.10'",
+    "constructs>=10.5.0,<11; python_version >= '3.10'",
+    "boto3>=1.35; python_version >= '3.10'",
 ]
 
 # Nothing here is imported as an installed package: the shipped Python is COPIED into projects (src/hooks/,

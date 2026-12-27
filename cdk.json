@@ -1,0 +1,5 @@
+{
+  "app": "python -m cdk.app",
+  "output": "tmp/cdk.out",
+  "versionReporting": false
+}

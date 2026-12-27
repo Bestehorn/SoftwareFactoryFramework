@@ -1,20 +1,21 @@
 """The CDK app's errors (issue #99, design.md D1).
 
 Every error the app, the token store, the verifier and the deploy command raise is a ``RunnerAppError``: its message
-is the text a refusal or a failed step is logged with, and its ``details`` the same facts as a mapping (D2, D6, D8).
+is the text a refusal or a failed step is logged with, and its ``details`` the same facts: a mapping (D2, D6), or the
+verifier's list of mismatches (D8).
 Neither ever holds the GitHub token or a stored secret value (AC-5.4).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any, Optional
+from collections.abc import Mapping, Sequence
+from typing import Any, Optional, Union
 
 
 class RunnerAppError(Exception):
     """The base of every error the CDK app raises: a message and, optionally, its facts as ``details``."""
 
-    def __init__(self, message: str, details: Optional[Mapping[str, Any]] = None) -> None:
+    def __init__(self, message: str, details: Optional[Union[Mapping[str, Any], Sequence[str]]] = None) -> None:
         super().__init__(message)
         self.details = details
 
