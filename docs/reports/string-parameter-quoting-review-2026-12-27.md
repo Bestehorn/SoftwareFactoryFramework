@@ -348,7 +348,12 @@ turned up; R4 to R10 follow from them or are local.
 
 ## Routing
 
-Per `issue-filing-discipline.md`. Nothing has been filed or changed yet; this is the proposal.
+Per `issue-filing-discipline.md`. On 2026-12-27 the operator chose to file the issues only ("File the issues only"). The
+two issue rows are filed; the direct fixes and the ledger rows are not done.
+
+- #187, *Let free text holding quotes reach both forge wrappers intact from any shell*: the DESIGN-OPTIONS row.
+- #188, *Make the filing gate judge the create call's body, not the command text*: the false-block row. Its intake run
+  hit the false block itself, when the gate refused `memory_compile.py search create-issue`.
 
 | Route | Findings | Why |
 |---|---|---|
