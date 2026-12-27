@@ -80,3 +80,12 @@
 **Evidence:** src/payload/test/test_framework_installer_release.py module docstring; design.md D10.
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md, src/payload/scripts/framework_installer/release.py
+
+## DL-010 — 2026-12-27T20:28:10Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Map engine errors to D10 per verb: `NoLockError` 21 for verify/status and 22 for install/plan/apply; `RefusedError` and `ReleaseError` 22 for install/plan/apply; every other `InstallerError` (corrupt lock, `GitCallError`, `WriteError`) 1; for verify any non-no-lock error 1, drift 20; a write failure after the first write re-raised as `WriteError(details=written)`.
+**Driver:** D10 fixes the statuses and their verbs but not the exception classes; AC-10.2 (corrupt lock → 1); DL-009 (one class for release defects).
+**Alternatives considered:** `ReleaseError` → 1 for install (a defective release would then look like an engine failure, not a refusal).
+**Evidence:** design.md D10; src/payload/test/test_framework_installer_commands.py module docstring; lock.py `read_lock` docstring.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md, src/payload/scripts/framework_installer/cli.py, src/payload/scripts/framework_installer/commands.py

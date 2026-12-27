@@ -165,7 +165,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Wave 5 — install, verify, status and the command line
 
-- [ ] 5.1 TEST: `test_framework_installer_commands.py`, through `cli.main(argv=...)` in-process and the entry script
+- [x] 5.1 TEST: `test_framework_installer_commands.py`, through `cli.main(argv=...)` in-process and the entry script
   as a child, each test with the oracle § Correctness Properties gives its criterion:
   `test_install_writes_each_tree_mix`, `test_install_writes_only_present_trees`,
   `test_install_writes_one_marker_per_tree`, `test_install_plan_only_writes_nothing`,
@@ -177,11 +177,11 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   `test/test_toolchain_integrity.py` and `test/test_gate_toolchain_paths.py`, unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-1.4, AC-1.5,
   AC-1.6, AC-1.7, AC-2.3, AC-6.2, AC-6.4, AC-6.5, AC-7.1, AC-7.2, AC-7.3, AC-10.2, UB-2, UB-4
-- [ ] 5.2 TEST: `test_framework_installer_git.py::test_redirecting_variables_ignored`: with `GIT_DIR` and
+- [x] 5.2 TEST: `test_framework_installer_git.py::test_redirecting_variables_ignored`: with `GIT_DIR` and
   `GIT_WORK_TREE` set to a decoy repository (`monkeypatch.setenv`), `install` reads the fixture and writes the
   project, the decoy is unchanged and every argv carries the prefix. — Files:
   src/payload/test/test_framework_installer_git.py — Validates: AC-3.4
-- [ ] 5.3 IMPL: (for 5.1, 5.2) `commands.py`: `Command`, `InstallCommand`, `VerifyCommand`, `StatusCommand` (the
+- [x] 5.3 IMPL: (for 5.1, 5.2) `commands.py`: `Command`, `InstallCommand`, `VerifyCommand`, `StatusCommand` (the
   source per D8 "Source": `--source`, else `update.source_url` through `read_settings`, else "no framework source";
   D8 "Order"; `install` per § Data flow, with `--plan-only`'s `write`/`overwrite` lines, `--group` and the lock JSON
   written last; `verify` and `status` per § Data flow). `cli.py`: the `EXIT_*` constants of D10, `build_parser`,

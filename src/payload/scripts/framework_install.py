@@ -1,0 +1,40 @@
+"""framework_install.py - the framework's installer engine: install a release into a project and check it (issue #168).
+
+Installed from ``src/payload/scripts/framework_install.py`` to ``scripts/framework_install.py``, beside its package
+``framework_installer/`` and the scripts ``framework_settings.py``, ``framework_update_check.py`` and
+``suite_semaphore.py``, which the package imports from this directory. Standard library only, Python 3.9+.
+
+USAGE (from the project root)
+  python scripts/framework_install.py install --release TAG [--source SOURCE] [--group NAME]... [--plan-only]
+      installs the release TAG into a project that holds no lock: the shared files, the layout of each present client
+      tree (.claude/, .kiro/), the chosen groups' files, one marker per present tree and the lock
+      (config/framework-lock.json with config/framework-lock.sha256); --plan-only prints each path it would write
+  python scripts/framework_install.py verify [--offline] [--source SOURCE]
+      checks every framework file the lock records against its digest; without --offline it also checks the lock
+      against its release, read from the bare cache in the clone's git common directory
+  python scripts/framework_install.py status
+      prints the installed release tag and every install path the lock records
+  SOURCE is the framework repository, a URL or a directory; without --source it is update.source_url. The engine
+  never prints or logs it.
+
+Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install).
+Results go to standard output, reasons to standard error.
+"""
+
+from __future__ import annotations
+
+import logging
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    # Run as `python scripts/framework_install.py`, the interpreter already put this directory first; loaded by path
+    # (`importlib.util.spec_from_file_location`), it did not. Either way the package beside the script imports, as
+    # framework_update_check.py imports the settings accessor.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from framework_installer.cli import main
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    sys.exit(main())

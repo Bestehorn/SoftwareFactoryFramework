@@ -26,7 +26,8 @@ and ``status`` (D10). Every other refusal raises one plain ``InstallerError`` th
 
 ``render_lock`` refuses a ``Lock`` that breaks the last three rules, so the engine never writes a lock it would refuse
 to read. Both files are read with each CR LF as LF (D11), so a CR LF checkout of them reads as the files the engine
-wrote.
+wrote. ``read_lock_listing`` reads the lock JSON alone, for ``status`` (AC-7.2): the tag and the sorted install paths,
+judged by the same rules for that file.
 
 Standard library only, and pure (design § Components): no process and no git runner; it reads the two files only.
 """
@@ -36,7 +37,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Collection, Dict, List, Mapping, Sequence
+from typing import Any, Collection, Dict, List, Mapping, Sequence, Tuple
 
 from framework_installer.checksums import normalised, parse_checksums, render_checksums
 from framework_installer.errors import InstallerError, NoLockError, RefusedError
@@ -63,6 +64,7 @@ INSTALL_PATH_WHAT = f"{FIELD_FILES} install path"
 SOURCE_PATH_WHAT = f"{FIELD_FILES} source path"
 READ_WHERE = f"the lock {LOCK_PATH}"
 RENDER_WHERE = "the lock to write"
+MESSAGE_NO_LOCK = f"the project holds no lock: {LOCK_PATH} does not exist"
 
 
 # --- The lock -------------------------------------------------------------------------------------------------------
@@ -212,22 +214,38 @@ def _files(*, document: Mapping[str, Any], problems: List[str]) -> Dict[str, str
     return {}
 
 
+def _lock_document(*, root: Path) -> Dict[str, Any]:
+    """The JSON object `root / LOCK_PATH` holds, its `format` checked; without the file it raises `NoLockError`."""
+    data = _read(root=root, relative=LOCK_PATH, when_absent=NoLockError(message=MESSAGE_NO_LOCK))
+    document = _document(data=data)
+    _check_format(document=document)
+    return document
+
+
+def read_lock_listing(*, root: Path) -> Tuple[str, List[str]]:
+    """The release tag and the sorted install paths of `root`'s lock JSON, judged as `read_lock` judges that file,
+    without opening the checksum file (`status`, AC-7.2). Without the lock JSON it raises `NoLockError`; a lock JSON
+    `read_lock` would refuse for its own content raises `InstallerError` listing every problem."""
+    document = _lock_document(root=root)
+    problems: List[str] = []
+    release_tag = _text(document=document, name=FIELD_RELEASE_TAG, problems=problems)
+    paths = sorted(_files(document=document, problems=problems))
+    for path in paths:
+        problems.extend(_path_problems(text=path, what=INSTALL_PATH_WHAT))
+    _raise_if_any(problems=problems, where=READ_WHERE)
+    return release_tag, paths
+
+
 def read_lock(*, root: Path) -> Lock:
     """The `Lock` that `root / LOCK_PATH` and `root / CHECKSUM_PATH` hold. Without the lock JSON it raises
     `NoLockError` (D10); every other refusal of § Lock and checksum file raises one `InstallerError` listing every
     problem."""
-    lock_data = _read(
-        root=root,
-        relative=LOCK_PATH,
-        when_absent=NoLockError(message=f"the project holds no lock: {LOCK_PATH} does not exist"),
-    )
+    document = _lock_document(root=root)
     checksum_data = _read(
         root=root,
         relative=CHECKSUM_PATH,
         when_absent=InstallerError(message=f"{READ_WHERE}: its checksum file {CHECKSUM_PATH} does not exist"),
     )
-    document = _document(data=lock_data)
-    _check_format(document=document)
     problems: List[str] = []
     release_tag = _text(document=document, name=FIELD_RELEASE_TAG, problems=problems)
     groups = _names(document=document, name=FIELD_GROUPS, problems=problems)

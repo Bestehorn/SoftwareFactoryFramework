@@ -1,5 +1,5 @@
-"""Tests of the installer engine's git runner, ``framework_installer.git`` (issue #168, ``tasks.md`` task 1.1; AC-3.1,
-AC-3.4; design D9 and § Git calls).
+"""Tests of the installer engine's git runner, ``framework_installer.git`` (issue #168, ``tasks.md`` tasks 1.1 and 5.2;
+AC-3.1, AC-3.4; design D9 and § Git calls).
 
 Loading: the shared ``framework_installer_fixtures.py`` is loaded by path at import, as the wrapper suites load
 ``github_wrapper_fixtures.py``. The engine is loaded by ``load_installer(monkeypatch=...)`` in each test's own body,
@@ -17,6 +17,11 @@ What the tests read of ``framework_installer.git`` (design § Components names t
 * ``CacheGit(*, root, cache)``: ``read_blobs(*, tag, paths)``, the contents of ``refs/tags/<tag>:<path>`` for each path,
   by position, None for a path the tag does not hold.
 
+What ``test_redirecting_variables_ignored`` reads of ``framework_installer.cli`` (``tasks.md`` task 5.3): ``main(*,
+argv)``, run in-process from the project root, returning the exit status (design D10: 0 for success). Its argv is
+``install --release <tag> --source <framework>`` (design § Operability "Running it"); the trees are the project's
+present ``.claude``/``.kiro`` directories, and no ``--group`` is given.
+
 Rows:
 
 * ``test_parse_batch_by_position`` (AC-3.1, D9): Hypothesis over name lists whose names hold spaces and whose answers
@@ -32,6 +37,14 @@ Rows:
   batch names. The cache read names its ``--git-dir``, and ``status`` turns the file-system monitor and the optional
   locks off. The project's ``origin`` never appears, and no path under a ``credentials`` directory is opened, though
   the project holds one.
+* ``test_redirecting_variables_ignored`` (AC-3.4, task 5.2): ``GIT_DIR`` and ``GIT_WORK_TREE``, two of the variables
+  ``framework_settings.isolated_git_env()`` removes, are set to a decoy repository in this process for the one test
+  (``monkeypatch.setenv``). ``install`` of the older release into a Claude project then exits 0, having asked the
+  project's top level and common directory, fetched and read the batch. It writes the fixture's shared and Claude files
+  with their installed content and the lock, and makes the cache in the project's git directory. The decoy, its
+  ``.git/`` included with nothing set aside, is unchanged. Every git process starts with § Git calls' prefix, runs in
+  the project root with the child mapping of ``listing_env()``, holds neither variable and never names the project's
+  ``origin``.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_git.py`` (needs git on PATH; no network).
 """
@@ -42,7 +55,7 @@ import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import hypothesis
 import pytest
@@ -131,7 +144,7 @@ MALFORMED_OUTPUTS: Tuple[Tuple[str, bytes], ...] = (
 
 # --- The real-git rows ----------------------------------------------------------------------------------------------
 #: A path the older release does not hold; its name holds a space.
-ABSENT_RULE_SOURCE = "clients/claude/rules/no such rule.md"
+ABSENT_RULE_SOURCE = f"{fx.RULES_PREFIX}no such rule.md"
 READ_PATHS = (fx.HOUSE_RULES_SOURCE, fx.TOOL_SOURCE, ABSENT_RULE_SOURCE)
 READ_ANSWERS: List[Optional[bytes]] = [fx.HOUSE_RULES, fx.TOOL_OLDER, None]
 BATCH_OPTION = "--batch"
@@ -154,6 +167,33 @@ ASKPASS_VARIABLES = ("GIT_ASKPASS", "SSH_ASKPASS")
 ASKPASS_PROGRAM = "an-askpass-that-must-not-run"
 TERMINAL_PROMPT_VARIABLE = "GIT_TERMINAL_PROMPT"
 TERMINAL_PROMPT_ON = "1"
+
+# --- `install` under git-redirecting variables (AC-3.4, task 5.2) ---------------------------------------------------
+CLI_MODULE = "cli"
+NAME_MAIN = "main"
+#: Design D10: the exit status of a successful verb.
+EXIT_SUCCESS = 0
+INSTALL_VERB = "install"
+RELEASE_OPTION = "--release"
+SOURCE_OPTION = "--source"
+DECOY_NAME = "decoy"
+GIT_DIR_VARIABLE = "GIT_DIR"
+GIT_WORK_TREE_VARIABLE = "GIT_WORK_TREE"
+#: Two of `framework_settings.GIT_LOCAL_ENV`, the variables `isolated_git_env()` removes: each would point a git call
+#: of the engine at the decoy.
+REDIRECTING_VARIABLES = (GIT_DIR_VARIABLE, GIT_WORK_TREE_VARIABLE)
+#: Design D1: the lock JSON, which `install` writes last.
+LOCK_PATH = "config/framework-lock.json"
+#: What an `install` into a Claude project with no `--group` writes: the shared rows and the `claude` rows.
+INSTALL_PARTS = (fx.TREE_SHARED, fx.TREE_CLAUDE)
+#: The calls of `install` a redirecting variable would point at the decoy: the project's top level and its common
+#: directory, where the cache lives, then the fetch into the cache and the batch read (§ Git calls "Calls", D8).
+INSTALL_CALLS: Tuple[Tuple[str, str], ...] = (
+    ("rev-parse", "--show-toplevel"),
+    ("rev-parse", "--git-common-dir"),
+    ("fetch", "--no-tags"),
+    (fx.CAT_FILE, BATCH_OPTION),
+)
 
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
@@ -288,12 +328,12 @@ def test_names_only_on_stdin(tmp_path: Path) -> None:
 # --- AC-3.4: every git call is isolated -----------------------------------------------------------------------------
 
 
-def missing_calls(*, record: Any) -> List[Tuple[str, str]]:
-    """The calls of `EXPECTED_CALLS` that no recorded git process made."""
+def missing_calls(*, record: Any, expected: Sequence[Tuple[str, str]] = EXPECTED_CALLS) -> List[Tuple[str, str]]:
+    """The calls of `expected` (`EXPECTED_CALLS` unless given) that no recorded git process made."""
     made = [call.git for call in record.git_processes() if call.git is not None]
     return [
         (command, argument)
-        for command, argument in EXPECTED_CALLS
+        for command, argument in expected
         if not any(call.command == command and argument in call.arguments for call in made)
     ]
 
@@ -359,3 +399,72 @@ def test_every_call_is_isolated(tmp_path: Path) -> None:
     assert branch == TRUNK, branch
     assert status == CLEAN_STATUS, status
     assert list(answers) == [fx.TOOL_OLDER], answers
+
+
+# --- AC-3.4: a git-redirecting variable changes no call -------------------------------------------------------------
+
+
+def nothing_excluded(*, key: str) -> bool:
+    """`fx.collect`'s exclusion for a whole snapshot: it keeps every path, `.git/` and all of it included."""
+    return False
+
+
+def whole_snapshot(*, root: Path) -> Dict[str, Optional[bytes]]:
+    """Each path under `root`, `.git/` included with nothing set aside: a cache made in the decoy's git directory
+    changes it, which `snapshot_with_git` would not show."""
+    return fx.collect(root=root, excluded=nothing_excluded)
+
+
+def install_argv(*, source: str) -> List[str]:
+    """`install` of the older release from `source` (design § Operability "Running it"): the trees are the project's
+    present ones, and no group is chosen."""
+    return [INSTALL_VERB, RELEASE_OPTION, fx.OLDER_TAG, SOURCE_OPTION, source]
+
+
+def files_at(*, root: Path, paths: Sequence[str]) -> Dict[str, Optional[bytes]]:
+    """Each of `paths` mapped to the bytes of its file under `root`, None where no file is."""
+    return {path: (root / path).read_bytes() if (root / path).is_file() else None for path in paths}
+
+
+def redirected_children(*, record: Any) -> List[List[str]]:
+    """Every recorded git process given a redirecting variable: its child mapping holds one, or it has no mapping and
+    so inherits this process's environment, which holds both."""
+    redirected: List[List[str]] = []
+    for call in record.git_processes():
+        env = call.kwargs.get(fx.KWARG_ENV)
+        names = {str(name).upper() for name in env} if isinstance(env, Mapping) else None
+        if names is None or any(variable in names for variable in REDIRECTING_VARIABLES):
+            redirected.append(call.argv)
+    return redirected
+
+
+def test_redirecting_variables_ignored(tmp_path: Path) -> None:
+    """AC-3.4: with `GIT_DIR` and `GIT_WORK_TREE` naming a decoy repository in the engine's own environment, `install`
+    reads the fixture framework and writes the project, the decoy is unchanged, and every git process carries § Git
+    calls' prefix and a child mapping without either variable."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    decoy = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,), name=DECOY_NAME)
+    decoy_before = whole_snapshot(root=decoy.root)
+    expected = fx.installed_files(tag=fx.OLDER_TAG, parts=INSTALL_PARTS)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN,))
+        check = installer.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        patch.setenv(name=GIT_DIR_VARIABLE, value=str(decoy.root / fx.GIT_DIR_NAME))
+        patch.setenv(name=GIT_WORK_TREE_VARIABLE, value=str(decoy.root))
+        patch.chdir(path=project.root)
+        expected_env = check.listing_env()
+        with fx.recording_processes() as record:
+            exit_status = cli.main(argv=install_argv(source=framework.url))
+    calls = [call.argv for call in record.git_processes()]
+    assert exit_status == EXIT_SUCCESS, f"install exited {exit_status} with {REDIRECTING_VARIABLES} on a decoy: {calls}"
+    assert missing_calls(record=record, expected=INSTALL_CALLS) == [], f"install did not make these calls: {calls}"
+    assert fx.isolation_failures(record=record, root=project.root, env=expected_env) == []
+    assert redirected_children(record=record) == [], f"a git process got {REDIRECTING_VARIABLES} (AC-3.4)"
+    assert origin_uses(record=record, origin=project.origin) == [], "a git call names the project's remote (AC-3.4)"
+    assert files_at(root=project.root, paths=sorted(expected)) == expected, "install did not write the fixture's files"
+    assert (project.root / LOCK_PATH).is_file(), f"install wrote no {LOCK_PATH}"
+    cache = project.root / fx.GIT_DIR_NAME / fx.CACHE_DIR_NAME
+    assert cache.is_dir(), f"{cache} is not a directory: the cache is not in the project's git common dir (D8)"
+    assert whole_snapshot(root=decoy.root) == decoy_before, "install changed the decoy repository (AC-3.4)"

@@ -1,0 +1,285 @@
+# tasks: 5.1 5.2
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py test/test_toolchain_manifest.py test/test_toolchain_integrity.py test/test_gate_toolchain_paths.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [260 items]
+
+........................................................................ [ 27%]
+.F.......................................................F.............. [ 55%]
+...............................................F........................ [ 83%]
+...............FFFFFFFFFFFFFF...F...........                             [100%]
+================================== FAILURES ===================================
+______________________ test_install_writes_each_tree_mix ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:674: in test_install_writes_each_tree_mix
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+___________________ test_install_writes_only_present_trees ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:734: in test_install_writes_only_present_trees
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+___________________ test_install_writes_one_marker_per_tree ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:763: in test_install_writes_one_marker_per_tree
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+____________________ test_install_plan_only_writes_nothing ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:804: in test_install_plan_only_writes_nothing
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+____________________ test_install_refuses_lock_or_no_tree _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:839: in test_install_refuses_lock_or_no_tree
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+______________________ test_install_refuses_non_release _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:864: in test_install_refuses_non_release
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+_____________________ test_install_git_calls_are_isolated _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:892: in test_install_git_calls_are_isolated
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+_______________________ test_sha256sum_check_reports_ok _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:928: in test_sha256sum_check_reports_ok
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+____________________ test_marker_reads_with_installed_tag _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:962: in test_marker_reads_with_installed_tag
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+__________________ test_verify_offline_no_process_no_socket ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:985: in test_verify_offline_no_process_no_socket
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+__________________ test_verify_online_names_release_mismatch __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1016: in test_verify_online_names_release_mismatch
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+_____________________________ test_verify_no_lock _____________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1052: in test_verify_no_lock
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+________________________ test_verify_statuses_distinct ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1084: in test_verify_statuses_distinct
+    engine = load_engine(patch=patch, names=tuple(EXIT_CONSTANTS))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+______________________ test_status_prints_tag_and_paths _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1130: in test_status_prints_tag_and_paths
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+_________________________ test_status_reads_only_lock _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1155: in test_status_reads_only_lock
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+_____________________________ test_status_no_lock _____________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1176: in test_status_no_lock
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+______________________ test_toolchain_manifest_untouched ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:1201: in test_toolchain_manifest_untouched
+    engine = load_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:348: in load_engine
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN, *names))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+_____________________ test_redirecting_variables_ignored ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_git.py:452: in test_redirecting_variables_ignored
+    cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN,))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:287: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\cli.py is not a file: framework_installer.cli is not written yet (issue #168, design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_writes_each_tree_mix
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_writes_only_present_trees
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_writes_one_marker_per_tree
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_plan_only_writes_nothing
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_refuses_lock_or_no_tree
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_refuses_non_release
+FAILED src/payload/test/test_framework_installer_commands.py::test_install_git_calls_are_isolated
+FAILED src/payload/test/test_framework_installer_commands.py::test_sha256sum_check_reports_ok
+FAILED src/payload/test/test_framework_installer_commands.py::test_marker_reads_with_installed_tag
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_offline_no_process_no_socket
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_online_names_release_mismatch
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_no_lock
+FAILED src/payload/test/test_framework_installer_commands.py::test_verify_statuses_distinct
+FAILED src/payload/test/test_framework_installer_commands.py::test_status_prints_tag_and_paths
+FAILED src/payload/test/test_framework_installer_commands.py::test_status_reads_only_lock
+FAILED src/payload/test/test_framework_installer_commands.py::test_status_no_lock
+FAILED src/payload/test/test_framework_installer_commands.py::test_toolchain_manifest_untouched
+FAILED src/payload/test/test_framework_installer_git.py::test_redirecting_variables_ignored
+================= 18 failed, 242 passed in 183.51s (0:03:03) ==================
+exit=1
