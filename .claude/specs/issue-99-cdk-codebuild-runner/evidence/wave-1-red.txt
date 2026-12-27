@@ -1,0 +1,489 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/cdk/test_accounts.py test/cdk/test_boundaries.py test/test_layout.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [301 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............................. [ 23%]
+........................................................................ [ 47%]
+........................................F............................... [ 71%]
+........................................................................ [ 95%]
+.............                                                            [100%]
+================================== FAILURES ===================================
+________ test_valid_entries_come_back_in_file_order_with_their_values _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:258: in test_valid_entries_come_back_in_file_order_with_their_values
+    assert load_accounts(path=path) == (
+E   AssertionError: assert () == (AccountEntry...southeast-2'))
+E     
+E     Right contains 2 more items, first extra item: [0mAccountEntry(name=[33m'[39;49;00m[33mzeta[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m111111111111[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33mZeta.Profile_1[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33mus-east-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+___ test_an_example_at_its_pattern_s_bounds_is_accepted[region-three-words] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:360: in test_an_example_at_its_pattern_s_bounds_is_accepted
+    assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+E   AssertionError: assert () == (AccountEntry...gov-west-1'),)
+E     
+E     Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33mus-gov-west-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+____________ test_the_default_file_is_the_repository_accounts_file ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:266: in test_the_default_file_is_the_repository_accounts_file
+    assert Path(ACCOUNTS_FILE).resolve() == REPOSITORY_ACCOUNTS_FILE, (
+E   AssertionError: ACCOUNTS_FILE is ., not D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\config\aws_accounts.json
+E   assert WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99') == WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/config/aws_accounts.json')
+E    +  where WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99') = resolve()
+E    +    where resolve = WindowsPath('.').resolve
+E    +      where WindowsPath('.') = Path(WindowsPath('.'))
+_ test_an_example_at_its_pattern_s_bounds_is_accepted[profile-sixty-four-characters] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:360: in test_an_example_at_its_pattern_s_bounds_is_accepted
+    assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+E   AssertionError: assert () == (AccountEntry...-central-1'),)
+E     
+E     Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33mpppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+______ test_the_repository_accounts_file_loads_every_entry_in_file_order ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:276: in test_the_repository_accounts_file_loads_every_entry_in_file_order
+    assert load_accounts() == tuple(expected_entry(name=name, fields=fields) for name, fields in accounts.items())
+E   AssertionError: assert () == (AccountEntry...-central-1'),)
+E     
+E     Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m000121429557[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33mbestehorn-learning[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_an_example_at_its_pattern_s_bounds_is_accepted[profile-every-character-class] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:360: in test_an_example_at_its_pattern_s_bounds_is_accepted
+    assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+E   AssertionError: assert () == (AccountEntry...-central-1'),)
+E     
+E     Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33mSff.dev_2-X[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+__________________ test_a_missing_file_is_refused_naming_it ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:285: in test_a_missing_file_is_refused_naming_it
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+__________ test_an_entry_that_is_not_an_object_is_refused_naming_it ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:366: in test_an_entry_that_is_not_an_object_is_refused_naming_it
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[not-json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:295: in test_a_file_level_defect_is_refused_naming_the_file_and_the_defect
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+__ test_two_entries_sharing_an_account_and_a_region_are_refused_naming_both ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:384: in test_two_entries_sharing_an_account_and_a_region_are_refused_naming_both
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[top-level-not-an-object] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:295: in test_a_file_level_defect_is_refused_naming_the_file_and_the_defect
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_________________ test_one_account_in_two_regions_is_accepted _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:396: in test_one_account_in_two_regions_is_accepted
+    assert load_accounts(path=path) == (
+E   AssertionError: assert () == (AccountEntry...='us-east-1'))
+E     
+E     Right contains 2 more items, first extra item: [0mAccountEntry(name=[33m'[39;49;00m[33mbuild[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[accounts-absent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:295: in test_a_file_level_defect_is_refused_naming_the_file_and_the_defect
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[accounts-not-an-object] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:295: in test_a_file_level_defect_is_refused_naming_the_file_and_the_defect
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[accounts-empty] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:295: in test_a_file_level_defect_is_refused_naming_the_file_and_the_defect
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_____________ test_a_name_that_occurs_twice_is_refused_naming_it ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:310: in test_a_name_that_occurs_twice_is_refused_naming_it
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+___ test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[name] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 325, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+  |     @settings(deadline=None, max_examples=PROPERTY_EXAMPLES)
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | BaseExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 336, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+    | AssertionError: assert () == (AccountEntry...-central-1'),)
+    |   
+    |   Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33ma[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+    |   Use -v to get more diff
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='name',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (name): 'a'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 338, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     with pytest.raises(expected_exception=AccountsFileError) as refused:
+    |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | Failed: DID NOT RAISE AccountsFileError
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='name',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (name): ''
+    +------------------------------------
+_ test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[account_id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 325, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+  |     @settings(deadline=None, max_examples=PROPERTY_EXAMPLES)
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | BaseExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 336, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+    | AssertionError: assert () == (AccountEntry...-central-1'),)
+    |   
+    |   Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m000000000000[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+    |   Use -v to get more diff
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='account_id',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (account_id): '000000000000'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 338, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     with pytest.raises(expected_exception=AccountsFileError) as refused:
+    |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | Failed: DID NOT RAISE AccountsFileError
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='account_id',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (account_id): None
+    +------------------------------------
+__ test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[region] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 325, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+  |     @settings(deadline=None, max_examples=PROPERTY_EXAMPLES)
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | BaseExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 336, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+    | AssertionError: assert () == (AccountEntry...egion='a-0'),)
+    |   
+    |   Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33ma-0[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+    |   Use -v to get more diff
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='region',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (region): 'a-0'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 338, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     with pytest.raises(expected_exception=AccountsFileError) as refused:
+    |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | Failed: DID NOT RAISE AccountsFileError
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='region',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (region): None
+    +------------------------------------
+_ test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[profile] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 325, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+  |     @settings(deadline=None, max_examples=PROPERTY_EXAMPLES)
+  |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  | BaseExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 336, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+    | AssertionError: assert () == (AccountEntry...-central-1'),)
+    |   
+    |   Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33m0[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+    |   Use -v to get more diff
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='profile',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (profile): '0'
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_accounts.py", line 338, in test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern
+    |     with pytest.raises(expected_exception=AccountsFileError) as refused:
+    |          ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    | Failed: DID NOT RAISE AccountsFileError
+    | Failing test case: test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern(
+    |     field='profile',
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001C1D9CCC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-400/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     data=data(...),
+    | )
+    | Draw 1 (profile): None
+    +------------------------------------
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[name-trailing-newline] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-trailing-newline] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-trailing-newline] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-trailing-newline] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[name-non-ascii-digit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-non-ascii-digit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-non-ascii-digit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-non-ascii-digit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-ampersand] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-double-quote] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-space] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-number] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-number] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-number] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-absent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-absent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-absent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[name-seventeen-characters] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-thirteen-digits] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-sixty-five-characters] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+_ test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-empty] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:350: in test_an_example_outside_its_pattern_is_refused_naming_entry_and_field
+    with pytest.raises(expected_exception=AccountsFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountsFileError
+___ test_an_example_at_its_pattern_s_bounds_is_accepted[name-one-character] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:360: in test_an_example_at_its_pattern_s_bounds_is_accepted
+    assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+E   AssertionError: assert () == (AccountEntry...-central-1'),)
+E     
+E     Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33ma[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_an_example_at_its_pattern_s_bounds_is_accepted[name-sixteen-characters] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_accounts.py:360: in test_an_example_at_its_pattern_s_bounds_is_accepted
+    assert load_accounts(path=path) == (expected_entry(name=name, fields=fields),)
+E   AssertionError: assert () == (AccountEntry...-central-1'),)
+E     
+E     Right contains one more item: [0mAccountEntry(name=[33m'[39;49;00m[33ma-9-9-9-9-9-9-9z[39;49;00m[33m'[39;49;00m, account_id=[33m'[39;49;00m[33m123456789012[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-dev[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_______________ test_python_lives_only_in_src_test_and_scripts ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_layout.py:120: in test_python_lives_only_in_src_test_and_scripts
+    assert not stray, f"Python outside src/, test/, scripts/ and .claude/hooks/: {stray}"
+E   AssertionError: Python outside src/, test/, scripts/ and .claude/hooks/: ['cdk/__init__.py', 'cdk/accounts.py', 'cdk/errors.py']
+E   assert not ['cdk/__init__.py', 'cdk/accounts.py', 'cdk/errors.py']
+=========================== short test summary info ===========================
+FAILED test/cdk/test_accounts.py::test_valid_entries_come_back_in_file_order_with_their_values
+FAILED test/cdk/test_accounts.py::test_an_example_at_its_pattern_s_bounds_is_accepted[region-three-words]
+FAILED test/cdk/test_accounts.py::test_the_default_file_is_the_repository_accounts_file
+FAILED test/cdk/test_accounts.py::test_an_example_at_its_pattern_s_bounds_is_accepted[profile-sixty-four-characters]
+FAILED test/cdk/test_accounts.py::test_the_repository_accounts_file_loads_every_entry_in_file_order
+FAILED test/cdk/test_accounts.py::test_an_example_at_its_pattern_s_bounds_is_accepted[profile-every-character-class]
+FAILED test/cdk/test_accounts.py::test_a_missing_file_is_refused_naming_it - ...
+FAILED test/cdk/test_accounts.py::test_an_entry_that_is_not_an_object_is_refused_naming_it
+FAILED test/cdk/test_accounts.py::test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[not-json]
+FAILED test/cdk/test_accounts.py::test_two_entries_sharing_an_account_and_a_region_are_refused_naming_both
+FAILED test/cdk/test_accounts.py::test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[top-level-not-an-object]
+FAILED test/cdk/test_accounts.py::test_one_account_in_two_regions_is_accepted
+FAILED test/cdk/test_accounts.py::test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[accounts-absent]
+FAILED test/cdk/test_accounts.py::test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[accounts-not-an-object]
+FAILED test/cdk/test_accounts.py::test_a_file_level_defect_is_refused_naming_the_file_and_the_defect[accounts-empty]
+FAILED test/cdk/test_accounts.py::test_a_name_that_occurs_twice_is_refused_naming_it
+FAILED test/cdk/test_accounts.py::test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[name]
+FAILED test/cdk/test_accounts.py::test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[account_id]
+FAILED test/cdk/test_accounts.py::test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[region]
+FAILED test/cdk/test_accounts.py::test_a_field_is_accepted_exactly_when_it_full_matches_its_pattern[profile]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[name-trailing-newline]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-trailing-newline]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-trailing-newline]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-trailing-newline]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[name-non-ascii-digit]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-non-ascii-digit]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-non-ascii-digit]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-non-ascii-digit]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-ampersand]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-double-quote]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-space]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-number]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-number]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-number]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-absent]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[region-absent]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-absent]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[name-seventeen-characters]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[account-id-thirteen-digits]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-sixty-five-characters]
+FAILED test/cdk/test_accounts.py::test_an_example_outside_its_pattern_is_refused_naming_entry_and_field[profile-empty]
+FAILED test/cdk/test_accounts.py::test_an_example_at_its_pattern_s_bounds_is_accepted[name-one-character]
+FAILED test/cdk/test_accounts.py::test_an_example_at_its_pattern_s_bounds_is_accepted[name-sixteen-characters]
+FAILED test/test_layout.py::test_python_lives_only_in_src_test_and_scripts - ...
+======================= 44 failed, 257 passed in 19.23s =======================
+exit=1
