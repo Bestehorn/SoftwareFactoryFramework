@@ -12,8 +12,17 @@ folded to one line.
 ``ProjectGit`` asks the project for its top level, its git common directory (a relative answer read against the root,
 the rule of ``framework_update_check.common_git_dir``), its branch (None on a detached HEAD) and its
 ``status --porcelain`` with the file-system monitor and the optional locks off. ``CacheGit`` reads the bare cache
-through ``--git-dir=<cache>``: ``read_blobs`` feeds the ``refs/tags/<tag>:<path>`` names to ``cat-file --batch`` on its
-standard input, never as arguments (AC-3.1), and ``parse_batch`` reads the answers by position (D9).
+through ``-c core.hooksPath=<cache>/hooks-off --git-dir=<cache>``: ``read_blobs`` feeds the
+``refs/tags/<tag>:<path>`` names to ``cat-file --batch`` on its standard input, never as arguments (AC-3.1), and
+``parse_batch`` reads the answers by position (D9).
+
+``CacheGit.ensure`` makes ``<git common dir>/framework-cache.git`` with ``init --quiet --bare`` and an empty
+``hooks-off/`` when it is missing, and keeps it when it is there (D8 "Cache"; AC-3.2). ``ensure_release`` fetches from
+the source only when ``rev-parse --verify --quiet refs/tags/<tag>^{commit}`` fails, with R2 §1's refspecs and no ``+``,
+bounded by ``FETCH_TIMEOUT_SECONDS`` (D8 "Fetch"; AC-3.3), then refuses a tag the cache still lacks and a tag whose
+commit ``refs/remotes/framework/main`` does not contain (D8 "Release check"; AC-4.2). ``FrameworkSource`` is the source
+as git is given it (D8 "Source refusals"): a URL as given, an existing directory as its ``file:`` URL; a fetch's
+``GitCallError`` carries none of its forms. ``list_tree`` reads ``ls-tree -r -z --full-tree`` (§ Git calls "Calls").
 
 Standard library only. The sibling scripts ``framework_settings`` and ``framework_update_check`` are imported by name
 from the directory the package sits in (design D9).
@@ -32,7 +41,7 @@ from typing import IO, FrozenSet, List, Optional, Sequence, Tuple, Union
 import framework_settings
 import framework_update_check
 
-from framework_installer.errors import GitCallError
+from framework_installer.errors import GitCallError, InstallerError, RefusedError
 
 # --- The calls (design § Git calls) ---------------------------------------------------------------------------------
 GIT_PROGRAM = "git"
@@ -47,6 +56,8 @@ ISOLATION_PREFIX: Tuple[str, ...] = (
     "core.askPass=",
 )
 GIT_DIR_OPTION = "--git-dir={path}"
+#: § Git calls "Prefix": a cache call's hooks directory, an empty one, so a ref update runs no hook (githooks).
+HOOKS_PATH_SETTING = "core.hooksPath={path}"
 #: The project `status` call's additions to the prefix: no file-system monitor program, no optional locks.
 STATUS_OPTIONS: Tuple[str, ...] = (COMMAND_FLAG, "core.fsmonitor=false", "--no-optional-locks")
 REV_PARSE_TOP_LEVEL: Tuple[str, ...] = ("rev-parse", "--show-toplevel")
@@ -86,6 +97,53 @@ BATCH_HEADER_RE = re.compile(pattern=rb"[0-9a-f]{40}(?:[0-9a-f]{24})? (?:blob|tr
 BATCH_SIZE_GROUP = 1
 #: The characters that cannot stand in one line of `cat-file --batch`'s input.
 BATCH_UNSAFE_CHARACTERS: FrozenSet[str] = frozenset({"\n", "\r", "\x00"})
+
+# --- The cache (design D8 "Cache", "Fetch" and "Release check"; R2 §1, §3) ------------------------------------------
+CACHE_DIR_NAME = "framework-cache.git"
+HOOKS_OFF_DIR_NAME = "hooks-off"
+INIT_BARE: Tuple[str, ...] = ("init", "--quiet", "--bare")
+FETCH_COMMAND = "fetch"
+FETCH_OPTIONS: Tuple[str, ...] = ("--no-auto-gc", "--no-tags", "--quiet")
+FRAMEWORK_MAIN = "refs/remotes/framework/main"
+#: R2 §1's refspecs, neither forced (no `+`): a re-pointed tag keeps its cached commit (git-scm.com git-fetch).
+FETCH_REFSPECS: Tuple[str, ...] = ("refs/tags/v*:refs/tags/v*", f"refs/heads/main:{FRAMEWORK_MAIN}")
+#: The bound on the one fetch from the source, which may cross a network (§ Git calls "Process"): five minutes, the
+#: bound `framework_update_issue.WRAPPER_TIMEOUT_SECONDS` gives one network-bound wrapper call.
+FETCH_TIMEOUT_SECONDS = 300
+REV_PARSE_VERIFY: Tuple[str, ...] = ("rev-parse", "--verify", "--quiet")
+PEEL_TO_COMMIT = "^{commit}"
+MERGE_BASE_IS_ANCESTOR: Tuple[str, ...] = ("merge-base", "--is-ancestor")
+#: `merge-base --is-ancestor`: 0 an ancestor, 1 not, any other status an error (git-scm.com git-merge-base), the
+#: values of `framework_update_issue.ANCESTOR_YES` and `ANCESTOR_NO` (design D8 "Release check").
+ANCESTOR_YES = 0
+ANCESTOR_NO = 1
+#: What a `GitCallError` of the fetch holds where git's message named the source (§ Git calls "Process").
+SOURCE_PLACEHOLDER = "<source>"
+REFUSAL_SEPARATOR = "; "
+STEP_INIT = step_name(arguments=INIT_BARE)
+STEP_FETCH = step_name(arguments=(FETCH_COMMAND, *FETCH_OPTIONS, SOURCE_PLACEHOLDER, *FETCH_REFSPECS))
+#: The refusals name the tag, never the source (design § Operability, "Logs").
+MESSAGE_NO_SOURCE = "no framework source"
+MESSAGE_NOT_RELEASE_TAG = "{tag} is not a release tag"
+MESSAGE_TAG_ABSENT = "{tag} is not a release: the framework source holds no such tag"
+MESSAGE_NOT_ON_MAIN = "{tag} is not a release: the framework source's main does not contain its commit"
+
+# --- The tree listing (git-scm.com git-ls-tree, OUTPUT FORMAT) ------------------------------------------------------
+LS_TREE: Tuple[str, ...] = ("ls-tree", "-r", "-z", "--full-tree")
+STEP_LS_TREE = step_name(arguments=LS_TREE)
+#: With `-z` each record ends in NUL and its path is not quoted.
+RECORD_END = b"\x00"
+#: `<mode> SP <type> SP <object> TAB <path>`, the object id SHA-1 or SHA-256: groups 1, 2 and 3 are mode, type, path.
+TREE_RECORD_RE = re.compile(
+    pattern=rb"([0-7]{6}) (blob|tree|commit) [0-9a-f]{40}(?:[0-9a-f]{24})?\t(.+)", flags=re.DOTALL
+)
+TREE_MODE_GROUP = 1
+TREE_KIND_GROUP = 2
+TREE_PATH_GROUP = 3
+ASCII_ENCODING = "ascii"
+#: A path that is not UTF-8 keeps its bytes as lone surrogates, so `paths.checked_path` can refuse it (design
+#: § Security Considerations, "Paths from tree listings and the lock").
+PATH_DECODE_ERRORS = "surrogateescape"
 
 
 # --- Text helpers ---------------------------------------------------------------------------------------------------
@@ -253,16 +311,128 @@ def object_name(*, tag: str, path: str) -> str:
     return f"{TAGS_PREFIX}{tag}{OBJECT_SEPARATOR}{path}"
 
 
+def tag_commit(*, tag: str) -> str:
+    """The commit the tag `tag` names, peeled: `refs/tags/<tag>^{commit}` (design D8 "Fetch")."""
+    return f"{TAGS_PREFIX}{tag}{PEEL_TO_COMMIT}"
+
+
+@dataclass(frozen=True)
+class FrameworkSource:
+    """The framework source of a fetch (design D8 "Source refusals"): `passed`, what git is given, and `forms`, each
+    form of it a git message can carry, longest first (§ Git calls "Process")."""
+
+    passed: str
+    forms: Tuple[str, ...]
+
+    @classmethod
+    def of(cls, *, source: str) -> FrameworkSource:
+        """`source` as git is given it: a URL as given, an existing directory as `Path.resolve().as_uri()`. An empty
+        source and one that `framework_update_check.url_refusals` refuses raise `RefusedError`, never naming it."""
+        if not source:
+            raise RefusedError(message=MESSAGE_NO_SOURCE)
+        problems = framework_update_check.url_refusals(url=source)
+        if problems:
+            raise RefusedError(message=REFUSAL_SEPARATOR.join(problems), details=problems)
+        directory = Path(source)
+        if not directory.is_dir():
+            return cls(passed=source, forms=(source,))
+        resolved = directory.resolve()
+        passed = resolved.as_uri()
+        forms = sorted({source, passed, resolved.as_posix()}, key=len, reverse=True)
+        return cls(passed=passed, forms=tuple(forms))
+
+    def scrubbed(self, *, text: str) -> str:
+        """`text` with each occurrence of each form of the source replaced by `SOURCE_PLACEHOLDER`, longest first."""
+        for form in self.forms:
+            text = text.replace(form, SOURCE_PLACEHOLDER)  # str.replace takes its values positionally
+        return text
+
+
+@dataclass(frozen=True)
+class TreeEntry:
+    """One record of `ls-tree -r -z --full-tree`: its mode as git prints it (`100644`, `100755`, `120000`,
+    `160000`), its object type and its path from the root of the tree."""
+
+    mode: str
+    kind: str
+    path: str
+
+
 class CacheGit(IsolatedGit):
-    """The bare cache `cache`, read from the project root `root` through `--git-dir=<cache>`."""
+    """The bare cache `cache`, read from the project root `root` through `-c core.hooksPath=<cache>/hooks-off
+    --git-dir=<cache>`."""
 
     def __init__(self, *, root: Path, cache: Path) -> None:
         super().__init__(root=root)
         self.cache = cache
 
+    @classmethod
+    def ensure(cls, *, root: Path, common_dir: Path) -> CacheGit:
+        """The cache `<common_dir>/framework-cache.git`, run from `root`: made with `init --quiet --bare` when it is
+        missing and kept when it is there, with an empty `hooks-off/` inside it (design D8 "Cache"; AC-3.2)."""
+        cache = cls(root=root, cache=common_dir / CACHE_DIR_NAME)
+        if not cache.cache.is_dir():
+            cache.check(step=STEP_INIT, arguments=INIT_BARE)
+        try:
+            cache.hooks_off().mkdir(exist_ok=True)
+        except OSError as error:
+            raise InstallerError(message=f"{cache.hooks_off()} could not be made: {_reason(error=error)}") from None
+        return cache
+
+    def hooks_off(self) -> Path:
+        """The cache's empty hooks directory, which every cache call names as `core.hooksPath`."""
+        return self.cache / HOOKS_OFF_DIR_NAME
+
     def global_options(self) -> List[str]:
-        """`--git-dir=<cache>`, explicit on every cache call (design § Security Considerations, "The cache")."""
-        return [GIT_DIR_OPTION.format(path=self.cache)]
+        """`-c core.hooksPath=<cache>/hooks-off` and `--git-dir=<cache>`, explicit on every cache call (design
+        § Security Considerations, "The cache")."""
+        hooks_path = HOOKS_PATH_SETTING.format(path=self.hooks_off().as_posix())
+        return [COMMAND_FLAG, hooks_path, GIT_DIR_OPTION.format(path=self.cache)]
+
+    def ensure_release(self, *, tag: str, source: str) -> None:
+        """The release `tag` in the cache: one fetch from `source` when the cache lacks the tag (AC-3.3), then a
+        refusal of a tag the cache still lacks or whose commit the source's `main` does not contain (AC-4.2). Each
+        refusal is a `RefusedError` naming the tag, never the source (design D8 "Release check")."""
+        if framework_update_check.release_tag_key(tag=tag) is None:
+            raise RefusedError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
+        framework = FrameworkSource.of(source=source)
+        if not self.holds_tag(tag=tag):
+            self.fetch(source=framework)
+            if not self.holds_tag(tag=tag):
+                raise RefusedError(message=MESSAGE_TAG_ABSENT.format(tag=tag))
+        if not self.on_main(tag=tag):
+            raise RefusedError(message=MESSAGE_NOT_ON_MAIN.format(tag=tag))
+
+    def holds_tag(self, *, tag: str) -> bool:
+        """`rev-parse --verify --quiet refs/tags/<tag>^{commit}` succeeds in the cache."""
+        arguments = (*REV_PARSE_VERIFY, tag_commit(tag=tag))
+        return self.run(step=step_name(arguments=arguments), arguments=arguments).returncode == GIT_SUCCESS
+
+    def fetch(self, *, source: FrameworkSource) -> None:
+        """One fetch of R2 §1's refspecs from `source`, bounded by `FETCH_TIMEOUT_SECONDS`; its `GitCallError` holds
+        `SOURCE_PLACEHOLDER` where any form of the source stood (§ Git calls "Process")."""
+        arguments = (FETCH_COMMAND, *FETCH_OPTIONS, source.passed, *FETCH_REFSPECS)
+        try:
+            self.check(step=STEP_FETCH, arguments=arguments, timeout=FETCH_TIMEOUT_SECONDS)
+        except GitCallError as error:
+            raise GitCallError(message=source.scrubbed(text=error.message)) from None
+
+    def on_main(self, *, tag: str) -> bool:
+        """`merge-base --is-ancestor refs/tags/<tag>^{commit} refs/remotes/framework/main`: `ANCESTOR_YES` is True,
+        `ANCESTOR_NO` False, and any other status raises `GitCallError`."""
+        arguments = (*MERGE_BASE_IS_ANCESTOR, tag_commit(tag=tag), FRAMEWORK_MAIN)
+        step = step_name(arguments=arguments)
+        result = self.run(step=step, arguments=arguments)
+        if result.returncode == ANCESTOR_YES:
+            return True
+        if result.returncode == ANCESTOR_NO:
+            return False
+        raise GitCallError(message=failure_message(step=step, result=result))
+
+    def list_tree(self, *, tag: str) -> List[TreeEntry]:
+        """The entries of `ls-tree -r -z --full-tree refs/tags/<tag>`, in git's order (§ Git calls "Calls")."""
+        arguments = (*LS_TREE, f"{TAGS_PREFIX}{tag}")
+        return parse_tree(output=self.check(step=step_name(arguments=arguments), arguments=arguments))
 
     def read_blobs(self, *, tag: str, paths: Sequence[str]) -> List[Optional[bytes]]:
         """The contents of `refs/tags/<tag>:<path>` for each of `paths`, by position, None for a path the tag does not
@@ -325,3 +495,28 @@ def parse_batch(*, names: Sequence[str], output: bytes) -> List[Optional[bytes]]
     if position != len(output):
         raise GitCallError(message=f"{STEP_CAT_FILE}: its output holds more than the answers to its {len(names)} names")
     return answers
+
+
+# --- The tree listing's output (git-scm.com git-ls-tree, OUTPUT FORMAT) ---------------------------------------------
+
+
+def _tree_entry(*, record: bytes) -> TreeEntry:
+    """One `<mode> SP <type> SP <object> TAB <path>` record; any other record raises `GitCallError`."""
+    match = TREE_RECORD_RE.fullmatch(string=record)
+    if match is None:
+        raise GitCallError(message=f"{STEP_LS_TREE}: its record {record!r} is not <mode> <type> <object> TAB <path>")
+    return TreeEntry(
+        mode=match.group(TREE_MODE_GROUP).decode(encoding=ASCII_ENCODING),
+        kind=match.group(TREE_KIND_GROUP).decode(encoding=ASCII_ENCODING),
+        path=match.group(TREE_PATH_GROUP).decode(encoding=TEXT_ENCODING, errors=PATH_DECODE_ERRORS),
+    )
+
+
+def parse_tree(*, output: bytes) -> List[TreeEntry]:
+    """The entries of one `ls-tree -z` `output`, each record ending in NUL; an output that does not end in NUL, or a
+    record that is not git's, raises `GitCallError`."""
+    if not output:
+        return []
+    if not output.endswith(RECORD_END):
+        raise GitCallError(message=f"{STEP_LS_TREE}: its output does not end in NUL")
+    return [_tree_entry(record=record) for record in output[: -len(RECORD_END)].split(sep=RECORD_END)]

@@ -69,39 +69,39 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Wave 2 — Path rule, digests, layout parser, the cache
 
-- [ ] 2.1 TEST: `test_framework_installer_paths.py`: Hypothesis over the path rule, under which `checked_path` refuses
+- [x] 2.1 TEST: `test_framework_installer_paths.py`: Hypothesis over the path rule, under which `checked_path` refuses
   exactly the paths of § Security "Paths from tree listings and the lock" (empty, absolute or holding a `\`; an empty,
   `.` or `..` component; a `:`, a control character or a non-UTF-8 name; a `.git` or `git~1` component in any case; a
   component ending in a space or a period); `test_target_on_disk_refuses_links`, in which `target_on_disk` refuses a
   target that is a directory link and a target whose parent below the root is one, made with the host's kind of
   directory link (a junction on Windows, a symlink elsewhere). — Files:
   src/payload/test/test_framework_installer_paths.py — Validates: AC-2.2, AC-2.3
-- [ ] 2.2 TEST: `test_framework_installer_checksums.py`: `test_one_line_per_file` (Hypothesis over path→content maps:
+- [x] 2.2 TEST: `test_framework_installer_checksums.py`: `test_one_line_per_file` (Hypothesis over path→content maps:
   `render_checksums` gives exactly one `<hex>␠␠<path>` LF line per path, sorted by path, and `parse_checksums`
   returns the map); `test_digest_ignores_crlf` (Hypothesis: `digest(c) == digest(c with LF→CRLF)`). — Files:
   src/payload/test/test_framework_installer_checksums.py — Validates: AC-2.2, AC-3.5
-- [ ] 2.3 TEST: `test_framework_installer_layout.py`: `parse_layout` reads every row kind of the fixture layout and
+- [x] 2.3 TEST: `test_framework_installer_layout.py`: `parse_layout` reads every row kind of the fixture layout and
   refuses an unknown `format`, a `claude` target outside `.claude/`, a `kiro` target outside `.kiro/`, a `shared`
   target under either, and two rows that map one install path; a prefix
   row maps every blob under it except its `exclude` names; Hypothesis over contents: `apply_rewrite` applies the
   `kiro` list as successive `bytes.replace` calls in its order (D6). — Files:
   src/payload/test/test_framework_installer_layout.py — Validates: AC-1.1, AC-1.2
-- [ ] 2.4 TEST: `test_framework_installer_cache.py` (`git.CacheGit`): `test_cache_is_bare`
+- [x] 2.4 TEST: `test_framework_installer_cache.py` (`git.CacheGit`): `test_cache_is_bare`
   (`rev-parse --is-bare-repository` prints `true`, no index file, an empty `hooks-off/`); `test_working_tree_never_read`
   (after a non-bare source's working tree is edited past the tag, the cache answers the committed blobs);
   `test_fetch_only_when_tag_absent` (the seam records one fetch, from the source with R2 §1's refspecs and no `+`, for
   an uncached tag, and none for a cached one); `test_non_ancestor_tag_refused` (the side-branch tag and a tag absent
   from the source are each refused, naming the tag). — Files: src/payload/test/test_framework_installer_cache.py —
   Validates: AC-3.2, AC-3.3, AC-4.2
-- [ ] 2.5 IMPL: (for 2.1) `checked_path(text, what)`, and `target_on_disk(root, path)`, which reads each component below
+- [x] 2.5 IMPL: (for 2.1) `checked_path(text, what)`, and `target_on_disk(root, path)`, which reads each component below
   the root with `Path.lstat()` and refuses a symlink or, on Windows, an entry whose `st_reparse_tag` is
   `stat.IO_REPARSE_TAG_MOUNT_POINT`. — Files: src/payload/scripts/framework_installer/paths.py — Validates: AC-2.2,
   AC-2.3
-- [ ] 2.6 IMPL: (for 2.2) `normalised`, `digest`, `render_checksums`, `parse_checksums` (D11, § Lock and checksum file).
+- [x] 2.6 IMPL: (for 2.2) `normalised`, `digest`, `render_checksums`, `parse_checksums` (D11, § Lock and checksum file).
   — Files: src/payload/scripts/framework_installer/checksums.py — Validates: AC-2.2, AC-3.5
-- [ ] 2.7 IMPL: (for 2.3) `LAYOUT_FORMAT`, `LayoutRow`, `Layout`, `parse_layout`, `apply_rewrite` per D5. — Files:
+- [x] 2.7 IMPL: (for 2.3) `LAYOUT_FORMAT`, `LayoutRow`, `Layout`, `parse_layout`, `apply_rewrite` per D5. — Files:
   src/payload/scripts/framework_installer/layout.py — Validates: AC-1.1, AC-1.2
-- [ ] 2.8 IMPL: (for 2.4) `CacheGit`, beside 1.5's constructor and leaving it unchanged:
+- [x] 2.8 IMPL: (for 2.4) `CacheGit`, beside 1.5's constructor and leaving it unchanged:
   `<git common dir>/framework-cache.git` made with `init --quiet --bare` and an empty `hooks-off/`;
   `-c core.hooksPath=<cache>/hooks-off`; the source per D8 "Source refusals" (`url_refusals`, an existing directory
   passed as `Path.resolve().as_uri()`, never printed or logged) with § Git calls' three forms replaced by `<source>`

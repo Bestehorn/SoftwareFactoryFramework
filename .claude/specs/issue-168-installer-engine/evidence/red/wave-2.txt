@@ -1,0 +1,155 @@
+# tasks: 2.1 2.2 2.3 2.4
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_cache.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [12 items]
+
+FFFFFFFFFFFF                                                             [100%]
+================================== FAILURES ===================================
+___________________________ test_one_line_per_file ____________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_checksums.py:177: in test_one_line_per_file
+    checksums = installer.module(
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\checksums.py is not a file: framework_installer.checksums is not written yet (issue #168, design § Components)
+__________________________ test_digest_ignores_crlf ___________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_checksums.py:209: in test_digest_ignores_crlf
+    checksums = installer.module(name=CHECKSUMS_MODULE, names=(NAME_NORMALISED, NAME_DIGEST))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\checksums.py is not a file: framework_installer.checksums is not written yet (issue #168, design § Components)
+_________________ test_checked_path_refuses_exactly_the_rule __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_paths.py:343: in test_checked_path_refuses_exactly_the_rule
+    paths = installer.module(name=PATHS_MODULE, names=(NAME_CHECKED_PATH,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\paths.py is not a file: framework_installer.paths is not written yet (issue #168, design § Components)
+_______________________ test_parse_reads_every_row_kind _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_layout.py:310: in test_parse_reads_every_row_kind
+    layout_module = installer.module(name=LAYOUT_MODULE, names=LAYOUT_NAMES)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\layout.py is not a file: framework_installer.layout is not written yet (issue #168, design § Components)
+______________________ test_target_on_disk_refuses_links ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_paths.py:464: in test_target_on_disk_refuses_links
+    paths = installer.module(name=PATHS_MODULE, names=(NAME_TARGET_ON_DISK,))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\paths.py is not a file: framework_installer.paths is not written yet (issue #168, design § Components)
+_____________________ test_parse_refuses_invalid_layouts ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_layout.py:336: in test_parse_refuses_invalid_layouts
+    layout_module = installer.module(name=LAYOUT_MODULE, names=(NAME_PARSE_LAYOUT,))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\layout.py is not a file: framework_installer.layout is not written yet (issue #168, design § Components)
+_______________________ test_prefix_row_maps_its_blobs ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_layout.py:361: in test_prefix_row_maps_its_blobs
+    layout_module = installer.module(name=LAYOUT_MODULE, names=(NAME_LAYOUT_ROW, NAME_PARSE_LAYOUT))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\layout.py is not a file: framework_installer.layout is not written yet (issue #168, design § Components)
+_____________________ test_rewrite_is_successive_replace ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_layout.py:387: in test_rewrite_is_successive_replace
+    layout_module = installer.module(name=LAYOUT_MODULE, names=(NAME_PARSE_LAYOUT, NAME_APPLY_REWRITE))
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\layout.py is not a file: framework_installer.layout is not written yet (issue #168, design § Components)
+_____________________________ test_cache_is_bare ______________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:289: in test_cache_is_bare
+    require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+src\payload\test\test_framework_installer_cache.py:142: in require_methods
+    assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} (design D8)"
+E   AssertionError: CacheGit defines no method ensure (design D8)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.git.CacheGit'>, 'ensure', None)
+________________________ test_working_tree_never_read _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:326: in test_working_tree_never_read
+    require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+src\payload\test\test_framework_installer_cache.py:142: in require_methods
+    assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} (design D8)"
+E   AssertionError: CacheGit defines no method ensure (design D8)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.git.CacheGit'>, 'ensure', None)
+________________________ test_non_ancestor_tag_refused ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:392: in test_non_ancestor_tag_refused
+    require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+src\payload\test\test_framework_installer_cache.py:142: in require_methods
+    assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} (design D8)"
+E   AssertionError: CacheGit defines no method ensure (design D8)
+E   assert False
+E    +  where False = callable(None)
+E    +    where None = getattr(<class 'framework_installer.git.CacheGit'>, 'ensure', None)
+_______________________ test_fetch_only_when_tag_absent _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_cache.py:351: in test_fetch_only_when_tag_absent
+    git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT, NAME_FETCH_TIMEOUT))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:289: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.git defines no FETCH_TIMEOUT_SECONDS (design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_checksums.py::test_one_line_per_file
+FAILED src/payload/test/test_framework_installer_checksums.py::test_digest_ignores_crlf
+FAILED src/payload/test/test_framework_installer_paths.py::test_checked_path_refuses_exactly_the_rule
+FAILED src/payload/test/test_framework_installer_layout.py::test_parse_reads_every_row_kind
+FAILED src/payload/test/test_framework_installer_paths.py::test_target_on_disk_refuses_links
+FAILED src/payload/test/test_framework_installer_layout.py::test_parse_refuses_invalid_layouts
+FAILED src/payload/test/test_framework_installer_layout.py::test_prefix_row_maps_its_blobs
+FAILED src/payload/test/test_framework_installer_layout.py::test_rewrite_is_successive_replace
+FAILED src/payload/test/test_framework_installer_cache.py::test_cache_is_bare
+FAILED src/payload/test/test_framework_installer_cache.py::test_working_tree_never_read
+FAILED src/payload/test/test_framework_installer_cache.py::test_non_ancestor_tag_refused
+FAILED src/payload/test/test_framework_installer_cache.py::test_fetch_only_when_tag_absent
+======================== 12 failed in 65.63s (0:01:05) ========================
+exit=1
