@@ -2880,6 +2880,17 @@ credentials) as the region's default source credential for GitHub, of type perso
 stack is deployed, because CodeBuild creates the webhook with the stored credential; and step 10. X1's workflow then
 sets `AWS_REGION=eu-central-1` in its settings file.
 
+**The CDK app (2026-12-27).** Steps 6 to 8, with step 8's log-group retention, are now `python -m cdk.deploy deploy`
+(`docs/aws-runner.md`), run for each entry `<env>` of `config/aws_accounts.json`. Every name carries the entry's name
+(DL-003 in `.claude/specs/issue-99-cdk-codebuild-runner/decisions/decision-log.md`): the role is
+`sff-codebuild-runner-role-<env>`, the project `sff-github-actions-runner-<env>`, its log group
+`/aws/codebuild/sff-github-actions-runner-<env>`, and X1's label
+`codebuild-sff-github-actions-runner-<env>-${{ github.run_id }}-${{ github.run_attempt }}`. Where the steps, the
+policies and the job above name these without the suffix, the suffixed name applies. The token goes from
+`credentials/codebuild-github-token.txt` into the secret `sff/codebuild/github-token`, not through the console;
+CloudFormation resolves the runner stack's default GitHub source credential from that secret, so the service role
+still holds no read of the token.
+
 **The routes not taken.**
 
 - The gateway's own mechanism: an IAM user with an access key in a repository secret, written to a named profile with

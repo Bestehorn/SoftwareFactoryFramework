@@ -170,25 +170,25 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_layout.py test/test_instruction_corpus_budget.py test/test_toolchain_integrity.py
   ```
-- [ ] T4.2 IMPL — `docs/aws-runner.md` (D10), every framework path it names existing.
+- [x] T4.2 IMPL — `docs/aws-runner.md` (D10), every framework path it names existing.
   Files: `docs/aws-runner.md`. Validates: AC-8.4. Depends: T3.3, T3.4.
   Done-when: after `git add docs/aws-runner.md`, passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_layout.py
   ```
-- [ ] T4.3 IMPL — `docs/forLLMConsumption.md` (D10), under its cap.
+- [x] T4.3 IMPL — `docs/forLLMConsumption.md` (D10), under its cap.
   Files: `docs/forLLMConsumption.md`. Validates: AC-8.3. Depends: T3.3, T3.4.
   Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_instruction_corpus_budget.py test/test_layout.py
   ```
-- [ ] T4.4 IMPL — plan §11's dated paragraph (D10).
+- [x] T4.4 IMPL — plan §11's dated paragraph (D10).
   Files: `docs/reports/fleet-implementation-plan-2026-12-20.md`. Validates: AC-8.5. Depends: T3.3.
   Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_layout.py
   ```
-- [ ] T4.5 IMPL — `credentials/README.md`: D10's row, by a small Python script
+- [x] T4.5 IMPL — `credentials/README.md`: D10's row, by a small Python script
   touching that one tracked file, never listing the directory or opening another file in it.
   Files: `credentials/README.md`. Validates: AC-8.6. Depends: T2.7.
   Done-when: the status lists nothing under `credentials/` but `credentials/README.md`:
