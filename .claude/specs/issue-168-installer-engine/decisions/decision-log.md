@@ -62,3 +62,12 @@
 **Evidence:** requirements.md § Requirement 2 AC-2.3, § Requirement 9 AC-9.1; design.md § D14.
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-008 — 2026-12-27T17:31:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Exit the design review loop at iteration 03 of 6 and approve the design; apply iteration 03's C/D items in one author pass with no further round, the Windows-junction test example included as an example of the existing refusal, not a new requirement.
+**Driver:** all six lanes CLEAN at b1c8cb4, test-architect TEST-READY (55 OK, 0 GAP).
+**Alternatives considered:** a fourth round over the C/D pass (the loop rule applies C/D without a round).
+**Evidence:** review/review-latest.md (iteration 03); review/test-architect/iteration-03.md verdict line.
+**Supersedes:** none
+**Artifacts touched:** review/review-latest.md, decisions/decision-log.md

@@ -1,34 +1,26 @@
-# Review — latest (design iteration 02, delta over a2c6c0d, issue #168)
+# Review — latest (design iteration 03, delta over b1c8cb4, issue #168)
 
-Panel (6 lanes, one dispatch): spec-review-agent CLEAN; test-architect NOT-CLEAN (0 A, 1 B), NOT-TEST-READY (54 OK,
-1 GAP: AC-1.1); standards-reviewer CLEAN; best-practice-reviewer CLEAN; security-reviewer CLEAN; devops-iac-reviewer
-CLEAN. Every iteration-01 A/B (F1–F7) is confirmed fixed by the lane that raised it.
+Panel (6 lanes, one dispatch): spec-review-agent CLEAN; test-architect CLEAN — TEST-READY (55 OK, 0 GAP);
+standards-reviewer CLEAN; best-practice-reviewer CLEAN; security-reviewer CLEAN; devops-iac-reviewer CLEAN.
+Iteration 02's only B (G1, test-architect B4) is confirmed fixed.
 
-Combined A+B: 1 (0 A, 1 B).
+Combined A+B: 0. Readiness gate met: the design review loop exits at iteration 03 of 6.
 
-## A/B to fix (the lane file is the text)
+## C/D applied in one pass, no further round (restate, tighten, delete; never add a requirement)
 
-| id | lane source | site | defect |
-|---|---|---|---|
-| G1 (B) | test-architect B4 | Testing Strategy "Shipped layout"; AC-1.1 | the `shared` row set, its `group` and `executable` values have no oracle |
+Deduplicated: test-architect C13 = security C1; test-architect C14 = security C2; test-architect D3 = best-practice
+BP3-2.
 
-## C/D to apply in the same pass (restate, tighten, delete; never add a requirement)
-
-Deduplicated: security C1 = devops C1 = spec-review C2; best-practice BP2-1 = spec-review C1 (with test-architect C8);
-best-practice BP2-3 = spec-review C4 second half; spec-review C3 = test-architect C9; spec-review C4 first half =
-test-architect C10.
-
-- Rejected-fetch contradiction (Operability vs Security, The cache): take devops C1's replacement sentence.
-- `<source>` replacement also covers `Path.resolve().as_posix()` (BP2-1); AC-10.1's check uses a failure that prints
-  the source — a fetch from a source path that does not exist (test-architect C8).
-- Directory junctions (BP2-2): the existing symlink refusal also refuses a path part whose reparse tag is
-  `stat.IO_REPARSE_TAG_MOUNT_POINT`; no new verb or requirement.
-- End-to-end commits reuse the commit options of the helper in `test_framework_update_check_e2e.py` (BP2-3); the
-  Claude-only project commits `config/framework.json` before `git worktree add` (C10); `sha256sum --check` runs right
-  after `install` (C9).
-- standards C1 (quote the full `logging.basicConfig(level=logging.INFO, format="%(message)s")`), C2 (cite
-  `framework_update_issue.GitRunner.check`).
-- test-architect C11 (an AC-5.3 example with an untracked file), C12 (a `read_lock` refusal example), D1, D2.
+- AC-10.1 example: a fetch from an existing directory that is not a git repository and whose name holds a space, so
+  the `Path.resolve().as_posix()` replacement is exercised (test-architect C13, security C1's wording).
+- `target_on_disk` refusal: name a `test_framework_installer_paths.py` example for a symlinked target and a symlinked
+  parent, using the host's kind of directory link (a junction on Windows) (test-architect C14, security C2).
+- AC-10.1 wording "the forms that § Git calls, "Process", replaces" (D3 / BP3-2).
+- Operability "The cache": also name the non-fast-forward `main` cause of a silent exit 1 (best-practice BP3-1).
+- `Path.lstat()` instead of `os.lstat` (standards C1); the framework fixture commits and tags with
+  `UpdateProject.identity`'s options (standards C2).
+- AC-2.2 `read_lock` example: the `files` key and the checksum line are both `../x` (spec-review C1); `snapshot`
+  variant named on its own (D1); D6 steward row gives full `src/payload/...` release paths (D2).
 
 ## Rejections
 
@@ -36,4 +28,4 @@ None.
 
 ## Coverage (test-architect)
 
-54 OK, 1 GAP: AC-1.1 (G1).
+55 OK, 0 GAP.
