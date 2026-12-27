@@ -112,7 +112,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Wave 3 — Lock, release, project side
 
-- [ ] 3.1 TEST: `test_framework_installer_lock.py`: `test_lock_records_tag_paths_sources` (`release_tag` and `files`
+- [x] 3.1 TEST: `test_framework_installer_lock.py`: `test_lock_records_tag_paths_sources` (`release_tag` and `files`
   equal the fixture's literal); `test_read_lock_refuses_mismatch` (an extra checksum line, a missing one, a lock whose
   `files` key and checksum line are both `../x`, an unknown `format`, a missing file, a `left_to_merge` path that is
   not a `files` key); `test_lock_holds_no_url_or_hex` (no `://`, `@` or 40- or 64-hex run in the JSON);
@@ -120,25 +120,25 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   `test/test_setup_prompts_gitignore.py` gains probes that the PART 3 block ignores neither lock file. — Files:
   src/payload/test/test_framework_installer_lock.py, test/test_setup_prompts_gitignore.py — Validates: AC-2.1,
   AC-2.2, AC-2.4, AC-3.5
-- [ ] 3.2 TEST: `test_framework_installer_release.py`: over `make_framework`, `read_release(cache, tag, trees,
+- [x] 3.2 TEST: `test_framework_installer_release.py`: over `make_framework`, `read_release(cache, tag, trees,
   groups)` gives the `ReleaseFile`s (install path, source path, installed content, executable) of the shared rows, of
   the present trees' rows and of the chosen groups, with each row's rewrite applied and the blobs read in one batch;
   it refuses a mode `120000` or `160000` entry under a row (`ReleaseError`), a path `checked_path` refuses, a target
   named twice, a blob with CR LF, an exact `source` absent from the release and a prefix that maps no blob. — Files:
   src/payload/test/test_framework_installer_release.py — Validates: AC-1.1, AC-1.2, AC-2.3, AC-3.1
-- [ ] 3.3 TEST: `test_framework_installer_project.py`: `test_branch_rule` (Hypothesis over branch names: `BranchRule`
+- [x] 3.3 TEST: `test_framework_installer_project.py`: `test_branch_rule` (Hypothesis over branch names: `BranchRule`
   accepts exactly D2's forms, `framework-update-<tag>` with the `--release` tag and `framework-update-<YYYYMMDD>` or
   `framework-update-<YYYYMMDD>-<N>` with a calendar date and `N` an integer of 2 or more without a leading zero);
   `Project` names the present trees and gives `state_of(path, digest)` as `missing`, `differs` or `same`, CRLF read as
   LF; `FileWriter` writes through `write_atomically`, sets 0o755 for an ls-tree mode `100755` or an `executable` row
   and 0o644 otherwise, deletes, refuses a target `target_on_disk` refuses, and lists each written path in `written`.
   — Files: src/payload/test/test_framework_installer_project.py — Validates: AC-5.3, AC-5.5
-- [ ] 3.4 IMPL: (for 3.1) `LOCK_PATH`, `CHECKSUM_PATH`, `LOCK_FORMAT`, the `FIELD_*` constants, `Lock`, `read_lock` with
+- [x] 3.4 IMPL: (for 3.1) `LOCK_PATH`, `CHECKSUM_PATH`, `LOCK_FORMAT`, the `FIELD_*` constants, `Lock`, `read_lock` with
   § Lock and checksum file's refusals, `render_lock`. — Files: src/payload/scripts/framework_installer/lock.py —
   Validates: AC-2.1, AC-2.2, AC-2.4, AC-3.5
-- [ ] 3.5 IMPL: (for 3.2) `ReleaseFile` and `read_release` per § Data flow "The target" and D11. — Files:
+- [x] 3.5 IMPL: (for 3.2) `ReleaseFile` and `read_release` per § Data flow "The target" and D11. — Files:
   src/payload/scripts/framework_installer/release.py — Validates: AC-1.1, AC-1.2, AC-2.3, AC-3.1
-- [ ] 3.6 IMPL: (for 3.3) `Project`, `BranchRule`, `FileWriter` (D2, D12). — Files:
+- [x] 3.6 IMPL: (for 3.3) `Project`, `BranchRule`, `FileWriter` (D2, D12). — Files:
   src/payload/scripts/framework_installer/project.py — Validates: AC-5.3, AC-5.5
 
 ## Wave 4 — Plan categories and verify reports

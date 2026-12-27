@@ -71,3 +71,12 @@
 **Evidence:** review/review-latest.md (iteration 03); review/test-architect/iteration-03.md verdict line.
 **Supersedes:** none
 **Artifacts touched:** review/review-latest.md, decisions/decision-log.md
+
+## DL-009 — 2026-12-27T19:50:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `release.read_release` raises `ReleaseError` for every refusal of a release's content (links, a path `checked_path` refuses, a doubled install path, CR LF, a missing source, an empty prefix), so wave 5 maps release defects to one exit status; DL-008's timestamp was written as 17:31:00Z, the entry was made at about 17:24:30Z.
+**Driver:** design § "Links in a release" names `ReleaseError` for links only; test_framework_installer_release.py accepts any `InstallerError` for the rest.
+**Alternatives considered:** let `checked_path`'s `RefusedError` pass through (a release defect would then exit as a refused command).
+**Evidence:** src/payload/test/test_framework_installer_release.py module docstring; design.md D10.
+**Supersedes:** none
+**Artifacts touched:** decisions/decision-log.md, src/payload/scripts/framework_installer/release.py

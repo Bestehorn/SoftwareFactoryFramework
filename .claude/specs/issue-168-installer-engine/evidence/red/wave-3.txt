@@ -1,0 +1,195 @@
+# tasks: 3.1 3.2 3.3
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_lock.py test/test_setup_prompts_gitignore.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_project.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [37 items]
+
+.....F.FFF................FFFFFFFFFFF                                    [100%]
+================================== FAILURES ===================================
+_____________________ test_lock_records_tag_paths_sources _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:442: in test_lock_records_tag_paths_sources
+    lock_module = installer.module(name=LOCK_MODULE, names=LOCK_NAMES)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\lock.py is not a file: framework_installer.lock is not written yet (issue #168, design § Components)
+_______________________ test_read_lock_refuses_mismatch _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:485: in test_read_lock_refuses_mismatch
+    lock_module = installer.module(name=LOCK_MODULE, names=(NAME_READ_LOCK,))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\lock.py is not a file: framework_installer.lock is not written yet (issue #168, design § Components)
+________________________ test_lock_holds_no_url_or_hex ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:514: in test_lock_holds_no_url_or_hex
+    lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\lock.py is not a file: framework_installer.lock is not written yet (issue #168, design § Components)
+_________________________ test_render_is_byte_stable __________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_lock.py:549: in test_render_is_byte_stable
+    lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\lock.py is not a file: framework_installer.lock is not written yet (issue #168, design § Components)
+____________________ test_release_files_of_each_selection _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_release.py:562: in test_release_files_of_each_selection
+    release_module = installer.module(name=RELEASE_MODULE, names=RELEASE_NAMES)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\release.py is not a file: framework_installer.release is not written yet (issue #168, design § Components)
+____________________________ test_release_refusals ____________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_release.py:625: in test_release_refusals
+    release_module = installer.module(name=RELEASE_MODULE, names=(NAME_READ_RELEASE,))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\release.py is not a file: framework_installer.release is not written yet (issue #168, design § Components)
+______________________ test_release_read_from_the_cache _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_release.py:594: in test_release_read_from_the_cache
+    release_module = installer.module(name=RELEASE_MODULE, names=RELEASE_NAMES)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\release.py is not a file: framework_installer.release is not written yet (issue #168, design § Components)
+______________________________ test_branch_rule _______________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:377: in test_branch_rule
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_BRANCH_RULE,))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+_______________________ test_state_of_reads_crlf_as_lf ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:483: in test_state_of_reads_crlf_as_lf
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_PROJECT, *STATE_NAMES))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+___________________ test_file_writer_writes_and_sets_modes ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:566: in test_file_writer_writes_and_sets_modes
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_FILE_WRITER,))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+_________________ test_file_writer_replaces_adds_and_deletes __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:596: in test_file_writer_replaces_adds_and_deletes
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_FILE_WRITER,))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+___________________ test_file_writer_refuses_linked_targets ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:658: in test_file_writer_refuses_linked_targets
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_FILE_WRITER,))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+____________ test_file_writer_names_paths_written_before_a_failure ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:690: in test_file_writer_names_paths_written_before_a_failure
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_FILE_WRITER,))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+______________________ test_release_look_alikes_accepted ______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_release.py:652: in test_release_look_alikes_accepted
+    release_module = installer.module(name=RELEASE_MODULE, names=RELEASE_NAMES)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\release.py is not a file: framework_installer.release is not written yet (issue #168, design § Components)
+______________________ test_project_names_present_trees _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_project.py:413: in test_project_names_present_trees
+    project = installer.module(name=PROJECT_MODULE, names=(NAME_PROJECT,))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\project.py is not a file: framework_installer.project is not written yet (issue #168, design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_records_tag_paths_sources
+FAILED src/payload/test/test_framework_installer_lock.py::test_read_lock_refuses_mismatch
+FAILED src/payload/test/test_framework_installer_lock.py::test_lock_holds_no_url_or_hex
+FAILED src/payload/test/test_framework_installer_lock.py::test_render_is_byte_stable
+FAILED src/payload/test/test_framework_installer_release.py::test_release_files_of_each_selection
+FAILED src/payload/test/test_framework_installer_release.py::test_release_refusals
+FAILED src/payload/test/test_framework_installer_release.py::test_release_read_from_the_cache
+FAILED src/payload/test/test_framework_installer_project.py::test_branch_rule
+FAILED src/payload/test/test_framework_installer_project.py::test_state_of_reads_crlf_as_lf
+FAILED src/payload/test/test_framework_installer_project.py::test_file_writer_writes_and_sets_modes
+FAILED src/payload/test/test_framework_installer_project.py::test_file_writer_replaces_adds_and_deletes
+FAILED src/payload/test/test_framework_installer_project.py::test_file_writer_refuses_linked_targets
+FAILED src/payload/test/test_framework_installer_project.py::test_file_writer_names_paths_written_before_a_failure
+FAILED src/payload/test/test_framework_installer_release.py::test_release_look_alikes_accepted
+FAILED src/payload/test/test_framework_installer_project.py::test_project_names_present_trees
+======================= 15 failed, 22 passed in 34.29s ========================
+exit=1

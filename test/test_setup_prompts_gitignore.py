@@ -6,7 +6,8 @@ standard's `lib/` also ignores a TypeScript CDK app's `cdk/lib/` source. So the 
 (`/reports/`, `/lib/`), tell an existing project to replace the slash-free one, and keep the directories that are
 generated at any level (`build/`, `tmp/`) slash-free. The section is the text from the `## PART 3 — .gitignore`
 heading to the next `## PART` heading, the block is its first fenced block, and the probes apply that block to a
-scratch repository and ask git itself which paths it ignores (git-check-ignore(1), EXIT STATUS).
+scratch repository and ask git itself which paths it ignores (git-check-ignore(1), EXIT STATUS). The same probes show
+that the recommended entries ignore neither lock file of the installer engine (issue #168, AC-2.4).
 
 Run: ``python scripts/run_tests.py test/test_setup_prompts_gitignore.py`` (needs git on PATH).
 """
@@ -85,6 +86,9 @@ IGNORE_PROBES = (
     (SETUP_KIRO, "frontend/build/x.js", IGNORED),
     (SETUP_KIRO, "tmp/x", IGNORED),
 )
+# Issue #168, AC-2.4: the installer engine's lock files (design D1) are text files the project commits, so the
+# `.gitignore` PART 3 recommends ignores neither.
+LOCK_FILES = ("config/framework-lock.json", "config/framework-lock.sha256")
 
 
 @dataclass(frozen=True)
@@ -258,3 +262,27 @@ def test_generated_dirs_stay_slash_free() -> None:
     section = GitignoreSection.load(prompt=SETUP_KIRO)
     missing = [entry for entry in SLASH_FREE_GENERATED_DIRS if entry not in section.block_lines]
     assert not missing, f"{SETUP_KIRO}: the PART 3 block lacks the slash-free lines {missing}"
+
+
+def _recommended_gitignore(prompt: str) -> str:
+    """The entries PART 3 of `prompt` recommends: setup-kiro's block, and for setup-claude its block added to the Kiro
+    standard's entries, as its PART 3 says."""
+    blocks = [GitignoreSection.load(prompt=SETUP_KIRO).block]
+    if prompt == SETUP_CLAUDE:
+        blocks.append(GitignoreSection.load(prompt=SETUP_CLAUDE).block)
+    return "".join(blocks)
+
+
+@pytest.mark.parametrize(
+    ("prompt", "probe"),
+    [pytest.param(prompt, probe, id=f"{prompt}:{probe}") for prompt in SETUP_PROMPTS for probe in LOCK_FILES],
+)
+def test_applied_block_ignores_neither_lock_file(prompt: str, probe: str, tmp_path: Path) -> None:
+    """Issue #168, AC-2.4: applied as a repository's `.gitignore`, the entries PART 3 recommends leave both installer
+    lock files tracked."""
+    repository = ScratchRepository(parent=tmp_path, gitignore=_recommended_gitignore(prompt=prompt))
+    actual = repository.is_ignored(probe=probe)
+    assert actual is NOT_IGNORED, (
+        f"{prompt}: with the PART 3 entries as `.gitignore`, git reports the lock file `{probe}` "
+        f"{_verdict(ignored=actual)}; a project commits it"
+    )
