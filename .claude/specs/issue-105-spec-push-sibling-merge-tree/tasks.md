@@ -38,7 +38,7 @@ Red: `python scripts/run_tests.py test/test_remote_sync_texts.py`: every row of 
 or an old phrase fails on an assertion; the kept-phrase rows, `test_no_gate_reads_sibling_merge` and the UB-1 rows of
 the sections today's texts hold pass. Green: the same path and the neighbours.
 
-- [ ] T-1.1 TEST (design D6): `test/test_remote_sync_texts.py` as D6 states it — the layout of
+- [x] T-1.1 TEST (design D6): `test/test_remote_sync_texts.py` as D6 states it — the layout of
   `test/test_framework_follow_texts.py` (`ROOT`, path constants, `_read`, `_folded`, `_plain`, `_phrase_re`, `_holds`,
   the frozen `Cut` and `Section` with `found()`), the ends, one constant per phrase, the groups P-PUSH to P-DELIV, the
   Sections rows, and the eleven tests of the Tests table, each parametrized over its rows with ids `<path> <label>` and
@@ -53,7 +53,7 @@ the sections today's texts hold pass. Green: the same path and the neighbours.
   `git diff --name-only`. Run: the wave's red command.
   Done when: the red capture holds the failures the Red line names, each an assertion, and the rows it names as
   passing pass.
-- [ ] T-1.2 IMPL (design D1, D2, D3 steps 2 and 3b, D4, D5.1): Step 4's `- **Sibling specs before the first
+- [x] T-1.2 IMPL (design D1, D2, D3 steps 2 and 3b, D4, D5.1): Step 4's `- **Sibling specs before the first
   review.**` bullet after the Tier S bullet (D2 with its step 5's entry and `spec-author` brief), and "→ the
   sibling specs →" in the Tier M/L and Tier S chains; Step 5's title, D1's spec push in place of the "**Do NOT push
   it on its own.**" bullet, the confirm bullet with the `git -C <worktree> log 'origin/<branch>..HEAD'` evidence
@@ -64,7 +64,7 @@ the sections today's texts hold pass. Green: the same path and the neighbours.
   Files: `clients/claude/commands/work-issue.md`. Depends: T-1.1. Validates: AC-1.1 to AC-1.6, AC-2.1 to AC-2.5,
   AC-3.1 to AC-3.3, AC-3.5, AC-3.6, UB-1, UB-2, UB-6. Run: the wave's green command.
   Done when: every D6 row cut from this file passes, the Step 4, Step 5 and Step 7 sync orders included.
-- [ ] T-1.3 IMPL (design D1 to D4, D5.2): "# Merging" ("in the PR step's integration"); "Subcommands you rely on"
+- [x] T-1.3 IMPL (design D1 to D4, D5.2): "# Merging" ("in the PR step's integration"); "Subcommands you rely on"
   gaining `list-prs --head <branch>` (`mr list --source-branch <branch>`); discipline B's opening paragraph (integrate
   into YOUR OWN issue branch, rebased before its first push and merged into after; every sync test-merges against the
   sibling branches), its six call points word for word; the Remote Sync block as D3 states it — steps 1, 1b and 1c
@@ -78,14 +78,14 @@ the sections today's texts hold pass. Green: the same path and the neighbours.
   `test/test_framework_update_check_texts.py` and `test/test_framework_update_issue_texts.py` stay green (UB-5; the
   block keeps `framework_update_check.py` and `framework_update_issue.py file` once each), and
   `test/test_wrapper_verb_instructions.py` stays green.
-- [ ] T-1.4 IMPL (design D1 to D4, D5.2): the D5.2 locations T-1.3 lists, written from D5.2 in the Kiro twin — the
+- [x] T-1.4 IMPL (design D1 to D4, D5.2): the D5.2 locations T-1.3 lists, written from D5.2 in the Kiro twin — the
   Subcommands addition in the twin's slash form, `list-prs --head <branch>` / `mr list --source-branch <branch>`;
   `.kiro/` paths where its text already reads them; its `write` tool where D2 step 5 and D3 step 3b.e name the file
   tool, never a shell command.
   Files: `clients/kiro/agents/issue-work-orchestrator.md`. Depends: T-1.1. Validates: AC-1.1 to AC-1.6, AC-2.1 to
   AC-2.5, AC-3.1 to AC-3.8, UB-1, UB-2, UB-5 to UB-7. Run: the wave's green command.
   Done when: as T-1.3, for this file.
-- [ ] T-1.5 IMPL (design D5.3): both auto-work texts — non-negotiable 4 (integrate, never a force push, the
+- [x] T-1.5 IMPL (design D5.3): both auto-work texts — non-negotiable 4 (integrate, never a force push, the
   `git merge-tree --write-tree` test-merge recorded in the run state, the six call points kept) and the
   `- Commit the reviewed spec artifacts` bullet (the sibling specs before the first review, the spec push after
   approval); the Claude `- **Commit often, push once` bullet's spec-push exception; `/issues-work` "## The lifecycle
@@ -94,14 +94,14 @@ the sections today's texts hold pass. Green: the same path and the neighbours.
   `clients/claude/commands/issues-work.md`. Depends: T-1.1. Validates: AC-1.2 to AC-1.4, AC-1.6, AC-2.1 to AC-2.5,
   AC-3.1, AC-4.1. Run: the wave's green command.
   Done when: the NN4, spec bullet, push-once and lifecycle rows pass.
-- [ ] T-1.6 DOC (design D5.6): the README's "## Mandatory merge agent (`code-merge-reviewer`)" reads "(in Remote Sync
+- [x] T-1.6 DOC (design D5.6): the README's "## Mandatory merge agent (`code-merge-reviewer`)" reads "(in Remote Sync
   and the PR step's integration)"; the design doc's lifecycle `PR` line and its "**Remote Sync.**" bullet as D5.6
   words them.
   Files: `clients/claude/README.md`, `docs/design/agents/issue-work-orchestrator.md`. Depends: T-1.1. Validates:
   AC-1.6 (the README's old-phrase row; the design doc has no D6 row). Run: the wave's green command.
   Done when: the README row passes and the neighbours stay green; the verifier's `git diff` shows the design doc's
   lifecycle `PR` line and "**Remote Sync.**" bullet as D5.6 words them.
-- [ ] T-1.7 IMPL (design D5.4): `ci-owns-the-test-suite.md` "## Commit often; push once" gains the spec-push bullet
+- [x] T-1.7 IMPL (design D5.4): `ci-owns-the-test-suite.md` "## Commit often; push once" gains the spec-push bullet
   after "**The push is the batching boundary.**", and "## Self-check" reads "Before the batch push, confirm"; "## One
   CI run per fix batch" stays; `delivery.md` §2 gains D5.4's spec-push bullet with the GitLab and GitHub trigger
   sentences.
@@ -110,13 +110,13 @@ the sections today's texts hold pass. Green: the same path and the neighbours.
   Done when: the ci-owns and delivery §2 rows pass, `test/test_framework_settings_texts.py` (its §2 cut) and
   `test/test_wrapper_verb_instructions.py` stay green, and the diff shows "## Self-check" reading "Before the batch
   push, confirm".
-- [ ] T-1.8 IMPL (design D5.4, D5.5): `prompts/setup-claude.txt` — the Part 6.1 push-once clause (its "`git-push`
+- [x] T-1.8 IMPL (design D5.4, D5.5): `prompts/setup-claude.txt` — the Part 6.1 push-once clause (its "`git-push`
   pushes when the batch is COMPLETE" kept), the Part 8.2 kernel bullet, Part 13.1b item 4, Part 13.1c item 4, and
   Part 13.3's lifecycle paragraph and "Standing disciplines" paragraph. Parts 8.1, 12.1 and the appendix stay (D5.7).
   Files: `prompts/setup-claude.txt`. Depends: T-1.1. Validates: AC-1.2 to AC-1.6, AC-2.1 to AC-2.5, AC-3.1, AC-4.1,
   AC-4.2, UB-2. Run: the wave's green command.
   Done when: every D6 row cut from this file passes and the setup-prompt neighbours stay green.
-- [ ] T-1.9 IMPL (design D5.4, D5.5): `prompts/setup-kiro.txt` — the 8.25 "## Core rule" sentence, the 8.34 bullet
+- [x] T-1.9 IMPL (design D5.4, D5.5): `prompts/setup-kiro.txt` — the 8.25 "## Core rule" sentence, the 8.34 bullet
   and Self-check wording inside its fenced steering body, the 8A.5 non-negotiable (4) clause, the 9.4a hook prompt
   clause. 8A.2, 9.4 and 9.5 to 9.7 stay (D5.5, D5.7).
   Files: `prompts/setup-kiro.txt`. Depends: T-1.1. Validates: AC-3.1, AC-4.1, AC-4.2, UB-2, UB-4.

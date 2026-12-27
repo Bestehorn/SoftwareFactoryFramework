@@ -37,7 +37,8 @@ PROOF_GATE   – the orchestrator accepts the proof only if a test reproducing t
                insufficient → reopen the fix
 DOCUMENT     – BEFORE the push: the fix writeup + evidence on the issue, checklist ticked,
                `(post-deploy)` items marked, ledger rows committed with the change
-PR           – rebase on origin/main with line-by-line conflict resolution, stage all
+PR           – Remote Sync: origin/main merged into the pushed branch (rebased only before its
+               first push), the sibling test-merge, line-by-line conflict resolution, stage all
                non-gitignored changes, push once, open the PR (`Refs #X`), wait for its CI in
                the FOREGROUND (bounded), fix every failure in one pass
 QUEUE        – merge steward: `enqueue-pr`; the steward tests the exact merged state and lands
@@ -73,8 +74,9 @@ agent could spend fixing the next issue.
 - **Claim-on-select.** The moment an issue is chosen, the agent marks it in progress on
   the tracker (assignee and/or in-progress label) — before any code is written — so
   other workers and future iterations skip it.
-- **Remote Sync.** Local code is re-synced with the remote (fetch + fast-forward/rebase
-  with line-by-line conflict resolution) before any work begins, at the start of each
+- **Remote Sync.** Local code is re-synced with the remote (fetch, a rebase before the
+  branch's first push and a merge after it, with line-by-line conflict resolution, then a
+  test-merge against the sibling branches) before any work begins, at the start of each
   iteration, right after the worktree is created, after the fix completes (before the
   PR), and after each merge — so the agent never builds on a stale base or overwrites
   others' changes.

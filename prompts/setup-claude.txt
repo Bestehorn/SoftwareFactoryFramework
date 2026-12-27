@@ -1129,7 +1129,9 @@ Two properties these commands must carry, because they are what
 - **Commit often; push once.** The pre-commit hook is lint + security only, about
   a second, so `git-commit` commits at every natural boundary. `git-push` pushes
   when the batch is COMPLETE — never to find out whether the work is good. The
-  pre-push hook runs mypy, plus the full suite if CI-OUTAGE MODE is declared.
+  spec push at spec approval is the one push that is not a batch boundary and
+  starts no CI wait (`ci-owns-the-test-suite.md`). The pre-push hook runs mypy,
+  plus the full suite if CI-OUTAGE MODE is declared.
 - **One CI run per fix batch.** After pushing, `git-push` determines the host and
   monitors CI to a terminal state via the wrapper script
   (`scripts/github_wrapper.py` / `scripts/gitlab_wrapper.py`), naming the run of
@@ -1840,7 +1842,8 @@ the ports are KERNEL+COMPANION splits, and each must produce BOTH files:
   Claude Code's `paths:` scoping is the direct equivalent of the Kiro companion's
   `fileMatch` / `fileMatchPattern: "test/**/*.py"`.
 - `remote-ci-must-pass.md` (Kiro 8.25) is a kernel plus a PROJECT DOC: the
-  always-on rule keeps the core rule, the full ONE-PASS red-CI loop
+  always-on rule keeps the core rule with its one exception (the spec push, which
+  is not a batch boundary and starts no CI wait), the full ONE-PASS red-CI loop
   (enumerate → group-by-root-cause → fix-all → push-once), the rung-naming ladder
   summary, and the `scripts/ci_outage_mode.py` declare/clear backstop; the FULL
   capacity ladder (Rungs 0–3 with their evidence obligations) lives in
@@ -3459,8 +3462,12 @@ Four things differ from the backlog command, and they are the whole point of the
    (the panel the tier prescribes: one combined `spec-review-agent` pass for tier S, the
    full parallel panel with the materiality gate for M and L) and before the
    first line of implementation, the spec is committed as its OWN commit on the issue
-   branch and pushed. The gate is evidence-backed (`git log --stat -1` showing the spec
-   files) so the reviewed spec exists in history independently of the code.
+   branch and pushed — the spec push, with no PR or MR, skipped while CI-OUTAGE MODE is
+   declared (the spec then rides the batch push). The gate is evidence-backed
+   (`git log --stat -1` showing the spec files) so the reviewed spec exists in history
+   independently of the code. Before the first review, the spec on each sibling branch
+   (another claimed issue's pushed branch) whose footprint overlaps this spec's is read,
+   and what this spec does about it is recorded in the decision log.
 
 Autonomy still holds inside the issue — the command does not stop to report progress or
 ask whether to continue. It ends after X is merged and closed — or, where the merge steward
@@ -3500,8 +3507,10 @@ explicit, front-loaded pressure on the five things that break long unattended ru
    next issue vs finish the one in flight) and releases nothing either way.
 3. **Claim on pick.** Lock + fail-closed `issue start <N>` before fetch, branch, or edit —
    because other agents are on the same backlog and an unclaimed issue is duplicated work.
-4. **Always the latest code.** Remote Sync at all six points, fresh issue list every
-   iteration, every conflict delegated to `code-merge-reviewer`.
+4. **Always the latest code.** Remote Sync at all six points and a
+   `git merge-tree --write-tree` test-merge against every other claimed issue's pushed
+   branch, fresh issue list every iteration, every conflict delegated to
+   `code-merge-reviewer`.
 5. **Worktree per issue, clean git.** `.claude/worktrees/issue-<N>/` off `origin/<main>`,
    main-checkout-free, full teardown after each merge or hand-off (a queued PR keeps its remote
    branch until it lands, a handed-off issue its claim until the watcher verifies it). Returned work
@@ -3597,10 +3606,13 @@ LOAD_ISSUES (sync local main with the remote, then re-retrieve ALL open issues F
 every iteration, never a stale list) → SELECT (skip in-progress; pick highest
 impact/urgency/severity; **CLAIM the chosen issue as in-progress on the tracker
 immediately, before any work**) → PREPARE (Remote Sync, then worktree+branch) →
-CLASSIFY (every open question asked now, in one batch) → FIX (embedded spec/TDD) →
+CLASSIFY (every open question asked now, in one batch) → FIX (embedded spec/TDD, the reviewed
+spec pushed at approval — the spec push: no PR or MR, skipped while CI-OUTAGE MODE is declared) →
 PROOF_GATE → DOCUMENT (BEFORE the push: the fix writeup on the issue, the checklist ticked,
 `(post-deploy)` items marked, the ledger rows committed with the change) → PR (Remote Sync the
-worktree, rebase on origin/main with line-by-line conflict resolution, push once, open the PR
+worktree — `origin/main` merged into the pushed branch (rebased only before its first push),
+line-by-line conflict resolution, the `git merge-tree --write-tree` test-merge against the
+sibling branches and its reaction — push once, open the PR
 with `Refs #X`, wait for its CI in the FOREGROUND, bounded, fix every failure in one pass) →
 then by `delivery.merge`: **QUEUE** (`steward`: `enqueue-pr`, `Phase: QUEUED`; a single
 issue waits until it lands with `wait-landed`, a loop records it in `QUEUED_PRS` and waits for all of them
@@ -3618,14 +3630,16 @@ Standing disciplines guard against parallel/duplicated work and a messy repo:
 issues closed or claimed elsewhere are dropped; (2) **Remote Sync, early and often** —
 local code is re-synced with the remote before any work, at each iteration start, after
 worktree creation, periodically during long fixes, before the PR, and after each merge,
-so conflicts stay small and others' changes are never overwritten; (3) **mandatory
+and each sync test-merges the issue branch against the other claimed issues' pushed
+branches (`git merge-tree --write-tree`), so conflicts stay small and others' changes are
+never overwritten; (3) **mandatory
 merge agent** — every conflict is delegated to `code-merge-reviewer`, which resolves
 holistically and line by line, preserves both sides' intent, forbids blind take-a-side,
 and re-runs the affected tests to prove no regression (the whole-suite check is the CI
 run after the push — `rules/ci-owns-the-test-suite.md`); (4) **claim at selection** — the issue is
 assigned + dated in-progress the moment it is chosen, so other workers skip it; (5)
 **the issue is the resumable record** — one note per phase transition (claimed, spec
-approved, pushed with the PR, merged and closed), checklist ticks, every Q&A verbatim,
+approved and pushed, pushed with the PR, merged and closed), checklist ticks, every Q&A verbatim,
 and metadata (assignee/dates/time-spent/parent) ON the issue, so any agent can resume from
 it — while step-level progress stays in the run's state file (a measured 1,200 issue notes
 in one project was noise, not a record); (6) **keep-git-clean** — only the right files are

@@ -2693,7 +2693,11 @@ inclusion: always
 
 Any remote-changing operation — push, merge, rebase-and-push, PR merge —
 is NOT finished until the CI pipeline for the pushed SHA reaches a
-successful terminal state. No CI configured at all — no `.gitlab-ci.yml` /
+successful terminal state. The spec push at spec approval
+(`ci-owns-the-test-suite.md`) is the one exception — it is not a batch
+boundary and starts no CI wait; the operation is complete when the branch
+is pushed, and the batch push that follows is the push whose CI run must
+pass. No CI configured at all — no `.gitlab-ci.yml` /
 `.github/workflows/` AND the project has no pipelines (server-side CI config
 and Auto DevOps count as CI)? Say so; the push completes the operation.
 Otherwise monitor to a terminal state, however long it takes — never
@@ -3545,6 +3549,11 @@ suite so that you are allowed to commit, that is this rule being violated.
   complete and self-consistent, not when you want to know whether it works.
   Never push "to see if CI passes" — that is the trial-and-error loop this
   rule exists to end.
+- **The spec push is the one exception.** At spec approval the worker pushes
+  its issue branch with the reviewed spec and opens no PR or MR. It is not a
+  batch boundary (nothing was built, so no paired tests are owed) and starts
+  no CI wait. While CI-OUTAGE MODE is declared it is skipped and the spec
+  rides the batch push.
 - Before a push you owe: the paired tests for what you built, green,
   captured. You do NOT owe a local full-suite run. CI runs the suite on the
   pushed SHA and that run is the authoritative verdict.
@@ -3636,7 +3645,7 @@ exact command the operator must run.
 
 ## Self-check
 
-Before pushing, confirm: paired tests green and captured; the batch is
+Before the batch push, confirm: paired tests green and captured; the batch is
 complete rather than a probe; no `--no-verify` anywhere; no local full-suite
 run was performed to satisfy a gate; no `sleep` polling anywhere in the
 session. After a red CI run, confirm: every
@@ -4286,7 +4295,9 @@ Then, with the `issue-work-orchestrator` agent active, type `@auto-work`. It run
 backlog with no questions and no intermediate reports: the five non-negotiables are
 (1) never ask which issue, (2) never stop, (3) claim on pick via the fail-closed
 `issue start <N>` before fetching or branching, (4) always work the latest code (Remote
-Sync at all six points, fresh issue list per iteration, every conflict to
+Sync at all six points, each sync also test-merging the issue branch with
+`git merge-tree --write-tree` against every other claimed issue's pushed branch, fresh
+issue list per iteration, every conflict to
 `code-merge-reviewer`), (5) one worktree per issue under `.kiro/worktrees/issue-<N>/` with
 full teardown. Non-negotiable #2 is enforced mechanically by `issue-loop-gate` (the CLI
 `stop` hook), which blocks turn-end while the run has claimed tracked work and has recorded
@@ -4555,7 +4566,9 @@ IDE has no `@prompt` invocation, so a `userTriggered` hook is the button.
   instruction); claim each issue with the fail-closed
   `issue start <N> --run-id <run id>` the moment you pick it, before
   fetching or branching; always work on
-  the latest code (Remote Sync at all six points, fresh issue list every
+  the latest code (Remote Sync at all six points, each sync also
+  test-merging the issue branch with `git merge-tree --write-tree`
+  against every other claimed issue's pushed branch, fresh issue list every
   iteration, every conflict delegated to `code-merge-reviewer`); one git
   worktree per issue under `.kiro/worktrees/issue-<N>/` with full
   teardown and a clean local git. Do not stop when the context window

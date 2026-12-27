@@ -36,6 +36,11 @@ lists every key.
   before the deploy check, and the steward refuses the PR. `Depends-on: #<PR>` lines order dependent PRs.
 - An issue delivered by several PRs carries one `merge-steward: queued PR #<n>` line per PR; the watcher
   verifies it only when every one of them has landed.
+- The spec push (`ci-owns-the-test-suite.md`) carries the issue branch with the reviewed spec at spec approval,
+  opens no PR or MR and starts no CI wait; the PR opens after the batch push as the bullets above describe. On
+  GitLab whether that push starts a branch pipeline is a per-project setting, the project's `workflow:rules`
+  (docs.gitlab.com/ci/yaml/workflow); branch pipelines run by default (docs.gitlab.com/ci/pipelines/pipeline_types),
+  and on GitHub a workflow whose `on: push` filters admit the branch does the same. Nobody waits for it.
 
 ## 3. Queue, landing, hand-off (`merge: steward`) — the session owns its PR until it LANDS
 
