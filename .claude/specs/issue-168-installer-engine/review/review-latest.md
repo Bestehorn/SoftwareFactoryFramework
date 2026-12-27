@@ -1,31 +1,29 @@
-# Review — latest (design iteration 03, delta over b1c8cb4, issue #168)
+# Review — latest (tasks iteration 01, over 5b8a97f, issue #168)
 
-Panel (6 lanes, one dispatch): spec-review-agent CLEAN; test-architect CLEAN — TEST-READY (55 OK, 0 GAP);
-standards-reviewer CLEAN; best-practice-reviewer CLEAN; security-reviewer CLEAN; devops-iac-reviewer CLEAN.
-Iteration 02's only B (G1, test-architect B4) is confirmed fixed.
+The design review closed at iteration 03 (A+B 0, TEST-READY; history in git and the lane `iteration-03.md` files).
 
-Combined A+B: 0. Readiness gate met: the design review loop exits at iteration 03 of 6.
+Light panel (one dispatch): spec-review-agent NOT-CLEAN (0 A, 2 B); test-architect NOT-CLEAN (0 A, 1 B) —
+NOT-TASKS-READY, coverage complete (55 criteria, 0 GAP). Deduplicated: spec-review B1 = test-architect B1.
 
-## C/D applied in one pass, no further round (restate, tighten, delete; never add a requirement)
+Combined A+B after dedupe: 2.
 
-Deduplicated: test-architect C13 = security C1; test-architect C14 = security C2; test-architect D3 = best-practice
-BP3-2.
+Conductor notes, both upheld by both lanes: F.1 is the test of Requirement 11 (AC-11.1, AC-11.2, AC-11.3, AC-11.5);
+the design's "depend on `errors.py` only" sentence is restated (spec-review C1).
 
-- AC-10.1 example: a fetch from an existing directory that is not a git repository and whose name holds a space, so
-  the `Path.resolve().as_posix()` replacement is exercised (test-architect C13, security C1's wording).
-- `target_on_disk` refusal: name a `test_framework_installer_paths.py` example for a symlinked target and a symlinked
-  parent, using the host's kind of directory link (a junction on Windows) (test-architect C14, security C2).
-- AC-10.1 wording "the forms that § Git calls, "Process", replaces" (D3 / BP3-2).
-- Operability "The cache": also name the non-fast-forward `main` cause of a silent exit 1 (best-practice BP3-1).
-- `Path.lstat()` instead of `os.lstat` (standards C1); the framework fixture commits and tags with
-  `UpdateProject.identity`'s options (standards C2).
-- AC-2.2 `read_lock` example: the `files` key and the checksum line are both `../x` (spec-review C1); `snapshot`
-  variant named on its own (D1); D6 steward row gives full `src/payload/...` release paths (D2).
+## A/B to fix (the lane file is the text)
+
+| id | lane source | site | defect |
+|---|---|---|---|
+| T1 (B) | spec-review B1 + test-architect B1 | task 1.5 | no task creates the empty `framework_installer/__init__.py`; `mypy src` fails |
+| T2 (B) | spec-review B2 | tasks 1.4, 1.8; `## Final` | the `e2e` job, its test and `test/e2e/pytest.ini` belong to the final wave |
+
+## C/D to apply in the same pass
+
+- spec-review C1 (the design sentence, as proposed), C2 (the side-branch tag in `make_framework`), C3 (Wave 1 reruns
+  D14's existing text test modules), C4 (accepted as written: no edit).
+- test-architect C1 (each test loads the engine inside its own body, so a missing module is an assertion-level
+  `FAILED`, and no `monkeypatch` argument on a `@given` test) and C2–C5, D1.
 
 ## Rejections
 
 None.
-
-## Coverage (test-architect)
-
-55 OK, 0 GAP.
