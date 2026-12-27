@@ -106,3 +106,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-27 | cdk/ jsii | A process loading aws_cdk on Windows leaves a jsii-kernel-* dir in OS temp | issue-99 review/best-practice/iteration-01.md#C3 | reaper collects it | open |
 | 2026-12-27 | merge_steward queue list | a lagging queued list re-planned a landed PR | CI 52159116377 forge job; issue-99 spec DL-015 | observed; trunk-ancestry guard in _choose | enforced src/payload/test/test_merge_steward.py |
 | 2026-12-28 | merge_steward dependency_state | Depends-on tests pass with the ancestry check dropped | issue-99 spec verifier-report-03.md S3 | predates PR 189; rebuild tests cover _on_the_trunk | open |
+| 2026-12-27 | framework_settings batch parser | _next_answer keeps a space-splitting cat-file header read; the installer ships its own parse_batch | issue-168 design.md Residuals | one parser is outside #168 | open |
+| 2026-12-27 | setup-claude Part 12.1 | says not to copy kiro_hooks.py into .claude/hooks; the #168 engine installs it there (D7) | issue-168 design.md Residuals | setup prompt text is outside #168 | open |

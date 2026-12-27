@@ -235,8 +235,9 @@ changed since install reach the prose merge.
 **User story:** As a caller (CI, the update run, a gate), I want each outcome to have its own exit status, so that I
 can branch on the status without parsing text.
 
-- AC-10.1 Each verb SHALL exit with the success status when it completes. It SHALL exit with a non-zero status and
-  print the reason when it refuses or meets an error.
+- AC-10.1 Each verb SHALL exit with the success status when it completes, except that `verify` SHALL exit with the
+  status AC-6.1 and AC-10.2 give its result. It SHALL exit with a non-zero status and print the reason when it refuses
+  or meets an error.
 - AC-10.2 `verify` SHALL use these statuses, each distinct from the others: success, drift, no lock, error.
 - AC-10.3 A refusal SHALL leave every project file, the lock and every marker as they were.
 
@@ -264,8 +265,9 @@ the engine is proven through its command line on both platforms without a person
   - `apply` outside a clean update worktree (AC-5.3).
 - AC-11.4 A job of `.github/workflows/ci.yml` SHALL run the script through `python scripts/run_checks.py --group e2e`
   on an Ubuntu runner and on a Windows runner for every pull request. A failure of that job SHALL fail the pipeline.
-- AC-11.5 The script SHALL need no human step, no credential and no network. It SHALL write only inside its temporary
-  directory, never to this repository's `.claude/`, `.kiro/` or `config/`.
+- AC-11.5 The script SHALL need no human step, no credential and no network. It SHALL create every repository and
+  project inside its temporary directory, and SHALL leave this repository's `.claude/`, `.kiro/` and `config/`
+  unchanged.
 
 ## Unchanged behaviour
 
@@ -294,7 +296,8 @@ the engine is proven through its command line on both platforms without a person
 
 - A hand edit of a path the lock records as left to the update run's merge is not caught by `verify --offline` until
   ownership classes give that path a recorded owner (#170). A framework file a project customizes outside an update is
-  drift, and the project's CI fails on it until then.
+  drift, and the project's CI fails on it until then. An update run at the installed release moves such a drifted
+  path into that list.
 - `prompts/setup-kiro.txt` writes the Kiro steering files (PART 8) and hook descriptors (PART 9) from its own text, not
   from release files. The engine does not install them, so they stay with the setup prompt.
 - `install` in a project that holds a prompt-installed framework (a marker but no lock) is adoption (#169). This spec
