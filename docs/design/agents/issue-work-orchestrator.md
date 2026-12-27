@@ -27,10 +27,10 @@ PREPARE      – Remote Sync main; git worktree add .claude/worktrees/issue-<X> 
 CLASSIFY     – the tier (S / M / L) from the ASK — `proportionality.md`; every open product
                question asked NOW, in one batch, while independent work goes on
 FIX          – the embedded spec/TDD engine, run IN the worktree:
-                 M/L: REQUIREMENTS → DESIGN (byte-capped) → parallel panel, delta review → TASKS (waves) →
-                        tasks loop → IMPLEMENT (TDD) → VERIFY (adversarial)
-                 S: change.md (one page) → one combined review → one wave: red → green →
-                        adversarial verify
+                 M/L: REQUIREMENTS → DESIGN (byte-capped) → sibling specs → parallel panel, delta review →
+                        TASKS (waves) → tasks loop → spec push → IMPLEMENT (TDD) → VERIFY (adversarial)
+                 S: change.md (one page) → sibling specs → one combined review → spec push → one wave:
+                        red → green → adversarial verify
                (the interactive interview is skipped; the prompt is derived from the issue)
 PROOF_GATE   – the orchestrator accepts the proof only if a test reproducing the issue's
                symptom now passes AND the adversarial-verifier could not refute it;

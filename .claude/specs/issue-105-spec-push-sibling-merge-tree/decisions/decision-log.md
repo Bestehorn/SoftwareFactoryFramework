@@ -134,3 +134,11 @@
 **Alternatives considered:** a second tasks iteration (the B fix is the lane's own proposed text, with nothing left to judge).
 **Evidence:** review/test-architect/tasks-iteration-01.md#B1, C1, C2; review/spec-review/tasks-iteration-01.md#C1, C2, D1-D3.
 **Artifacts touched:** decisions/decision-log.md, tasks.md
+
+## DL-017 — 2026-12-27T01:09:14Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** VERIFY 01 is consolidated as follows. The three unpinned clauses (test-architect B1, B2 and C1; verifier R1–R3) get the lanes' pins, and standards B1 with DO-V1, C1 with security C1, C3 and D1–D3 are applied as restatements. Standards C2 is declined: the two wave commits are not squashed. DO-V3 is left out of the change, and security C2 and DO-V2 become findings-ledger rows.
+**Driver:** review/test-architect/verify-01.md#B1, B2; verify/verify-01.md#R1-R3; review/standards/verify-01.md#B1; the scope freeze of proportionality.md.
+**Alternatives considered:** squashing 12471ae into 1815bf6, declined because ci-owns-the-test-suite.md names "a test written" as a commit boundary and the red capture is tied to 12471ae. Widening the `SIBLING_MERGE` error format (DO-V3), declined because the line format is frozen and an error is test-merged again at the next sync.
+**Evidence:** evidence/green/verify-fixes-01.txt (1055 passed); docs/findings-ledger.md rows "ci_outage_mode.py status" and "issue-work spec push".
+**Artifacts touched:** test/test_remote_sync_texts.py, clients/claude/agents/issue-work-orchestrator.md, clients/claude/commands/work-issue.md, clients/kiro/agents/issue-work-orchestrator.md, docs/design/agents/code-merge-reviewer.md, docs/design/agents/issue-work-orchestrator.md, design.md, docs/findings-ledger.md

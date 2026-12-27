@@ -292,7 +292,8 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      `SIBLING_MERGE: <iso> <branch>@<sha12> clean|conflict <files>|error; ...`, or `SIBLING_MERGE: <iso> none` when
      there is no sibling branch. A conflict with a sibling branch X has no note for yet → one note on issue X
      (`<branch>@<sha12>`, the files) through `comment-issue <X> --body-file <file>`, the body written with the Write
-     tool to a file under the worktree's `tmp/` (GitLab `issue comment <iid> --body`). Never merge a sibling branch
+     tool to a file under the worktree's `tmp/` (GitLab `issue comment <iid> --body '<note>'`, single quotes, the
+     note holding no `'`). Never merge a sibling branch
      into this one: its change reaches this branch only through `origin/<main>` once it has landed. Delegate ANY
      conflict of the integration to `code-merge-reviewer` — never resolve one yourself, never `-X ours/theirs`, never
      `checkout --ours/--theirs`. Re-run the AFFECTED tests after an integration; the whole-suite check is the CI run

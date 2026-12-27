@@ -360,7 +360,8 @@ Remote Sync(target = <this run's own worktree>; NEVER the shared main checkout):
       e. A conflict with a sibling branch this issue has no note for yet -> one note on issue X
          (`<branch>@<sha12>` and the files), through the comment verb as it is: GitHub
          `comment-issue` with `--body-file`, the body written with the Write tool to a file under
-         the worktree's `tmp/`; GitLab `issue comment <iid> --body`, the note as its value.
+         the worktree's `tmp/`; GitLab `issue comment <iid> --body '<note>'` (single quotes, the
+         note holding no `'`).
       f. You never merge a sibling branch into this one: a sibling's change reaches this branch
          only through origin/<main>, once it has landed.
   3c. At call point (5) only — the sync before the batch push, PR step 1 — each sibling branch
@@ -781,9 +782,10 @@ descriptive message.
    step 3. Not
    merged → this worker goes first and does not wait for that sibling again in this PR step: the sibling may merge
    moments later, and this PR then meets the conflict at its own integration, through `code-merge-reviewer`. One
-   `DL-NNN` entry records the hold and its outcome, and the issue note of Remote Sync step 3b.e names it. After
-   integrating, re-run the AFFECTED tests in the worktree to confirm nothing the integration pulled in broke the fix;
-   the whole-suite check is the CI run after the push.
+   `DL-NNN` entry records the hold and its outcome, and the issue note of Remote Sync step 3b.e names it. A loop run
+   waits the same way and does not set the issue aside. After integrating, re-run the AFFECTED tests in the
+   worktree to confirm nothing the integration pulled in broke the fix; the whole-suite check is the CI run after the
+   push.
 2. **Stage everything that belongs.** `git -C <worktree> status` — ensure every changed,
    non-gitignored file is staged and committed (nothing left behind). Do not commit
    gitignored or `.kiro/` content.

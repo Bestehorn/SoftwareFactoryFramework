@@ -681,8 +681,8 @@ implementation phase. It exits 0 (declared) or any other exit → push nothing: 
 rides the batch push of PR step 3. The spec push opens no PR or MR and starts no CI wait: no run
 is looked up or awaited, a pipeline the host starts for it is not awaited, and the batch push's
 run is the verdict. A spec push the remote refuses does not stop the work: the spec rides the
-batch push, and a refusal for a lapsed push credential is asked once, in the five-line shape of
-`continuous-work.md`, naming the command the operator must run. Quote the evidence:
+batch push, and a refusal for a lapsed push credential is asked once, in the five-line shape,
+naming the command the operator must run (`ci-owns-the-test-suite.md`, "Waiting for a run"). Quote the evidence:
 `git -C <worktree> log --stat -1` showing the spec files, `git -C <worktree> status --porcelain`
 clean of spec artifacts and, after a push, `git -C <worktree> log 'origin/<branch>..HEAD'`
 empty. Then post the spec-approved note of the paragraph on keeping issue X current: spec path,

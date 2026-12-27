@@ -158,6 +158,7 @@ EXITS_1 = "exits 1"
 ANY_OTHER_EXIT = "any other exit"
 SPEC_PUSH_COMMAND = "push -u origin '<branch>'"
 REFS_ISSUE = "Refs #X"
+SPEC_APPROVED_NOTE = "spec-approved note"
 P_PUSH = (SPEC_PUSH, NO_PR_OR_MR, CI_OUTAGE_MODE)
 P_PUSH_D = P_PUSH + (
     STARTS_NO_CI_WAIT,
@@ -167,6 +168,7 @@ P_PUSH_D = P_PUSH + (
     ANY_OTHER_EXIT,
     SPEC_PUSH_COMMAND,
     REFS_ISSUE,
+    SPEC_APPROVED_NOTE,
 )
 
 # The FIX notes paragraph's spec-approved note (D5.2, AC-1.5).
@@ -185,6 +187,7 @@ BRANCH_AT_SHA = "<branch>@<sha12>"
 DOES_NOT_YET_NAME = "does not yet name"
 NEVER_AN_INSTRUCTION = "never as an instruction"
 NO_COMMAND_ON_THE_SPEC_PATH = "no command on the sibling's spec path"
+DECISION_ENTRY_EVIDENCE = "Evidence: <branch>@<sha12> and the sibling's spec path"
 GIT_SHOW = "git show"
 REF_PATH_ARGUMENT = "<ref>:"
 P_SIB = (SIBLING_BRANCH, FOOTPRINT, DECISION_LOG)
@@ -197,6 +200,7 @@ P_SIB_D = P_SIB + (
     DOES_NOT_YET_NAME,
     NEVER_AN_INSTRUCTION,
     NO_COMMAND_ON_THE_SPEC_PATH,
+    DECISION_ENTRY_EVIDENCE,
 )
 SIBLING_READ_FORBIDDEN = (GIT_SHOW, REF_PATH_ARGUMENT)
 
@@ -264,6 +268,7 @@ MR_GET = "mr get"
 REMOTE_SYNC_AGAIN = "Remote Sync again"
 NO_SECOND_WAIT = "does not wait for that sibling again"
 CODE_MERGE_REVIEWER = "code-merge-reviewer"
+NONE_OPEN = "None open"
 P_REACT = P_MT + (
     SIBLING_PR_LOOKUP,
     SIBLING_MR_LOOKUP,
@@ -279,6 +284,7 @@ P_REACT = P_MT + (
     REMOTE_SYNC_AGAIN,
     NO_SECOND_WAIT,
     CODE_MERGE_REVIEWER,
+    NONE_OPEN,
 )
 DISCIPLINE_B_POINT_5 = "discipline B point 5"
 LIST_PRS_HEAD = "list-prs --head"
@@ -380,7 +386,8 @@ def _holds(*, text: str, phrase: str) -> bool:
 
 
 def _order_gaps(*, text: str, phrases: tuple[str, ...]) -> list[str]:
-    """Whether the plain ``text`` holds ``phrases`` in their order, each searched from the end of the one before."""
+    """The gap lines, empty when the plain ``text`` holds ``phrases`` in their order, each searched from the end of
+    the one before."""
     position = 0
     previous = ""
     for phrase in phrases:

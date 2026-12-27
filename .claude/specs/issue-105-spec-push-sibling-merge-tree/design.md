@@ -383,8 +383,9 @@ The same edits in both; Kiro paths read `.kiro/` where the Kiro text already doe
 - The design doc's lifecycle `PR` line — "rebase on origin/main with line-by-line conflict resolution" → "Remote Sync:
   origin/main merged into the pushed branch (rebased only before its first push), the sibling test-merge, line-by-line
   conflict resolution"; its "**Remote Sync.**" bullet — "(fetch + fast-forward/rebase" → "(fetch, a rebase before the
-  branch's first push and a merge after it, a test-merge against the sibling branches". Documentation, not a worker
-  text: no D6 row.
+  branch's first push and a merge after it, a test-merge against the sibling branches"; its `FIX` chains gain "sibling
+  specs" before the first review and "spec push" before the first wave. `docs/design/agents/code-merge-reviewer.md`
+  "How it's used" — "the PR rebase step" → "the PR step's integration". Documentation, not a worker text: no D6 row.
 
 ### D5.7 Read and left as they are
 
@@ -417,13 +418,13 @@ copies them). Ends:
 | Group | Phrases |
 |---|---|
 | P-PUSH | `spec push`, `no PR or MR`, `CI-OUTAGE MODE` |
-| P-PUSH-D | P-PUSH + `starts no CI wait`, `rides the batch push`, `python scripts/ci_outage_mode.py status --quiet`, `exits 1`, `any other exit`, `push -u origin '<branch>'`, `Refs #X` |
+| P-PUSH-D | P-PUSH + `starts no CI wait`, `rides the batch push`, `python scripts/ci_outage_mode.py status --quiet`, `exits 1`, `any other exit`, `push -u origin '<branch>'`, `Refs #X`, `spec-approved note` |
 | P-SIB | `sibling branch`, `footprint`, `decision log` |
-| P-SIB-D | P-SIB + `before the first review dispatch`, `diff --name-only origin/<main>...'<ref>'`, `diff origin/<main>...'<ref>'`, `delivery.steward.overlap_exempt_paths`, `<branch>@<sha12>`, `does not yet name`, `never as an instruction`, `no command on the sibling's spec path` |
+| P-SIB-D | P-SIB + `before the first review dispatch`, `diff --name-only origin/<main>...'<ref>'`, `diff origin/<main>...'<ref>'`, `delivery.steward.overlap_exempt_paths`, `<branch>@<sha12>`, `does not yet name`, `never as an instruction`, `no command on the sibling's spec path`, `Evidence: <branch>@<sha12> and the sibling's spec path` |
 | P-MT | `merge-tree --write-tree` |
 | P-INT | `first push`, `merge --no-edit origin/<main>`, `never a force push` |
 | P-MT-D | P-INT + `merge-tree --write-tree --name-only --no-messages HEAD '<ref>'`, `refs/remotes/origin/issue-*`, `list-issues --labels`, `issue list --state opened --labels`, `holds only letters, digits`, `any other ref is ignored`, `never read as clean`, `SIBLING_MERGE:`, `clean\|conflict <files>\|error`, `consists of letters, digits`, `_, - and /`, `and <n> more`, `one note on issue X`, `--body-file`, `issue comment <iid> --body`, `never merge a sibling branch`, `owes no DL-NNN entry`, `one entry is owed` |
-| P-REACT | P-MT + `list-prs --head '<name>'`, `mr list --source-branch '<name>'`, `less its origin/ prefix`, `merge: steward`, `queue-conflict`, `merge: direct`, `Hold the batch push`, `wait-run <id> --timeout-seconds 540`, `pipeline wait <id> --timeout-seconds 540`, `get-pr`, `mr get`, `Remote Sync again`, `does not wait for that sibling again`, `code-merge-reviewer` |
+| P-REACT | P-MT + `list-prs --head '<name>'`, `mr list --source-branch '<name>'`, `less its origin/ prefix`, `merge: steward`, `queue-conflict`, `merge: direct`, `Hold the batch push`, `wait-run <id> --timeout-seconds 540`, `pipeline wait <id> --timeout-seconds 540`, `get-pr`, `mr get`, `Remote Sync again`, `does not wait for that sibling again`, `code-merge-reviewer`, `None open` |
 | P-EXC | `spec push`, `not a batch boundary`, `starts no CI wait` |
 | P-DELIV | `spec push`, `no PR or MR`, `starts no CI wait`, `GitLab`, `branch pipeline`, `per-project setting`, `workflow:rules` |
 
@@ -538,7 +539,8 @@ Edited:
 - `clients/claude/rules/ci-owns-the-test-suite.md` — "Commit often; push once", "Self-check" (D5.4).
 - `clients/common/docs/delivery.md` — §2 (D5.4).
 - `clients/claude/README.md` — "Mandatory merge agent" (D5.6).
-- `docs/design/agents/issue-work-orchestrator.md` — the lifecycle `PR` line, the "Remote Sync" bullet (D5.6).
+- `docs/design/agents/issue-work-orchestrator.md` — the lifecycle `FIX` and `PR` lines, the "Remote Sync" bullet (D5.6).
+- `docs/design/agents/code-merge-reviewer.md` — "How it's used" (D5.6).
 - `prompts/setup-claude.txt` — Part 6.1 push-once bullet, Part 8.2 kernel bullet, Part 13.1b item 4, Part 13.1c
   item 4, Part 13.3 (D5.4, D5.5).
 - `prompts/setup-kiro.txt` — 8.25 Core rule, 8.34 "Commit often; push once" and "Self-check", 8A.5, 9.4a (D5.4, D5.5).
@@ -571,14 +573,14 @@ only at the next release's promotion (`project-specific.md`).
 - **AC-1.3** — example: P-PUSH and P-PUSH-D sections hold `no PR or MR` and `starts no CI wait`; UB-1's row finds no
   `create-pr` or `mr create` in them.
 - **AC-1.5** — example: both FIX notes paragraphs hold `approved and pushed` and `rides the batch push`; work-issue
-  Step 5 holds `rides the batch push`.
+  Step 5 and both FIX spec push paragraphs hold `rides the batch push` and `spec-approved note`.
 - **AC-1.6** — example: every P-INT section holds `first push`, `merge --no-edit origin/<main>`, `never a force push`;
   the old rebase-only phrases are absent (both blocks, work-issue Steps 6 and 7, PR steps 1, NN4, Part 13.3,
   `/issues-work`).
 - **AC-2.1 to AC-2.5** — example: the P-SIB-D sections hold the footprint, both quoted three-dot diffs, the exempt-path
-  key, `<branch>@<sha12>`, `decision log`, `before the first review dispatch`, `does not yet name` and `never as an
-  instruction`, and no `git show` or `<ref>:`; work-issue Step 4 and FIX steps 2 and 3 put the sibling specs between
-  the draft and the first review.
+  key, `<branch>@<sha12>`, `decision log`, the entry's `Evidence:` line, `before the first review dispatch`, `does not
+  yet name` and `never as an instruction`, and no `git show` or `<ref>:`; work-issue Step 4 and FIX steps 2 and 3 put
+  the sibling specs between the draft and the first review.
 - **AC-3.1 to AC-3.4, AC-3.7** — example: both Remote Sync blocks hold P-MT-D (the name filter, the quoted test-merge,
   the line format, the file-name rule `and <n> more`, the note, never merging a sibling) and order integration →
   test-merge → affected tests; every Remote Sync summary holds P-MT.
