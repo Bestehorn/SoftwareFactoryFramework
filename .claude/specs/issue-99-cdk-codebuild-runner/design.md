@@ -1,7 +1,7 @@
 # Design — issue #99: the CodeBuild runner of plan §11, through CDK only
 
 Tier: M. Requirements: `requirements.md` (AC-1.1 to AC-8.6, UB-1 to UB-6). Decisions: `decisions/decision-log.md`
-DL-001 to DL-010, cited by id below. Values come from plan §11 (`docs/reports/fleet-implementation-plan-2026-12-20.md`).
+DL-001 to DL-011, cited by id below. Values come from plan §11 (`docs/reports/fleet-implementation-plan-2026-12-20.md`).
 
 ## User Prompts
 
@@ -69,7 +69,8 @@ the console (DL-002).
 3. **Dynamic references** (CloudFormation `dynamic-references-secretsmanager.html`): the pattern is
    `{{resolve:secretsmanager:secret-id:secret-string:json-key:version-stage:version-id}}`; "CloudFormation retrieves
    the secret value only during resource creation or updates that modify the resource containing the dynamic
-   reference"; the deploying caller "must have permission to call GetSecretValue". aws-cdk-lib 2.279.0
+   reference"; the principal CloudFormation deploys as (with the default bootstrap, its execution role) "must have
+   permission to call GetSecretValue". aws-cdk-lib 2.279.0
    `SecretValue.secrets_manager(secret_id, *, json_field, version_id, version_stage)`: "If you rotate the value in the
    Secret, you must also change at least one property on the resource where you are using the secret" (the installed
    bindings; DL-002).
@@ -130,9 +131,9 @@ their keys are `cdk/settings.py` constants, and every call names its arguments e
 | `cdk/token_stack.py` | `SffRunnerTokenStack` | `aws_cdk` |
 | `cdk/runner_stack.py` | `SffRunnerStack` | `aws_cdk`, `constructs` |
 | `cdk/app.py` | `read_token_versions`, `build_app`, `main` | `aws_cdk` |
-| `cdk/token_store.py` | `TOKEN_FILE`, `TOKEN_PLACEHOLDER`, `read_token`, `store_token` | `botocore` |
+| `cdk/token_store.py` | `TOKEN_FILE_NAME`, `TOKEN_PLACEHOLDER`, `find_token_file`, `read_token`, `store_token` | `botocore` |
 | `cdk/verify.py` | `verify_entry` | `botocore` |
-| `cdk/deploy.py` | `app_command`, `run`, `main` | `boto3` |
+| `cdk/deploy.py` | `app_command`, `run`, `main` | `boto3`, `botocore` |
 
 The modules that call AWS never import `aws_cdk`, so their tests start no jsii process. Each takes its session as an
 argument (a boto3 `Session`, or a fake with `client(service_name=...)`); `run` also takes a session factory and a
@@ -235,15 +236,19 @@ grants to the role), `AWS::Logs::LogGroup`, `AWS::CodeBuild::Project`, and nothi
 
 ## D6 The token store (AC-5.1 to AC-5.4; DL-002)
 
-`TOKEN_FILE` = `<root>/credentials/codebuild-github-token.txt`. `TOKEN_PLACEHOLDER` is a plain phrase that is not
-token-shaped; `credentials/codebuild-github-token.txt.template` holds it as its one line (a test holds the two equal).
+`TOKEN_FILE_NAME = Path("credentials/codebuild-github-token.txt")`, relative to a working tree.
+`find_token_file(*, checkout) -> Path` returns `checkout / TOKEN_FILE_NAME` when it is a file; else the main working
+tree's (the parent of `git rev-parse --path-format=absolute --git-common-dir` run in `checkout`) when that is a file;
+else the checkout's own path, so AC-5.1's "missing" refusal names it (DL-011; precedent `test/forge/ephemeral.py`
+`find_test_credential`). `TOKEN_PLACEHOLDER` is a plain phrase that is not token-shaped;
+`credentials/codebuild-github-token.txt.template` holds it as its one line (a test holds the two equal).
 
 `read_token(*, path) -> str` reads UTF-8, strips surrounding whitespace and refuses, in this order: missing, empty,
 more than one line, the placeholder, not full-matching `(github_pat_|ghp_)[A-Za-z0-9_]+`. Each refusal is a
 `TokenFileError` with the message `<path>: <reason>` and `details={"path": ..., "reason": ...}`, raised `from None`
 where the underlying exception could carry content; nothing of the file's content is in either (AC-5.1).
 
-`store_token(*, session, entry, token_path=TOKEN_FILE) -> str`:
+`store_token(*, session, entry, token_path) -> str` (no default, so nothing binds a live path at definition):
 
 1. `token = read_token(path=token_path)`, before any AWS call.
 2. `session.client(service_name="sts").get_caller_identity()` must name `entry.account_id`, else
@@ -262,9 +267,9 @@ so no environment variable selects the account (`no-environment-vars.md`).
 
 `python -m cdk.deploy {synth,diff,deploy,verify} [--env ENV ...]` (argparse, `--env` repeatable). `main(argv=None)`
 calls `run(*, command, env_names, accounts, session_factory, process_runner, cdk_executable, token_path) -> int` with
-`load_accounts()`, `TOKEN_FILE`, a factory building D6's session, a runner returning `subprocess.run(args=argv,
-cwd=<root>, check=False).returncode`, and `shutil.which("cdk")`; it configures `logging` at INFO and exits with
-`run`'s code.
+`load_accounts()`, `token_path=find_token_file(checkout=<root>)`, a factory building D6's session, a runner returning
+`subprocess.run(args=argv, cwd=<root>, check=False).returncode`, and `shutil.which("cdk")`; it configures `logging` at
+INFO and exits with `run`'s code.
 
 **Before any step** (AC-6.5, AC-6.6): an `--env` naming no entry raises `UnknownEntryError` naming it and the known
 entries; a `None` executable for `synth`, `diff` or `deploy` raises `CdkCliMissingError`. Each ends the command with
@@ -274,8 +279,8 @@ one logged line and exit 1.
 ...]`. `app_command(*, os_name=os.name)` returns `subprocess.list2cmdline([sys.executable, "-m", "cdk.app"])` for
 `"nt"` and `shlex.join(...)` of the same list otherwise (D0.8). The runner receives a list, never `shell=True` and no
 `env=`: the CLI inherits the operator's environment, which the command does not change. A version id goes as `"-c"`,
-`"<context_key(env)>=<id>"`. A version id that does not full-match `[A-Za-z0-9-]{32,64}` fails the entry at its step,
-naming the key (the API gives `ClientRequestToken` no pattern; DL-010).
+`"<context_key(env)>=<id>"`. A version id that does not full-match `[A-Za-z0-9-]{32,64}` raises `AppContextError`
+naming the key, which fails the entry at its step (the API gives `ClientRequestToken` no pattern; DL-010).
 
 **`deploy`**, per selected entry in file order (AC-6.1, AC-6.2):
 
@@ -288,10 +293,11 @@ naming the key (the API gives `ClientRequestToken` no pattern; DL-010).
 | `runner-stack` | `cdk deploy SffRunner-<env> --exclusively --require-approval never` with `--app`, `--profile` and `-c` |
 | `verify` | `verify_entry(session=..., entry=...)` |
 
-A non-zero exit raises `DeployStepError` naming the step and the exit code. Any `RunnerAppError` ends the entry at
-that step: the command logs `entry '<env>' failed at step '<step>'` with the error's message (which never holds the
-token, D6), goes on with the next entry, and after the last returns 1 when any entry failed, else 0 (AC-6.7). The
-CLI's own output goes to the console uncaptured.
+A non-zero exit raises `DeployStepError` naming the step and the exit code. Any `RunnerAppError`, or a
+`botocore.exceptions.BotoCoreError` or `ClientError` raised while building the entry's session or by a step's AWS
+call, ends the entry at that step: the command logs `entry '<env>' failed at step '<step>'` (under `synth` and `diff`
+the step is the verb) with the error's message (which never holds the token, D6), goes on with the next entry, and
+after the last returns 1 when any entry failed, else 0 (AC-6.7). The CLI's own output goes to the console uncaptured.
 
 **`synth` and `diff`**, per entry (AC-6.3): `describe_secret(SecretId=TOKEN_SECRET_NAME)`, the key of
 `VersionIdsToStages` whose list holds `AWSCURRENT`; then `cdk <verb>` naming the token stack and, with a version id,
@@ -344,8 +350,9 @@ is a mismatch named by its error code. Any mismatch raises one `VerificationErro
   and Node.js 22 or later, DL-006) and `test/e2e/`; "Common commands" gains `python -m cdk.deploy deploy`. It stays
   under its cap.
 - `docs/aws-runner.md` (new): what the app creates per entry (D4, D5); prerequisites (the venv with `.[dev]`, Node.js
-  22 or later, the CDK CLI on `PATH`, the entry's AWS CLI profile); the one-time token of AC-8.4, saved to
-  `credentials/codebuild-github-token.txt`; deploy (`python -m cdk.deploy deploy`), add an account (in the entry's
+  22 or later, the CDK CLI on `PATH`, the entry's AWS CLI profile); the one-time token of AC-8.4, saved once in
+  `credentials/codebuild-github-token.txt` of the operator's checkout, which a run in a linked worktree reads (DL-011);
+  deploy (`python -m cdk.deploy deploy`), add an account (in the entry's
   region raise quota L-9D07B6EF to at least 4 and check that `aws codebuild list-source-credentials` lists no GITHUB
   entry, plan §11 "The GitHub credential"; then the entry in `config/aws_accounts.json` through a PR; after the merge
   `python -m cdk.deploy deploy --env <name>`), rotate (the new token in the file, then `deploy`, then delete the old
@@ -389,7 +396,8 @@ lists.
 - **Fakes.** `test_token_store`, `test_deploy` and `test_verify` use a fake session whose clients record every
   operation and answer canned responses or `ClientError`s, and a fake process runner recording argv and returning
   chosen exit codes; both append to one ordered journal. No network, no CLI, no jsii. Every test passes a token file
-  under `tmp_path`, and no test reads or writes `TOKEN_FILE`.
+  under `tmp_path` (to `main` through a replaced `cdk.deploy.find_token_file`), and no test reads or writes the live
+  token file; every fake `VersionId` is UUID-shaped.
 - **Property-based** (Hypothesis) only where a criterion quantifies over inputs: AC-1.3 and AC-5.1 (Correctness
   Properties). The rest are example tests.
 - **Layout.** `test/cdk/` holds no `__init__.py`. `test/test_layout.py` (edited) and `test/test_e2e_layout.py`, which
@@ -425,14 +433,18 @@ Example tests unless marked property; template checks read the `Template` the fi
   action on the role (AC-4.5), `Triggers.FilterGroups` exactly the glossary's group, written in the test (AC-4.6),
   and the credential's logical id in the project's `DependsOn` (AC-4.7).
 - **AC-5.1** one example per refusal, and the property that generated contents, drawn to occur in neither the path
-  nor a reason, that are not token-shaped are refused and appear in neither message nor details. **AC-5.2** another
+  nor a reason, that are not token-shaped are refused and appear in neither message nor details; `find_token_file`
+  over a real repository and a linked worktree under `tmp_path` (`git init`, `git worktree add`, as
+  `test/test_forge_support.py` does): the own file is preferred, the main tree's is found from the linked worktree,
+  and with neither the own path is returned. **AC-5.2** another
   account's identity refuses with no Secrets Manager call recorded. **AC-5.3** an equal value gives no put and the
   get's id; a different value or `ResourceNotFoundException` one put and its id, the token file ending in a newline
   and the put's `SecretString` equal to the stripped token; another code `TokenStoreError` naming it. **AC-5.4** a
   token sentinel and a stored-`SecretString` sentinel; a full `deploy` once succeeding, and once each with
   `get_secret_value` answering `AccessDeniedException`, `put_secret_value` answering a `ClientError`, and the
-  runner-stack CDK call exiting 1; with `caplog` at DEBUG neither sentinel is in any record, any raised error's text
-  or `details`, or any recorded argv; the token appears only in the put's `SecretString`.
+  runner-stack CDK call exiting 1; with `caplog` at DEBUG neither sentinel is in any record or any recorded argv; the
+  token appears only in the put's `SecretString`; the same failing get and put through `store_token` directly, under
+  `pytest.raises`, give an error whose text and `details` hold neither sentinel.
 - **AC-6.1** recorded operations and argv are the step table's sequence in the one journal, two entries in file
   order. **AC-6.2** every CDK argv starts with the executable and holds `--app app_command()` and `--profile`; deploys
   hold `--exclusively` and `--require-approval never`; `app_command` for `"nt"` and `"posix"`, with a
@@ -440,10 +452,12 @@ Example tests unless marked property; template checks read the `Template` the fi
   stacks and `-c` with the current id; without one, or on `ResourceNotFoundException`, the token stack alone and the
   log line; no `get_secret_value`. **AC-6.4** the verifier per entry and no process. **AC-6.5** no `--env` selects
   all, `--env b` selects b, `--env b --env a` runs a then b; an unknown name, alone or in `--env a --env x`, is
-  refused with nothing recorded. **AC-6.6** no executable is refused with nothing recorded; the default runner,
-  `subprocess.run` replaced, gets a list, the root as `cwd`, neither `shell` nor `env`; under `synth`, a version id
-  holding `&` fails the entry before any process starts; with `Session` replaced, `main`'s factory gets each entry's
-  profile and region; `os.environ` is equal before and after. **AC-6.7** a failed bootstrap of the first of two
+  refused with nothing recorded. **AC-6.6** under `synth`, `diff` and `deploy`, no executable is refused with nothing
+  recorded; the default runner, `subprocess.run` replaced, gets a list, the root as `cwd`, neither `shell` nor `env`;
+  under `synth`, a 36-character version id holding `&` fails the entry before any process starts;
+  `main(argv=["verify"])`, with `cdk.deploy.load_accounts`, `subprocess.run`, `shutil.which` and
+  `boto3.session.Session` replaced, gives the factory each entry's profile and region; `os.environ` is equal before
+  and after and at each fake process call. **AC-6.7** a failed bootstrap of the first of two
   entries stops it, the second runs every step, the command returns 1 and logs entry and step; with three entries,
   `AccountMismatchError` at `identity` for the 1st and `VerificationError` at `verify` for the 2nd: the 3rd runs every
   step, `run` returns 1, and the log names both failed entries and their steps.
@@ -496,11 +510,14 @@ Example tests unless marked property; template checks read the `Template` the fi
 ## Operability
 
 - **Deploy.** From merged main, in the venv, with Node.js 22 or later, the CDK CLI and the entry's profile on the
-  machine: once the operator has put the token in the token file (the one manual act), the run executes
-  `python -m cdk.deploy deploy` and then `python scripts/run_checks.py --group e2e`. A first deploy creates the
-  bootstrap stack, the token stack, the token's first version and the runner stack (CodeBuild creates the webhook with
-  the credential), and ends in the verifier. It precedes X1's workflow: a job queued before the webhook existed never
-  gets a build (plan §11 step 7).
+  machine: once the operator has saved the token once in `credentials/codebuild-github-token.txt` of their checkout
+  (the one manual act; a run in a linked worktree reads that file, DL-011), the run executes
+  `python scripts/suite_semaphore.py run -- python -m cdk.deploy deploy` and then
+  `python scripts/run_checks.py --group e2e`. The run never opens the token file and learns of a missing or
+  placeholder token only from the command's refusal, which names the path and a reason (AC-5.1). A first deploy
+  creates the bootstrap stack, the token stack, the token's first version and the runner stack (CodeBuild creates the
+  webhook with the credential), and ends in the verifier. It precedes X1's workflow: a job queued before the webhook
+  existed never gets a build (plan §11 step 7).
 - **Logs.** One line per step per entry and one per failure naming the entry and step; the CLI's own output streams to
   the console; nothing logs the token or the webhook's URL. The verifier proves the configuration, not dispatch. A job
   waiting for a runner (expired token, filter miss, refusal at the concurrency limit) is diagnosed from the webhook's
@@ -528,11 +545,11 @@ Example tests unless marked property; template checks read the `Template` the fi
 | AC-6.1 to AC-6.7 | `cdk/deploy.py` (D7) | `test/cdk/test_deploy.py` |
 | AC-7.1 to AC-7.3 | `cdk/verify.py` (D8) | `test/cdk/test_verify.py` |
 | AC-7.4 | `test/e2e/` (D9) | `test/test_e2e_layout.py`; `run_checks.py --group e2e` |
-| AC-8.1 | `pyproject.toml` (D10) | CI `verify` job |
+| AC-8.1 | `pyproject.toml` (D10) | CI `verify` job; verifier |
 | AC-8.2 | `cdk.json` (D1) | `test/cdk/test_app.py` |
 | AC-8.3 | layout test, rule, map (D10) | `test/test_layout.py`; verifier |
 | AC-8.4, AC-8.5 | `docs/aws-runner.md`, plan §11 (D10) | verifier; `test/test_layout.py` |
-| AC-8.6 | credentials template (D6, D10) | `test/cdk/test_token_store.py` |
+| AC-8.6 | credentials template (D6, D10) | `test/cdk/test_token_store.py`; verifier |
 | UB-1, UB-2 | shipped code, workflows | `test/cdk/test_boundaries.py`; verifier |
 | UB-3 | D6 to D8 | `test/cdk/test_deploy.py` |
 | UB-4 | D4, D5 | `test/cdk/test_token_stack.py`, `test/cdk/test_runner_stack.py` |
@@ -544,8 +561,8 @@ from merged main after `python -m cdk.deploy deploy` (DL-007).
 
 ## Residuals
 
-- A least-privilege bootstrap execution policy in place of `AdministratorAccess` (DL-005), keeping `GetSecretValue`
-  on the token secret; `cdk bootstrap` replaces a custom bootstrap template at or below the CLI's version.
+- A least-privilege bootstrap execution policy (DL-005), keeping `GetSecretValue` on the token secret; `cdk bootstrap`
+  replaces a custom bootstrap template that keeps the default `BootstrapVariant` and is at or below the CLI's version.
 - The token secret: no resource policy limits its readers; Security Hub SecretsManager.1, .3 and .4 flag it where
   enabled; a GitHub token has no automatic rotation, and no test tracks its expiry (X1 may add chess's reminder).
 - `cdk/` is outside bandit (`scripts/run_checks.py` `BANDIT_PATHS`; the pre-commit hook's `files: ^src/`), mypy

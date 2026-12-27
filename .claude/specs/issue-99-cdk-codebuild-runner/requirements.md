@@ -4,7 +4,7 @@ Tier: M. Kind: FEATURE. Scope: a new top-level package `cdk/` (the CDK app, its 
 read-only verifier), a root `cdk.json`, tests under `test/cdk/` and `test/e2e/`, and `test/test_e2e_layout.py`, the
 `cdk` extra in `pyproject.toml`, `test/test_layout.py`, `.claude/rules/file-organization.md`,
 `docs/forLLMConsumption.md`, a new `docs/aws-runner.md`, a dated note in plan §11, and a credentials template with its
-`credentials/README.md` row. Decisions: `decisions/decision-log.md` DL-001 to DL-010.
+`credentials/README.md` row. Decisions: `decisions/decision-log.md` DL-001 to DL-011.
 
 ## User Prompts
 
@@ -39,8 +39,9 @@ every entry of `config/aws_accounts.json`: an empty token secret in its own stac
 source credential, the service role with plan §11's trust and Bedrock permissions, the log group, the runner project
 and its one webhook filter group. The one manual act left is the GitHub token, which only the operator can create:
 they put it in the token file, and the command writes it into the account's secret, whose version the credential
-references. Adding an account is one entry in the file and the same command. A read-only verifier checks the deployed
-result. It is the deploy's last step and the end-to-end check.
+references. Adding an account is one entry in the file and the same command, once its region meets plan §11 step 1
+(`docs/aws-runner.md`). A read-only verifier checks the deployed result. It is the deploy's last step and the
+end-to-end check.
 
 ## Glossary
 
@@ -212,8 +213,8 @@ fork approval, Bedrock's preparation, a budget and the issue note.
 
 ## Residuals
 
-- A least-privilege bootstrap execution policy in place of `AdministratorAccess` (DL-005), keeping `GetSecretValue`
-  on the token secret; `cdk bootstrap` replaces a custom bootstrap template at or below the CLI's version.
+- A least-privilege bootstrap execution policy (DL-005), keeping `GetSecretValue` on the token secret; `cdk bootstrap`
+  replaces a custom bootstrap template that keeps the default `BootstrapVariant` and is at or below the CLI's version.
 - The token secret: no resource policy limits its readers; Security Hub SecretsManager.1, .3 and .4 flag it where
   enabled; a GitHub token has no automatic rotation, and no test tracks its expiry (X1 may add chess's reminder).
 - `cdk/` is outside bandit (`scripts/run_checks.py` `BANDIT_PATHS`; the pre-commit hook's `files: ^src/`), mypy
