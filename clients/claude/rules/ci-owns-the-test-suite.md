@@ -34,6 +34,10 @@ are allowed to commit, that is this rule being violated.
 - **The push is the batching boundary.** Push when the batch of work is complete and
   self-consistent, not when you want to know whether it works. Never push "to see if CI
   passes" — that is the trial-and-error loop this rule exists to end.
+- **The spec push is the one exception.** At spec approval the worker pushes its issue branch
+  with the reviewed spec and opens no PR or MR. It is not a batch boundary (nothing was built,
+  so no paired tests are owed) and starts no CI wait. While CI-OUTAGE MODE is declared it is
+  skipped and the spec rides the batch push.
 - Before a push you owe: the paired tests for what you built, green, captured. You do NOT
   owe a local full-suite run. CI runs the suite on the pushed SHA and that run is the
   authoritative verdict.
@@ -124,7 +128,7 @@ exact command the operator must run. Batch remote operations at the defined boun
 
 ## Self-check
 
-Before pushing, confirm: paired tests green and captured; the batch is complete rather than
+Before the batch push, confirm: paired tests green and captured; the batch is complete rather than
 a probe; no `--no-verify` anywhere; no local full-suite run was performed to satisfy a gate;
 no suite or synth started outside `run_tests.py` / `suite_semaphore.py run`; no `sleep`
 polling anywhere in the session.

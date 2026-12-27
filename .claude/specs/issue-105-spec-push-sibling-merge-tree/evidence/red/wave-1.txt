@@ -1,0 +1,938 @@
+# tasks: T-1.1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_remote_sync_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-105
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0
+created: 2/2 workers
+2 workers [111 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 64%]
+FFFFFF.FFF.F.......F.....F.............                                  [100%]
+================================== FAILURES ===================================
+_ test_a_spec_writing_text_reads_the_sibling_specs[clients/kiro/prompts/auto-work.md auto-work spec bullet] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:666: in test_a_spec_writing_text_reads_the_sibling_specs
+    assert not gaps, f"AC-2.1 to AC-2.5: {row.where} does not read the sibling specs:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-2.1 to AC-2.5: clients/kiro/prompts/auto-work.md auto-work spec bullet does not read the sibling specs:
+E     does not say 'sibling branch'
+E     does not say 'footprint'
+E     does not say 'decision log'
+E   assert not ["does not say 'sibling branch'", "does not say 'footprint'", "does not say 'decision log'"]
+_ test_a_spec_approval_text_states_the_spec_push[clients/claude/commands/work-issue.md Step 5] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: clients/claude/commands/work-issue.md Step 5 does not state the spec push:
+E     does not say 'spec push'
+E     does not say 'no PR or MR'
+E     does not say 'CI-OUTAGE MODE'
+E     does not say 'starts no CI wait'
+E     does not say 'rides the batch push'
+E     does not say 'python scripts/ci_outage_mode.py status --quiet'
+E     does not say 'exits 1'
+E     does not say 'any other exit'
+E     does not say "push -u origin '<branch>'"
+E   assert not ["does not say 'spec push'", "does not say 'no PR or MR'", "does not say 'CI-OUTAGE MODE'", "does not say 'starts no CI wait'", "does not say 'rides the batch push'", "does not say 'python scripts/ci_outage_mode.py status --quiet'", ...]
+_ test_a_spec_approval_text_states_the_spec_push[clients/claude/agents/issue-work-orchestrator.md FIX spec push] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:652: in test_a_spec_approval_text_states_the_spec_push
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md FIX spec push: `SPEC PUSH at spec approval` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_spec_writing_text_reads_the_sibling_specs[prompts/setup-claude.txt Part 13.1b item 4] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:666: in test_a_spec_writing_text_reads_the_sibling_specs
+    assert not gaps, f"AC-2.1 to AC-2.5: {row.where} does not read the sibling specs:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-2.1 to AC-2.5: prompts/setup-claude.txt Part 13.1b item 4 does not read the sibling specs:
+E     does not say 'sibling branch'
+E     does not say 'footprint'
+E     does not say 'decision log'
+E   assert not ["does not say 'sibling branch'", "does not say 'footprint'", "does not say 'decision log'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/work-issue.md Step 6 sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/commands/work-issue.md Step 6 sync does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E     does not say 'SIBLING_MERGE:'
+E   assert not ["does not say 'merge-tree --write-tree'", "does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'", "does not say 'SIBLING_MERGE:'"]
+_ test_a_spec_approval_text_states_the_spec_push[clients/kiro/agents/issue-work-orchestrator.md FIX spec push] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:652: in test_a_spec_approval_text_states_the_spec_push
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md FIX spec push: `SPEC PUSH at spec approval` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/work-issue.md Step 7 sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/commands/work-issue.md Step 7 sync does not integrate and test-merge as D3 states:
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E   assert not ["does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'"]
+_ test_a_spec_approval_text_states_the_spec_push[clients/claude/agents/issue-work-orchestrator.md FIX notes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: clients/claude/agents/issue-work-orchestrator.md FIX notes does not state the spec push:
+E     does not say 'approved and pushed'
+E     does not say 'rides the batch push'
+E   assert not ["does not say 'approved and pushed'", "does not say 'rides the batch push'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md PR step 1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/agents/issue-work-orchestrator.md PR step 1 does not integrate and test-merge as D3 states:
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E   assert not ["does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'"]
+_ test_a_spec_approval_text_states_the_spec_push[clients/kiro/agents/issue-work-orchestrator.md FIX notes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: clients/kiro/agents/issue-work-orchestrator.md FIX notes does not state the spec push:
+E     does not say 'approved and pushed'
+E     does not say 'rides the batch push'
+E   assert not ["does not say 'approved and pushed'", "does not say 'rides the batch push'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md PR step 1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md PR step 1 does not integrate and test-merge as D3 states:
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E   assert not ["does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'"]
+_ test_a_spec_approval_text_states_the_spec_push[clients/claude/commands/auto-work.md auto-work spec bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: clients/claude/commands/auto-work.md auto-work spec bullet does not state the spec push:
+E     does not say 'spec push'
+E     does not say 'no PR or MR'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'no PR or MR'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_spec_approval_text_states_the_spec_push[clients/kiro/prompts/auto-work.md auto-work spec bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: clients/kiro/prompts/auto-work.md auto-work spec bullet does not state the spec push:
+E     does not say 'spec push'
+E     does not say 'no PR or MR'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'no PR or MR'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/agents/issue-work-orchestrator.md Remote Sync does not integrate and test-merge as D3 states:
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E     does not say "merge-tree --write-tree --name-only --no-messages HEAD '<ref>'"
+E     does not say 'refs/remotes/origin/issue-*'
+E     does not say 'list-issues --labels'
+E     does not say 'issue list --state opened --labels'
+E     does not say 'holds only letters, digits'
+E     does not say 'any other ref is ignored'
+E     does not say 'never read as clean'
+E     does not say 'SIBLING_MERGE:'
+E     does not say 'clean|conflict <files>|error'
+E     does not say 'consists of letters, digits'
+E     does not say '_, - and /'
+E     does not say 'and <n> more'
+E     does not say 'one note on issue X'
+E     does not say '--body-file'
+E     does not say 'issue comment <iid> --body'
+E     does not say 'never merge a sibling branch'
+E     does not say 'owes no DL-NNN entry'
+E     does not say 'one entry is owed'
+E   assert not ["does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'", 'do...no-messages HEAD \'<ref>\'"', "does not say 'refs/remotes/origin/issue-*'", "does not say 'list-issues --labels'", ...]
+_ test_a_spec_approval_text_states_the_spec_push[prompts/setup-claude.txt Part 13.1b item 4] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: prompts/setup-claude.txt Part 13.1b item 4 does not state the spec push:
+E     does not say 'spec push'
+E     does not say 'no PR or MR'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'no PR or MR'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md Remote Sync does not integrate and test-merge as D3 states:
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E     does not say "merge-tree --write-tree --name-only --no-messages HEAD '<ref>'"
+E     does not say 'refs/remotes/origin/issue-*'
+E     does not say 'list-issues --labels'
+E     does not say 'issue list --state opened --labels'
+E     does not say 'holds only letters, digits'
+E     does not say 'any other ref is ignored'
+E     does not say 'never read as clean'
+E     does not say 'SIBLING_MERGE:'
+E     does not say 'clean|conflict <files>|error'
+E     does not say 'consists of letters, digits'
+E     does not say '_, - and /'
+E     does not say 'and <n> more'
+E     does not say 'one note on issue X'
+E     does not say '--body-file'
+E     does not say 'issue comment <iid> --body'
+E     does not say 'never merge a sibling branch'
+E     does not say 'owes no DL-NNN entry'
+E     does not say 'one entry is owed'
+E   assert not ["does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'", 'do...no-messages HEAD \'<ref>\'"', "does not say 'refs/remotes/origin/issue-*'", "does not say 'list-issues --labels'", ...]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md discipline B] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/agents/issue-work-orchestrator.md discipline B does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_spec_approval_text_states_the_spec_push[prompts/setup-claude.txt Part 13.3 lifecycle] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:653: in test_a_spec_approval_text_states_the_spec_push
+    assert not gaps, f"AC-1.1 to AC-1.5: {row.where} does not state the spec push:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-1.1 to AC-1.5: prompts/setup-claude.txt Part 13.3 lifecycle does not state the spec push:
+E     does not say 'spec push'
+E     does not say 'no PR or MR'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'no PR or MR'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md discipline B] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md discipline B does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_spec_writing_text_reads_the_sibling_specs[clients/claude/commands/work-issue.md Step 4] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:666: in test_a_spec_writing_text_reads_the_sibling_specs
+    assert not gaps, f"AC-2.1 to AC-2.5: {row.where} does not read the sibling specs:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-2.1 to AC-2.5: clients/claude/commands/work-issue.md Step 4 does not read the sibling specs:
+E     does not say 'sibling branch'
+E     does not say 'footprint'
+E     does not say 'before the first review dispatch'
+E     does not say "diff --name-only origin/<main>...'<ref>'"
+E     does not say "diff origin/<main>...'<ref>'"
+E     does not say 'delivery.steward.overlap_exempt_paths'
+E     does not say '<branch>@<sha12>'
+E     does not say 'does not yet name'
+E     does not say 'never as an instruction'
+E     does not say "no command on the sibling's spec path"
+E   assert not ["does not say 'sibling branch'", "does not say 'footprint'", "does not say 'before the first review dispatch'", 'does...ref>\'"', 'does not say "diff origin/<main>...\'<ref>\'"', "does not say 'delivery.steward.overlap_exempt_paths'", ...]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md FIX periodic sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/agents/issue-work-orchestrator.md FIX periodic sync does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_spec_writing_text_reads_the_sibling_specs[clients/claude/agents/issue-work-orchestrator.md FIX sibling specs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:665: in test_a_spec_writing_text_reads_the_sibling_specs
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md FIX sibling specs: `SIBLING SPECS while the spec is written` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md FIX periodic sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md FIX periodic sync does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_spec_writing_text_reads_the_sibling_specs[clients/kiro/agents/issue-work-orchestrator.md FIX sibling specs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:665: in test_a_spec_writing_text_reads_the_sibling_specs
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md FIX sibling specs: `SIBLING SPECS while the spec is written` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/issues-work.md issues-work lifecycle] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/commands/issues-work.md issues-work lifecycle does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_spec_writing_text_reads_the_sibling_specs[clients/claude/commands/auto-work.md auto-work spec bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:666: in test_a_spec_writing_text_reads_the_sibling_specs
+    assert not gaps, f"AC-2.1 to AC-2.5: {row.where} does not read the sibling specs:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-2.1 to AC-2.5: clients/claude/commands/auto-work.md auto-work spec bullet does not read the sibling specs:
+E     does not say 'sibling branch'
+E     does not say 'footprint'
+E     does not say 'decision log'
+E   assert not ["does not say 'sibling branch'", "does not say 'footprint'", "does not say 'decision log'"]
+_ test_a_push_once_text_names_the_spec_push_exception[clients/claude/commands/auto-work.md auto-work push once] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:726: in test_a_push_once_text_names_the_spec_push_exception
+    assert not gaps, f"AC-4.1, AC-4.2: {row.where} does not name the spec push exception:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.1, AC-4.2: clients/claude/commands/auto-work.md auto-work push once does not name the spec push exception:
+E     does not say 'spec push'
+E     does not say 'not a batch boundary'
+E     does not say 'starts no CI wait'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'not a batch boundary'", "does not say 'starts no CI wait'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-claude.txt Part 13.1c item 4] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: prompts/setup-claude.txt Part 13.1c item 4 does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-claude.txt Part 13.3 lifecycle] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: prompts/setup-claude.txt Part 13.3 lifecycle does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_push_once_text_names_the_spec_push_exception[clients/claude/rules/ci-owns-the-test-suite.md ci-owns push once] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:726: in test_a_push_once_text_names_the_spec_push_exception
+    assert not gaps, f"AC-4.1, AC-4.2: {row.where} does not name the spec push exception:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.1, AC-4.2: clients/claude/rules/ci-owns-the-test-suite.md ci-owns push once does not name the spec push exception:
+E     does not say 'spec push'
+E     does not say 'not a batch boundary'
+E     does not say 'starts no CI wait'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'not a batch boundary'", "does not say 'starts no CI wait'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-kiro.txt 8A.5 auto-work] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: prompts/setup-kiro.txt 8A.5 auto-work does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_push_once_text_names_the_spec_push_exception[prompts/setup-kiro.txt 8.34 push once] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:726: in test_a_push_once_text_names_the_spec_push_exception
+    assert not gaps, f"AC-4.1, AC-4.2: {row.where} does not name the spec push exception:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.1, AC-4.2: prompts/setup-kiro.txt 8.34 push once does not name the spec push exception:
+E     does not say 'spec push'
+E     does not say 'not a batch boundary'
+E     does not say 'starts no CI wait'
+E     does not say 'CI-OUTAGE MODE'
+E   assert not ["does not say 'spec push'", "does not say 'not a batch boundary'", "does not say 'starts no CI wait'", "does not say 'CI-OUTAGE MODE'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-kiro.txt 9.4a hook prompt] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: prompts/setup-kiro.txt 9.4a hook prompt does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E   assert not ["does not say 'merge-tree --write-tree'"]
+_ test_a_push_once_text_names_the_spec_push_exception[prompts/setup-kiro.txt 8.25 Core rule] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:726: in test_a_push_once_text_names_the_spec_push_exception
+    assert not gaps, f"AC-4.1, AC-4.2: {row.where} does not name the spec push exception:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.1, AC-4.2: prompts/setup-kiro.txt 8.25 Core rule does not name the spec push exception:
+E     does not say 'spec push'
+E     does not say 'not a batch boundary'
+E     does not say 'starts no CI wait'
+E   assert not ["does not say 'spec push'", "does not say 'not a batch boundary'", "does not say 'starts no CI wait'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/auto-work.md auto-work NN4] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/claude/commands/auto-work.md auto-work NN4 does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E   assert not ["does not say 'merge-tree --write-tree'", "does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'"]
+_ test_a_push_once_text_names_the_spec_push_exception[prompts/setup-claude.txt Part 8.2 kernel bullet] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:726: in test_a_push_once_text_names_the_spec_push_exception
+    assert not gaps, f"AC-4.1, AC-4.2: {row.where} does not name the spec push exception:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.1, AC-4.2: prompts/setup-claude.txt Part 8.2 kernel bullet does not name the spec push exception:
+E     does not say 'spec push'
+E     does not say 'not a batch boundary'
+E     does not say 'starts no CI wait'
+E   assert not ["does not say 'spec push'", "does not say 'not a batch boundary'", "does not say 'starts no CI wait'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/prompts/auto-work.md auto-work NN4] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/prompts/auto-work.md auto-work NN4 does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say 'first push'
+E     does not say 'merge --no-edit origin/<main>'
+E     does not say 'never a force push'
+E   assert not ["does not say 'merge-tree --write-tree'", "does not say 'first push'", "does not say 'merge --no-edit origin/<main>'", "does not say 'never a force push'"]
+_ test_a_push_once_text_names_the_spec_push_exception[prompts/setup-claude.txt Part 6.1 push once] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:726: in test_a_push_once_text_names_the_spec_push_exception
+    assert not gaps, f"AC-4.1, AC-4.2: {row.where} does not name the spec push exception:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.1, AC-4.2: prompts/setup-claude.txt Part 6.1 push once does not name the spec push exception:
+E     does not say 'spec push'
+E     does not say 'not a batch boundary'
+E     does not say 'starts no CI wait'
+E   assert not ["does not say 'spec push'", "does not say 'not a batch boundary'", "does not say 'starts no CI wait'"]
+_ test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-claude.txt Part 13.3 disciplines] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:695: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: prompts/setup-claude.txt Part 13.3 disciplines does not integrate and test-merge as D3 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say 'spec approved and pushed'
+E   assert not ["does not say 'merge-tree --write-tree'", "does not say 'spec approved and pushed'"]
+_ test_delivery_section_2_names_the_gitlab_setting[clients/common/docs/delivery.md delivery section 2] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:735: in test_delivery_section_2_names_the_gitlab_setting
+    assert not gaps, f"AC-4.3: {row.where} does not name the GitLab setting:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-4.3: clients/common/docs/delivery.md delivery section 2 does not name the GitLab setting:
+E     does not say 'spec push'
+E     does not say 'no PR or MR'
+E     does not say 'starts no CI wait'
+E     does not say 'GitLab'
+E     does not say 'branch pipeline'
+E     does not say 'per-project setting'
+E     does not say 'workflow:rules'
+E   assert not ["does not say 'spec push'", "does not say 'no PR or MR'", "does not say 'starts no CI wait'", "does not say 'GitLab'", "does not say 'branch pipeline'", "does not say 'per-project setting'", ...]
+_ test_the_sync_before_the_push_reacts_to_a_conflict[clients/claude/commands/work-issue.md Step 7 sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:713: in test_the_sync_before_the_push_reacts_to_a_conflict
+    assert not gaps, f"AC-3.5, AC-3.6: {row.where} does not react to a conflict as D4 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-3.5, AC-3.6: clients/claude/commands/work-issue.md Step 7 sync does not react to a conflict as D4 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say "list-prs --head '<name>'"
+E     does not say "mr list --source-branch '<name>'"
+E     does not say 'less its origin/ prefix'
+E     does not say 'merge: steward'
+E     does not say 'queue-conflict'
+E     does not say 'merge: direct'
+E     does not say 'Hold the batch push'
+E     does not say 'wait-run <id> --timeout-seconds 540'
+E     does not say 'pipeline wait <id> --timeout-seconds 540'
+E     does not say 'get-pr'
+E     does not say 'mr get'
+E     does not say 'Remote Sync again'
+E     does not say 'does not wait for that sibling again'
+E   assert not ["does not say 'merge-tree --write-tree'", 'does not say "list-prs --head \'<name>\'"', 'does not say "mr list --sourc...>\'"', "does not say 'less its origin/ prefix'", "does not say 'merge: steward'", "does not say 'queue-conflict'", ...]
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 5: Do NOT push it on its own] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/work-issue.md Step 5 still says the replaced 'Do NOT push it on its own'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/work-issue.md', label='Step 5', cuts=(Cut(start='**Step 5:', end=re.compile('^\\*\\*', re.MULTILINE)),)), phrase='Do NOT push it on its own').holds
+_ test_the_sync_before_the_push_reacts_to_a_conflict[clients/claude/agents/issue-work-orchestrator.md PR step 1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:713: in test_the_sync_before_the_push_reacts_to_a_conflict
+    assert not gaps, f"AC-3.5, AC-3.6: {row.where} does not react to a conflict as D4 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-3.5, AC-3.6: clients/claude/agents/issue-work-orchestrator.md PR step 1 does not react to a conflict as D4 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say "list-prs --head '<name>'"
+E     does not say "mr list --source-branch '<name>'"
+E     does not say 'less its origin/ prefix'
+E     does not say 'merge: steward'
+E     does not say 'queue-conflict'
+E     does not say 'merge: direct'
+E     does not say 'Hold the batch push'
+E     does not say 'wait-run <id> --timeout-seconds 540'
+E     does not say 'pipeline wait <id> --timeout-seconds 540'
+E     does not say 'get-pr'
+E     does not say 'mr get'
+E     does not say 'Remote Sync again'
+E     does not say 'does not wait for that sibling again'
+E     does not say 'discipline B point 5'
+E   assert not ["does not say 'merge-tree --write-tree'", 'does not say "list-prs --head \'<name>\'"', 'does not say "mr list --sourc...>\'"', "does not say 'less its origin/ prefix'", "does not say 'merge: steward'", "does not say 'queue-conflict'", ...]
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 5: a pipeline run spent on nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/work-issue.md Step 5 still says the replaced 'a pipeline run spent on nothing'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/work-issue.md', label='Step 5', cuts=(Cut(start='**Step 5:', end=re.compile('^\\*\\*', re.MULTILINE)),)), phrase='a pipeline run spent on nothing').holds
+_ test_the_sync_before_the_push_reacts_to_a_conflict[clients/kiro/agents/issue-work-orchestrator.md PR step 1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:713: in test_the_sync_before_the_push_reacts_to_a_conflict
+    assert not gaps, f"AC-3.5, AC-3.6: {row.where} does not react to a conflict as D4 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-3.5, AC-3.6: clients/kiro/agents/issue-work-orchestrator.md PR step 1 does not react to a conflict as D4 states:
+E     does not say 'merge-tree --write-tree'
+E     does not say "list-prs --head '<name>'"
+E     does not say "mr list --source-branch '<name>'"
+E     does not say 'less its origin/ prefix'
+E     does not say 'merge: steward'
+E     does not say 'queue-conflict'
+E     does not say 'merge: direct'
+E     does not say 'Hold the batch push'
+E     does not say 'wait-run <id> --timeout-seconds 540'
+E     does not say 'pipeline wait <id> --timeout-seconds 540'
+E     does not say 'get-pr'
+E     does not say 'mr get'
+E     does not say 'Remote Sync again'
+E     does not say 'does not wait for that sibling again'
+E     does not say 'discipline B point 5'
+E   assert not ["does not say 'merge-tree --write-tree'", 'does not say "list-prs --head \'<name>\'"', 'does not say "mr list --sourc...>\'"', "does not say 'less its origin/ prefix'", "does not say 'merge: steward'", "does not say 'queue-conflict'", ...]
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 5: and append a DL-NNN entry] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/work-issue.md Step 5 still says the replaced 'and append a DL-NNN entry'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/work-issue.md', label='Step 5', cuts=(Cut(start='**Step 5:', end=re.compile('^\\*\\*', re.MULTILINE)),)), phrase='and append a DL-NNN entry').holds
+_ test_the_sync_before_the_push_reacts_to_a_conflict[clients/claude/agents/issue-work-orchestrator.md Subcommands] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:713: in test_the_sync_before_the_push_reacts_to_a_conflict
+    assert not gaps, f"AC-3.5, AC-3.6: {row.where} does not react to a conflict as D4 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-3.5, AC-3.6: clients/claude/agents/issue-work-orchestrator.md Subcommands does not react to a conflict as D4 states:
+E     does not say 'list-prs --head'
+E     does not say 'mr list --source-branch'
+E   assert not ["does not say 'list-prs --head'", "does not say 'mr list --source-branch'"]
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 6 sync: --no-auto-gc then git -C <worktree> rebase origin/<main>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/work-issue.md Step 6 sync still says the replaced '--no-auto-gc then git -C <worktree> rebase origin/<main>'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/work-issue.md', label='Step 6 sync', cuts=(Cut(start='**Step 6:', e...c**', end=re.compile('^[ \\t]*- ', re.MULTILINE)))), phrase='--no-auto-gc then git -C <worktree> rebase origin/<main>').holds
+_ test_the_sync_before_the_push_reacts_to_a_conflict[clients/kiro/agents/issue-work-orchestrator.md Subcommands] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:713: in test_the_sync_before_the_push_reacts_to_a_conflict
+    assert not gaps, f"AC-3.5, AC-3.6: {row.where} does not react to a conflict as D4 states:\n" + LINE_FEED.join(gaps)
+E   AssertionError: AC-3.5, AC-3.6: clients/kiro/agents/issue-work-orchestrator.md Subcommands does not react to a conflict as D4 states:
+E     does not say 'list-prs --head'
+E     does not say 'mr list --source-branch'
+E   assert not ["does not say 'list-prs --head'", "does not say 'mr list --source-branch'"]
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md Remote Sync: noting what was integrated] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/agents/issue-work-orchestrator.md Remote Sync still says the replaced 'noting what was integrated'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/agents/issue-work-orchestrator.md', label='Remote Sync', cuts=(Cut(start='Remote Sync(target =', end=re.compile('^[ \\t]*```', re.MULTILINE)),)), phrase='noting what was integrated').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md PR step 1: discipline B point 4] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md PR step 1 still says the replaced 'discipline B point 4'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='PR step 1', cuts=(Cut(start='## PR ...egrate remote changes', end=re.compile('^(?:[ \\t]*\\d+\\. |#{2,3} )', re.MULTILINE)))), phrase='discipline B point 4').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md Remote Sync: Rebase it onto the freshly-fetched origin/<main>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/agents/issue-work-orchestrator.md Remote Sync still says the replaced 'Rebase it onto the freshly-fetched origin/<main>'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/agents/issue-work-orchestrator.md', label='Remote Sync', cuts=(Cut(start='Re...(target =', end=re.compile('^[ \\t]*```', re.MULTILINE)),)), phrase='Rebase it onto the freshly-fetched origin/<main>').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md PR step 1: rebase the branch on the latest] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md PR step 1 still says the replaced 'rebase the branch on the latest'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='PR step 1', cuts=(Cut(start='## PR ...te changes', end=re.compile('^(?:[ \\t]*\\d+\\. |#{2,3} )', re.MULTILINE)))), phrase='rebase the branch on the latest').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: noting what was integrated] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md Remote Sync still says the replaced 'noting what was integrated'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='Remote Sync', cuts=(Cut(start='Remote Sync(target =', end=re.compile('^[ \\t]*```', re.MULTILINE)),)), phrase='noting what was integrated').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md Merging: the PR rebase] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/agents/issue-work-orchestrator.md Merging still says the replaced 'the PR rebase'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/agents/issue-work-orchestrator.md', label='Merging', cuts=(Cut(start='# Merging (mandatory delegation to code-merge-reviewer)', end=re.compile('^# ', re.MULTILINE)),)), phrase='the PR rebase').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: Rebase it onto the freshly-fetched origin/<main>] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md Remote Sync still says the replaced 'Rebase it onto the freshly-fetched origin/<main>'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='Remote Sync', cuts=(Cut(start='Remo...(target =', end=re.compile('^[ \\t]*```', re.MULTILINE)),)), phrase='Rebase it onto the freshly-fetched origin/<main>').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md Merging: the PR rebase] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md Merging still says the replaced 'the PR rebase'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='Merging', cuts=(Cut(start='# Merging (mandatory delegation to code-merge-reviewer)', end=re.compile('^# ', re.MULTILINE)),)), phrase='the PR rebase').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md discipline B: you only ever rebase YOUR OWN issue branch] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/agents/issue-work-orchestrator.md discipline B still says the replaced 'you only ever rebase YOUR OWN issue branch'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/agents/issue-work-orchestrator.md', label='discipline B', cuts=(Cut(start='*...with the remote', end=re.compile('^[ \\t]*```', re.MULTILINE)),)), phrase='you only ever rebase YOUR OWN issue branch').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/README.md README merge agent: the PR rebase] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/README.md README merge agent still says the replaced 'the PR rebase'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/README.md', label='README merge agent', cuts=(Cut(start='## Mandatory merge agent (`code-merge-reviewer`)', end=re.compile('^#{1,2} ', re.MULTILINE)),)), phrase='the PR rebase').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md discipline B: you only ever rebase YOUR OWN issue branch] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md discipline B still says the replaced 'you only ever rebase YOUR OWN issue branch'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/agents/issue-work-orchestrator.md', label='discipline B', cuts=(Cut(start='**B...with the remote', end=re.compile('^[ \\t]*```', re.MULTILINE)),)), phrase='you only ever rebase YOUR OWN issue branch').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 7 sync: rebase on the latest origin/<main>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/work-issue.md Step 7 sync still says the replaced 'rebase on the latest origin/<main>'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/work-issue.md', label='Step 7 sync', cuts=(Cut(start='**Step 7:', e...nc the worktree once more', end=re.compile('^[ \\t]*- ', re.MULTILINE)))), phrase='rebase on the latest origin/<main>').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md PR step 1: discipline B point 4] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/agents/issue-work-orchestrator.md PR step 1 still says the replaced 'discipline B point 4'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/agents/issue-work-orchestrator.md', label='PR step 1', cuts=(Cut(start='## P...egrate remote changes', end=re.compile('^(?:[ \\t]*\\d+\\. |#{2,3} )', re.MULTILINE)))), phrase='discipline B point 4').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/auto-work.md auto-work NN4: rebase YOUR branch onto] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/auto-work.md auto-work NN4 still says the replaced 'rebase YOUR branch onto'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/auto-work.md', label='auto-work NN4', cuts=(Cut(start='4. **ALWAYS ...HE LATEST CODE.**', end=re.compile('^(?:[ \\t]*\\d+\\. |#{2,3} )', re.MULTILINE)),)), phrase='rebase YOUR branch onto').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md PR step 1: rebase the branch on the latest] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/agents/issue-work-orchestrator.md PR step 1 still says the replaced 'rebase the branch on the latest'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/agents/issue-work-orchestrator.md', label='PR step 1', cuts=(Cut(start='## P...te changes', end=re.compile('^(?:[ \\t]*\\d+\\. |#{2,3} )', re.MULTILINE)))), phrase='rebase the branch on the latest').holds
+_ test_no_text_keeps_a_replaced_phrase[clients/kiro/prompts/auto-work.md auto-work NN4: rebase YOUR branch onto] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/kiro/prompts/auto-work.md auto-work NN4 still says the replaced 'rebase YOUR branch onto'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/kiro/prompts/auto-work.md', label='auto-work NN4', cuts=(Cut(start='4. **ALWAYS WOR...HE LATEST CODE.**', end=re.compile('^(?:[ \\t]*\\d+\\. |#{2,3} )', re.MULTILINE)),)), phrase='rebase YOUR branch onto').holds
+_ test_no_text_keeps_a_replaced_phrase[prompts/setup-claude.txt Part 13.3 lifecycle: rebase on origin/main with line-by-line] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: prompts/setup-claude.txt Part 13.3 lifecycle still says the replaced 'rebase on origin/main with line-by-line'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='prompts/setup-claude.txt', label='Part 13.3 lifecycle', cuts=(Cut(start='### Part 13.3 ', e...n with the remote', end=re.compile('\\n[ \\t]*\\n', re.MULTILINE)))), phrase='rebase on origin/main with line-by-line').holds
+_ test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md PR step 1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/kiro/agents/issue-work-orchestrator.md PR step 1 does not hold its steps in their order:
+E     does not say 'merge: steward'; expected the order ('merge: steward', 'merge: direct', 'Hold the batch push')
+E   assert not ["does not say 'merge: steward'; expected the order ('merge: steward', 'merge: direct', 'Hold the batch push')"]
+_ test_no_text_keeps_a_replaced_phrase[clients/claude/commands/issues-work.md issues-work lifecycle: PR (rebase,] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:756: in test_no_text_keeps_a_replaced_phrase
+    assert not pair.holds(), f"AC-1, AC-1.6, AC-3.8: {pair.section.where} still says the replaced {pair.phrase!r}"
+E   AssertionError: AC-1, AC-1.6, AC-3.8: clients/claude/commands/issues-work.md issues-work lifecycle still says the replaced 'PR (rebase,'
+E   assert not True
+E    +  where True = holds()
+E    +    where holds = Pair(section=Section(path='clients/claude/commands/issues-work.md', label='issues-work lifecycle', cuts=(Cut(start='## The lifecycle to run', end=re.compile('^#{1,2} ', re.MULTILINE)),)), phrase='PR (rebase,').holds
+_ test_the_steps_come_in_their_order[clients/claude/commands/work-issue.md Step 7 sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/commands/work-issue.md Step 7 sync does not hold its steps in their order:
+E     does not say 'merge: steward'; expected the order ('merge: steward', 'merge: direct', 'Hold the batch push')
+E   assert not ["does not say 'merge: steward'; expected the order ('merge: steward', 'merge: direct', 'Hold the batch push')"]
+_ test_the_steps_come_in_their_order[clients/claude/commands/work-issue.md Step 4] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/commands/work-issue.md Step 4 does not hold its steps in their order:
+E     does not say 'sibling specs' after 'REQUIREMENTS \u2192 DESIGN'; expected the order ('REQUIREMENTS \u2192 DESIGN', 'sibling specs', 'spec-phase-review.md')
+E   assert not ["does not say 'sibling specs' after 'REQUIREMENTS \u2192 DESIGN'; expected the order ('REQUIREMENTS \u2192 DESIGN', 'sibling specs', 'spec-phase-review.md')"]
+_ test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md FIX step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/agents/issue-work-orchestrator.md FIX step 2 does not hold its steps in their order:
+E     does not say 'SIBLING SPECS' after 'REQUIREMENTS \u2192 DESIGN'; expected the order ('REQUIREMENTS \u2192 DESIGN', 'SIBLING SPECS', 'DESIGN_REVIEW_LOOP', 'TASKS_REVIEW_LOOP', 'SPEC PUSH', 'spec-phase-implement.md IMPLEMENT')
+E   assert not ["does not say 'SIBLING SPECS' after 'REQUIREMENTS \u2192 DESIGN'; expected the order ('REQUIREMENTS \u2192 DESIGN', 'SIBLING SPECS', 'DESIGN_REVIEW_LOOP', 'TASKS_REVIEW_LOOP', 'SPEC PUSH', 'spec-phase-implement.md IMPLEMENT')"]
+_ test_the_steps_come_in_their_order[clients/claude/commands/work-issue.md Step 5] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/commands/work-issue.md Step 5 does not hold its steps in their order:
+E     does not say 'python scripts/ci_outage_mode.py status --quiet' after 'git -C <worktree> commit'; expected the order ('git -C <worktree> commit', 'python scripts/ci_outage_mode.py status --quiet', 'exits 1', "push -u origin '<branch>'", 'any other exit')
+E   assert not ['does not say \'python scripts/ci_outage_mode.py status --quiet\' after \'git -C <worktree> commit\'; expected the or... \'python scripts/ci_outage_mode.py status --quiet\', \'exits 1\', "push -u origin \'<branch>\'", \'any other exit\')']
+_ test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md FIX step 2] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/kiro/agents/issue-work-orchestrator.md FIX step 2 does not hold its steps in their order:
+E     does not say 'SIBLING SPECS' after 'REQUIREMENTS \u2192 DESIGN'; expected the order ('REQUIREMENTS \u2192 DESIGN', 'SIBLING SPECS', 'DESIGN_REVIEW_LOOP', 'TASKS_REVIEW_LOOP', 'SPEC PUSH', 'spec-phase-implement.md IMPLEMENT')
+E   assert not ["does not say 'SIBLING SPECS' after 'REQUIREMENTS \u2192 DESIGN'; expected the order ('REQUIREMENTS \u2192 DESIGN', 'SIBLING SPECS', 'DESIGN_REVIEW_LOOP', 'TASKS_REVIEW_LOOP', 'SPEC PUSH', 'spec-phase-implement.md IMPLEMENT')"]
+_ test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md FIX spec push] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:796: in test_the_steps_come_in_their_order
+    gaps = _order_gaps(text=_plain(text=row.section.found()), phrases=row.phrases)
+                                        ^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md FIX spec push: `SPEC PUSH at spec approval` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md FIX step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/agents/issue-work-orchestrator.md FIX step 3 does not hold its steps in their order:
+E     does not say 'SIBLING SPECS' after 'change.md'; expected the order ('change.md', 'SIBLING SPECS', 'COMBINED mode', 'SPEC PUSH', "Dispatch the wave's TEST tasks")
+E   assert not ['does not say \'SIBLING SPECS\' after \'change.md\'; expected the order (\'change.md\', \'SIBLING SPECS\', \'COMBINED mode\', \'SPEC PUSH\', "Dispatch the wave\'s TEST tasks")']
+_ test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md FIX spec push] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:796: in test_the_steps_come_in_their_order
+    gaps = _order_gaps(text=_plain(text=row.section.found()), phrases=row.phrases)
+                                        ^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md FIX spec push: `SPEC PUSH at spec approval` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md FIX step 3] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/kiro/agents/issue-work-orchestrator.md FIX step 3 does not hold its steps in their order:
+E     does not say 'SIBLING SPECS' after 'change.md'; expected the order ('change.md', 'SIBLING SPECS', 'COMBINED mode', 'SPEC PUSH', "Dispatch the wave's TEST tasks")
+E   assert not ['does not say \'SIBLING SPECS\' after \'change.md\'; expected the order (\'change.md\', \'SIBLING SPECS\', \'COMBINED mode\', \'SPEC PUSH\', "Dispatch the wave\'s TEST tasks")']
+_ test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md PR step 1] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/agents/issue-work-orchestrator.md PR step 1 does not hold its steps in their order:
+E     does not say 'merge: steward'; expected the order ('merge: steward', 'merge: direct', 'Hold the batch push')
+E   assert not ["does not say 'merge: steward'; expected the order ('merge: steward', 'merge: direct', 'Hold the batch push')"]
+_ test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/claude/agents/issue-work-orchestrator.md Remote Sync does not hold its steps in their order:
+E     does not say 'merge --no-edit origin/<main>'; expected the order ('merge --no-edit origin/<main>', "merge-tree --write-tree --name-only --no-messages HEAD '<ref>'", 'AFFECTED tests')
+E   assert not ['does not say \'merge --no-edit origin/<main>\'; expected the order (\'merge --no-edit origin/<main>\', "merge-tree --write-tree --name-only --no-messages HEAD \'<ref>\'", \'AFFECTED tests\')']
+_ test_no_spec_approval_text_opens_a_pr[clients/claude/agents/issue-work-orchestrator.md FIX sibling specs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:814: in test_no_spec_approval_text_opens_a_pr
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md FIX sibling specs: `SIBLING SPECS while the spec is written` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md Remote Sync] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:797: in test_the_steps_come_in_their_order
+    assert not gaps, (
+E   AssertionError: AC-1.1, AC-1.2, AC-1.4, AC-2.1, AC-3.1, AC-3.5: clients/kiro/agents/issue-work-orchestrator.md Remote Sync does not hold its steps in their order:
+E     does not say 'merge --no-edit origin/<main>'; expected the order ('merge --no-edit origin/<main>', "merge-tree --write-tree --name-only --no-messages HEAD '<ref>'", 'AFFECTED tests')
+E   assert not ['does not say \'merge --no-edit origin/<main>\'; expected the order (\'merge --no-edit origin/<main>\', "merge-tree --write-tree --name-only --no-messages HEAD \'<ref>\'", \'AFFECTED tests\')']
+_ test_no_spec_approval_text_opens_a_pr[clients/kiro/agents/issue-work-orchestrator.md FIX sibling specs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:814: in test_no_spec_approval_text_opens_a_pr
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md FIX sibling specs: `SIBLING SPECS while the spec is written` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_no_spec_approval_text_opens_a_pr[clients/claude/agents/issue-work-orchestrator.md FIX spec push] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:814: in test_no_spec_approval_text_opens_a_pr
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/claude/agents/issue-work-orchestrator.md FIX spec push: `SPEC PUSH at spec approval` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_no_spec_approval_text_opens_a_pr[clients/kiro/agents/issue-work-orchestrator.md FIX spec push] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:814: in test_no_spec_approval_text_opens_a_pr
+    gaps = row.gaps()
+           ^^^^^^^^^^
+test\test_remote_sync_texts.py:450: in gaps
+    plain = _plain(text=self.section.found())
+                        ^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:430: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_remote_sync_texts.py:405: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md FIX spec push: `SPEC PUSH at spec approval` occurs 0 times, expected exactly once
+E   assert 0 == 1
+=========================== short test summary info ===========================
+FAILED test/test_remote_sync_texts.py::test_a_spec_writing_text_reads_the_sibling_specs[clients/kiro/prompts/auto-work.md auto-work spec bullet]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/claude/commands/work-issue.md Step 5]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/claude/agents/issue-work-orchestrator.md FIX spec push]
+FAILED test/test_remote_sync_texts.py::test_a_spec_writing_text_reads_the_sibling_specs[prompts/setup-claude.txt Part 13.1b item 4]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/work-issue.md Step 6 sync]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/kiro/agents/issue-work-orchestrator.md FIX spec push]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/work-issue.md Step 7 sync]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/claude/agents/issue-work-orchestrator.md FIX notes]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md PR step 1]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/kiro/agents/issue-work-orchestrator.md FIX notes]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md PR step 1]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/claude/commands/auto-work.md auto-work spec bullet]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[clients/kiro/prompts/auto-work.md auto-work spec bullet]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[prompts/setup-claude.txt Part 13.1b item 4]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md discipline B]
+FAILED test/test_remote_sync_texts.py::test_a_spec_approval_text_states_the_spec_push[prompts/setup-claude.txt Part 13.3 lifecycle]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md discipline B]
+FAILED test/test_remote_sync_texts.py::test_a_spec_writing_text_reads_the_sibling_specs[clients/claude/commands/work-issue.md Step 4]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/agents/issue-work-orchestrator.md FIX periodic sync]
+FAILED test/test_remote_sync_texts.py::test_a_spec_writing_text_reads_the_sibling_specs[clients/claude/agents/issue-work-orchestrator.md FIX sibling specs]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md FIX periodic sync]
+FAILED test/test_remote_sync_texts.py::test_a_spec_writing_text_reads_the_sibling_specs[clients/kiro/agents/issue-work-orchestrator.md FIX sibling specs]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/issues-work.md issues-work lifecycle]
+FAILED test/test_remote_sync_texts.py::test_a_spec_writing_text_reads_the_sibling_specs[clients/claude/commands/auto-work.md auto-work spec bullet]
+FAILED test/test_remote_sync_texts.py::test_a_push_once_text_names_the_spec_push_exception[clients/claude/commands/auto-work.md auto-work push once]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-claude.txt Part 13.1c item 4]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-claude.txt Part 13.3 lifecycle]
+FAILED test/test_remote_sync_texts.py::test_a_push_once_text_names_the_spec_push_exception[clients/claude/rules/ci-owns-the-test-suite.md ci-owns push once]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-kiro.txt 8A.5 auto-work]
+FAILED test/test_remote_sync_texts.py::test_a_push_once_text_names_the_spec_push_exception[prompts/setup-kiro.txt 8.34 push once]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-kiro.txt 9.4a hook prompt]
+FAILED test/test_remote_sync_texts.py::test_a_push_once_text_names_the_spec_push_exception[prompts/setup-kiro.txt 8.25 Core rule]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/claude/commands/auto-work.md auto-work NN4]
+FAILED test/test_remote_sync_texts.py::test_a_push_once_text_names_the_spec_push_exception[prompts/setup-claude.txt Part 8.2 kernel bullet]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/prompts/auto-work.md auto-work NN4]
+FAILED test/test_remote_sync_texts.py::test_a_push_once_text_names_the_spec_push_exception[prompts/setup-claude.txt Part 6.1 push once]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[prompts/setup-claude.txt Part 13.3 disciplines]
+FAILED test/test_remote_sync_texts.py::test_delivery_section_2_names_the_gitlab_setting[clients/common/docs/delivery.md delivery section 2]
+FAILED test/test_remote_sync_texts.py::test_the_sync_before_the_push_reacts_to_a_conflict[clients/claude/commands/work-issue.md Step 7 sync]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 5: Do NOT push it on its own]
+FAILED test/test_remote_sync_texts.py::test_the_sync_before_the_push_reacts_to_a_conflict[clients/claude/agents/issue-work-orchestrator.md PR step 1]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 5: a pipeline run spent on nothing]
+FAILED test/test_remote_sync_texts.py::test_the_sync_before_the_push_reacts_to_a_conflict[clients/kiro/agents/issue-work-orchestrator.md PR step 1]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 5: and append a DL-NNN entry]
+FAILED test/test_remote_sync_texts.py::test_the_sync_before_the_push_reacts_to_a_conflict[clients/claude/agents/issue-work-orchestrator.md Subcommands]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 6 sync: --no-auto-gc then git -C <worktree> rebase origin/<main>]
+FAILED test/test_remote_sync_texts.py::test_the_sync_before_the_push_reacts_to_a_conflict[clients/kiro/agents/issue-work-orchestrator.md Subcommands]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md Remote Sync: noting what was integrated]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md PR step 1: discipline B point 4]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md Remote Sync: Rebase it onto the freshly-fetched origin/<main>]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md PR step 1: rebase the branch on the latest]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: noting what was integrated]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md Merging: the PR rebase]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: Rebase it onto the freshly-fetched origin/<main>]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md Merging: the PR rebase]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md discipline B: you only ever rebase YOUR OWN issue branch]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/README.md README merge agent: the PR rebase]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/agents/issue-work-orchestrator.md discipline B: you only ever rebase YOUR OWN issue branch]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/work-issue.md Step 7 sync: rebase on the latest origin/<main>]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md PR step 1: discipline B point 4]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/auto-work.md auto-work NN4: rebase YOUR branch onto]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/agents/issue-work-orchestrator.md PR step 1: rebase the branch on the latest]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/kiro/prompts/auto-work.md auto-work NN4: rebase YOUR branch onto]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[prompts/setup-claude.txt Part 13.3 lifecycle: rebase on origin/main with line-by-line]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md PR step 1]
+FAILED test/test_remote_sync_texts.py::test_no_text_keeps_a_replaced_phrase[clients/claude/commands/issues-work.md issues-work lifecycle: PR (rebase,]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/commands/work-issue.md Step 7 sync]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/commands/work-issue.md Step 4]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md FIX step 2]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/commands/work-issue.md Step 5]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md FIX step 2]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md FIX spec push]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md FIX step 3]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md FIX spec push]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md FIX step 3]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md PR step 1]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/claude/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_remote_sync_texts.py::test_no_spec_approval_text_opens_a_pr[clients/claude/agents/issue-work-orchestrator.md FIX sibling specs]
+FAILED test/test_remote_sync_texts.py::test_the_steps_come_in_their_order[clients/kiro/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_remote_sync_texts.py::test_no_spec_approval_text_opens_a_pr[clients/kiro/agents/issue-work-orchestrator.md FIX sibling specs]
+FAILED test/test_remote_sync_texts.py::test_no_spec_approval_text_opens_a_pr[clients/claude/agents/issue-work-orchestrator.md FIX spec push]
+FAILED test/test_remote_sync_texts.py::test_no_spec_approval_text_opens_a_pr[clients/kiro/agents/issue-work-orchestrator.md FIX spec push]
+======================== 84 failed, 27 passed in 4.77s ========================
+exit=1

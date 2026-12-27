@@ -56,7 +56,9 @@ via the wrapper script, in-progress convention, the delivery mode from
 `python scripts/framework_settings.py get delivery.merge` and — for direct merge — the merge authority, the run watchdog, clean tree) → the outer
 loop LOAD_ISSUES → SELECT (returned `needs-rework` work first) → PREPARE (worktree + branch)
 → CLASSIFY (tier S/M/L; every open question asked now, in one batch) → FIX (embedded spec/TDD
-core, proof with evidence) → PROOF_GATE → DOCUMENT (before the push) → PR (rebase,
+core, proof with evidence) → PROOF_GATE → DOCUMENT (before the push) → PR (Remote Sync:
+`origin/<main>` merged into the pushed branch, rebased only before its first push, the
+`git merge-tree --write-tree` test-merge against the sibling branches and its conflict reaction,
 line-by-line conflict resolution, push, open, the PR's CI awaited in the foreground, bounded)
 → QUEUE (merge steward: enqueue, record it in `QUEUED_PRS`, go on) or HAND_OFF (direct merge with the
 verdict watcher) or, for direct merge with session verification, self-approve+merge → MERGE_CLEANUP →

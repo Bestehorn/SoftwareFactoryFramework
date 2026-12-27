@@ -30,7 +30,7 @@ back to the caller.
 Any agent that hits a merge/rebase conflict MUST delegate it to `code-merge-reviewer`
 via the `Agent` tool rather than resolving conflicts itself. The
 `issue-work-orchestrator` does this in its Remote Sync sub-procedure and in the PR
-rebase step; its `tools:` line includes `Agent(code-merge-reviewer, …)`. Because
+step's integration; its `tools:` line includes `Agent(code-merge-reviewer, …)`. Because
 subagents cannot nest, the delegation must originate from a main-session agent (the
 orchestrator, or you in an interactive session).
 

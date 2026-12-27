@@ -1,0 +1,20 @@
+# CI verdict for PR #165, head 21dff8713ab3f063337f89c0027d67e0acb96f2e
+# python scripts/github_wrapper.py wait-run 52036923346 --timeout-seconds 540
+{"run_id": 52036923346, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52036923346"}
+wait-exit=0
+# python scripts/github_wrapper.py get-jobs 52036923346
+160896437100   completed    success      verify (types)
+160896437332   completed    success      verify (security)
+160896437357   completed    success      forge-gitlab
+160896437358   completed    success      verify (tests)
+160896437367   completed    success      verify (lint)
+160896437373   completed    success      forge
+160899664752   completed    success      report
+# python scripts/github_wrapper.py ci grep "passed|failed" 52036923346 (the summary lines)
+verify (types): CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (lint): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (tests): 7703 passed in 126.23s (0:02:06); 1273 passed in 13.41s; CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+forge: 52 passed in 526.60s (0:08:46)
+forge-gitlab: 49 passed in 280.18s (0:04:40)
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped

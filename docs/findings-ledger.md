@@ -100,3 +100,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-26 | merge_steward finish | a deploy failure in finish's finally masks the walk's own exception in main's log | issue-102 review/devops/verify-01.md OPS-V-1 | C, state stays safe; outside #102's ask | open |
 | 2026-12-26 | merge_steward status | status --json keys are string literals and ci_state is called positionally | issue-102 review/standards/verify-01.md Residuals | pre-existing on origin/main; outside #102's ask | open |
 | 2026-12-26 | forge merge steward | the stacked forge scenario sets no deploy_workflow; one deploy per tick is proven by the unit suite only | issue-102 review/devops/verify-01.md Residuals | AC-5.3 asks for no forge deploy | open |
+| 2026-12-27 | ci_outage_mode.py status | status --quiet exits 1 outside a git repo, same code as not-declared | issue-105 review/security/verify-01.md C2 | workers probe from the worktree; no damage observed | open |
+| 2026-12-27 | issue-work spec push | a run dying after the spec push leaves a PR-less issue branch; a re-pick is refused non-fast-forward | issue-105 review/devops/verify-01.md DO-V2 | needs a PREPARE step | open |

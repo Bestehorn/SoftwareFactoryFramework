@@ -133,7 +133,8 @@ holistically, resolves every conflict **line by line** preserving both sides' in
 forbids blind "take theirs/ours", and re-runs the affected tests to prove no regression
 before declaring the merge done (the whole-suite check is the CI run after the push —
 `rules/ci-owns-the-test-suite.md`). The `issue-work-orchestrator` delegates all conflict
-resolution to it (in Remote Sync and the PR rebase); any agent doing merges should too.
+resolution to it (in Remote Sync and the PR step's integration); any agent doing merges
+should too.
 Full docs: [`docs/design/agents/code-merge-reviewer.md`](../../docs/design/agents/code-merge-reviewer.md).
 
 ## How Claude Code discovers subagents
