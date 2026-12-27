@@ -21,7 +21,13 @@ The red capture passed `red_for_right_reason.py` (OK, exit 0). In `green/checks.
 
 ## CI (`ci-verdict.txt`)
 
-- This is the run on the PR's head SHA, recorded once it is terminal.
+- At 21dff87 (PR #165), run 52036923346 succeeded, 7 of 7 jobs:
+  - `verify (tests)`: 7703 + 1273 passed. 7703 is the 7592 recorded at #102's head plus the 111 rows of
+    `test/test_remote_sync_texts.py`.
+  - `forge`: 52 passed.
+  - `forge-gitlab`: 49 passed.
+  - lint, types and security also passed.
+- The run on the head that records this verdict is the merge verdict.
 
 ## Verification
 
