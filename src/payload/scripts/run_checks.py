@@ -164,6 +164,43 @@ def hook_suite_argv() -> Argv:
     return (PY, "-c", f"print({HOOK_SUITE_ABSENT_MESSAGE!r})")
 
 
+#: The lock the installer engine writes, and the engine's entry script, relative to the project root.
+FRAMEWORK_LOCK = Path("config") / "framework-lock.json"
+FRAMEWORK_ENGINE = Path("scripts") / "framework_install.py"
+FRAMEWORK_VERIFY_ARGS: tuple[str, ...] = ("verify", "--offline")
+#: How framework-verify exits when the project has the lock but not the engine that reads it.
+FRAMEWORK_ENGINE_ABSENT_EXIT = 1
+# Both messages are ASCII: the child prints them on whatever encoding the console has, and a character it could not
+# encode would turn the passing note into a failed check.
+FRAMEWORK_LOCK_ABSENT_MESSAGE = (
+    f"framework-verify: no framework lock ({FRAMEWORK_LOCK.as_posix()} absent) - "
+    "no engine-installed framework files to verify"
+)
+FRAMEWORK_ENGINE_ABSENT_MESSAGE = (
+    f"framework-verify: {FRAMEWORK_LOCK.as_posix()} exists but {FRAMEWORK_ENGINE.as_posix()} is absent - "
+    "the engine that verifies the locked framework files is missing"
+)
+
+
+def framework_verify_argv() -> Argv:
+    """The installer engine's offline verify of the framework files its lock records (design D13).
+
+    A project without the lock PASSES with a note, like e2e without test/e2e/: it has nothing the engine installed,
+    and the engine is not started. A project with the lock but without the engine FAILS with the reason, because
+    `runnable` would SKIP a missing `.py` and a skipped check would let drift through unseen. Otherwise the engine
+    runs, and its exit status is the check's.
+    """
+    if not FRAMEWORK_LOCK.is_file():
+        return (PY, "-c", f"print({FRAMEWORK_LOCK_ABSENT_MESSAGE!r})")
+    if not FRAMEWORK_ENGINE.is_file():
+        return (
+            PY,
+            "-c",
+            f"import sys; print({FRAMEWORK_ENGINE_ABSENT_MESSAGE!r}); sys.exit({FRAMEWORK_ENGINE_ABSENT_EXIT})",
+        )
+    return (PY, FRAMEWORK_ENGINE.as_posix(), *FRAMEWORK_VERIFY_ARGS)
+
+
 # The paths the lint and security checks cover, kept to those the project HAS: a missing path (no `cdk/` in a
 # project without CDK) is an error to ruff (exit 2) and bandit, which failed the group for a reason that is not
 # a finding (measured on the framework's own repository).
@@ -222,10 +259,12 @@ FILE_LIST_FIXED_ARGS: dict[str, int] = {"detect-secrets": 1 + len(DETECT_SECRETS
 # `tests` delegates to run_tests.py so the test invocation has ONE definition (bounded
 # local workers, no fail-fast) shared with the pre-push hook and the agent fleet.
 # `hook-suite` runs the vendored hooks' own suite (hook_suite_argv); CI must run it.
+# `framework-verify` runs the installer engine's `verify --offline` (framework_verify_argv); it reads files only.
 # `e2e` is the post-merge end-to-end job; see e2e_argv and the module docstring.
 CHECKS: tuple[tuple[str, str, Argv | Callable[[], Argv]], ...] = (
     ("lint", "ruff-check", ruff_check_argv),
     ("lint", "ruff-format", ruff_format_argv),
+    ("lint", "framework-verify", framework_verify_argv),
     ("types", "mypy", (PY, "-m", "mypy", "src", "--ignore-missing-imports")),
     ("security", "bandit", bandit_argv),
     ("security", "detect-secrets", detect_secrets_argv),

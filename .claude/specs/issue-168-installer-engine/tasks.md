@@ -9,7 +9,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Wave 1 — Git runner, update texts, project check
 
-- [ ] 1.1 TEST: the shared fixtures and the git runner. Fixtures: `load_installer(*, monkeypatch)` (`syspath_prepend`
+- [x] 1.1 TEST: the shared fixtures and the git runner. Fixtures: `load_installer(*, monkeypatch)` (`syspath_prepend`
   of `src/payload/scripts` on the preamble's `pytest.MonkeyPatch.context()`, keyword-only as `load_hooklib`);
   `make_framework(tmp_path, releases)`, a bare fixture framework whose fixture `layout.json` holds an exact, a prefix,
   an `exclude`, a `group`, a `rewrite` and an `executable` row, and with a release tag on a side commit that `main`
@@ -24,7 +24,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   UB-1's `test_framework_update_check.py`, `test_framework_update_check_e2e.py` and `test_framework_update_issue.py`,
   unchanged. — Files: src/payload/test/framework_installer_fixtures.py,
   src/payload/test/test_framework_installer_git.py — Validates: AC-3.1, AC-3.4, UB-1
-- [ ] 1.2 TEST: `test/test_framework_install_texts.py` pins D14's sentences by site and phrase, on the folding and
+- [x] 1.2 TEST: `test/test_framework_install_texts.py` pins D14's sentences by site and phrase, on the folding and
   token rules of `test/test_release_install_instructions.py`: `test_update_steps_call_the_engine` (step 4 names the
   `plan --release <tag>` command and the delta-table rows; step 5 names `apply --release <tag>` in the worktree);
   `test_changed_paths_go_to_the_merge` (step 5 sends every `changed since install` path to its merge);
@@ -37,14 +37,14 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   `test/test_release_install_instructions.py`, `test/test_framework_update_command_texts.py`,
   `test/test_framework_update_check_texts.py` and `test/test_framework_settings_texts.py`, unchanged. — Files:
   test/test_framework_install_texts.py — Validates: AC-8.1, AC-9.1, AC-9.2, AC-9.3, AC-9.4, UB-3
-- [ ] 1.3 TEST: `test_run_checks.py` gains `test_framework_verify_is_a_lint_check` (`framework-verify` is a `lint`
+- [x] 1.3 TEST: `test_run_checks.py` gains `test_framework_verify_is_a_lint_check` (`framework-verify` is a `lint`
   entry of `CHECKS`; with the lock and the engine present its argv is
   `(PY, "scripts/framework_install.py", "verify", "--offline")`; `lint` is in `GROUP_ORDER`) and
   `test_framework_verify_outcomes` (in a temp project: an engine stub that prints a path and exits 20 gives a FAIL
   whose output carries the path; a stub that prints a `left to merge` line and exits 0 gives a PASS; with the lock
   absent the check PASSes with the note; with the lock present and the engine absent it FAILs). — Files:
   src/payload/test/test_run_checks.py — Validates: AC-8.1, AC-8.2
-- [ ] 1.5 IMPL: (for 1.1) `__init__.py`: empty, as `github_api/__init__.py` is. `errors.py`:
+- [x] 1.5 IMPL: (for 1.1) `__init__.py`: empty, as `github_api/__init__.py` is. `errors.py`:
   `InstallerError(message, details=None)` and `RefusedError`, `NoLockError`, `ReleaseError`, `GitCallError`,
   `WriteError` (its `details` lists the written paths). `git.py`: `IsolatedGit`
   (§ Git calls' prefix and "Process": argv list, no shell, `cwd=root`, `env=listing_env()`, stdin `DEVNULL` or the
@@ -56,13 +56,13 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   stdin. — Files: src/payload/scripts/framework_installer/__init__.py,
   src/payload/scripts/framework_installer/errors.py, src/payload/scripts/framework_installer/git.py — Validates:
   AC-3.1, AC-3.4
-- [ ] 1.6 IMPL: (for 1.2) D14's sentences in `prompts/update.txt` steps 2, 4, 5 and 7 and in both orchestrators'
+- [x] 1.6 IMPL: (for 1.2) D14's sentences in `prompts/update.txt` steps 2, 4, 5 and 7 and in both orchestrators'
   `## UPDATE` item 4, inside existing items: no line opens with `<digit>. ` or `#`, no item's opening words change,
   and step 5's `STEP_5_CLAUSE`, step 7's `7. Write the marker` opening and `## UPDATE`'s `PIN`,
   `UPDATE_PROMPT_OF_TAG`, `ITEM_6_OPENING` and `PUSH_TO_BRANCH` before `FAIL_COMMAND` stay. — Files:
   prompts/update.txt, clients/claude/agents/issue-work-orchestrator.md,
   clients/kiro/agents/issue-work-orchestrator.md — Validates: AC-9.1, AC-9.2, AC-9.3, AC-9.4, UB-3
-- [ ] 1.7 IMPL: (for 1.3) `framework_verify_argv` and the `CHECKS` entry
+- [x] 1.7 IMPL: (for 1.3) `framework_verify_argv` and the `CHECKS` entry
   `("lint", "framework-verify", framework_verify_argv)` per D13: the note and exit 0 with no lock, the reason and
   exit 1 with the lock but no `scripts/framework_install.py`, else `verify --offline`. — Files:
   src/payload/scripts/run_checks.py — Validates: AC-8.1, AC-8.2
