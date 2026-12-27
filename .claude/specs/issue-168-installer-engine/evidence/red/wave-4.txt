@@ -1,0 +1,81 @@
+# tasks: 4.1 4.2
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_verifying.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+FFFFF                                                                    [100%]
+================================== FAILURES ===================================
+________________________ test_categories_match_clauses ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_planning.py:530: in test_categories_match_clauses
+    engine = engine_of(installer=installer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_planning.py:396: in engine_of
+    planning = installer.module(name=PLANNING_MODULE, names=PLANNING_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\planning.py is not a file: framework_installer.planning is not written yet (issue #168, design § Components)
+_____________________________ test_offline_report _____________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_verifying.py:402: in test_offline_report
+    verifying = installer.module(name=VERIFYING_MODULE, names=(NAME_VERIFY_REPORT, NAME_CHECK_OFFLINE))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\verifying.py is not a file: framework_installer.verifying is not written yet (issue #168, design § Components)
+________________________ test_unchanged_paths_unnamed _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_planning.py:554: in test_unchanged_paths_unnamed
+    engine = engine_of(installer=installer)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_planning.py:396: in engine_of
+    planning = installer.module(name=PLANNING_MODULE, names=PLANNING_NAMES)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\planning.py is not a file: framework_installer.planning is not written yet (issue #168, design § Components)
+_____________________________ test_crlf_not_named _____________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_verifying.py:470: in test_crlf_not_named
+    verifying = installer.module(name=VERIFYING_MODULE, names=(NAME_VERIFY_REPORT, NAME_CHECK_OFFLINE))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\verifying.py is not a file: framework_installer.verifying is not written yet (issue #168, design § Components)
+_____________________________ test_release_report _____________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_verifying.py:544: in test_release_report
+    verifying = installer.module(name=VERIFYING_MODULE, names=(NAME_VERIFY_REPORT, NAME_CHECK_RELEASE))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:301: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:284: in import_checked
+    assert path.is_file(), MISSING_MODULE.format(path=path, module=module_name)
+           ^^^^^^^^^^^^^^
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\src\payload\scripts\framework_installer\verifying.py is not a file: framework_installer.verifying is not written yet (issue #168, design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_planning.py::test_categories_match_clauses
+FAILED src/payload/test/test_framework_installer_verifying.py::test_offline_report
+FAILED src/payload/test/test_framework_installer_planning.py::test_unchanged_paths_unnamed
+FAILED src/payload/test/test_framework_installer_verifying.py::test_crlf_not_named
+FAILED src/payload/test/test_framework_installer_verifying.py::test_release_report
+============================= 5 failed in 11.93s ==============================
+exit=1

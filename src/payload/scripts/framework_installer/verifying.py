@@ -1,0 +1,119 @@
+"""The installer engine's verify reports (issue #168, design § Data flow ``verify --offline`` and ``verify``, D10,
+D11; AC-6.1, AC-6.3, AC-6.4): ``VerifyReport``, ``check_offline`` and ``check_release``.
+
+A ``VerifyReport`` names paths, each by one word, ordered by path and at most once per path:
+
+* ``missing`` and ``differs``: a locked file that is missing or differs from its recorded digest, and that the lock
+  does not list as left to the update run's merge;
+* ``left to merge``: such a file that the lock lists in ``left_to_merge`` (AC-6.1);
+* ``release differs``: a lock entry whose source path or recorded digest is not the release's (AC-6.4).
+
+Its ``drift`` is true exactly when an entry's word is ``missing``, ``differs`` or ``release differs``: D10's drift
+status. A ``left to merge`` entry alone is not drift (AC-6.1). Its ``lines()`` are the word, a TAB and the path, one
+per entry, as ``plan`` prints its lines (§ Data flow ``plan`` step 4); a path and the word ``left to merge`` can hold a
+space, so the TAB is what separates them.
+
+``check_offline`` is the report of ``verify --offline`` (§ Data flow, step 2). It takes ``Project.state_of`` of each
+install path the lock records, which reads each CR LF as LF (D11), so a file that matches its digest except for CRLF
+line endings is ``same`` and is not named (AC-6.3). A file at a path the lock does not record is never read.
+
+``check_release`` is the release half of ``verify``. It compares each lock entry with the ``ReleaseFile`` of its install
+path, which the caller read with ``release.read_release`` for the lock's tag, the present trees and the lock's groups,
+and names it ``release differs`` when its source path is not that file's ``source_path`` or its recorded digest is not
+``checksums.digest`` of that file's ``content``, whether or not ``left_to_merge`` lists it. A lock entry that no
+``ReleaseFile`` matches is named ``release differs`` too: the lock records a file the release does not install, which
+is a mismatch with the release. A release file the lock does not record is not named, since AC-6.4 checks the lock's
+entries.
+
+Neither check starts a process or opens a socket (AC-6.2): ``check_offline`` reads the project's files through
+``Project``, and ``check_release`` compares values it is given. Standard library only.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Collection, Dict, FrozenSet, List, NamedTuple, Tuple
+
+from framework_installer import checksums
+from framework_installer.lock import Lock
+from framework_installer.project import STATE_DIFFERS, STATE_MISSING, STATE_SAME, Project
+from framework_installer.release import ReleaseFile
+
+# --- The report's words (design § Data flow, `verify --offline` and `verify`) ---------------------------------------
+WORD_MISSING = STATE_MISSING
+WORD_DIFFERS = STATE_DIFFERS
+WORD_LEFT_TO_MERGE = "left to merge"
+WORD_RELEASE_DIFFERS = "release differs"
+#: The words that are drift (D10's drift status); `left to merge` is not (AC-6.1).
+DRIFT_WORDS: FrozenSet[str] = frozenset({WORD_MISSING, WORD_DIFFERS, WORD_RELEASE_DIFFERS})
+#: What separates a line's word from its path, as in `plan`'s lines.
+LINE_SEPARATOR = "\t"
+
+
+# --- The report -----------------------------------------------------------------------------------------------------
+
+
+class ReportEntry(NamedTuple):
+    """One path a report names, and the word it names it by."""
+
+    word: str
+    path: str
+
+
+@dataclass(frozen=True)
+class VerifyReport:
+    """One verify report: `entries`, the paths it names with their words, ordered by path, one per path."""
+
+    entries: Tuple[ReportEntry, ...]
+
+    @property
+    def drift(self) -> bool:
+        """An entry's word is `missing`, `differs` or `release differs`."""
+        return any(entry.word in DRIFT_WORDS for entry in self.entries)
+
+    def lines(self) -> List[str]:
+        """One line per entry, in the order of `entries`: the word, a TAB and the path, with no line feed."""
+        return [f"{entry.word}{LINE_SEPARATOR}{entry.path}" for entry in self.entries]
+
+
+# --- verify --offline (AC-6.1, AC-6.3) ------------------------------------------------------------------------------
+
+
+def offline_word(*, state: str, listed: bool) -> str:
+    """The word of a locked path that is `missing` or `differs`: `left to merge` when the lock lists it, else its
+    state."""
+    return WORD_LEFT_TO_MERGE if listed else state
+
+
+def check_offline(*, lock: Lock, project: Project) -> VerifyReport:
+    """The report of `verify --offline`: each install path of `lock.files` whose `project.state_of` is not `same`,
+    named `left to merge` when `lock.left_to_merge` lists it and by its state, `missing` or `differs`, otherwise."""
+    listed: Collection[str] = frozenset(lock.left_to_merge)
+    entries: List[ReportEntry] = []
+    for path in sorted(lock.files):
+        state = project.state_of(path=path, digest=lock.digests[path])
+        if state != STATE_SAME:
+            entries.append(ReportEntry(word=offline_word(state=state, listed=path in listed), path=path))
+    return VerifyReport(entries=tuple(entries))
+
+
+# --- verify, the release half (AC-6.4) ------------------------------------------------------------------------------
+
+
+def entry_matches(*, lock: Lock, path: str, release_file: ReleaseFile) -> bool:
+    """The lock entry of `path` records `release_file`'s source path and the digest of its content."""
+    if lock.files[path] != release_file.source_path:
+        return False
+    return lock.digests[path] == checksums.digest(data=release_file.content)
+
+
+def check_release(*, lock: Lock, release_files: Collection[ReleaseFile]) -> VerifyReport:
+    """The release half of `verify`: each lock entry whose install path no `ReleaseFile` of `release_files` has, or
+    whose source path or recorded digest is not its `ReleaseFile`'s, named `release differs`, listed or not."""
+    by_install_path: Dict[str, ReleaseFile] = {file.install_path: file for file in release_files}
+    entries: List[ReportEntry] = []
+    for path in sorted(lock.files):
+        release_file = by_install_path.get(path)
+        if release_file is None or not entry_matches(lock=lock, path=path, release_file=release_file):
+            entries.append(ReportEntry(word=WORD_RELEASE_DIFFERS, path=path))
+    return VerifyReport(entries=tuple(entries))

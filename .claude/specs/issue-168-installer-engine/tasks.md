@@ -143,13 +143,13 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Wave 4 — Plan categories and verify reports
 
-- [ ] 4.1 TEST: `test_framework_installer_planning.py`: `test_categories_match_clauses` (Hypothesis over locked
+- [x] 4.1 TEST: `test_framework_installer_planning.py`: `test_categories_match_clauses` (Hypothesis over locked
   entries × file states `same`/`differs`/`missing` × target entries kept, changed, dropped and added × project files at
   added paths: every path `make_plan` names satisfies exactly its category's AC-4.5 clause, written as predicates, and
   the entries are ordered by category, then path); `test_unchanged_paths_unnamed` (in the same run, an unnamed path
   satisfies AC-4.6's predicate, and every path that satisfies no category predicate is unnamed). — Files:
   src/payload/test/test_framework_installer_planning.py — Validates: AC-4.5, AC-4.6
-- [ ] 4.2 TEST: `test_framework_installer_verifying.py`: `test_offline_report` (Hypothesis over file states and
+- [x] 4.2 TEST: `test_framework_installer_verifying.py`: `test_offline_report` (Hypothesis over file states and
   `left_to_merge` subsets: the `missing`/`differs` lines are the paths that are missing or differ and are not listed,
   the `left to merge` lines are those that are listed, and the report is drift exactly when the first set is
   non-empty); `test_crlf_not_named` (Hypothesis: a file equal to its recorded content except for CRLF is never named);
@@ -157,9 +157,9 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   `release differs`, and an entry that equals its `ReleaseFile` is not named). — Files:
   src/payload/test/test_framework_installer_verifying.py — Validates: AC-6.1, AC-6.3,
   AC-6.4
-- [ ] 4.3 IMPL: (for 4.1) `Category`, `PlanEntry`, `Plan`, `make_plan(lock, states, target)` per § Data flow
+- [x] 4.3 IMPL: (for 4.1) `Category`, `PlanEntry`, `Plan`, `make_plan(lock, states, target)` per § Data flow
   "`make_plan`". — Files: src/payload/scripts/framework_installer/planning.py — Validates: AC-4.5, AC-4.6
-- [ ] 4.4 IMPL: (for 4.2) `VerifyReport`, `check_offline(lock, project)` and `check_release(lock, release_files)`, which
+- [x] 4.4 IMPL: (for 4.2) `VerifyReport`, `check_offline(lock, project)` and `check_release(lock, release_files)`, which
   reports `release differs` for an entry whose source path or recorded digest is not the release's. — Files:
   src/payload/scripts/framework_installer/verifying.py — Validates: AC-6.1, AC-6.3, AC-6.4
 
