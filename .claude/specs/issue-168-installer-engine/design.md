@@ -215,8 +215,9 @@ and update through the command line in a new `e2e` job of `.github/workflows/ci.
 | `cli.py` | argparse, exit statuses, logging | `EXIT_*`, `build_parser`, `main(argv=None)` |
 | `layout.json` | D5/D6 data | — |
 
-`planning.py`, `checksums.py`, `paths.py`, `layout.py` and `lock.py` are pure. They depend on `errors.py` only, so
-their tests need no git.
+`planning.py`, `checksums.py`, `paths.py`, `layout.py` and `lock.py` are pure. None of them starts a process or takes a
+git runner, so their tests need no git; `lock.py` uses `paths.checked_path` and `checksums.parse_checksums`, and
+`planning.py` reads a `lock.Lock`.
 
 ### Git calls
 

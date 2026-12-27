@@ -3,11 +3,16 @@
 Paths are relative to the worktree root. Engine modules are named by file in the task text, under
 `src/payload/scripts/framework_installer/`. An IMPL task names the TEST tasks it pairs with.
 
-## Wave 1 — Git runner, update texts, project check, CI job
+Every TEST task inherits this rule: a test that uses the engine calls `load_installer()` in its own body, inside
+`pytest.MonkeyPatch.context()`, and a test of the shipped `layout.json` reads it there too. Neither is loaded at module
+level, in a pytest fixture, or through a `monkeypatch` argument of a `@given` test.
 
-- [ ] 1.1 TEST: the shared fixtures and the git runner. Fixtures: `load_installer()` (`monkeypatch.syspath_prepend`
-  of `src/payload/scripts`); `make_framework(tmp_path, releases)`, a bare fixture framework whose fixture
-  `layout.json` holds an exact, a prefix, an `exclude`, a `group`, a `rewrite` and an `executable` row;
+## Wave 1 — Git runner, update texts, project check
+
+- [ ] 1.1 TEST: the shared fixtures and the git runner. Fixtures: `load_installer()` (`syspath_prepend` of
+  `src/payload/scripts` on the preamble's `pytest.MonkeyPatch.context()`); `make_framework(tmp_path, releases)`, a
+  bare fixture framework whose fixture `layout.json` holds an exact, a prefix, an `exclude`, a `group`, a `rewrite` and
+  an `executable` row, and with a release tag on a side commit that `main` does not contain;
   `make_project(tmp_path, trees)` with an `origin` at a missing path and a committed `.gitignore` holding
   `__pycache__/`; `snapshot(root)` and its variant that also maps `.git/` except `.git/framework-cache.git/`; the
   `recording_processes` and `recording_opens` seams. Tests: `test_parse_batch_by_position` (Hypothesis over name lists
@@ -27,28 +32,27 @@ Paths are relative to the worktree root. Engine modules are named by file in the
   both commands, `in the worktree` and `config/framework-lock.json`); `test_step_5_merge_rules_kept` (the
   migration-aware merge, the VERBATIM Kiro descriptors and the steering three-way sentences);
   `test_part_7_runs_the_lint_group` (setup-kiro Part 7.1's `lint` job and Part 7.2's matrix run
-  `run_checks.py --group lint`, which setup-claude PART 7 takes from the Kiro standard). — Files:
+  `run_checks.py --group lint`, which setup-claude PART 7 takes from the Kiro standard). The wave's runs include
+  `test/test_release_install_instructions.py`, `test/test_framework_update_command_texts.py`,
+  `test/test_framework_update_check_texts.py` and `test/test_framework_settings_texts.py`, unchanged. — Files:
   test/test_framework_install_texts.py — Validates: AC-8.1, AC-9.1, AC-9.2, AC-9.3, AC-9.4, UB-3
 - [ ] 1.3 TEST: `test_run_checks.py` gains `test_framework_verify_is_a_lint_check` (`framework-verify` is a `lint`
   entry of `CHECKS`; with the lock and the engine present its argv is
   `(PY, "scripts/framework_install.py", "verify", "--offline")`; `lint` is in `GROUP_ORDER`) and
   `test_framework_verify_outcomes` (in a temp project: an engine stub that prints a path and exits 20 gives a FAIL
-  whose output carries the path; with the lock absent the check PASSes with the note; with the lock present and the
-  engine absent it FAILs). — Files: src/payload/test/test_run_checks.py — Validates: AC-8.1, AC-8.2
-- [ ] 1.4 TEST: `test/test_framework_install_ci_job.py::test_e2e_job_and_report` asserts, through
-  `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of` and `run_commands`, the `e2e` job's matrix
-  `os: [ubuntu-latest, windows-latest]`, its `fail-fast: false`, its one command
-  `python scripts/run_checks.py --group e2e` and the report's `e2e` guard; the expected `needs` of
-  `test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job` gains `e2e`. — Files:
-  test/test_framework_install_ci_job.py, test/test_forge_suite_layout.py — Validates: AC-11.4
-- [ ] 1.5 IMPL: (for 1.1) `errors.py`: `InstallerError(message, details=None)` and `RefusedError`, `NoLockError`,
-  `ReleaseError`, `GitCallError`, `WriteError` (its `details` lists the written paths). `git.py`: `IsolatedGit`
+  whose output carries the path; a stub that prints a `left to merge` line and exits 0 gives a PASS; with the lock
+  absent the check PASSes with the note; with the lock present and the engine absent it FAILs). — Files:
+  src/payload/test/test_run_checks.py — Validates: AC-8.1, AC-8.2
+- [ ] 1.5 IMPL: (for 1.1) `__init__.py`: empty, as `github_api/__init__.py` is. `errors.py`:
+  `InstallerError(message, details=None)` and `RefusedError`, `NoLockError`, `ReleaseError`, `GitCallError`,
+  `WriteError` (its `details` lists the written paths). `git.py`: `IsolatedGit`
   (§ Git calls' prefix and "Process": argv list, no shell, `cwd=root`, `env=listing_env()`, stdin `DEVNULL` or the
   batch names, both streams to a `tempfile.TemporaryFile`, `GIT_TIMEOUT_SECONDS`, a `GitCallError` naming the step,
   git's exit status and its folded standard error); `ProjectGit` (`rev-parse --show-toplevel`, its own
   `rev-parse --git-common-dir` with a relative answer read against the root, `symbolic-ref --quiet --short HEAD`,
   `status --porcelain --untracked-files=normal` with `-c core.fsmonitor=false --no-optional-locks`); `parse_batch`;
-  and `CacheGit`'s object read, `cat-file --batch` with `refs/tags/<tag>:<path>` names on stdin. — Files:
+  and `CacheGit`'s `--git-dir=<cache>` and its object read, `cat-file --batch` with `refs/tags/<tag>:<path>` names on
+  stdin. — Files: src/payload/scripts/framework_installer/__init__.py,
   src/payload/scripts/framework_installer/errors.py, src/payload/scripts/framework_installer/git.py — Validates:
   AC-3.1, AC-3.4
 - [ ] 1.6 IMPL: (for 1.2) D14's sentences in `prompts/update.txt` steps 2, 4, 5 and 7 and in both orchestrators'
@@ -61,12 +65,6 @@ Paths are relative to the worktree root. Engine modules are named by file in the
   `("lint", "framework-verify", framework_verify_argv)` per D13: the note and exit 0 with no lock, the reason and
   exit 1 with the lock but no `scripts/framework_install.py`, else `verify --offline`. — Files:
   src/payload/scripts/run_checks.py — Validates: AC-8.1, AC-8.2
-- [ ] 1.8 IMPL: (for 1.4) the `e2e` job of `.github/workflows/ci.yml` per § Testing Strategy "The CI job"
-  (`strategy.fail-fast: false`, the matrix, `actions/checkout@v4` with `persist-credentials: false`,
-  `actions/setup-python@v5` with Python 3.10, `pip install -e ".[dev]"`, one check command), the report's `needs` and
-  its two verdict lines before `cat verdict.txt`, and the header comment; `test/e2e/pytest.ini` holding
-  `python_files = e2e_*.py`, with no `conftest.py` beside it (D15). — Files: .github/workflows/ci.yml,
-  test/e2e/pytest.ini — Validates: AC-11.4
 
 ## Wave 2 — Path rule, digests, layout parser, the cache
 
@@ -103,7 +101,7 @@ Paths are relative to the worktree root. Engine modules are named by file in the
 - [ ] 2.7 IMPL: (for 2.3) `LAYOUT_FORMAT`, `LayoutRow`, `Layout`, `parse_layout`, `apply_rewrite` per D5. — Files:
   src/payload/scripts/framework_installer/layout.py — Validates: AC-1.1, AC-1.2
 - [ ] 2.8 IMPL: (for 2.4) `CacheGit`: `<git common dir>/framework-cache.git` made with `init --quiet --bare` and an
-  empty `hooks-off/`; `-c core.hooksPath=<cache>/hooks-off --git-dir=<cache>`; the source per D8 "Source refusals"
+  empty `hooks-off/`; `-c core.hooksPath=<cache>/hooks-off`; the source per D8 "Source refusals"
   (`url_refusals`, an existing directory passed as `Path.resolve().as_uri()`, never printed or logged) with § Git
   calls' three forms replaced by `<source>` in a `GitCallError`; the fetch only when
   `rev-parse --verify --quiet refs/tags/<tag>^{commit}` fails, bounded by `FETCH_TIMEOUT_SECONDS`; the release check
@@ -152,13 +150,15 @@ Paths are relative to the worktree root. Engine modules are named by file in the
 - [ ] 4.2 TEST: `test_framework_installer_verifying.py`: `test_offline_report` (Hypothesis over file states and
   `left_to_merge` subsets: the `missing`/`differs` lines are the paths that are missing or differ and are not listed,
   the `left to merge` lines are those that are listed, and the report is drift exactly when the first set is
-  non-empty); `test_crlf_not_named` (Hypothesis: a file equal to its recorded content except for CRLF is never named).
-  — Files: src/payload/test/test_framework_installer_verifying.py — Validates: AC-6.1, AC-6.3
+  non-empty); `test_crlf_not_named` (Hypothesis: a file equal to its recorded content except for CRLF is never named);
+  `test_release_report` (an entry whose source path or digest is not the given `ReleaseFile`'s is named
+  `release differs`). — Files: src/payload/test/test_framework_installer_verifying.py — Validates: AC-6.1, AC-6.3,
+  AC-6.4
 - [ ] 4.3 IMPL: (for 4.1) `Category`, `PlanEntry`, `Plan`, `make_plan(lock, states, target)` per § Data flow
   "`make_plan`". — Files: src/payload/scripts/framework_installer/planning.py — Validates: AC-4.5, AC-4.6
 - [ ] 4.4 IMPL: (for 4.2) `VerifyReport`, `check_offline(lock, project)` and `check_release(lock, release_files)`, which
   reports `release differs` for an entry whose source path or recorded digest is not the release's. — Files:
-  src/payload/scripts/framework_installer/verifying.py — Validates: AC-6.1, AC-6.3
+  src/payload/scripts/framework_installer/verifying.py — Validates: AC-6.1, AC-6.3, AC-6.4
 
 ## Wave 5 — install, verify, status and the command line
 
@@ -216,13 +216,25 @@ Paths are relative to the worktree root. Engine modules are named by file in the
 
 ## Final
 
-- [ ] F.1 E2E: `test/e2e/e2e_installer.py` per § Testing Strategy "End-to-end (AC-11)": the framework fixture
+- [ ] F.1 TEST: `test/test_framework_install_ci_job.py::test_e2e_job_and_report` asserts, through
+  `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of` and `run_commands`, the `e2e` job's matrix
+  `os: [ubuntu-latest, windows-latest]`, its `fail-fast: false`, its one command
+  `python scripts/run_checks.py --group e2e` and the report's `e2e` guard; the expected `needs` of
+  `test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job` gains `e2e`. — Files:
+  test/test_framework_install_ci_job.py, test/test_forge_suite_layout.py — Validates: AC-11.4
+- [ ] F.2 E2E: `test/e2e/e2e_installer.py` per § Testing Strategy "End-to-end (AC-11)": the framework fixture
   (`v2000.01.01` to `v2000.01.04`, committed and tagged with `UpdateProject.identity`'s options, pushed into a
   temporary bare `framework.git`), the Claude-only, Kiro-only and dual projects, `install` from the checkout's
   `src/payload/scripts/framework_install.py` and every later step from the project's installed
   `scripts/framework_install.py`, the checksum oracle and the repository check, in `test_fixture_repositories`,
   `test_install_and_update`, `test_install`, `test_checksums_match_release`, `test_edited_file`, `test_kiro_only`,
   `test_refusals` and `test_repositories_in_tmp_checkout_unchanged`. The `e2e` job of `.github/workflows/ci.yml`
-  (task 1.8) runs it through `python scripts/run_checks.py --group e2e` on `ubuntu-latest` and `windows-latest` for
+  (task F.3) runs it through `python scripts/run_checks.py --group e2e` on `ubuntu-latest` and `windows-latest` for
   every pull request. — Files: test/e2e/e2e_installer.py — Validates: AC-2.3, AC-3.5, AC-11.1, AC-11.2, AC-11.3,
   AC-11.5
+- [ ] F.3 IMPL: (for F.1) the `e2e` job of `.github/workflows/ci.yml` per § Testing Strategy "The CI job"
+  (`strategy.fail-fast: false`, the matrix, `actions/checkout@v4` with `persist-credentials: false`,
+  `actions/setup-python@v5` with Python 3.10, `pip install -e ".[dev]"`, one check command), the report's `needs` and
+  its two verdict lines before `cat verdict.txt`, and the header comment; `test/e2e/pytest.ini`, a `[pytest]` section
+  holding `python_files = e2e_*.py`, as `test/forge/pytest.ini`, with no `conftest.py` beside it (D15). — Files:
+  .github/workflows/ci.yml, test/e2e/pytest.ini — Validates: AC-11.4
