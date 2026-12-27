@@ -1,0 +1,514 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/cdk/test_deploy.py test/test_e2e_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [49 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                        [100%]
+================================== FAILURES ===================================
+________ test_app_command_quotes_the_running_interpreter_for_the_host _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:980: in test_app_command_quotes_the_running_interpreter_for_the_host
+    assert command == EXPECTED_APP, f"app_command() gave {command!r}, not {EXPECTED_APP!r}"
+E   AssertionError: app_command() gave '', not '"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app'
+E   assert '' == '"D:\\Code Wo...e" -m cdk.app'
+E     
+E     [0m[91m- "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe" -m cdk.app[39;49;00m[90m[39;49;00m
+________ test_deploy_runs_the_step_table_for_each_entry_in_file_order _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:919: in test_deploy_runs_the_step_table_for_each_entry_in_file_order
+    assert harness.steps() == expected, f"deploy recorded {harness.steps()}, not D7's step table {expected}"
+E   AssertionError: deploy recorded [], not D7's step table [AwsCall(profile='sff-alpha', region='eu-central-1', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://111111111111/eu-central-1',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=()), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=(('--exclusively',), ('--require-approval', 'never'))), StoreCall(entry='alpha', profile='sff-alpha', region='eu-central-1', token_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_deploy_runs_the_step_tabl0/credentials/codebuild-github-token.txt')), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunner-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=(('--exclusively',), ('--require-approval', 'never'), ('-c', 'sff:github-token-version-id:alpha=1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d'))), VerifyCall(entry='alpha', profile='sff-alpha', region='eu-central-1'), AwsCall(profile='sff-bravo', region='us-west-2', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://222222222222/us-west-2',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=()), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunnerToken-bravo',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=(('--exclusively',), ('--require-approval', 'never'))), StoreCall(entry='bravo', profile='sff-bravo', region='us-west-2', token_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_deploy_runs_the_step_tabl0/credentials/codebuild-github-token.txt')), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunner-bravo',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=(('--exclusively',), ('--require-approval', 'never'), ('-c', 'sff:github-token-version-id:bravo=2c3d4e5f-6071-4b8c-9d0e-1f2a3b4c5d6e'))), VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2')]
+E   assert [] == [AwsCall(prof...tral-1'), ...]
+E     
+E     Right contains 12 more items, first extra item: [0mAwsCall(profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m, service=[33m'[39;49;00m[33msts[39;49;00m[33m'[39;49;00m, operation=[33m'[39;49;00m[33mget_caller_identity[39;49;00m[33m'[39;49;00m, parameters={})[90m[39;49;00m
+E     Use -v to get more diff
+_ test_synth_and_diff_pass_the_current_version_id_read_with_describe_secret[synth] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:999: in test_synth_and_diff_pass_the_current_version_id_read_with_describe_secret
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: synth started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='synth', targets=('SffRunner-alpha', 'SffRunnerToken-alpha'), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=(('-c', 'sff:github-token-version-id:alpha=1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d'),))]
+E   assert [] == [CdkCall(exec...2a3b4c5d'),))]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33msynth[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunner-alpha[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m), app=[33m'[39;49;00m[33m"[39;49;00m[33mD...app[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, options=(([33m'[39;49;00m[33m-c[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33msff:github-token-version-id:alph...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile[synth] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:941: in test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile
+    assert argvs, f"{command} started no CDK call"
+E   AssertionError: synth started no CDK call
+E   assert []
+_ test_synth_and_diff_pass_the_current_version_id_read_with_describe_secret[diff] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:999: in test_synth_and_diff_pass_the_current_version_id_read_with_describe_secret
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: diff started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='diff', targets=('SffRunner-alpha', 'SffRunnerToken-alpha'), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=(('-c', 'sff:github-token-version-id:alpha=1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d'),))]
+E   assert [] == [CdkCall(exec...2a3b4c5d'),))]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33mdiff[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunner-alpha[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:...app[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, options=(([33m'[39;49;00m[33m-c[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33msff:github-token-version-id:alph...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile[diff] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:941: in test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile
+    assert argvs, f"{command} started no CDK call"
+E   AssertionError: diff started no CDK call
+E   assert []
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[only-a-previous-version-synth] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: synth started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='synth', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33msynth[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile[deploy] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:941: in test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile
+    assert argvs, f"{command} started no CDK call"
+E   AssertionError: deploy started no CDK call
+E   assert []
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[only-a-previous-version-diff] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: diff started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='diff', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33mdiff[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_______ test_app_command_quotes_an_interpreter_path_holding_a_space[nt] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:974: in test_app_command_quotes_an_interpreter_path_holding_a_space
+    assert command == expected, f"app_command(os_name={os_name!r}) gave {command!r}, not {expected!r}"
+E   AssertionError: app_command(os_name='nt') gave '', not '"C:\\Program Files\\Python 3.12\\python.exe" -m cdk.app'
+E   assert '' == '"C:\\Program...e" -m cdk.app'
+E     
+E     [0m[91m- "C:\Program Files\Python 3.12\python.exe" -m cdk.app[39;49;00m[90m[39;49;00m
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-synth] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: synth started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='synth', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33msynth[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____ test_app_command_quotes_an_interpreter_path_holding_a_space[posix] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:974: in test_app_command_quotes_an_interpreter_path_holding_a_space
+    assert command == expected, f"app_command(os_name={os_name!r}) gave {command!r}, not {expected!r}"
+E   AssertionError: app_command(os_name='posix') gave '', not "'/opt/python 3.12/bin/python3' -m cdk.app"
+E   assert '' == "'/opt/python...3' -m cdk.app"
+E     
+E     [0m[91m- '/opt/python 3.12/bin/python3' -m cdk.app[39;49;00m[90m[39;49;00m
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-diff] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: diff started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='diff', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33mdiff[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_verify_runs_the_verifier_for_each_selected_entry_and_no_process[both-named-in-reverse-run-in-file-order] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1064: in test_verify_runs_the_verifier_for_each_selected_entry_and_no_process
+    assert harness.verify_calls() == expected, f"verify ran {harness.verify_calls()}, not {expected}"
+E   AssertionError: verify ran [], not [VerifyCall(entry='alpha', profile='sff-alpha', region='eu-central-1'), VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2')]
+E   assert [] == [VerifyCall(e...='us-west-2')]
+E     
+E     Right contains 2 more items, first extra item: [0mVerifyCall(entry=[33m'[39;49;00m[33malpha[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-map-synth] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: synth started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='synth', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33msynth[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_verify_runs_the_verifier_for_each_selected_entry_and_no_process[bravo-alone] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1064: in test_verify_runs_the_verifier_for_each_selected_entry_and_no_process
+    assert harness.verify_calls() == expected, f"verify ran {harness.verify_calls()}, not {expected}"
+E   AssertionError: verify ran [], not [VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2')]
+E   assert [] == [VerifyCall(e...='us-west-2')]
+E     
+E     Right contains one more item: [0mVerifyCall(entry=[33m'[39;49;00m[33mbravo[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-bravo[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33mus-west-2[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-map-diff] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: diff started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='diff', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33mdiff[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_____ test_a_failed_verification_is_logged_and_the_next_entry_is_verified _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1082: in test_a_failed_verification_is_logged_and_the_next_entry_is_verified
+    assert harness.verify_calls() == expected, f"verify ran {harness.verify_calls()}, not {expected}"
+E   AssertionError: verify ran [], not [VerifyCall(entry='alpha', profile='sff-alpha', region='eu-central-1'), VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2')]
+E   assert [] == [VerifyCall(e...='us-west-2')]
+E     
+E     Right contains 2 more items, first extra item: [0mVerifyCall(entry=[33m'[39;49;00m[33malpha[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-secret-yet-synth] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: synth started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='synth', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33msynth[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_main_selects_every_entry_by_default_and_the_named_ones_with_env[no-env-selects-every-entry] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1105: in test_main_selects_every_entry_by_default_and_the_named_ones_with_env
+    code = exit_code_of_main(argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['verify']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-secret-yet-diff] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1031: in test_without_a_current_version_synth_and_diff_name_the_token_stack_alone
+    assert harness.process_steps() == expected, f"{verb} started {harness.process_steps()}, not {expected}"
+E   AssertionError: diff started [], not [CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='diff', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=())]
+E   assert [] == [CdkCall(exec..., options=())]
+E     
+E     Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33mdiff[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m,), app=[33m'[39;49;00m[33m"[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33m...jectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m.claude[39;49;00m[33m\\[39;49;00m[33mworktrees[39;49;00m[33m\\[39;49;00m[33missue-99[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_main_selects_every_entry_by_default_and_the_named_ones_with_env[env-bravo-selects-bravo] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1105: in test_main_selects_every_entry_by_default_and_the_named_ones_with_env
+    code = exit_code_of_main(argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['verify', '--env', 'bravo']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_verify_runs_the_verifier_for_each_selected_entry_and_no_process[both] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1064: in test_verify_runs_the_verifier_for_each_selected_entry_and_no_process
+    assert harness.verify_calls() == expected, f"verify ran {harness.verify_calls()}, not {expected}"
+E   AssertionError: verify ran [], not [VerifyCall(entry='alpha', profile='sff-alpha', region='eu-central-1'), VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2')]
+E   assert [] == [VerifyCall(e...='us-west-2')]
+E     
+E     Right contains 2 more items, first extra item: [0mVerifyCall(entry=[33m'[39;49;00m[33malpha[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_main_selects_every_entry_by_default_and_the_named_ones_with_env[env-bravo-env-alpha-in-file-order] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1105: in test_main_selects_every_entry_by_default_and_the_named_ones_with_env
+    code = exit_code_of_main(argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['verify', '--env', 'bravo', '--env', 'alpha']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_____ test_without_a_cdk_cli_the_command_is_refused_before_any_step[diff] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1154: in test_without_a_cdk_cli_the_command_is_refused_before_any_step
+    code = exit_code_of_main(argv=[command])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['diff']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded[verify-env-xray] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1127: in test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded
+    code = exit_code_of_main(argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['verify', '--env', 'xray']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+____ test_without_a_cdk_cli_the_command_is_refused_before_any_step[deploy] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1154: in test_without_a_cdk_cli_the_command_is_refused_before_any_step
+    code = exit_code_of_main(argv=[command])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['deploy']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded[verify-env-alpha-env-xray] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1127: in test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded
+    code = exit_code_of_main(argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['verify', '--env', 'alpha', '--env', 'xray']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_the_default_runner_starts_a_list_from_the_root_with_no_shell_and_no_env[synth] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1173: in test_the_default_runner_starts_a_list_from_the_root_with_no_shell_and_no_env
+    code = exit_code_of_main(argv=[command])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['synth']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_the_default_runner_starts_a_list_from_the_root_with_no_shell_and_no_env[deploy] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1173: in test_the_default_runner_starts_a_list_from_the_root_with_no_shell_and_no_env
+    code = exit_code_of_main(argv=[command])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['deploy']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded[deploy-env-alpha-env-xray] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1127: in test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded
+    code = exit_code_of_main(argv=argv)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['deploy', '--env', 'alpha', '--env', 'xray']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+____ test_without_a_cdk_cli_the_command_is_refused_before_any_step[synth] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1154: in test_without_a_cdk_cli_the_command_is_refused_before_any_step
+    code = exit_code_of_main(argv=[command])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['synth']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+______ test_main_builds_each_entry_s_session_from_its_profile_and_region ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1208: in test_main_builds_each_entry_s_session_from_its_profile_and_region
+    code = exit_code_of_main(argv=[VERIFY])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_deploy.py:835: in exit_code_of_main
+    assert exited is not None, f"main(argv={list(argv)}) returned without exiting (D7: it exits with run's code)"
+E   AssertionError: main(argv=['verify']) returned without exiting (D7: it exits with run's code)
+E   assert None is not None
+_ test_under_synth_a_version_id_holding_an_ampersand_fails_the_entry_before_any_process _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1240: in test_under_synth_a_version_id_holding_an_ampersand_fails_the_entry_before_any_process
+    assert describe_call(names=ALPHA) in harness.aws_calls(), f"synth never read the version id: {harness.journal}"
+E   AssertionError: synth never read the version id: []
+E   assert AwsCall(profile='sff-alpha', region='eu-central-1', service='secretsmanager', operation='describe_secret', parameters={'SecretId': 'sff/codebuild/github-token'}) in []  # pragma: allowlist secret
+E    +  where AwsCall(profile='sff-alpha', region='eu-central-1', service='secretsmanager', operation='describe_secret', parameters={'SecretId': 'sff/codebuild/github-token'}) = describe_call(names=EntryNames(entry=AccountEntry(name='alpha', account_id='111111111111', profile='sff-alpha', region='eu-central-1'), to...rsion-id:alpha', bootstrap_target='aws://111111111111/eu-central-1', version_id='1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d'))
+E    +  and   [] = aws_calls()
+E    +    where aws_calls = <test.cdk.test_deploy.Harness object at 0x0000019A449D10F0>.aws_calls
+_ test_under_deploy_a_stored_version_id_holding_an_ampersand_fails_the_entry_before_the_runner_stack _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1258: in test_under_deploy_a_stored_version_id_holding_an_ampersand_fails_the_entry_before_the_runner_stack
+    assert harness.steps() == expected, f"deploy recorded {harness.steps()}, not {expected}"
+E   AssertionError: deploy recorded [], not [AwsCall(profile='sff-alpha', region='eu-central-1', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://111111111111/eu-central-1',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=()), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunnerToken-alpha',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=(('--exclusively',), ('--require-approval', 'never'))), StoreCall(entry='alpha', profile='sff-alpha', region='eu-central-1', token_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw1/test_under_deploy_a_stored_ver0/credentials/codebuild-github-token.txt'))]
+E   assert [] == [AwsCall(prof...-token.txt'))]
+E     
+E     Right contains 4 more items, first extra item: [0mAwsCall(profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m, service=[33m'[39;49;00m[33msts[39;49;00m[33m'[39;49;00m, operation=[33m'[39;49;00m[33mget_caller_identity[39;49;00m[33m'[39;49;00m, parameters={})[90m[39;49;00m
+E     Use -v to get more diff
+_ test_each_failed_entry_is_named_with_its_step_and_the_others_run_every_step _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1333: in test_each_failed_entry_is_named_with_its_step_and_the_others_run_every_step
+    assert harness.steps() == expected, f"deploy recorded {harness.steps()}, not {expected}"
+E   AssertionError: deploy recorded [], not [AwsCall(profile='sff-alpha', region='eu-central-1', service='sts', operation='get_caller_identity', parameters={}), AwsCall(profile='sff-bravo', region='us-west-2', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://222222222222/us-west-2',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=()), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunnerToken-bravo',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=(('--exclusively',), ('--require-approval', 'never'))), StoreCall(entry='bravo', profile='sff-bravo', region='us-west-2', token_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw1/test_each_failed_entry_is_name0/credentials/codebuild-github-token.txt')), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunner-bravo',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=(('--exclusively',), ('--require-approval', 'never'), ('-c', 'sff:github-token-version-id:bravo=2c3d4e5f-6071-4b8c-9d0e-1f2a3b4c5d6e'))), VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2'), AwsCall(profile='sff-charlie', region='ap-southeast-2', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://333333333333/ap-southeast-2',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-charlie', options=()), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunnerToken-charlie',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-charlie', options=(('--exclusively',), ('--require-approval', 'never'))), StoreCall(entry='charlie', profile='sff-charlie', region='ap-southeast-2', token_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw1/test_each_failed_entry_is_name0/credentials/codebuild-github-token.txt')), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunner-charlie',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-charlie', options=(('--exclusively',), ('--require-approval', 'never'), ('-c', 'sff:github-token-version-id:charlie=3d4e5f60-7182-4c9d-8e1f-2a3b4c5d6e7f'))), VerifyCall(entry='charlie', profile='sff-charlie', region='ap-southeast-2')]
+E   assert [] == [AwsCall(prof...5d6e'))), ...]
+E     
+E     Right contains 13 more items, first extra item: [0mAwsCall(profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m, service=[33m'[39;49;00m[33msts[39;49;00m[33m'[39;49;00m, operation=[33m'[39;49;00m[33mget_caller_identity[39;49;00m[33m'[39;49;00m, parameters={})[90m[39;49;00m
+E     Use -v to get more diff
+_ test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[succeeding] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1396: in test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv
+    assert (SECRETS_MANAGER, GET_SECRET_VALUE) in operations, f"the token store never read the secret: {operations}"
+E   AssertionError: the token store never read the secret: []
+E   assert ('secretsmanager', 'get_secret_value') in []
+_ test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[get-secret-value-access-denied] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1396: in test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv
+    assert (SECRETS_MANAGER, GET_SECRET_VALUE) in operations, f"the token store never read the secret: {operations}"
+E   AssertionError: the token store never read the secret: []
+E   assert ('secretsmanager', 'get_secret_value') in []
+_ test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[put-secret-value-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1396: in test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv
+    assert (SECRETS_MANAGER, GET_SECRET_VALUE) in operations, f"the token store never read the secret: {operations}"
+E   AssertionError: the token store never read the secret: []
+E   assert ('secretsmanager', 'get_secret_value') in []
+_ test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[runner-stack-exits-1] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1396: in test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv
+    assert (SECRETS_MANAGER, GET_SECRET_VALUE) in operations, f"the token store never read the secret: {operations}"
+E   AssertionError: the token store never read the secret: []
+E   assert ('secretsmanager', 'get_secret_value') in []
+__ test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[synth] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1457: in test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret
+    assert reached in harness.operations(), f"{command} never called {reached}: {harness.operations()}"
+E   AssertionError: synth never called ('secretsmanager', 'describe_secret'): []
+E   assert ('secretsmanager', 'describe_secret') in []
+E    +  where [] = operations()
+E    +    where operations = <test.cdk.test_deploy.Harness object at 0x0000019A44971630>.operations
+__ test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[diff] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1457: in test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret
+    assert reached in harness.operations(), f"{command} never called {reached}: {harness.operations()}"
+E   AssertionError: diff never called ('secretsmanager', 'describe_secret'): []
+E   assert ('secretsmanager', 'describe_secret') in []
+E    +  where [] = operations()
+E    +    where operations = <test.cdk.test_deploy.Harness object at 0x0000019A449717F0>.operations
+_ test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[deploy] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1457: in test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret
+    assert reached in harness.operations(), f"{command} never called {reached}: {harness.operations()}"
+E   AssertionError: deploy never called ('secretsmanager', 'put_secret_value'): []
+E   assert ('secretsmanager', 'put_secret_value') in []
+E    +  where [] = operations()
+E    +    where operations = <test.cdk.test_deploy.Harness object at 0x0000019A44971E10>.operations
+_ test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[verify] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1457: in test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret
+    assert reached in harness.operations(), f"{command} never called {reached}: {harness.operations()}"
+E   AssertionError: verify never called ('codebuild', 'batch_get_projects'): []
+E   assert ('codebuild', 'batch_get_projects') in []
+E    +  where [] = operations()
+E    +    where operations = <test.cdk.test_deploy.Harness object at 0x0000019A44972430>.operations
+_____________ test_the_default_configuration_collects_no_e2e_test _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_e2e_layout.py:126: in test_the_default_configuration_collects_no_e2e_test
+    assert E2E_DIRECTORY.is_dir(), f"the end-to-end check's directory {E2E_SUITE} does not exist"
+E   AssertionError: the end-to-end check's directory test/e2e does not exist
+E   assert False
+E    +  where False = is_dir()
+E    +    where is_dir = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/e2e').is_dir
+_______________ test_the_e2e_group_collects_one_test_per_entry ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_e2e_layout.py:146: in test_the_e2e_group_collects_one_test_per_entry
+    assert path.is_file(), f"{name} does not exist"
+E   AssertionError: test/e2e/pytest.ini does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/e2e/pytest.ini').is_file
+___________ test_the_e2e_configuration_holds_only_its_python_files ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_e2e_layout.py:170: in test_the_e2e_configuration_holds_only_its_python_files
+    assert E2E_CONFIGURATION.is_file(), f"{E2E_CONFIGURATION_NAME}, the end-to-end check's configfile, does not exist"
+E   AssertionError: test/e2e/pytest.ini, the end-to-end check's configfile, does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/e2e/pytest.ini').is_file
+_ test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_deploy.py", line 1265, in test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern
+  |     @given(version_id=VERSION_IDS)
+  |                    ^^^^^^^^^^^^^^^
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_deploy.py", line 1286, in test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern
+    |     assert code == 1, f"{version_id!r}: synth with a refused version id returned {code!r}"
+    | AssertionError: '0': synth with a refused version id returned 0
+    | assert 0 == 1
+    | Failing test case: test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern(
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001B7DA184510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     version_id='0',  # or any other generated value
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_deploy.py", line 1282, in test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern
+    |     assert harness.process_steps() == expected, f"{version_id!r}: synth started {harness.process_steps()}"
+    | AssertionError: '00000000000000000000000000000000': synth started []
+    | assert [] == [CdkCall(exec...00000000'),))]
+    |   
+    |   Right contains one more item: [0mCdkCall(executable=[33m'[39;49;00m[33m/opt/fake-cdk/bin/cdk[39;49;00m[33m'[39;49;00m, verb=[33m'[39;49;00m[33msynth[39;49;00m[33m'[39;49;00m, targets=([33m'[39;49;00m[33mSffRunner-alpha[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mSffRunnerToken-alpha[39;49;00m[33m'[39;49;00m), app=[33m'[39;49;00m[33m"[39;49;00m[33mD...cdk.app[39;49;00m[33m'[39;49;00m, profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, options=(([33m'[39;49;00m[33m-c[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33msff:github-token-version-id:...
+    |   
+    |   ...Full output truncated, use '-vv' to show
+    | Failing test case: test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern(
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x000001B7DA184510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     version_id='00000000000000000000000000000000',  # or any other generated value
+    | )
+    +------------------------------------
+_ test_a_failed_bootstrap_stops_its_entry_and_the_next_entry_runs_every_step __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_deploy.py:1308: in test_a_failed_bootstrap_stops_its_entry_and_the_next_entry_runs_every_step
+    assert harness.steps() == expected, f"deploy recorded {harness.steps()}, not {expected}"
+E   AssertionError: deploy recorded [], not [AwsCall(profile='sff-alpha', region='eu-central-1', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://111111111111/eu-central-1',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-alpha', options=()), AwsCall(profile='sff-bravo', region='us-west-2', service='sts', operation='get_caller_identity', parameters={}), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='bootstrap', targets=('aws://222222222222/us-west-2',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=()), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunnerToken-bravo',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=(('--exclusively',), ('--require-approval', 'never'))), StoreCall(entry='bravo', profile='sff-bravo', region='us-west-2', token_path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-421/popen-gw0/test_a_failed_bootstrap_stops_0/credentials/codebuild-github-token.txt')), CdkCall(executable='/opt/fake-cdk/bin/cdk', verb='deploy', targets=('SffRunner-bravo',), app='"D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\python.exe" -m cdk.app', profile='sff-bravo', options=(('--exclusively',), ('--require-approval', 'never'), ('-c', 'sff:github-token-version-id:bravo=2c3d4e5f-6071-4b8c-9d0e-1f2a3b4c5d6e'))), VerifyCall(entry='bravo', profile='sff-bravo', region='us-west-2')]
+E   assert [] == [AwsCall(prof...n.txt')), ...]
+E     
+E     Right contains 8 more items, first extra item: [0mAwsCall(profile=[33m'[39;49;00m[33msff-alpha[39;49;00m[33m'[39;49;00m, region=[33m'[39;49;00m[33meu-central-1[39;49;00m[33m'[39;49;00m, service=[33m'[39;49;00m[33msts[39;49;00m[33m'[39;49;00m, operation=[33m'[39;49;00m[33mget_caller_identity[39;49;00m[33m'[39;49;00m, parameters={})[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/cdk/test_deploy.py::test_app_command_quotes_the_running_interpreter_for_the_host
+FAILED test/cdk/test_deploy.py::test_deploy_runs_the_step_table_for_each_entry_in_file_order
+FAILED test/cdk/test_deploy.py::test_synth_and_diff_pass_the_current_version_id_read_with_describe_secret[synth]
+FAILED test/cdk/test_deploy.py::test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile[synth]
+FAILED test/cdk/test_deploy.py::test_synth_and_diff_pass_the_current_version_id_read_with_describe_secret[diff]
+FAILED test/cdk/test_deploy.py::test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile[diff]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[only-a-previous-version-synth]
+FAILED test/cdk/test_deploy.py::test_every_cdk_call_starts_with_the_executable_and_names_the_app_and_the_profile[deploy]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[only-a-previous-version-diff]
+FAILED test/cdk/test_deploy.py::test_app_command_quotes_an_interpreter_path_holding_a_space[nt]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-synth]
+FAILED test/cdk/test_deploy.py::test_app_command_quotes_an_interpreter_path_holding_a_space[posix]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-diff]
+FAILED test/cdk/test_deploy.py::test_verify_runs_the_verifier_for_each_selected_entry_and_no_process[both-named-in-reverse-run-in-file-order]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-map-synth]
+FAILED test/cdk/test_deploy.py::test_verify_runs_the_verifier_for_each_selected_entry_and_no_process[bravo-alone]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-version-map-diff]
+FAILED test/cdk/test_deploy.py::test_a_failed_verification_is_logged_and_the_next_entry_is_verified
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-secret-yet-synth]
+FAILED test/cdk/test_deploy.py::test_main_selects_every_entry_by_default_and_the_named_ones_with_env[no-env-selects-every-entry]
+FAILED test/cdk/test_deploy.py::test_without_a_current_version_synth_and_diff_name_the_token_stack_alone[no-secret-yet-diff]
+FAILED test/cdk/test_deploy.py::test_main_selects_every_entry_by_default_and_the_named_ones_with_env[env-bravo-selects-bravo]
+FAILED test/cdk/test_deploy.py::test_verify_runs_the_verifier_for_each_selected_entry_and_no_process[both]
+FAILED test/cdk/test_deploy.py::test_main_selects_every_entry_by_default_and_the_named_ones_with_env[env-bravo-env-alpha-in-file-order]
+FAILED test/cdk/test_deploy.py::test_without_a_cdk_cli_the_command_is_refused_before_any_step[diff]
+FAILED test/cdk/test_deploy.py::test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded[verify-env-xray]
+FAILED test/cdk/test_deploy.py::test_without_a_cdk_cli_the_command_is_refused_before_any_step[deploy]
+FAILED test/cdk/test_deploy.py::test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded[verify-env-alpha-env-xray]
+FAILED test/cdk/test_deploy.py::test_the_default_runner_starts_a_list_from_the_root_with_no_shell_and_no_env[synth]
+FAILED test/cdk/test_deploy.py::test_the_default_runner_starts_a_list_from_the_root_with_no_shell_and_no_env[deploy]
+FAILED test/cdk/test_deploy.py::test_an_unknown_entry_is_refused_naming_the_known_ones_before_anything_is_recorded[deploy-env-alpha-env-xray]
+FAILED test/cdk/test_deploy.py::test_without_a_cdk_cli_the_command_is_refused_before_any_step[synth]
+FAILED test/cdk/test_deploy.py::test_main_builds_each_entry_s_session_from_its_profile_and_region
+FAILED test/cdk/test_deploy.py::test_under_synth_a_version_id_holding_an_ampersand_fails_the_entry_before_any_process
+FAILED test/cdk/test_deploy.py::test_under_deploy_a_stored_version_id_holding_an_ampersand_fails_the_entry_before_the_runner_stack
+FAILED test/cdk/test_deploy.py::test_each_failed_entry_is_named_with_its_step_and_the_others_run_every_step
+FAILED test/cdk/test_deploy.py::test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[succeeding]
+FAILED test/cdk/test_deploy.py::test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[get-secret-value-access-denied]
+FAILED test/cdk/test_deploy.py::test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[put-secret-value-fails]
+FAILED test/cdk/test_deploy.py::test_neither_the_token_nor_the_stored_value_reaches_a_log_record_or_an_argv[runner-stack-exits-1]
+FAILED test/cdk/test_deploy.py::test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[synth]
+FAILED test/cdk/test_deploy.py::test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[diff]
+FAILED test/cdk/test_deploy.py::test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[deploy]
+FAILED test/cdk/test_deploy.py::test_no_command_makes_an_aws_write_but_the_put_on_the_token_secret[verify]
+FAILED test/test_e2e_layout.py::test_the_default_configuration_collects_no_e2e_test
+FAILED test/test_e2e_layout.py::test_the_e2e_group_collects_one_test_per_entry
+FAILED test/test_e2e_layout.py::test_the_e2e_configuration_holds_only_its_python_files
+FAILED test/cdk/test_deploy.py::test_a_version_id_reaches_the_cdk_argv_exactly_when_it_matches_dl_010_s_pattern
+FAILED test/cdk/test_deploy.py::test_a_failed_bootstrap_stops_its_entry_and_the_next_entry_runs_every_step
+============================= 49 failed in 16.30s =============================
+exit=1

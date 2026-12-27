@@ -129,7 +129,7 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
 
 ## Wave 3 — the deploy command and the end-to-end check
 
-- [ ] T3.1 TEST — `test/cdk/test_deploy.py`: Correctness Properties AC-5.4 (the `deploy` runs), AC-6.1 to AC-6.7 and
+- [x] T3.1 TEST — `test/cdk/test_deploy.py`: Correctness Properties AC-5.4 (the `deploy` runs), AC-6.1 to AC-6.7 and
   UB-3, through `run` with the journal fakes and through `main` with `cdk.deploy.load_accounts`,
   `cdk.deploy.find_token_file`, `subprocess.run`, `shutil.which` and `boto3.session.Session` replaced. Stub
   `cdk/deploy.py`: `app_command` returning `""`, `run` returning `0`, `main` doing nothing; it imports `load_accounts`
@@ -138,20 +138,20 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_deploy.py
   ```
-- [ ] T3.2 TEST — `test/test_e2e_layout.py`: Correctness Properties AC-7.4's three oracles, as
+- [x] T3.2 TEST — `test/test_e2e_layout.py`: Correctness Properties AC-7.4's three oracles, as
   `test/test_forge_suite_layout.py` does for `test/forge`.
   Files: `test/test_e2e_layout.py`. Validates: AC-7.4. Depends: T1.3, T2.8.
   Done-when: red on assertions:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/test_e2e_layout.py
   ```
-- [ ] T3.3 IMPL — `cdk/deploy.py` (D7).
+- [x] T3.3 IMPL — `cdk/deploy.py` (D7).
   Files: `cdk/deploy.py`. Validates: AC-5.4, AC-6.1 to AC-6.7, UB-3. Depends: T3.1.
   Done-when: passes:
   ```
   "D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/venv/Scripts/python.exe" scripts/run_tests.py test/cdk/test_deploy.py
   ```
-- [ ] T3.4 IMPL — the end-to-end check of D9; the module itself runs after the deploy (F.1).
+- [x] T3.4 IMPL — the end-to-end check of D9; the module itself runs after the deploy (F.1).
   Files: `test/e2e/pytest.ini`, `test/e2e/conftest.py`, `test/e2e/e2e_runner_deployed.py`. Validates: AC-7.4.
   Depends: T3.2.
   Done-when: passes:
