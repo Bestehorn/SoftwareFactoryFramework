@@ -72,3 +72,29 @@ unless the fix touches their findings.
 Design iteration 03: security READY (C3 C4 D1), test-architect READY (C8 D1); all applied; design approved (DL-015).
 Tasks iteration 01: spec-review READY (C1 C2 D1-D3), test-architect NOT-READY (B1 C1 C2); every item applied as
 proposed by the conductor (DL-016). Tasks approved.
+
+# VERIFY 01 (implemented diff 48c7035..1815bf6) — consolidated
+
+Lanes: security READY (C1 C2); devops READY (DO-V1 DO-V2 DO-V3, all C); standards NOT-READY (B1; C1 C2 C3; D1-D3);
+test-architect NOT-READY (B1 B2; C1); adversarial-verifier REFUTED (R1-R3; mutants M1-M7 killed). Distinct material
+findings: 3 (verifier R1 and R2 = test-architect B1, R3 = B2), 2 root causes: (1) two clauses (AC-2.4, AC-1.5) whose
+pinned phrases also occur elsewhere in the section, (2) a design doc this change made stale. Fixed in aa11203 (DL-017):
+
+1. **Unpinned clauses** — test-architect B1, B2, C1 and verifier R1-R3: the lanes' pins `Evidence: <branch>@<sha12>
+   and the sibling's spec path`, `spec-approved note` and `None open`, with design.md D6 updated to match.
+2. **The stale "PR rebase step"** — standards B1 = devops DO-V1: `docs/design/agents/code-merge-reviewer.md` now reads
+   "the PR step's integration"; D5.6 and § Files name it.
+
+Applied as restatements: security C1 = standards C1 (the quoted GitLab `--body` in both Claude texts), standards C3
+(the FIX chains of the orchestrator design doc), D1, D2, D3. Declined: standards C2, because the wave stays two
+commits. Routed: security C2 and DO-V2 become findings-ledger rows; DO-V3 is left out (the line format is frozen).
+Green after the fixes: evidence/green/verify-fixes-01.txt, 1055 passed. Next: VERIFY 02, a delta pass by the
+verifier, the test-architect and the standards lane.
+
+# VERIFY 02 (delta, at aa11203) — consolidated
+
+Verifier VERIFIED (R1, R2 on both clients, R3 and the three none-open mutants all killed). Test-architect READY (A=0
+B=0; all 35 coverage rows COVERED). Standards NOT-READY on one new B2: the fix commit's subject was 75 characters, over
+the 72-character cap. The branch was unpushed, so B2 is fixed by rewording that subject (190878b). The tree is
+unchanged (`aa11203^{tree}` = `190878b^{tree}` = 2d1a633), so both delta verdicts hold for 190878b. Standards D4 (the
+DL-017 Decision line is four sentences) is not applied, because the log is append-only. Open A/B: none. VERIFY closed.
