@@ -15,7 +15,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   an `exclude`, a `group`, a `rewrite` and an `executable` row, and with a release tag on a side commit that `main`
   does not contain;
   `make_project(tmp_path, trees)` with an `origin` at a missing path and a committed `.gitignore` holding
-  `__pycache__/`; `snapshot(root)` and its variant that also maps `.git/` except `.git/framework-cache.git/`; the
+  `__pycache__/`; `snapshot(root)` and its variant that also maps `.git/` except `.git/framework-cache/`; the
   `recording_processes` and `recording_opens` seams. Tests: `test_parse_batch_by_position` (Hypothesis over name lists
   with spaces and missing names: answers by position, `name + b" missing"` read as absent, D9's header pattern, a
   trailing LF required); `test_names_only_on_stdin` (no argv holds a `:<path>` object name, and `cat-file --batch`
@@ -102,7 +102,8 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 - [x] 2.7 IMPL: (for 2.3) `LAYOUT_FORMAT`, `LayoutRow`, `Layout`, `parse_layout`, `apply_rewrite` per D5. — Files:
   src/payload/scripts/framework_installer/layout.py — Validates: AC-1.1, AC-1.2
 - [x] 2.8 IMPL: (for 2.4) `CacheGit`, beside 1.5's constructor and leaving it unchanged:
-  `<git common dir>/framework-cache.git` made with `init --quiet --bare` and an empty `hooks-off/`;
+  `<git common dir>/framework-cache/<key>.git`, one per source (DL-013), made with `init --quiet --bare` and an empty
+  `hooks-off/`;
   `-c core.hooksPath=<cache>/hooks-off`; the source per D8 "Source refusals" (`url_refusals`, an existing directory
   passed as `Path.resolve().as_uri()`, never printed or logged) with § Git calls' three forms replaced by `<source>`
   in a `GitCallError`; the fetch only when

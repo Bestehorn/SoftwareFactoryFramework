@@ -106,7 +106,9 @@ and on Windows (paths and job name amended by DL-011).
     refuses with "no framework source".
   - **Source refusals.** `framework_update_check.url_refusals` refuses the source. A source that names an existing
     directory is passed to git as `Path.resolve().as_uri()`. The engine never prints or logs the source.
-  - **Cache.** The cache is `<git common dir>/framework-cache.git`, made with `git init --quiet --bare`, with an
+  - **Cache.** Each framework source has its own cache, `<git common dir>/framework-cache/<key>.git`. `<key>` is the
+    first 16 hexadecimal digits of the SHA-256 of the source as git is given it, so the release check never reads
+    one source's tags for another (amended by DL-013). The cache is made with `git init --quiet --bare`, with an
     empty `hooks-off/` directory inside it. Worktrees share it.
   - **Fetch.** The engine fetches only when `rev-parse --verify --quiet refs/tags/<tag>^{commit}` fails in the cache.
     The refspecs are R2 §1's: `refs/tags/v*:refs/tags/v*` and `refs/heads/main:refs/remotes/framework/main`, with no
@@ -347,7 +349,7 @@ The verbs:
   - `make_project(tmp_path, trees)`, with an `origin` at a missing path and the end-to-end projects' committed
     `.gitignore`;
   - `snapshot(root)`, mapping each path outside `.git/` to its bytes, and a variant that also maps `.git/` except
-    `.git/framework-cache.git/` (AC-1.4);
+    `.git/framework-cache/`, the release caches (AC-1.4; DL-013);
   - the `recording_processes` and `recording_opens` seams.
 
   Expected path sets and contents are literals of the fixture.

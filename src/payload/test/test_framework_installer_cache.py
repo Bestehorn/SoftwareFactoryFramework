@@ -10,9 +10,11 @@ What the tests read of ``framework_installer.git``, beside task 1.5's constructo
 ``read_blobs(*, tag, paths)`` (design § Components names the class; D8, § Git calls and R2 §1 name the calls; the
 signatures are these):
 
-* ``CacheGit.ensure(*, root, common_dir)``, a class method: the ``CacheGit`` of the cache
-  ``<common_dir>/framework-cache.git``, run from ``root``. An absent cache is made with ``init --quiet --bare``, with an
-  empty ``hooks-off/`` inside it; an existing one is kept (D8 "Cache").
+* ``CacheGit.ensure(*, root, common_dir, source)``, a class method: the ``CacheGit`` of the framework source
+  ``source``'s own cache ``<common_dir>/framework-cache/<key>.git``, run from ``root``, ``<key>`` the first 16
+  hexadecimal digits of the SHA-256 of the source as git is given it (``fx.cache_dir_for``). An absent cache is made
+  with ``init --quiet --bare``, with an empty ``hooks-off/`` inside it; an existing one is kept (D8 "Cache", DL-013).
+  ``ensure_release`` on it with another source raises ``errors.InstallerError`` before any git call.
 * ``CacheGit.ensure_release(*, tag, source)``: the release ``tag`` in the cache. ``source`` is the framework source, a
   string: a URL, given to git as it is, or an existing directory, given as ``Path.resolve().as_uri()`` (D8 "Source
   refusals"). It fetches from it with R2 §1's refspecs, no ``+``, only when ``rev-parse --verify --quiet
@@ -26,7 +28,7 @@ signatures are these):
 
 Rows:
 
-* ``test_cache_is_bare`` (AC-3.2): ``ensure`` makes ``<git common dir>/framework-cache.git`` with one
+* ``test_cache_is_bare`` (AC-3.2): ``ensure`` makes ``<git common dir>/framework-cache/<key>.git`` with one
   ``init --quiet --bare``. Before and after a fetch and a read, ``rev-parse --is-bare-repository`` prints ``true``, the
   cache holds no index, no linked worktree and no release path, ``hooks-off/`` is there and empty, and the project's
   files are unchanged. A second ``ensure`` keeps the fetched release.
@@ -38,6 +40,9 @@ Rows:
   with § Git calls' options, exactly R2 §1's refspecs and no ``+``, bounded by ``FETCH_TIMEOUT_SECONDS``, and brings
   each ``v*`` tag's commit in. For that tag and another release the fetch brought, both cached, it records no remote
   call.
+* ``test_each_source_has_its_own_cache`` (AC-3.3, DL-013): a second framework source that tags the same release on
+  another commit gets its own cache: one fetch into it from that source, its tag's commit and not the first
+  source's, the first source's release absent from it; the first source's cache refuses the second source.
 * ``test_non_ancestor_tag_refused`` (AC-4.2): the side-branch tag, uncached and then cached, and a tag the source does
   not hold are each refused with ``RefusedError`` naming the tag and never the source; both releases on ``main`` are
   accepted.
@@ -133,6 +138,9 @@ COMMITTED_ANSWERS: List[Optional[bytes]] = [fx.TOOL_NEWER, fx.GUIDE_NEWER, None]
 ACCEPTED = "accepted"
 REFUSED_NAMING_TAG = "RefusedError naming the tag"
 
+# --- A second framework source (DL-013) -----------------------------------------------------------------------------
+OTHER_FRAMEWORK_NAME = "other-framework"
+
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
 
@@ -142,14 +150,16 @@ def require_methods(*, owner: Any, names: Sequence[str]) -> None:
         assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} (design D8)"
 
 
-def cache_dir_of(*, project: Any) -> Path:
-    """Where D8 puts the cache of a project that is not a linked worktree: `<root>/.git/framework-cache.git`."""
-    return project.root / fx.GIT_DIR_NAME / fx.CACHE_DIR_NAME
+def cache_dir_of(*, project: Any, source_form: str) -> Path:
+    """Where D8 puts the cache of the source git is given as `source_form`, for a project that is not a linked
+    worktree: `<root>/.git/framework-cache/<key>.git`."""
+    return fx.cache_dir_for(common_dir=project.root / fx.GIT_DIR_NAME, source=source_form)
 
 
-def ensure_cache(*, git: ModuleType, project: Any) -> Any:
-    """`CacheGit.ensure` for `project`, its git common directory being `<root>/.git`; asserted a `CacheGit`."""
-    cache = git.CacheGit.ensure(root=project.root, common_dir=project.root / fx.GIT_DIR_NAME)
+def ensure_cache(*, git: ModuleType, project: Any, source: str) -> Any:
+    """`CacheGit.ensure` of `source` for `project`, its git common directory being `<root>/.git`; asserted a
+    `CacheGit`."""
+    cache = git.CacheGit.ensure(root=project.root, common_dir=project.root / fx.GIT_DIR_NAME, source=source)
     assert isinstance(cache, git.CacheGit), f"CacheGit.ensure returned {cache!r}, not a CacheGit"
     return cache
 
@@ -169,7 +179,7 @@ def bare_cache_failures(*, project: Any, cache_dir: Path) -> List[str]:
     """Each way the cache is not D8's bare repository: not bare, an index, a linked worktree, a release path checked
     out into it, or a `hooks-off/` that is missing or holds an entry."""
     if not cache_dir.is_dir():
-        return [f"{cache_dir} is not a directory: the cache is not at <git common dir>/{fx.CACHE_DIR_NAME} (D8)"]
+        return [f"{cache_dir} is not a directory: the cache is not at <git common dir>/{fx.CACHE_DIR_NAME}/<key>.git"]
     failures: List[str] = []
     answer = in_cache(project=project, cache_dir=cache_dir, args=IS_BARE_REPOSITORY).strip()
     if answer != BARE_ANSWER:
@@ -277,18 +287,18 @@ def release_outcome(*, cache: Any, errors: ModuleType, tag: str, source: str, so
 
 
 def test_cache_is_bare(tmp_path: Path) -> None:
-    """AC-3.2, design D8 "Cache": the cache is a bare repository at `<git common dir>/framework-cache.git` with an
-    empty `hooks-off/`, and a fetch and a read into it create no working tree."""
+    """AC-3.2, design D8 "Cache": the cache is a bare repository at `<git common dir>/framework-cache/<key>.git` with
+    an empty `hooks-off/`, and a fetch and a read into it create no working tree."""
     framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
     project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
-    cache_dir = cache_dir_of(project=project)
+    cache_dir = cache_dir_of(project=project, source_form=framework.url)
     before = fx.snapshot(root=project.root)
     with pytest.MonkeyPatch.context() as patch:
         installer = fx.load_installer(monkeypatch=patch)
         git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
         require_methods(owner=git.CacheGit, names=CACHE_METHODS)
         with fx.recording_processes() as record:
-            cache = ensure_cache(git=git, project=project)
+            cache = ensure_cache(git=git, project=project, source=framework.url)
         inits = record.git_commands(command=INIT_COMMAND)
         assert len(inits) == 1, f"ensure made {len(inits)} git init calls: {[call.argv for call in inits]}"
         lacking = [option for option in INIT_OPTIONS if option not in inits[0].git.arguments]
@@ -297,7 +307,7 @@ def test_cache_is_bare(tmp_path: Path) -> None:
         cache.ensure_release(tag=fx.OLDER_TAG, source=framework.url)
         listing = listed_tree(listing=cache.list_tree(tag=fx.OLDER_TAG))
         answers = cache.read_blobs(tag=fx.OLDER_TAG, paths=(fx.TOOL_SOURCE,))
-        again = ensure_cache(git=git, project=project)
+        again = ensure_cache(git=git, project=project, source=framework.url)
         kept = again.read_blobs(tag=fx.OLDER_TAG, paths=(fx.TOOL_SOURCE,))
     assert listing == committed_tree(release=fx.OLDER_RELEASE), listing
     assert list(answers) == [fx.TOOL_OLDER], answers
@@ -324,7 +334,7 @@ def test_working_tree_never_read(tmp_path: Path) -> None:
         installer = fx.load_installer(monkeypatch=patch)
         git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
         require_methods(owner=git.CacheGit, names=CACHE_METHODS)
-        cache = ensure_cache(git=git, project=project)
+        cache = ensure_cache(git=git, project=project, source=source)
         with fx.recording_processes() as record:
             cache.ensure_release(tag=fx.NEWER_TAG, source=source)
             listing = listed_tree(listing=cache.list_tree(tag=fx.NEWER_TAG))
@@ -332,7 +342,8 @@ def test_working_tree_never_read(tmp_path: Path) -> None:
     fetches = record.git_commands(command=FETCH_COMMAND)
     assert len(fetches) == 1, f"{len(fetches)} fetches: {[call.argv for call in record.git_processes()]}"
     directory_url = framework.root.resolve().as_uri()
-    assert fetch_failures(call=fetches[0], source_form=directory_url, cache_dir=cache_dir_of(project=project)) == []
+    cache_dir = cache_dir_of(project=project, source_form=directory_url)
+    assert fetch_failures(call=fetches[0], source_form=directory_url, cache_dir=cache_dir) == []
     assert listing == committed_tree(release=fx.NEWER_RELEASE), f"list_tree answered {listing}"
     assert list(answers) == COMMITTED_ANSWERS, f"read_blobs answered {answers!r} for {WORKING_TREE_READS}"
 
@@ -345,14 +356,14 @@ def test_fetch_only_when_tag_absent(tmp_path: Path) -> None:
     lacks; none for a tag it holds."""
     framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
     project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
-    cache_dir = cache_dir_of(project=project)
+    cache_dir = cache_dir_of(project=project, source_form=framework.url)
     with pytest.MonkeyPatch.context() as patch:
         installer = fx.load_installer(monkeypatch=patch)
         git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT, NAME_FETCH_TIMEOUT))
         require_methods(owner=git.CacheGit, names=CACHE_METHODS)
         bound = git.FETCH_TIMEOUT_SECONDS
         assert isinstance(bound, (int, float)) and bound > 0, f"FETCH_TIMEOUT_SECONDS is {bound!r}, not a bound"
-        cache = ensure_cache(git=git, project=project)
+        cache = ensure_cache(git=git, project=project, source=framework.url)
         with fx.recording_processes() as uncached:
             cache.ensure_release(tag=fx.OLDER_TAG, source=framework.url)
         fetched = {tag: cached_commit(project=project, cache_dir=cache_dir, tag=tag) for tag in framework.commits}
@@ -367,6 +378,45 @@ def test_fetch_only_when_tag_absent(tmp_path: Path) -> None:
     assert fetch_timeouts(record=uncached) == [bound], "the fetch is not bounded by FETCH_TIMEOUT_SECONDS"
     assert fetched == framework.commits, "the fetch did not bring every release tag's commit into the cache"
     assert remote_calls(record=cached) == [], [call.argv for call in cached.git_processes()]
+
+
+# --- AC-3.3, DL-013: each framework source has its own cache --------------------------------------------------------
+
+
+def test_each_source_has_its_own_cache(tmp_path: Path) -> None:
+    """AC-3.3, design D8 "Cache" (DL-013): a source that tags a release on another commit than the cached source is
+    fetched into its own cache, so the release check reads that source's commit; the first cache refuses it."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    other = fx.make_framework(tmp_path=tmp_path, releases=(fx.NEWER_RELEASE,), name=OTHER_FRAMEWORK_NAME)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    assert other.commits[fx.NEWER_TAG] != framework.commits[fx.NEWER_TAG], "both sources tag one commit"
+    first_dir = cache_dir_of(project=project, source_form=framework.url)
+    second_dir = cache_dir_of(project=project, source_form=other.url)
+    assert first_dir != second_dir, f"both sources' caches are {first_dir}"
+    source_forms = (other.url, str(other.bare), other.bare.resolve().as_posix())
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR, NAME_REFUSED_ERROR))
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        first = ensure_cache(git=git, project=project, source=framework.url)
+        first.ensure_release(tag=fx.NEWER_TAG, source=framework.url)
+        with fx.recording_processes() as record:
+            second = ensure_cache(git=git, project=project, source=other.url)
+            outcomes = [
+                release_outcome(cache=second, errors=errors, tag=tag, source=other.url, source_forms=source_forms)
+                for tag in (fx.OLDER_TAG, fx.NEWER_TAG)
+            ]
+        with fx.recording_processes() as refused:
+            with pytest.raises(errors.InstallerError):
+                first.ensure_release(tag=fx.NEWER_TAG, source=other.url)
+    assert outcomes == [REFUSED_NAMING_TAG, ACCEPTED], f"the second source's cache answered {outcomes}"
+    fetches = record.git_commands(command=FETCH_COMMAND)
+    assert len(fetches) == 1, f"{len(fetches)} fetches: {[call.argv for call in record.git_processes()]}"
+    assert fetch_failures(call=fetches[0], source_form=other.url, cache_dir=second_dir) == []
+    assert cached_commit(project=project, cache_dir=second_dir, tag=fx.NEWER_TAG) == other.commits[fx.NEWER_TAG]
+    assert cached_commit(project=project, cache_dir=first_dir, tag=fx.NEWER_TAG) == framework.commits[fx.NEWER_TAG]
+    assert refused.git_processes() == [], [call.argv for call in refused.git_processes()]
 
 
 # --- AC-4.2: a tag main does not contain is refused -----------------------------------------------------------------
@@ -390,7 +440,7 @@ def test_non_ancestor_tag_refused(tmp_path: Path) -> None:
         git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
         errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR, NAME_REFUSED_ERROR))
         require_methods(owner=git.CacheGit, names=CACHE_METHODS)
-        cache = ensure_cache(git=git, project=project)
+        cache = ensure_cache(git=git, project=project, source=framework.url)
         outcomes = [
             (
                 case,

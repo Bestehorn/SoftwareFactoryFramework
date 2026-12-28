@@ -259,14 +259,16 @@ def foreign_paths(*, trees: Sequence[str], paths: Sequence[str]) -> List[str]:
     return [path for path in paths if path.startswith(absent)]
 
 
-def cache_dir_of(*, project: Any) -> Path:
-    """Where D8 puts the cache of a project that is not a linked worktree: `<root>/.git/framework-cache.git`."""
-    return Path(project.root) / fx.GIT_DIR_NAME / fx.CACHE_DIR_NAME
+def cache_dir_of(*, project: Any, source_form: str) -> Path:
+    """Where D8 puts the cache of the source git is given as `source_form`, for a project that is not a linked
+    worktree: `<root>/.git/framework-cache/<key>.git`."""
+    return fx.cache_dir_for(common_dir=Path(project.root) / fx.GIT_DIR_NAME, source=source_form)
 
 
 def release_cache(*, git: ModuleType, project: Any, source: str, tags: Sequence[str]) -> Any:
-    """The project's cache (`CacheGit.ensure`) holding each of `tags`, fetched from `source` (`ensure_release`)."""
-    cache = git.CacheGit.ensure(root=project.root, common_dir=project.root / fx.GIT_DIR_NAME)
+    """The cache of `source` for the project (`CacheGit.ensure`) holding each of `tags`, fetched from `source`
+    (`ensure_release`)."""
+    cache = git.CacheGit.ensure(root=project.root, common_dir=project.root / fx.GIT_DIR_NAME, source=source)
     assert isinstance(cache, git.CacheGit), f"CacheGit.ensure returned {cache!r}, not a CacheGit"
     for tag in tags:
         cache.ensure_release(tag=tag, source=source)
@@ -608,7 +610,8 @@ def test_release_read_from_the_cache(tmp_path: Path) -> None:
         read = release_fields(files=files, file_class=file_class)
         assert read == expected, f"read_release gave {read} for {tag} with the source moved away, not {expected}"
         sources = [source for _, source, _, _ in expected]
-        failures = cache_read_failures(record=record, cache_dir=cache_dir_of(project=project), tag=tag, sources=sources)
+        cache_dir = cache_dir_of(project=project, source_form=framework.url)
+        failures = cache_read_failures(record=record, cache_dir=cache_dir, tag=tag, sources=sources)
         assert failures == [], f"reading {tag}: {failures}"
 
 

@@ -16,8 +16,10 @@ through ``-c core.hooksPath=<cache>/hooks-off --git-dir=<cache>``: ``read_blobs`
 ``refs/tags/<tag>:<path>`` names to ``cat-file --batch`` on its standard input, never as arguments (AC-3.1), and
 ``parse_batch`` reads the answers by position (D9).
 
-``CacheGit.ensure`` makes ``<git common dir>/framework-cache.git`` with ``init --quiet --bare`` and an empty
-``hooks-off/`` when it is missing, and keeps it when it is there (D8 "Cache"; AC-3.2). ``ensure_release`` fetches from
+``CacheGit.ensure`` makes the cache of one framework source, ``<git common dir>/framework-cache/<key>.git`` (``<key>``
+the first ``CACHE_KEY_DIGITS`` hexadecimal digits of the SHA-256 of the source as git is given it, so a cache answers
+for the one source it was filled from; DL-013), with ``init --quiet --bare`` and an empty ``hooks-off/`` when it is
+missing, and keeps it when it is there (D8 "Cache"; AC-3.2). ``ensure_release`` fetches from
 the source only when ``rev-parse --verify --quiet refs/tags/<tag>^{commit}`` fails, with R2 §1's refspecs and no ``+``,
 bounded by ``FETCH_TIMEOUT_SECONDS`` (D8 "Fetch"; AC-3.3), then refuses a tag the cache still lacks and a tag whose
 commit ``refs/remotes/framework/main`` does not contain (D8 "Release check"; AC-4.2). ``FrameworkSource`` is the source
@@ -30,6 +32,7 @@ from the directory the package sits in (design D9).
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess  # nosec B404  # git with a fixed argv, the object names on stdin, never a shell
@@ -99,7 +102,11 @@ BATCH_SIZE_GROUP = 1
 BATCH_UNSAFE_CHARACTERS: FrozenSet[str] = frozenset({"\n", "\r", "\x00"})
 
 # --- The cache (design D8 "Cache", "Fetch" and "Release check"; R2 §1, §3) ------------------------------------------
-CACHE_DIR_NAME = "framework-cache.git"
+#: The directory in the git common directory that holds one bare cache per framework source (DL-013).
+CACHE_DIR_NAME = "framework-cache"
+CACHE_SUFFIX = ".git"
+#: How many hexadecimal digits of the source's SHA-256 name its cache.
+CACHE_KEY_DIGITS = 16
 HOOKS_OFF_DIR_NAME = "hooks-off"
 INIT_BARE: Tuple[str, ...] = ("init", "--quiet", "--bare")
 FETCH_COMMAND = "fetch"
@@ -127,6 +134,7 @@ MESSAGE_NO_SOURCE = "no framework source"
 MESSAGE_NOT_RELEASE_TAG = "{tag} is not a release tag"
 MESSAGE_TAG_ABSENT = "{tag} is not a release: the framework source holds no such tag"
 MESSAGE_NOT_ON_MAIN = "{tag} is not a release: the framework source's main does not contain its commit"
+MESSAGE_OTHER_SOURCE = "the release cache {cache} holds another framework source's releases"
 
 # --- The tree listing (git-scm.com git-ls-tree, OUTPUT FORMAT) ------------------------------------------------------
 LS_TREE: Tuple[str, ...] = ("ls-tree", "-r", "-z", "--full-tree")
@@ -358,20 +366,39 @@ class TreeEntry:
     path: str
 
 
+def cache_key(*, source: FrameworkSource) -> str:
+    """The name of `source`'s cache without its suffix: the first `CACHE_KEY_DIGITS` hexadecimal digits of the SHA-256
+    of the source as git is given it (design D8 "Cache", DL-013)."""
+    digest = hashlib.sha256(source.passed.encode(encoding=TEXT_ENCODING)).hexdigest()
+    return digest[:CACHE_KEY_DIGITS]
+
+
 class CacheGit(IsolatedGit):
     """The bare cache `cache`, read from the project root `root` through `-c core.hooksPath=<cache>/hooks-off
-    --git-dir=<cache>`."""
+    --git-dir=<cache>`. A cache `ensure` made is bound to its framework source, `source`; one built directly has
+    none."""
 
-    def __init__(self, *, root: Path, cache: Path) -> None:
+    def __init__(self, *, root: Path, cache: Path, source: Optional[FrameworkSource] = None) -> None:
         super().__init__(root=root)
         self.cache = cache
+        self.source = source
 
     @classmethod
-    def ensure(cls, *, root: Path, common_dir: Path) -> CacheGit:
-        """The cache `<common_dir>/framework-cache.git`, run from `root`: made with `init --quiet --bare` when it is
-        missing and kept when it is there, with an empty `hooks-off/` inside it (design D8 "Cache"; AC-3.2)."""
-        cache = cls(root=root, cache=common_dir / CACHE_DIR_NAME)
+    def ensure(cls, *, root: Path, common_dir: Path, source: str) -> CacheGit:
+        """The cache of the framework source `source`, `<common_dir>/framework-cache/<key>.git` (`cache_key`), run from
+        `root`: made with `init --quiet --bare` when it is missing and kept when it is there, with an empty
+        `hooks-off/` inside it (design D8 "Cache"; AC-3.2, AC-3.3). A source `FrameworkSource.of` refuses is refused
+        before anything is made."""
+        framework = FrameworkSource.of(source=source)
+        directory = common_dir / CACHE_DIR_NAME / f"{cache_key(source=framework)}{CACHE_SUFFIX}"
+        cache = cls(root=root, cache=directory, source=framework)
         if not cache.cache.is_dir():
+            try:
+                cache.cache.parent.mkdir(exist_ok=True)
+            except OSError as error:
+                raise InstallerError(
+                    message=f"{cache.cache.parent} could not be made: {_reason(error=error)}"
+                ) from None
             cache.check(step=STEP_INIT, arguments=INIT_BARE)
         try:
             cache.hooks_off().mkdir(exist_ok=True)
@@ -392,10 +419,13 @@ class CacheGit(IsolatedGit):
     def ensure_release(self, *, tag: str, source: str) -> None:
         """The release `tag` in the cache: one fetch from `source` when the cache lacks the tag (AC-3.3), then a
         refusal of a tag the cache still lacks or whose commit the source's `main` does not contain (AC-4.2). Each
-        refusal is a `RefusedError` naming the tag, never the source (design D8 "Release check")."""
+        refusal is a `RefusedError` naming the tag, never the source (design D8 "Release check"). A cache bound to
+        another source raises `InstallerError` before any git call (DL-013)."""
         if framework_update_check.release_tag_key(tag=tag) is None:
             raise RefusedError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
         framework = FrameworkSource.of(source=source)
+        if self.source is not None and self.source.passed != framework.passed:
+            raise InstallerError(message=MESSAGE_OTHER_SOURCE.format(cache=self.cache))
         if not self.holds_tag(tag=tag):
             self.fetch(source=framework)
             if not self.holds_tag(tag=tag):

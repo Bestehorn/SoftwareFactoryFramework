@@ -226,7 +226,7 @@ def _flag(*, row: Mapping[str, Any], key: str, where: str) -> bool:
 def _components(*, path: str) -> List[str]:
     """The components of a layout path, a prefix's trailing `/` dropped."""
     trimmed = path[: -len(PREFIX_MARK)] if path.endswith(PREFIX_MARK) else path
-    return trimmed.split(PATH_SEPARATOR)
+    return trimmed.split(sep=PATH_SEPARATOR)
 
 
 def _folded(*, component: str) -> str:

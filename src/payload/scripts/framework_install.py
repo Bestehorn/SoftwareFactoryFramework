@@ -9,6 +9,11 @@ USAGE (from the project root)
       installs the release TAG into a project that holds no lock: the shared files, the layout of each present client
       tree (.claude/, .kiro/), the chosen groups' files, one marker per present tree and the lock
       (config/framework-lock.json with config/framework-lock.sha256); --plan-only prints each path it would write
+  python scripts/framework_install.py plan --release TAG [--source SOURCE]
+      prints each path an update of this project to TAG replaces, adds, removes or leaves to the merge: the category,
+      a TAB and the path; writes nothing outside the bare cache
+  python scripts/framework_install.py apply --release TAG [--source SOURCE]
+      on a framework-update-* branch with a clean working tree, writes the plan's files and the lock; commits nothing
   python scripts/framework_install.py verify [--offline] [--source SOURCE]
       checks every framework file the lock records against its digest; without --offline it also checks the lock
       against its release, read from the bare cache in the clone's git common directory
@@ -17,7 +22,8 @@ USAGE (from the project root)
   SOURCE is the framework repository, a URL or a directory; without --source it is update.source_url. The engine
   never prints or logs it.
 
-Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install).
+Exit status: 0 success, 1 error, 2 usage, 20 drift (verify), 21 no lock (verify, status), 22 refused (install, plan,
+apply, their no-lock and bad-tag cases included).
 Results go to standard output, reasons to standard error.
 """
 

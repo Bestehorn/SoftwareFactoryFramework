@@ -11,9 +11,9 @@ or ``DRIFT``; a refusal or a failure raises an ``errors.InstallerError``, which 
 ``apply`` with it). It holds D8's steps, which its kinds run in D8's "Order": the tag's form (``checked_tag``), the
 source (``framework_source``: ``--source``, else ``update.source_url`` through ``framework_settings.read_settings``,
 else the refusal "no framework source", judged by ``git.FrameworkSource.of`` before any git process), the project's
-top level (``checked_project_git``), then the cache (``release_cache``: ``git.CacheGit.ensure`` in the git common
-directory and ``ensure_release``). ``naming_written`` turns a failure after the first write into an
-``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
+top level (``checked_project_git``), then the cache (``release_cache``: ``git.CacheGit.ensure``, the source's own
+cache in the git common directory, and ``ensure_release``). ``naming_written`` turns a failure after the first write
+into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
 
 * ``install`` (§ Data flow ``install``): refuses a tag that is not a release tag, an existing
   ``config/framework-lock.json``, a project with no client tree and an empty group name, all before any git process,
@@ -410,9 +410,9 @@ class ReleaseCommand(Command):
         return project_git
 
     def release_cache(self, *, project_git: ProjectGit, tag: str, source: str) -> CacheGit:
-        """The bare cache in the project's git common directory, holding the release `tag` (D8 "Cache", "Fetch",
-        "Release check"): a tag the source lacks or its `main` does not contain is refused, naming the tag."""
-        cache = CacheGit.ensure(root=self.root, common_dir=project_git.common_dir())
+        """The bare cache of `source` in the project's git common directory, holding the release `tag` (D8 "Cache",
+        "Fetch", "Release check"): a tag the source lacks or its `main` does not contain is refused, naming the tag."""
+        cache = CacheGit.ensure(root=self.root, common_dir=project_git.common_dir(), source=source)
         cache.ensure_release(tag=tag, source=source)
         return cache
 

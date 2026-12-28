@@ -98,3 +98,21 @@
 **Evidence:** test/test_e2e_layout.py::test_the_e2e_group_collects_one_test_per_entry; test/e2e/e2e_runner_deployed.py module docstring; scripts/run_checks.py e2e_argv; the merge report in .claude/agent-state/code-merge-reviewer/decision-log.md (DL-010, DL-011).
 **Supersedes:** none
 **Artifacts touched:** test/e2e_installer/e2e_installer.py, test/e2e_installer/pytest.ini, .github/workflows/ci.yml, test/test_framework_install_ci_job.py, test/test_forge_suite_layout.py, docs/forLLMConsumption.md, design.md, requirements.md, tasks.md
+
+## DL-012 — 2026-12-28T19:44:03Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** Exempt the `installer-e2e` job from issue #99's every-job-on-ubuntu-latest guard by name (`MATRIX_RUNNER_JOBS`), because AC-11.4 requires it on Ubuntu and Windows through `${{ matrix.os }}`; every other job stays pinned.
+**Driver:** CI run 52364002957, job "verify tests": `test/cdk/test_boundaries.py::test_every_ci_job_runs_on_ubuntu_latest` failed on `installer-e2e: ${{ matrix.os }}`.
+**Alternatives considered:** split the job in two fixed-runner jobs (duplicates the step list the CI-job test pins); drop Windows (breaks AC-11.4).
+**Evidence:** test/cdk/test_boundaries.py::test_every_ci_job_runs_on_ubuntu_latest; test/test_framework_install_ci_job.py matrix assertion; requirements.md AC-11.4.
+**Supersedes:** none
+**Artifacts touched:** test/cdk/test_boundaries.py
+
+## DL-013 — 2026-12-28T19:44:03Z — issue-work-orchestrator — phase:FIX
+
+**Decision:** One bare cache per framework source, `<git common dir>/framework-cache/<key>.git` with `<key>` the first 16 hex digits of the SHA-256 of the source as git is given it; a cache bound to one source refuses another with `InstallerError` before any git call; amends D8 "Cache".
+**Driver:** security-reviewer verify-01 B1: with one shared cache a second source that tags the same release on another commit was answered with the first source's commit (no fetch, the tag was cached).
+**Alternatives considered:** record the source in the cache and refuse a different one (an install may pass the origin URL while update.txt passes a local clone, so a legitimate update would be refused); fetch on every call (network on every read, breaks AC-3.3).
+**Evidence:** review/security-reviewer/verify-01.md#B1; src/payload/test/test_framework_installer_cache.py::test_each_source_has_its_own_cache.
+**Supersedes:** none
+**Artifacts touched:** src/payload/scripts/framework_installer/git.py, src/payload/scripts/framework_installer/commands.py, src/payload/test/framework_installer_fixtures.py, the cache/release/verifying/git suites, test/e2e_installer/e2e_installer.py, design.md, tasks.md

@@ -26,7 +26,7 @@ not exist. It holds a committed ``.gitignore`` of ``__pycache__/`` and one commi
 so a linked worktree of it has the tree too.
 
 Snapshots: ``snapshot(root=...)`` maps each path outside ``.git`` to its bytes (a directory to None, a link to its
-target). ``snapshot_with_git(root=...)`` also maps ``.git/``, except ``.git/framework-cache.git/`` (AC-1.4).
+target). ``snapshot_with_git(root=...)`` also maps ``.git/``, except ``.git/framework-cache/`` (AC-1.4).
 
 Seams: ``recording_processes()`` records every ``subprocess.run`` call and every ``subprocess.Popen`` (a run starts
 one) with its argv, its keyword arguments and the bytes it hands the child on standard input, and delegates each to
@@ -43,10 +43,12 @@ from __future__ import annotations
 
 import builtins
 import contextlib
+import hashlib
 import importlib
 import io
 import json
 import os
+import shlex
 import shutil
 import stat
 import subprocess
@@ -104,7 +106,10 @@ MAKE_PLAIN = ("update-index", "--chmod=-x", "--")
 REV_PARSE_VERIFY = ("rev-parse", "--verify", "--quiet")
 PEEL_TO_COMMIT = "^{commit}"
 GIT_DIR_NAME = ".git"
-CACHE_DIR_NAME = "framework-cache.git"
+#: Design D8 "Cache" (DL-013): `<git common dir>/framework-cache/<key>.git`, one bare cache per framework source.
+CACHE_DIR_NAME = "framework-cache"
+CACHE_SUFFIX = ".git"
+CACHE_KEY_DIGITS = 16
 GIT_DIR_OPTION = "--git-dir="
 NO_OPTIONAL_LOCKS = "--no-optional-locks"
 FSMONITOR_OFF = "core.fsmonitor=false"
@@ -254,7 +259,6 @@ ATTRIBUTE_READ_TEXT = "read_text"
 ATTRIBUTE_READ = "read"
 ATTRIBUTE_SEEK = "seek"
 ATTRIBUTE_TELL = "tell"
-ATTRIBUTE_REPARSE_TAG = "st_reparse_tag"
 KWARG_ARGS = "args"
 KWARG_PATH = "path"
 KWARG_INPUT = "input"
@@ -512,10 +516,13 @@ def clear_tree(*, root: Path) -> None:
 
 
 def is_link(*, path: Path) -> bool:
-    """A symlink, or on Windows a junction (`Path.lstat()`'s `st_reparse_tag`)."""
+    """A symlink, or on Windows a junction (`Path.lstat()`'s `st_reparse_tag`); both the attribute and the constant
+    exist only on Windows, so the check is narrowed on `sys.platform` as `framework_installer.paths._is_link` is."""
     if path.is_symlink():
         return True
-    return getattr(path.lstat(), ATTRIBUTE_REPARSE_TAG, 0) == stat.IO_REPARSE_TAG_MOUNT_POINT
+    if sys.platform == "win32":
+        return path.lstat().st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+    return False
 
 
 def outside_git(*, key: str) -> bool:
@@ -523,8 +530,16 @@ def outside_git(*, key: str) -> bool:
     return key == GIT_DIR_NAME or key.startswith(f"{GIT_DIR_NAME}/")
 
 
+def cache_dir_for(*, common_dir: Path, source: str) -> Path:
+    """Where design D8 "Cache" puts the cache of `source`, given as git is given it (a URL as it is, a directory as
+    its `Path.resolve().as_uri()`): `<common_dir>/framework-cache/<key>.git`, `<key>` the first 16 hexadecimal digits
+    of the SHA-256 of that text in UTF-8, computed here, never by the engine."""
+    key = hashlib.sha256(source.encode(encoding=TEXT_ENCODING)).hexdigest()[:CACHE_KEY_DIGITS]
+    return common_dir / CACHE_DIR_NAME / f"{key}{CACHE_SUFFIX}"
+
+
 def inside_cache(*, key: str) -> bool:
-    """`snapshot_with_git`'s exclusion: the bare cache in the git directory and everything under it."""
+    """`snapshot_with_git`'s exclusion: the bare caches in the git directory and everything under them."""
     cache = f"{GIT_DIR_NAME}/{CACHE_DIR_NAME}"
     return key == cache or key.startswith(f"{cache}/")
 
@@ -556,8 +571,30 @@ def snapshot(*, root: Path) -> Dict[str, Optional[bytes]]:
 
 
 def snapshot_with_git(*, root: Path) -> Dict[str, Optional[bytes]]:
-    """`snapshot` with `.git/` mapped too, except `.git/framework-cache.git/` (AC-1.4)."""
+    """`snapshot` with `.git/` mapped too, except `.git/framework-cache/`, the release caches (AC-1.4)."""
     return collect(root=root, excluded=inside_cache)
+
+
+# --- `sha256sum --check`'s report (GNU coreutils) -------------------------------------------------------------------
+SHA256SUM_RESULT_SEPARATOR = ": "
+#: The quotes GNU coreutils' shell quoting opens a name with: on the Ubuntu runner `sha256sum --check` printed
+#: `'.claude/rules/house rules.md': OK` (CI run 52364002957), while Git for Windows' build prints the bare name.
+SHELL_QUOTE_OPENERS: Tuple[str, ...] = ("'", '"')
+
+
+def sha256sum_results(*, output: str) -> List[Tuple[str, str]]:
+    """Each line of `sha256sum --check`'s standard output as its file name and its result (`OK`, `FAILED`), a name
+    printed in shell quoting read back with `shlex.split`; a line that is not `<name>: <result>` is an assertion."""
+    results: List[Tuple[str, str]] = []
+    for line in output.splitlines():
+        name, separator, result = line.rpartition(SHA256SUM_RESULT_SEPARATOR)
+        assert separator and name, f"{line!r} is not a `<name>: <result>` line of sha256sum --check"
+        if name.startswith(SHELL_QUOTE_OPENERS):
+            words = shlex.split(s=name)
+            assert len(words) == 1, f"the quoted name {name!r} of sha256sum --check reads as {words}"
+            name = words[0]
+        results.append((name, result))
+    return results
 
 
 # --- Git fixtures ---------------------------------------------------------------------------------------------------

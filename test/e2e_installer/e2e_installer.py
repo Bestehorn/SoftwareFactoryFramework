@@ -191,7 +191,6 @@ CHECK_UNREADABLE = "FAILED open or read"
 CHECK_MALFORMED = "improperly formatted"
 SHA256SUM_PROGRAM = "sha256sum"
 CHECK_OPTION = "--check"
-SHA256SUM_OK_LINE = "{path}: OK"
 LINUX_PLATFORM = "linux"
 
 # --- Tags (design § Testing Strategy "Framework fixture") -----------------------------------------------------------
@@ -552,7 +551,8 @@ FRAMEWORK_BARE_NAME = "framework.git"
 MISSING_ORIGIN_SUFFIX = "-origin-missing.git"
 WORKTREE_SUFFIX = "-update"
 NO_EXCLUDES_NAME = "no-excludes"
-CACHE_DIR_NAME = "framework-cache.git"
+#: Design D8 "Cache" (DL-013): the release caches, one `<key>.git` per framework source, in the git common directory.
+CACHE_DIR_NAME = "framework-cache"
 GIT_DIR_NAME = ".git"
 PYCACHE_DIR_NAME = "__pycache__"
 CREDENTIALS_DIR_NAME = "credentials"
@@ -1468,8 +1468,12 @@ def sha256sum_failures(*, run: ProjectRun, files: Mapping[str, Tuple[str, bytes]
         return []
     if shutil.which(cmd=SHA256SUM_PROGRAM) is None:
         return [f"{SHA256SUM_PROGRAM} is not on PATH on Linux (design § Testing Strategy, Checksum oracle)"]
-    lines = [SHA256SUM_OK_LINE.format(path=path) for path in sorted(files)]
-    return lines_failures(run=run, key=STEP_SHA256SUM, status=EXIT_SUCCESS, lines=lines)
+    failures = exit_failures(run=run, key=STEP_SHA256SUM, status=EXIT_SUCCESS)
+    step = run.steps.get(STEP_SHA256SUM)
+    expected = [(path, CHECK_OK) for path in sorted(files)]
+    if step is not None and fx.sha256sum_results(output=step.output) != expected:
+        failures.append(f"{STEP_SHA256SUM} prints {step.lines()}, not every file of {expected} OK")
+    return failures
 
 
 def install_failures(*, run: ProjectRun, built: Scenario) -> List[str]:
@@ -1740,8 +1744,8 @@ def containment_failures(*, run: ProjectRun, built: Scenario) -> List[str]:
     failures = [
         f"{path} is not under {root}" for path in (run.root, run.worktree, cache) if root not in path.resolve().parents
     ]
-    if not cache.is_dir():
-        failures.append(f"{cache} is not a directory: the engine kept no cache in the project's git directory")
+    if not cache.is_dir() or not any(cache.iterdir()):
+        failures.append(f"{cache} holds no cache: the engine kept no cache in the project's git directory")
     if run.origin.exists():
         failures.append(f"{run.origin} exists: something created the project's origin")
     found = [

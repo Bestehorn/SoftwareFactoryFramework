@@ -465,6 +465,6 @@ def test_redirecting_variables_ignored(tmp_path: Path) -> None:
     assert origin_uses(record=record, origin=project.origin) == [], "a git call names the project's remote (AC-3.4)"
     assert files_at(root=project.root, paths=sorted(expected)) == expected, "install did not write the fixture's files"
     assert (project.root / LOCK_PATH).is_file(), f"install wrote no {LOCK_PATH}"
-    cache = project.root / fx.GIT_DIR_NAME / fx.CACHE_DIR_NAME
-    assert cache.is_dir(), f"{cache} is not a directory: the cache is not in the project's git common dir (D8)"
+    cache = fx.cache_dir_for(common_dir=project.root / fx.GIT_DIR_NAME, source=framework.url)
+    assert cache.is_dir(), f"{cache} is not a directory: the source's cache is not in the project's git common dir (D8)"
     assert whole_snapshot(root=decoy.root) == decoy_before, "install changed the decoy repository (AC-3.4)"

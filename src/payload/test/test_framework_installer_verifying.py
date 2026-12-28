@@ -547,7 +547,7 @@ def test_release_report(tmp_path: Path) -> None:
         git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
         for method in CACHE_METHODS:
             assert callable(getattr(git.CacheGit, method, None)), f"CacheGit defines no method {method} (design D8)"
-        cache = git.CacheGit.ensure(root=fixture.root, common_dir=fixture.root / fx.GIT_DIR_NAME)
+        cache = git.CacheGit.ensure(root=fixture.root, common_dir=fixture.root / fx.GIT_DIR_NAME, source=framework.url)
         cache.ensure_release(tag=LOCK_TAG, source=framework.url)
         release_files = release_module.read_release(cache=cache, tag=LOCK_TAG, trees=ALL_TREES, groups=LOCK_GROUPS)
         read = sorted((item.install_path, item.source_path, item.content) for item in release_files)

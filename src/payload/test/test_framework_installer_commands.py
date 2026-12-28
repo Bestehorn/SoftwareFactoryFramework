@@ -282,7 +282,6 @@ CHECK_UNREADABLE = "FAILED open or read"
 CHECK_MALFORMED = "improperly formatted"
 SHA256SUM_PROGRAM = "sha256sum"
 CHECK_OPTION = "--check"
-SHA256SUM_OK_LINE = "{path}: OK"
 LINUX_PLATFORM = "linux"
 #: This repository's promotion manifest, which the engine never reads or writes (design D1, UB-4).
 TOOLCHAIN_PATH = "config/toolchain.json"
@@ -1005,7 +1004,7 @@ def test_sha256sum_check_reports_ok(tmp_path: Path) -> None:
     if program is not None:
         completed = fx.run_bounded(argv=[program, CHECK_OPTION, CHECKSUM_PATH], cwd=project.root)
         assert completed.returncode == 0, fx.outcome(completed=completed)
-        assert completed.stdout.splitlines() == [SHA256SUM_OK_LINE.format(path=path) for path in paths]
+        assert fx.sha256sum_results(output=completed.stdout) == [(path, CHECK_OK) for path in paths]
 
 
 # --- UB-2: the marker reads as it always has ------------------------------------------------------------------------
@@ -1141,7 +1140,8 @@ def test_verify_no_lock(tmp_path: Path) -> None:
 
 def test_verify_statuses_distinct(tmp_path: Path) -> None:
     """AC-10.2, D10: through the entry script, `verify --offline` exits 21 without a lock, 0 on an untouched install,
-    20 after an edit and 1 on a corrupt lock; `cli`'s four constants are those values, each distinct."""
+    20 after an edit and 1 on a corrupt lock, with a reason line (AC-10.1); `cli`'s four constants are those values,
+    each distinct."""
     framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
     project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
     offline = verify_arguments(offline=True)
@@ -1169,6 +1169,7 @@ def test_verify_statuses_distinct(tmp_path: Path) -> None:
     expected = {name: EXIT_CONSTANTS[name] for name in VERIFY_CONSTANTS}
     details = {name: run.described() for name, run in zip(VERIFY_CONSTANTS, (success, drift, no_lock, error))}
     assert reached == expected, f"verify --offline's statuses: {details}"
+    assert reason_lines(outcome=error), f"verify --offline on a corrupt lock gave no reason line: {error.described()}"
 
 
 # --- AC-7.1: status prints the tag and the paths --------------------------------------------------------------------
