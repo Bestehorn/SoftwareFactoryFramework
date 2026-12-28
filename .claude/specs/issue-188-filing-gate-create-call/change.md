@@ -24,12 +24,12 @@ its body only, a relative body file after a leading `cd`. DL-001 to DL-004 answe
 ## Acceptance criteria
 
 Terms. A *simple command* is a run of words between `;`, `&`, `&&`, `||`, `|`, `(`, `)` and unquoted newlines; words
-are as the shell passes them (quotes removed; a `#` that begins a word starts a comment; a redirection with its `&`,
-and `$(…)`, `<(…)`, `>(…)`, separate nothing and are no argument; a heredoc body ends at its delimiter line, `<<-`
+are as the shell passes them (quotes removed; a `#` that begins a word starts a comment; a redirection with its `&` is no
+argument; it and `$(…)`, `<(…)`, `>(…)` separate nothing; a heredoc body ends at its delimiter line, `<<-`
 stripping tabs). A *create call* is a simple command whose program, after `NAME=value` words, reserved words and a
 leading `env`, `exec`, `command`, `nohup` or `time`, is `gh` or `glab` (last path component, `.exe` removed) followed
 by `issue create`; or one holding, wherever it stands, a word whose last path component is `github_wrapper.py` or
-`gitlab_wrapper.py` (as `gate_merge_steward.script_call` finds it; with whitespace, only after a Python interpreter),
+`gitlab_wrapper.py` (as `gate_merge_steward.script_call` finds it, an unquoted `\` read as `/`; with whitespace, only after a Python interpreter),
 the words after it beginning `create-issue` or `issue create`. Its *body* is the value of the last inline body flag
 (`--body`, `-b`, `--description`, `-d`) together with the text of the file the last body-file flag (`--body-file`,
 `-F`, `--description-file`) names; `flag value` or `flag=value`; a flag that is the call's last word names none.
@@ -99,11 +99,11 @@ All in `src/hooks/tests/test_gate_filing.py` on the `project` fixture's files, w
 ## Tasks
 
 Wave 1 (red: T-1; green: T-2; one commit). Red: the AC-1, AC-2 and AC-4 rows, the AC-3 rows but `(cd <dir>)`, the
-`bash -c` allow row and the E2E test (its `issue search` half) fail on an assertion against today's gate; the other
-UB rows, the `(cd <dir>)` row and the E2E block half pass before and after.
+`bash -c` allow row, the restated `no-create-call-reads-nothing` case and the E2E test fail on an assertion against
+today's gate; every other row passes before and after.
 
-- [ ] T-1 TEST: the rows of Tests. Files: `src/hooks/tests/test_gate_filing.py`. Validates AC-1 to AC-5, UB-1 to UB-4.
-- [ ] T-2 IMPL: the create-call lexer and judgement. Files: `src/hooks/gate_filing.py`. Validates AC-1 to AC-4,
+- [x] T-1 TEST: the rows of Tests. Files: `src/hooks/tests/test_gate_filing.py`. Validates AC-1 to AC-5, UB-1 to UB-4.
+- [x] T-2 IMPL: the create-call lexer and judgement. Files: `src/hooks/gate_filing.py`. Validates AC-1 to AC-4,
   UB-1 to UB-4.
 
 ## Residuals

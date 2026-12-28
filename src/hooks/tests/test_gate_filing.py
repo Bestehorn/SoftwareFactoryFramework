@@ -6,8 +6,11 @@ directory name holds a space needs quotes — measured as a block of a provenanc
 with a space, an `=`-joined value, the `-F` / `--description-file` spellings, a flag that the title merely
 MENTIONS (measured as a fail-open of a provenance-free body), the LAST occurrence of a repeated flag (argparse
 and pflag keep it), and only the first create call's own words when a later chained command — after `&&`, `;`,
-`|` or an unquoted newline — passes a flag of its own. A create word counts only where it stands on its own: a
-double-quoted `"create-issue"` is still the create call, while `call issues/create-issue-artifact` creates no issue.
+`|` or an unquoted newline — passes a flag of its own. A create word counts only as the subcommand of a wrapper,
+`gh` or `glab` call (#188): a double-quoted `"create-issue"` there is still the create call, while a create word in a
+search phrase, a comment body, a commit message or `call issues/create-issue-artifact` creates no issue. Provenance
+is read from the create call's own body only, a relative body file in the directory a preceding `cd` names, and a
+`bash -c` string is judged as a command; the launcher spawn at the end is the end-to-end check.
 `Origin: framework-release`, the update issue's own value (#93 design D1), is allowed in the body the update steps
 render, written here as text because this suite is installed where `src/payload/` does not exist; every other
 provenance decision stays as it was. The hold issue's body (#95 design D7) is allowed the same way, also as text.
@@ -17,7 +20,11 @@ Standard library + pytest only; Python 3.9 compatible.
 from __future__ import annotations
 
 import json
+import os
 import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import List, Sequence, Tuple
 
@@ -25,6 +32,7 @@ import pytest
 
 import gate_filing
 import hooklib
+import hooks
 
 HOOKS_DIR = Path(__file__).resolve().parent.parent
 ALLOW = 0
@@ -40,6 +48,10 @@ HASH_NAMED = "notes#1.md"
 PLUS_NAMED = "bad+1.md"
 #: A directory whose name carries a space, as a real checkout path does; its files are named absolute and quoted.
 SPACED_DIR = "Code Workspace"
+#: The directory a `cd` names before a create call, holding body files the project's top does not hold.
+CD_DIR = "issue-wt"
+REL_GOOD = "rel-good.md"
+REL_BAD = "rel-bad.md"
 
 PROVENANCE_COMPLETE = (
     "A body that carries every required provenance line.\n"
@@ -55,14 +67,24 @@ NOT_READABLE_MARKER = "is not readable from here"
 INDIRECT_MARKER = "assembled from a source this hook cannot read"
 NOT_READABLE_VALUE_RE = re.compile(r"--body-file '(?P<value>[^']*)' is not readable from here")
 
-CREATE = 'python scripts/github_wrapper.py create-issue --title "t"'
-TITLE_MENTION = 'python scripts/github_wrapper.py create-issue --title "fix --body-file parsing"'
-COMMENT = "python scripts/github_wrapper.py comment-issue 5"
+GITHUB_WRAPPER = "python scripts/github_wrapper.py"
+GITLAB_WRAPPER = "python scripts/gitlab_wrapper.py"
+CREATE = GITHUB_WRAPPER + ' create-issue --title "t"'
+#: A create call without double quotes, to stand inside a double-quoted `bash -c` string.
+PLAIN_CREATE = GITHUB_WRAPPER + " create-issue --title t"
+TITLE_MENTION = GITHUB_WRAPPER + ' create-issue --title "fix --body-file parsing"'
+COMMENT = GITHUB_WRAPPER + " comment-issue 5"
 #: A `call` whose operation id holds `create-issue` inside a longer word: it creates an artifact, never an issue.
-CALL_CREATE_ISSUE_ARTIFACT = "python scripts/github_wrapper.py call issues/create-issue-artifact --path issue_number=5"
-INLINE_PROVENANCE = '--body "Origin: human-request\nSubject: process\nFiling-rationale: HUMAN-REQUEST — test"'
-#: The trailing comment's apostrophe is an unclosed single quote, so `shlex` raises on the whole command.
+CALL_CREATE_ISSUE_ARTIFACT = GITHUB_WRAPPER + " call issues/create-issue-artifact --path issue_number=5"
+PROVENANCE_ARGUMENT = '"Origin: human-request\nSubject: process\nFiling-rationale: HUMAN-REQUEST — test"'
+INLINE_PROVENANCE = "--body " + PROVENANCE_ARGUMENT
+#: The three provenance lines on one line, as a title could carry them.
+PROVENANCE_ONE_LINE = "Origin: human-request Subject: process Filing-rationale: HUMAN-REQUEST — test"
+#: A trailing comment holding an apostrophe: bash drops the comment, apostrophe and all, and so does the gate's
+#: lexer (the `shlex` reader before #188 raised on it as an unclosed quote).
 APOSTROPHE_COMMENT = "  # don't"
+#: An unclosed double quote: the command cannot be split into words, so the raw-text judgement decides.
+UNCLOSED_QUOTE = ' --label "wip'
 
 
 def decide(command: str, tmp_path: Path) -> hooklib.Decision:
@@ -81,8 +103,8 @@ def _write(path: Path, text: str) -> None:
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
     """The project directory (`tmp_path`, the gate's process cwd) holding every readable body file, relative
-    names at its top and quoted absolute names inside a subdirectory whose name carries a space. `missing.md`
-    is deliberately never written."""
+    names at its top and quoted absolute names inside a subdirectory whose name carries a space, and the `cd`
+    directory holding `rel-good.md` and `rel-bad.md` alone. `missing.md` is deliberately never written."""
     spaced = tmp_path / SPACED_DIR
     spaced.mkdir()
     for directory in (tmp_path, spaced):
@@ -91,14 +113,22 @@ def project(tmp_path: Path) -> Path:
     _write(tmp_path / SPAWNED, SPAWNED_WITHOUT_FROM)
     _write(tmp_path / HASH_NAMED, PROVENANCE_FREE)
     _write(tmp_path / PLUS_NAMED, PROVENANCE_FREE)
+    cd_dir = tmp_path / CD_DIR
+    cd_dir.mkdir()
+    _write(cd_dir / REL_GOOD, PROVENANCE_COMPLETE)
+    _write(cd_dir / REL_BAD, PROVENANCE_FREE)
     return tmp_path
 
 
 def render(template: str, project: Path) -> str:
-    """Fill `{good}`, `{bad}` and `{missing}` with the POSIX absolute paths inside the spaced subdirectory."""
+    """Fill `{good}`, `{bad}` and `{missing}` with the POSIX absolute paths inside the spaced subdirectory, and
+    `{cd_dir}` with the `cd` directory's."""
     spaced = project / SPACED_DIR
     return template.format(
-        good=(spaced / GOOD).as_posix(), bad=(spaced / BAD).as_posix(), missing=(spaced / MISSING).as_posix()
+        good=(spaced / GOOD).as_posix(),
+        bad=(spaced / BAD).as_posix(),
+        missing=(spaced / MISSING).as_posix(),
+        cd_dir=(project / CD_DIR).as_posix(),
     )
 
 
@@ -165,6 +195,22 @@ ALLOW_TEMPLATES = (
     ),
     ("inline-provenance-in-body", CREATE + " " + INLINE_PROVENANCE),
     ("inline-provenance-and-a-provenance-free-file", CREATE + " " + INLINE_PROVENANCE + " --body-file " + BAD),
+    # the inline spellings of gh (`-b`), glab (`-d`) and the GitLab wrapper (`--description`, `=`-joined)
+    ("gh-dash-b-inline-provenance", "gh issue create -t t -b " + PROVENANCE_ARGUMENT),
+    ("glab-dash-d-inline-provenance", "glab issue create -t t -d " + PROVENANCE_ARGUMENT),
+    (
+        "gitlab-wrapper-description-equals-inline-provenance",
+        GITLAB_WRAPPER + " issue create --title t --description=" + PROVENANCE_ARGUMENT,
+    ),
+    # #188 AC-3: a relative body file is read in the directory a preceding `cd` names
+    ("cd-into-the-directory-holding-the-body-file", "cd " + CD_DIR + " && " + CREATE + " --body-file " + REL_GOOD),
+    (
+        "absolute-cd-then-activate-then-create",
+        'cd "{cd_dir}" && source venv/Scripts/activate && ' + CREATE + " --body-file " + REL_GOOD,
+    ),
+    # #188 UB-3: a command string is judged as the command it is, to a nesting depth of 3
+    ("bash-c-string-with-a-provenance-complete-body-file", "bash -c '" + PLAIN_CREATE + " --body-file " + GOOD + "'"),
+    ("eval-nested-three-deep-provenance-complete", "eval eval eval " + PLAIN_CREATE + " --body-file " + GOOD),
 )
 
 
@@ -184,6 +230,14 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         "git grep -n 'issue create' -- .claude",
         "",
         CALL_CREATE_ISSUE_ARTIFACT + " -f name=plan -f body=text",
+        # #188 AC-1: a create word that is no create call's subcommand creates nothing
+        GITHUB_WRAPPER + ' issue search "issue create"',
+        GITHUB_WRAPPER + " issue search 'create-issue body'",
+        COMMENT + ' --body "the create-issue call failed"',
+        GITLAB_WRAPPER + " issue comment 5 --body 'run issue create later'",
+        'git commit -m "Teach create-issue to read a body file"',
+        "python scripts/memory_compile.py search create-issue",
+        "bash -c 'echo gh issue create'",
     ],
     ids=[
         "non-create-wrapper-call",
@@ -193,6 +247,13 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         "git-grep",
         "empty",
         "call-create-issue-artifact",
+        "wrapper-search-for-the-issue-create-phrase",
+        "wrapper-search-for-the-create-issue-word",
+        "comment-body-naming-create-issue",
+        "gitlab-comment-body-naming-issue-create",
+        "commit-message-naming-create-issue",
+        "ledger-search-for-create-issue",
+        "shell-string-echoing-issue-create",
     ],
 )
 def test_a_command_that_creates_nothing_is_allowed_without_a_note(project: Path, command: str) -> None:
@@ -249,15 +310,18 @@ def test_an_indirectly_assembled_body_fails_open_with_the_indirect_note(project:
         CREATE + ' --body-file "{good}',
         'python scripts/github_wrapper.py create-issue --title "unterminated --body-file',
         CREATE + " --body-file <(python render.py)",
+        'cd "$WT" && ' + CREATE + " --body-file " + GOOD,
     ],
     ids=[
         "unclosed-double-quote-around-the-value",
         "standalone-flag-at-the-end-of-an-unclosed-quote",
         "process-substitution-is-read-as-a-file-name",
+        "relative-body-file-after-a-cd-whose-directory-expands",
     ],
 )
 def test_a_body_file_value_this_gate_cannot_resolve_fails_open(project: Path, template: str) -> None:
-    """an unsplittable command's quoted or absent value, or a value that names no file, is the not-readable note"""
+    """an unsplittable command's quoted or absent value, a value that names no file, or a relative value after a
+    `cd` whose directory expands (#188 AC-3) is the not-readable note"""
     decision = decide(render(template, project), project)
     assert decision.exit_code == ALLOW, decision.stderr
     assert NOT_READABLE_MARKER in decision.stderr
@@ -309,17 +373,71 @@ BLOCK_TEMPLATES = (
     ),
     ("create-after-a-pipe", "python render.py | python scripts/github_wrapper.py create-issue -t t --body-file " + BAD),
     ("second-line-starts-with-a-text-tool", CREATE + " --body-file " + BAD + "\ngrep -n x y"),
-    # the fallback for a command shlex cannot split: the last unquoted value, a flag only as a standalone token
-    ("unsplittable-provenance-free-file", CREATE + " --body-file " + BAD + APOSTROPHE_COMMENT),
+    # a trailing comment holding an apostrophe is dropped, as bash drops it: the words before it decide
+    ("comment-with-apostrophe-provenance-free-file", CREATE + " --body-file " + BAD + APOSTROPHE_COMMENT),
     (
-        "unsplittable-repeated-flag-last-provenance-free",
+        "comment-with-apostrophe-repeated-flag-last-provenance-free",
         CREATE + " --body-file " + GOOD + " --body-file " + BAD + APOSTROPHE_COMMENT,
     ),
-    ("unsplittable-dash-F-inside-a-label-is-no-flag", CREATE + " --label wip-F " + GOOD + APOSTROPHE_COMMENT),
     (
-        "unsplittable-body-file-inside-a-label-is-no-flag",
+        "comment-with-apostrophe-dash-F-inside-a-label-is-no-flag",
+        CREATE + " --label wip-F " + GOOD + APOSTROPHE_COMMENT,
+    ),
+    (
+        "comment-with-apostrophe-body-file-inside-a-label-is-no-flag",
         CREATE + " --label wip--body-file --body plain" + APOSTROPHE_COMMENT,
     ),
+    # #188 UB-4: a command that cannot be split into words keeps the raw-text judgement
+    ("unsplittable-unclosed-quote-after-a-provenance-free-file", CREATE + " --body-file " + BAD + UNCLOSED_QUOTE),
+    # #188 AC-2: the create call's own body decides, whatever the title, a leading or a chained command holds
+    ("backtick-in-the-title", GITHUB_WRAPPER + ' create-issue --title "fix the `x` call" --body-file ' + BAD),
+    ("after-an-echo", "echo x && " + CREATE + " --body-file " + BAD),
+    ("after-a-printf-writing-the-body-file", "printf 'x' > " + BAD + " && " + CREATE + " --body-file " + BAD),
+    (
+        "provenance-only-in-the-title",
+        GITHUB_WRAPPER + ' create-issue --title "' + PROVENANCE_ONE_LINE + '" --body-file ' + BAD,
+    ),
+    (
+        "provenance-only-in-a-chained-comment",
+        CREATE + " --body-file " + BAD + " && " + COMMENT + " " + INLINE_PROVENANCE,
+    ),
+    # every create call is judged: the second one's body lacks the lines
+    ("second-create-call-provenance-free", CREATE + " --body-file " + GOOD + " && " + CREATE + " --body-file " + BAD),
+    # #188 AC-3: the `cd` directory's body file is read; a `cd` inside a subshell moves nothing after it
+    (
+        "cd-into-the-directory-holding-a-provenance-free-body-file",
+        "cd " + CD_DIR + " && " + CREATE + " --body-file " + REL_BAD,
+    ),
+    (
+        "absolute-cd-then-activate-then-create-provenance-free",
+        'cd "{cd_dir}" && source venv/Scripts/activate && ' + CREATE + " --body-file " + REL_BAD,
+    ),
+    ("cd-inside-a-subshell-moves-nothing", "(cd " + CD_DIR + ") && " + CREATE + " --body-file " + BAD),
+    # #188 AC-4: an expansion outside the body is no indirection of the body
+    ("single-quoted-inline-body-with-a-backtick", CREATE + " --body 'plain `x` text'"),
+    (
+        "after-a-heredoc-feeding-another-command",
+        "cat > notes.md <<'EOF'\nsome notes, don't\nEOF\n" + CREATE + " --body-file " + BAD,
+    ),
+    # #188 UB-3: a create call inside a command string; one nested past the depth limit gets the raw-text judgement
+    ("inside-a-bash-c-string", 'bash -c "' + PLAIN_CREATE + " --body 'plain'\""),
+    ("inside-an-sh-lc-string", 'sh -lc "' + PLAIN_CREATE + " --body 'plain'\""),
+    ("inside-an-eval", "eval " + PLAIN_CREATE + " --body-file " + BAD),
+    ("inside-a-powershell-command", 'powershell -NoProfile -Command "' + PLAIN_CREATE + " --body-file " + BAD + '"'),
+    ("inside-a-cmd-c-string", 'cmd /c "' + PLAIN_CREATE + " --body-file " + BAD + '"'),
+    ("nested-past-the-depth-limit", "eval eval eval eval " + PLAIN_CREATE + " --body-file " + BAD),
+    # the launch forms the framework's agents use: each is a create call
+    ("venv-interpreter-exe", "venv/Scripts/python.exe scripts/github_wrapper.py create-issue -t t --body-file " + BAD),
+    ("py-launcher-with-a-version", "py -3 scripts/github_wrapper.py create-issue --title t --body-file " + BAD),
+    ("interpreter-option-with-a-value", "python -X utf8 scripts/github_wrapper.py create-issue --body-file " + BAD),
+    ("behind-timeout", "timeout 60 " + PLAIN_CREATE + " --body-file " + BAD),
+    ("inside-an-if", "if " + PLAIN_CREATE + " --body-file " + BAD + "; then echo ok; fi"),
+    # `render` formats every template, so the brace group's braces are doubled here
+    ("inside-a-brace-group", "{{ " + PLAIN_CREATE + " --body-file " + BAD + "; }}"),
+    ("script-run-directly", "./scripts/github_wrapper.py create-issue --title t --body-file " + BAD),
+    ("assignment-and-env-prefix", "PYTHONUTF8=1 env " + PLAIN_CREATE + " --body-file " + BAD),
+    ("windows-separator-in-the-script-path", "python scripts\\github_wrapper.py create-issue --body-file " + BAD),
+    ("gitlab-wrapper-issue-create", GITLAB_WRAPPER + ' issue create --title t --description "plain text"'),
 )
 
 
@@ -366,7 +484,7 @@ def test_a_crlf_payload_is_read_like_an_lf_one(project: Path) -> None:
         (CREATE + " &>log -F a.md", (True, "a.md")),
         (CREATE + " --body-file", (False, "")),
         (CREATE + " --body x", (False, "")),
-        ("x -F a.md", (True, "a.md")),
+        ("x -F a.md", (False, "")),
         (TITLE_MENTION + " --body x", (False, "")),
         (CREATE + " -F a.md  # don't", (True, "a.md")),
         (CREATE + ' -F "a.md', (True, "")),
@@ -383,12 +501,12 @@ def test_a_crlf_payload_is_read_like_an_lf_one(project: Path) -> None:
         "ampersand-redirect-separates-nothing",
         "trailing-flag-has-no-value",
         "no-flag",
-        "no-create-word-reads-all-words",
+        "no-create-call-reads-nothing",
         "title-mention-is-no-flag",
-        "fallback-last-unquoted-value",
+        "comment-after-the-value",
         "fallback-quoted-value-is-present-but-unknown",
         "fallback-standalone-flag-without-value-is-present-but-unknown",
-        "fallback-flag-inside-a-label-is-no-flag",
+        "comment-after-a-label-holding-the-flag",
     ],
 )
 def test_bodyfile_argument_reads_the_words_the_shell_passes(command: str, expected: "tuple[bool, str]") -> None:
@@ -603,3 +721,56 @@ def test_hold_issue_body_is_allowed(project: Path) -> None:
     for body_file in (f'"{spaced.as_posix()}"', HOLD_FILE):
         command = f"{HOLD_CREATE} --body-file {body_file} --labels {LABEL_FRAMEWORK_UPDATE_HOLD}"
         assert_verified_allow(decision=decide(command=command, tmp_path=project), command=command)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# #188 end to end: the installed gate, reached through the launcher the harness spawns
+# ---------------------------------------------------------------------------------------------------------
+
+PRE_TOOL_USE_EVENT = "pre-tool-use"
+PROJECT_DIR_VARIABLE = "CLAUDE_PROJECT_DIR"
+PYTHON_PATH_VARIABLE = "PYTHONPATH"
+LAUNCH_TIMEOUT_SECONDS = 60
+SEARCH_FOR_THE_CREATE_PHRASE = GITHUB_WRAPPER + ' issue search "issue create"'
+PROVENANCE_FREE_CREATE = CREATE + ' --body "plain text"'
+
+
+def _install_framework_hooks(*, project: Path) -> None:
+    """The framework's hooks (not a project's own gates) in the scratch project's `.claude/hooks/`."""
+    hooks_dir = project / ".claude" / "hooks"
+    hooks_dir.mkdir(parents=True)
+    for source in HOOKS_DIR.glob("*.py"):
+        if not hooks._is_project_gate(path=source):
+            shutil.copy(src=source, dst=hooks_dir / source.name)
+
+
+def _launch(*, project: Path, command: str) -> subprocess.CompletedProcess:
+    """The registered PreToolUse entry as the harness runs it: the launcher, the Bash payload on stdin."""
+    payload = json.dumps({"tool_name": "Bash", "tool_input": {"command": command}})
+    environment = dict(os.environ)
+    environment[PROJECT_DIR_VARIABLE] = str(project)
+    environment.pop(PYTHON_PATH_VARIABLE, None)
+    return subprocess.run(
+        [sys.executable, *hooks.INTERPRETER_FLAGS, "-c", hooks.LAUNCHER, PRE_TOOL_USE_EVENT],
+        input=payload,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        cwd=str(project),
+        env=environment,
+        timeout=LAUNCH_TIMEOUT_SECONDS,
+        check=False,
+    )
+
+
+def test_the_installed_gate_judges_the_create_call_through_the_launcher(tmp_path: Path) -> None:
+    """#188 E2E: in a scratch project holding the framework hooks, the launcher passes a search for the create phrase
+    (the gate before #188 refused it) and refuses a provenance-free create call naming the gate."""
+    project = tmp_path / "project"
+    _install_framework_hooks(project=project)
+    searched = _launch(project=project, command=SEARCH_FOR_THE_CREATE_PHRASE)
+    assert searched.returncode == ALLOW, searched.stderr
+    assert BLOCK_MARKER not in searched.stderr, searched.stderr
+    refused = _launch(project=project, command=PROVENANCE_FREE_CREATE)
+    assert refused.returncode == BLOCK, refused.stderr
+    assert BLOCK_MARKER in refused.stderr, refused.stderr

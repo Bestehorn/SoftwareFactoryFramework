@@ -111,3 +111,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-28 | installer cache | cache init takes git's default object format; sha256 default would fail a sha1 fetch | #168 best-practice verify-01 BPV-1 | no host observed with it | open |
 | 2026-12-28 | ci.yml | actions @v4/@v5 run on Node 20; jobs use Python 3.10, past EOL | #168 best-practice verify-01 BPV-2 | file-wide, not this change | open |
 | 2026-12-28 | toolchain promotion | promoting #168 must mark the new installer test suites not_installed in config/toolchain.json | #168 standards verify-01 C3 | manifest regenerates at promotion | open |
+| 2026-12-28 | hooks gate_filing | row 2026-11-11 (create phrase in any text blocks): fixed | docs/archive/findings-ledger-2026-11.md | the gate judges the create call's body | promoted #188 |
