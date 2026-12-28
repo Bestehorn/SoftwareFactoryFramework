@@ -2875,10 +2875,11 @@ group's retention and a budget of step 9, if one is wanted, belong in the CDK ap
 pull request and is deployed to the `dev` account from merged main before the client-contract workflow is added.
 
 What remains for the operator, in order: step 3, the security contact's acceptance; step 4, the fork approval, before
-the deploy; the token of step 7, stored in the CodeBuild console of eu-central-1 (CodeBuild, Settings, Source
-credentials) as the region's default source credential for GitHub, of type personal access token, before the runner
-stack is deployed, because CodeBuild creates the webhook with the stored credential; and step 10. X1's workflow then
-sets `AWS_REGION=eu-central-1` in its settings file.
+the deploy; the token of step 7, saved as one line in `credentials/codebuild-github-token.txt` of the main checkout
+before the deploy, which writes it into the secret that the runner stack's GitHub source credential is read from
+("The CDK app" below; the token is never stored in the console, because eu-central-1 may hold only one GitHub source
+credential and the runner stack declares it); and step 10. X1's workflow then sets `AWS_REGION=eu-central-1` in its
+settings file.
 
 **The CDK app (2026-12-27).** Steps 6 to 8, with step 8's log-group retention, are now `python -m cdk.deploy deploy`
 (`docs/aws-runner.md`), run for each entry `<env>` of `config/aws_accounts.json`. Every name carries the entry's name
