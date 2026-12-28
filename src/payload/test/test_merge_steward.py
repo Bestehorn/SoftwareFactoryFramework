@@ -41,6 +41,10 @@ trunk to a commit CI tested exactly (P1). ``FakeHost.pr_remove_label`` records e
 can prove that no PR of a batch that waited or was abandoned left the queue (P2). ``FakeHost.trigger_deploy`` fails
 once on request, as ``issue_comment`` does, so a row can leave a tick's landings to the next tick's deploy (D9).
 
+The lagging listing (issue #102 AC-5.3, CI run 52159116377): a row replaces ``queued_prs`` on its own world's host with
+one that answers with what the host listed before a landing tick, as a tracker whose label-filtered list has not yet
+reflected the landing's removal of the queue label does; ``FakeHost`` itself lists as before.
+
 Run: ``python scripts/run_tests.py test/test_merge_steward.py`` (needs git on PATH; no network).
 """
 
@@ -2506,6 +2510,71 @@ def test_two_stacked_batches_land_in_one_tick(make_world: Callable[..., World]) 
         assert AWAITING_LABEL in issue.labels, f"issue #{issue.number} is not handed to the watcher"
     assert deploy_calls(world=world) == [(CALL_DEPLOY, shas[2])], "not one deploy, of the upper train"
     assert world.batches() == {}, "a train is left in flight"
+
+
+#: How the report of a tick names a queued PR its plan passes over because the trunk already contains the PR's head:
+#: the tracker's queued listing still lists a PR the tick landed (CI run 52159116377, issue #102 AC-5.3).
+PASSED_OVER_LINE = "PR #{number}: passed over — its head {head} is on the trunk already"
+#: How many leading characters of a head SHA the report names.
+SHORT_SHA = 12
+#: The PRs the lagging-listing rows queue, land in one tick and find listed again in that tick's plan.
+LANDED_PRS = (1, 2)
+#: The lagging-listing rows by in-flight setting: its settings beside it, and what the first tick builds — one batch
+#: of PRs 1 and 2 at setting 1, the forge row's two stacked one-train batches at setting 2 and `batch_size` 1.
+LAGGING_LISTING_CASES = [
+    pytest.param(1, {}, [batch_listing(1, 2)], id="setting-1"),
+    pytest.param(2, {BATCH_SIZE: 1}, [batch_listing(1), batch_listing(2)], id="setting-2-batch-size-1"),
+]
+
+
+def lag_the_queued_listing(*, monkeypatch: pytest.MonkeyPatch, world: World) -> None:
+    """From now on the host's listing of the queue label answers with the PRs it lists now, queue label included, as a
+    tracker whose label-filtered list (GitHub's `/issues?labels=queue`) has not yet reflected a landing's removal of
+    that label does; the listing of any other label is the host's."""
+    listed = world.host.queued_prs(label=QUEUE_LABEL)
+    listing = world.host.queued_prs
+
+    def lagging(label: str) -> List[Any]:
+        if label == QUEUE_LABEL:
+            return copy.deepcopy(listed)
+        return listing(label=label)
+
+    monkeypatch.setattr(target=world.host, name="queued_prs", value=lagging)
+
+
+@pytest.mark.parametrize(argnames=("slots", "settings", "built"), argvalues=LAGGING_LISTING_CASES)
+def test_a_landed_pr_the_queued_listing_still_lists_is_passed_over(
+    make_world: Callable[..., World],
+    monkeypatch: pytest.MonkeyPatch,
+    slots: int,
+    settings: Dict[str, object],
+    built: List[List[str]],
+) -> None:
+    """PRs 1 and 2 in flight, every train green, the host's queued listing lagging the landing: the tick lands both
+    PRs, and its fill, given both again by the listing, builds no train — no train branch remains, the trunk is the
+    landed train, neither PR is in a train, and the report names each as passed over, its head on the trunk already
+    (CI run 52159116377: a no-op merge of a landed head pushed a train pointing at the trunk; issue #102 AC-5.3)."""
+    world = stacked_world(make_world=make_world, slots=slots, settings=settings)
+    queue_prs(world=world, numbers=LANDED_PRS)
+    checked_tick(world=world)
+    assert stack_prs(world=world) == built, f"the first tick did not build {built}"
+    stack = world.stack()
+    for trains in stack:
+        world.set_batch(trains, *([CI_SUCCESS] * len(trains)))
+    landed = last_sha(world=world, trains=stack[-1])
+    heads = {number: world.host.prs[number]["pr"].head_sha for number in LANDED_PRS}
+    lag_the_queued_listing(monkeypatch=monkeypatch, world=world)
+    before = world.snapshot()
+    report = world.tick()
+    assert_tested_landing(world=world, before=before)
+    left = {branch: commit.sha for branch, commit in world.train_commits().items()}
+    assert not left, f"after the landing tick the train branches {left} remain; the trunk is {world.main()}"
+    assert world.main() == landed, f"the trunk is not the landed train {landed}"
+    listed = prs_listed(world=world)
+    for number in LANDED_PRS:
+        assert PR_REFERENCE.format(number=number) not in listed, f"the landed PR #{number} is in a train: {listed}"
+        expected = PASSED_OVER_LINE.format(number=number, head=heads[number][:SHORT_SHA])
+        assert any(expected in line for line in report.lines), f"the report does not say {expected!r}: {report.lines}"
 
 
 #: The upper batch's CI state in AC-2.3's row, and how many times its CI is started by then: once at the build, and

@@ -103,3 +103,6 @@ deleted from git; what changes is what a session loads.
 | 2026-12-27 | ci_outage_mode.py status | status --quiet exits 1 outside a git repo, same code as not-declared | issue-105 review/security/verify-01.md C2 | workers probe from the worktree; no damage observed | open |
 | 2026-12-27 | issue-work spec push | a run dying after the spec push leaves a PR-less issue branch; a re-pick is refused non-fast-forward | issue-105 review/devops/verify-01.md DO-V2 | needs a PREPARE step | open |
 | 2026-12-28 | workflow ownership docs | project-specific.md and forLLMConsumption.md call .github/workflows/ toolchain; the manifest lists none | config/toolchain.json not_installed; #173 | docs only, no damage | open |
+| 2026-12-27 | cdk/ jsii | A process loading aws_cdk on Windows leaves a jsii-kernel-* dir in OS temp | issue-99 review/best-practice/iteration-01.md#C3 | reaper collects it | open |
+| 2026-12-27 | merge_steward queue list | a lagging queued list re-planned a landed PR | CI 52159116377 forge job; issue-99 spec DL-015 | observed; trunk-ancestry guard in _choose | enforced src/payload/test/test_merge_steward.py |
+| 2026-12-28 | merge_steward dependency_state | Depends-on tests pass with the ancestry check dropped | issue-99 spec verifier-report-03.md S3 | predates PR 189; rebuild tests cover _on_the_trunk | open |

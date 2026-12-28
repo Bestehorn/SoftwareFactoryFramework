@@ -2875,10 +2875,22 @@ group's retention and a budget of step 9, if one is wanted, belong in the CDK ap
 pull request and is deployed to the `dev` account from merged main before the client-contract workflow is added.
 
 What remains for the operator, in order: step 3, the security contact's acceptance; step 4, the fork approval, before
-the deploy; the token of step 7, stored in the CodeBuild console of eu-central-1 (CodeBuild, Settings, Source
-credentials) as the region's default source credential for GitHub, of type personal access token, before the runner
-stack is deployed, because CodeBuild creates the webhook with the stored credential; and step 10. X1's workflow then
-sets `AWS_REGION=eu-central-1` in its settings file.
+the deploy; the token of step 7, saved as one line in `credentials/codebuild-github-token.txt` of the main checkout
+before the deploy, which writes it into the secret that the runner stack's GitHub source credential is read from
+("The CDK app" below; the token is never stored in the console, because eu-central-1 may hold only one GitHub source
+credential and the runner stack declares it); and step 10. X1's workflow then sets `AWS_REGION=eu-central-1` in its
+settings file.
+
+**The CDK app (2026-12-27).** Steps 6 to 8, with step 8's log-group retention, are now `python -m cdk.deploy deploy`
+(`docs/aws-runner.md`), run for each entry `<env>` of `config/aws_accounts.json`. Every name carries the entry's name
+(DL-003 in `.claude/specs/issue-99-cdk-codebuild-runner/decisions/decision-log.md`): the role is
+`sff-codebuild-runner-role-<env>`, the project `sff-github-actions-runner-<env>`, its log group
+`/aws/codebuild/sff-github-actions-runner-<env>`, and X1's label
+`codebuild-sff-github-actions-runner-<env>-${{ github.run_id }}-${{ github.run_attempt }}`. Where the steps, the
+policies and the job above name these without the suffix, the suffixed name applies. The token goes from
+`credentials/codebuild-github-token.txt` into the secret `sff/codebuild/github-token`, not through the console;
+CloudFormation resolves the runner stack's default GitHub source credential from that secret, so the service role
+still holds no read of the token.
 
 **The routes not taken.**
 

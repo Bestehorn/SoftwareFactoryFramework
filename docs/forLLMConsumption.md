@@ -118,12 +118,16 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `clients/claude/docs/session-title.md`: tool allowlisted, rule present),
   `test_deploy_template.py` (the GitHub deploy template guards the trunk's tip as its deploy job's first step).
 - `scripts/api_reference/` — this repository's own generator of `docs/api-reference/` (the forge API reference).
-- `config/aws_accounts.json` — this repository's AWS accounts (id, CLI profile, region). Its `dev` account hosts the
-  CodeBuild runner of the client-contract job (#99, plan `docs/reports/fleet-implementation-plan-2026-12-20.md` §11).
+- `cdk/` — this repository's own AWS infrastructure, not shipped: the CDK app of the CodeBuild runner (`cdk/app.py`,
+  one stack per file), its token store, verifier and deploy command `cdk/deploy.py`. Guide: `docs/aws-runner.md`.
+- `cdk.json` — the CDK CLI's configuration: the app `python -m cdk.app`, its output in `tmp/cdk.out`.
+- `config/aws_accounts.json` — this repository's AWS accounts (id, CLI profile, region), the entries the `cdk/` app
+  deploys a runner to. Its `dev` account hosts the CodeBuild runner of the client-contract job (#99, plan
+  `docs/reports/fleet-implementation-plan-2026-12-20.md` §11).
 - `archive/` — git-ignored, local only.
 
 ## Invariants
-- Everything shipped is Python 3.9+ standard library; Python lives only in `src/`, `test/`, `scripts/`.
+- Everything shipped is Python 3.9+ standard library; Python lives only in `src/`, `test/`, `scripts/`, `cdk/`.
 - An installable tree mirrors its install destination; `src/payload/<path>` installs at `<path>` in a project.
 - Every framework path a live file names must exist (`test/test_layout.py`).
 - No AI attribution in commits, PRs, issues or branches (`.claude/rules/no-ai-attribution.md`).
@@ -134,6 +138,13 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - Never as a commit gate. The pre-push hook runs mypy, and the suite only while CI-OUTAGE MODE is declared.
 - The product suites: `src/hooks/tests/` (hook runtime), `src/payload/test/` (shipped scripts; the steward suite
   is slow, minutes).
+- The CDK suite `test/cdk/`: the `cdk/` app's tests, in the default run (stacks synthesized in process, AWS calls
+  against fakes). Needs Python 3.10 or later and Node.js 22 or later (the `cdk` extra, which `dev` includes; DL-006
+  of `.claude/specs/issue-99-cdk-codebuild-runner/`).
+- The end-to-end check `test/e2e/`: the read-only verifier against each deployed account, run by
+  `python scripts/run_checks.py --group e2e` on the operator's machine after `python -m cdk.deploy deploy`; CI holds
+  no AWS access. Its `pytest.ini` (`python_files = e2e_*.py`) keeps it out of the default run, as `test/forge/`'s
+  does (DL-007 of the same spec).
 - The forge suite `test/forge/`: real-forge integration tests of the product wrapper and the merge steward against
   ephemeral `sff-test-*` repositories in `bestehorn-sff-test`, never this backlog. Its modules are named `forge_*.py`,
   which no default `python_files` pattern matches, so the default collection skips them; `test/forge/pytest.ini`
@@ -156,4 +167,6 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   linked worktree, the main checkout's), and `selftest` and `registration --check` judge that record;
   `hooks.py interpreter` prints the hook interpreter this host resolves (`python`, else `python3`) and its path.
 - `python scripts/github_wrapper.py <subcommand>` — every remote operation (needs `credentials/github-pat.txt`).
+- `python -m cdk.deploy deploy` — deploys the CodeBuild runner of every `config/aws_accounts.json` entry (`--env <name>`
+  for one; `synth`, `diff`, `verify` beside `deploy`), in the venv from merged main. Guide: `docs/aws-runner.md`.
 - `git config core.hooksPath .githooks` (or `bash scripts/setup-hooks.sh`) — once per clone.

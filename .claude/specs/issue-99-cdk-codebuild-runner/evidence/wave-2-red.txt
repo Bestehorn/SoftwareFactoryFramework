@@ -1,0 +1,1542 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/cdk/test_app.py test/cdk/test_token_stack.py test/cdk/test_runner_stack.py test/cdk/test_token_store.py test/cdk/test_verify.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [131 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 54%]
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF              [100%]
+================================== FAILURES ===================================
+_ test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given[both-version-ids] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:148: in test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given
+    assert set(stacks_of(app=app)) == expected
+E   AssertionError: assert set() == {'SffRunner-d...oken-staging'}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mSffRunner-dev[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunner-staging[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-dev[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-staging[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_construct_tree_declares_exactly_the_template_s_one_resource[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:139: in test_the_construct_tree_declares_exactly_the_template_s_one_resource
+    stack = synthesized_apps.two_entry.stack(stack_id=expected.stack_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:99: in stack
+    assert stack_id in self.stacks, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.stacks)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).stacks
+_ test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given[second-version-id-only] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:148: in test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given
+    assert set(stacks_of(app=app)) == expected
+E   AssertionError: assert set() == {'SffRunner-s...oken-staging'}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-dev[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunner-staging[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-staging[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________________ test_the_secret_holds_no_value[dev] _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:157: in test_the_secret_holds_no_value
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+___________________ test_the_secret_holds_no_value[staging] ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:157: in test_the_secret_holds_no_value
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given[no-version-id] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:148: in test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given
+    assert set(stacks_of(app=app)) == expected
+E   AssertionError: assert set() == {'SffRunnerTo...oken-staging'}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-dev[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-staging[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_a_version_id_in_the_app_context_reaches_the_entry_s_runner_stack ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:156: in test_a_version_id_in_the_app_context_reaches_the_entry_s_runner_stack
+    assert token_versions == {DEV.name: DEV_VERSION_ID}
+E   AssertionError: assert {} == {'dev': '5e1f...2d4b6e8f0a1c'}
+E     
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33m5e1f0c2a-7b3d-4c8e-9a6f-2d4b6e8f0a1c[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_secret_s_properties_are_exactly_its_name_description_and_tags[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:167: in test_the_secret_s_properties_are_exactly_its_name_description_and_tags
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_secret_s_properties_are_exactly_its_name_description_and_tags[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:167: in test_the_secret_s_properties_are_exactly_its_name_description_and_tags
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_________ test_both_stacks_of_every_entry_have_its_account_and_region _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:171: in test_both_stacks_of_every_entry_have_its_account_and_region
+    stacks = {stack_id: two_entry.stack(stack_id=stack_id) for stack_id in EXPECTED_ENVIRONMENTS}
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:99: in stack
+    assert stack_id in self.stacks, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.stacks)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).stacks
+__________ test_the_secret_is_named_for_the_token_and_described[dev] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:177: in test_the_secret_is_named_for_the_token_and_described
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+___________ test_both_stacks_of_every_entry_carry_the_component_tag ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:179: in test_both_stacks_of_every_entry_carry_the_component_tag
+    stacks = {stack_id: two_entry.stack(stack_id=stack_id) for stack_id in EXPECTED_ENVIRONMENTS}
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:99: in stack
+    assert stack_id in self.stacks, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.stacks)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).stacks
+________ test_the_secret_is_named_for_the_token_and_described[staging] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:177: in test_the_secret_is_named_for_the_token_and_described
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key[empty-string] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:194: in test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key
+    with pytest.raises(expected_exception=AppContextError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppContextError
+__________ test_the_secret_s_tags_are_exactly_the_component_tag[dev] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:190: in test_the_secret_s_tags_are_exactly_the_component_tag
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key[number] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:194: in test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key
+    with pytest.raises(expected_exception=AppContextError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppContextError
+________ test_the_secret_s_tags_are_exactly_the_component_tag[staging] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:190: in test_the_secret_s_tags_are_exactly_the_component_tag
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key[boolean] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:194: in test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key
+    with pytest.raises(expected_exception=AppContextError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppContextError
+_ test_the_token_stack_declares_no_identity_provider_iam_user_or_access_key[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:205: in test_the_token_stack_declares_no_identity_provider_iam_user_or_access_key
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_a_non_empty_string_version_id_is_returned_and_an_unset_key_leaves_its_entry_out _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:212: in test_a_non_empty_string_version_id_is_returned_and_an_unset_key_leaves_its_entry_out
+    assert found == [
+E   AssertionError: assert [{}, {}, {}] == [{'dev': '5e1...d2c1b0a'}, {}]
+E     
+E     At index 0 diff: [0m{}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mdev[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33m5e1f0c2a-7b3d-4c8e-9a6f-2d4b6e8f0a1c[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mstaging[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mc4d3b2a1-9f8e-4d7c-8b6a-5f4e3d2c1b0a[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_token_stack_declares_no_identity_provider_iam_user_or_access_key[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:205: in test_the_token_stack_declares_no_identity_provider_iam_user_or_access_key
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_______________ test_a_second_entry_adds_exactly_its_two_stacks _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:229: in test_a_second_entry_adds_exactly_its_two_stacks
+    assert one_entry == {DEV_TOKEN_STACK, DEV_RUNNER_STACK}
+E   AssertionError: assert set() == {'SffRunner-d...nerToken-dev'}
+E     
+E     Extra items in the right set:
+E     [0m[33m'[39;49;00m[33mSffRunner-dev[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     [0m[33m'[39;49;00m[33mSffRunnerToken-dev[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_____________ test_the_first_entry_s_templates_stay_as_they_were ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:239: in test_the_first_entry_s_templates_stay_as_they_were
+    if synthesized_apps.one_entry.template(stack_id=stack_id).to_json()
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/one...dev': '3f2b8c1e-5d4a-4e7b-9c6f-1a2b3c4d5e6f'}, app=<aws_cdk.App object at 0x00000245DD506C40>, stacks={}, templates={}).templates
+___ test_cdk_json_holds_exactly_the_app_the_output_and_no_version_reporting ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_app.py:249: in test_cdk_json_holds_exactly_the_app_the_output_and_no_version_reporting
+    document = read_json(path=CDK_JSON)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_app.py:107: in read_json
+    assert path.is_file(), f"{path} does not exist"
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\cdk.json does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/cdk.json').is_file
+_ test_the_source_credential_is_github_by_token_at_the_fixture_s_version[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:540: in test_the_source_credential_is_github_by_token_at_the_fixture_s_version
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+____ test_the_token_stack_holds_one_resource_a_secrets_manager_secret[dev] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:130: in test_the_token_stack_holds_one_resource_a_secrets_manager_secret
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+__ test_the_token_stack_holds_one_resource_a_secrets_manager_secret[staging] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:130: in test_the_token_stack_holds_one_resource_a_secrets_manager_secret
+    document = token_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_stack.py:94: in token_template
+    template = apps.two_entry.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-staging'; its stacks: []
+E   assert 'SffRunnerToken-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_source_credential_is_github_by_token_at_the_fixture_s_version[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:540: in test_the_source_credential_is_github_by_token_at_the_fixture_s_version
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+__ test_the_construct_tree_declares_exactly_the_template_s_one_resource[dev] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_stack.py:139: in test_the_construct_tree_declares_exactly_the_template_s_one_resource
+    stack = synthesized_apps.two_entry.stack(stack_id=expected.stack_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:99: in stack
+    assert stack_id in self.stacks, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.stacks)}"
+E   AssertionError: the app holds no stack 'SffRunnerToken-dev'; its stacks: []
+E   assert 'SffRunnerToken-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).stacks
+_ test_the_credential_is_declared_under_the_construct_id_github_source_credential[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:557: in test_the_credential_is_declared_under_the_construct_id_github_source_credential
+    stack = synthesized_apps.two_entry.stack(stack_id=expected.stack_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:99: in stack
+    assert stack_id in self.stacks, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.stacks)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).stacks
+_ test_the_project_builds_this_repository_on_a_webhook_without_status_reports_or_buildspec[dev] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:698: in test_the_project_builds_this_repository_on_a_webhook_without_status_reports_or_buildspec
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_credential_is_declared_under_the_construct_id_github_source_credential[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:557: in test_the_credential_is_declared_under_the_construct_id_github_source_credential
+    stack = synthesized_apps.two_entry.stack(stack_id=expected.stack_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:99: in stack
+    assert stack_id in self.stacks, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.stacks)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).stacks
+_ test_the_project_builds_this_repository_on_a_webhook_without_status_reports_or_buildspec[staging] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:698: in test_the_project_builds_this_repository_on_a_webhook_without_status_reports_or_buildspec
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+__________________ test_the_role_is_named_for_the_entry[dev] __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:577: in test_the_role_is_named_for_the_entry
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_project_runs_standard_7_0_small_unprivileged_within_plan_11_s_limits[dev] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:724: in test_the_project_runs_standard_7_0_small_unprivileged_within_plan_11_s_limits
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+________________ test_the_role_is_named_for_the_entry[staging] ________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:577: in test_the_role_is_named_for_the_entry
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_project_runs_standard_7_0_small_unprivileged_within_plan_11_s_limits[staging] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:724: in test_the_project_runs_standard_7_0_small_unprivileged_within_plan_11_s_limits
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_role_is_assumable_only_by_codebuild_for_this_project_of_this_account[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:587: in test_the_role_is_assumable_only_by_codebuild_for_this_project_of_this_account
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+______ test_the_project_logs_to_its_log_group_and_runs_as_the_role[dev] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:749: in test_the_project_logs_to_its_log_group_and_runs_as_the_role
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_role_is_assumable_only_by_codebuild_for_this_project_of_this_account[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:587: in test_the_role_is_assumable_only_by_codebuild_for_this_project_of_this_account
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+____ test_the_project_logs_to_its_log_group_and_runs_as_the_role[staging] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:749: in test_the_project_logs_to_its_log_group_and_runs_as_the_role
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+___ test_the_role_s_one_inline_policy_holds_plan_11_s_four_statements[dev] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:604: in test_the_role_s_one_inline_policy_holds_plan_11_s_four_statements
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_project_has_no_badge_and_its_role_no_report_group_permission[dev] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:766: in test_the_project_has_no_badge_and_its_role_no_report_group_permission
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_role_s_one_inline_policy_holds_plan_11_s_four_statements[staging] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:604: in test_the_role_s_one_inline_policy_holds_plan_11_s_four_statements
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_project_has_no_badge_and_its_role_no_report_group_permission[staging] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:766: in test_the_project_has_no_badge_and_its_role_no_report_group_permission
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+__________ test_the_webhook_holds_exactly_the_one_filter_group[dev] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:780: in test_the_webhook_holds_exactly_the_one_filter_group
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_role_s_actions_across_all_its_policies_are_exactly_the_plan_s_and_the_log_writes[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:621: in test_the_role_s_actions_across_all_its_policies_are_exactly_the_plan_s_and_the_log_writes
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+________ test_the_webhook_holds_exactly_the_one_filter_group[staging] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:780: in test_the_webhook_holds_exactly_the_one_filter_group
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_role_s_actions_across_all_its_policies_are_exactly_the_plan_s_and_the_log_writes[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:621: in test_the_role_s_actions_across_all_its_policies_are_exactly_the_plan_s_and_the_log_writes
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+___ test_the_role_has_no_managed_policy_and_no_secrets_manager_action[dev] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:633: in test_the_role_has_no_managed_policy_and_no_secrets_manager_action
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+___________ test_the_project_depends_on_the_source_credential[dev] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:791: in test_the_project_depends_on_the_source_credential
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_________ test_the_project_depends_on_the_source_credential[staging] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:791: in test_the_project_depends_on_the_source_credential
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_role_has_no_managed_policy_and_no_secrets_manager_action[staging] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:633: in test_the_role_has_no_managed_policy_and_no_secrets_manager_action
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+__ test_the_stack_outputs_the_project_name_and_the_runner_label_prefix[dev] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:807: in test_the_stack_outputs_the_project_name_and_the_runner_label_prefix
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+____ test_every_log_write_is_granted_on_the_project_s_log_group_only[dev] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:648: in test_every_log_write_is_granted_on_the_project_s_log_group_only
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+__ test_every_log_write_is_granted_on_the_project_s_log_group_only[staging] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:648: in test_every_log_write_is_granted_on_the_project_s_log_group_only
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_stack_outputs_the_project_name_and_the_runner_label_prefix[staging] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:807: in test_the_stack_outputs_the_project_name_and_the_runner_label_prefix
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_runner_stack_declares_no_identity_provider_iam_user_or_access_key[dev] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:823: in test_the_runner_stack_declares_no_identity_provider_iam_user_or_access_key
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_log_group_is_named_for_the_project_kept_a_year_and_destroyed_with_the_stack[dev] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:673: in test_the_log_group_is_named_for_the_project_kept_a_year_and_destroyed_with_the_stack
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-dev'; its stacks: []
+E   assert 'SffRunner-dev' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+_ test_the_runner_stack_declares_no_identity_provider_iam_user_or_access_key[staging] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:823: in test_the_runner_stack_declares_no_identity_provider_iam_user_or_access_key
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw0/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x00000245DD615D90>, stacks={}, templates={}).templates
+_ test_the_log_group_is_named_for_the_project_kept_a_year_and_destroyed_with_the_stack[staging] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_runner_stack.py:673: in test_the_log_group_is_named_for_the_project_kept_a_year_and_destroyed_with_the_stack
+    document = runner_template(apps=synthesized_apps, expected=expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_runner_stack.py:399: in runner_template
+    template = built.template(stack_id=expected.stack_id)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\conftest.py:104: in template
+    assert stack_id in self.templates, f"the app holds no stack {stack_id!r}; its stacks: {sorted(self.templates)}"
+E   AssertionError: the app holds no stack 'SffRunner-staging'; its stacks: []
+E   assert 'SffRunner-staging' in {}
+E    +  where {} = SynthesizedApp(accounts_file=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1/two...ing': '8a7d6e5f-4c3b-4a29-8b1c-0d9e8f7a6b5c'}, app=<aws_cdk.App object at 0x0000018B03766490>, stacks={}, templates={}).templates
+________ test_each_refusal_names_only_the_path_and_its_reason[missing] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+____ test_each_refusal_names_only_the_path_and_its_reason[another-prefix] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+_________ test_each_refusal_names_only_the_path_and_its_reason[empty] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+_______ test_each_refusal_names_only_the_path_and_its_reason[a-hyphen] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+____ test_each_refusal_names_only_the_path_and_its_reason[whitespace-only] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+____ test_each_refusal_names_only_the_path_and_its_reason[an-inner-space] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+_ test_each_refusal_names_only_the_path_and_its_reason[two-tokens-on-two-lines] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+__ test_each_refusal_names_only_the_path_and_its_reason[a-non-ascii-letter] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+_ test_each_refusal_names_only_the_path_and_its_reason[two-tokens-in-surrounding-whitespace] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:368: in test_each_refusal_names_only_the_path_and_its_reason
+    refusal = _refusal(path=_token_file(tree=tmp_path, text=example.text))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:293: in _refusal
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+__________________ test_the_five_refusals_give_five_reasons ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:377: in test_the_five_refusals_give_five_reasons
+    reasons = _representative_reasons(root=tmp_path)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_token_store.py:319: in _representative_reasons
+    _assert_a_phrase(placeholder=TOKEN_PLACEHOLDER)
+test\cdk\test_token_store.py:310: in _assert_a_phrase
+    assert isinstance(placeholder, str) and placeholder.strip(), f"TOKEN_PLACEHOLDER is {placeholder!r}, no phrase"
+E   AssertionError: TOKEN_PLACEHOLDER is '', no phrase
+E   assert (True and '')
+E    +  where True = isinstance('', str)
+E    +  and   '' = <built-in method strip of str object at 0x00007FFB331FC790>()
+E    +    where <built-in method strip of str object at 0x00007FFB331FC790> = ''.strip
+____ test_each_refusal_names_only_the_path_and_its_reason[the-placeholder] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:367: in test_each_refusal_names_only_the_path_and_its_reason
+    _assert_a_phrase(placeholder=TOKEN_PLACEHOLDER)
+test\cdk\test_token_store.py:310: in _assert_a_phrase
+    assert isinstance(placeholder, str) and placeholder.strip(), f"TOKEN_PLACEHOLDER is {placeholder!r}, no phrase"
+E   AssertionError: TOKEN_PLACEHOLDER is '', no phrase
+E   assert (True and '')
+E    +  where True = isinstance('', str)
+E    +  and   '' = <built-in method strip of str object at 0x00007FFB331FC790>()
+E    +    where <built-in method strip of str object at 0x00007FFB331FC790> = ''.strip
+_____ test_without_git_the_checkout_s_own_path_is_returned[git-exits-128] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:530: in test_without_git_the_checkout_s_own_path_is_returned
+    _assert_token_file_of(found=found, tree=checkout)
+test\cdk\test_token_store.py:439: in _assert_token_file_of
+    assert found.parts[-2:] == (CREDENTIALS_DIRECTORY, TOKEN_FILE_BASENAME), (
+E   AssertionError: find_token_file returned ., not a credentials/codebuild-github-token.txt
+E   assert () == ('credentials...ub-token.txt')
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mcredentials[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+____ test_without_git_the_checkout_s_own_path_is_returned[git-cannot-run] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:530: in test_without_git_the_checkout_s_own_path_is_returned
+    _assert_token_file_of(found=found, tree=checkout)
+test\cdk\test_token_store.py:439: in _assert_token_file_of
+    assert found.parts[-2:] == (CREDENTIALS_DIRECTORY, TOKEN_FILE_BASENAME), (
+E   AssertionError: find_token_file returned ., not a credentials/codebuild-github-token.txt
+E   assert () == ('credentials...ub-token.txt')
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mcredentials[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+________ test_a_refused_token_file_stops_the_store_before_any_aws_call ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:683: in test_a_refused_token_file_stops_the_store_before_any_aws_call
+    with pytest.raises(expected_exception=TokenFileError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenFileError
+_ test_another_account_s_identity_is_refused_before_any_secrets_manager_call __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:701: in test_another_account_s_identity_is_refused_before_any_secrets_manager_call
+    with pytest.raises(expected_exception=AccountMismatchError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AccountMismatchError
+______ test_an_equal_stored_value_writes_nothing_and_returns_its_version ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:723: in test_an_equal_stored_value_writes_nothing_and_returns_its_version
+    assert version_id == STORED_VERSION_ID, f"the store returned {version_id!r}, not the stored {STORED_VERSION_ID}"
+E   AssertionError: the store returned '', not the stored 6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f
+E   assert '' == '6f1c2d3e-4b5...-0a1b2c3d4e5f'
+E     
+E     [0m[91m- 6f1c2d3e-4b5a-4c7d-8e9f-0a1b2c3d4e5f[39;49;00m[90m[39;49;00m
+_ test_a_different_or_absent_value_is_put_once_and_its_version_returned[a-different-value] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:746: in test_a_different_or_absent_value_is_put_once_and_its_version_returned
+    assert version_id == PUT_VERSION_ID, f"the store returned {version_id!r}, not the put's {PUT_VERSION_ID}"
+E   AssertionError: the store returned '', not the put's 9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b
+E   assert '' == '9e8d7c6b-5a4...-1a0f9e8d7c6b'
+E     
+E     [0m[91m- 9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b[39;49;00m[90m[39;49;00m
+_ test_a_different_or_absent_value_is_put_once_and_its_version_returned[no-value-yet] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:746: in test_a_different_or_absent_value_is_put_once_and_its_version_returned
+    assert version_id == PUT_VERSION_ID, f"the store returned {version_id!r}, not the put's {PUT_VERSION_ID}"
+E   AssertionError: the store returned '', not the put's 9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b
+E   assert '' == '9e8d7c6b-5a4...-1a0f9e8d7c6b'
+E     
+E     [0m[91m- 9e8d7c6b-5a4f-4e3d-9c2b-1a0f9e8d7c6b[39;49;00m[90m[39;49;00m
+_ test_a_failing_get_or_put_raises_naming_its_code_and_neither_value[the-get-fails] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:789: in test_a_failing_get_or_put_raises_naming_its_code_and_neither_value
+    with pytest.raises(expected_exception=TokenStoreError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenStoreError
+_____ test_the_verifier_reads_the_entry_s_resources_with_d8_s_four_calls ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:800: in test_the_verifier_reads_the_entry_s_resources_with_d8_s_four_calls
+    assert recorded_calls(session=session) == EXPECTED_CALLS
+E   assert set() == {('codebuild'...unner-dev"}')}
+E     
+E     Extra items in the right set:
+E     [0m([33m'[39;49;00m[33miam[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mget_role[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m{[39;49;00m[33m"[39;49;00m[33mRoleName[39;49;00m[33m"[39;49;00m[33m: [39;49;00m[33m"[39;49;00m[33msff-codebuild-runner-role-dev[39;49;00m[33m"[39;49;00m[33m}[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     [0m([33m'[39;49;00m[33mcodebuild[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mbatch_get_projects[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m{[39;49;00m[33m"[39;49;00m[33mnames[39;49;00m[33...
+E     
+E     ...Full output truncated, use '-vv' to show
+___ test_each_single_deviation_yields_exactly_its_mismatch[project-missing] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[service-role-of-another-role] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[concurrent-build-limit-differs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[concurrent-build-limit-absent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[build-timeout-differs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[queued-timeout-differs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[filter-group-of-another-actor] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[filter-group-of-the-event-alone] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[a-second-filter-group] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[filter-excluding-its-match] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[webhook-without-url] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[no-github-credential] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+____ test_each_single_deviation_yields_exactly_its_mismatch[no-credential] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[two-github-credentials] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[github-credential-of-another-auth-type] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+____ test_each_single_deviation_yields_exactly_its_mismatch[role-missing] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-service] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+____ test_each_single_deviation_yields_exactly_its_mismatch[trust-denying] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-action] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-source-account] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-source-project] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-source-arn-not-under-arn-like] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-without-source-arn] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[trust-of-two-statements] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+__ test_each_single_deviation_yields_exactly_its_mismatch[log-group-missing] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[only-a-log-group-sharing-the-prefix] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[log-retention-differs] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[log-retention-absent] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[batch-get-projects-refused] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[list-source-credentials-refused] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+__ test_each_single_deviation_yields_exactly_its_mismatch[get-role-refused] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_each_single_deviation_yields_exactly_its_mismatch[describe-log-groups-refused] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:807: in test_each_single_deviation_yields_exactly_its_mismatch
+    _, mismatches = raised_mismatches(session=session)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_every_mismatch_of_an_entry_is_listed_in_one_error[one-in-each-of-three-calls] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:823: in test_every_mismatch_of_an_entry_is_listed_in_one_error
+    error, mismatches = raised_mismatches(session=session)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_every_mismatch_of_an_entry_is_listed_in_one_error[three-in-the-project] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:823: in test_every_mismatch_of_an_entry_is_listed_in_one_error
+    error, mismatches = raised_mismatches(session=session)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_every_mismatch_of_an_entry_is_listed_in_one_error[a-refused-call-among-them] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:823: in test_every_mismatch_of_an_entry_is_listed_in_one_error
+    error, mismatches = raised_mismatches(session=session)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_the_webhook_s_values_reach_no_error_and_no_log_record[filter-group-of-another-actor] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:849: in test_the_webhook_s_values_reach_no_error_and_no_log_record
+    error, mismatches = raised_mismatches(session=FakeSession(state=state))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_the_webhook_s_values_reach_no_error_and_no_log_record[filter-excluding-its-match] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:849: in test_the_webhook_s_values_reach_no_error_and_no_log_record
+    error, mismatches = raised_mismatches(session=FakeSession(state=state))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+_ test_the_webhook_s_values_reach_no_error_and_no_log_record[webhook-without-url] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:849: in test_the_webhook_s_values_reach_no_error_and_no_log_record
+    error, mismatches = raised_mismatches(session=FakeSession(state=state))
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\cdk\test_verify.py:447: in raised_mismatches
+    with pytest.raises(expected_exception=VerificationError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE VerificationError
+________ test_a_passing_verification_logs_none_of_the_webhook_s_values ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:867: in test_a_passing_verification_logs_none_of_the_webhook_s_values
+    assert_every_check_ran(session=session)
+test\cdk\test_verify.py:442: in assert_every_check_ran
+    assert not missing, f"the verifier did not call {missing}: not every check ran"
+E   AssertionError: the verifier did not call [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]: not every check ran
+E   assert not [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]
+________ test_a_token_file_is_accepted_exactly_when_it_holds_one_token ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+  + Exception Group Traceback (most recent call last):
+  |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_token_store.py", line 382, in test_a_token_file_is_accepted_exactly_when_it_holds_one_token
+  |     @given(text=CONTENTS)
+  |                    ^^^^^^
+  | ExceptionGroup: Hypothesis found 2 distinct failures. (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_token_store.py", line 392, in test_a_token_file_is_accepted_exactly_when_it_holds_one_token
+    |     assert read_token(path=path) == stripped, f"read_token did not give the stripped token of {text!r}"
+    | AssertionError: read_token did not give the stripped token of 'github_pat_000000'
+    | assert '' == 'github_pat_000000'
+    |   
+    |   [0m[91m- github_pat_000000[39;49;00m[90m[39;49;00m
+    | Failing test case: test_a_token_file_is_accepted_exactly_when_it_holds_one_token(
+    |     # The test always failed when commented parts were varied together.
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x0000018B035AC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     text='github_pat_000000',
+    | )
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_token_store.py", line 394, in test_a_token_file_is_accepted_exactly_when_it_holds_one_token
+    |     reasons = _representative_reasons(root=directory / EXAMPLES_DIRECTORY)
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_token_store.py", line 319, in _representative_reasons
+    |     _assert_a_phrase(placeholder=TOKEN_PLACEHOLDER)
+    |     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\cdk\test_token_store.py", line 310, in _assert_a_phrase
+    |     assert isinstance(placeholder, str) and placeholder.strip(), f"TOKEN_PLACEHOLDER is {placeholder!r}, no phrase"
+    | AssertionError: TOKEN_PLACEHOLDER is '', no phrase
+    | assert (True and '')
+    |  +  where True = isinstance('', str)
+    |  +  and   '' = <built-in method strip of str object at 0x00007FFB331FC790>()
+    |  +    where <built-in method strip of str object at 0x00007FFB331FC790> = ''.strip
+    | Failing test case: test_a_token_file_is_accepted_exactly_when_it_holds_one_token(
+    |     tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1'),
+    |      _trace=<pluggy._tracing.TagTracerSub object at 0x0000018B035AC510>,
+    |      _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-406/popen-gw1'),
+    |      _retention_count=3,
+    |      _retention_policy='all'),
+    |     text='',  # or any other generated value
+    | )
+    +------------------------------------
+_______________ test_the_checkout_s_own_token_file_is_preferred _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:454: in test_the_checkout_s_own_token_file_is_preferred
+    _assert_token_file_of(found=find_token_file(checkout=main_tree), tree=main_tree)
+test\cdk\test_token_store.py:439: in _assert_token_file_of
+    assert found.parts[-2:] == (CREDENTIALS_DIRECTORY, TOKEN_FILE_BASENAME), (
+E   AssertionError: find_token_file returned ., not a credentials/codebuild-github-token.txt
+E   assert () == ('credentials...ub-token.txt')
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mcredentials[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_______ test_a_linked_worktree_finds_the_main_working_tree_s_token_file _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:463: in test_a_linked_worktree_finds_the_main_working_tree_s_token_file
+    _assert_token_file_of(found=find_token_file(checkout=linked_tree), tree=main_tree)
+test\cdk\test_token_store.py:439: in _assert_token_file_of
+    assert found.parts[-2:] == (CREDENTIALS_DIRECTORY, TOKEN_FILE_BASENAME), (
+E   AssertionError: find_token_file returned ., not a credentials/codebuild-github-token.txt
+E   assert () == ('credentials...ub-token.txt')
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mcredentials[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+______ test_with_no_token_file_the_main_working_tree_s_path_is_returned _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:472: in test_with_no_token_file_the_main_working_tree_s_path_is_returned
+    _assert_token_file_of(found=find_token_file(checkout=linked_tree), tree=main_tree)
+test\cdk\test_token_store.py:439: in _assert_token_file_of
+    assert found.parts[-2:] == (CREDENTIALS_DIRECTORY, TOKEN_FILE_BASENAME), (
+E   AssertionError: find_token_file returned ., not a credentials/codebuild-github-token.txt
+E   assert () == ('credentials...ub-token.txt')
+E     
+E     Right contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mcredentials[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_failing_get_or_put_raises_naming_its_code_and_neither_value[the-put-fails] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:789: in test_a_failing_get_or_put_raises_naming_its_code_and_neither_value
+    with pytest.raises(expected_exception=TokenStoreError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE TokenStoreError
+__________ test_the_template_holds_the_placeholder_the_store_refuses __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_token_store.py:812: in test_the_template_holds_the_placeholder_the_store_refuses
+    assert TEMPLATE_FILE.is_file(), f"the template {TEMPLATE_FILE.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the template credentials/codebuild-github-token.txt.template does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/credentials/codebuild-github-token.txt.template').is_file
+_______________ test_an_account_as_deployed_passes[as-deployed] _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:794: in test_an_account_as_deployed_passes
+    assert_every_check_ran(session=session)
+test\cdk\test_verify.py:442: in assert_every_check_ran
+    assert not missing, f"the verifier did not call {missing}: not every check ran"
+E   AssertionError: the verifier did not call [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]: not every check ran
+E   assert not [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]
+___________ test_an_account_as_deployed_passes[exclude-flag-absent] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:794: in test_an_account_as_deployed_passes
+    assert_every_check_ran(session=session)
+test\cdk\test_verify.py:442: in assert_every_check_ran
+    assert not missing, f"the verifier did not call {missing}: not every check ran"
+E   AssertionError: the verifier did not call [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]: not every check ran
+E   assert not [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]
+________ test_an_account_as_deployed_passes[trust-as-url-encoded-text] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:794: in test_an_account_as_deployed_passes
+    assert_every_check_ran(session=session)
+test\cdk\test_verify.py:442: in assert_every_check_ran
+    assert not missing, f"the verifier did not call {missing}: not every check ran"
+E   AssertionError: the verifier did not call [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]: not every check ran
+E   assert not [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]
+____ test_an_account_as_deployed_passes[another-server-type-beside-github] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:794: in test_an_account_as_deployed_passes
+    assert_every_check_ran(session=session)
+test\cdk\test_verify.py:442: in assert_every_check_ran
+    assert not missing, f"the verifier did not call {missing}: not every check ran"
+E   AssertionError: the verifier did not call [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]: not every check ran
+E   assert not [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]
+_ test_an_account_as_deployed_passes[a-log-group-sharing-the-prefix-listed-first] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\cdk\test_verify.py:794: in test_an_account_as_deployed_passes
+    assert_every_check_ran(session=session)
+test\cdk\test_verify.py:442: in assert_every_check_ran
+    assert not missing, f"the verifier did not call {missing}: not every check ran"
+E   AssertionError: the verifier did not call [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]: not every check ran
+E   assert not [('codebuild', 'batch_get_projects'), ('codebuild', 'list_source_credentials'), ('iam', 'get_role'), ('logs', 'describe_log_groups')]
+=========================== short test summary info ===========================
+FAILED test/cdk/test_app.py::test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given[both-version-ids]
+FAILED test/cdk/test_token_stack.py::test_the_construct_tree_declares_exactly_the_template_s_one_resource[staging]
+FAILED test/cdk/test_app.py::test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given[second-version-id-only]
+FAILED test/cdk/test_token_stack.py::test_the_secret_holds_no_value[dev] - As...
+FAILED test/cdk/test_token_stack.py::test_the_secret_holds_no_value[staging]
+FAILED test/cdk/test_app.py::test_an_entry_s_runner_stack_is_added_exactly_when_its_version_id_is_given[no-version-id]
+FAILED test/cdk/test_app.py::test_a_version_id_in_the_app_context_reaches_the_entry_s_runner_stack
+FAILED test/cdk/test_token_stack.py::test_the_secret_s_properties_are_exactly_its_name_description_and_tags[dev]
+FAILED test/cdk/test_token_stack.py::test_the_secret_s_properties_are_exactly_its_name_description_and_tags[staging]
+FAILED test/cdk/test_app.py::test_both_stacks_of_every_entry_have_its_account_and_region
+FAILED test/cdk/test_token_stack.py::test_the_secret_is_named_for_the_token_and_described[dev]
+FAILED test/cdk/test_app.py::test_both_stacks_of_every_entry_carry_the_component_tag
+FAILED test/cdk/test_token_stack.py::test_the_secret_is_named_for_the_token_and_described[staging]
+FAILED test/cdk/test_app.py::test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key[empty-string]
+FAILED test/cdk/test_token_stack.py::test_the_secret_s_tags_are_exactly_the_component_tag[dev]
+FAILED test/cdk/test_app.py::test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key[number]
+FAILED test/cdk/test_token_stack.py::test_the_secret_s_tags_are_exactly_the_component_tag[staging]
+FAILED test/cdk/test_app.py::test_a_version_context_value_that_is_not_a_non_empty_string_is_refused_naming_its_key[boolean]
+FAILED test/cdk/test_token_stack.py::test_the_token_stack_declares_no_identity_provider_iam_user_or_access_key[dev]
+FAILED test/cdk/test_app.py::test_a_non_empty_string_version_id_is_returned_and_an_unset_key_leaves_its_entry_out
+FAILED test/cdk/test_token_stack.py::test_the_token_stack_declares_no_identity_provider_iam_user_or_access_key[staging]
+FAILED test/cdk/test_app.py::test_a_second_entry_adds_exactly_its_two_stacks
+FAILED test/cdk/test_app.py::test_the_first_entry_s_templates_stay_as_they_were
+FAILED test/cdk/test_app.py::test_cdk_json_holds_exactly_the_app_the_output_and_no_version_reporting
+FAILED test/cdk/test_runner_stack.py::test_the_source_credential_is_github_by_token_at_the_fixture_s_version[dev]
+FAILED test/cdk/test_token_stack.py::test_the_token_stack_holds_one_resource_a_secrets_manager_secret[dev]
+FAILED test/cdk/test_token_stack.py::test_the_token_stack_holds_one_resource_a_secrets_manager_secret[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_source_credential_is_github_by_token_at_the_fixture_s_version[staging]
+FAILED test/cdk/test_token_stack.py::test_the_construct_tree_declares_exactly_the_template_s_one_resource[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_credential_is_declared_under_the_construct_id_github_source_credential[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_project_builds_this_repository_on_a_webhook_without_status_reports_or_buildspec[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_credential_is_declared_under_the_construct_id_github_source_credential[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_project_builds_this_repository_on_a_webhook_without_status_reports_or_buildspec[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_role_is_named_for_the_entry[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_project_runs_standard_7_0_small_unprivileged_within_plan_11_s_limits[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_role_is_named_for_the_entry[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_project_runs_standard_7_0_small_unprivileged_within_plan_11_s_limits[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_role_is_assumable_only_by_codebuild_for_this_project_of_this_account[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_project_logs_to_its_log_group_and_runs_as_the_role[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_role_is_assumable_only_by_codebuild_for_this_project_of_this_account[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_project_logs_to_its_log_group_and_runs_as_the_role[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_role_s_one_inline_policy_holds_plan_11_s_four_statements[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_project_has_no_badge_and_its_role_no_report_group_permission[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_role_s_one_inline_policy_holds_plan_11_s_four_statements[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_project_has_no_badge_and_its_role_no_report_group_permission[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_webhook_holds_exactly_the_one_filter_group[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_role_s_actions_across_all_its_policies_are_exactly_the_plan_s_and_the_log_writes[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_webhook_holds_exactly_the_one_filter_group[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_role_s_actions_across_all_its_policies_are_exactly_the_plan_s_and_the_log_writes[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_role_has_no_managed_policy_and_no_secrets_manager_action[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_project_depends_on_the_source_credential[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_project_depends_on_the_source_credential[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_role_has_no_managed_policy_and_no_secrets_manager_action[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_stack_outputs_the_project_name_and_the_runner_label_prefix[dev]
+FAILED test/cdk/test_runner_stack.py::test_every_log_write_is_granted_on_the_project_s_log_group_only[dev]
+FAILED test/cdk/test_runner_stack.py::test_every_log_write_is_granted_on_the_project_s_log_group_only[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_stack_outputs_the_project_name_and_the_runner_label_prefix[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_runner_stack_declares_no_identity_provider_iam_user_or_access_key[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_log_group_is_named_for_the_project_kept_a_year_and_destroyed_with_the_stack[dev]
+FAILED test/cdk/test_runner_stack.py::test_the_runner_stack_declares_no_identity_provider_iam_user_or_access_key[staging]
+FAILED test/cdk/test_runner_stack.py::test_the_log_group_is_named_for_the_project_kept_a_year_and_destroyed_with_the_stack[staging]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[missing]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[another-prefix]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[empty]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[a-hyphen]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[whitespace-only]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[an-inner-space]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[two-tokens-on-two-lines]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[a-non-ascii-letter]
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[two-tokens-in-surrounding-whitespace]
+FAILED test/cdk/test_token_store.py::test_the_five_refusals_give_five_reasons
+FAILED test/cdk/test_token_store.py::test_each_refusal_names_only_the_path_and_its_reason[the-placeholder]
+FAILED test/cdk/test_token_store.py::test_without_git_the_checkout_s_own_path_is_returned[git-exits-128]
+FAILED test/cdk/test_token_store.py::test_without_git_the_checkout_s_own_path_is_returned[git-cannot-run]
+FAILED test/cdk/test_token_store.py::test_a_refused_token_file_stops_the_store_before_any_aws_call
+FAILED test/cdk/test_token_store.py::test_another_account_s_identity_is_refused_before_any_secrets_manager_call
+FAILED test/cdk/test_token_store.py::test_an_equal_stored_value_writes_nothing_and_returns_its_version
+FAILED test/cdk/test_token_store.py::test_a_different_or_absent_value_is_put_once_and_its_version_returned[a-different-value]
+FAILED test/cdk/test_token_store.py::test_a_different_or_absent_value_is_put_once_and_its_version_returned[no-value-yet]
+FAILED test/cdk/test_token_store.py::test_a_failing_get_or_put_raises_naming_its_code_and_neither_value[the-get-fails]
+FAILED test/cdk/test_verify.py::test_the_verifier_reads_the_entry_s_resources_with_d8_s_four_calls
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[project-missing]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[service-role-of-another-role]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[concurrent-build-limit-differs]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[concurrent-build-limit-absent]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[build-timeout-differs]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[queued-timeout-differs]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[filter-group-of-another-actor]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[filter-group-of-the-event-alone]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[a-second-filter-group]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[filter-excluding-its-match]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[webhook-without-url]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[no-github-credential]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[no-credential]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[two-github-credentials]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[github-credential-of-another-auth-type]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[role-missing]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-service]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-denying]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-action]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-source-account]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-of-another-source-project]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-source-arn-not-under-arn-like]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-without-source-arn]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[trust-of-two-statements]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[log-group-missing]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[only-a-log-group-sharing-the-prefix]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[log-retention-differs]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[log-retention-absent]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[batch-get-projects-refused]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[list-source-credentials-refused]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[get-role-refused]
+FAILED test/cdk/test_verify.py::test_each_single_deviation_yields_exactly_its_mismatch[describe-log-groups-refused]
+FAILED test/cdk/test_verify.py::test_every_mismatch_of_an_entry_is_listed_in_one_error[one-in-each-of-three-calls]
+FAILED test/cdk/test_verify.py::test_every_mismatch_of_an_entry_is_listed_in_one_error[three-in-the-project]
+FAILED test/cdk/test_verify.py::test_every_mismatch_of_an_entry_is_listed_in_one_error[a-refused-call-among-them]
+FAILED test/cdk/test_verify.py::test_the_webhook_s_values_reach_no_error_and_no_log_record[filter-group-of-another-actor]
+FAILED test/cdk/test_verify.py::test_the_webhook_s_values_reach_no_error_and_no_log_record[filter-excluding-its-match]
+FAILED test/cdk/test_verify.py::test_the_webhook_s_values_reach_no_error_and_no_log_record[webhook-without-url]
+FAILED test/cdk/test_verify.py::test_a_passing_verification_logs_none_of_the_webhook_s_values
+FAILED test/cdk/test_token_store.py::test_a_token_file_is_accepted_exactly_when_it_holds_one_token
+FAILED test/cdk/test_token_store.py::test_the_checkout_s_own_token_file_is_preferred
+FAILED test/cdk/test_token_store.py::test_a_linked_worktree_finds_the_main_working_tree_s_token_file
+FAILED test/cdk/test_token_store.py::test_with_no_token_file_the_main_working_tree_s_path_is_returned
+FAILED test/cdk/test_token_store.py::test_a_failing_get_or_put_raises_naming_its_code_and_neither_value[the-put-fails]
+FAILED test/cdk/test_token_store.py::test_the_template_holds_the_placeholder_the_store_refuses
+FAILED test/cdk/test_verify.py::test_an_account_as_deployed_passes[as-deployed]
+FAILED test/cdk/test_verify.py::test_an_account_as_deployed_passes[exclude-flag-absent]
+FAILED test/cdk/test_verify.py::test_an_account_as_deployed_passes[trust-as-url-encoded-text]
+FAILED test/cdk/test_verify.py::test_an_account_as_deployed_passes[another-server-type-beside-github]
+FAILED test/cdk/test_verify.py::test_an_account_as_deployed_passes[a-log-group-sharing-the-prefix-listed-first]
+============================ 131 failed in 33.85s =============================
+exit=1

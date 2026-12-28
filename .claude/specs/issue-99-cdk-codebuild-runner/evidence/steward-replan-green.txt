@@ -1,0 +1,12 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py::test_a_landed_pr_the_queued_listing_still_lists_is_passed_over src/payload/test/test_merge_steward.py::test_a_pr_in_flight_is_not_planned_again
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [4 items]
+
+....                                                                     [100%]
+============================= 4 passed in 56.63s ==============================
+exit=0

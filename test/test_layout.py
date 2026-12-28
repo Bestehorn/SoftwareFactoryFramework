@@ -115,9 +115,9 @@ def test_relative_markdown_links_resolve() -> None:
 def test_python_lives_only_in_src_test_and_scripts() -> None:
     # `.claude/hooks/` holds the installed hook runtime and this repository's own project gates, beside the
     # dispatcher that discovers them.
-    allowed = ("src/", "test/", "scripts/", ".claude/hooks/")
+    allowed = ("src/", "test/", "scripts/", "cdk/", ".claude/hooks/")
     stray = [f for f in tracked() if f.endswith(".py") and not f.startswith(allowed)]
-    assert not stray, f"Python outside src/, test/, scripts/ and .claude/hooks/: {stray}"
+    assert not stray, f"Python outside src/, test/, scripts/, cdk/ and .claude/hooks/: {stray}"
 
 
 @pytest.mark.parametrize("path", sorted((ROOT / "clients" / "kiro" / "agents").glob("*.json")), ids=lambda p: p.stem)

@@ -14,6 +14,8 @@
      `templates/docs/`
    - `test/` — tests of the framework itself
    - `scripts/` — this repository's own tools and the installed toolchain scripts
+   - `cdk/` — this repository's own AWS infrastructure (the CodeBuild runner app,
+     `docs/aws-runner.md`); not shipped
    - `tmp/` — temporary files (gitignored, cleaned at end of task)
 3. `clients/`, `prompts/` and `templates/` hold no Python.
 4. No temp files outside `tmp/`. Deleting `tmp/` must never break the solution.
