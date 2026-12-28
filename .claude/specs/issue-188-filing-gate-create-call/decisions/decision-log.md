@@ -26,3 +26,12 @@
 **Evidence:** issue #188 body, Source ("Neighbour: #130 (wrapper-side provenance)").
 **Supersedes:** none
 **Artifacts touched:** `.claude/specs/issue-188-filing-gate-create-call/change.md`
+
+## DL-004 — 2026-12-28T21:41:35Z — issue-work-orchestrator — phase:SPEC_REVIEW
+
+**Decision:** All of review iteration 01 is applied: the wrapper is found wherever it stands, `eval`/`powershell -Command`/`cmd /c` strings join `-c` strings, past depth 3 and an unclosed heredoc fall to the raw-text judgement; `python -c`/`-m` code and `gh`/`glab` behind other launchers become RULE-only.
+**Driver:** review/combined/iteration-01.md B1 to B4, C1 to C7, D1.
+**Alternatives considered:** `gh`/`glab` wherever they stand too — rejected, `echo gh issue create` would be a create call, the AC-1 defect; parsing `python -c` code — rejected, Python is not shell.
+**Evidence:** `src/hooks/gate_merge_steward.py` `script_call` (the wrapper found by last path component); review iteration-01 B1 measured today's exit 2 for each launch form.
+**Supersedes:** none
+**Artifacts touched:** `.claude/specs/issue-188-filing-gate-create-call/change.md`
