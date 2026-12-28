@@ -17,8 +17,9 @@ plan#retrieve-a-project-label --path label_id=sff-claim-<N> --query include_ance
   several claimers run ``issue start <N>`` together. Exactly one exits 0, printing the issue; every other exits 1 with
   a claim refusal, a standard error naming the winner's host, or naming the claim label on a line that is no
   transport answer (``answered <status>``). A claimer refused for another reason fails the test naming it, a rate
-  limit (``answered 429``) by name. The claim label names the winner; the issue carries the in-progress label and the
-  token's user (``call software-supply-chain-security#as-a-regular-user-1``); its notes (``call
+  limit the transport gave up on (``answered 429`` with no ``; retry`` after it) by name; a ``429`` the transport
+  waited out and retried is no refusal reason. The claim label names the winner; the issue carries the in-progress
+  label and the token's user (``call software-supply-chain-security#as-a-regular-user-1``); its notes (``call
   plan#list-all-issue-notes``), re-read until a claim record appears (bounded), hold exactly one, the winner's, marked.
 - ``test_the_holder_reclaims_and_others_are_refused`` (AC-1.4, AC-2.1, AC-3.2, P2): the holder's re-run exits 0 and
   posts nothing; another claimer's ``issue start`` and plain ``issue release`` each exit 1 with a claim refusal; the
@@ -145,9 +146,12 @@ RACE_ISSUES = 3
 RACE_CLAIMERS = 4
 
 # How a standard error is judged (D9): a label read's 404 means no claim; a rate limit fails the race by name; a line
-# holding a transport answer names the claim label only in its URL.
+# holding a transport answer names the claim label only in its URL. A rate limit is a ``429`` the transport gave up
+# on (``Transport._retry_rate_limit``'s ``"{method} {url} answered 429 on {n} attempts; the retries are spent"``),
+# never one it waited out and retried (``Transport._wait``'s WARNING ``"... answered 429; retry {n} of {m} in {s}
+# seconds"``), after which the request went on and the claim decided the exit.
 NOT_FOUND_ANSWER = re.compile(pattern=r"\banswered 404\b")
-RATE_LIMITED_ANSWER = re.compile(pattern=r"\banswered 429\b")
+RATE_LIMITED_ANSWER = re.compile(pattern=r"\banswered 429\b(?!; retry )")
 TRANSPORT_ANSWER = re.compile(pattern=r"\banswered [0-9]{3}\b")
 # An id of ``[A-Za-z0-9][A-Za-z0-9._-]*`` (D2) as a word of its own: not a part of a longer id; a full stop may end
 # its sentence.
@@ -470,8 +474,9 @@ def _assert_released(*, project: Any, iid: int, in_progress_label: str, username
 def _refusal_problem(*, invocation: Any, claimer: Claimer, holder: Claimer, iid: int, command: str) -> Optional[str]:
     """Why ``claimer``'s ``invocation`` of ``command`` is no claim refusal of issue ``iid``, held by ``holder``, or
     ``None`` when it is one (D9): exit 1, and a standard error that names ``holder``'s host, or names the claim label
-    on a line holding no transport answer (where the label is only a part of a URL). A rate limit, ``answered 429``,
-    is named as such whatever else the standard error holds."""
+    on a line holding no transport answer (where the label is only a part of a URL). A rate limit the transport gave
+    up on, ``answered 429`` with no ``; retry`` after it, is named as such whatever else the standard error holds; a
+    ``429`` it retried is not, since the request went on."""
     stderr = invocation.stderr.strip()
     who = claimer.description
     if invocation.returncode != WRAPPER_EXIT_REFUSED:
