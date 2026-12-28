@@ -44,3 +44,21 @@
 **Evidence:** verify-01.md R-1 (`git commit -m "$(cat <<'EOF'…)"` gets the note), F-1 (`N=$(… create-issue …)` exit 0, no note), F-2 (`env -u X gh issue create` exit 0, main 2).
 **Supersedes:** none
 **Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`
+
+## DL-006 — 2026-12-28T23:17:05Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Rework 2 (reject cycle 2 of 3) takes all of verify 02. A `case` pattern's `)` closes no substitution. `$((…))` is arithmetic, skipped to its `))`. `${…}` counts its braces and reads a substitution inside it. A create call's command string is judged too. Each surviving mutant gets a row, and deep nesting gets a test that a decision comes back.
+**Driver:** evidence/verify/verify-02.md V2-1 to V2-8; V2-2 is a regression the rework introduced.
+**Alternatives considered:** a `case` in a substitution made unsplittable (the raw-text note) — rejected, AC-1 then notes a commit message that creates nothing; the `((…))` command left as today — kept, it matches main and f8cad36.
+**Evidence:** verify-02.md V2-1 (`X="$(case $v in a) gh issue create …;; esac)"` exit 0 silent), V2-2 (`X=$((1<<2)); … create-issue … bad.md` note, f8cad36 2), V2-3, V2-4.
+**Supersedes:** none
+**Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`
+
+## DL-007 — 2026-12-28T23:33:37Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** A `$((` whose inner `(` a `)` closes before any `))` is read as a substitution opening with a subshell, as bash reads it; two creates-nothing rows pin the nested `${` and the escaped `}` of `_skip_parameter`, written after T-6.
+**Driver:** bash prints `a` and `b` for `echo "[$((echo a); echo b)]"`; the rework-2 branch coverage left `_skip_parameter`'s escape and nesting branches unrun.
+**Alternatives considered:** leave such a `$((` unsplittable — rejected, the raw-text judgement then notes a commit message that creates nothing and allows `N=$((gh issue create …); true)` with the note.
+**Evidence:** evidence/red-rework-2b.txt (2 failed, 197 passed); evidence/green-rework-2.txt (222 passed); a probe of `_skip_parameter` mutants: without the escape branch the escaped-`}` row exits 2, without the nesting count the nested-`${` row exits 2.
+**Supersedes:** none
+**Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`

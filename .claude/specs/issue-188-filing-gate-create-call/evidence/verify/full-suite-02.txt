@@ -1,0 +1,32 @@
+Verification 02, issue 188: CI verdict for the head SHA, read through the wrapper from the main checkout.
+
+$ python scripts/github_wrapper.py ci runs --sha 0147e08be18e04ec4b2817eb726563b0d458c4e4  # pragma: allowlist secret
+{"runs": [{"id": 52403645271, "workflow": "ci", "branch": "issue-188-filing-gate-create-call",
+  "head_sha": "0147e08be18e04ec4b2817eb726563b0d458c4e4", "event": "pull_request", "status": "in_progress",  # pragma: allowlist secret
+  "created_at": "2026-12-28T22:56:52Z", "url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52403645271"}], "cut": null}
+
+$ python scripts/github_wrapper.py wait-run 52403645271 --timeout-seconds 540
+{"run_id": 52403645271, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52403645271"}
+wait-exit=0
+
+$ python scripts/github_wrapper.py get-run 52403645271   (fields of the run)
+"id": 52403645271, "name": "ci", "head_branch": "issue-188-filing-gate-create-call",
+"head_sha": "0147e08be18e04ec4b2817eb726563b0d458c4e4", "run_number": 253, "event": "pull_request",  # pragma: allowlist secret
+"status": "completed", "conclusion": "success", "pull_requests": [{"number": 198, ...}], "run_attempt": 1,
+"head_commit": {"id": "0147e08be18e04ec4b2817eb726563b0d458c4e4", "message": "Judge substitutions as commands in the filing gate ..."}  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py get-jobs 52403645271
+162098132904   completed    success      forge-gitlab
+162098133292   completed    success      verify (types)
+162098133385   completed    success      forge
+162098133521   completed    success      verify (security)
+162098133600   completed    success      verify (tests)
+162098133609   completed    success      verify (lint)
+162098133615   completed    success      installer-e2e (ubuntu-latest)
+162098134232   completed    success      installer-e2e (windows-latest)
+162103332417   completed    success      report
+
+$ git -C <worktree> rev-parse HEAD
+0147e08be18e04ec4b2817eb726563b0d458c4e4  # pragma: allowlist secret
+
+Verdict: CI run 52403645271 completed / success on the worktree HEAD; 9 of 9 jobs success.

@@ -263,6 +263,16 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         HEREDOC_COMMIT,
         "eval eval eval echo create-issue",
         'git commit -m "scripts/github_wrapper.py create-issue reads a body file"',
+        # #188 rework 2: a `case` pattern's `)` and a subshell's closing `)` close no substitution; `$((...))` runs no
+        # command and holds no heredoc
+        'git commit -m "$(case $v in a) echo "it\'s create-issue";; esac)"',
+        'git commit -m "$( (echo a); echo "it\'s create-issue")"',
+        'X=$((1<<2)); git commit -m "create-issue reads files"',
+        # a `$((` with no matching `))` is a substitution whose command opens with a subshell, as bash reads it
+        'git commit -m "$((echo a); echo "it\'s create-issue")"',
+        # a nested `${...}` and an escaped `}` close no parameter: the default below is one word, and runs nothing
+        "N=${X:-${Y} ; gh issue create -t t -b plain}",
+        "N=${X:-\\} ; gh issue create -t t -b plain}",
     ],
     ids=[
         "non-create-wrapper-call",
@@ -282,6 +292,12 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         "commit-message-from-a-heredoc-in-a-substitution",
         "three-evals-deep-echoing-create-issue",
         "commit-message-naming-the-wrapper-and-create-issue",
+        "commit-message-from-a-case-in-a-substitution",
+        "commit-message-from-a-subshell-in-a-substitution",
+        "commit-message-after-an-arithmetic-shift",
+        "commit-message-from-a-subshell-opening-a-substitution",
+        "create-words-after-a-nested-parameter-inside-a-default",
+        "create-words-after-an-escaped-brace-inside-a-default",
     ],
 )
 def test_a_command_that_creates_nothing_is_allowed_without_a_note(project: Path, command: str) -> None:
@@ -326,8 +342,18 @@ def test_an_unquoted_missing_file_fails_open(project: Path) -> None:
         CREATE + ' --body "${BODY}"',
         CREATE + " --body $BODY",
         CREATE + " --body `cat notes.md`",
+        # the shell removes the backslash before `$` inside backticks, so the inner body expands
+        "N=`gh issue create -t t -b \\$HOME`",
     ],
-    ids=["command-substitution", "variable", "heredoc", "braced-variable", "unquoted-variable", "unquoted-backtick"],
+    ids=[
+        "command-substitution",
+        "variable",
+        "heredoc",
+        "braced-variable",
+        "unquoted-variable",
+        "unquoted-backtick",
+        "escaped-dollar-inside-a-backtick",
+    ],
 )
 def test_an_indirectly_assembled_body_fails_open_with_the_indirect_note(project: Path, command: str) -> None:
     decision = decide(command, project)
@@ -507,6 +533,27 @@ BLOCK_TEMPLATES = (
     ),
     # the comment rule: a `$` and an apostrophe in a trailing comment are neither indirection nor quote
     ("comment-holding-a-variable-after-a-provenance-free-file", CREATE + " --body-file " + BAD + "  # it's $HOME"),
+    # #188 rework 2: a `case` pattern's `)` closes no substitution, at the top level a `)` closes nothing
+    ("inside-a-case-inside-a-substitution", 'X="$(case $v in a) ' + GH_PLAIN + ';; esac)"'),
+    (
+        "wrapper-inside-a-case-inside-a-substitution",
+        'X="$(case $v in a) ' + PLAIN_CREATE + " --body-file " + BAD + ';; esac)"',
+    ),
+    ("inside-a-parenthesised-case-pattern-inside-a-substitution", 'X="$(case $v in (a) ' + GH_PLAIN + ';; esac)"'),
+    ("inside-a-top-level-case", "case $v in a) " + GH_PLAIN + ";; esac"),
+    # `$((...))` is arithmetic: its `<<` is a shift, not a heredoc
+    ("after-an-arithmetic-shift", "X=$((1<<2)); " + PLAIN_CREATE + " --body-file " + BAD),
+    ("arithmetic-shift-in-the-title", GITHUB_WRAPPER + ' create-issue --title "item $((1<<n))" --body-file ' + BAD),
+    ("inside-a-subshell-opening-a-substitution", "N=$((" + GH_PLAIN + "); true)"),
+    # a substitution inside `${...}` runs; `render` formats every template, so its braces are doubled here
+    ("inside-a-parameter-default", "N=${{X:-$(" + PLAIN_CREATE + " --body-file " + BAD + ")}}"),
+    ("inside-a-double-quoted-parameter-default", 'N="${{X:-$(' + GH_PLAIN + ')}}"'),
+    # the command string of a create call is judged too: its second create call lacks the lines
+    (
+        "second-create-call-in-the-eval-string-of-a-create-call",
+        "eval " + PLAIN_CREATE + " --body-file " + GOOD + " ';' " + GH_PLAIN,
+    ),
+    ("a-command-of-only-a-redirection-from-a-process-substitution", "true; < <(" + GH_PLAIN + ")"),
 )
 
 
@@ -568,6 +615,25 @@ def test_an_unsplittable_command_keeps_the_raw_text_judgement(project: Path, tem
     else:
         assert decision.exit_code == ALLOW, decision.stderr
         assert outcome in decision.stderr, decision.stderr
+
+
+@pytest.mark.parametrize(
+    "command",
+    ["$(" * 1000, "<(" * 1000, "$((" * 300, '${x:-"' * 1000, "eval " * 1000 + "x", "(" * 5000 + ")" * 5000],
+    ids=[
+        "substitutions",
+        "process-substitutions",
+        "arithmetic",
+        "double-quoted-parameter-defaults",
+        "evals",
+        "subshells",
+    ],
+)
+def test_input_nested_far_past_the_depth_limit_still_gets_a_decision(project: Path, command: str) -> None:
+    """#188 UB-3: nesting far past the depth limit is judged on its raw text (here: no create word, so allowed),
+    never a RecursionError"""
+    decision = decide(command, project)
+    assert decision.exit_code == ALLOW, decision.stderr
 
 
 def test_a_spawned_origin_without_spawned_from_is_blocked_naming_the_line(project: Path) -> None:

@@ -18,14 +18,15 @@ Operator, 2026-12-27, starting this run.
 
 `gate_filing.run` (`src/hooks/gate_filing.py`) matches a create word anywhere in the raw text, reads provenance from
 the whole command plus the body file, and fails open on any `$`, backtick or `<<`. Make it judge the create call and
-its body only, a relative body file after a leading `cd`. DL-001 to DL-005 record the decisions.
+its body only, a relative body file after a leading `cd`. DL-001 to DL-007 record the decisions.
 
 ## Acceptance criteria
 
 Terms. A *simple command* is a run of words between `;`, `&`, `&&`, `||`, `|`, `(`, `)` and unquoted newlines; words
 are as the shell passes them (quotes removed; a `#` that begins a word starts a comment; a redirection with its `&` is
 no argument; it and `$(…)`, `<(…)`, `>(…)` separate nothing; a heredoc body ends at its delimiter line, `<<-`
-stripping tabs). The command a `$(…)`, `<(…)`, `>(…)` or backtick runs is a command of its own. A
+stripping tabs; a `case` pattern's `)` ends the pattern). The command a `$(…)`, `<(…)`, `>(…)` or backtick runs, also
+in a `${…}`, is a command of its own; `$((…))` runs none, unless a `)` closes its inner `(` first. A
 *create call* is a simple command whose program, after `NAME=value` words, reserved words and a leading `env`,
 `exec`, `command`, `nohup` or `time` with its options and their values, is `gh` or `glab` (last path component,
 `.exe` removed) followed by `issue create`; or one holding, wherever it stands, a word whose last path component is
@@ -65,46 +66,46 @@ the text of the file the last body-file flag (`--body-file`, `-F`, `--descriptio
 
 ## Files
 
-`src/hooks/gate_filing.py` (lexer, `run`, `_bodyfile_argument`, docstring) and `src/hooks/tests/test_gate_filing.py`;
+`src/hooks/gate_filing.py` and `src/hooks/tests/test_gate_filing.py`;
 one `docs/findings-ledger.md` row promoting the archived 2026-11-11 `hooks gate_filing` row to #188.
 
 ## Tests
 
 In `test_gate_filing.py`; the `project` fixture gains a `cd` directory with `rel-good.md` and `rel-bad.md`, and
-`$WT/rel-bad.md`; others unedited except where stated.
+`$WT/rel-bad.md`.
 
-- AC-1: creates-nothing rows: the issue's six shapes, `bash -c 'echo gh issue create'`, `eval eval eval echo
-  create-issue`, commit messages from a heredoc in `$(…)` and naming the wrapper.
-- AC-2: block rows: the issue's five shapes, a second create call; one in `$(…)`, backticks, `"$(…)"`, `<(…)`,
-  `$(…)` after `cd`; after a heredoc commit message; quotes and parentheses in `$(…)`; an escaped quote in the title;
-  `gh`/`glab` after `eval`, `X=1`, `if`, `env`, `env -u X`, `nohup time -p command`, `exec -a x`; a spaced wrapper
-  path after `python`.
-- AC-3: `cd <dir>` with `rel-bad.md` blocks, with `rel-good.md` is verified, also after an absolute `cd` and
-  `source venv/Scripts/activate`; `(cd <dir>) && …` blocks; after `cd "$WT"` (and a further `cd <dir>`) a relative
-  body file is the not-readable note.
-- AC-4: a single-quoted `--body` holding a backtick, a heredoc feeding `cat` before the call, and a trailing comment
-  holding `it's $HOME` block; `${BODY}`, `$BODY` and a backtick body are the indirect note.
+- AC-1: creates-nothing rows: the issue's six shapes; create words echoed under `bash -c` or `eval`s, or in a commit
+  message from a heredoc, `case`, subshell or `$((` subshell in `$(…)`, after `$((1<<2))`, in a `${…}` default.
+- AC-2: block rows: the issue's five shapes; a second create call; one in each substitution, a `case`, a `${…}`
+  default, a create call's `eval` string; after `cd`, a heredoc or `$((1<<2))`; quotes, an escaped quote or `$((…))`
+  in the title; after each prefix command and option; a spaced wrapper path.
+- AC-3: `cd <dir>` then `rel-bad.md` blocks and `rel-good.md` is verified, also after an absolute `cd` and
+  `source …`; `(cd <dir>) && …` blocks; after `cd "$WT"` a relative body file is the not-readable note.
+- AC-4: a single-quoted backtick body, a heredoc feeding `cat`, `# it's $HOME` block; `${BODY}`, `$BODY`, a backtick
+  body are the indirect note.
 - AC-5: the AC-1 to AC-4 rows.
-- UB-1: the existing rows, the `APOSTROPHE_COMMENT` ones renamed; block rows for `python.exe`,
-  `py -3`, `-X utf8`, `timeout 60`, `if`, `{ }`, `./scripts/…`, `env`, a backslash path, GitLab `--description`.
-- UB-2: the existing rows; verified allows for `gh -b`, `glab -d`, GitLab `--description=`, `$'…'` provenance, a `#`
-  and a continuation inside a word; `no-create-call-reads-nothing` restated to `(False, "")`.
-- UB-3: `bash -c`, `sh -lc`, `eval`, `powershell -Command`, `cmd /c` and four nested `eval`s block (also around
-  `echo`); `bash -c` and three `eval`s with `good.md` are verified.
-- UB-4: a raw-text row per way a command cannot be split and per outcome.
+- UB-1, UB-2: the existing rows; a row per launch form (`python.exe`, `py -3`, `-X utf8`, `timeout 60`, `{ }`, a
+  backslash path) and body spelling (`gh -b`, `glab -d`, `--description=`, `$'…'`, a `#` in a word);
+  `no-create-call-reads-nothing` is `(False, "")`.
+- UB-3: `-c`, `eval`, `-Command` and `/c` strings block and verify; four nested `eval`s block.
+- UB-4: a raw-text row per way a command cannot be split and per outcome; deep nesting gets a decision.
 - UB-5: `test/test_toolchain_integrity.py`, unedited.
-- E2E: the launcher spawn: `issue search "issue create"` exits 0, a provenance-free create exits 2 with the refusal.
+- E2E: the header's test: a search exits 0, a provenance-free create 2.
 
 ## Tasks
 
-Red before green. Wave 1 (T-1, T-2): the issue's AC-1, AC-2, AC-4 shapes, the AC-3 rows but `(cd <dir>)`, the
-`bash -c` allow, `no-create-call-reads-nothing`, the E2E test. Rework 1 (T-3, T-4; DL-005): both heredoc
-commit-message rows, the five substitution rows, `env -u X`, `exec -a x`. Every other row passes before and after.
+Red before green. Wave 1 (T-1, T-2): the issue's shapes, the AC-3 rows but `(cd <dir>)`, the `bash -c` allow,
+`no-create-call-reads-nothing`, the E2E test. Rework 1 (T-3, T-4; DL-005): heredoc commit messages, five
+substitution rows, `env -u X`, `exec -a x`. Rework 2 (T-5, T-6; DL-006, DL-007): the `case`, `$((…))`, `${…}`
+default and `eval`-string rows; the two `${…}` pins came after T-6. Every other row passes before and after.
 
 - [x] T-1 TEST: the wave-1 rows. Files: `test_gate_filing.py`. Validates AC-1 to AC-5, UB-1 to UB-4.
 - [x] T-2 IMPL: the create-call lexer and judgement. Files: `gate_filing.py`. Validates AC-1 to AC-4, UB-1 to UB-4.
 - [x] T-3 TEST: the rework rows. Files: `test_gate_filing.py`. Validates AC-1 to AC-4, UB-1 to UB-4.
-- [x] T-4 IMPL: substitutions judged as commands; prefix-option values. Files: `gate_filing.py`. Validates AC-1,
+- [x] T-4 IMPL: substitutions as commands; prefix-option values. Files: `gate_filing.py`. Validates AC-1,
+  AC-2, UB-3.
+- [x] T-5 TEST: the rework-2 rows, the nesting test. Files: `test_gate_filing.py`. Validates AC-1, AC-2, UB-3, UB-4.
+- [x] T-6 IMPL: `case`, `$((…))`, `${…}`, a create call's command string. Files: `gate_filing.py`. Validates AC-1,
   AC-2, UB-3.
 
 ## Residuals

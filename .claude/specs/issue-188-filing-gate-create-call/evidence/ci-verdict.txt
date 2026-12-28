@@ -29,3 +29,30 @@ line 923: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
 
 Every statement of src/hooks/tests/test_gate_filing.py ran (0 missed), so the end-to-end check named in change.md,
 test_the_installed_gate_judges_the_create_call_through_the_launcher, executed in this job and the run passed.
+
+======== Rework 1: head 0147e08be18e04ec4b2817eb726563b0d458c4e4, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha 0147e08be18e04ec4b2817eb726563b0d458c4e4  # pragma: allowlist secret
+run 52403645271, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52403645271 --timeout-seconds 540
+{"run_id": 52403645271, "status": "queued", "timeout_seconds": 540}   (exit 11, re-issued)
+{"run_id": 52403645271, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52403645271"}
+
+$ python scripts/github_wrapper.py get-jobs 52403645271
+162098132904   completed    success      forge-gitlab
+162098133292   completed    success      verify (types)
+162098133385   completed    success      forge
+162098133521   completed    success      verify (security)
+162098133600   completed    success      verify (tests)
+162098133609   completed    success      verify (lint)
+162098133615   completed    success      installer-e2e (ubuntu-latest)
+162098134232   completed    success      installer-e2e (windows-latest)
+162103332417   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep --job "verify \(tests\)" "test_gate_filing.py |[0-9]+ passed|CHECK SUMMARY|testpaths" 52403645271
+line 458: testpaths: src/hooks/tests, src/payload/test, test
+line 611: src/hooks/tests/test_gate_filing.py                                           286      0   100%
+line 898: ======================= 8178 passed in 156.84s (0:02:36) =======================
+line 919: 1273 passed in 13.60s
+line 924: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
