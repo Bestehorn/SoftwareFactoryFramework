@@ -106,3 +106,8 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
 - 2026-12-27 19:36Z: CI run 52159116377 red in the forge job: the merge steward re-planned a PR it had just landed
   because the queued list lagged the label removal; fixed here with a unit test, red then green (DL-015). The second
   verification closed R1 to R5 and found one more surviving mutant in the app entry, now killed.
+- 2026-12-27 20:45Z: CI run 52167670660 on 5581374 green, all seven jobs (evidence/ci-run-3.txt); V.3 ticked. A third,
+  delta verification started.
+- 2026-12-28, the operator (verbatim): "The app was quit while you were working. Please continue from where you left
+  off." The stopped verifier had left its two mutants applied; both files were restored to the commit and the
+  verification resumed.
