@@ -51,8 +51,9 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   cache in the git common directory, takes the file set from the release's own `framework_installer/layout.json`, and
   records the installation in `config/framework-lock.json` plus `config/framework-lock.sha256` (never in
   `config/toolchain.json`). Exit statuses: 0, 1 error, 2 usage, 20 drift, 21 no lock, 22 refused. Project CI runs
-  `verify --offline` as the `framework-verify` check of the `lint` group; the `e2e` job of `ci.yml` runs
-  `test/e2e/e2e_installer.py` on Ubuntu and Windows. Design: `.claude/specs/issue-168-installer-engine/design.md`.
+  `verify --offline` as the `framework-verify` check of the `lint` group; the `installer-e2e` job of `ci.yml` runs
+  `test/e2e_installer/e2e_installer.py` on Ubuntu and Windows.
+  Design: `.claude/specs/issue-168-installer-engine/design.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:
@@ -164,9 +165,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `python scripts/run_tests.py --workers 1 test/forge_gitlab`. Token in `credentials/gitlab-sff-testing-pat.txt`
   (setup: `docs/forge-suite.md`). In CI the `forge-gitlab` job runs beside `verify` and `forge` with the secret
   `SFF_GITLAB_TEST_TOKEN`; `report` fails unless it succeeded. <!-- pragma: allowlist secret -->
-- The end-to-end suite `test/e2e/`: modules `e2e_*.py`, collected only by `test/e2e/pytest.ini`, run by
-  `python scripts/run_checks.py --group e2e` (local temporary repositories, no forge, no token). In CI the `e2e` job
-  runs it on `ubuntu-latest` and `windows-latest`; `report` fails unless it succeeded.
+- The installer's end-to-end suite `test/e2e_installer/`: modules `e2e_*.py`, collected only by its own `pytest.ini`,
+  run by `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` (local temporary repositories, no
+  forge, no token). Kept apart from `test/e2e/`, whose e2e group needs AWS access (DL-011 of
+  `.claude/specs/issue-168-installer-engine/`). In CI the `installer-e2e` job runs it on `ubuntu-latest` and
+  `windows-latest`; `report` fails unless it succeeded.
 
 ## Common commands
 - `python scripts/run_tests.py <paths>` — affected tests; no paths = all three suites (pyproject `testpaths`).

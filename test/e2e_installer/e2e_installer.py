@@ -2,7 +2,8 @@
 AC-3.5, AC-11.1, AC-11.2, AC-11.3, AC-11.5; design D15, § Testing Strategy "End-to-end (AC-11)" and § Correctness
 Properties).
 
-``test/e2e/pytest.ini`` collects this module; the default collection never does (D15). It is self-contained: the two
+``test/e2e_installer/pytest.ini`` collects this module; the default collection never does (D15), and neither does
+the e2e group of ``scripts/run_checks.py``, which collects ``test/e2e/`` (DL-011). It is self-contained: the two
 helper modules it reuses are loaded by path at import, as ``test/test_framework_install_layout.py`` loads its
 fixtures. ``UpdateProject`` of ``src/payload/test/test_framework_update_check_e2e.py`` gives every fixture git call its
 options and its runner (``UpdateProject.identity``, ``UpdateProject.git``), and that module's ``run_bounded`` runs every
@@ -77,8 +78,8 @@ Rows:
 
 Every test fails on an assertion while the engine's entry script is not written; the first assertion of each names it.
 
-Run: ``python scripts/run_checks.py --group e2e`` (CI's ``e2e`` job, on Ubuntu and Windows), or
-``python scripts/run_tests.py test/e2e -o addopts=``. Needs git on PATH; no network.
+Run: ``python scripts/run_tests.py test/e2e_installer -o addopts=`` (CI's ``installer-e2e`` job, on Ubuntu and
+Windows). Needs git on PATH; no network.
 """
 
 from __future__ import annotations

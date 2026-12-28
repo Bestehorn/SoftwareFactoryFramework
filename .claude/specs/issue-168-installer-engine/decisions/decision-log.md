@@ -89,3 +89,12 @@
 **Evidence:** design.md D10; src/payload/test/test_framework_installer_commands.py module docstring; lock.py `read_lock` docstring.
 **Supersedes:** none
 **Artifacts touched:** decisions/decision-log.md, src/payload/scripts/framework_installer/cli.py, src/payload/scripts/framework_installer/commands.py
+
+## DL-011 — 2026-12-28T18:52:46Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Move the installer's end-to-end check to its own suite `test/e2e_installer/` (own `pytest.ini`) and run it in a CI job `installer-e2e` with `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`, amending D15, AC-11.1, AC-11.4 and F.1 to F.3 by path and name only.
+**Driver:** the rebase onto origin/main brought issue #99's `test/e2e/` (the deployed runner's check, which needs AWS access CI does not hold); `test/test_e2e_layout.py::test_the_e2e_group_collects_one_test_per_entry` failed with the installer module beside it, and `--group e2e` in CI would have run the AWS check.
+**Alternatives considered:** keep `test/e2e/` and widen `test_e2e_layout.py`'s expectation (the CI job would still run the AWS check); filter the group with `-k` in CI (two suites behind one name).
+**Evidence:** test/test_e2e_layout.py::test_the_e2e_group_collects_one_test_per_entry; test/e2e/e2e_runner_deployed.py module docstring; scripts/run_checks.py e2e_argv; the merge report in .claude/agent-state/code-merge-reviewer/decision-log.md (DL-010, DL-011).
+**Supersedes:** none
+**Artifacts touched:** test/e2e_installer/e2e_installer.py, test/e2e_installer/pytest.ini, .github/workflows/ci.yml, test/test_framework_install_ci_job.py, test/test_forge_suite_layout.py, docs/forLLMConsumption.md, design.md, requirements.md, tasks.md

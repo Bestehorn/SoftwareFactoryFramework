@@ -246,7 +246,8 @@ can branch on the status without parsing text.
 **User story:** As a maintainer, I want CI to install and update real temporary projects on Ubuntu and Windows, so that
 the engine is proven through its command line on both platforms without a person.
 
-- AC-11.1 A script under `test/e2e/` SHALL create, inside a temporary directory, these repositories:
+- AC-11.1 A script under `test/e2e_installer/` (path amended by DL-011) SHALL create, inside a temporary directory,
+  these repositories:
   - a local bare framework repository whose `main` carries an older and a newer release tag;
   - a Claude-only, a Kiro-only and a dual temporary project, each with an `origin` remote that any contact would
     fail on.
@@ -263,8 +264,9 @@ the engine is proven through its command line on both platforms without a person
   - a Kiro-only install: no path is written under `.claude/` (AC-1.2);
   - a refused tag (AC-4.1 to AC-4.3);
   - `apply` outside a clean update worktree (AC-5.3).
-- AC-11.4 A job of `.github/workflows/ci.yml` SHALL run the script through `python scripts/run_checks.py --group e2e`
-  on an Ubuntu runner and on a Windows runner for every pull request. A failure of that job SHALL fail the pipeline.
+- AC-11.4 A job of `.github/workflows/ci.yml` SHALL run the script through
+  `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` (amended by DL-011) on an Ubuntu runner and
+  on a Windows runner for every pull request. A failure of that job SHALL fail the pipeline.
 - AC-11.5 The script SHALL need no human step, no credential and no network. It SHALL create every repository and
   project inside its temporary directory, and SHALL leave this repository's `.claude/`, `.kiro/` and `config/`
   unchanged.

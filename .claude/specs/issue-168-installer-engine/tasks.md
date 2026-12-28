@@ -220,24 +220,26 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 ## Final
 
 - [x] F.1 TEST: `test/test_framework_install_ci_job.py::test_e2e_job_and_report` asserts, through
-  `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of` and `run_commands`, the `e2e` job's matrix
-  `os: [ubuntu-latest, windows-latest]`, its `fail-fast: false`, its one command
-  `python scripts/run_checks.py --group e2e` and the report's `e2e` guard; the expected `needs` of
-  `test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job` gains `e2e`. — Files:
+  `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of` and `run_commands`, the `installer-e2e` job's
+  matrix `os: [ubuntu-latest, windows-latest]`, its `fail-fast: false`, its one command
+  `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` and the report's `installer-e2e` guard; the
+  expected `needs` of `test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job` gains `installer-e2e`
+  (job name, command and paths of F.1 to F.3 amended by DL-011). — Files:
   test/test_framework_install_ci_job.py, test/test_forge_suite_layout.py — Validates: AC-11.4
-- [x] F.2 E2E: `test/e2e/e2e_installer.py` per § Testing Strategy "End-to-end (AC-11)": the framework fixture
+- [x] F.2 E2E: `test/e2e_installer/e2e_installer.py` per § Testing Strategy "End-to-end (AC-11)": the framework fixture
   (`v2000.01.01` to `v2000.01.04`, committed and tagged with `UpdateProject.identity`'s options, pushed into a
   temporary bare `framework.git`), the Claude-only, Kiro-only and dual projects, `install` from the checkout's
   `src/payload/scripts/framework_install.py` and every later step from the project's installed
   `scripts/framework_install.py`, the checksum oracle and the repository check, in `test_fixture_repositories`,
   `test_install_and_update`, `test_install`, `test_checksums_match_release`, `test_edited_file`, `test_kiro_only`,
-  `test_refusals` and `test_repositories_in_tmp_checkout_unchanged`. The `e2e` job of `.github/workflows/ci.yml`
-  (task F.3) runs it through `python scripts/run_checks.py --group e2e` on `ubuntu-latest` and `windows-latest` for
-  every pull request. — Files: test/e2e/e2e_installer.py — Validates: AC-2.3, AC-3.5, AC-11.1, AC-11.2, AC-11.3,
+  `test_refusals` and `test_repositories_in_tmp_checkout_unchanged`. The `installer-e2e` job of
+  `.github/workflows/ci.yml` (task F.3) runs it through `python scripts/run_tests.py --workers 1 test/e2e_installer -o
+  addopts=` on `ubuntu-latest` and `windows-latest` for every pull request. — Files:
+  test/e2e_installer/e2e_installer.py — Validates: AC-2.3, AC-3.5, AC-11.1, AC-11.2, AC-11.3,
   AC-11.5
-- [x] F.3 IMPL: (for F.1) the `e2e` job of `.github/workflows/ci.yml` per § Testing Strategy "The CI job"
+- [x] F.3 IMPL: (for F.1) the `installer-e2e` job of `.github/workflows/ci.yml` per § Testing Strategy "The CI job"
   (`strategy.fail-fast: false`, the matrix, `actions/checkout@v4` with `persist-credentials: false`,
   `actions/setup-python@v5` with Python 3.10, `pip install -e ".[dev]"`, one check command), the report's `needs` and
-  its two verdict lines before `cat verdict.txt`, and the header comment; `test/e2e/pytest.ini`, a `[pytest]` section
-  holding `python_files = e2e_*.py`, as `test/forge/pytest.ini`, with no `conftest.py` beside it (D15). — Files:
-  .github/workflows/ci.yml, test/e2e/pytest.ini — Validates: AC-11.4
+  its two verdict lines before `cat verdict.txt`, and the header comment; `test/e2e_installer/pytest.ini`, a
+  `[pytest]` section holding `python_files = e2e_*.py`, as `test/forge/pytest.ini`, with no `conftest.py` beside it
+  (D15). — Files: .github/workflows/ci.yml, test/e2e_installer/pytest.ini — Validates: AC-11.4

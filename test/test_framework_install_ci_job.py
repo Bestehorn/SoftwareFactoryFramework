@@ -1,15 +1,16 @@
 """The installer's end-to-end CI job and the report's verdict on it, read from the repository (issue #168, design.md
 D15, § Testing Strategy "The CI job"; AC-11.4).
 
-``.github/workflows/ci.yml`` runs ``test/e2e/`` in a job ``e2e`` of its own, on an Ubuntu and a Windows runner for
-every pull request, and its ``report`` job fails the pipeline unless that job succeeded. These tests read the workflow
-with no network and no credential, through L, ``test/test_forge_suite_layout.py``, loaded by path from inside the test
-body (``_layout``) and registered in ``sys.modules`` under its own key before it runs, as
-``test/test_forge_gitlab_layout.py`` does, so this file collects whatever L holds. L's ``read_workflow``,
-``job_named``, ``steps_of``, ``needs_of``, ``run_commands`` and ``condition_of`` read the ``e2e`` job's matrix
-``os: [ubuntu-latest, windows-latest]``, its ``fail-fast: false``, its ``runs-on``, its checkout and Python steps and
-its one check command ``python scripts/run_checks.py --group e2e``; and the ``report`` job's ``needs`` and the two
-lines its verdict script gains before ``cat verdict.txt``.
+``.github/workflows/ci.yml`` runs ``test/e2e_installer/`` in a job ``installer-e2e`` of its own (DL-011), on an
+Ubuntu and a Windows runner for every pull request, and its ``report`` job fails the pipeline unless that job
+succeeded. These tests read the workflow with no network and no credential, through L,
+``test/test_forge_suite_layout.py``, loaded by path from inside the test body (``_layout``) and registered in
+``sys.modules`` under its own key before it runs, as ``test/test_forge_gitlab_layout.py`` does, so this file collects
+whatever L holds. L's ``read_workflow``, ``job_named``, ``steps_of``, ``needs_of``, ``run_commands`` and
+``condition_of`` read the ``installer-e2e`` job's matrix ``os: [ubuntu-latest, windows-latest]``, its ``fail-fast:
+false``, its ``runs-on``, its checkout and Python steps and its one check command ``python scripts/run_tests.py
+--workers 1 test/e2e_installer -o addopts=``; and the ``report`` job's ``needs`` and the two lines its verdict script
+gains before ``cat verdict.txt``.
 
 Run: ``python scripts/run_tests.py test/test_framework_install_ci_job.py``.
 """
@@ -45,9 +46,9 @@ SETUP_PYTHON_ACTION = "actions/setup-python@"
 SETUP_PYTHON_STEP = "actions/setup-python@v5"
 PYTHON_VERSION = "3.10"
 DEV_INSTALL_COMMAND = 'pip install -e ".[dev]"'
-E2E_COMMAND = "python scripts/run_checks.py --group e2e"
+E2E_COMMAND = "python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts="
 
-E2E_RESULT_EXPRESSION = r"\$\{\{\s*needs\.e2e\.result\s*\}\}"
+E2E_RESULT_EXPRESSION = r"\$\{\{\s*needs\.installer-e2e\.result\s*\}\}"
 E2E_RESULT = r"\"?" + E2E_RESULT_EXPRESSION + r"\"?"
 SUCCESS = r"\"?success\"?"
 FAILING_STATUS = r"status=[1-9][0-9]*"
@@ -66,9 +67,9 @@ E2E_GUARDS = (
         pattern=r"^\[\[?\s*" + E2E_RESULT + r"\s*==?\s*" + SUCCESS + r"\s*\]\]?\s*\|\|\s*" + FAILING_STATUS + r"$"
     ),
 )
-# `echo "e2e job: ${{ needs.e2e.result }}" | tee -a verdict.txt`.
+# `echo "installer-e2e job: ${{ needs.installer-e2e.result }}" | tee -a verdict.txt`.
 E2E_RECORD = re.compile(
-    pattern=r"^echo\s+\"e2e job:\s*" + E2E_RESULT_EXPRESSION + r"\"\s*\|\s*tee\s+-a\s+verdict\.txt$"
+    pattern=r"^echo\s+\"installer-e2e job:\s*" + E2E_RESULT_EXPRESSION + r"\"\s*\|\s*tee\s+-a\s+verdict\.txt$"
 )
 # `cat verdict.txt >> "$GITHUB_STEP_SUMMARY"`, which publishes the verdict.
 VERDICT_PUBLICATION = re.compile(pattern=r"^cat\s+verdict\.txt(?:\s|$)")

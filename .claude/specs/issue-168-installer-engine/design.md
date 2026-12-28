@@ -8,8 +8,9 @@ The engine is a standard-library command, `src/payload/scripts/framework_install
 directory. It takes the release's file set from a layout file that the release itself ships, and records the
 installation in `config/framework-lock.json` with `config/framework-lock.sha256`. Project CI runs `verify --offline`
 as the `framework-verify` check of the `lint` group of `scripts/run_checks.py`. `prompts/update.txt` and both
-orchestrators' `## UPDATE` call `plan` and `apply` for a project with a lock. `test/e2e/e2e_installer.py` runs install
-and update through the command line in a new `e2e` job of `.github/workflows/ci.yml`, on Ubuntu and on Windows.
+orchestrators' `## UPDATE` call `plan` and `apply` for a project with a lock. `test/e2e_installer/e2e_installer.py` runs
+install and update through the command line in a new `installer-e2e` job of `.github/workflows/ci.yml`, on Ubuntu
+and on Windows (paths and job name amended by DL-011).
 
 ## Design
 
@@ -191,10 +192,12 @@ and update through the command line in a new `e2e` job of `.github/workflows/ci.
   The pinned phrases must stay true: step 5 keeps the `STEP_5_CLAUSE` sentence; step 7 still opens with
   `7. Write the marker` and names no `set update.source_url`; `## UPDATE` keeps `PIN`, `UPDATE_PROMPT_OF_TAG`,
   `ITEM_6_OPENING` and `PUSH_TO_BRANCH` before `FAIL_COMMAND`.
-- **D15 — End-to-end check.** `test/e2e/e2e_installer.py` sits beside a `test/e2e/pytest.ini` that holds
-  `python_files = e2e_*.py`, on the precedent of `test/forge/pytest.ini`. The default `tests` collection
-  (`pyproject.toml` `testpaths`) therefore never runs it. There is no `conftest.py` in `test/e2e/`.
-  `python scripts/run_checks.py --group e2e` runs it through the installed `e2e_argv`. The job is described under
+- **D15 — End-to-end check** (amended by DL-011). `test/e2e_installer/e2e_installer.py` sits beside a
+  `test/e2e_installer/pytest.ini` that holds `python_files = e2e_*.py`, on the precedent of `test/forge/pytest.ini`.
+  The default `tests` collection (`pyproject.toml` `testpaths`) therefore never runs it, and neither does the `e2e`
+  group of `scripts/run_checks.py`, which collects `test/e2e/`: that directory holds issue #99's check of the
+  deployed runner, which needs AWS access CI does not hold. There is no `conftest.py` in `test/e2e_installer/`.
+  `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` runs it. The job is described under
   Testing Strategy.
 
 ### Components
@@ -367,7 +370,7 @@ The verbs:
 - **Hypothesis.** Hypothesis is a dev dependency, and these modules are not shipped. It is used only where a
   criterion quantifies over an input domain: AC-2.2, AC-3.1's parser, AC-3.5's digest, AC-4.1, AC-4.5, AC-4.6,
   AC-5.3's branch rule, AC-6.1, AC-6.3, the D6 rewrite and the path rule.
-- **End-to-end (AC-11).** `test/e2e/e2e_installer.py`.
+- **End-to-end (AC-11).** `test/e2e_installer/e2e_installer.py`.
   - **Framework fixture.** It copies the tracked files of `clients/`, `src/`, `templates/` and `prompts/` from this
     checkout into a temporary work repository, reading CRLF as LF. It commits and tags with the options of
     `UpdateProject.identity` in `test_framework_update_check_e2e.py` (hooks off, a fixed user, no signing,
@@ -394,22 +397,22 @@ The verbs:
     each project tree right after `install`, before AC-11.3's edit. On Windows the `hashlib` oracles alone apply.
   - **Repository check.** `git status --porcelain -- .claude .kiro config` of this checkout must be the same before
     and after (AC-11.5).
-- **The CI job.** `.github/workflows/ci.yml` gains a job `e2e`:
+- **The CI job.** `.github/workflows/ci.yml` gains a job `installer-e2e` (named by DL-011):
   - `strategy.fail-fast: false`, with matrix `os: [ubuntu-latest, windows-latest]`, `runs-on: ${{ matrix.os }}`;
   - `actions/checkout@v4` with `persist-credentials: false`, then `actions/setup-python@v5` with Python 3.10 and
     `pip install -e ".[dev]"`;
-  - ONE check command, `python scripts/run_checks.py --group e2e`.
+  - ONE check command, `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=`.
 
   `report` changes in two places:
-  - its `needs` becomes `[verify, forge, forge-gitlab, e2e]`;
-  - its verdict script gains `echo "e2e job: ${{ needs.e2e.result }}" | tee -a verdict.txt` and
-    `if [ "${{ needs.e2e.result }}" != "success" ]; then status=1; fi` before `cat verdict.txt`.
+  - its `needs` becomes `[verify, forge, forge-gitlab, installer-e2e]`;
+  - its verdict script gains `echo "installer-e2e job: ${{ needs.installer-e2e.result }}" | tee -a verdict.txt` and
+    `if [ "${{ needs.installer-e2e.result }}" != "success" ]; then status=1; fi` before `cat verdict.txt`.
 
   The header comment names the job. `test/test_forge_suite_layout.py` `test_the_report_judges_the_forge_job`
-  compares `needs` for equality, so its expected list gains `e2e`. Its forge guard still holds, because the new line
-  opens with `if`. `test/test_framework_install_ci_job.py` asserts the job's matrix, its `fail-fast`, its one command
-  and the report's guard, through `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of` and
-  `run_commands`, as `test_forge_gitlab_layout.py` does.
+  compares `needs` for equality, so its expected list gains `installer-e2e`. Its forge guard still holds, because the
+  new line opens with `if`. `test/test_framework_install_ci_job.py` asserts the job's matrix, its `fail-fast`, its
+  one command and the report's guard, through `test_forge_suite_layout`'s `read_workflow`, `job_named`, `needs_of`
+  and `run_commands`, as `test_forge_gitlab_layout.py` does.
 - **Regression.** `test/test_toolchain_manifest.py`, `test/test_toolchain_integrity.py`,
   `test/test_gate_toolchain_paths.py` and UB-1's modules run unchanged in CI.
 
@@ -522,7 +525,7 @@ The verbs:
     `apply`, after which `verify --offline` lists it as `left to merge` and exits 0;
   - the Kiro-only project has no `.claude/`;
   - the refused tags and the dirty or wrong-branch `apply` exit 22.
-- **AC-11.4** — Example: `test/test_framework_install_ci_job.py` reads the `e2e` job and the report guard.
+- **AC-11.4** — Example: `test/test_framework_install_ci_job.py` reads the `installer-e2e` job and the report guard.
 - **AC-11.5** — End-to-end: every repository and project lies under `tmp_path`, the source is a file URL, `origin`
   is unreachable, no credential file is created, and this checkout's `.claude`/`.kiro`/`config` status is unchanged.
 - **UB-1** — Regression: the listed modules run unchanged in CI. The change edits neither
@@ -654,7 +657,7 @@ The verbs:
 | AC-10.1 | cli | `…commands.py::test_exit_statuses_per_verb` |
 | AC-10.2 | cli | `…commands.py::test_verify_statuses_distinct` |
 | AC-10.3 | commands | `…commands.py::test_refusals_change_nothing` |
-| AC-11.1 | e2e | `test/e2e/e2e_installer.py::test_fixture_repositories` |
+| AC-11.1 | e2e | `test/e2e_installer/e2e_installer.py::test_fixture_repositories` |
 | AC-11.2 | e2e | `e2e_installer.py::test_install_and_update` |
 | AC-11.3 | e2e | `e2e_installer.py::test_edited_file`, `::test_kiro_only`, `::test_refusals` |
 | AC-11.4 | ci.yml | `test/test_framework_install_ci_job.py::test_e2e_job_and_report` |
