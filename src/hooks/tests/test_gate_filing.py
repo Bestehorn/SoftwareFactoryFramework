@@ -10,7 +10,8 @@ and pflag keep it), and only the first create call's own words when a later chai
 `gh` or `glab` call (#188): a double-quoted `"create-issue"` there is still the create call, while a create word in a
 search phrase, a comment body, a commit message or `call issues/create-issue-artifact` creates no issue. Provenance
 is read from the create call's own body only, a relative body file in the directory a preceding `cd` names, and a
-`bash -c` string is judged as a command; the launcher spawn at the end is the end-to-end check.
+`bash -c` string or a `$(...)` substitution is judged as a command; the launcher spawn at the end is the end-to-end
+check.
 `Origin: framework-release`, the update issue's own value (#93 design D1), is allowed in the body the update steps
 render, written here as text because this suite is installed where `src/payload/` does not exist; every other
 provenance decision stays as it was. The hold issue's body (#95 design D7) is allowed the same way, also as text.
@@ -52,6 +53,8 @@ SPACED_DIR = "Code Workspace"
 CD_DIR = "issue-wt"
 REL_GOOD = "rel-good.md"
 REL_BAD = "rel-bad.md"
+#: A directory literally named `$WT`, holding `rel-bad.md`: the shell expands `cd "$WT"`, so the gate never reads it.
+EXPANDING_DIR = "$WT"
 
 PROVENANCE_COMPLETE = (
     "A body that carries every required provenance line.\n"
@@ -85,6 +88,13 @@ PROVENANCE_ONE_LINE = "Origin: human-request Subject: process Filing-rationale: 
 APOSTROPHE_COMMENT = "  # don't"
 #: An unclosed double quote: the command cannot be split into words, so the raw-text judgement decides.
 UNCLOSED_QUOTE = ' --label "wip'
+#: A commit message passed through a heredoc inside a substitution, holding a create word and one apostrophe.
+HEREDOC_COMMIT = "git commit -m \"$(cat <<'EOF'\nTeach the gate's create-issue judgement\nEOF\n)\""
+#: A provenance-free `gh` create call: it reaches no wrapper, so only the program position finds it.
+GH_PLAIN = "gh issue create -t t -b plain"
+#: The outcomes of a command the lexer cannot split, besides a refusal (`BLOCK_MARKER`) and the two notes.
+SILENT = "allowed without a note"
+VERIFIED = "allowed after reading the provenance"
 
 
 def decide(command: str, tmp_path: Path) -> hooklib.Decision:
@@ -103,8 +113,9 @@ def _write(path: Path, text: str) -> None:
 @pytest.fixture
 def project(tmp_path: Path) -> Path:
     """The project directory (`tmp_path`, the gate's process cwd) holding every readable body file, relative
-    names at its top and quoted absolute names inside a subdirectory whose name carries a space, and the `cd`
-    directory holding `rel-good.md` and `rel-bad.md` alone. `missing.md` is deliberately never written."""
+    names at its top and quoted absolute names inside a subdirectory whose name carries a space, the `cd`
+    directory holding `rel-good.md` and `rel-bad.md` alone, and a directory named `$WT` holding `rel-bad.md`.
+    `missing.md` is deliberately never written."""
     spaced = tmp_path / SPACED_DIR
     spaced.mkdir()
     for directory in (tmp_path, spaced):
@@ -117,6 +128,9 @@ def project(tmp_path: Path) -> Path:
     cd_dir.mkdir()
     _write(cd_dir / REL_GOOD, PROVENANCE_COMPLETE)
     _write(cd_dir / REL_BAD, PROVENANCE_FREE)
+    expanding = tmp_path / EXPANDING_DIR
+    expanding.mkdir()
+    _write(expanding / REL_BAD, PROVENANCE_FREE)
     return tmp_path
 
 
@@ -211,6 +225,13 @@ ALLOW_TEMPLATES = (
     # #188 UB-3: a command string is judged as the command it is, to a nesting depth of 3
     ("bash-c-string-with-a-provenance-complete-body-file", "bash -c '" + PLAIN_CREATE + " --body-file " + GOOD + "'"),
     ("eval-nested-three-deep-provenance-complete", "eval eval eval " + PLAIN_CREATE + " --body-file " + GOOD),
+    # #188 rework 1: a `#` inside a word starts no comment, a continuation inside a word joins it, `$'...'` decodes
+    ("hash-inside-a-word-starts-no-comment", CREATE + " --label a#b --body-file " + GOOD),
+    ("continuation-inside-the-flag-word", CREATE + " --body-fi\\\nle " + GOOD),
+    (
+        "ansi-c-quoted-inline-provenance",
+        "gh issue create -t t -b $'Origin: human-request\\nSubject: process\\nFiling-rationale: HUMAN-REQUEST — test'",
+    ),
 )
 
 
@@ -238,6 +259,10 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         'git commit -m "Teach create-issue to read a body file"',
         "python scripts/memory_compile.py search create-issue",
         "bash -c 'echo gh issue create'",
+        # #188 rework 1: a heredoc inside a substitution ends at its delimiter, its apostrophe no quote
+        HEREDOC_COMMIT,
+        "eval eval eval echo create-issue",
+        'git commit -m "scripts/github_wrapper.py create-issue reads a body file"',
     ],
     ids=[
         "non-create-wrapper-call",
@@ -254,6 +279,9 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         "commit-message-naming-create-issue",
         "ledger-search-for-create-issue",
         "shell-string-echoing-issue-create",
+        "commit-message-from-a-heredoc-in-a-substitution",
+        "three-evals-deep-echoing-create-issue",
+        "commit-message-naming-the-wrapper-and-create-issue",
     ],
 )
 def test_a_command_that_creates_nothing_is_allowed_without_a_note(project: Path, command: str) -> None:
@@ -295,8 +323,11 @@ def test_an_unquoted_missing_file_fails_open(project: Path) -> None:
         CREATE + ' --body "$(cat notes.md)"',
         CREATE + ' --body "$BODY"',
         CREATE + " --body \"$(cat <<'EOF'\nplain\nEOF\n)\"",
+        CREATE + ' --body "${BODY}"',
+        CREATE + " --body $BODY",
+        CREATE + " --body `cat notes.md`",
     ],
-    ids=["command-substitution", "variable", "heredoc"],
+    ids=["command-substitution", "variable", "heredoc", "braced-variable", "unquoted-variable", "unquoted-backtick"],
 )
 def test_an_indirectly_assembled_body_fails_open_with_the_indirect_note(project: Path, command: str) -> None:
     decision = decide(command, project)
@@ -311,17 +342,22 @@ def test_an_indirectly_assembled_body_fails_open_with_the_indirect_note(project:
         'python scripts/github_wrapper.py create-issue --title "unterminated --body-file',
         CREATE + " --body-file <(python render.py)",
         'cd "$WT" && ' + CREATE + " --body-file " + GOOD,
+        'cd "$WT" && ' + CREATE + " --body-file " + REL_BAD,
+        'cd "$WT" && cd ' + CD_DIR + " && " + CREATE + " --body-file " + REL_BAD,
     ],
     ids=[
         "unclosed-double-quote-around-the-value",
         "standalone-flag-at-the-end-of-an-unclosed-quote",
         "process-substitution-is-read-as-a-file-name",
         "relative-body-file-after-a-cd-whose-directory-expands",
+        "an-expanding-cd-is-not-followed-into-a-directory-of-that-name",
+        "a-relative-cd-after-an-expanding-one-stays-unknown",
     ],
 )
 def test_a_body_file_value_this_gate_cannot_resolve_fails_open(project: Path, template: str) -> None:
     """an unsplittable command's quoted or absent value, a value that names no file, or a relative value after a
-    `cd` whose directory expands (#188 AC-3) is the not-readable note"""
+    `cd` whose directory expands (#188 AC-3) — even where a directory literally named `$WT` holds that file, and
+    after a relative `cd` from there — is the not-readable note"""
     decision = decide(render(template, project), project)
     assert decision.exit_code == ALLOW, decision.stderr
     assert NOT_READABLE_MARKER in decision.stderr
@@ -438,6 +474,39 @@ BLOCK_TEMPLATES = (
     ("assignment-and-env-prefix", "PYTHONUTF8=1 env " + PLAIN_CREATE + " --body-file " + BAD),
     ("windows-separator-in-the-script-path", "python scripts\\github_wrapper.py create-issue --body-file " + BAD),
     ("gitlab-wrapper-issue-create", GITLAB_WRAPPER + ' issue create --title t --description "plain text"'),
+    # #188 rework 1: a create call inside a substitution is a command the shell runs, judged as one
+    ("inside-a-command-substitution", "N=$(" + PLAIN_CREATE + " --body-file " + BAD + ")"),
+    ("inside-a-backtick-substitution", "N=`" + GH_PLAIN + "`"),
+    ("inside-a-substitution-in-double-quotes", 'echo "$(' + PLAIN_CREATE + " --body-file " + BAD + ')"'),
+    ("inside-a-process-substitution", "cat <(" + PLAIN_CREATE + " --body-file " + BAD + ")"),
+    ("inside-a-substitution-after-a-cd", "cd " + CD_DIR + " && N=$(" + PLAIN_CREATE + " --body-file " + REL_BAD + ")"),
+    ("after-a-heredoc-commit-message-in-a-substitution", HEREDOC_COMMIT + " && " + CREATE + " --body-file " + BAD),
+    (
+        "quotes-backticks-and-parentheses-inside-a-substitution",
+        CREATE + ' --title "$(echo \')\' "(" `echo x`)" --body-file ' + BAD,
+    ),
+    # an escaped quote keeps the double-quoted title open: the flag inside it is text
+    (
+        "escaped-quote-keeps-the-title-open",
+        CREATE + " --body-file " + BAD + ' --title "a \\" --body-file ' + GOOD + ' \\""',
+    ),
+    # `gh`/`glab` at the program position, after assignments, reserved words and prefix commands with their options
+    ("gh-inside-an-eval", "eval " + GH_PLAIN),
+    ("gh-after-an-assignment", "GH_REPO=o/r " + GH_PLAIN),
+    ("gh-inside-an-if", "if " + GH_PLAIN + "; then :; fi"),
+    ("gh-behind-env", "env " + GH_PLAIN),
+    ("gh-behind-env-with-an-option-value", "env -u X " + GH_PLAIN),
+    ("gh-behind-nohup-time-and-command", "nohup time -p command " + GH_PLAIN),
+    ("glab-behind-exec-with-a-name", "exec -a x glab issue create -t t -d plain"),
+    # past the depth limit the raw-text judgement decides, whatever the innermost command is
+    ("past-the-depth-limit-whatever-the-innermost-command", "eval eval eval eval echo create-issue"),
+    # a quoted wrapper path holding a space after the interpreter: this checkout's own shape
+    (
+        "spaced-wrapper-path-after-the-interpreter",
+        'python "/opt/Code Workspace/scripts/github_wrapper.py" create-issue --title t --body-file ' + BAD,
+    ),
+    # the comment rule: a `$` and an apostrophe in a trailing comment are neither indirection nor quote
+    ("comment-holding-a-variable-after-a-provenance-free-file", CREATE + " --body-file " + BAD + "  # it's $HOME"),
 )
 
 
@@ -445,6 +514,60 @@ BLOCK_TEMPLATES = (
 def test_a_readable_provenance_free_body_is_blocked(project: Path, template: str) -> None:
     command = render(template, project)
     assert_block(decide(command, project), command)
+
+
+@pytest.mark.parametrize(
+    "template, outcome",
+    [
+        ('echo "create-issue', SILENT),
+        ('ls "unclosed', SILENT),
+        (CREATE + " " + INLINE_PROVENANCE + UNCLOSED_QUOTE, VERIFIED),
+        (CREATE + " --body-file " + GOOD + UNCLOSED_QUOTE, VERIFIED),
+        (CREATE + " --body-file " + MISSING + " " + INLINE_PROVENANCE + UNCLOSED_QUOTE, VERIFIED),
+        (CREATE + " --body-file " + MISSING + UNCLOSED_QUOTE, NOT_READABLE_MARKER),
+        (CREATE + ' --body "$(cat notes.md)"' + UNCLOSED_QUOTE, INDIRECT_MARKER),
+        (CREATE + " --body-file " + BAD + " --label 'wip", BLOCK_MARKER),
+        (CREATE + " --body-file " + BAD + " --label $'wip", BLOCK_MARKER),
+        (CREATE + " --body-file " + BAD + " >", BLOCK_MARKER),
+        (CREATE + " --body-file " + BAD + " <<EOF", INDIRECT_MARKER),
+        (CREATE + " --body-file " + BAD + " <<EOF\nno delimiter line", INDIRECT_MARKER),
+        # `render` formats every template, so the brace is doubled here
+        (CREATE + " --body-file " + BAD + " --label ${{wip", INDIRECT_MARKER),
+        (CREATE + " --body-file " + BAD + " --label `wip", INDIRECT_MARKER),
+        (CREATE + " --body-file " + BAD + " --label $(wip", INDIRECT_MARKER),
+    ],
+    ids=[
+        "text-tool-first",
+        "no-create-word",
+        "inline-provenance",
+        "readable-provenance-complete-file",
+        "unreadable-file-and-inline-provenance",
+        "unreadable-file",
+        "inline-substitution",
+        "unclosed-single-quote",
+        "unclosed-ansi-c-quote",
+        "redirection-without-a-target",
+        "heredoc-without-a-body",
+        "heredoc-without-a-delimiter-line",
+        "unclosed-braced-parameter",
+        "unclosed-backtick",
+        "unclosed-substitution",
+    ],
+)
+def test_an_unsplittable_command_keeps_the_raw_text_judgement(project: Path, template: str, outcome: str) -> None:
+    """#188 UB-4: each way a command cannot be split, and each outcome of the raw-text judgement it then gets"""
+    command = render(template, project)
+    decision = decide(command, project)
+    if outcome == BLOCK_MARKER:
+        assert_block(decision, command)
+    elif outcome == VERIFIED:
+        assert_verified_allow(decision, command)
+    elif outcome == SILENT:
+        assert decision.exit_code == ALLOW, decision.stderr
+        assert decision.stderr == ""
+    else:
+        assert decision.exit_code == ALLOW, decision.stderr
+        assert outcome in decision.stderr, decision.stderr
 
 
 def test_a_spawned_origin_without_spawned_from_is_blocked_naming_the_line(project: Path) -> None:

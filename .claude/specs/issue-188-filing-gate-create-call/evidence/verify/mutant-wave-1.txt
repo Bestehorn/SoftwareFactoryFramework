@@ -1,0 +1,900 @@
+===== M0-wave-reverted: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M0-wave-reverted applied: gate_filing.py = origin/main
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+...................FF.F.....................FFF..F.F.F..FF.............. [ 54%]
+.......F.FFFF..F.F..FF...F..............................F...F            [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 'is not readable from here' not in 'issue-filin...ipline.md.\n'
+      
+      'is not readable from here' is contained here:
+        -good.md' is not readable from here; provenance not verified. Allowing.
+      ?           +++++++++++++++++++++++++
+          The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:138: AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 'is not readable from here' not in 'issue-filin...ipline.md.\n'
+      
+      'is not readable from here' is contained here:
+        -good.md' is not readable from here; provenance not verified. Allowing.
+      ?           +++++++++++++++++++++++++
+          The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:138: AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: wrongly refused: "bash -c 'python scripts/github_wrapper.py create-issue --title t --body-file good.md'"
+      BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:137: AssertionError: wrongly refused: "bash -c 'python scripts/github_wrapper.py create-issue --title t --body-file good.md'"
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: assert 'is not readable from here' in ''
+     +  where '' = Decision(exit_code=0, stdout='', stderr='').stderr
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:327: AssertionError: assert 'is not readable from here' in ''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:261: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'echo x && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'echo x && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'printf \'x\' > bad.md && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'printf \'x\' > bad.md && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "Origin: human-request Subject: process Filing-rationale: HUMAN-REQUEST � test" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "Origin: human-request Subject: process Filing-rationale: HUMAN-REQUEST � test" --body-file bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md && python scripts/github_wrapper.py comment-issue 5 --body "Origin: human-request\nSubject: process\nFiling-rationale: HUMAN-REQUEST � test"'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md && python scripts/github_wrapper.py comment-issue 5 --body "Origin: human-request\nSubject: process\nFiling-rationale: HUMAN-REQUEST � test"'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file good.md && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file good.md && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cd issue-wt && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+      issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; proven... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cd issue-wt && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cd "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-676/popen-gw1/test_a_readable_provenance_fre15/issue-wt" && source venv/Scripts/activate && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+      issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; proven... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cd "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-676/popen-gw1/test_a_readable_provenance_fre15/issue-wt" && source venv/Scripts/activate && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "fix the `x` call" --body-file bad.md'
+      issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+        heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+        required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "fix the `x` call" --body-file bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body \'plain `x` text\''
+      issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+        heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+        required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body \'plain `x` text\''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cat > notes.md <<\'EOF\'\nsome notes, don\'t\nEOF\npython scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cat > notes.md <<\'EOF\'\nsome notes, don\'t\nEOF\npython scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: assert (True, 'a.md') == (False, '')
+      
+      At index 0 diff: [0m[94mTrue[39;49;00m[90m[39;49;00m != [0m[94mFalse[39;49;00m[90m[39;49;00m
+      Use -v to get more diff
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:513: AssertionError: assert (True, 'a.md') == (False, '')
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').returncode
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:772: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_provenance_complete_body_is_allowed_in_every_spelling[cd-into-the-directory-holding-the-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_provenance_complete_body_is_allowed_in_every_spelling[absolute-cd-then-activate-then-create]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_provenance_complete_body_is_allowed_in_every_spelling[bash-c-string-with-a-provenance-complete-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[wrapper-search-for-the-issue-create-phrase]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[wrapper-search-for-the-create-issue-word]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_body_file_value_this_gate_cannot_resolve_fails_open[relative-body-file-after-a-cd-whose-directory-expands]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[comment-body-naming-create-issue]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[gitlab-comment-body-naming-issue-create]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[commit-message-naming-create-issue]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[ledger-search-for-create-issue]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_command_that_creates_nothing_is_allowed_without_a_note[shell-string-echoing-issue-create]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-an-echo]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-a-printf-writing-the-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[provenance-only-in-the-title]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[provenance-only-in-a-chained-comment]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[second-create-call-provenance-free]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[cd-into-the-directory-holding-a-provenance-free-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[absolute-cd-then-activate-then-create-provenance-free]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[backtick-in-the-title]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[single-quoted-inline-body-with-a-backtick]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-feeding-another-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_bodyfile_argument_reads_the_words_the_shell_passes[no-create-call-reads-nothing]
+FAILED src\hooks\tests\test_gate_filing.py::test_the_installed_gate_judges_the_create_call_through_the_launcher
+======================= 23 failed, 110 passed in 14.19s =======================
+exit=1
+===== M1-cd-resolution-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M1-cd-resolution-off applied: '    argv = _argv(words=command.words)\n    if not argv or argv[0].text != CD_WORD:' -> '    return command.directories\n    argv = _argv(words=command.words)\n    if not argv or argv[0].text != CD_WORD:'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................F.F...................F......................... [ 54%]
+..................FF.........................................            [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 'is not readable from here' not in 'issue-filin...ipline.md.\n'
+      
+      'is not readable from here' is contained here:
+        -good.md' is not readable from here; provenance not verified. Allowing.
+      ?           +++++++++++++++++++++++++
+          The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:138: AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 'is not readable from here' not in 'issue-filin...ipline.md.\n'
+      
+      'is not readable from here' is contained here:
+        -good.md' is not readable from here; provenance not verified. Allowing.
+      ?           +++++++++++++++++++++++++
+          The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:138: AssertionError: issue-filing-gate: --body-file 'rel-good.md' is not readable from here; provenance not verified. Allowing.
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: assert 'is not readable from here' in ''
+     +  where '' = Decision(exit_code=0, stdout='', stderr='').stderr
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:327: AssertionError: assert 'is not readable from here' in ''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cd issue-wt && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+      issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; proven... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cd issue-wt && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cd "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-677/popen-gw1/test_a_readable_provenance_fre20/issue-wt" && source venv/Scripts/activate && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+      issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'rel-bad.md' is not readable from here; proven... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cd "D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-677/popen-gw1/test_a_readable_provenance_fre20/issue-wt" && source venv/Scripts/activate && python scripts/github_wrapper.py create-issue --title "t" --body-file rel-bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_provenance_complete_body_is_allowed_in_every_spelling[cd-into-the-directory-holding-the-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_provenance_complete_body_is_allowed_in_every_spelling[absolute-cd-then-activate-then-create]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_body_file_value_this_gate_cannot_resolve_fails_open[relative-body-file-after-a-cd-whose-directory-expands]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[cd-into-the-directory-holding-a-provenance-free-body-file]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[absolute-cd-then-activate-then-create-provenance-free]
+======================= 5 failed, 128 passed in 17.54s ========================
+exit=1
+===== M2-wrapper-only-at-position-0-or-1: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M2-wrapper-only-at-position-0-or-1 applied: '    for index, word in enumerate(words):\n        if _is_wrapper' -> '    for index, word in enumerate(words[:2]):\n        if _is_wrapper'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+...........................F..FFF.F...............F..........            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'py -3 scripts/github_wrapper.py create-issue --title t --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'py -3 scripts/github_wrapper.py create-issue --title t --body-file bad.md'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python -X utf8 scripts/github_wrapper.py create-issue --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python -X utf8 scripts/github_wrapper.py create-issue --body-file bad.md'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'timeout 60 python scripts/github_wrapper.py create-issue --title t --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'timeout 60 python scripts/github_wrapper.py create-issue --title t --body-file bad.md'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'if python scripts/github_wrapper.py create-issue --title t --body-file bad.md; then echo ok; fi'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'if python scripts/github_wrapper.py create-issue --title t --body-file bad.md; then echo ok; fi'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: '{ python scripts/github_wrapper.py create-issue --title t --body-file bad.md; }'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: '{ python scripts/github_wrapper.py create-issue --title t --body-file bad.md; }'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'PYTHONUTF8=1 env python scripts/github_wrapper.py create-issue --title t --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'PYTHONUTF8=1 env python scripts/github_wrapper.py create-issue --title t --body-file bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[py-launcher-with-a-version]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[interpreter-option-with-a-value]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[behind-timeout]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-an-if]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-brace-group]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[assignment-and-env-prefix]
+======================= 6 failed, 127 passed in 17.16s ========================
+exit=1
+===== M3-only-first-call-judged: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M3-only-first-call-judged applied: 'for call in calls) if decision' -> 'for call in calls[:1]) if decision'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............F...............................................            [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file good.md && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file good.md && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[second-create-call-provenance-free]
+======================= 1 failed, 132 passed in 14.09s ========================
+exit=1
+===== M4-provenance-from-whole-command: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M4-provenance-from-whole-command applied: '    judged = [decision' -> '    if not _missing_lines(text=command):\n        return lib.allow()\n    judged = [decision'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+......F..F...................................................            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "Origin: human-request Subject: process Filing-rationale: HUMAN-REQUEST � test" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "Origin: human-request Subject: process Filing-rationale: HUMAN-REQUEST � test" --body-file bad.md'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md && python scripts/github_wrapper.py comment-issue 5 --body "Origin: human-request\nSubject: process\nFiling-rationale: HUMAN-REQUEST � test"'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md && python scripts/github_wrapper.py comment-issue 5 --body "Origin: human-request\nSubject: process\nFiling-rationale: HUMAN-REQUEST � test"'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[provenance-only-in-the-title]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[provenance-only-in-a-chained-comment]
+======================= 2 failed, 131 passed in 14.22s ========================
+exit=1
+===== M5-indirect-from-whole-command: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M5-indirect-from-whole-command applied: '    if refusal is not None:\n        return refusal' -> '    if refusal is not None:\n        return _indirect(rule=rule) if INDIRECT_RE.search(command) else refusal'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+...................F...F.F...................................            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "fix the `x` call" --body-file bad.md'
+      issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+        heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+        required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "fix the `x` call" --body-file bad.md'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body \'plain `x` text\''
+      issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+        heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+        required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts/github_wrapper.py create-issue --title "t" --body \'plain `x` text\''
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cat > notes.md <<\'EOF\'\nsome notes, don\'t\nEOF\npython scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      issue-filing-gate: the issue body is assembled from a source this hook cannot read (command substitution,
+        heredoc, or a variable); provenance not verified. Allowing. The four provenance lines are still
+        required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='issue-filing-gate: the issue body is assembled from a source this hook cannot...ot verified. Allowing. The four provenance lines are still\n  required by .claude/rules/issue-filing-discipline.md.\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cat > notes.md <<\'EOF\'\nsome notes, don\'t\nEOF\npython scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[backtick-in-the-title]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[single-quoted-inline-body-with-a-backtick]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-feeding-another-command]
+======================= 3 failed, 130 passed in 13.13s ========================
+exit=1
+===== M6-subshell-restore-dropped: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M6-subshell-restore-dropped applied: '        current = saved.pop()' -> '        saved.pop()'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+....................F........................................            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: '(cd issue-wt) && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance not verified. Allowing.
+        The four Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr="issue-filing-gate: --body-file 'bad.md' is not readable from here; provenance... Origin/Subject/Spawned-from/Filing-rationale lines are still required by .claude/rules/issue-filing-discipline.md.\n").exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: '(cd issue-wt) && python scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[cd-inside-a-subshell-moves-nothing]
+======================= 1 failed, 132 passed in 14.84s ========================
+exit=1
+===== M7-command-strings-ignored: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M7-command-strings-ignored applied: '        nested = _command_string(argv=_argv(words=simple.words))' -> '        nested = None'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.......................FFFF..................................            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'powershell -NoProfile -Command "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'powershell -NoProfile -Command "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'bash -c "python scripts/github_wrapper.py create-issue --title t --body \'plain\'"'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'bash -c "python scripts/github_wrapper.py create-issue --title t --body \'plain\'"'
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'sh -lc "python scripts/github_wrapper.py create-issue --title t --body \'plain\'"'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'sh -lc "python scripts/github_wrapper.py create-issue --title t --body \'plain\'"'
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cmd /c "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cmd /c "python scripts/github_wrapper.py create-issue --title t --body-file bad.md"'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-powershell-command]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-bash-c-string]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-an-sh-lc-string]
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[inside-a-cmd-c-string]
+======================= 4 failed, 129 passed in 14.39s ========================
+exit=1
+===== M8-depth-limit-removed: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M8-depth-limit-removed applied: 'MAX_NESTING = 3 ' -> 'MAX_NESTING = 99 '
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================ 133 passed in 22.31s =============================
+exit=0
+===== M9-depth-limit-1: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M9-depth-limit-1 applied: 'MAX_NESTING = 3 ' -> 'MAX_NESTING = 1 '
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================ 133 passed in 23.66s =============================
+exit=0
+===== M10-whitespace-word-never-wrapper: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M10-whitespace-word-never-wrapper applied: 'char.isspace() for char in word.text) and not after_interpreter:' -> 'char.isspace() for char in word.text):'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================ 133 passed in 20.89s =============================
+exit=0
+===== M11-inline-expands-note-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M11-inline-expands-note-off applied: '    if call.body.inline is not None and call.body.inline.expands:' -> '    if False:'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+...................................F.FF................................. [ 54%]
+.............................................................            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:303: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:303: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+      
+      First re-run the fix-first evaluation (.claude/rules/issue-filing-discipline.md):
+        1. Blocking the current task?  -> fix it in the current change, do not file.
+        2. Small and clear (a few lines, no design choice, no new dependency)?
+           -> FIX IT NOW and do not file. This is the expected outcome for most
+              defects noticed in passing.
+        3. Needs extensive RESEARCH, an evaluation of DESIGN-OPTIONS, or is
+           OUT-OF-SCOPE for the current task (or a human asked: HUMAN-REQUEST)?
+           -> file it, and say which one.
+        4. None of the above? -> one line in docs/findings-ledger.md, then move on.
+           Filing nothing is a valid and expected outcome.
+      
+      If the evaluation still says FILE, put these lines in the issue body (prefer
+      delegating the filing to the issue-intake agent, which emits them):
+        Origin: human-request|spawned-discovery|spawned-residual|agent-sweep|framework-release
+        Subject: product|process
+        Spawned-from: #<N>            (only when Origin is spawned-*)
+        Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>
+      
+    assert 2 == 0
+     +  where 2 = Decision(exit_code=2, stdout='', stderr='BLOCKED by issue-filing-gate: this issue body is missing required provenance ...    (only when Origin is spawned-*)\n  Filing-rationale: RESEARCH|DESIGN-OPTIONS|OUT-OF-SCOPE|HUMAN-REQUEST � <why>\n').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:303: AssertionError: BLOCKED by issue-filing-gate: this issue body is missing required provenance line(s): Origin: Subject: Filing-rationale:
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_an_indirectly_assembled_body_fails_open_with_the_indirect_note[command-substitution]
+FAILED src\hooks\tests\test_gate_filing.py::test_an_indirectly_assembled_body_fails_open_with_the_indirect_note[variable]
+FAILED src\hooks\tests\test_gate_filing.py::test_an_indirectly_assembled_body_fails_open_with_the_indirect_note[heredoc]
+======================= 3 failed, 130 passed in 10.78s ========================
+exit=1
+===== M12-heredoc-bodies-not-skipped: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M12-heredoc-bodies-not-skipped applied: '            self.index += 1\n            self._skip_heredoc_bodies()' -> '            self.index += 1\n            self.heredocs = []'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+........................F....................................            [100%]
+================================== FAILURES ===================================
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'cat > notes.md <<\'EOF\'\nsome notes, don\'t\nEOF\npython scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'cat > notes.md <<\'EOF\'\nsome notes, don\'t\nEOF\npython scripts/github_wrapper.py create-issue --title "t" --body-file bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[after-a-heredoc-feeding-another-command]
+======================== 1 failed, 132 passed in 8.02s ========================
+exit=1
+===== M13-comment-rule-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M13-comment-rule-off applied: '        elif char == COMMENT:\n' -> '        elif False:\n'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================ 133 passed in 14.24s =============================
+exit=0
+===== M14-backslash-source-path-off: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M14-backslash-source-path-off applied: ' or _basename(path=written) in WRAPPER_SCRIPTS' -> ''
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+...................................F.........................            [100%]
+================================== FAILURES ===================================
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+E   AssertionError: not blocked: 'python scripts\\github_wrapper.py create-issue --body-file bad.md'
+      
+    assert 0 == 2
+     +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests\test_gate_filing.py:143: AssertionError: not blocked: 'python scripts\\github_wrapper.py create-issue --body-file bad.md'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_gate_filing.py::test_a_readable_provenance_free_body_is_blocked[windows-separator-in-the-script-path]
+======================== 1 failed, 132 passed in 9.52s ========================
+exit=1
+===== M15-argv-skips-nothing: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M15-argv-skips-nothing applied: '    skipped."""\n    index = 0' -> '    skipped."""\n    return words\n    index = 0'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================= 133 passed in 9.25s =============================
+exit=0
+===== M16-prefix-commands-empty: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M16-prefix-commands-empty applied: 'PREFIX_COMMANDS = frozenset({"env", "exec", "command", "nohup", "time"})' -> 'PREFIX_COMMANDS = frozenset()'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================= 133 passed in 7.80s =============================
+exit=0
+===== M17-cd-expanding-target-followed: src/hooks/gate_filing.py mutated, then restored by git checkout =====
+mutant M17-cd-expanding-target-followed applied: '    if not targets or targets[0].expands or' -> '    if not targets or'
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_gate_filing.py --tb=line
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-188\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [133 items]
+
+........................................................................ [ 54%]
+.............................................................            [100%]
+============================= 133 passed in 7.91s =============================
+exit=0

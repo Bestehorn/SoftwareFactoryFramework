@@ -4,12 +4,14 @@ Enforces issue-filing-discipline at the one moment that matters: the attempt to 
 is split as bash splits it — into words (quotes removed; `#` comments, redirections and heredoc bodies dropped) and
 into simple commands at `;`, `&`, `&&`, `||`, `|`, `(`, `)` and unquoted newlines (a redirection's `&` and a `$(...)`
 or `<(...)` separate nothing). A CREATE call is a simple command whose program — after leading `NAME=value` words,
-reserved words and a leading `env`, `exec`, `command`, `nohup` or `time` — is `gh` or `glab` followed by the words
-`issue create`, or one holding a `github_wrapper.py` / `gitlab_wrapper.py` word wherever it stands (so `timeout 60
-python ...` and `py -3 ...` count) whose following words begin `create-issue` or `issue create`. A create word
-anywhere else — a search phrase, a comment body, a commit message, a text tool's argument — creates nothing. The
-string a `bash`/`sh`/`zsh`/`dash -c`, `eval`, `powershell`/`pwsh -Command` or `cmd /c` runs is judged as a command, to
-a nesting depth of 3; a deeper one is judged on its raw text, as below.
+reserved words and a leading `env`, `exec`, `command`, `nohup` or `time` with their options (`env -u NAME`) — is
+`gh` or `glab` followed by the words `issue create`, or one holding a `github_wrapper.py` / `gitlab_wrapper.py` word
+wherever it stands (so `timeout 60 python ...` and `py -3 ...` count) whose following words begin `create-issue` or
+`issue create`. A create word anywhere else — a search phrase, a comment body, a commit message, a text tool's
+argument — creates nothing. A command inside another is judged as a command, to a nesting depth of 3: the one a
+`$(...)`, `<(...)`, `>(...)` or backtick runs (read by a lexer of its own, so its quotes and heredocs end where the
+shell ends them), and the string a `bash`/`sh`/`zsh`/`dash -c`, `eval`, `powershell`/`pwsh -Command` or `cmd /c`
+runs; a deeper one is judged on its raw text, as below.
 Every create call is blocked when a required provenance line is provably absent from ITS body — the last inline body
 argument (`--body`, `-b`, `--description`, `-d`) together with the text of the last body file (`--body-file`, `-F`,
 `--description-file`), each as `flag value` or `flag=value`, the last occurrence deciding as argparse and pflag keep
@@ -23,9 +25,9 @@ directory expands); an inline body that expands (a substitution, a variable or a
 command that cannot be split into words (an unclosed quote, substitution or backtick) is judged on its raw text, as
 before this lexer: a create word anywhere, the body file by pattern, provenance from the command plus that file, any
 `$`, backtick or `<<` an indirection.
-Declared residuals: bodies assembled indirectly; create calls from inside `python -c` or `python -m` code and `gh`/
-`glab` behind any other launcher; the wrapper's `call` verb; API calls via `gh api` or curl; PowerShell quoting (read
-as POSIX); and untruthful lines are RULE-only by design.
+Declared residuals: bodies assembled indirectly; create calls from inside `python -c` or `python -m` code, an
+`env -S` string or a heredoc body, and `gh`/`glab` behind any other launcher; the wrapper's `call` verb; API calls via
+`gh api` or curl; PowerShell quoting (read as POSIX); and untruthful lines are RULE-only by design.
 """
 
 from __future__ import annotations
@@ -84,11 +86,18 @@ DOUBLE_QUOTE_ESCAPES = '"\\$`' + NEWLINE
 # `$` followed by one of these starts a parameter expansion: a name, a digit or a special parameter
 PARAMETER_START_RE = re.compile(r"[A-Za-z0-9_@*#?$!-]")
 ANSI_C_ESCAPES = {"n": "\n", "t": "\t", "\\": "\\", "'": "'", '"': '"'}
-MAX_NESTING = 3  # `bash -c` strings judged inside one another
+# inside backticks a backslash escapes only these; the shell removes it before running the command
+BACKTICK_ESCAPE_RE = re.compile(r"\\([\\`$])")
+MAX_NESTING = 3  # substitutions and command strings judged inside one another
 
 # ---- simple commands and create calls ----
 ASSIGNMENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 PREFIX_COMMANDS = frozenset({"env", "exec", "command", "nohup", "time"})
+# the options of a prefix command that take the next word as their value: `env -u NAME`, `env -C DIR`, `env -S
+# STRING`, `exec -a NAME`, `time -f FORMAT`, `time -o FILE`
+PREFIX_OPTIONS_WITH_VALUE = frozenset(
+    {"-u", "--unset", "-C", "--chdir", "-S", "--split-string", "-a", "-f", "--format", "-o", "--output"}
+)
 RESERVED_WORDS = frozenset({"!", OPEN_BRACE, CLOSE_BRACE, "if", "then", "elif", "else", "do", "while", "until"})
 OPTION_PREFIX = "-"
 SHELL_OPTION_PREFIXES = ("-", "+")
@@ -169,15 +178,24 @@ class Operator:
     text: str
 
 
-Token = Union[Word, Operator]
+@dataclass(frozen=True)
+class Substitution:
+    """The command a `$(...)`, `<(...)`, `>(...)` or backtick in the word or redirection before it runs."""
+
+    text: str
+
+
+Token = Union[Word, Operator, Substitution]
 
 
 @dataclass(frozen=True)
 class SimpleCommand:
-    """One simple command's words, and the directories a relative path in it resolves in (None: unknown)."""
+    """One simple command's words, the directories a relative path in it resolves in (None: unknown), and the
+    commands its substitutions run."""
 
     words: Tuple[Word, ...]
     directories: Optional[Tuple[Path, ...]]
+    substitutions: Tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -189,17 +207,27 @@ class Body:
 
 
 class ShellLexer:
-    """Splits a command into the words and control operators bash reads, performing no expansion."""
+    """Splits a command into the words and control operators bash reads, performing no expansion. A lexer with a
+    `depth` reads the command of a substitution, from `start` up to the `)` that closes it, which ends its reading;
+    each substitution's command follows the token it stands in as a `Substitution`."""
 
-    def __init__(self, *, text: str) -> None:
+    def __init__(self, *, text: str, start: int = 0, depth: int = 0) -> None:
         self.text = text
-        self.index = 0
+        self.index = start
+        self.depth = depth
+        self.open_parentheses = 0
+        self.closed = False
         self.tokens: List[Token] = []
         self.heredocs: List[Tuple[str, bool]] = []
+        self.substitutions: List[str] = []
 
     def tokenize(self) -> List[Token]:
-        while self.index < len(self.text):
+        while self.index < len(self.text) and not self.closed:
             self._read_token()
+            self.tokens.extend(Substitution(text=text) for text in self.substitutions)
+            self.substitutions = []
+        if self.depth and not self.closed:
+            raise UnsplittableCommandError("an unclosed substitution")
         if self.heredocs:
             raise UnsplittableCommandError("a heredoc with no body", details=self.heredocs[0][0])
         return self.tokens
@@ -224,12 +252,22 @@ class ShellLexer:
         elif self._redirection_here():
             self._read_redirection()
         else:
-            operator = next((op for op in CONTROL_OPERATORS if self.text.startswith(op, self.index)), "")
-            if operator:
-                self.tokens.append(Operator(text=operator))
-                self.index += len(operator)
-            else:
-                self._read_word_or_descriptor()
+            self._read_operator_or_word()
+
+    def _read_operator_or_word(self) -> None:
+        operator = next((op for op in CONTROL_OPERATORS if self.text.startswith(op, self.index)), "")
+        if not operator:
+            self._read_word_or_descriptor()
+            return
+        self.index += len(operator)
+        if operator == OPEN_PAREN:
+            self.open_parentheses += 1
+        elif operator == CLOSE_PAREN and self.depth and not self.open_parentheses:
+            self.closed = True  # the `)` that closes this substitution
+            return
+        elif operator == CLOSE_PAREN:
+            self.open_parentheses = max(0, self.open_parentheses - 1)
+        self.tokens.append(Operator(text=operator))
 
     def _read_word_or_descriptor(self) -> None:
         """A word; an unquoted run of digits directly before `<` or `>` is that redirection's file descriptor."""
@@ -379,17 +417,19 @@ class ShellLexer:
     # -- expansions, skipped whole --
 
     def _skip_expansion(self) -> str:
-        """A `$(...)`, `$((...))`, `${...}`, `<(...)`, `>(...)` or backtick construct, returned as written."""
+        """A `$(...)`, `$((...))`, `${...}`, `<(...)`, `>(...)` or backtick construct, returned as written; the
+        command a substitution or backtick runs is recorded."""
         start = self.index
         if self.text[self.index] == BACKTICK:
             self.index = self._end_of_backtick(index=self.index + 1)
+            self.substitutions.append(BACKTICK_ESCAPE_RE.sub(r"\1", self.text[start + 1 : self.index - 1]))
         elif self.text.startswith(DOLLAR + OPEN_BRACE, self.index):
             end = self.text.find(CLOSE_BRACE, self.index + 2)
             if end < 0:
                 raise UnsplittableCommandError("an unclosed ${")
             self.index = end + 1
         else:
-            self.index = self._end_of_parentheses(index=self.index + 2)
+            self.index = self._end_of_substitution(index=self.index + 2)
         return self.text[start : self.index]
 
     def _end_of_backtick(self, *, index: int) -> int:
@@ -402,49 +442,16 @@ class ShellLexer:
                 index += 1
         raise UnsplittableCommandError("an unclosed backtick")
 
-    def _end_of_parentheses(self, *, index: int) -> int:
-        """The index after the `)` that closes a construct opened just before `index`, quotes and nesting honoured."""
-        depth = 1
-        while index < len(self.text):
-            char = self.text[index]
-            if char == BACKSLASH:
-                index += 2
-                continue
-            if char == SINGLE_QUOTE:
-                end = self.text.find(SINGLE_QUOTE, index + 1)
-                if end < 0:
-                    raise UnsplittableCommandError("an unclosed single quote in a substitution")
-                index = end + 1
-                continue
-            if char == DOUBLE_QUOTE:
-                index = self._end_of_double_quotes(index=index + 1)
-                continue
-            if char == BACKTICK:
-                index = self._end_of_backtick(index=index + 1)
-                continue
-            if char == OPEN_PAREN:
-                depth += 1
-            elif char == CLOSE_PAREN:
-                depth -= 1
-                if depth == 0:
-                    return index + 1
-            index += 1
-        raise UnsplittableCommandError("an unclosed substitution")
-
-    def _end_of_double_quotes(self, *, index: int) -> int:
-        while index < len(self.text):
-            char = self.text[index]
-            if char == BACKSLASH:
-                index += 2
-            elif char == DOUBLE_QUOTE:
-                return index + 1
-            elif self.text.startswith(DOLLAR + OPEN_PAREN, index):
-                index = self._end_of_parentheses(index=index + 2)
-            elif char == BACKTICK:
-                index = self._end_of_backtick(index=index + 1)
-            else:
-                index += 1
-        raise UnsplittableCommandError("an unclosed double quote in a substitution")
+    def _end_of_substitution(self, *, index: int) -> int:
+        """The index after the `)` that closes the substitution whose command starts at `index`. The command is read
+        by a lexer of its own, so its quotes, comments, heredocs and substitutions end where the shell ends them;
+        it is recorded as written. Substitutions nested deeper than `MAX_NESTING` make the command unsplittable."""
+        if self.depth >= MAX_NESTING:
+            raise UnsplittableCommandError("substitutions nested deeper than this gate follows")
+        inner = ShellLexer(text=self.text, start=index, depth=self.depth + 1)
+        inner.tokenize()
+        self.substitutions.append(self.text[index : inner.index - 1])
+        return inner.index
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -453,20 +460,26 @@ class ShellLexer:
 
 
 def _simple_commands(*, tokens: Sequence[Token], directories: Optional[Tuple[Path, ...]]) -> List[SimpleCommand]:
-    """The simple commands in order, each with the directories a `cd` before it in the same subshell left."""
+    """The simple commands in order, each with the directories a `cd` before it in the same subshell left and the
+    commands its substitutions run."""
     commands: List[SimpleCommand] = []
     saved: List[Optional[Tuple[Path, ...]]] = []
     words: List[Word] = []
+    substitutions: List[str] = []
     current = directories
     for token in [*tokens, Operator(text=NEWLINE)]:
         if isinstance(token, Word):
             words.append(token)
             continue
-        if words:
-            command = SimpleCommand(words=tuple(words), directories=current)
+        if isinstance(token, Substitution):
+            substitutions.append(token.text)
+            continue
+        if words or substitutions:
+            command = SimpleCommand(words=tuple(words), directories=current, substitutions=tuple(substitutions))
             commands.append(command)
             current = _directories_after(command=command)
             words = []
+            substitutions = []
         if token.text == OPEN_PAREN:
             saved.append(current)
         elif token.text == CLOSE_PAREN and saved:
@@ -475,8 +488,8 @@ def _simple_commands(*, tokens: Sequence[Token], directories: Optional[Tuple[Pat
 
 
 def _argv(*, words: Sequence[Word]) -> Sequence[Word]:
-    """The words from the program on: leading assignments, reserved words and prefix commands (with their options)
-    skipped."""
+    """The words from the program on: leading assignments, reserved words and prefix commands (with their options
+    and those options' values) skipped."""
     index = 0
     while index < len(words):
         text = words[index].text
@@ -485,7 +498,7 @@ def _argv(*, words: Sequence[Word]) -> Sequence[Word]:
         elif text in PREFIX_COMMANDS:
             index += 1
             while index < len(words) and words[index].text.startswith(OPTION_PREFIX):
-                index += 1
+                index += 2 if words[index].text in PREFIX_OPTIONS_WITH_VALUE else 1
         else:
             break
     return words[index:]
@@ -633,22 +646,30 @@ class CreateCall:
     directories: Optional[Tuple[Path, ...]]
 
 
+def _nested_commands(*, simple: SimpleCommand, creates: bool) -> List[str]:
+    """The commands a simple command runs inside itself: those of its substitutions, then the command string it
+    hands a shell, `eval`, PowerShell or cmd (a create call hands none)."""
+    nested = list(simple.substitutions)
+    string = None if creates else _command_string(argv=_argv(words=simple.words))
+    if string is not None:
+        nested.append(string)
+    return nested
+
+
 def _create_calls(*, command: str, directories: Optional[Tuple[Path, ...]], depth: int = 0) -> List[CreateCall]:
-    """Every create call of `command`, those in its command strings included. Raises UnsplittableCommandError for
-    a command the lexer cannot split, and for command strings nested deeper than `MAX_NESTING`."""
+    """Every create call of `command`, those in its substitutions and command strings included. Raises
+    UnsplittableCommandError for a command the lexer cannot split, and for commands nested deeper than
+    `MAX_NESTING`."""
     calls: List[CreateCall] = []
     tokens = ShellLexer(text=command).tokenize()
     for simple in _simple_commands(tokens=tokens, directories=directories):
         arguments = _create_arguments(words=simple.words)
         if arguments is not None:
             calls.append(CreateCall(body=_body_of(arguments=arguments), directories=simple.directories))
-            continue
-        nested = _command_string(argv=_argv(words=simple.words))
-        if nested is None:
-            continue
-        if depth >= MAX_NESTING:
-            raise UnsplittableCommandError("command strings nested deeper than this gate follows", details=nested)
-        calls.extend(_create_calls(command=nested, directories=simple.directories, depth=depth + 1))
+        for nested in _nested_commands(simple=simple, creates=arguments is not None):
+            if depth >= MAX_NESTING:
+                raise UnsplittableCommandError("commands nested deeper than this gate follows", details=nested)
+            calls.extend(_create_calls(command=nested, directories=simple.directories, depth=depth + 1))
     return calls
 
 

@@ -35,3 +35,12 @@
 **Evidence:** `src/hooks/gate_merge_steward.py` `script_call` (the wrapper found by last path component); review iteration-01 B1 measured today's exit 2 for each launch form.
 **Supersedes:** none
 **Artifacts touched:** `.claude/specs/issue-188-filing-gate-create-call/change.md`
+
+## DL-005 — 2026-12-28T22:38:51Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Rework 1 takes all of verify 01. A `$(…)`, `<(…)`, `>(…)` or backtick is lexed as the command it is, so a heredoc in it ends at its delimiter (R-1) and a create call in it is judged like a command string, same depth (F-1). A prefix command's option skips its value (`env -u X`, F-2). R-2 to R-8 each get a row that fails under the mutant that survived.
+**Driver:** evidence/verify/verify-01.md R-1 to R-8, F-1, F-2.
+**Alternatives considered:** F-1 as a residual — rejected: a create call in a substitution is a simple command, so AC-2 covers it, and main gave it the indirect note where the wave gives nothing; keeping the parenthesis counter and adding heredocs to it — rejected, it duplicates the token loop.
+**Evidence:** verify-01.md R-1 (`git commit -m "$(cat <<'EOF'…)"` gets the note), F-1 (`N=$(… create-issue …)` exit 0, no note), F-2 (`env -u X gh issue create` exit 0, main 2).
+**Supersedes:** none
+**Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`

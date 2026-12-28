@@ -1,0 +1,31 @@
+CI verdict for PR 198, head f8cad368b2cd4f6bc32f96bf270f19c3d0701f69, read 2026-12-28T22:20:47Z through scripts/github_wrapper.py
+
+$ python scripts/github_wrapper.py ci runs --sha f8cad368b2cd4f6bc32f96bf270f19c3d0701f69
+run 52396268801, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52396268801 --timeout-seconds 540
+{"run_id": 52396268801, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52396268801"}
+
+$ python scripts/github_wrapper.py get-jobs 52396268801
+162073120825   completed    success      forge
+162073121109   completed    success      installer-e2e (ubuntu-latest)
+162073121151   completed    success      verify (tests)
+162073121267   completed    success      verify (types)
+162073121276   completed    success      forge-gitlab
+162073121343   completed    success      verify (security)
+162073121376   completed    success      installer-e2e (windows-latest)
+162073121891   completed    success      verify (lint)
+162078189459   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep --job "verify \(tests\)" --context 2 "src/hooks/tests|RUN |PASS |FAIL " 52396268801
+(hits quoted, job 162073121151, step "Run python scripts/run_checks.py --group tests")
+line 458: testpaths: src/hooks/tests, src/payload/test, test
+line 610: src/hooks/tests/test_gate_filing.py                                           265      0   100%
+line 897: ======================= 8134 passed in 158.15s (0:02:38) =======================
+line 898: --- PASS tests/pytest (158.9s, exit 0)
+line 918: 1273 passed in 13.26s
+line 919: --- PASS tests/hook-suite (13.5s, exit 0)
+line 923: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+
+Every statement of src/hooks/tests/test_gate_filing.py ran (0 missed), so the end-to-end check named in change.md,
+test_the_installed_gate_judges_the_create_call_through_the_launcher, executed in this job and the run passed.
