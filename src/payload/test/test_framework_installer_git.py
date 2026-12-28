@@ -1,0 +1,470 @@
+"""Tests of the installer engine's git runner, ``framework_installer.git`` (issue #168, ``tasks.md`` tasks 1.1 and 5.2;
+AC-3.1, AC-3.4; design D9 and § Git calls).
+
+Loading: the shared ``framework_installer_fixtures.py`` is loaded by path at import, as the wrapper suites load
+``github_wrapper_fixtures.py``. The engine is loaded by ``load_installer(monkeypatch=...)`` in each test's own body,
+inside its ``pytest.MonkeyPatch.context()``, never at module level, in a pytest fixture or in a ``@given`` function
+(the ``tasks.md`` preamble). A missing engine therefore fails each test on that assertion, and each name a test reads
+is asserted defined before it is read.
+
+What the tests read of ``framework_installer.git`` (design § Components names the classes; the signatures are these):
+
+* ``parse_batch(*, names, output)``: the answers of one ``git cat-file --batch`` output to the object names fed to it,
+  by position. Each answer is the object's contents (``bytes``), or None for ``<name> missing``. An output that does
+  not answer every name in D9's shapes raises an ``errors.InstallerError``.
+* ``ProjectGit(*, root)``: ``top_level()`` and ``common_dir()`` (paths), ``branch()`` (the branch name), ``status()``
+  (what ``status --porcelain --untracked-files=normal`` printed, ``""`` for a clean tree).
+* ``CacheGit(*, root, cache)``: ``read_blobs(*, tag, paths)``, the contents of ``refs/tags/<tag>:<path>`` for each path,
+  by position, None for a path the tag does not hold.
+
+What ``test_redirecting_variables_ignored`` reads of ``framework_installer.cli`` (``tasks.md`` task 5.3): ``main(*,
+argv)``, run in-process from the project root, returning the exit status (design D10: 0 for success). Its argv is
+``install --release <tag> --source <framework>`` (design § Operability "Running it"); the trees are the project's
+present ``.claude``/``.kiro`` directories, and no ``--group`` is given.
+
+Rows:
+
+* ``test_parse_batch_by_position`` (AC-3.1, D9): Hypothesis over name lists whose names hold spaces and whose answers
+  are objects of each type or missing. ``parse_batch`` returns the answers by position; it refuses the output without
+  its trailing line feed and an output that ends before the last name's answer. Example outputs that break D9's header
+  pattern, its size or its trailing line feed, or that answer ``missing`` for another name, are refused too.
+* ``test_names_only_on_stdin`` (AC-3.1): ``CacheGit.read_blobs`` over the fixture framework's bare repository, through
+  the process seam. It answers by position, a name with a space and a missing name among them. No argv holds a
+  ``:<path>`` object name, and every ``cat-file --batch`` call reads exactly those names, one per line, from stdin.
+* ``test_every_call_is_isolated`` (AC-3.4): every git process of ``ProjectGit``'s four calls and of ``CacheGit``'s read
+  starts with § Git calls' prefix, its ``env`` equal to ``framework_update_check.listing_env()`` under an askpass
+  program and a terminal prompt set in this process. It runs in the project root, with no shell and no input but the
+  batch names. The cache read names its ``--git-dir``, and ``status`` turns the file-system monitor and the optional
+  locks off. The project's ``origin`` never appears, and no path under a ``credentials`` directory is opened, though
+  the project holds one.
+* ``test_redirecting_variables_ignored`` (AC-3.4, task 5.2): ``GIT_DIR`` and ``GIT_WORK_TREE``, two of the variables
+  ``framework_settings.isolated_git_env()`` removes, are set to a decoy repository in this process for the one test
+  (``monkeypatch.setenv``). ``install`` of the older release into a Claude project then exits 0, having asked the
+  project's top level and common directory, fetched and read the batch. It writes the fixture's shared and Claude files
+  with their installed content and the lock, and makes the cache in the project's git directory. The decoy, its
+  ``.git/`` included with nothing set aside, is unchanged. Every git process starts with § Git calls' prefix, runs in
+  the project root with the child mapping of ``listing_env()``, holds neither variable and never names the project's
+  ``origin``.
+
+Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_git.py`` (needs git on PATH; no network).
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+import hypothesis
+import pytest
+from hypothesis import strategies as st
+
+HERE = Path(__file__).resolve().parent
+FIXTURES_PATH = HERE / "framework_installer_fixtures.py"
+FIXTURES_MODULE = "framework_installer_fixtures"
+
+
+def _load_fixtures() -> ModuleType:
+    """The shared fixtures, loaded by path once per process; ``sys.modules`` holds them for their dataclasses."""
+    loaded = sys.modules.get(FIXTURES_MODULE)
+    if loaded is not None and Path(str(loaded.__file__)).resolve() == FIXTURES_PATH:
+        return loaded
+    spec = importlib.util.spec_from_file_location(name=FIXTURES_MODULE, location=FIXTURES_PATH)
+    assert spec is not None and spec.loader is not None, f"cannot load {FIXTURES_PATH}"
+    module = importlib.util.module_from_spec(spec=spec)
+    sys.modules[FIXTURES_MODULE] = module
+    spec.loader.exec_module(module=module)
+    return module
+
+
+fx = _load_fixtures()
+
+# --- The engine's names (design § Components) -----------------------------------------------------------------------
+GIT_MODULE = "git"
+ERRORS_MODULE = "errors"
+CHECK_MODULE = "framework_update_check"
+NAME_PARSE_BATCH = "parse_batch"
+NAME_PROJECT_GIT = "ProjectGit"
+NAME_CACHE_GIT = "CacheGit"
+NAME_INSTALLER_ERROR = "InstallerError"
+NAME_LISTING_ENV = "listing_env"
+METHOD_TOP_LEVEL = "top_level"
+METHOD_COMMON_DIR = "common_dir"
+METHOD_BRANCH = "branch"
+METHOD_STATUS = "status"
+METHOD_READ_BLOBS = "read_blobs"
+PROJECT_GIT_METHODS = (METHOD_TOP_LEVEL, METHOD_COMMON_DIR, METHOD_BRANCH, METHOD_STATUS)
+
+# --- The batch (git-scm.com git-cat-file, OUTPUT; design D9) --------------------------------------------------------
+TEXT_ENCODING = "utf-8"
+LINE_FEED = "\n"
+LINE_FEED_BYTES = b"\n"
+MISSING_WORD = b" missing"
+TAGS_PREFIX = "refs/tags/"
+OBJECT_SEPARATOR = ":"
+BATCH_TAG = "v2000.01.02"
+OBJECT_TYPES = ("blob", "tree", "commit", "tag")
+#: D9's object id: SHA-1, or SHA-256 in a repository that uses it.
+OBJECT_ID_PATTERN = r"[0-9a-f]{40}(?:[0-9a-f]{24})?"
+#: A commit name of one repeated digit: forty hexadecimal digits of high entropy read as a secret to the scan.
+OBJECT_ID = "1" * 40
+OBJECT_ID_BYTES = OBJECT_ID.encode(encoding=TEXT_ENCODING)
+PROPERTY_EXAMPLES = 200
+NAME_LIST_MAX_SIZE = 8
+PATH_MAX_SIZE = 24
+CONTENT_MAX_SIZE = 48
+#: Contents that look like a batch answer, so only the size can tell where an object ends.
+LOOKALIKE_CONTENTS = (
+    b"",
+    LINE_FEED_BYTES,
+    LINE_FEED_BYTES * 2,
+    f"{TAGS_PREFIX}{BATCH_TAG}:a missing\n".encode(encoding=TEXT_ENCODING),
+    OBJECT_ID_BYTES + b" blob 2\nab\n",
+    MISSING_WORD + LINE_FEED_BYTES,
+)
+#: A name the property's outputs never answer: their output ends before it.
+UNANSWERED_NAME = f"{TAGS_PREFIX}{BATCH_TAG}:unanswered.md"
+#: One name, and outputs that do not answer it in D9's shapes.
+ONE_NAME = f"{TAGS_PREFIX}{BATCH_TAG}:a b.md"
+MALFORMED_OUTPUTS: Tuple[Tuple[str, bytes], ...] = (
+    ("another-names-missing-line", f"{TAGS_PREFIX}{BATCH_TAG}:other.md missing\n".encode(encoding=TEXT_ENCODING)),
+    ("upper-case-object-id", b"A" * 40 + b" blob 3\nabc\n"),
+    ("short-object-id", b"1" * 39 + b" blob 3\nabc\n"),
+    ("long-object-id", b"1" * 41 + b" blob 3\nabc\n"),
+    ("unknown-type", OBJECT_ID_BYTES + b" blobs 3\nabc\n"),
+    ("signed-size", OBJECT_ID_BYTES + b" blob +3\nabc\n"),
+    ("no-size", OBJECT_ID_BYTES + b" blob\nabc\n"),
+    ("size-past-the-end", OBJECT_ID_BYTES + b" blob 9\nabc\n"),
+    ("no-trailing-line-feed", OBJECT_ID_BYTES + b" blob 3\nabc"),
+    ("another-byte-after-the-object", OBJECT_ID_BYTES + b" blob 3\nabcX"),
+    ("empty", b""),
+)
+
+# --- The real-git rows ----------------------------------------------------------------------------------------------
+#: A path the older release does not hold; its name holds a space.
+ABSENT_RULE_SOURCE = f"{fx.RULES_PREFIX}no such rule.md"
+READ_PATHS = (fx.HOUSE_RULES_SOURCE, fx.TOOL_SOURCE, ABSENT_RULE_SOURCE)
+READ_ANSWERS: List[Optional[bytes]] = [fx.HOUSE_RULES, fx.TOOL_OLDER, None]
+BATCH_OPTION = "--batch"
+#: The calls `test_every_call_is_isolated` makes: the subcommand and one argument each must carry.
+EXPECTED_CALLS: Tuple[Tuple[str, str], ...] = (
+    ("rev-parse", "--show-toplevel"),
+    ("rev-parse", "--git-common-dir"),
+    ("symbolic-ref", "HEAD"),
+    (fx.STATUS, "--porcelain"),
+    (fx.CAT_FILE, BATCH_OPTION),
+)
+TRUNK = "main"
+CLEAN_STATUS = ""
+CREDENTIALS_DIR = "credentials"
+CREDENTIALS_FILE = f"{CREDENTIALS_DIR}/github-pat.txt"
+FAKE_TOKEN = b"not-a-real-token\n"
+INFO_EXCLUDE = Path(".git") / "info" / "exclude"
+EXCLUDE_CREDENTIALS = f"{CREDENTIALS_DIR}/\n".encode(encoding=TEXT_ENCODING)
+ASKPASS_VARIABLES = ("GIT_ASKPASS", "SSH_ASKPASS")
+ASKPASS_PROGRAM = "an-askpass-that-must-not-run"
+TERMINAL_PROMPT_VARIABLE = "GIT_TERMINAL_PROMPT"
+TERMINAL_PROMPT_ON = "1"
+
+# --- `install` under git-redirecting variables (AC-3.4, task 5.2) ---------------------------------------------------
+CLI_MODULE = "cli"
+NAME_MAIN = "main"
+#: Design D10: the exit status of a successful verb.
+EXIT_SUCCESS = 0
+INSTALL_VERB = "install"
+RELEASE_OPTION = "--release"
+SOURCE_OPTION = "--source"
+DECOY_NAME = "decoy"
+GIT_DIR_VARIABLE = "GIT_DIR"
+GIT_WORK_TREE_VARIABLE = "GIT_WORK_TREE"
+#: Two of `framework_settings.GIT_LOCAL_ENV`, the variables `isolated_git_env()` removes: each would point a git call
+#: of the engine at the decoy.
+REDIRECTING_VARIABLES = (GIT_DIR_VARIABLE, GIT_WORK_TREE_VARIABLE)
+#: Design D1: the lock JSON, which `install` writes last.
+LOCK_PATH = "config/framework-lock.json"
+#: What an `install` into a Claude project with no `--group` writes: the shared rows and the `claude` rows.
+INSTALL_PARTS = (fx.TREE_SHARED, fx.TREE_CLAUDE)
+#: The calls of `install` a redirecting variable would point at the decoy: the project's top level and its common
+#: directory, where the cache lives, then the fetch into the cache and the batch read (§ Git calls "Calls", D8).
+INSTALL_CALLS: Tuple[Tuple[str, str], ...] = (
+    ("rev-parse", "--show-toplevel"),
+    ("rev-parse", "--git-common-dir"),
+    ("fetch", "--no-tags"),
+    (fx.CAT_FILE, BATCH_OPTION),
+)
+
+
+# --- Values the tests compute themselves ----------------------------------------------------------------------------
+
+
+def object_name(*, tag: str, path: str) -> str:
+    """The object name of `path` at the tag `tag`, `refs/tags/<tag>:<path>` (AC-3.1)."""
+    return f"{TAGS_PREFIX}{tag}{OBJECT_SEPARATOR}{path}"
+
+
+def batch_answer(*, name: str, content: Optional[bytes], object_id: str, kind: str) -> bytes:
+    """What `cat-file --batch` prints for `name`: `<name> SP missing LF`, or `<oid> SP <type> SP <size> LF <contents>
+    LF` (git-scm.com git-cat-file, OUTPUT)."""
+    if content is None:
+        return name.encode(encoding=TEXT_ENCODING) + MISSING_WORD + LINE_FEED_BYTES
+    header = f"{object_id} {kind} {len(content)}".encode(encoding=TEXT_ENCODING)
+    return header + LINE_FEED_BYTES + content + LINE_FEED_BYTES
+
+
+def require_methods(*, owner: Any, names: Sequence[str]) -> None:
+    for name in names:
+        assert callable(getattr(owner, name, None)), f"{owner.__name__} defines no method {name} (design § Components)"
+
+
+def fed_lines(*, inputs: Sequence[bytes]) -> List[str]:
+    """The object names `cat-file --batch` was fed, one per line, each input ending in a line feed."""
+    lines: List[str] = []
+    for data in inputs:
+        assert data.endswith(LINE_FEED_BYTES), f"the batch input {data!r} does not end in a line feed"
+        lines.extend(data.decode(encoding=TEXT_ENCODING).split(sep=LINE_FEED)[:-1])
+    return lines
+
+
+def argv_with_object_names(*, record: Any, names: Sequence[str], paths: Sequence[str]) -> List[List[str]]:
+    """Every recorded git argv that holds one of the object names, or a `:<path>` of one of the paths."""
+    marks = [*names, *(f"{OBJECT_SEPARATOR}{path}" for path in paths)]
+    return [
+        call.argv for call in record.git_processes() if any(mark in element for element in call.argv for mark in marks)
+    ]
+
+
+#: Path texts with spaces among them, each name one line of the batch input: no line break, no NUL, UTF-8 only.
+PATH_TEXTS = st.text(
+    alphabet=st.one_of(
+        st.just(" "),
+        st.characters(codec=TEXT_ENCODING, exclude_characters=f"{LINE_FEED}\r\x00"),
+    ),
+    min_size=1,
+    max_size=PATH_MAX_SIZE,
+)
+CONTENTS = st.one_of(st.none(), st.binary(max_size=CONTENT_MAX_SIZE), st.sampled_from(LOOKALIKE_CONTENTS))
+BATCH_ENTRIES = st.lists(
+    elements=st.tuples(
+        PATH_TEXTS,
+        CONTENTS,
+        st.from_regex(regex=OBJECT_ID_PATTERN, fullmatch=True),
+        st.sampled_from(OBJECT_TYPES),
+    ),
+    max_size=NAME_LIST_MAX_SIZE,
+)
+
+
+# --- AC-3.1: the batch parser ---------------------------------------------------------------------------------------
+
+
+def test_parse_batch_by_position() -> None:
+    """AC-3.1, design D9: `parse_batch` returns each name's answer by position, `name + b" missing"` read as absent,
+    the header matched against D9's pattern, `size` bytes sliced and a trailing line feed required."""
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_PARSE_BATCH,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR,))
+        refused = errors.InstallerError
+
+        @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+        @hypothesis.given(entries=BATCH_ENTRIES)
+        def the_position_property(entries: List[Tuple[str, Optional[bytes], str, str]]) -> None:
+            names = [object_name(tag=BATCH_TAG, path=path) for path, _, _, _ in entries]
+            output = b"".join(
+                batch_answer(name=name, content=content, object_id=object_id, kind=kind)
+                for name, (_, content, object_id, kind) in zip(names, entries)
+            )
+            expected = [content for _, content, _, _ in entries]
+            answered = git.parse_batch(names=names, output=output)
+            assert list(answered) == expected, f"names {names!r}, output {output!r}"
+            if entries:
+                with pytest.raises(expected_exception=refused):
+                    git.parse_batch(names=names, output=output[:-1])
+            with pytest.raises(expected_exception=refused):
+                git.parse_batch(names=[*names, UNANSWERED_NAME], output=output)
+
+        the_position_property()
+        accepted = []
+        for case, output in MALFORMED_OUTPUTS:
+            try:
+                git.parse_batch(names=[ONE_NAME], output=output)
+            except refused:
+                continue
+            accepted.append(case)
+    assert accepted == [], f"parse_batch accepted the outputs {accepted} for the one name {ONE_NAME!r} (design D9)"
+
+
+# --- AC-3.1: the object names go to stdin ---------------------------------------------------------------------------
+
+
+def test_names_only_on_stdin(tmp_path: Path) -> None:
+    """AC-3.1: the cache read passes each `refs/tags/<tag>:<path>` name on the standard input of `cat-file --batch`,
+    never as an argument, and answers by position."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+        require_methods(owner=git.CacheGit, names=(METHOD_READ_BLOBS,))
+        with fx.recording_processes() as record:
+            cache = git.CacheGit(root=project.root, cache=framework.bare)
+            answers = cache.read_blobs(tag=fx.OLDER_TAG, paths=READ_PATHS)
+    assert list(answers) == READ_ANSWERS, f"read_blobs answered {answers!r} for {READ_PATHS}"
+    names = [object_name(tag=fx.OLDER_TAG, path=path) for path in READ_PATHS]
+    leaking = argv_with_object_names(record=record, names=names, paths=READ_PATHS)
+    assert leaking == [], f"an object name is a command-line argument (AC-3.1): {leaking}"
+    batches = record.git_commands(command=fx.CAT_FILE)
+    assert batches, f"no git cat-file process read the objects: {[call.argv for call in record.git_processes()]}"
+    for call in batches:
+        assert BATCH_OPTION in call.git.arguments, f"{call.argv} is not cat-file {BATCH_OPTION}"
+        operands = [argument for argument in call.git.arguments if not argument.startswith(fx.OPTION_PREFIX)]
+        assert operands == [], f"{call.argv} names objects on its command line: {operands}"
+    fed = fed_lines(inputs=record.inputs(command=fx.CAT_FILE))
+    assert sorted(set(fed)) == sorted(set(names)), f"cat-file --batch read {fed!r} from stdin, not {names!r}"
+
+
+# --- AC-3.4: every git call is isolated -----------------------------------------------------------------------------
+
+
+def missing_calls(*, record: Any, expected: Sequence[Tuple[str, str]] = EXPECTED_CALLS) -> List[Tuple[str, str]]:
+    """The calls of `expected` (`EXPECTED_CALLS` unless given) that no recorded git process made."""
+    made = [call.git for call in record.git_processes() if call.git is not None]
+    return [
+        (command, argument)
+        for command, argument in expected
+        if not any(call.command == command and argument in call.arguments for call in made)
+    ]
+
+
+def call_option_failures(*, record: Any, cache: Path) -> List[str]:
+    """§ Git calls' additions to the prefix: `--git-dir=<cache>` on the cache read, and the monitor and the optional
+    locks off on `status`."""
+    failures: List[str] = []
+    for call in record.git_commands(command=fx.CAT_FILE):
+        named = call.git.option_value(prefix=fx.GIT_DIR_OPTION)
+        if named is None or Path(named).resolve() != cache.resolve():
+            failures.append(f"{call.argv} does not name {fx.GIT_DIR_OPTION}{cache}")
+    for call in record.git_commands(command=fx.STATUS):
+        if fx.FSMONITOR_OFF not in call.git.configs() or fx.NO_OPTIONAL_LOCKS not in call.git.options:
+            failures.append(f"{call.argv} lacks -c {fx.FSMONITOR_OFF} or {fx.NO_OPTIONAL_LOCKS} before status")
+    return failures
+
+
+def origin_uses(*, record: Any, origin: Path) -> List[List[str]]:
+    """Every recorded git argv that names the project's `origin`, as a remote or by its path."""
+    forms = (str(origin), origin.as_posix())
+    return [
+        call.argv
+        for call in record.git_processes()
+        if any(element == fx.ORIGIN or any(form in element for form in forms) for element in call.argv)
+    ]
+
+
+def test_every_call_is_isolated(tmp_path: Path) -> None:
+    """AC-3.4: every git process the runner starts is an isolated git call: § Git calls' prefix, the child mapping of
+    `listing_env()`, nothing read from `credentials/` and never the project's remote."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    fx.write_bytes(path=project.root / CREDENTIALS_FILE, data=FAKE_TOKEN)
+    exclude = project.root / INFO_EXCLUDE
+    fx.write_bytes(path=exclude, data=(exclude.read_bytes() if exclude.is_file() else b"") + EXCLUDE_CREDENTIALS)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_PROJECT_GIT, NAME_CACHE_GIT))
+        check = installer.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        require_methods(owner=git.ProjectGit, names=PROJECT_GIT_METHODS)
+        require_methods(owner=git.CacheGit, names=(METHOD_READ_BLOBS,))
+        for variable in ASKPASS_VARIABLES:
+            patch.setenv(name=variable, value=ASKPASS_PROGRAM)
+        patch.setenv(name=TERMINAL_PROMPT_VARIABLE, value=TERMINAL_PROMPT_ON)
+        expected_env = check.listing_env()
+        with fx.recording_opens() as opened, fx.recording_processes() as record:
+            project_git = git.ProjectGit(root=project.root)
+            top_level = project_git.top_level()
+            common_dir = project_git.common_dir()
+            branch = project_git.branch()
+            status = project_git.status()
+            answers = git.CacheGit(root=project.root, cache=framework.bare).read_blobs(
+                tag=fx.OLDER_TAG, paths=(fx.TOOL_SOURCE,)
+            )
+    assert missing_calls(record=record) == [], f"git calls not made: {[call.argv for call in record.git_processes()]}"
+    assert fx.isolation_failures(record=record, root=project.root, env=expected_env) == []
+    assert call_option_failures(record=record, cache=framework.bare) == []
+    assert origin_uses(record=record, origin=project.origin) == [], "a git call names the project's remote (AC-3.4)"
+    assert opened.with_part(name=CREDENTIALS_DIR) == [], "a path under credentials/ was opened (AC-3.4)"
+    assert Path(top_level).resolve() == project.root.resolve(), top_level
+    assert Path(common_dir).resolve() == (project.root / fx.GIT_DIR_NAME).resolve(), common_dir
+    assert branch == TRUNK, branch
+    assert status == CLEAN_STATUS, status
+    assert list(answers) == [fx.TOOL_OLDER], answers
+
+
+# --- AC-3.4: a git-redirecting variable changes no call -------------------------------------------------------------
+
+
+def nothing_excluded(*, key: str) -> bool:
+    """`fx.collect`'s exclusion for a whole snapshot: it keeps every path, `.git/` and all of it included."""
+    return False
+
+
+def whole_snapshot(*, root: Path) -> Dict[str, Optional[bytes]]:
+    """Each path under `root`, `.git/` included with nothing set aside: a cache made in the decoy's git directory
+    changes it, which `snapshot_with_git` would not show."""
+    return fx.collect(root=root, excluded=nothing_excluded)
+
+
+def install_argv(*, source: str) -> List[str]:
+    """`install` of the older release from `source` (design § Operability "Running it"): the trees are the project's
+    present ones, and no group is chosen."""
+    return [INSTALL_VERB, RELEASE_OPTION, fx.OLDER_TAG, SOURCE_OPTION, source]
+
+
+def files_at(*, root: Path, paths: Sequence[str]) -> Dict[str, Optional[bytes]]:
+    """Each of `paths` mapped to the bytes of its file under `root`, None where no file is."""
+    return {path: (root / path).read_bytes() if (root / path).is_file() else None for path in paths}
+
+
+def redirected_children(*, record: Any) -> List[List[str]]:
+    """Every recorded git process given a redirecting variable: its child mapping holds one, or it has no mapping and
+    so inherits this process's environment, which holds both."""
+    redirected: List[List[str]] = []
+    for call in record.git_processes():
+        env = call.kwargs.get(fx.KWARG_ENV)
+        names = {str(name).upper() for name in env} if isinstance(env, Mapping) else None
+        if names is None or any(variable in names for variable in REDIRECTING_VARIABLES):
+            redirected.append(call.argv)
+    return redirected
+
+
+def test_redirecting_variables_ignored(tmp_path: Path) -> None:
+    """AC-3.4: with `GIT_DIR` and `GIT_WORK_TREE` naming a decoy repository in the engine's own environment, `install`
+    reads the fixture framework and writes the project, the decoy is unchanged, and every git process carries § Git
+    calls' prefix and a child mapping without either variable."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    decoy = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,), name=DECOY_NAME)
+    decoy_before = whole_snapshot(root=decoy.root)
+    expected = fx.installed_files(tag=fx.OLDER_TAG, parts=INSTALL_PARTS)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN,))
+        check = installer.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        patch.setenv(name=GIT_DIR_VARIABLE, value=str(decoy.root / fx.GIT_DIR_NAME))
+        patch.setenv(name=GIT_WORK_TREE_VARIABLE, value=str(decoy.root))
+        patch.chdir(path=project.root)
+        expected_env = check.listing_env()
+        with fx.recording_processes() as record:
+            exit_status = cli.main(argv=install_argv(source=framework.url))
+    calls = [call.argv for call in record.git_processes()]
+    assert exit_status == EXIT_SUCCESS, f"install exited {exit_status} with {REDIRECTING_VARIABLES} on a decoy: {calls}"
+    assert missing_calls(record=record, expected=INSTALL_CALLS) == [], f"install did not make these calls: {calls}"
+    assert fx.isolation_failures(record=record, root=project.root, env=expected_env) == []
+    assert redirected_children(record=record) == [], f"a git process got {REDIRECTING_VARIABLES} (AC-3.4)"
+    assert origin_uses(record=record, origin=project.origin) == [], "a git call names the project's remote (AC-3.4)"
+    assert files_at(root=project.root, paths=sorted(expected)) == expected, "install did not write the fixture's files"
+    assert (project.root / LOCK_PATH).is_file(), f"install wrote no {LOCK_PATH}"
+    cache = fx.cache_dir_for(common_dir=project.root / fx.GIT_DIR_NAME, source=framework.url)
+    assert cache.is_dir(), f"{cache} is not a directory: the source's cache is not in the project's git common dir (D8)"
+    assert whole_snapshot(root=decoy.root) == decoy_before, "install changed the decoy repository (AC-3.4)"

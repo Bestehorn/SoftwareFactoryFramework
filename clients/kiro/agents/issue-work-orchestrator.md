@@ -532,8 +532,12 @@ issue ranks as today.
    next update's target, as step 1 says of a release tagged after the pin); step 2's stop for `<tag>` is item 7's
    case; step 3 is item 2's worktree (update.txt step 3 says so for an update run); step 8's push, PR, merge and
    enqueue are items 5 and 6; step 9 runs once the PR has landed, as step 8 says. No CLASSIFY and no spec: the
-   update's record is the delta table its PR carries (step 4). A branch taken over from an earlier run carries that
-   run's commits and maybe its open PR: the run continues them and reuses that PR.
+   update's record is the delta table its PR carries (step 4). On a project with a lock
+   (`config/framework-lock.json`), that table is the output of
+   `python scripts/framework_install.py plan --release <tag> --source <framework>`, and step 5 opens its writes with
+   `python scripts/framework_install.py apply --release <tag> --source <framework>` in the worktree, as update.txt
+   steps 4 and 5 say; a refusal of either stops update.txt, which is item 8's case. A branch taken over from an
+   earlier run carries that run's commits and maybe its open PR: the run continues them and reuses that PR.
 5. The PR: the PR section's steps 1 to 4 and 6, the body naming the issue `Refs #<N>` (never a closing keyword,
    `.kiro/docs/delivery.md` §2); a red run is fixed in one pass like any PR's.
 6. Immediately before PR step 5's merge or QUEUE's enqueue: `python scripts/framework_update_issue.py hold-check` and

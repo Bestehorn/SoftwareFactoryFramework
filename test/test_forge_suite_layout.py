@@ -20,6 +20,9 @@ merge steward's forge test needs to push its workflow file and dispatch its trai
 no function that takes the session fixture ``ephemeral_repository``, so the session repository still holds no
 workflow file and runs no workflow (UB-11).
 
+Issue #168 (design.md D15): ``report`` also waits for the installer's ``installer-e2e`` job (AC-11.4), whose job and
+verdict guard ``test/test_framework_install_ci_job.py`` reads through this module's workflow reader.
+
 Run: ``python scripts/run_tests.py test/test_forge_suite_layout.py``.
 """
 
@@ -62,6 +65,8 @@ JOB_VERIFY = "verify"
 JOB_FORGE = "forge"
 # The GitLab forge job, which `report` also waits for (issue #11 D5).
 JOB_FORGE_GITLAB = "forge-gitlab"
+# The installer's end-to-end job, which `report` also waits for (issue #168 D15, AC-11.4).
+JOB_E2E = "installer-e2e"
 JOB_REPORT = "report"
 
 TRIGGER_PUSH = "push"
@@ -1206,8 +1211,8 @@ def test_the_secret_reaches_one_step() -> None:
 def test_the_report_judges_the_forge_job() -> None:
     report = job_named(workflow=read_workflow(), name=JOB_REPORT)
     needs = needs_of(job=report)
-    assert sorted(needs) == sorted([JOB_VERIFY, JOB_FORGE, JOB_FORGE_GITLAB]), (
-        f"`{JOB_REPORT}` needs {needs}, not [verify, forge, forge-gitlab]"
+    assert sorted(needs) == sorted([JOB_VERIFY, JOB_FORGE, JOB_FORGE_GITLAB, JOB_E2E]), (
+        f"`{JOB_REPORT}` needs {needs}, not [verify, forge, forge-gitlab, installer-e2e]"
     )
     assert condition_of(job=report) == ALWAYS, f"`{JOB_REPORT}` runs `{KEY_IF}: {report.get(KEY_IF)}`, not {ALWAYS}"
     verdicts = [

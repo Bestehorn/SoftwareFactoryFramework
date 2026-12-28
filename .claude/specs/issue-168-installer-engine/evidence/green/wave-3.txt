@@ -1,0 +1,13 @@
+# tasks: 3.4 3.5 3.6
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_lock.py test/test_setup_prompts_gitignore.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_cache.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+....................................................                     [100%]
+======================== 52 passed in 98.31s (0:01:38) ========================
+exit=0

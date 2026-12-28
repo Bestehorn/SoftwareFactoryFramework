@@ -23,6 +23,14 @@ check runs as one command or in batches. These tests run no process: ``subproces
 ``tracked_files`` and, for the fallback, ``shutil.which`` are faked, and a ``subprocess.run`` fails the test. A command
 line is measured as ``subprocess.list2cmdline`` joins it, which is what Windows receives.
 
+Also proven (the installer engine's project check, design D13): ``framework-verify`` is a ``lint`` check of
+``CHECKS``, ``lint`` is a default group, and in a project with a lock and the engine the check runs
+``scripts/framework_install.py verify --offline`` (AC-8.1). Run through ``run_check`` in a child interpreter inside a
+scratch project, with a stub engine that answers ``verify --offline`` only: the drift exit fails the check and its
+output names the drifted path; a ``left to merge`` report with exit 0 passes it; a project without a lock passes with
+a note naming the lock, whether or not the engine is there; and a lock without the engine fails it, never a SKIP
+(AC-8.2).
+
 The child-process tests run ``run_check`` for ``security/bandit`` in a fresh interpreter whose stdio encoding is
 set with ``PYTHONIOENCODING`` for that one subprocess, inside a scratch project under ``tmp_path`` that has no
 ``pyproject.toml`` — so bandit's B101 is not skipped. The in-process tests call the loaded module directly.
@@ -605,4 +613,187 @@ def test_a_command_that_cannot_start_fails_with_127(
     joined = joined_batches(recorder=recorder)
     assert joined == files, (
         f"the invocations carried {len(joined)} of {len(files)} tracked files: every command must be attempted"
+    )
+
+
+#: The project check that runs the installer engine's offline verify (design D13), and the group it belongs to.
+FRAMEWORK_VERIFY = "framework-verify"
+LINT_GROUP = "lint"
+#: What the check looks for, relative to the project root: the lock `apply` writes, and the engine's entry script.
+LOCK_FILE = Path("config") / "framework-lock.json"
+ENGINE_SCRIPT = "scripts/framework_install.py"
+VERIFY_OFFLINE_ARGS = ("verify", "--offline")
+#: The engine's exit statuses (design D10) the stubs answer with, and the exit D13 gives a lock without the engine.
+DRIFT_EXIT = 20
+NO_LOCK_EXIT = 21
+ENGINE_ABSENT_EXIT = 1
+#: The exit of a stub called with anything but `verify --offline`: none of the statuses above.
+UNEXPECTED_ARGV_EXIT = 3
+#: What the stubs print: a drifted path, a path left to the update run's merge, and a no-lock report that does not
+#: name the lock, so the note a lockless check must print cannot be mistaken for it.
+DRIFTED_PATH = "scripts/github_wrapper.py"
+DRIFT_LINE = f"differs {DRIFTED_PATH}"
+LEFT_TO_MERGE_LINE = "left to merge .claude/rules/coding-standards.md"
+NO_LOCK_STUB_LINE = "NO-LOCK-STUB: nothing is installed here"
+#: Every line run_check prints itself starts with this (`--- RUN`, `--- PASS`, `--- FAIL`, `--- SKIP`, `--- ERROR`).
+STATUS_LINE_PREFIX = "--- "
+
+#: The child's program: load run_checks from the absolute path in argv[1] the way _load does, run the CHECKS entry
+#: named argv[2] through run_check in the working directory, and exit with the check's exit code.
+FRAMEWORK_VERIFY_DRIVER = "; ".join(
+    (
+        "import importlib.util, sys",
+        "spec = importlib.util.spec_from_file_location('run_checks', sys.argv[1])",
+        "module = importlib.util.module_from_spec(spec)",
+        "sys.modules[spec.name] = module",
+        "spec.loader.exec_module(module)",
+        "group, name, check = next(entry for entry in module.CHECKS if entry[1] == sys.argv[2])",
+        "sys.exit(module.run_check(group=group, name=name, spec=check).returncode)",
+    )
+)
+
+
+def engine_stub(line: str, code: int) -> str:
+    """The source of a `scripts/framework_install.py` stand-in: called as `verify --offline` it writes `line` to its
+    stdout and exits `code`; called with any other arguments it names them and exits UNEXPECTED_ARGV_EXIT."""
+    return (
+        "import sys\n"
+        f"if sys.argv[1:] != {list(VERIFY_OFFLINE_ARGS)!r}:\n"
+        "    sys.stdout.write('engine stub called with ' + repr(sys.argv[1:]) + '\\n')\n"
+        f"    sys.exit({UNEXPECTED_ARGV_EXIT})\n"
+        f"sys.stdout.write({line!r} + '\\n')\n"
+        f"sys.exit({code})\n"
+    )
+
+
+def make_verify_project(base: Path, lock: bool, engine_source: str | None) -> Path:
+    """A scratch project holding the lock when `lock` is true and the engine stub `engine_source` when it is given."""
+    project = base / "project"
+    project.mkdir()
+    if lock:
+        lock_file = project / LOCK_FILE
+        lock_file.parent.mkdir(parents=True)
+        lock_file.write_text("{}\n", encoding="utf-8")
+    if engine_source is not None:
+        engine = project / ENGINE_SCRIPT
+        engine.parent.mkdir(parents=True)
+        engine.write_text(engine_source, encoding="utf-8")
+    return project
+
+
+def framework_verify_entry() -> tuple[str, str, object]:
+    """The inventory's framework-verify entry, as run_groups would hand it to run_check."""
+    entries = [entry for entry in run_checks.CHECKS if entry[1] == FRAMEWORK_VERIFY]
+    assert len(entries) == 1, (
+        f"expected one {FRAMEWORK_VERIFY!r} entry in CHECKS, found {len(entries)}: "
+        f"{[(group, name) for group, name, _ in run_checks.CHECKS]}"
+    )
+    group, name, spec = entries[0]
+    return group, name, spec
+
+
+def run_framework_verify_check(project: Path) -> ChildRun:
+    """Run the framework-verify check in a child interpreter in `project`; the engine it starts writes to the same
+    stdout, so the output is what a pipeline log shows."""
+    completed = subprocess.run(
+        args=[sys.executable, "-c", FRAMEWORK_VERIFY_DRIVER, str(SCRIPT), FRAMEWORK_VERIFY],
+        cwd=str(project),
+        env=dict(os.environ, PYTHONIOENCODING=UTF8),
+        capture_output=True,
+        timeout=CHILD_TIMEOUT_SECONDS,
+        check=False,
+    )
+    output = completed.stdout.decode(encoding=UTF8, errors="replace") + completed.stderr.decode(
+        encoding=UTF8, errors="replace"
+    )
+    return ChildRun(returncode=completed.returncode, output=output)
+
+
+def test_framework_verify_is_a_lint_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-8.1, design D13: framework-verify is a `lint` entry of CHECKS, `lint` is a group of the default pre-merge
+    run, and with the lock and the engine present the check's argv is the engine's offline verify."""
+    group, name, spec = framework_verify_entry()
+    assert group == LINT_GROUP, f"{name} is an entry of the {group!r} group of CHECKS, not of {LINT_GROUP!r}"
+    assert LINT_GROUP in run_checks.GROUP_ORDER, f"{LINT_GROUP!r} is not in GROUP_ORDER {run_checks.GROUP_ORDER}"
+    project = make_verify_project(base=tmp_path, lock=True, engine_source=engine_stub(line=LEFT_TO_MERGE_LINE, code=0))
+    monkeypatch.chdir(project)
+    argv = tuple(run_checks.resolve(spec=spec))
+    expected = (run_checks.PY, ENGINE_SCRIPT, *VERIFY_OFFLINE_ARGS)
+    assert argv == expected, (
+        f"with {LOCK_FILE.as_posix()} and {ENGINE_SCRIPT} present, {name} runs {argv}, not {expected}"
+    )
+
+
+@dataclass(frozen=True)
+class VerifyCase:
+    """A scratch project for test_framework_verify_outcomes, and what the check does in it: its exit code, whether it
+    passes, and the text a line of the output that run_check did not print itself must carry."""
+
+    lock: bool
+    engine_source: str | None
+    returncode: int
+    passes: bool
+    shown: str
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        pytest.param(
+            VerifyCase(
+                lock=True,
+                engine_source=engine_stub(line=DRIFT_LINE, code=DRIFT_EXIT),
+                returncode=DRIFT_EXIT,
+                passes=False,
+                shown=DRIFTED_PATH,
+            ),
+            id="drift-fails-naming-the-path",
+        ),
+        pytest.param(
+            VerifyCase(
+                lock=True,
+                engine_source=engine_stub(line=LEFT_TO_MERGE_LINE, code=0),
+                returncode=0,
+                passes=True,
+                shown=LEFT_TO_MERGE_LINE,
+            ),
+            id="left-to-merge-passes",
+        ),
+        pytest.param(
+            VerifyCase(lock=False, engine_source=None, returncode=0, passes=True, shown=LOCK_FILE.as_posix()),
+            id="no-lock-passes-with-the-note",
+        ),
+        pytest.param(
+            VerifyCase(
+                lock=False,
+                engine_source=engine_stub(line=NO_LOCK_STUB_LINE, code=NO_LOCK_EXIT),
+                returncode=0,
+                passes=True,
+                shown=LOCK_FILE.as_posix(),
+            ),
+            id="no-lock-with-the-engine-passes-with-the-note",
+        ),
+        pytest.param(
+            VerifyCase(lock=True, engine_source=None, returncode=ENGINE_ABSENT_EXIT, passes=False, shown=ENGINE_SCRIPT),
+            id="lock-without-the-engine-fails",
+        ),
+    ],
+)
+def test_framework_verify_outcomes(case: VerifyCase, tmp_path: Path) -> None:
+    """AC-8.2, design D13: the engine's drift exit fails the check and the log names the path; a `left to merge`
+    report with the success exit passes it; without a lock the check passes with its note and runs no engine; with
+    the lock but no engine it fails with the reason, where runnable alone would SKIP it."""
+    group, name, _ = framework_verify_entry()
+    project = make_verify_project(base=tmp_path, lock=case.lock, engine_source=case.engine_source)
+    run = run_framework_verify_check(project=project)
+    check = f"{group}/{name}"
+    verdict = "PASS" if case.passes else "FAIL"
+    expected_counts = (1, 1, 0) if case.passes else (1, 0, 1)
+    assert status_line_counts(output=run.output, check=check) == expected_counts, (
+        f"expected one RUN and one {verdict} line for {check}, and no other verdict line:\n{run.output}"
+    )
+    assert run.returncode == case.returncode, f"{check} returned {run.returncode}, not {case.returncode}:\n{run.output}"
+    reported = [line for line in run.output.splitlines() if not line.startswith(STATUS_LINE_PREFIX)]
+    assert any(case.shown in line for line in reported), (
+        f"no output line of {check} beside run_check's own carries {case.shown!r}:\n{run.output}"
     )

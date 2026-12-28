@@ -37,6 +37,10 @@ reason, not delegated to a person.
    first field, so a marker without a tag still reads. If that field names the pinned commit
    AND the inventory of step 4 finds no delta, the project is current: report that with the
    marker and the empty delta table as evidence, and STOP — no branch, no PR, no empty merge.
+   On a project with a lock (`config/framework-lock.json`), no delta means that step 4's
+   `plan` names no path other than a `changed since install` path that the lock lists as left
+   to the update run's merge, and that the inventory of the assets the lock does not record
+   finds none.
 3. Isolate. Fetch the latest remote state and work in a git worktree on a new branch named
    framework-update-<YYYYMMDD> (add `-2`, `-3`, ... when a branch of that name already exists
    locally or on the remote — a second update on the same day is normal), based on the remote
@@ -54,10 +58,21 @@ reason, not delegated to a person.
 4. Diff before changing anything. Inventory every framework asset in this project and
    classify it against its canonical source in the export: up-to-date, missing, outdated,
    locally customized, relocated (the framework moved it), or obsolete (the framework no
-   longer has it). Keep the table; it goes into the PR.
+   longer has it). Keep the table; it goes into the PR. On a project with a lock
+   (`config/framework-lock.json`), the paths the lock records are not inventoried by hand.
+   Run `python scripts/framework_install.py plan --release <tag> --source <framework>` for the
+   tag step 1 pinned. Each line it prints is a category (`replace`, `add`, `remove` or
+   `changed since install`) and a path, and those lines are the table's rows for those paths.
+   The assets the lock does not record are inventoried as above. A refusal or error of `plan`
+   stops the update with the reason it printed.
 5. First copy `config/gitlab.json` with one shell `cp` (it holds the token: never a Read and a
    Write) and hold every write of `config/framework.json` and `credentials/gitlab-pat.txt` until
-   `migrate`, per the "Settings" section's item 1. Apply the
+   `migrate`, per the "Settings" section's item 1. On a project with a lock, the next write is
+   `python scripts/framework_install.py apply --release <tag> --source <framework>` in the
+   worktree. It writes every path the plan names `replace` or `add`, deletes every path it
+   names `remove` and writes the lock, so none of those paths is copied by hand. Each path the
+   plan names `changed since install` is merged as this step describes, and the setup prompt
+   is applied to the assets the lock does not record. Apply the
    setup prompt with the delta as your worklist. Its migration-aware merge rule is
    the update procedure: project-specific values and content are preserved, conflicts are
    flagged, relocated assets are installed at the new location before the old copy is
@@ -87,8 +102,10 @@ reason, not delegated to a person.
 7. Write the marker: `.claude/FRAMEWORK_COMMIT` (and `.kiro/FRAMEWORK_COMMIT` on a Kiro or
    dual project) holds one line, `<pinned framework sha> <YYYY-MM-DD> <release tag>`. A
    project that keeps a toolchain manifest regenerates it in the same commit as the marker,
-   with the command its `docs/forLLMConsumption.md` names. After the marker, and in its
-   commit, run the setup prompt's Part 5.3 (Kiro: Part 6.2) command
+   with the command its `docs/forLLMConsumption.md` names. A project with a lock does not
+   write the lock here: `apply` wrote `config/framework-lock.json` and
+   `config/framework-lock.sha256` in step 5, and they are committed no later than the marker.
+   After the marker, and in its commit, run the setup prompt's Part 5.3 (Kiro: Part 6.2) command
    `python scripts/framework_update_check.py record-source --framework <framework>`, which
    records `update.source_url` from the framework clone's `origin`, the one step 1 listed, its
    user information removed, and prints no URL. `remote get-url origin` is never run on its

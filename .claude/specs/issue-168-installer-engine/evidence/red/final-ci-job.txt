@@ -1,0 +1,39 @@
+# tasks: F.1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_install_ci_job.py test/test_forge_suite_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [14 items]
+
+.F.F..........                                                           [100%]
+================================== FAILURES ===================================
+___________________________ test_e2e_job_and_report ___________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_install_ci_job.py:228: in test_e2e_job_and_report
+    problems = e2e_job_problems(workflow=workflow, layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_install_ci_job.py:157: in e2e_job_problems
+    job = layout.job_named(workflow=workflow, name=name)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_forge_suite_layout.py:490: in job_named
+    assert isinstance(job, dict), f"{WORKFLOW_NAME} has no job `{name}`; its jobs are {sorted(jobs)}"
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: .github/workflows/ci.yml has no job `e2e`; its jobs are ['forge', 'forge-gitlab', 'report', 'verify']
+____________________ test_the_report_judges_the_forge_job _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_forge_suite_layout.py:1214: in test_the_report_judges_the_forge_job
+    assert sorted(needs) == sorted([JOB_VERIFY, JOB_FORGE, JOB_FORGE_GITLAB, JOB_E2E]), (
+E   AssertionError: `report` needs ['verify', 'forge', 'forge-gitlab'], not [verify, forge, forge-gitlab, e2e]
+E   assert ['forge', 'fo...ab', 'verify'] == ['e2e', 'forg...ab', 'verify']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mforge[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33me2e[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Right contains one more item: [0m[33m'[39;49;00m[33mverify[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test/test_framework_install_ci_job.py::test_e2e_job_and_report - Asser...
+FAILED test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job
+======================== 2 failed, 12 passed in 12.26s ========================
+exit=1

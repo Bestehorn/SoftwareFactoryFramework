@@ -3,7 +3,8 @@
 UB-1: the shipped trees ``src/hooks/`` and ``src/payload/`` import nothing from ``cdk``, ``aws_cdk``, ``constructs``
 or ``boto3``. Every ``.py`` file under them is parsed with ``ast``; an absolute import statement, ``__import__("m")``
 or ``importlib.import_module("m")`` whose top-level package is one of the four is a finding. UB-2: every job of
-``.github/workflows/ci.yml`` runs on ``ubuntu-latest``, its ``runs-on:`` lines read from the ``jobs:`` block. UB-5 is
+``.github/workflows/ci.yml`` runs on ``ubuntu-latest``, its ``runs-on:`` lines read from the ``jobs:`` block, but for
+issue #168's ``installer-e2e``, which runs on its matrix's ``ubuntu-latest`` and ``windows-latest``. UB-5 is
 ``test/test_toolchain_integrity.py``, unchanged. These guard unchanged behaviour, so they pass as written; the two
 reader tests show each guard fails on what it guards against.
 
@@ -36,6 +37,10 @@ PROBE_NAME = "probe.py"
 WORKFLOW_NAME = ".github/workflows/ci.yml"
 WORKFLOW = ROOT / WORKFLOW_NAME
 EXPECTED_RUNNER = "ubuntu-latest"
+# The one job issue #168 added off that runner: AC-11.4 of `.claude/specs/issue-168-installer-engine/` runs the
+# installer's end-to-end check on an Ubuntu and a Windows runner through a matrix (DL-012 of that spec), and
+# `test/test_framework_install_ci_job.py` pins the matrix to `[ubuntu-latest, windows-latest]`.
+MATRIX_RUNNER_JOBS = {"installer-e2e": "${{ matrix.os }}"}
 JOBS_KEY = re.compile(r"^jobs:\s*(?:#.*)?$")
 TOP_LEVEL_LINE = re.compile(r"^[^\s#]")
 # A job is a key of the `jobs:` mapping (two spaces in); `runs-on:` is a key of a job (four spaces in). Another
@@ -155,7 +160,7 @@ def test_every_ci_job_runs_on_ubuntu_latest() -> None:
     assert WORKFLOW.is_file(), f"{WORKFLOW_NAME} does not exist"
     runners = job_runners(text=WORKFLOW.read_text(encoding=SOURCE_ENCODING))
     assert runners, f"{WORKFLOW_NAME} has no job under `jobs:`"
-    expected = {job: [EXPECTED_RUNNER] for job in runners}
+    expected = {job: [MATRIX_RUNNER_JOBS.get(job, EXPECTED_RUNNER)] for job in runners}
     assert runners == expected, f"the `runs-on:` of each job of {WORKFLOW_NAME} is {runners}, expected {expected}"
 
 

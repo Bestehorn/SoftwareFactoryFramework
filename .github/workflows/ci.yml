@@ -3,7 +3,9 @@
 # failing check and ends with `=== FAILED CHECKS (n) ===`), and a report job that always runs and decides.
 # The forge job (github.com) and the forge-gitlab job (gitlab.com) run beside them with ONE check command each
 # (scripts/run_tests.py refuses fail-fast flags and lists every non-passing test); the report also fails unless
-# both forge jobs succeeded.
+# both forge jobs succeeded. The installer-e2e job runs the installer's end-to-end check (test/e2e_installer/) on an
+# Ubuntu and a Windows runner, `fail-fast: false`, with ONE check command; the report also fails unless it succeeded.
+# The e2e group (test/e2e/, the deployed runner's check) needs AWS access and is not run here.
 name: ci
 
 on:
@@ -71,10 +73,24 @@ jobs:
         run: python test/forge_gitlab/write_credential.py
       - run: python scripts/run_tests.py --workers 1 test/forge_gitlab
 
+  installer-e2e:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false            # one failing runner must not cancel the other
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.10'}
+      - run: pip install -e ".[dev]"
+      - run: python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
+
   report:
     runs-on: ubuntu-latest
-    needs: [verify, forge, forge-gitlab]
-    if: always()                  # WITHOUT this, a failed verify leg or forge job skips the verdict
+    needs: [verify, forge, forge-gitlab, installer-e2e]
+    if: always()                  # WITHOUT this, a failed verify leg, forge job or installer-e2e leg skips the verdict
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -89,5 +105,7 @@ jobs:
           if [ "${{ needs.forge.result }}" != "success" ]; then status=1; fi
           echo "forge-gitlab job: ${{ needs.forge-gitlab.result }}" | tee -a verdict.txt
           if [ "${{ needs.forge-gitlab.result }}" != "success" ]; then status=1; fi
+          echo "installer-e2e job: ${{ needs.installer-e2e.result }}" | tee -a verdict.txt
+          if [ "${{ needs.installer-e2e.result }}" != "success" ]; then status=1; fi
           cat verdict.txt >> "$GITHUB_STEP_SUMMARY"
           exit "$status"
