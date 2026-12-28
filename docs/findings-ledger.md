@@ -102,3 +102,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-26 | forge merge steward | the stacked forge scenario sets no deploy_workflow; one deploy per tick is proven by the unit suite only | issue-102 review/devops/verify-01.md Residuals | AC-5.3 asks for no forge deploy | open |
 | 2026-12-27 | ci_outage_mode.py status | status --quiet exits 1 outside a git repo, same code as not-declared | issue-105 review/security/verify-01.md C2 | workers probe from the worktree; no damage observed | open |
 | 2026-12-27 | issue-work spec push | a run dying after the spec push leaves a PR-less issue branch; a re-pick is refused non-fast-forward | issue-105 review/devops/verify-01.md DO-V2 | needs a PREPARE step | open |
+| 2026-12-28 | workflow ownership docs | project-specific.md and forLLMConsumption.md call .github/workflows/ toolchain; the manifest lists none | config/toolchain.json not_installed; #173 | docs only, no damage | open |
