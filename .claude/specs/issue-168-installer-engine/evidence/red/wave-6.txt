@@ -1,0 +1,219 @@
+# tasks: 6.1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_installer_commands.py -k test_plan_ or test_apply_ or test_exit_statuses_per_verb or test_refusals_change_nothing
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [12 items]
+
+FFFFFFFFFFFF                                                             [100%]
+================================== FAILURES ===================================
+_______________________ test_plan_refuses_without_lock ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2136: in test_plan_refuses_without_lock
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+__________________________ test_plan_refuses_non_tag __________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2061: in test_plan_refuses_non_tag
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+__________________________ test_plan_writes_nothing ___________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2160: in test_plan_writes_nothing
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+_________________________ test_plan_refuses_older_tag _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2103: in test_plan_refuses_older_tag
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+______________________ test_plan_git_calls_are_isolated _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2188: in test_plan_git_calls_are_isolated
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+______________ test_apply_lock_records_target_and_left_to_merge _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2254: in test_apply_lock_records_target_and_left_to_merge
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+___________________________ test_apply_follows_plan ___________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2229: in test_apply_follows_plan
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+_________________________ test_apply_commits_nothing __________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2299: in test_apply_commits_nothing
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+_____________________________ test_apply_refusals _____________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2271: in test_apply_refusals
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+____________________ test_apply_error_names_written_paths _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2342: in test_apply_error_names_written_paths
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+_________________________ test_exit_statuses_per_verb _________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2378: in test_exit_statuses_per_verb
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+________________________ test_refusals_change_nothing _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_commands.py:2411: in test_refusals_change_nothing
+    engine = load_update_engine(patch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_framework_installer_commands.py:1508: in load_update_engine
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+src\payload\test\test_framework_installer_commands.py:367: in module
+    return self.installer.module(name=name, names=names)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:304: in module
+    return import_checked(
+src\payload\test\framework_installer_fixtures.py:292: in import_checked
+    assert hasattr(module, name), UNDEFINED_NAME.format(module=module_name, name=name)
+           ^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: framework_installer.commands defines no PlanCommand (design § Components)
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_refuses_without_lock
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_refuses_non_tag
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_writes_nothing
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_refuses_older_tag
+FAILED src/payload/test/test_framework_installer_commands.py::test_plan_git_calls_are_isolated
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_lock_records_target_and_left_to_merge
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_follows_plan
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_commits_nothing
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_refusals
+FAILED src/payload/test/test_framework_installer_commands.py::test_apply_error_names_written_paths
+FAILED src/payload/test/test_framework_installer_commands.py::test_exit_statuses_per_verb
+FAILED src/payload/test/test_framework_installer_commands.py::test_refusals_change_nothing
+============================= 12 failed in 33.68s =============================
+exit=1

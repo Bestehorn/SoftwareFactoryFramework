@@ -1,7 +1,7 @@
 """Tests of the installer engine's verbs and command line, ``framework_installer.commands`` and
-``framework_installer.cli`` with the entry script ``framework_install.py`` (issue #168, ``tasks.md`` task 5.1; AC-1.1
-to AC-1.7, AC-2.3, AC-6.2, AC-6.4, AC-6.5, AC-7.1 to AC-7.3, AC-10.2, UB-2, UB-4; design § Data flow, D4, D8, D10 and
-§ Correctness Properties).
+``framework_installer.cli`` with the entry script ``framework_install.py`` (issue #168, ``tasks.md`` tasks 5.1 and
+6.1; AC-1.1 to AC-1.7, AC-2.3, AC-4.1, AC-4.3, AC-4.4, AC-4.7, AC-4.8, AC-5.1 to AC-5.5, AC-6.2, AC-6.4, AC-6.5, AC-7.1
+to AC-7.3, AC-10.1 to AC-10.3, UB-2 to UB-4; design § Data flow, D2, D4, D8, D10 and § Correctness Properties).
 
 Loading: the shared ``framework_installer_fixtures.py`` is loaded by path at import, as
 ``test_framework_installer_release.py`` loads it. The engine is loaded by ``load_engine(patch=...)``, which calls
@@ -10,7 +10,11 @@ module level or in a pytest fixture (the ``tasks.md`` preamble). ``cli.py`` is t
 imports, so a missing ``cli.py`` fails each test on that assertion; a test that runs the entry script asserts it is a
 file first. Each name a test reads is asserted defined before it is read. Every project and framework is built before
 any recording block, since the fixtures' own git calls start processes too. The helpers are module-level so that task
-6.1's ``plan`` and ``apply`` rows reuse them.
+6.1's ``plan`` and ``apply`` rows reuse them. Those rows load the engine through ``load_update_engine(patch=...)``,
+which asserts ``commands.PlanCommand`` and ``commands.ApplyCommand`` defined right after ``cli`` (design
+§ Components), so a checkout without task 6.3's verbs fails each of them on that assertion, whether or not task 5.3's
+verbs are there. Their Hypothesis property is a ``@given`` function defined in the test's body after the load (the
+pattern of ``test_framework_installer_project.py::test_branch_rule``).
 
 How the tests drive the engine (``Engine.run``): in process, ``cli.main(argv=[...])`` from the project root, with
 ``sys.stdout`` and ``sys.stderr`` replaced and a handler on the root logger for the reasons; as a child,
@@ -47,6 +51,28 @@ lines; where the spec leaves a line's exact text open, only what it fixes is ass
 * ``status`` prints the tag line, which holds the lock's release tag as one whitespace-separated field, then each
   install path of the lock's ``files``, sorted, one per line, and nothing else. It opens the lock JSON and no other
   file (AC-7.2's oracle), so it does not read the checksum file.
+
+The interface the rows of task 6.1 fix for task 6.3 (§ Data flow ``plan``, ``make_plan`` and ``apply``; D2, D8, D10;
+D14 names the options):
+
+* ``plan --release TAG [--source SOURCE]`` reads the target for the present trees and the lock's groups and prints one
+  line per path it names and nothing else: the category, a TAB and the path, the categories ``replace``, ``add``,
+  ``remove`` and ``changed since install`` in that order and the paths of each sorted (§ Data flow ``plan`` step 4).
+  It writes no file outside the bare cache (AC-4.7). Its refusals exit 22 with a reason (D10): a tag
+  ``release_tag_key`` rejects, named, with no git process started (D8 "Order"); a tag that orders before the lock's,
+  naming both; no lock; a tag that is no release (AC-4.2). A tag equal to the lock's is planned.
+* ``apply --release TAG [--source SOURCE]``, run from the root of a worktree on one of D2's branches
+  (``framework-update-<TAG>``, ``framework-update-<YYYYMMDD>``, ``framework-update-<YYYYMMDD>-<N>``) whose
+  ``status --porcelain --untracked-files=normal`` prints nothing, deletes the ``remove`` paths, writes the ``replace``
+  and ``add`` paths with the target's content, leaves each ``changed since install`` path as it is, and writes
+  ``config/framework-lock.sha256`` and ``config/framework-lock.json`` for the target: ``files`` and the digest of
+  every target file, the lock's groups, and ``left_to_merge`` the target paths ``plan`` names ``changed since
+  install`` (AC-5.2). It writes no marker, commits nothing and changes no ref and no index (AC-5.4). It refuses with
+  exit 22, writing nothing, on another branch, a detached HEAD or a tree that is not clean (AC-5.3), and for ``plan``'s
+  reasons. A failure after its first write exits 1, its reasons naming every path written before it (AC-5.5).
+* A git failure exits 1 with one reason line that names the step (``fetch --no-auto-gc --no-tags --quiet`` for the
+  fetch, § Git calls "Calls") and carries git's standard error folded to one line, each form of the source in it
+  replaced by ``<source>`` (§ Git calls "Process"); the output holds the source in none of those forms (AC-10.1).
 
 Rows:
 
@@ -91,6 +117,42 @@ Rows:
   ``config/toolchain.json``, and ``install``, ``verify --offline`` and ``verify`` never open a decoy
   ``config/toolchain.json``, which stays unchanged.
 
+The rows of task 6.1, each over a dual project with the older release installed with the ``github`` group (the newer
+one for AC-4.3), the install committed and, for an update, the project's edits committed, ``apply`` running in a linked
+worktree of it:
+
+* ``test_plan_refuses_non_tag`` (AC-4.1): Hypothesis over strings ``release_tag_key`` rejects, passed as
+  ``--release=<string>``: ``plan`` exits 22 naming the string, with no git process started.
+* ``test_plan_refuses_older_tag`` (AC-4.3): with the newer release locked, ``plan`` of the older one exits 22 naming
+  both tags, the ``snapshot`` unchanged; ``plan`` of the lock's own tag exits 0 and names no path.
+* ``test_plan_refuses_without_lock`` (AC-4.4): without a lock, ``plan`` exits 22 with a reason, the ``snapshot``
+  unchanged.
+* ``test_plan_writes_nothing`` (AC-4.7): in process and through the entry script, ``plan`` prints the fixture's
+  literal plan of a state with a path in each category, and the ``snapshot`` is unchanged.
+* ``test_plan_git_calls_are_isolated`` (AC-4.8): every git process of a ``plan`` and of a ``plan`` that fetches is an
+  isolated call, as AC-1.7's row judges ``install``'s.
+* ``test_apply_follows_plan`` (AC-5.1, UB-3): in a clean ``framework-update-<tag>`` worktree whose state puts a path
+  in each category, ``apply`` writes the ``replace`` and ``add`` files with the target's bytes, deletes the ``remove``
+  paths and leaves the ``changed since install`` files byte-identical, changing exactly those paths and the lock
+  files, which name the target; the paths are those ``plan`` prints for the same state.
+* ``test_apply_lock_records_target_and_left_to_merge`` (AC-5.2): after ``apply``, the checksum file holds the target
+  digest of every target file, the changed ones included, and ``left_to_merge`` is the target paths ``plan`` named
+  ``changed since install``, a changed path the target drops left out.
+* ``test_apply_refusals`` (AC-5.3): a modified, a staged and an untracked file (the last under
+  ``status.showUntrackedFiles=no`` in the project's config) on branches D2 accepts, ``main``, another release's branch
+  and a detached HEAD each exit 22 with a reason, the ``snapshot`` unchanged.
+* ``test_apply_commits_nothing`` (AC-5.4): ``apply`` leaves HEAD, every ref and the index as they were; the seam
+  shows no ``commit``, ``push`` or remote call, the prefix and ``listing_env()`` on every git process, never the
+  project's ``origin``, and nothing opened under ``credentials/``.
+* ``test_apply_error_names_written_paths`` (AC-5.5): with ``framework_settings.write_atomically``, through which
+  ``FileWriter`` writes, failing on the third write, ``apply`` exits 1 and its reasons name both paths written before.
+* ``test_exit_statuses_per_verb`` (AC-10.1): a table over the verbs: each success exits 0; each refusal exits 22 with
+  a reason line; each git failure, a fetch from an existing directory whose name holds a space and that is not a git
+  repository, exits 1 with one reason line that names the step and carries git's message (the test's own fetch
+  computes it), and the output holds the source in none of § Git calls' forms.
+* ``test_refusals_change_nothing`` (AC-10.3): every refusal of ``plan``, ``apply`` and ``install`` above leaves the
+  ``snapshot``, both lock files and every marker as they were.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -103,6 +165,7 @@ import importlib.util
 import io
 import json
 import logging
+import os
 import re
 import shutil
 import socket
@@ -111,10 +174,12 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from types import ModuleType
-from typing import Any, Callable, Dict, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
+from types import MappingProxyType, ModuleType
+from typing import Any, Callable, Dict, FrozenSet, Iterator, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 HERE = Path(__file__).resolve().parent
 FIXTURES_PATH = HERE / "framework_installer_fixtures.py"
@@ -1220,3 +1285,1140 @@ def test_toolchain_manifest_untouched(tmp_path: Path) -> None:
     assert failures == {}, f"runs that did not succeed: {failures}"
     assert not decoy_opened, f"the engine opened {TOOLCHAIN_PATH} (UB-4, D1)"
     assert decoy.read_bytes() == TOOLCHAIN_DECOY, f"the engine changed {TOOLCHAIN_PATH}"
+
+
+# ====================================================================================================================
+# Task 6.1: `plan` and `apply` (design § Data flow `plan`, `make_plan` and `apply`; D2, D8, D10, D14)
+# ====================================================================================================================
+
+# --- The engine's names of task 6.3 (design § Components, D9) -------------------------------------------------------
+COMMANDS_MODULE = "commands"
+SETTINGS_MODULE = "framework_settings"
+NAME_PLAN_COMMAND = "PlanCommand"
+NAME_APPLY_COMMAND = "ApplyCommand"
+NAME_RELEASE_TAG_KEY = "release_tag_key"
+NAME_WRITE_ATOMICALLY = "write_atomically"
+NAME_SETTINGS_ERROR = "SettingsError"
+KWARG_NAME = "name"
+
+# --- The command line of `plan` and `apply` (D14) -------------------------------------------------------------------
+VERB_PLAN = "plan"
+VERB_APPLY = "apply"
+#: AC-4.1's form of the tag option: the string joined to it, so a string that opens with `-` is still its value.
+RELEASE_EQUALS = f"{OPTION_RELEASE}="
+#: A source no fetch may reach: `plan` without a lock refuses before the cache (D8 "Order").
+MISSING_SOURCE_NAME = "no-framework.git"
+
+# --- What `plan` prints (§ Data flow `plan` step 4) -----------------------------------------------------------------
+REPLACE = "replace"
+ADD = "add"
+REMOVE = "remove"
+CHANGED_SINCE_INSTALL = "changed since install"
+#: The categories in the order `plan` prints them.
+PLAN_CATEGORIES: Tuple[str, ...] = (REPLACE, ADD, REMOVE, CHANGED_SINCE_INSTALL)
+PLAN_SEPARATOR = "\t"
+PLAN_LINE = "{category}\t{path}"
+#: Where `printed_plan` files a line that is not a category, a TAB and a path.
+UNREAD_CATEGORY = ""
+
+# --- Tags (AC-4.1, AC-4.3) ------------------------------------------------------------------------------------------
+#: A release tag that orders before every fixture release, which the source does not hold.
+EARLIER_TAG = "v2000.01.01"
+#: A tag of the release form whose date is no calendar date.
+NO_CALENDAR_DATE = "v2026.13.01"
+#: Strings `release_tag_key` rejects: a branch, nothing, no calendar date, padding, a capital, short fields, a ref, a
+#: line feed, a trailing dot, an option's dashes and digits that are not ASCII.
+NON_TAG_EXAMPLES: Tuple[str, ...] = (
+    fx.TRUNK,
+    "",
+    NO_CALENDAR_DATE,
+    "v2000.02.30",
+    "v2000.01.03 ",
+    " v2000.01.03",
+    "V2000.01.03",
+    "v2000.1.3",
+    "refs/tags/v2000.01.03",
+    "v2000.01.03\n",
+    "v2000.01.03.",
+    "-v2000.01.03",
+    OPTION_RELEASE,
+    "v\uff12\uff10\uff10\uff10.01.03",
+)
+#: Near-misses of the tag form: field widths around the right ones, any month and day, an optional fourth field.
+TAG_LIKE_PATTERN = r"v[0-9]{3,5}\.[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{0,3})?"
+NON_TAG_TEXT_SIZE = 24
+NON_TAG_PROPERTY_EXAMPLES = 150
+
+# --- The branches (design D2) ---------------------------------------------------------------------------------------
+BRANCH_PREFIX = "framework-update-"
+#: `framework-update-<tag>` of the release the update installs.
+UPDATE_BRANCH = f"{BRANCH_PREFIX}{fx.NEWER_TAG}"
+#: The hand-run forms `framework-update-<YYYYMMDD>` and `framework-update-<YYYYMMDD>-<N>`, accepted for any release.
+HAND_RUN_BRANCH = f"{BRANCH_PREFIX}20261227"
+SECOND_HAND_RUN_BRANCH = f"{BRANCH_PREFIX}20261227-2"
+THIRD_HAND_RUN_BRANCH = f"{BRANCH_PREFIX}20261227-3"
+#: The branch of a release other than the one `apply` installs (AC-5.3).
+OTHER_RELEASE_BRANCH = f"{BRANCH_PREFIX}{fx.OLDER_TAG}"
+
+# --- The roots AC-5.3 refuses ---------------------------------------------------------------------------------------
+WORKTREE_MODIFIED = "modified"
+WORKTREE_STAGED = "staged"
+WORKTREE_UNTRACKED = "untracked"
+ROOT_MAIN = "main"
+ROOT_OTHER_RELEASE = "another release's branch"
+ROOT_DETACHED = "detached HEAD"
+#: The roots whose `apply` the entry script runs; `cli.main` runs the others in process.
+CHILD_REFUSALS: FrozenSet[str] = frozenset({WORKTREE_STAGED, ROOT_MAIN, ROOT_DETACHED})
+
+# --- The fixture's own git calls ------------------------------------------------------------------------------------
+INSTALL_COMMIT = "Install the framework"
+EDIT_COMMIT = "Edit the installed files"
+WORKTREE_ADD: Tuple[str, ...] = ("worktree", "add", "--quiet")
+NEW_BRANCH_FLAG = "-b"
+DETACH_FLAG = "--detach"
+STAGE: Tuple[str, ...] = ("add", "--")
+HIDE_UNTRACKED: Tuple[str, ...] = ("config", "status.showUntrackedFiles", "no")
+PLAIN_STATUS: Tuple[str, ...] = ("status", "--porcelain")
+#: The status `apply` judges the tree by (§ Git calls "Calls").
+ENGINE_STATUS: Tuple[str, ...] = ("status", "--porcelain", "--untracked-files=normal")
+REV_PARSE_HEAD: Tuple[str, ...] = ("rev-parse", "HEAD")
+HEAD_REF_NAME: Tuple[str, ...] = ("rev-parse", "--symbolic-full-name", "HEAD")
+EVERY_REF: Tuple[str, ...] = ("for-each-ref", "--format=%(refname) %(objectname)")
+STAGED_ENTRIES: Tuple[str, ...] = ("ls-files", "--stage")
+INDEX_FILE: Tuple[str, ...] = ("rev-parse", "--git-path", "index")
+INFO_EXCLUDE = "info/exclude"
+CREDENTIALS_EXCLUDE = f"{LINE_FEED}{CREDENTIALS_DIR}/{LINE_FEED}".encode(encoding=TEXT_ENCODING)
+UNTRACKED_NOTE = "notes.txt"
+UNTRACKED_BYTES = b"An untracked note\n"
+#: A file the project holds where the newer release adds one (AC-4.5's last clause).
+PROJECT_AGENT = b'{"name": "the project agent"}\n'
+#: The git subcommands that commit, push or reach a remote (AC-5.4).
+REMOTE_COMMANDS: FrozenSet[str] = frozenset({"commit", "push", "pull", "remote", "ls-remote"})
+
+# --- AC-5.5's seam --------------------------------------------------------------------------------------------------
+#: The write of `apply` the seam fails: the third, so two paths are written before it.
+FAILING_WRITE = 3
+INJECTED_FAILURE = "{name}: cannot be written: a failure the test injects (AC-5.5)"
+
+# --- AC-10.1's table (D10; § Git calls "Calls" and "Process"; R2 §1) ------------------------------------------------
+KIND_SUCCESS = "success"
+KIND_REFUSAL = "refusal"
+KIND_GIT_FAILURE = "git failure"
+#: Each kind of row and its exit status.
+KIND_STATUSES: Mapping[str, int] = MappingProxyType(
+    {KIND_SUCCESS: EXIT_SUCCESS, KIND_REFUSAL: EXIT_REFUSED, KIND_GIT_FAILURE: EXIT_ERROR}
+)
+#: An existing directory that is not a git repository, its name holding a space.
+NOT_A_REPOSITORY = "not a repository"
+NOT_A_REPOSITORY_FILE = "README.txt"
+NOT_A_REPOSITORY_BYTES = b"No git repository here\n"
+FETCH_OPTIONS: Tuple[str, ...] = ("--no-auto-gc", "--no-tags", "--quiet")
+FETCH_REFSPECS: Tuple[str, ...] = ("refs/tags/v*:refs/tags/v*", "refs/heads/main:refs/remotes/framework/main")
+#: What the reason of a failed fetch names its step by.
+FETCH_STEP = " ".join((FETCH_COMMAND, *FETCH_OPTIONS))
+#: What a reason holds where git's message named the source.
+SOURCE_PLACEHOLDER = "<source>"
+SCRATCH_CACHE = "scratch-cache.git"
+SCRATCH_INIT: Tuple[str, ...] = ("init", "--quiet", "--bare")
+GIT_DIR_FLAG = "--git-dir={path}"
+
+
+# --- The update states (AC-4.5's clauses over the fixture; § Correctness Properties AC-5.1, AC-5.2) -----------------
+
+
+@dataclass(frozen=True)
+class Edit:
+    """A change a project makes to an installed path before an update: its new bytes, or None to delete the file."""
+
+    path: str
+    data: Optional[bytes]
+
+
+@dataclass(frozen=True)
+class UpdateCase:
+    """One update from the older release to the newer: the project's name, its edits, the plan `plan` prints for it
+    (category to paths, the fixture's literal), the paths the new lock leaves to the merge, and whether the entry script
+    runs `apply`."""
+
+    name: str
+    edits: Tuple[Edit, ...]
+    plan: Mapping[str, Tuple[str, ...]]
+    left_to_merge: Tuple[str, ...]
+    child: bool
+
+
+#: The plan from the older release to the newer for an untouched dual install with the `github` group.
+UNEDITED_PLAN: Mapping[str, Tuple[str, ...]] = MappingProxyType(
+    {
+        REPLACE: (fx.HOOKS_TARGET, fx.GUIDE_TARGET, fx.TOOL_TARGET),
+        ADD: (fx.ADDED_RULE_TARGET, fx.ADDED_AGENT_TARGET),
+        REMOVE: (fx.DROPPED_RULE_TARGET,),
+        CHANGED_SINCE_INSTALL: (),
+    }
+)
+#: A state with a path in each category: a locked file edited that the target keeps and one it changes, a locked file
+#: deleted that the target keeps, and a project file where the target adds one.
+EACH_CATEGORY = UpdateCase(
+    name="each-category",
+    edits=(
+        Edit(path=fx.HOUSE_RULES_TARGET, data=fx.HOUSE_RULES + LOCAL_EDIT),
+        Edit(path=fx.TOOL_TARGET, data=fx.TOOL_OLDER + LOCAL_EDIT),
+        Edit(path=fx.PRE_COMMIT_TARGET, data=None),
+        Edit(path=fx.ADDED_AGENT_TARGET, data=PROJECT_AGENT),
+    ),
+    plan=MappingProxyType(
+        {
+            REPLACE: (fx.HOOKS_TARGET, fx.GUIDE_TARGET),
+            ADD: (fx.ADDED_RULE_TARGET,),
+            REMOVE: (fx.DROPPED_RULE_TARGET,),
+            CHANGED_SINCE_INSTALL: (fx.HOUSE_RULES_TARGET, fx.TOOL_TARGET, fx.PRE_COMMIT_TARGET, fx.ADDED_AGENT_TARGET),
+        }
+    ),
+    left_to_merge=(fx.HOUSE_RULES_TARGET, fx.TOOL_TARGET, fx.PRE_COMMIT_TARGET, fx.ADDED_AGENT_TARGET),
+    child=True,
+)
+#: A state whose changed paths include one the target drops, which the new lock does not record.
+DROPPED_CHANGED = UpdateCase(
+    name="dropped-changed",
+    edits=(
+        Edit(path=fx.DROPPED_RULE_TARGET, data=fx.DROPPED_RULE + LOCAL_EDIT),
+        Edit(path=fx.UTIL_TARGET, data=fx.UTIL + LOCAL_EDIT),
+    ),
+    plan=MappingProxyType(
+        {
+            REPLACE: (fx.HOOKS_TARGET, fx.GUIDE_TARGET, fx.TOOL_TARGET),
+            ADD: (fx.ADDED_RULE_TARGET, fx.ADDED_AGENT_TARGET),
+            REMOVE: (),
+            CHANGED_SINCE_INSTALL: (fx.DROPPED_RULE_TARGET, fx.UTIL_TARGET),
+        }
+    ),
+    left_to_merge=(fx.UTIL_TARGET,),
+    child=False,
+)
+UPDATE_CASES: Tuple[UpdateCase, ...] = (EACH_CATEGORY, DROPPED_CHANGED)
+
+
+# --- Running `plan` and `apply` -------------------------------------------------------------------------------------
+
+
+def load_update_engine(*, patch: pytest.MonkeyPatch, names: Sequence[str] = ()) -> Engine:
+    """`load_engine`, then `commands.PlanCommand` and `commands.ApplyCommand` asserted defined (design § Components):
+    until task 6.3 builds them, every row of task 6.1 fails on that assertion."""
+    engine = load_engine(patch=patch, names=names)
+    engine.module(name=COMMANDS_MODULE, names=(NAME_PLAN_COMMAND, NAME_APPLY_COMMAND))
+    return engine
+
+
+def plan_arguments(*, tag: str, source: str) -> List[str]:
+    """`plan --release <tag> --source <source>` (D14)."""
+    return [VERB_PLAN, OPTION_RELEASE, tag, OPTION_SOURCE, source]
+
+
+def apply_arguments(*, tag: str, source: str) -> List[str]:
+    """`apply --release <tag> --source <source>` (D14)."""
+    return [VERB_APPLY, OPTION_RELEASE, tag, OPTION_SOURCE, source]
+
+
+def plan_lines(*, plan: Mapping[str, Sequence[str]]) -> List[str]:
+    """The lines `plan` prints for `plan` (category to paths): each category in print order, its paths sorted, each
+    line the category, a TAB and the path (§ Data flow `plan` step 4)."""
+    return [
+        PLAN_LINE.format(category=category, path=path)
+        for category in PLAN_CATEGORIES
+        for path in sorted(plan[category])
+    ]
+
+
+def printed_plan(*, outcome: Outcome) -> Dict[str, List[str]]:
+    """The paths `outcome`'s standard output names per category, each line read as the category, a TAB and the path;
+    a line without a TAB is filed whole under `UNREAD_CATEGORY`."""
+    plan: Dict[str, List[str]] = {category: [] for category in PLAN_CATEGORIES}
+    for line in outcome.lines():
+        category, separator, path = line.partition(PLAN_SEPARATOR)  # str.partition takes its separator positionally
+        if separator:
+            plan.setdefault(category, []).append(path)
+        else:
+            plan.setdefault(UNREAD_CATEGORY, []).append(line)
+    return plan
+
+
+def reason_lines(*, outcome: Outcome) -> List[str]:
+    """The lines of `outcome`'s reasons that are not blank."""
+    return [line for line in outcome.log.splitlines() if line.strip()]
+
+
+def names_text(*, outcome: Outcome, text: str) -> bool:
+    """`outcome` names `text`, as it is or as its `repr`."""
+    printed = outcome.text()
+    return text in printed or repr(text) in printed
+
+
+def target_files(*, tag: str) -> Dict[str, bytes]:
+    """The framework files of `tag` for a dual project with the `github` group: install path to installed content."""
+    return expected_files(tag=tag, trees=DUAL, groups=GITHUB_GROUP)
+
+
+# --- The update projects --------------------------------------------------------------------------------------------
+
+
+def make_edits(*, root: Path, edits: Sequence[Edit]) -> None:
+    """Each of `edits` under `root`: the file written with its bytes, or deleted."""
+    for edit in edits:
+        if edit.data is None:
+            (root / edit.path).unlink()
+        else:
+            fx.write_bytes(path=root / edit.path, data=edit.data)
+
+
+def installed_project(*, engine: Engine, tmp_path: Path, framework: Any, name: str, edits: Sequence[Edit] = ()) -> Any:
+    """A dual project `name` with the older release installed in process with the `github` group, the install
+    committed, then `edits` made and committed."""
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name)
+    installed = engine.run(
+        root=project.root, arguments=install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+    )
+    assert installed.status == EXIT_SUCCESS, f"install in {name}: {installed.described()}"
+    project.commit_all(message=INSTALL_COMMIT)
+    if edits:
+        make_edits(root=project.root, edits=edits)
+        project.commit_all(message=EDIT_COMMIT)
+    return project
+
+
+def add_worktree(*, project: Any, tmp_path: Path, name: str, branch: Optional[str]) -> Path:
+    """A linked worktree of `project` at `tmp_path / name`, on the new branch `branch`, or on a detached HEAD for
+    None."""
+    path = tmp_path / name
+    head = [DETACH_FLAG] if branch is None else [NEW_BRANCH_FLAG, branch]
+    project.git(args=[*WORKTREE_ADD, *head, path.as_posix()])
+    return path
+
+
+@dataclass(frozen=True)
+class UpdateRun:
+    """One update of an `UpdateCase` in its `framework-update-<tag>` worktree: the outcomes of `plan` and `apply`, and
+    the worktree's `snapshot` before and after."""
+
+    case: UpdateCase
+    planned: Outcome
+    applied: Outcome
+    before: Mapping[str, Optional[bytes]]
+    after: Mapping[str, Optional[bytes]]
+
+
+def run_update(*, engine: Engine, tmp_path: Path, framework: Any, case: UpdateCase) -> UpdateRun:
+    """`case`'s project with the older release installed and its edits committed, then `plan` and `apply` of the
+    newer release in a new worktree on `framework-update-<newer tag>`."""
+    project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name=case.name, edits=case.edits)
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=f"{case.name}-update", branch=UPDATE_BRANCH)
+    before = fx.snapshot(root=worktree)
+    planned = engine.run(root=worktree, arguments=plan_arguments(tag=fx.NEWER_TAG, source=framework.url))
+    applied = engine.run(
+        root=worktree, arguments=apply_arguments(tag=fx.NEWER_TAG, source=framework.url), child=case.child
+    )
+    return UpdateRun(case=case, planned=planned, applied=applied, before=before, after=fx.snapshot(root=worktree))
+
+
+# --- What `apply` leaves (AC-5.1, AC-5.2) ---------------------------------------------------------------------------
+
+
+def files_only(*, snapshot: Mapping[str, Optional[bytes]]) -> Dict[str, bytes]:
+    """The files of a `snapshot`, path to bytes, without its directories."""
+    return {path: data for path, data in snapshot.items() if data is not None}
+
+
+def apply_failures(
+    *,
+    before: Mapping[str, Optional[bytes]],
+    after: Mapping[str, Optional[bytes]],
+    plan: Mapping[str, Sequence[str]],
+    target: Mapping[str, bytes],
+) -> List[str]:
+    """Each way `after` departs from AC-5.1 for `plan`, what `plan` printed for `before`: a `replace` or `add` file
+    without the target's bytes, a `remove` path still there, a `changed since install` path not as it was, and a
+    change to any path but those and the two lock files."""
+    old = files_only(snapshot=before)
+    new = files_only(snapshot=after)
+    failures = [
+        f"{path} holds {new.get(path)!r}, not the target's {target.get(path)!r}"
+        for path in (*plan[REPLACE], *plan[ADD])
+        if new.get(path) != target.get(path)
+    ]
+    failures.extend(f"the {REMOVE} path {path} is still there" for path in plan[REMOVE] if path in new)
+    failures.extend(
+        f"the {CHANGED_SINCE_INSTALL} path {path} went from {old.get(path)!r} to {new.get(path)!r}"
+        for path in plan[CHANGED_SINCE_INSTALL]
+        if new.get(path) != old.get(path)
+    )
+    changed = sorted(path for path in {*old, *new} if old.get(path) != new.get(path))
+    expected = sorted({*plan[REPLACE], *plan[ADD], *plan[REMOVE], *LOCK_FILES})
+    if changed != expected:
+        failures.append(f"apply changed {changed}, not the planned paths and the lock files {expected}")
+    return failures
+
+
+def update_lock_failures(
+    *, after: Mapping[str, Optional[bytes]], tag: str, files: Mapping[str, bytes], left_to_merge: Sequence[str]
+) -> List[str]:
+    """Each way the lock files in `after` are not those `apply` of `tag` writes for the target `files` over the
+    `github` group (AC-5.2): one checksum line per target file with its target digest, and the JSON's tag, groups,
+    files and `left_to_merge`."""
+    failures: List[str] = []
+    expected_checksums = checksum_file(digests=file_digests(files=files))
+    if after.get(CHECKSUM_PATH) != expected_checksums:
+        failures.append(f"{CHECKSUM_PATH} holds {after.get(CHECKSUM_PATH)!r}, not {expected_checksums!r}")
+    document, problem = lock_document(data=after.get(LOCK_PATH))
+    if document is None:
+        return [*failures, problem]
+    expected = {
+        FIELD_RELEASE_TAG: tag,
+        FIELD_GROUPS: sorted(GITHUB_GROUP),
+        FIELD_FILES: {path: fx.INSTALL_SOURCES[path] for path in files},
+        FIELD_LEFT_TO_MERGE: sorted(left_to_merge),
+    }
+    failures.extend(
+        f"{LOCK_PATH} {name} is {document.get(name)!r}, not {value!r}"
+        for name, value in expected.items()
+        if document.get(name) != value
+    )
+    return failures
+
+
+def update_failures(*, run: UpdateRun, target: Mapping[str, bytes]) -> List[str]:
+    """Each way `run` departs from AC-5.1 and AC-5.2: `plan`'s lines, `apply`'s status, the paths it changed, and the
+    lock it wrote, whose `left_to_merge` is the target paths `plan` named `changed since install`."""
+    failures: List[str] = []
+    expected_lines = plan_lines(plan=run.case.plan)
+    if run.planned.status != EXIT_SUCCESS or run.planned.lines() != expected_lines:
+        failures.append(f"plan does not print {expected_lines}: {run.planned.described()}")
+    if run.applied.status != EXIT_SUCCESS:
+        failures.append(f"apply: {run.applied.described()}")
+    printed = printed_plan(outcome=run.planned)
+    merged = sorted(path for path in printed[CHANGED_SINCE_INSTALL] if path in target)
+    if merged != sorted(run.case.left_to_merge):
+        failures.append(f"the target paths plan names {CHANGED_SINCE_INSTALL} are {merged}")
+    failures.extend(apply_failures(before=run.before, after=run.after, plan=printed, target=target))
+    failures.extend(
+        update_lock_failures(after=run.after, tag=fx.NEWER_TAG, files=target, left_to_merge=run.case.left_to_merge)
+    )
+    return failures
+
+
+# --- Refusals (D10, AC-5.3, AC-10.3) --------------------------------------------------------------------------------
+
+
+def refusal_problems(*, outcome: Outcome, changed: Sequence[str]) -> List[str]:
+    """Each way a refusal departs from D10 and AC-10.3: an exit other than 22, no reason line, a changed path."""
+    problems = [] if outcome.status == EXIT_REFUSED else [f"exit {outcome.status}, not {EXIT_REFUSED}"]
+    if not reason_lines(outcome=outcome):
+        problems.append("no reason line")
+    if changed:
+        problems.append(f"it changed {list(changed)}")
+    return problems
+
+
+def refusal_failures(*, results: Mapping[str, Tuple[Outcome, Sequence[str]]]) -> Dict[str, List[str]]:
+    """Each refusal of `results` (name to its outcome and the paths it changed) that departs from D10 or AC-10.3."""
+    failures: Dict[str, List[str]] = {}
+    for name, (outcome, changed) in results.items():
+        problems = refusal_problems(outcome=outcome, changed=changed)
+        if problems:
+            failures[name] = [*problems, outcome.described()]
+    return failures
+
+
+def dirty_worktrees(*, project: Any, tmp_path: Path) -> Dict[str, Path]:
+    """Worktrees of `project` on branches D2 accepts whose trees are not clean: a modified file, a staged one, and an
+    untracked one, which `status.showUntrackedFiles=no` in the project's config hides from a plain `git status`."""
+    modified = add_worktree(project=project, tmp_path=tmp_path, name=WORKTREE_MODIFIED, branch=UPDATE_BRANCH)
+    fx.write_bytes(path=modified / fx.HOUSE_RULES_TARGET, data=fx.HOUSE_RULES + LOCAL_EDIT)
+    staged = add_worktree(project=project, tmp_path=tmp_path, name=WORKTREE_STAGED, branch=HAND_RUN_BRANCH)
+    fx.write_bytes(path=staged / fx.UTIL_TARGET, data=fx.UTIL + LOCAL_EDIT)
+    project.git(args=[*STAGE, fx.UTIL_TARGET], cwd=staged)
+    project.git(args=HIDE_UNTRACKED)
+    untracked = add_worktree(project=project, tmp_path=tmp_path, name=WORKTREE_UNTRACKED, branch=SECOND_HAND_RUN_BRANCH)
+    fx.write_bytes(path=untracked / UNTRACKED_NOTE, data=UNTRACKED_BYTES)
+    return {WORKTREE_MODIFIED: modified, WORKTREE_STAGED: staged, WORKTREE_UNTRACKED: untracked}
+
+
+def wrong_branch_roots(*, project: Any, tmp_path: Path) -> Dict[str, Path]:
+    """Clean trees of `project` on branches D2 refuses for the newer release: `main`, the older release's branch and a
+    detached HEAD."""
+    return {
+        ROOT_MAIN: project.root,
+        ROOT_OTHER_RELEASE: add_worktree(
+            project=project, tmp_path=tmp_path, name="other-release", branch=OTHER_RELEASE_BRANCH
+        ),
+        ROOT_DETACHED: add_worktree(project=project, tmp_path=tmp_path, name="detached", branch=None),
+    }
+
+
+def guarded_files(*, root: Path) -> Dict[str, Optional[bytes]]:
+    """Both lock files and both markers under `root`, each path's bytes, None where it is not a file (AC-10.3)."""
+    paths = (*LOCK_FILES, *marker_paths(trees=DUAL))
+    return {path: (root / path).read_bytes() if (root / path).is_file() else None for path in paths}
+
+
+@dataclass(frozen=True)
+class RefusalCase:
+    """One refusal of AC-10.3: its name, the root it runs from, its verb and tag, and whether the entry script runs
+    it."""
+
+    name: str
+    root: Path
+    verb: str
+    tag: str
+    child: bool
+
+    def arguments(self, *, source: str) -> List[str]:
+        """`<verb> --release <tag> --source <source>`, the shape `plan`, `apply` and `install` share."""
+        return [self.verb, OPTION_RELEASE, self.tag, OPTION_SOURCE, source]
+
+
+#: The tags `plan` refuses with the older release locked (AC-4.1 to AC-4.3), each with whether the entry script runs it.
+PLAN_REFUSED_TAGS: Tuple[Tuple[str, bool], ...] = (
+    (fx.TRUNK, False),
+    (NO_CALENDAR_DATE, True),
+    (EARLIER_TAG, False),
+    (fx.SIDE_TAG, True),
+    (fx.ABSENT_TAG, False),
+)
+#: The tags `apply` refuses in a clean worktree on a branch D2 accepts, each with whether the entry script runs it.
+APPLY_REFUSED_TAGS: Tuple[Tuple[str, bool], ...] = ((fx.TRUNK, True), (EARLIER_TAG, False), (fx.SIDE_TAG, True))
+
+
+def refusal_cases(*, project: Path, lockless: Path, apply_roots: Mapping[str, Path], clean: Path) -> List[RefusalCase]:
+    """Every refusal of `plan`, `apply` and `install` (AC-1.5, AC-1.6, AC-4.1 to AC-4.4, AC-5.3): `project` holds the
+    older release, `lockless` no lock, `apply_roots` are AC-5.3's roots and `clean` a clean worktree on a hand-run
+    branch."""
+    cases = [
+        RefusalCase(name=f"plan of {tag!r}", root=project, verb=VERB_PLAN, tag=tag, child=child)
+        for tag, child in PLAN_REFUSED_TAGS
+    ]
+    cases.extend(
+        RefusalCase(name=f"apply: {name}", root=root, verb=VERB_APPLY, tag=fx.NEWER_TAG, child=name in CHILD_REFUSALS)
+        for name, root in apply_roots.items()
+    )
+    cases.extend(
+        RefusalCase(name=f"apply of {tag!r}", root=clean, verb=VERB_APPLY, tag=tag, child=child)
+        for tag, child in APPLY_REFUSED_TAGS
+    )
+    cases.extend(
+        (
+            RefusalCase(name="plan without a lock", root=lockless, verb=VERB_PLAN, tag=fx.NEWER_TAG, child=True),
+            RefusalCase(name="apply without a lock", root=lockless, verb=VERB_APPLY, tag=fx.NEWER_TAG, child=False),
+            RefusalCase(name="install over the lock", root=project, verb=VERB_INSTALL, tag=fx.NEWER_TAG, child=False),
+            RefusalCase(name="install of 'main'", root=lockless, verb=VERB_INSTALL, tag=fx.TRUNK, child=True),
+        )
+    )
+    return cases
+
+
+def refused_run(*, engine: Engine, case: RefusalCase, source: str) -> List[str]:
+    """`case` run once: each way it departs from D10 and AC-10.3, an exit other than 22, no reason, or a change to the
+    `snapshot`, a lock file or a marker under its root."""
+    before = fx.snapshot(root=case.root)
+    guarded = guarded_files(root=case.root)
+    outcome = engine.run(root=case.root, arguments=case.arguments(source=source), child=case.child)
+    problems = refusal_problems(
+        outcome=outcome, changed=changed_paths(before=before, after=fx.snapshot(root=case.root))
+    )
+    guarded_after = guarded_files(root=case.root)
+    if guarded_after != guarded:
+        problems.append(f"the lock files or markers changed: {changed_paths(before=guarded, after=guarded_after)}")
+    return [*problems, outcome.described()] if problems else []
+
+
+# --- AC-5.4: the repository and the credentials ---------------------------------------------------------------------
+
+
+def ignore_credentials(*, project: Any) -> None:
+    """`credentials/` in the project's `info/exclude`, which its linked worktrees share, so a credentials file in one
+    leaves its tree clean."""
+    exclude = project.root / fx.GIT_DIR_NAME / INFO_EXCLUDE
+    existing = exclude.read_bytes() if exclude.is_file() else b""
+    fx.write_bytes(path=exclude, data=existing + CREDENTIALS_EXCLUDE)
+
+
+def index_digest(*, project: Any, worktree: Path) -> str:
+    """The SHA-256 of `worktree`'s index file, the one `rev-parse --git-path index` names."""
+    named = Path(project.git(args=INDEX_FILE, cwd=worktree).strip())
+    index = named if named.is_absolute() else worktree / named
+    return sha256_hex(data=index.read_bytes())
+
+
+def repository_state(*, project: Any, worktree: Path) -> Dict[str, str]:
+    """What AC-5.4 keeps: the worktree's HEAD and the ref it names, the main checkout's HEAD, every ref, the staged
+    entries and the index file's digest."""
+    return {
+        "HEAD": project.git(args=REV_PARSE_HEAD, cwd=worktree),
+        "the ref HEAD names": project.git(args=HEAD_REF_NAME, cwd=worktree),
+        "the main checkout's HEAD": project.git(args=REV_PARSE_HEAD),
+        "every ref": project.git(args=EVERY_REF, cwd=worktree),
+        "the staged entries": project.git(args=STAGED_ENTRIES, cwd=worktree),
+        "the index file": index_digest(project=project, worktree=worktree),
+    }
+
+
+# --- AC-5.5's seam --------------------------------------------------------------------------------------------------
+
+
+def relative_target(*, root: Path, given: Any) -> str:
+    """The path `given` to a write as an install path below `root`, or whole when it lies outside."""
+    target = Path(os.fsdecode(filename=given)).resolve()
+    try:
+        return target.relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return target.as_posix()
+
+
+class FailingWrites:
+    """A stand-in for `framework_settings.write_atomically` that raises the module's `SettingsError` on its `failing`th
+    call and delegates every other to the real one; `written` lists the paths below `root` written, in order."""
+
+    def __init__(self, *, settings: ModuleType, root: Path, failing: int) -> None:
+        self.settings = settings
+        self.real = settings.write_atomically
+        self.root = root
+        self.failing = failing
+        self.calls = 0
+        self.written: List[str] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> None:
+        self.calls += 1
+        if self.calls == self.failing:
+            raise self.settings.SettingsError(message=INJECTED_FAILURE.format(name=kwargs.get(KWARG_NAME)))
+        self.real(*args, **kwargs)
+        self.written.append(relative_target(root=self.root, given=kwargs.get(fx.KWARG_PATH, args[0] if args else "")))
+
+
+# --- AC-10.1's git failure ------------------------------------------------------------------------------------------
+
+
+def not_a_repository(*, tmp_path: Path) -> Path:
+    """An existing directory under `tmp_path` that is not a git repository, its name holding a space."""
+    directory = tmp_path / NOT_A_REPOSITORY
+    fx.write_bytes(path=directory / NOT_A_REPOSITORY_FILE, data=NOT_A_REPOSITORY_BYTES)
+    return directory
+
+
+def directory_source_forms(*, directory: Path) -> List[str]:
+    """§ Git calls "Process"'s forms of a directory source, longest first: as given, as passed to git
+    (`Path.resolve().as_uri()`) and as `Path.resolve().as_posix()`, the form git prints for a `file:` URL."""
+    resolved = directory.resolve()
+    return sorted({str(directory), resolved.as_uri(), resolved.as_posix()}, key=len, reverse=True)
+
+
+def git_fetch_message(*, tmp_path: Path, directory: Path) -> str:
+    """git's own standard error for § Git calls' fetch from `directory`'s `file:` URL into a scratch bare repository,
+    folded to one line, each form of the source replaced by `<source>`: the message AC-10.1's reason carries."""
+    scratch = tmp_path / SCRATCH_CACHE
+    made = fx.run_bounded(argv=[fx.GIT_PROGRAM, *SCRATCH_INIT, scratch.as_posix()], cwd=tmp_path)
+    assert made.returncode == fx.GIT_SUCCESS, fx.outcome(completed=made)
+    fetch = [FETCH_COMMAND, *FETCH_OPTIONS, directory.resolve().as_uri(), *FETCH_REFSPECS]
+    fetched = fx.run_bounded(argv=[fx.GIT_PROGRAM, GIT_DIR_FLAG.format(path=scratch.as_posix()), *fetch], cwd=tmp_path)
+    assert fetched.returncode != fx.GIT_SUCCESS and fetched.stderr.strip(), fx.outcome(completed=fetched)
+    message = " ".join(fetched.stderr.split())
+    for form in directory_source_forms(directory=directory):
+        message = message.replace(form, SOURCE_PLACEHOLDER)  # str.replace takes its values positionally
+    return message
+
+
+@dataclass(frozen=True)
+class VerbCase:
+    """One row of AC-10.1's table: the verb, the kind of outcome it shows, the root it runs from, its arguments, and
+    whether the entry script runs it."""
+
+    verb: str
+    kind: str
+    root: Path
+    arguments: Tuple[str, ...]
+    child: bool
+
+
+def verb_cases(
+    *, project: Path, fresh: Path, update: Path, hand_run: Path, source: str, broken: str
+) -> Tuple[VerbCase, ...]:
+    """AC-10.1's rows after the install: `project` holds the older release, `update` and `hand_run` are its clean
+    worktrees on `framework-update-<newer tag>` and on a hand-run branch, `fresh` has no lock, and `broken` names an
+    existing directory that is not a git repository."""
+    newer, absent = fx.NEWER_TAG, fx.ABSENT_TAG
+    return (
+        VerbCase(verb=VERB_STATUS, kind=KIND_SUCCESS, root=project, arguments=STATUS_ARGUMENTS, child=False),
+        VerbCase(
+            verb=VERB_VERIFY,
+            kind=KIND_SUCCESS,
+            root=project,
+            arguments=tuple(verify_arguments(offline=True)),
+            child=True,
+        ),
+        VerbCase(
+            verb=VERB_VERIFY,
+            kind=KIND_SUCCESS,
+            root=project,
+            arguments=tuple(verify_arguments(offline=False, source=source)),
+            child=False,
+        ),
+        VerbCase(
+            verb=VERB_PLAN,
+            kind=KIND_SUCCESS,
+            root=project,
+            arguments=tuple(plan_arguments(tag=newer, source=source)),
+            child=True,
+        ),
+        VerbCase(
+            verb=VERB_PLAN,
+            kind=KIND_REFUSAL,
+            root=project,
+            arguments=tuple(plan_arguments(tag=fx.TRUNK, source=source)),
+            child=False,
+        ),
+        VerbCase(
+            verb=VERB_PLAN,
+            kind=KIND_GIT_FAILURE,
+            root=project,
+            arguments=tuple(plan_arguments(tag=absent, source=broken)),
+            child=False,
+        ),
+        VerbCase(
+            verb=VERB_APPLY,
+            kind=KIND_SUCCESS,
+            root=update,
+            arguments=tuple(apply_arguments(tag=newer, source=source)),
+            child=False,
+        ),
+        VerbCase(
+            verb=VERB_APPLY,
+            kind=KIND_REFUSAL,
+            root=project,
+            arguments=tuple(apply_arguments(tag=newer, source=source)),
+            child=True,
+        ),
+        VerbCase(
+            verb=VERB_APPLY,
+            kind=KIND_GIT_FAILURE,
+            root=hand_run,
+            arguments=tuple(apply_arguments(tag=absent, source=broken)),
+            child=True,
+        ),
+        VerbCase(
+            verb=VERB_INSTALL,
+            kind=KIND_REFUSAL,
+            root=project,
+            arguments=tuple(install_arguments(tag=newer, source=source)),
+            child=False,
+        ),
+        VerbCase(
+            verb=VERB_INSTALL,
+            kind=KIND_GIT_FAILURE,
+            root=fresh,
+            arguments=tuple(install_arguments(tag=fx.OLDER_TAG, source=broken)),
+            child=True,
+        ),
+    )
+
+
+def git_failure_problems(*, label: str, outcome: Outcome, child: bool, message: str, forms: Sequence[str]) -> List[str]:
+    """Each way a git failure's reasons depart from AC-10.1: no line names the step and carries git's `message`, more
+    than one reason line from the entry script (which logs at its `basicConfig` level), and a form of the source in
+    the output."""
+    reasons = reason_lines(outcome=outcome)
+    problems: List[str] = []
+    if not any(FETCH_STEP in line and message in line for line in reasons):
+        problems.append(f"{label}: no reason line names `{FETCH_STEP}` and carries git's message {message!r}")
+    if child and len(reasons) != 1:
+        problems.append(f"{label}: {len(reasons)} reason lines, not one")
+    leaked = [form for form in forms if form in outcome.text()]
+    if leaked:
+        problems.append(f"{label}: the output holds the source as {leaked}")
+    return problems
+
+
+def verb_case_problems(*, case: VerbCase, outcome: Outcome, message: str, forms: Sequence[str]) -> List[str]:
+    """Each way `outcome` departs from AC-10.1 for `case`: its kind's exit status; for a refusal or a git failure, a
+    reason line; for a git failure, `git_failure_problems`."""
+    label = f"{case.verb} {case.kind}{' through the entry script' if case.child else ''}"
+    expected = KIND_STATUSES[case.kind]
+    problems = [] if outcome.status == expected else [f"{label}: exit {outcome.status}, not {expected}"]
+    if case.kind != KIND_SUCCESS and not reason_lines(outcome=outcome):
+        problems.append(f"{label}: no reason line")
+    if case.kind == KIND_GIT_FAILURE:
+        problems.extend(
+            git_failure_problems(label=label, outcome=outcome, child=case.child, message=message, forms=forms)
+        )
+    return [*problems, f"{label}: {outcome.described()}"] if problems else []
+
+
+# --- AC-4.1: a string that is no release tag ------------------------------------------------------------------------
+
+
+def test_plan_refuses_non_tag(tmp_path: Path) -> None:
+    """AC-4.1, D8 "Order": for every string `release_tag_key` rejects, passed as `--release=<string>`, `plan` exits 22
+    naming the string, with no git process started."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_RELEASE_TAG_KEY,))
+        accepted = [text for text in NON_TAG_EXAMPLES if check.release_tag_key(tag=text) is not None]
+        assert accepted == [], f"release_tag_key accepts these examples of a non-tag: {accepted}"
+        installed = engine.run(
+            root=project.root, arguments=install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+        )
+        assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+
+        def rejected(text: str) -> bool:
+            return check.release_tag_key(tag=text) is None
+
+        non_tags = st.one_of(
+            st.sampled_from(elements=NON_TAG_EXAMPLES),
+            st.text(max_size=NON_TAG_TEXT_SIZE),
+            st.from_regex(regex=TAG_LIKE_PATTERN, fullmatch=True),
+        ).filter(condition=rejected)
+
+        @hypothesis.settings(max_examples=NON_TAG_PROPERTY_EXAMPLES, deadline=None)
+        @hypothesis.given(text=non_tags)
+        def plan_refuses(text: str) -> None:
+            arguments = [VERB_PLAN, f"{RELEASE_EQUALS}{text}", OPTION_SOURCE, framework.url]
+            with fx.recording_processes() as record:
+                outcome = engine.run(root=project.root, arguments=arguments)
+            started = [call.argv for call in record.git_processes()]
+            assert outcome.status == EXIT_REFUSED, f"plan --release={text!r}: {outcome.described()}"
+            assert names_text(outcome=outcome, text=text), f"plan does not name {text!r}: {outcome.described()}"
+            assert started == [], f"plan --release={text!r} started git before its tag check (D8 'Order'): {started}"
+
+        plan_refuses()
+
+
+# --- AC-4.3: a tag before the lock's --------------------------------------------------------------------------------
+
+
+def test_plan_refuses_older_tag(tmp_path: Path) -> None:
+    """AC-4.3: with the newer release locked, `plan` of the older release exits 22 naming both tags and writes nothing,
+    in process and through the entry script; `plan` of the lock's own tag is not refused and names no path."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    older = plan_arguments(tag=fx.OLDER_TAG, source=framework.url)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        installed = engine.run(
+            root=project.root, arguments=install_arguments(tag=fx.NEWER_TAG, source=framework.url, groups=GITHUB_GROUP)
+        )
+        before = fx.snapshot(root=project.root)
+        refused = {
+            "in process": engine.run(root=project.root, arguments=older),
+            "entry script": engine.run(root=project.root, arguments=older, child=True),
+        }
+        changed = changed_paths(before=before, after=fx.snapshot(root=project.root))
+        same = engine.run(root=project.root, arguments=plan_arguments(tag=fx.NEWER_TAG, source=framework.url))
+    assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+    failures = {
+        name: outcome.described()
+        for name, outcome in refused.items()
+        if outcome.status != EXIT_REFUSED or fx.OLDER_TAG not in outcome.text() or fx.NEWER_TAG not in outcome.text()
+    }
+    assert failures == {}, f"plan of a tag before the lock's does not exit {EXIT_REFUSED} naming both: {failures}"
+    assert changed == [], f"the refused plan changed {changed}"
+    assert same.status == EXIT_SUCCESS, f"plan of the lock's own tag (AC-4.3: not refused): {same.described()}"
+    assert same.lines() == [], f"plan of the lock's own tag names paths: {same.lines()}"
+
+
+# --- AC-4.4: no lock ------------------------------------------------------------------------------------------------
+
+
+def test_plan_refuses_without_lock(tmp_path: Path) -> None:
+    """AC-4.4: in a project with no lock, `plan` exits 22 with a reason, in process and through the entry script, and
+    writes nothing."""
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    arguments = plan_arguments(tag=fx.NEWER_TAG, source=(tmp_path / MISSING_SOURCE_NAME).as_uri())
+    before = fx.snapshot(root=project.root)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        outcomes = {
+            "in process": engine.run(root=project.root, arguments=arguments),
+            "entry script": engine.run(root=project.root, arguments=arguments, child=True),
+        }
+    failures = {
+        name: outcome.described()
+        for name, outcome in outcomes.items()
+        if outcome.status != EXIT_REFUSED or not reason_lines(outcome=outcome)
+    }
+    assert failures == {}, f"plan without a lock does not exit {EXIT_REFUSED} with a reason: {failures}"
+    assert changed_paths(before=before, after=fx.snapshot(root=project.root)) == [], "plan without a lock wrote"
+
+
+# --- AC-4.7: plan writes nothing ------------------------------------------------------------------------------------
+
+
+def test_plan_writes_nothing(tmp_path: Path) -> None:
+    """AC-4.7: `plan`, in process and through the entry script, prints the fixture's literal plan of a state with a
+    path in each category and leaves the project's `snapshot` unchanged: no project file, no lock, no marker."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    arguments = plan_arguments(tag=fx.NEWER_TAG, source=framework.url)
+    runs: Dict[str, Tuple[Outcome, List[str]]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(
+            engine=engine, tmp_path=tmp_path, framework=framework, name=EACH_CATEGORY.name, edits=EACH_CATEGORY.edits
+        )
+        before = fx.snapshot(root=project.root)
+        for name, child in (("in process", False), ("entry script", True)):
+            outcome = engine.run(root=project.root, arguments=arguments, child=child)
+            runs[name] = (outcome, changed_paths(before=before, after=fx.snapshot(root=project.root)))
+    expected = plan_lines(plan=EACH_CATEGORY.plan)
+    details = {name: outcome.described() for name, (outcome, _) in runs.items()}
+    assert {name: outcome.status for name, (outcome, _) in runs.items()} == dict.fromkeys(runs, EXIT_SUCCESS), details
+    printed = {name: outcome.lines() for name, (outcome, _) in runs.items()}
+    assert printed == dict.fromkeys(runs, expected), f"plan does not print {expected}: {details}"
+    changed = {name: paths for name, (_, paths) in runs.items()}
+    assert changed == dict.fromkeys(runs, []), f"plan changed project paths (AC-4.7): {changed}"
+
+
+# --- AC-4.8: plan's git calls are isolated --------------------------------------------------------------------------
+
+
+def test_plan_git_calls_are_isolated(tmp_path: Path) -> None:
+    """AC-4.8: every git process of a `plan` and of a `plan` that fetches carries § Git calls' prefix and the child
+    mapping of `listing_env()`, runs from the root with no shell, names the source only as a fetch's repository and
+    never the project's remote, and nothing under `credentials/` is opened."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    fx.write_bytes(path=project.root / CREDENTIALS_FILE, data=FAKE_TOKEN)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        installed = engine.run(
+            root=project.root, arguments=install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+        )
+        for variable in ASKPASS_VARIABLES:
+            patch.setenv(name=variable, value=ASKPASS_PROGRAM)
+        patch.setenv(name=TERMINAL_PROMPT_VARIABLE, value=TERMINAL_PROMPT_ON)
+        expected_env = check.listing_env()
+        patch.chdir(path=project.root)
+        with fx.recording_opens() as opened, fx.recording_processes() as record:
+            planned = engine.run(root=project.root, arguments=plan_arguments(tag=fx.NEWER_TAG, source=framework.url))
+            fetching = engine.run(root=project.root, arguments=plan_arguments(tag=fx.ABSENT_TAG, source=framework.url))
+        processes = [call.argv for call in record.git_processes()]
+        fetches = record.git_commands(command=FETCH_COMMAND)
+        isolation = fx.isolation_failures(record=record, root=project.root, env=expected_env)
+        sources = source_failures(record=record, framework=framework)
+        origins = origin_uses(record=record, origin=project.origin)
+        credentials = opened.with_part(name=CREDENTIALS_DIR)
+    assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+    assert planned.status == EXIT_SUCCESS, f"plan: {planned.described()}"
+    assert fetching.status == EXIT_REFUSED, f"plan of a tag the source lacks (AC-4.2): {fetching.described()}"
+    assert processes, "plan started no git process"
+    assert fetches, f"plan of a tag the cache lacks fetched nothing: {processes}"
+    assert isolation == [], f"git calls of plan that are not isolated (AC-4.8): {isolation}"
+    assert sources == [], f"the source outside a fetch's repository argument (AC-4.8): {sources}"
+    assert origins == [], f"git calls of plan that name the project's remote (AC-4.8): {origins}"
+    assert credentials == [], f"plan opened paths under credentials/ (AC-4.8): {credentials}"
+
+
+# --- AC-5.1: apply follows the plan ---------------------------------------------------------------------------------
+
+
+def test_apply_follows_plan(tmp_path: Path) -> None:
+    """AC-5.1, UB-3: in a clean `framework-update-<tag>` worktree whose state puts a path in each category, `apply`
+    writes the `replace` and `add` files with the target's bytes, deletes the `remove` paths, leaves the `changed since
+    install` files byte-identical and changes nothing else but the lock, which names the target; the paths are the
+    ones `plan` prints for the same state."""
+    assert all(EACH_CATEGORY.plan[category] for category in PLAN_CATEGORIES), "the state lacks a category (AC-5.1)"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = run_update(engine=engine, tmp_path=tmp_path, framework=framework, case=EACH_CATEGORY)
+    target = target_files(tag=fx.NEWER_TAG)
+    expected_lines = plan_lines(plan=EACH_CATEGORY.plan)
+    assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
+    assert run.planned.lines() == expected_lines, f"plan does not print {expected_lines}: {run.planned.described()}"
+    assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
+    failures = apply_failures(before=run.before, after=run.after, plan=printed_plan(outcome=run.planned), target=target)
+    assert failures == [], f"apply departs from the plan it follows (AC-5.1): {failures}"
+    document, problem = lock_document(data=run.after.get(LOCK_PATH))
+    assert document is not None, problem
+    named = (document.get(FIELD_RELEASE_TAG), document.get(FIELD_FILES))
+    expected = (fx.NEWER_TAG, {path: fx.INSTALL_SOURCES[path] for path in target})
+    assert named == expected, f"the lock apply wrote names {named}, not the target {expected}"
+
+
+# --- AC-5.2: the lock records the target and the paths left to the merge -------------------------------------------
+
+
+def test_apply_lock_records_target_and_left_to_merge(tmp_path: Path) -> None:
+    """AC-5.2: after `apply`, the checksum file holds the target digest of every target file, the changed ones
+    included, and `left_to_merge` is the target paths `plan` named `changed since install`, so a changed path the
+    target drops is left out; one update runs `apply` in process, the other through the entry script."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        runs = [run_update(engine=engine, tmp_path=tmp_path, framework=framework, case=case) for case in UPDATE_CASES]
+    target = target_files(tag=fx.NEWER_TAG)
+    failures = {run.case.name: update_failures(run=run, target=target) for run in runs}
+    assert failures == {case.name: [] for case in UPDATE_CASES}, f"AC-5.2: {failures}"
+
+
+# --- AC-5.3: apply outside a clean update worktree ------------------------------------------------------------------
+
+
+def test_apply_refusals(tmp_path: Path) -> None:
+    """AC-5.3, D2: `apply` refuses with exit 22 and a reason, changing nothing, in a tree with a modified, a staged or
+    an untracked file (the last hidden by `status.showUntrackedFiles=no`), each on a branch D2 accepts, and in clean
+    trees on `main`, on another release's branch and on a detached HEAD."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    results: Dict[str, Tuple[Outcome, Sequence[str]]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        roots = {
+            **dirty_worktrees(project=project, tmp_path=tmp_path),
+            **wrong_branch_roots(project=project, tmp_path=tmp_path),
+        }
+        hidden = project.git(args=PLAIN_STATUS, cwd=roots[WORKTREE_UNTRACKED])
+        shown = project.git(args=ENGINE_STATUS, cwd=roots[WORKTREE_UNTRACKED])
+        arguments = apply_arguments(tag=fx.NEWER_TAG, source=framework.url)
+        for name, root in roots.items():
+            before = fx.snapshot(root=root)
+            outcome = engine.run(root=root, arguments=arguments, child=name in CHILD_REFUSALS)
+            results[name] = (outcome, changed_paths(before=before, after=fx.snapshot(root=root)))
+    assert hidden == "", f"status.showUntrackedFiles=no does not hide the untracked file: {hidden!r}"
+    assert UNTRACKED_NOTE in shown, f"--untracked-files=normal does not show {UNTRACKED_NOTE}: {shown!r}"
+    failures = refusal_failures(results=results)
+    assert failures == {}, f"apply outside a clean update worktree (AC-5.3): {failures}"
+
+
+# --- AC-5.4: apply commits nothing ----------------------------------------------------------------------------------
+
+
+def test_apply_commits_nothing(tmp_path: Path) -> None:
+    """AC-5.4: `apply` leaves HEAD, every ref and the index as they were; every git process it starts is an isolated
+    call that neither commits, pushes nor reaches a remote, never names the project's `origin`, and nothing under
+    `credentials/` is opened."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        ignore_credentials(project=project)
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="update", branch=UPDATE_BRANCH)
+        fx.write_bytes(path=worktree / CREDENTIALS_FILE, data=FAKE_TOKEN)
+        unclean = project.git(args=ENGINE_STATUS, cwd=worktree)
+        before = repository_state(project=project, worktree=worktree)
+        lock_before = (worktree / LOCK_PATH).read_bytes()
+        for variable in ASKPASS_VARIABLES:
+            patch.setenv(name=variable, value=ASKPASS_PROGRAM)
+        patch.setenv(name=TERMINAL_PROMPT_VARIABLE, value=TERMINAL_PROMPT_ON)
+        expected_env = check.listing_env()
+        patch.chdir(path=worktree)
+        with fx.recording_opens() as opened, fx.recording_processes() as record:
+            outcome = engine.run(root=worktree, arguments=apply_arguments(tag=fx.NEWER_TAG, source=framework.url))
+        processes = [call.argv for call in record.git_processes()]
+        isolation = fx.isolation_failures(record=record, root=worktree, env=expected_env)
+        remote = [call.argv for call in record.git_processes() if call.git and call.git.command in REMOTE_COMMANDS]
+        origins = origin_uses(record=record, origin=project.origin)
+        credentials = opened.with_part(name=CREDENTIALS_DIR)
+    after = repository_state(project=project, worktree=worktree)
+    assert unclean == "", f"the update worktree is not clean before apply: {unclean!r}"
+    assert outcome.status == EXIT_SUCCESS, f"apply: {outcome.described()}"
+    assert (worktree / LOCK_PATH).read_bytes() != lock_before, "apply did not write the lock"
+    assert processes, "apply started no git process"
+    assert isolation == [], f"git calls of apply that are not isolated (AC-5.4): {isolation}"
+    assert remote == [], f"apply committed, pushed or reached a remote (AC-5.4): {remote}"
+    assert origins == [], f"git calls of apply that name the project's remote (AC-5.4): {origins}"
+    assert credentials == [], f"apply opened paths under credentials/ (AC-5.4): {credentials}"
+    assert after == before, f"apply changed the repository (AC-5.4): before {before}, after {after}"
+
+
+# --- AC-5.5: an error after the first write -------------------------------------------------------------------------
+
+
+def test_apply_error_names_written_paths(tmp_path: Path) -> None:
+    """AC-5.5: with `framework_settings.write_atomically`, through which `FileWriter` writes, failing on the third
+    write of `apply`, `apply` exits 1 and its reasons name each path written before the failure."""
+    planned_writes = len(UNEDITED_PLAN[REPLACE]) + len(UNEDITED_PLAN[ADD])
+    assert 1 < FAILING_WRITE <= planned_writes, "the seam must fail a later write among the plan's file writes"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        settings = engine.sibling(name=SETTINGS_MODULE, names=(NAME_WRITE_ATOMICALLY, NAME_SETTINGS_ERROR))
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="update", branch=UPDATE_BRANCH)
+        seam = FailingWrites(settings=settings, root=worktree, failing=FAILING_WRITE)
+        patch.setattr(target=settings, name=NAME_WRITE_ATOMICALLY, value=seam)
+        outcome = engine.run(root=worktree, arguments=apply_arguments(tag=fx.NEWER_TAG, source=framework.url))
+    assert seam.calls >= FAILING_WRITE, (
+        f"apply wrote {seam.calls} times, so the seam never failed: {outcome.described()}"
+    )
+    assert len(seam.written) == FAILING_WRITE - 1, f"the seam let {seam.written} through before it failed"
+    assert outcome.status == EXIT_ERROR, f"apply after a failed write: {outcome.described()}"
+    unnamed = [path for path in seam.written if path not in outcome.log]
+    assert unnamed == [], f"the reasons do not name the written paths {unnamed} (AC-5.5): {outcome.described()}"
+
+
+# --- AC-10.1: the exit status of each verb --------------------------------------------------------------------------
+
+
+def test_exit_statuses_per_verb(tmp_path: Path) -> None:
+    """AC-10.1, D10: over the verbs, each success exits 0; each refusal exits 22 with a reason line; each git failure, a
+    fetch from an existing directory whose name holds a space and that is not a git repository, exits 1 with one
+    reason line naming the step and carrying git's message, the source in none of § Git calls' forms."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="project")
+    fresh = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="fresh")
+    broken = not_a_repository(tmp_path=tmp_path)
+    message = git_fetch_message(tmp_path=tmp_path, directory=broken)
+    first = VerbCase(
+        verb=VERB_INSTALL,
+        kind=KIND_SUCCESS,
+        root=project.root,
+        arguments=tuple(install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)),
+        child=True,
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        results = [(first, engine.run(root=first.root, arguments=first.arguments, child=first.child))]
+        project.commit_all(message=INSTALL_COMMIT)
+        update = add_worktree(project=project, tmp_path=tmp_path, name="update", branch=UPDATE_BRANCH)
+        hand_run = add_worktree(project=project, tmp_path=tmp_path, name="hand-run", branch=HAND_RUN_BRANCH)
+        cases = verb_cases(
+            project=project.root,
+            fresh=fresh.root,
+            update=update,
+            hand_run=hand_run,
+            source=framework.url,
+            broken=str(broken),
+        )
+        results.extend((case, engine.run(root=case.root, arguments=case.arguments, child=case.child)) for case in cases)
+    forms = directory_source_forms(directory=broken)
+    failures = [
+        problem
+        for case, outcome in results
+        for problem in verb_case_problems(case=case, outcome=outcome, message=message, forms=forms)
+    ]
+    assert failures == [], "AC-10.1:\n" + "\n".join(failures)
+
+
+# --- AC-10.3: a refusal changes nothing -----------------------------------------------------------------------------
+
+
+def test_refusals_change_nothing(tmp_path: Path) -> None:
+    """AC-10.3: every refusal of `plan`, `apply` and `install`, from the tag checks to the tree and branch checks of
+    `apply` and the missing lock, exits 22 with a reason and leaves the `snapshot`, both lock files and every marker
+    of its root as they were, and the main checkout untouched."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    lockless = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="lockless")
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        apply_roots = {
+            **dirty_worktrees(project=project, tmp_path=tmp_path),
+            **wrong_branch_roots(project=project, tmp_path=tmp_path),
+        }
+        clean = add_worktree(project=project, tmp_path=tmp_path, name="clean", branch=THIRD_HAND_RUN_BRANCH)
+        cases = refusal_cases(project=project.root, lockless=lockless.root, apply_roots=apply_roots, clean=clean)
+        project_before = fx.snapshot(root=project.root)
+        results = {case.name: refused_run(engine=engine, case=case, source=framework.url) for case in cases}
+        project_after = fx.snapshot(root=project.root)
+    failures = {name: problems for name, problems in results.items() if problems}
+    assert failures == {}, f"refusals that exit otherwise or change a project file, the lock or a marker: {failures}"
+    assert changed_paths(before=project_before, after=project_after) == [], "the refusals changed the main checkout"

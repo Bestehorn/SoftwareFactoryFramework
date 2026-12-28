@@ -37,7 +37,15 @@ from framework_installer import (
     release,
     verifying,
 )
-from framework_installer.commands import Command, InstallCommand, Outcome, StatusCommand, VerifyCommand
+from framework_installer.commands import (
+    ApplyCommand,
+    Command,
+    InstallCommand,
+    Outcome,
+    PlanCommand,
+    StatusCommand,
+    VerifyCommand,
+)
 from framework_installer.errors import InstallerError, WriteError
 
 LOGGER_NAME = "framework_installer"
@@ -113,17 +121,24 @@ def _add_source(*, parser: argparse.ArgumentParser) -> None:
     parser.add_argument(OPTION_SOURCE, default=None, metavar=SOURCE_METAVAR, help=HELP_SOURCE)
 
 
+def _add_release(*, parser: argparse.ArgumentParser) -> None:
+    """`--release TAG`, required, and `--source SOURCE`: the options `install`, `plan` and `apply` share (D14)."""
+    parser.add_argument(OPTION_RELEASE, required=True, metavar=TAG_METAVAR, help=HELP_RELEASE)
+    _add_source(parser=parser)
+
+
 def build_parser() -> argparse.ArgumentParser:
-    """The engine's parser: one subparser per verb, `install`, `verify` and `status`."""
+    """The engine's parser: one subparser per verb, `install`, `plan`, `apply`, `verify` and `status`."""
     parser = argparse.ArgumentParser(prog=PROGRAM, description=DESCRIPTION)
     verbs = parser.add_subparsers(dest=ARGUMENT_VERB, required=True, metavar=VERB_METAVAR)
     install = _add_verb(verbs=verbs, command=InstallCommand)
-    install.add_argument(OPTION_RELEASE, required=True, metavar=TAG_METAVAR, help=HELP_RELEASE)
-    _add_source(parser=install)
+    _add_release(parser=install)
     install.add_argument(
         OPTION_GROUP, action="append", dest=ARGUMENT_GROUPS, default=None, metavar=GROUP_METAVAR, help=HELP_GROUP
     )
     install.add_argument(OPTION_PLAN_ONLY, action="store_true", help=HELP_PLAN_ONLY)
+    for command in (PlanCommand, ApplyCommand):
+        _add_release(parser=_add_verb(verbs=verbs, command=command))
     verify = _add_verb(verbs=verbs, command=VerifyCommand)
     verify.add_argument(OPTION_OFFLINE, action="store_true", help=HELP_OFFLINE)
     _add_source(parser=verify)

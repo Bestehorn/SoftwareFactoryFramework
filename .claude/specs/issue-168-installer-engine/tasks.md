@@ -193,7 +193,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
 
 ## Wave 6 — plan, apply and the shipped layout
 
-- [ ] 6.1 TEST: `test_framework_installer_commands.py` gains, each with the oracle § Correctness Properties gives its
+- [x] 6.1 TEST: `test_framework_installer_commands.py` gains, each with the oracle § Correctness Properties gives its
   criterion: `test_plan_refuses_non_tag`, `test_plan_refuses_older_tag`, `test_plan_refuses_without_lock`,
   `test_plan_writes_nothing`, `test_plan_git_calls_are_isolated`, `test_apply_follows_plan`,
   `test_apply_lock_records_target_and_left_to_merge`, `test_apply_refusals` (a modified, a staged and an untracked
@@ -208,7 +208,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   rewrite against setup-kiro `### 8A.1`'s `sed` program; the `shared` rows against D6's, with D6's `group` and
   `executable` values and `toolchain_manifest.install_path(source=...)`'s targets; every row against `git ls-files`.
   — Files: test/test_framework_install_layout.py — Validates: AC-1.1
-- [ ] 6.3 IMPL: (for 6.1) `PlanCommand` and `ApplyCommand` in `commands.py` per § Data flow `plan` and `apply` (D8
+- [x] 6.3 IMPL: (for 6.1) `PlanCommand` and `ApplyCommand` in `commands.py` per § Data flow `plan` and `apply` (D8
   "Order", D2's branch and the clean tree checked before any write, the checksum file before the lock JSON, no marker,
   `WriteError` naming the written paths), and their parsers in `cli.py`, whose `main` imports every engine module
   before the first write (D4). — Files: src/payload/scripts/framework_installer/commands.py,
@@ -225,7 +225,7 @@ loaded at module level, in a pytest fixture, or through a `monkeypatch` argument
   `python scripts/run_checks.py --group e2e` and the report's `e2e` guard; the expected `needs` of
   `test/test_forge_suite_layout.py::test_the_report_judges_the_forge_job` gains `e2e`. — Files:
   test/test_framework_install_ci_job.py, test/test_forge_suite_layout.py — Validates: AC-11.4
-- [ ] F.2 E2E: `test/e2e/e2e_installer.py` per § Testing Strategy "End-to-end (AC-11)": the framework fixture
+- [x] F.2 E2E: `test/e2e/e2e_installer.py` per § Testing Strategy "End-to-end (AC-11)": the framework fixture
   (`v2000.01.01` to `v2000.01.04`, committed and tagged with `UpdateProject.identity`'s options, pushed into a
   temporary bare `framework.git`), the Claude-only, Kiro-only and dual projects, `install` from the checkout's
   `src/payload/scripts/framework_install.py` and every later step from the project's installed

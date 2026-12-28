@@ -1,0 +1,503 @@
+# tasks: F.2
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/e2e -o addopts=
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-168\test\e2e
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [8 items]
+
+..FFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+________________________ test_checksums_match_release _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\e2e\e2e_installer.py:1571: in test_checksums_match_release
+    assert failures == {}, report(failures=failures)
+E   AssertionError: claude-only: after apply, config/framework-lock.sha256 is not the file computed from the release blobs: ['75e461d1d3ae6abe52275b664140da6d74cde2c407265ad31f9dcc0240e6e522  docs/installer-e2e-changed.md', '8c0f8f1a12f4204a8fc0ae7e7f1b01771d6411499053109552858e7dad6ec9eb  docs/installer-e2e-edited.md', '9f225b7bf51676fb1c78c0816d6e54afd2c34c6349111bae61dba8aa92ac416a  .claude/docs/installer-e2e-guide.md', 'be8e05bf712bedc3ac4b3eca1e712f286997bef4f9e0c276cf0650daf5f7caac  .claude/rules/installer-e2e-added.md', 'c9154355a36576016ce4af401c5d493e98e63a98cad5e3ca2dbd86f0938531ea  docs/installer-e2e-added.md', 'ea50b7da88f231c51f4a9feb9631774afb4a12bf5fabd147d4744b0f1c808468  .claude/rules/installer-e2e-changed.md'] missing, ['09c0b6b50eb4805342ff071d3e08ffeb117b17cadba7fb40cdf18835d1c742c7  .claude/rules/installer-e2e-dropped.md', '0c2620c088c4874e8a7145d74c34381ee2d71ddf55817c9c978c9b7f26b7d286  docs/installer-e2e-dropped.md', '212faaac0440a4266321694ffc98ce2701a6e38e3c7cf4ebdaa7cffd9f164d42  docs/installer-e2e-edited.md', '5cf15506a55228514a961f7870f6514ac3713d1c3868f583e09feb0939d43ee4  .claude/rules/installer-e2e-changed.md', 'a5718d07c1d82f2fe887280ec11c5a2719dea2494cc61f01dc27933b5bc6f55e  docs/installer-e2e-changed.md', 'a6aa446deed0929b24e303edd6b1ba1be09e03088f95c6410672d84ae110f9d5  .claude/docs/installer-e2e-guide.md'] not expected
+E     claude-only: after apply, the raw bytes of ['.claude/rules/installer-e2e-added.md', 'docs/installer-e2e-added.md'] do not hash to their checksum lines
+E     kiro-only: after apply, config/framework-lock.sha256 is not the file computed from the release blobs: ['27a5e6ddbfacc9426d9c81b1e0da6dbd072fee111949e217acacb84e9a495ab8  .kiro/docs/installer-e2e-guide.md', '75e461d1d3ae6abe52275b664140da6d74cde2c407265ad31f9dcc0240e6e522  docs/installer-e2e-changed.md', '77be3a8f3d386ad6199556c461373a5b3191b78a52ae3cc08841be1e3719c199  .kiro/agents/installer-e2e-added.json', '8c0f8f1a12f4204a8fc0ae7e7f1b01771d6411499053109552858e7dad6ec9eb  docs/installer-e2e-edited.md', 'c9154355a36576016ce4af401c5d493e98e63a98cad5e3ca2dbd86f0938531ea  docs/installer-e2e-added.md'] missing, ['0c2620c088c4874e8a7145d74c34381ee2d71ddf55817c9c978c9b7f26b7d286  docs/installer-e2e-dropped.md', '212faaac0440a4266321694ffc98ce2701a6e38e3c7cf4ebdaa7cffd9f164d42  docs/installer-e2e-edited.md', '3d448327c5dfaa7947ec34d9dd25b9e6eeec8e0b66c06c6eb7a402375d6a3638  .kiro/docs/installer-e2e-guide.md', 'a5718d07c1d82f2fe887280ec11c5a2719dea2494cc61f01dc27933b5bc6f55e  docs/installer-e2e-changed.md', 'a78e1e3ee74f7d35067d39a5482da1e5dc8e0749422bd4f0dafb0c80500d528e  .kiro/agents/installer-e2e-dropped.json'] not expected
+E     kiro-only: after apply, the raw bytes of ['.kiro/agents/installer-e2e-added.json', 'docs/installer-e2e-added.md'] do not hash to their checksum lines
+E     dual: after apply, config/framework-lock.sha256 is not the file computed from the release blobs: ['27a5e6ddbfacc9426d9c81b1e0da6dbd072fee111949e217acacb84e9a495ab8  .kiro/docs/installer-e2e-guide.md', '75e461d1d3ae6abe52275b664140da6d74cde2c407265ad31f9dcc0240e6e522  docs/installer-e2e-changed.md', '77be3a8f3d386ad6199556c461373a5b3191b78a52ae3cc08841be1e3719c199  .kiro/agents/installer-e2e-added.json', '8c0f8f1a12f4204a8fc0ae7e7f1b01771d6411499053109552858e7dad6ec9eb  docs/installer-e2e-edited.md', '9f225b7bf51676fb1c78c0816d6e54afd2c34c6349111bae61dba8aa92ac416a  .claude/docs/installer-e2e-guide.md', 'be8e05bf712bedc3ac4b3eca1e712f286997bef4f9e0c276cf0650daf5f7caac  .claude/rules/installer-e2e-added.md', 'c9154355a36576016ce4af401c5d493e98e63a98cad5e3ca2dbd86f0938531ea  docs/installer-e2e-added.md', 'ea50b7da88f231c51f4a9feb9631774afb4a12bf5fabd147d4744b0f1c808468  .claude/rules/installer-e2e-changed.md'] missing, ['09c0b6b50eb4805342ff071d3e08ffeb117b17cadba7fb40cdf18835d1c742c7  .claude/rules/installer-e2e-dropped.md', '0c2620c088c4874e8a7145d74c34381ee2d71ddf55817c9c978c9b7f26b7d286  docs/installer-e2e-dropped.md', '212faaac0440a4266321694ffc98ce2701a6e38e3c7cf4ebdaa7cffd9f164d42  docs/installer-e2e-edited.md', '3d448327c5dfaa7947ec34d9dd25b9e6eeec8e0b66c06c6eb7a402375d6a3638  .kiro/docs/installer-e2e-guide.md', '5cf15506a55228514a961f7870f6514ac3713d1c3868f583e09feb0939d43ee4  .claude/rules/installer-e2e-changed.md', 'a5718d07c1d82f2fe887280ec11c5a2719dea2494cc61f01dc27933b5bc6f55e  docs/installer-e2e-changed.md', 'a6aa446deed0929b24e303edd6b1ba1be09e03088f95c6410672d84ae110f9d5  .claude/docs/installer-e2e-guide.md', 'a78e1e3ee74f7d35067d39a5482da1e5dc8e0749422bd4f0dafb0c80500d528e  .kiro/agents/installer-e2e-dropped.json'] not expected
+E     dual: after apply, the raw bytes of ['.claude/rules/installer-e2e-added.md', '.kiro/agents/installer-e2e-added.json', 'docs/installer-e2e-added.md'] do not hash to their checksum lines
+E   assert {'claude-only...cksum lines']} == {}
+E     
+E     Left contains 3 more items:
+E     [0m{[33m'[39;49;00m[33mclaude-only[39;49;00m[33m'[39;49;00m: [[33m'[39;49;00m[33mafter apply, config/framework-lock.sha256 is not the file [39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E                      [33m'[39;49;00m[33mcomputed from the release blobs: [39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33m[[39;49;00m[33m'[39;49;00m[33m75e461d1d3ae6abe52275b664140da6d74cde2c407265ad31f9dcc0240e6e522  [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33mdocs/installer-e2e-changed.md[39;49;00m[33m'...
+E     
+E     ...Full output truncated, use '-vv' to show
+___________________________ test_install_and_update ___________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\e2e\e2e_installer.py:1440: in test_install_and_update
+    assert failures == {}, report(failures=failures)
+E   AssertionError: claude-only: plan --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.03 prints [], not ['replace\t.claude/docs/installer-e2e-guide.md', 'replace\t.claude/rules/installer-e2e-changed.md', 'replace\tdocs/installer-e2e-changed.md', 'add\t.claude/rules/installer-e2e-added.md', 'add\tdocs/installer-e2e-added.md', 'remove\t.claude/rules/installer-e2e-dropped.md', 'remove\tdocs/installer-e2e-dropped.md', 'changed since install\tdocs/installer-e2e-edited.md']
+E     claude-only: apply --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\claude-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     claude-only: apply did not change exactly the planned paths and the lock: ['.claude/docs/installer-e2e-guide.md', '.claude/rules/installer-e2e-added.md', '.claude/rules/installer-e2e-changed.md', '.claude/rules/installer-e2e-dropped.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md', 'docs/installer-e2e-dropped.md'] missing, [] not expected
+E     claude-only: apply did not write the target's bytes at ['.claude/docs/installer-e2e-guide.md', '.claude/rules/installer-e2e-added.md', '.claude/rules/installer-e2e-changed.md', 'docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md']
+E     claude-only: apply left the remove paths ['.claude/rules/installer-e2e-dropped.md', 'docs/installer-e2e-dropped.md']
+E     claude-only: config/framework-lock.json release_tag is 'v2000.01.02', not 'v2000.01.03'
+E     claude-only: config/framework-lock.json files is {'.claude/docs/delivery.md': 'clients/common/docs/delivery.md', '.claude/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.claude/docs/review-contract.md': 'clients/common/docs/review-contract.md', '.claude/hooks/CONTRACT_VERSION': 'src/hooks/CONTRACT_VERSION', '.claude/hooks/MIGRATION.md': 'src/hooks/MIGRATION.md', '.claude/hooks/REVISION_NOTICE.md': 'src/hooks/REVISION_NOTICE.md', '.claude/hooks/gate_archive_verdict.py': 'src/hooks/gate_archive_verdict.py', '.claude/hooks/gate_claim.py': 'src/hooks/gate_claim.py', '.claude/hooks/gate_filing.py': 'src/hooks/gate_filing.py', '.claude/hooks/gate_issue_loop.py': 'src/hooks/gate_issue_loop.py', '.claude/hooks/gate_merge_steward.py': 'src/hooks/gate_merge_steward.py', '.claude/hooks/gate_no_env_vars.py': 'src/hooks/gate_no_env_vars.py', '.claude/hooks/gate_no_idle_wait.py': 'src/hooks/gate_no_idle_wait.py', '.claude/hooks/gate_no_sleep.py': 'src/hooks/gate_no_sleep.py', '.claude/hooks/gate_reinject.py': 'src/hooks/gate_reinject.py', '.claude/hooks/gate_scoped_temp.py': 'src/hooks/gate_scoped_temp.py', '.claude/hooks/gate_session_register.py': 'src/hooks/gate_session_register.py', '.claude/hooks/gate_session_verdict.py': 'src/hooks/gate_session_verdict.py', '.claude/hooks/gate_spec_stop.py': 'src/hooks/gate_spec_stop.py', '.claude/hooks/gate_stop_failure.py': 'src/hooks/gate_stop_failure.py', '.claude/hooks/gate_tdd.py': 'src/hooks/gate_tdd.py', '.claude/hooks/hooklib.py': 'src/hooks/hooklib.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/kiro_hooks.py': 'src/hooks/kiro_hooks.py', '.claude/hooks/red_for_right_reason.py': 'src/hooks/red_for_right_reason.py', '.claude/hooks/supervisor.py': 'src/hooks/supervisor.py', '.claude/hooks/tests/conftest.py': 'src/hooks/tests/conftest.py', '.claude/hooks/tests/pytest.ini': 'src/hooks/tests/pytest.ini', '.claude/hooks/tests/test_bypass_spellings.py': 'src/hooks/tests/test_bypass_spellings.py', '.claude/hooks/tests/test_crlf_hygiene.py': 'src/hooks/tests/test_crlf_hygiene.py', '.claude/hooks/tests/test_delivery_gates.py': 'src/hooks/tests/test_delivery_gates.py', '.claude/hooks/tests/test_dispatcher.py': 'src/hooks/tests/test_dispatcher.py', '.claude/hooks/tests/test_framework_follow.py': 'src/hooks/tests/test_framework_follow.py', '.claude/hooks/tests/test_framework_follow_e2e.py': 'src/hooks/tests/test_framework_follow_e2e.py', '.claude/hooks/tests/test_framework_update_line.py': 'src/hooks/tests/test_framework_update_line.py', '.claude/hooks/tests/test_gate_filing.py': 'src/hooks/tests/test_gate_filing.py', '.claude/hooks/tests/test_gate_no_env_vars.py': 'src/hooks/tests/test_gate_no_env_vars.py', '.claude/hooks/tests/test_gate_overblock.py': 'src/hooks/tests/test_gate_overblock.py', '.claude/hooks/tests/test_hook_interpreter.py': 'src/hooks/tests/test_hook_interpreter.py', '.claude/hooks/tests/test_hook_state_lib.py': 'src/hooks/tests/test_hook_state_lib.py', '.claude/hooks/tests/test_no_idle_wait.py': 'src/hooks/tests/test_no_idle_wait.py', '.claude/hooks/tests/test_no_sleep.py': 'src/hooks/tests/test_no_sleep.py', '.claude/hooks/tests/test_red_for_right_reason.py': 'src/hooks/tests/test_red_for_right_reason.py', '.claude/hooks/tests/test_reinject.py': 'src/hooks/tests/test_reinject.py', '.claude/hooks/tests/test_reinject_resume.py': 'src/hooks/tests/test_reinject_resume.py', '.claude/hooks/tests/test_round3.py': 'src/hooks/tests/test_round3.py', '.claude/hooks/tests/test_scoped_temp.py': 'src/hooks/tests/test_scoped_temp.py', '.claude/hooks/tests/test_session_verdict.py': 'src/hooks/tests/test_session_verdict.py', '.claude/hooks/tests/test_stop_gates.py': 'src/hooks/tests/test_stop_gates.py', '.claude/hooks/tests/test_tdd_gate.py': 'src/hooks/tests/test_tdd_gate.py', '.claude/hooks/tests/test_unpinned_fixes.py': 'src/hooks/tests/test_unpinned_fixes.py', '.claude/hooks/wait_for.py': 'src/hooks/wait_for.py', '.claude/rules/agent-state-convention.md': 'clients/claude/rules/agent-state-convention.md', '.claude/rules/ci-owns-the-test-suite.md': 'clients/claude/rules/ci-owns-the-test-suite.md', '.claude/rules/continuous-work.md': 'clients/claude/rules/continuous-work.md', '.claude/rules/installer-e2e-changed.md': 'clients/claude/rules/installer-e2e-changed.md', '.claude/rules/installer-e2e-dropped.md': 'clients/claude/rules/installer-e2e-dropped.md', '.claude/rules/issue-filing-discipline.md': 'clients/claude/rules/issue-filing-discipline.md', '.claude/rules/issue-tracking.md': 'clients/claude/rules/issue-tracking.md', '.claude/rules/keep-git-clean.md': 'clients/claude/rules/keep-git-clean.md', '.claude/rules/native-tools-over-shell.md': 'clients/claude/rules/native-tools-over-shell.md', '.claude/rules/no-ai-attribution.md': 'clients/claude/rules/no-ai-attribution.md', '.claude/rules/parallel-by-default.md': 'clients/claude/rules/parallel-by-default.md', '.claude/rules/per-worktree-venv.md': 'clients/claude/rules/per-worktree-venv.md', '.claude/rules/proportionality.md': 'clients/claude/rules/proportionality.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/pre-push': 'templates/githooks/pre-push', 'docs/README.md': 'templates/docs/README.md', 'docs/codebuild-ci-backup-mechanism.md': 'templates/docs/codebuild-ci-backup-mechanism.md', 'docs/installer-e2e-changed.md': 'templates/docs/installer-e2e-changed.md', 'docs/installer-e2e-dropped.md': 'templates/docs/installer-e2e-dropped.md', 'docs/installer-e2e-edited.md': 'templates/docs/installer-e2e-edited.md', 'scripts/framework_install.py': 'src/payload/scripts/framework_install.py', 'scripts/framework_installer/__init__.py': 'src/payload/scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py': 'src/payload/scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py': 'src/payload/scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py': 'src/payload/scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py': 'src/payload/scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py': 'src/payload/scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json': 'src/payload/scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py': 'src/payload/scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py': 'src/payload/scripts/framework_installer/lock.py', 'scripts/framework_installer/paths.py': 'src/payload/scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py': 'src/payload/scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py': 'src/payload/scripts/framework_installer/project.py', 'scripts/framework_installer/release.py': 'src/payload/scripts/framework_installer/release.py', 'scripts/framework_installer/verifying.py': 'src/payload/scripts/framework_installer/verifying.py', 'scripts/framework_settings.py': 'src/payload/scripts/framework_settings.py', 'scripts/framework_update_check.py': 'src/payload/scripts/framework_update_check.py', 'scripts/suite_semaphore.py': 'src/payload/scripts/suite_semaphore.py'}, not {'scripts/framework_install.py': 'src/payload/scripts/framework_install.py', 'scripts/framework_installer/__init__.py': 'src/payload/scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py': 'src/payload/scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py': 'src/payload/scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py': 'src/payload/scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py': 'src/payload/scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py': 'src/payload/scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json': 'src/payload/scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py': 'src/payload/scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py': 'src/payload/scripts/framework_installer/lock.py', 'scripts/framework_installer/paths.py': 'src/payload/scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py': 'src/payload/scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py': 'src/payload/scripts/framework_installer/project.py', 'scripts/framework_installer/release.py': 'src/payload/scripts/framework_installer/release.py', 'scripts/framework_installer/verifying.py': 'src/payload/scripts/framework_installer/verifying.py', 'scripts/framework_settings.py': 'src/payload/scripts/framework_settings.py', 'scripts/framework_update_check.py': 'src/payload/scripts/framework_update_check.py', 'scripts/suite_semaphore.py': 'src/payload/scripts/suite_semaphore.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/pre-push': 'templates/githooks/pre-push', 'docs/README.md': 'templates/docs/README.md', 'docs/codebuild-ci-backup-mechanism.md': 'templates/docs/codebuild-ci-backup-mechanism.md', 'docs/installer-e2e-added.md': 'templates/docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md': 'templates/docs/installer-e2e-changed.md', 'docs/installer-e2e-edited.md': 'templates/docs/installer-e2e-edited.md', '.claude/rules/agent-state-convention.md': 'clients/claude/rules/agent-state-convention.md', '.claude/rules/ci-owns-the-test-suite.md': 'clients/claude/rules/ci-owns-the-test-suite.md', '.claude/rules/continuous-work.md': 'clients/claude/rules/continuous-work.md', '.claude/rules/installer-e2e-added.md': 'clients/claude/rules/installer-e2e-added.md', '.claude/rules/installer-e2e-changed.md': 'clients/claude/rules/installer-e2e-changed.md', '.claude/rules/issue-filing-discipline.md': 'clients/claude/rules/issue-filing-discipline.md', '.claude/rules/issue-tracking.md': 'clients/claude/rules/issue-tracking.md', '.claude/rules/keep-git-clean.md': 'clients/claude/rules/keep-git-clean.md', '.claude/rules/native-tools-over-shell.md': 'clients/claude/rules/native-tools-over-shell.md', '.claude/rules/no-ai-attribution.md': 'clients/claude/rules/no-ai-attribution.md', '.claude/rules/parallel-by-default.md': 'clients/claude/rules/parallel-by-default.md', '.claude/rules/per-worktree-venv.md': 'clients/claude/rules/per-worktree-venv.md', '.claude/rules/proportionality.md': 'clients/claude/rules/proportionality.md', '.claude/docs/delivery.md': 'clients/common/docs/delivery.md', '.claude/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.claude/docs/review-contract.md': 'clients/common/docs/review-contract.md', '.claude/hooks/CONTRACT_VERSION': 'src/hooks/CONTRACT_VERSION', '.claude/hooks/MIGRATION.md': 'src/hooks/MIGRATION.md', '.claude/hooks/REVISION_NOTICE.md': 'src/hooks/REVISION_NOTICE.md', '.claude/hooks/gate_archive_verdict.py': 'src/hooks/gate_archive_verdict.py', '.claude/hooks/gate_claim.py': 'src/hooks/gate_claim.py', '.claude/hooks/gate_filing.py': 'src/hooks/gate_filing.py', '.claude/hooks/gate_issue_loop.py': 'src/hooks/gate_issue_loop.py', '.claude/hooks/gate_merge_steward.py': 'src/hooks/gate_merge_steward.py', '.claude/hooks/gate_no_env_vars.py': 'src/hooks/gate_no_env_vars.py', '.claude/hooks/gate_no_idle_wait.py': 'src/hooks/gate_no_idle_wait.py', '.claude/hooks/gate_no_sleep.py': 'src/hooks/gate_no_sleep.py', '.claude/hooks/gate_reinject.py': 'src/hooks/gate_reinject.py', '.claude/hooks/gate_scoped_temp.py': 'src/hooks/gate_scoped_temp.py', '.claude/hooks/gate_session_register.py': 'src/hooks/gate_session_register.py', '.claude/hooks/gate_session_verdict.py': 'src/hooks/gate_session_verdict.py', '.claude/hooks/gate_spec_stop.py': 'src/hooks/gate_spec_stop.py', '.claude/hooks/gate_stop_failure.py': 'src/hooks/gate_stop_failure.py', '.claude/hooks/gate_tdd.py': 'src/hooks/gate_tdd.py', '.claude/hooks/hooklib.py': 'src/hooks/hooklib.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/kiro_hooks.py': 'src/hooks/kiro_hooks.py', '.claude/hooks/red_for_right_reason.py': 'src/hooks/red_for_right_reason.py', '.claude/hooks/supervisor.py': 'src/hooks/supervisor.py', '.claude/hooks/tests/conftest.py': 'src/hooks/tests/conftest.py', '.claude/hooks/tests/pytest.ini': 'src/hooks/tests/pytest.ini', '.claude/hooks/tests/test_bypass_spellings.py': 'src/hooks/tests/test_bypass_spellings.py', '.claude/hooks/tests/test_crlf_hygiene.py': 'src/hooks/tests/test_crlf_hygiene.py', '.claude/hooks/tests/test_delivery_gates.py': 'src/hooks/tests/test_delivery_gates.py', '.claude/hooks/tests/test_dispatcher.py': 'src/hooks/tests/test_dispatcher.py', '.claude/hooks/tests/test_framework_follow.py': 'src/hooks/tests/test_framework_follow.py', '.claude/hooks/tests/test_framework_follow_e2e.py': 'src/hooks/tests/test_framework_follow_e2e.py', '.claude/hooks/tests/test_framework_update_line.py': 'src/hooks/tests/test_framework_update_line.py', '.claude/hooks/tests/test_gate_filing.py': 'src/hooks/tests/test_gate_filing.py', '.claude/hooks/tests/test_gate_no_env_vars.py': 'src/hooks/tests/test_gate_no_env_vars.py', '.claude/hooks/tests/test_gate_overblock.py': 'src/hooks/tests/test_gate_overblock.py', '.claude/hooks/tests/test_hook_interpreter.py': 'src/hooks/tests/test_hook_interpreter.py', '.claude/hooks/tests/test_hook_state_lib.py': 'src/hooks/tests/test_hook_state_lib.py', '.claude/hooks/tests/test_no_idle_wait.py': 'src/hooks/tests/test_no_idle_wait.py', '.claude/hooks/tests/test_no_sleep.py': 'src/hooks/tests/test_no_sleep.py', '.claude/hooks/tests/test_red_for_right_reason.py': 'src/hooks/tests/test_red_for_right_reason.py', '.claude/hooks/tests/test_reinject.py': 'src/hooks/tests/test_reinject.py', '.claude/hooks/tests/test_reinject_resume.py': 'src/hooks/tests/test_reinject_resume.py', '.claude/hooks/tests/test_round3.py': 'src/hooks/tests/test_round3.py', '.claude/hooks/tests/test_scoped_temp.py': 'src/hooks/tests/test_scoped_temp.py', '.claude/hooks/tests/test_session_verdict.py': 'src/hooks/tests/test_session_verdict.py', '.claude/hooks/tests/test_stop_gates.py': 'src/hooks/tests/test_stop_gates.py', '.claude/hooks/tests/test_tdd_gate.py': 'src/hooks/tests/test_tdd_gate.py', '.claude/hooks/tests/test_unpinned_fixes.py': 'src/hooks/tests/test_unpinned_fixes.py', '.claude/hooks/wait_for.py': 'src/hooks/wait_for.py'}
+E     claude-only: config/framework-lock.json left_to_merge is [], not ['docs/installer-e2e-edited.md']
+E     claude-only: verify --offline after apply exits 20, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\claude-only-update: exit 20
+E     --- stdout
+E     differs	docs/installer-e2e-edited.md
+E     
+E     --- stderr
+E     
+E     claude-only: verify --offline after apply prints ['differs\tdocs/installer-e2e-edited.md'], not the lines of [('left to merge', 'docs/installer-e2e-edited.md')]
+E     kiro-only: plan --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw0/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.03 prints [], not ['replace\t.kiro/docs/installer-e2e-guide.md', 'replace\tdocs/installer-e2e-changed.md', 'add\t.kiro/agents/installer-e2e-added.json', 'add\tdocs/installer-e2e-added.md', 'remove\t.kiro/agents/installer-e2e-dropped.json', 'remove\tdocs/installer-e2e-dropped.md', 'changed since install\tdocs/installer-e2e-edited.md']
+E     kiro-only: apply --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw0/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\kiro-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     kiro-only: apply did not change exactly the planned paths and the lock: ['.kiro/agents/installer-e2e-added.json', '.kiro/agents/installer-e2e-dropped.json', '.kiro/docs/installer-e2e-guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md', 'docs/installer-e2e-dropped.md'] missing, [] not expected
+E     kiro-only: apply did not write the target's bytes at ['.kiro/agents/installer-e2e-added.json', '.kiro/docs/installer-e2e-guide.md', 'docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md']
+E     kiro-only: apply left the remove paths ['.kiro/agents/installer-e2e-dropped.json', 'docs/installer-e2e-dropped.md']
+E     kiro-only: config/framework-lock.json release_tag is 'v2000.01.02', not 'v2000.01.03'
+E     kiro-only: config/framework-lock.json files is {'.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/pre-push': 'templates/githooks/pre-push', '.kiro/agents/adversarial-verifier.json': 'clients/kiro/agents/adversarial-verifier.json', '.kiro/agents/adversarial-verifier.md': 'clients/kiro/agents/adversarial-verifier.md', '.kiro/agents/best-practice-reviewer.json': 'clients/kiro/agents/best-practice-reviewer.json', '.kiro/agents/best-practice-reviewer.md': 'clients/kiro/agents/best-practice-reviewer.md', '.kiro/agents/ci-workflow-agent.json': 'clients/kiro/agents/ci-workflow-agent.json', '.kiro/agents/ci-workflow-agent.md': 'clients/kiro/agents/ci-workflow-agent.md', '.kiro/agents/code-merge-reviewer.json': 'clients/kiro/agents/code-merge-reviewer.json', '.kiro/agents/code-merge-reviewer.md': 'clients/kiro/agents/code-merge-reviewer.md', '.kiro/agents/dead-code-removal-agent.json': 'clients/kiro/agents/dead-code-removal-agent.json', '.kiro/agents/devops-iac-reviewer.json': 'clients/kiro/agents/devops-iac-reviewer.json', '.kiro/agents/devops-iac-reviewer.md': 'clients/kiro/agents/devops-iac-reviewer.md', '.kiro/agents/doc-reviewer-agent.json': 'clients/kiro/agents/doc-reviewer-agent.json', '.kiro/agents/installer-e2e-dropped.json': 'clients/kiro/agents/installer-e2e-dropped.json', '.kiro/agents/issue-housekeeping-agent.json': 'clients/kiro/agents/issue-housekeeping-agent.json', '.kiro/agents/issue-intake-agent.json': 'clients/kiro/agents/issue-intake-agent.json', '.kiro/agents/issue-work-orchestrator.json': 'clients/kiro/agents/issue-work-orchestrator.json', '.kiro/agents/issue-work-orchestrator.md': 'clients/kiro/agents/issue-work-orchestrator.md', '.kiro/agents/product-management-agent.json': 'clients/kiro/agents/product-management-agent.json', '.kiro/agents/security-reviewer.json': 'clients/kiro/agents/security-reviewer.json', '.kiro/agents/security-reviewer.md': 'clients/kiro/agents/security-reviewer.md', '.kiro/agents/spec-author.json': 'clients/kiro/agents/spec-author.json', '.kiro/agents/spec-author.md': 'clients/kiro/agents/spec-author.md', '.kiro/agents/spec-conductor.json': 'clients/kiro/agents/spec-conductor.json', '.kiro/agents/spec-conductor.md': 'clients/kiro/agents/spec-conductor.md', '.kiro/agents/spec-implementer.json': 'clients/kiro/agents/spec-implementer.json', '.kiro/agents/spec-implementer.md': 'clients/kiro/agents/spec-implementer.md', '.kiro/agents/spec-prompt-author-agent.json': 'clients/kiro/agents/spec-prompt-author-agent.json', '.kiro/agents/spec-researcher.json': 'clients/kiro/agents/spec-researcher.json', '.kiro/agents/spec-researcher.md': 'clients/kiro/agents/spec-researcher.md', '.kiro/agents/spec-review-agent.json': 'clients/kiro/agents/spec-review-agent.json', '.kiro/agents/standards-reviewer.json': 'clients/kiro/agents/standards-reviewer.json', '.kiro/agents/standards-reviewer.md': 'clients/kiro/agents/standards-reviewer.md', '.kiro/agents/test-architect.json': 'clients/kiro/agents/test-architect.json', '.kiro/agents/test-architect.md': 'clients/kiro/agents/test-architect.md', '.kiro/docs/delivery.md': 'clients/common/docs/delivery.md', '.kiro/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.kiro/docs/review-contract.md': 'clients/common/docs/review-contract.md', 'docs/README.md': 'templates/docs/README.md', 'docs/codebuild-ci-backup-mechanism.md': 'templates/docs/codebuild-ci-backup-mechanism.md', 'docs/installer-e2e-changed.md': 'templates/docs/installer-e2e-changed.md', 'docs/installer-e2e-dropped.md': 'templates/docs/installer-e2e-dropped.md', 'docs/installer-e2e-edited.md': 'templates/docs/installer-e2e-edited.md', 'scripts/framework_install.py': 'src/payload/scripts/framework_install.py', 'scripts/framework_installer/__init__.py': 'src/payload/scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py': 'src/payload/scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py': 'src/payload/scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py': 'src/payload/scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py': 'src/payload/scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py': 'src/payload/scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json': 'src/payload/scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py': 'src/payload/scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py': 'src/payload/scripts/framework_installer/lock.py', 'scripts/framework_installer/paths.py': 'src/payload/scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py': 'src/payload/scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py': 'src/payload/scripts/framework_installer/project.py', 'scripts/framework_installer/release.py': 'src/payload/scripts/framework_installer/release.py', 'scripts/framework_installer/verifying.py': 'src/payload/scripts/framework_installer/verifying.py', 'scripts/framework_settings.py': 'src/payload/scripts/framework_settings.py', 'scripts/framework_update_check.py': 'src/payload/scripts/framework_update_check.py', 'scripts/suite_semaphore.py': 'src/payload/scripts/suite_semaphore.py'}, not {'scripts/framework_install.py': 'src/payload/scripts/framework_install.py', 'scripts/framework_installer/__init__.py': 'src/payload/scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py': 'src/payload/scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py': 'src/payload/scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py': 'src/payload/scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py': 'src/payload/scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py': 'src/payload/scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json': 'src/payload/scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py': 'src/payload/scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py': 'src/payload/scripts/framework_installer/lock.py', 'scripts/framework_installer/paths.py': 'src/payload/scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py': 'src/payload/scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py': 'src/payload/scripts/framework_installer/project.py', 'scripts/framework_installer/release.py': 'src/payload/scripts/framework_installer/release.py', 'scripts/framework_installer/verifying.py': 'src/payload/scripts/framework_installer/verifying.py', 'scripts/framework_settings.py': 'src/payload/scripts/framework_settings.py', 'scripts/framework_update_check.py': 'src/payload/scripts/framework_update_check.py', 'scripts/suite_semaphore.py': 'src/payload/scripts/suite_semaphore.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/pre-push': 'templates/githooks/pre-push', 'docs/README.md': 'templates/docs/README.md', 'docs/codebuild-ci-backup-mechanism.md': 'templates/docs/codebuild-ci-backup-mechanism.md', 'docs/installer-e2e-added.md': 'templates/docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md': 'templates/docs/installer-e2e-changed.md', 'docs/installer-e2e-edited.md': 'templates/docs/installer-e2e-edited.md', '.kiro/agents/adversarial-verifier.json': 'clients/kiro/agents/adversarial-verifier.json', '.kiro/agents/adversarial-verifier.md': 'clients/kiro/agents/adversarial-verifier.md', '.kiro/agents/best-practice-reviewer.json': 'clients/kiro/agents/best-practice-reviewer.json', '.kiro/agents/best-practice-reviewer.md': 'clients/kiro/agents/best-practice-reviewer.md', '.kiro/agents/ci-workflow-agent.json': 'clients/kiro/agents/ci-workflow-agent.json', '.kiro/agents/ci-workflow-agent.md': 'clients/kiro/agents/ci-workflow-agent.md', '.kiro/agents/code-merge-reviewer.json': 'clients/kiro/agents/code-merge-reviewer.json', '.kiro/agents/code-merge-reviewer.md': 'clients/kiro/agents/code-merge-reviewer.md', '.kiro/agents/dead-code-removal-agent.json': 'clients/kiro/agents/dead-code-removal-agent.json', '.kiro/agents/devops-iac-reviewer.json': 'clients/kiro/agents/devops-iac-reviewer.json', '.kiro/agents/devops-iac-reviewer.md': 'clients/kiro/agents/devops-iac-reviewer.md', '.kiro/agents/doc-reviewer-agent.json': 'clients/kiro/agents/doc-reviewer-agent.json', '.kiro/agents/installer-e2e-added.json': 'clients/kiro/agents/installer-e2e-added.json', '.kiro/agents/issue-housekeeping-agent.json': 'clients/kiro/agents/issue-housekeeping-agent.json', '.kiro/agents/issue-intake-agent.json': 'clients/kiro/agents/issue-intake-agent.json', '.kiro/agents/issue-work-orchestrator.json': 'clients/kiro/agents/issue-work-orchestrator.json', '.kiro/agents/issue-work-orchestrator.md': 'clients/kiro/agents/issue-work-orchestrator.md', '.kiro/agents/product-management-agent.json': 'clients/kiro/agents/product-management-agent.json', '.kiro/agents/security-reviewer.json': 'clients/kiro/agents/security-reviewer.json', '.kiro/agents/security-reviewer.md': 'clients/kiro/agents/security-reviewer.md', '.kiro/agents/spec-author.json': 'clients/kiro/agents/spec-author.json', '.kiro/agents/spec-author.md': 'clients/kiro/agents/spec-author.md', '.kiro/agents/spec-conductor.json': 'clients/kiro/agents/spec-conductor.json', '.kiro/agents/spec-conductor.md': 'clients/kiro/agents/spec-conductor.md', '.kiro/agents/spec-implementer.json': 'clients/kiro/agents/spec-implementer.json', '.kiro/agents/spec-implementer.md': 'clients/kiro/agents/spec-implementer.md', '.kiro/agents/spec-prompt-author-agent.json': 'clients/kiro/agents/spec-prompt-author-agent.json', '.kiro/agents/spec-researcher.json': 'clients/kiro/agents/spec-researcher.json', '.kiro/agents/spec-researcher.md': 'clients/kiro/agents/spec-researcher.md', '.kiro/agents/spec-review-agent.json': 'clients/kiro/agents/spec-review-agent.json', '.kiro/agents/standards-reviewer.json': 'clients/kiro/agents/standards-reviewer.json', '.kiro/agents/standards-reviewer.md': 'clients/kiro/agents/standards-reviewer.md', '.kiro/agents/test-architect.json': 'clients/kiro/agents/test-architect.json', '.kiro/agents/test-architect.md': 'clients/kiro/agents/test-architect.md', '.kiro/docs/delivery.md': 'clients/common/docs/delivery.md', '.kiro/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.kiro/docs/review-contract.md': 'clients/common/docs/review-contract.md'}
+E     kiro-only: config/framework-lock.json left_to_merge is [], not ['docs/installer-e2e-edited.md']
+E     kiro-only: verify --offline after apply exits 20, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\kiro-only-update: exit 20
+E     --- stdout
+E     differs	docs/installer-e2e-edited.md
+E     
+E     --- stderr
+E     
+E     kiro-only: verify --offline after apply prints ['differs\tdocs/installer-e2e-edited.md'], not the lines of [('left to merge', 'docs/installer-e2e-edited.md')]
+E     dual: plan --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw0/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.03 prints [], not ['replace\t.claude/docs/installer-e2e-guide.md', 'replace\t.claude/rules/installer-e2e-changed.md', 'replace\t.kiro/docs/installer-e2e-guide.md', 'replace\tdocs/installer-e2e-changed.md', 'add\t.claude/rules/installer-e2e-added.md', 'add\t.kiro/agents/installer-e2e-added.json', 'add\tdocs/installer-e2e-added.md', 'remove\t.claude/rules/installer-e2e-dropped.md', 'remove\t.kiro/agents/installer-e2e-dropped.json', 'remove\tdocs/installer-e2e-dropped.md', 'changed since install\tdocs/installer-e2e-edited.md']
+E     dual: apply --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw0/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\dual-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     dual: apply did not change exactly the planned paths and the lock: ['.claude/docs/installer-e2e-guide.md', '.claude/rules/installer-e2e-added.md', '.claude/rules/installer-e2e-changed.md', '.claude/rules/installer-e2e-dropped.md', '.kiro/agents/installer-e2e-added.json', '.kiro/agents/installer-e2e-dropped.json', '.kiro/docs/installer-e2e-guide.md', 'config/framework-lock.json', 'config/framework-lock.sha256', 'docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md', 'docs/installer-e2e-dropped.md'] missing, [] not expected
+E     dual: apply did not write the target's bytes at ['.claude/docs/installer-e2e-guide.md', '.claude/rules/installer-e2e-added.md', '.claude/rules/installer-e2e-changed.md', '.kiro/agents/installer-e2e-added.json', '.kiro/docs/installer-e2e-guide.md', 'docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md']
+E     dual: apply left the remove paths ['.claude/rules/installer-e2e-dropped.md', '.kiro/agents/installer-e2e-dropped.json', 'docs/installer-e2e-dropped.md']
+E     dual: config/framework-lock.json release_tag is 'v2000.01.02', not 'v2000.01.03'
+E     dual: config/framework-lock.json files is {'.claude/docs/delivery.md': 'clients/common/docs/delivery.md', '.claude/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.claude/docs/review-contract.md': 'clients/common/docs/review-contract.md', '.claude/hooks/CONTRACT_VERSION': 'src/hooks/CONTRACT_VERSION', '.claude/hooks/MIGRATION.md': 'src/hooks/MIGRATION.md', '.claude/hooks/REVISION_NOTICE.md': 'src/hooks/REVISION_NOTICE.md', '.claude/hooks/gate_archive_verdict.py': 'src/hooks/gate_archive_verdict.py', '.claude/hooks/gate_claim.py': 'src/hooks/gate_claim.py', '.claude/hooks/gate_filing.py': 'src/hooks/gate_filing.py', '.claude/hooks/gate_issue_loop.py': 'src/hooks/gate_issue_loop.py', '.claude/hooks/gate_merge_steward.py': 'src/hooks/gate_merge_steward.py', '.claude/hooks/gate_no_env_vars.py': 'src/hooks/gate_no_env_vars.py', '.claude/hooks/gate_no_idle_wait.py': 'src/hooks/gate_no_idle_wait.py', '.claude/hooks/gate_no_sleep.py': 'src/hooks/gate_no_sleep.py', '.claude/hooks/gate_reinject.py': 'src/hooks/gate_reinject.py', '.claude/hooks/gate_scoped_temp.py': 'src/hooks/gate_scoped_temp.py', '.claude/hooks/gate_session_register.py': 'src/hooks/gate_session_register.py', '.claude/hooks/gate_session_verdict.py': 'src/hooks/gate_session_verdict.py', '.claude/hooks/gate_spec_stop.py': 'src/hooks/gate_spec_stop.py', '.claude/hooks/gate_stop_failure.py': 'src/hooks/gate_stop_failure.py', '.claude/hooks/gate_tdd.py': 'src/hooks/gate_tdd.py', '.claude/hooks/hooklib.py': 'src/hooks/hooklib.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/kiro_hooks.py': 'src/hooks/kiro_hooks.py', '.claude/hooks/red_for_right_reason.py': 'src/hooks/red_for_right_reason.py', '.claude/hooks/supervisor.py': 'src/hooks/supervisor.py', '.claude/hooks/tests/conftest.py': 'src/hooks/tests/conftest.py', '.claude/hooks/tests/pytest.ini': 'src/hooks/tests/pytest.ini', '.claude/hooks/tests/test_bypass_spellings.py': 'src/hooks/tests/test_bypass_spellings.py', '.claude/hooks/tests/test_crlf_hygiene.py': 'src/hooks/tests/test_crlf_hygiene.py', '.claude/hooks/tests/test_delivery_gates.py': 'src/hooks/tests/test_delivery_gates.py', '.claude/hooks/tests/test_dispatcher.py': 'src/hooks/tests/test_dispatcher.py', '.claude/hooks/tests/test_framework_follow.py': 'src/hooks/tests/test_framework_follow.py', '.claude/hooks/tests/test_framework_follow_e2e.py': 'src/hooks/tests/test_framework_follow_e2e.py', '.claude/hooks/tests/test_framework_update_line.py': 'src/hooks/tests/test_framework_update_line.py', '.claude/hooks/tests/test_gate_filing.py': 'src/hooks/tests/test_gate_filing.py', '.claude/hooks/tests/test_gate_no_env_vars.py': 'src/hooks/tests/test_gate_no_env_vars.py', '.claude/hooks/tests/test_gate_overblock.py': 'src/hooks/tests/test_gate_overblock.py', '.claude/hooks/tests/test_hook_interpreter.py': 'src/hooks/tests/test_hook_interpreter.py', '.claude/hooks/tests/test_hook_state_lib.py': 'src/hooks/tests/test_hook_state_lib.py', '.claude/hooks/tests/test_no_idle_wait.py': 'src/hooks/tests/test_no_idle_wait.py', '.claude/hooks/tests/test_no_sleep.py': 'src/hooks/tests/test_no_sleep.py', '.claude/hooks/tests/test_red_for_right_reason.py': 'src/hooks/tests/test_red_for_right_reason.py', '.claude/hooks/tests/test_reinject.py': 'src/hooks/tests/test_reinject.py', '.claude/hooks/tests/test_reinject_resume.py': 'src/hooks/tests/test_reinject_resume.py', '.claude/hooks/tests/test_round3.py': 'src/hooks/tests/test_round3.py', '.claude/hooks/tests/test_scoped_temp.py': 'src/hooks/tests/test_scoped_temp.py', '.claude/hooks/tests/test_session_verdict.py': 'src/hooks/tests/test_session_verdict.py', '.claude/hooks/tests/test_stop_gates.py': 'src/hooks/tests/test_stop_gates.py', '.claude/hooks/tests/test_tdd_gate.py': 'src/hooks/tests/test_tdd_gate.py', '.claude/hooks/tests/test_unpinned_fixes.py': 'src/hooks/tests/test_unpinned_fixes.py', '.claude/hooks/wait_for.py': 'src/hooks/wait_for.py', '.claude/rules/agent-state-convention.md': 'clients/claude/rules/agent-state-convention.md', '.claude/rules/ci-owns-the-test-suite.md': 'clients/claude/rules/ci-owns-the-test-suite.md', '.claude/rules/continuous-work.md': 'clients/claude/rules/continuous-work.md', '.claude/rules/installer-e2e-changed.md': 'clients/claude/rules/installer-e2e-changed.md', '.claude/rules/installer-e2e-dropped.md': 'clients/claude/rules/installer-e2e-dropped.md', '.claude/rules/issue-filing-discipline.md': 'clients/claude/rules/issue-filing-discipline.md', '.claude/rules/issue-tracking.md': 'clients/claude/rules/issue-tracking.md', '.claude/rules/keep-git-clean.md': 'clients/claude/rules/keep-git-clean.md', '.claude/rules/native-tools-over-shell.md': 'clients/claude/rules/native-tools-over-shell.md', '.claude/rules/no-ai-attribution.md': 'clients/claude/rules/no-ai-attribution.md', '.claude/rules/parallel-by-default.md': 'clients/claude/rules/parallel-by-default.md', '.claude/rules/per-worktree-venv.md': 'clients/claude/rules/per-worktree-venv.md', '.claude/rules/proportionality.md': 'clients/claude/rules/proportionality.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/pre-push': 'templates/githooks/pre-push', '.kiro/agents/adversarial-verifier.json': 'clients/kiro/agents/adversarial-verifier.json', '.kiro/agents/adversarial-verifier.md': 'clients/kiro/agents/adversarial-verifier.md', '.kiro/agents/best-practice-reviewer.json': 'clients/kiro/agents/best-practice-reviewer.json', '.kiro/agents/best-practice-reviewer.md': 'clients/kiro/agents/best-practice-reviewer.md', '.kiro/agents/ci-workflow-agent.json': 'clients/kiro/agents/ci-workflow-agent.json', '.kiro/agents/ci-workflow-agent.md': 'clients/kiro/agents/ci-workflow-agent.md', '.kiro/agents/code-merge-reviewer.json': 'clients/kiro/agents/code-merge-reviewer.json', '.kiro/agents/code-merge-reviewer.md': 'clients/kiro/agents/code-merge-reviewer.md', '.kiro/agents/dead-code-removal-agent.json': 'clients/kiro/agents/dead-code-removal-agent.json', '.kiro/agents/devops-iac-reviewer.json': 'clients/kiro/agents/devops-iac-reviewer.json', '.kiro/agents/devops-iac-reviewer.md': 'clients/kiro/agents/devops-iac-reviewer.md', '.kiro/agents/doc-reviewer-agent.json': 'clients/kiro/agents/doc-reviewer-agent.json', '.kiro/agents/installer-e2e-dropped.json': 'clients/kiro/agents/installer-e2e-dropped.json', '.kiro/agents/issue-housekeeping-agent.json': 'clients/kiro/agents/issue-housekeeping-agent.json', '.kiro/agents/issue-intake-agent.json': 'clients/kiro/agents/issue-intake-agent.json', '.kiro/agents/issue-work-orchestrator.json': 'clients/kiro/agents/issue-work-orchestrator.json', '.kiro/agents/issue-work-orchestrator.md': 'clients/kiro/agents/issue-work-orchestrator.md', '.kiro/agents/product-management-agent.json': 'clients/kiro/agents/product-management-agent.json', '.kiro/agents/security-reviewer.json': 'clients/kiro/agents/security-reviewer.json', '.kiro/agents/security-reviewer.md': 'clients/kiro/agents/security-reviewer.md', '.kiro/agents/spec-author.json': 'clients/kiro/agents/spec-author.json', '.kiro/agents/spec-author.md': 'clients/kiro/agents/spec-author.md', '.kiro/agents/spec-conductor.json': 'clients/kiro/agents/spec-conductor.json', '.kiro/agents/spec-conductor.md': 'clients/kiro/agents/spec-conductor.md', '.kiro/agents/spec-implementer.json': 'clients/kiro/agents/spec-implementer.json', '.kiro/agents/spec-implementer.md': 'clients/kiro/agents/spec-implementer.md', '.kiro/agents/spec-prompt-author-agent.json': 'clients/kiro/agents/spec-prompt-author-agent.json', '.kiro/agents/spec-researcher.json': 'clients/kiro/agents/spec-researcher.json', '.kiro/agents/spec-researcher.md': 'clients/kiro/agents/spec-researcher.md', '.kiro/agents/spec-review-agent.json': 'clients/kiro/agents/spec-review-agent.json', '.kiro/agents/standards-reviewer.json': 'clients/kiro/agents/standards-reviewer.json', '.kiro/agents/standards-reviewer.md': 'clients/kiro/agents/standards-reviewer.md', '.kiro/agents/test-architect.json': 'clients/kiro/agents/test-architect.json', '.kiro/agents/test-architect.md': 'clients/kiro/agents/test-architect.md', '.kiro/docs/delivery.md': 'clients/common/docs/delivery.md', '.kiro/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.kiro/docs/review-contract.md': 'clients/common/docs/review-contract.md', 'docs/README.md': 'templates/docs/README.md', 'docs/codebuild-ci-backup-mechanism.md': 'templates/docs/codebuild-ci-backup-mechanism.md', 'docs/installer-e2e-changed.md': 'templates/docs/installer-e2e-changed.md', 'docs/installer-e2e-dropped.md': 'templates/docs/installer-e2e-dropped.md', 'docs/installer-e2e-edited.md': 'templates/docs/installer-e2e-edited.md', 'scripts/framework_install.py': 'src/payload/scripts/framework_install.py', 'scripts/framework_installer/__init__.py': 'src/payload/scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py': 'src/payload/scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py': 'src/payload/scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py': 'src/payload/scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py': 'src/payload/scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py': 'src/payload/scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json': 'src/payload/scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py': 'src/payload/scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py': 'src/payload/scripts/framework_installer/lock.py', 'scripts/framework_installer/paths.py': 'src/payload/scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py': 'src/payload/scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py': 'src/payload/scripts/framework_installer/project.py', 'scripts/framework_installer/release.py': 'src/payload/scripts/framework_installer/release.py', 'scripts/framework_installer/verifying.py': 'src/payload/scripts/framework_installer/verifying.py', 'scripts/framework_settings.py': 'src/payload/scripts/framework_settings.py', 'scripts/framework_update_check.py': 'src/payload/scripts/framework_update_check.py', 'scripts/github_wrapper.py': 'src/payload/scripts/github_wrapper.py', 'scripts/suite_semaphore.py': 'src/payload/scripts/suite_semaphore.py'}, not {'scripts/framework_install.py': 'src/payload/scripts/framework_install.py', 'scripts/framework_installer/__init__.py': 'src/payload/scripts/framework_installer/__init__.py', 'scripts/framework_installer/checksums.py': 'src/payload/scripts/framework_installer/checksums.py', 'scripts/framework_installer/cli.py': 'src/payload/scripts/framework_installer/cli.py', 'scripts/framework_installer/commands.py': 'src/payload/scripts/framework_installer/commands.py', 'scripts/framework_installer/errors.py': 'src/payload/scripts/framework_installer/errors.py', 'scripts/framework_installer/git.py': 'src/payload/scripts/framework_installer/git.py', 'scripts/framework_installer/layout.json': 'src/payload/scripts/framework_installer/layout.json', 'scripts/framework_installer/layout.py': 'src/payload/scripts/framework_installer/layout.py', 'scripts/framework_installer/lock.py': 'src/payload/scripts/framework_installer/lock.py', 'scripts/framework_installer/paths.py': 'src/payload/scripts/framework_installer/paths.py', 'scripts/framework_installer/planning.py': 'src/payload/scripts/framework_installer/planning.py', 'scripts/framework_installer/project.py': 'src/payload/scripts/framework_installer/project.py', 'scripts/framework_installer/release.py': 'src/payload/scripts/framework_installer/release.py', 'scripts/framework_installer/verifying.py': 'src/payload/scripts/framework_installer/verifying.py', 'scripts/framework_settings.py': 'src/payload/scripts/framework_settings.py', 'scripts/framework_update_check.py': 'src/payload/scripts/framework_update_check.py', 'scripts/suite_semaphore.py': 'src/payload/scripts/suite_semaphore.py', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.githooks/pre-push': 'templates/githooks/pre-push', 'docs/README.md': 'templates/docs/README.md', 'docs/codebuild-ci-backup-mechanism.md': 'templates/docs/codebuild-ci-backup-mechanism.md', 'docs/installer-e2e-added.md': 'templates/docs/installer-e2e-added.md', 'docs/installer-e2e-changed.md': 'templates/docs/installer-e2e-changed.md', 'docs/installer-e2e-edited.md': 'templates/docs/installer-e2e-edited.md', 'scripts/github_wrapper.py': 'src/payload/scripts/github_wrapper.py', '.claude/rules/agent-state-convention.md': 'clients/claude/rules/agent-state-convention.md', '.claude/rules/ci-owns-the-test-suite.md': 'clients/claude/rules/ci-owns-the-test-suite.md', '.claude/rules/continuous-work.md': 'clients/claude/rules/continuous-work.md', '.claude/rules/installer-e2e-added.md': 'clients/claude/rules/installer-e2e-added.md', '.claude/rules/installer-e2e-changed.md': 'clients/claude/rules/installer-e2e-changed.md', '.claude/rules/issue-filing-discipline.md': 'clients/claude/rules/issue-filing-discipline.md', '.claude/rules/issue-tracking.md': 'clients/claude/rules/issue-tracking.md', '.claude/rules/keep-git-clean.md': 'clients/claude/rules/keep-git-clean.md', '.claude/rules/native-tools-over-shell.md': 'clients/claude/rules/native-tools-over-shell.md', '.claude/rules/no-ai-attribution.md': 'clients/claude/rules/no-ai-attribution.md', '.claude/rules/parallel-by-default.md': 'clients/claude/rules/parallel-by-default.md', '.claude/rules/per-worktree-venv.md': 'clients/claude/rules/per-worktree-venv.md', '.claude/rules/proportionality.md': 'clients/claude/rules/proportionality.md', '.claude/docs/delivery.md': 'clients/common/docs/delivery.md', '.claude/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.claude/docs/review-contract.md': 'clients/common/docs/review-contract.md', '.claude/hooks/CONTRACT_VERSION': 'src/hooks/CONTRACT_VERSION', '.claude/hooks/MIGRATION.md': 'src/hooks/MIGRATION.md', '.claude/hooks/REVISION_NOTICE.md': 'src/hooks/REVISION_NOTICE.md', '.claude/hooks/gate_archive_verdict.py': 'src/hooks/gate_archive_verdict.py', '.claude/hooks/gate_claim.py': 'src/hooks/gate_claim.py', '.claude/hooks/gate_filing.py': 'src/hooks/gate_filing.py', '.claude/hooks/gate_issue_loop.py': 'src/hooks/gate_issue_loop.py', '.claude/hooks/gate_merge_steward.py': 'src/hooks/gate_merge_steward.py', '.claude/hooks/gate_no_env_vars.py': 'src/hooks/gate_no_env_vars.py', '.claude/hooks/gate_no_idle_wait.py': 'src/hooks/gate_no_idle_wait.py', '.claude/hooks/gate_no_sleep.py': 'src/hooks/gate_no_sleep.py', '.claude/hooks/gate_reinject.py': 'src/hooks/gate_reinject.py', '.claude/hooks/gate_scoped_temp.py': 'src/hooks/gate_scoped_temp.py', '.claude/hooks/gate_session_register.py': 'src/hooks/gate_session_register.py', '.claude/hooks/gate_session_verdict.py': 'src/hooks/gate_session_verdict.py', '.claude/hooks/gate_spec_stop.py': 'src/hooks/gate_spec_stop.py', '.claude/hooks/gate_stop_failure.py': 'src/hooks/gate_stop_failure.py', '.claude/hooks/gate_tdd.py': 'src/hooks/gate_tdd.py', '.claude/hooks/hooklib.py': 'src/hooks/hooklib.py', '.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/kiro_hooks.py': 'src/hooks/kiro_hooks.py', '.claude/hooks/red_for_right_reason.py': 'src/hooks/red_for_right_reason.py', '.claude/hooks/supervisor.py': 'src/hooks/supervisor.py', '.claude/hooks/tests/conftest.py': 'src/hooks/tests/conftest.py', '.claude/hooks/tests/pytest.ini': 'src/hooks/tests/pytest.ini', '.claude/hooks/tests/test_bypass_spellings.py': 'src/hooks/tests/test_bypass_spellings.py', '.claude/hooks/tests/test_crlf_hygiene.py': 'src/hooks/tests/test_crlf_hygiene.py', '.claude/hooks/tests/test_delivery_gates.py': 'src/hooks/tests/test_delivery_gates.py', '.claude/hooks/tests/test_dispatcher.py': 'src/hooks/tests/test_dispatcher.py', '.claude/hooks/tests/test_framework_follow.py': 'src/hooks/tests/test_framework_follow.py', '.claude/hooks/tests/test_framework_follow_e2e.py': 'src/hooks/tests/test_framework_follow_e2e.py', '.claude/hooks/tests/test_framework_update_line.py': 'src/hooks/tests/test_framework_update_line.py', '.claude/hooks/tests/test_gate_filing.py': 'src/hooks/tests/test_gate_filing.py', '.claude/hooks/tests/test_gate_no_env_vars.py': 'src/hooks/tests/test_gate_no_env_vars.py', '.claude/hooks/tests/test_gate_overblock.py': 'src/hooks/tests/test_gate_overblock.py', '.claude/hooks/tests/test_hook_interpreter.py': 'src/hooks/tests/test_hook_interpreter.py', '.claude/hooks/tests/test_hook_state_lib.py': 'src/hooks/tests/test_hook_state_lib.py', '.claude/hooks/tests/test_no_idle_wait.py': 'src/hooks/tests/test_no_idle_wait.py', '.claude/hooks/tests/test_no_sleep.py': 'src/hooks/tests/test_no_sleep.py', '.claude/hooks/tests/test_red_for_right_reason.py': 'src/hooks/tests/test_red_for_right_reason.py', '.claude/hooks/tests/test_reinject.py': 'src/hooks/tests/test_reinject.py', '.claude/hooks/tests/test_reinject_resume.py': 'src/hooks/tests/test_reinject_resume.py', '.claude/hooks/tests/test_round3.py': 'src/hooks/tests/test_round3.py', '.claude/hooks/tests/test_scoped_temp.py': 'src/hooks/tests/test_scoped_temp.py', '.claude/hooks/tests/test_session_verdict.py': 'src/hooks/tests/test_session_verdict.py', '.claude/hooks/tests/test_stop_gates.py': 'src/hooks/tests/test_stop_gates.py', '.claude/hooks/tests/test_tdd_gate.py': 'src/hooks/tests/test_tdd_gate.py', '.claude/hooks/tests/test_unpinned_fixes.py': 'src/hooks/tests/test_unpinned_fixes.py', '.claude/hooks/wait_for.py': 'src/hooks/wait_for.py', '.kiro/agents/adversarial-verifier.json': 'clients/kiro/agents/adversarial-verifier.json', '.kiro/agents/adversarial-verifier.md': 'clients/kiro/agents/adversarial-verifier.md', '.kiro/agents/best-practice-reviewer.json': 'clients/kiro/agents/best-practice-reviewer.json', '.kiro/agents/best-practice-reviewer.md': 'clients/kiro/agents/best-practice-reviewer.md', '.kiro/agents/ci-workflow-agent.json': 'clients/kiro/agents/ci-workflow-agent.json', '.kiro/agents/ci-workflow-agent.md': 'clients/kiro/agents/ci-workflow-agent.md', '.kiro/agents/code-merge-reviewer.json': 'clients/kiro/agents/code-merge-reviewer.json', '.kiro/agents/code-merge-reviewer.md': 'clients/kiro/agents/code-merge-reviewer.md', '.kiro/agents/dead-code-removal-agent.json': 'clients/kiro/agents/dead-code-removal-agent.json', '.kiro/agents/devops-iac-reviewer.json': 'clients/kiro/agents/devops-iac-reviewer.json', '.kiro/agents/devops-iac-reviewer.md': 'clients/kiro/agents/devops-iac-reviewer.md', '.kiro/agents/doc-reviewer-agent.json': 'clients/kiro/agents/doc-reviewer-agent.json', '.kiro/agents/installer-e2e-added.json': 'clients/kiro/agents/installer-e2e-added.json', '.kiro/agents/issue-housekeeping-agent.json': 'clients/kiro/agents/issue-housekeeping-agent.json', '.kiro/agents/issue-intake-agent.json': 'clients/kiro/agents/issue-intake-agent.json', '.kiro/agents/issue-work-orchestrator.json': 'clients/kiro/agents/issue-work-orchestrator.json', '.kiro/agents/issue-work-orchestrator.md': 'clients/kiro/agents/issue-work-orchestrator.md', '.kiro/agents/product-management-agent.json': 'clients/kiro/agents/product-management-agent.json', '.kiro/agents/security-reviewer.json': 'clients/kiro/agents/security-reviewer.json', '.kiro/agents/security-reviewer.md': 'clients/kiro/agents/security-reviewer.md', '.kiro/agents/spec-author.json': 'clients/kiro/agents/spec-author.json', '.kiro/agents/spec-author.md': 'clients/kiro/agents/spec-author.md', '.kiro/agents/spec-conductor.json': 'clients/kiro/agents/spec-conductor.json', '.kiro/agents/spec-conductor.md': 'clients/kiro/agents/spec-conductor.md', '.kiro/agents/spec-implementer.json': 'clients/kiro/agents/spec-implementer.json', '.kiro/agents/spec-implementer.md': 'clients/kiro/agents/spec-implementer.md', '.kiro/agents/spec-prompt-author-agent.json': 'clients/kiro/agents/spec-prompt-author-agent.json', '.kiro/agents/spec-researcher.json': 'clients/kiro/agents/spec-researcher.json', '.kiro/agents/spec-researcher.md': 'clients/kiro/agents/spec-researcher.md', '.kiro/agents/spec-review-agent.json': 'clients/kiro/agents/spec-review-agent.json', '.kiro/agents/standards-reviewer.json': 'clients/kiro/agents/standards-reviewer.json', '.kiro/agents/standards-reviewer.md': 'clients/kiro/agents/standards-reviewer.md', '.kiro/agents/test-architect.json': 'clients/kiro/agents/test-architect.json', '.kiro/agents/test-architect.md': 'clients/kiro/agents/test-architect.md', '.kiro/docs/delivery.md': 'clients/common/docs/delivery.md', '.kiro/docs/installer-e2e-guide.md': 'clients/common/docs/installer-e2e-guide.md', '.kiro/docs/review-contract.md': 'clients/common/docs/review-contract.md'}
+E     dual: config/framework-lock.json left_to_merge is [], not ['docs/installer-e2e-edited.md']
+E     dual: verify --offline after apply exits 20, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\dual-update: exit 20
+E     --- stdout
+E     differs	docs/installer-e2e-edited.md
+E     
+E     --- stderr
+E     
+E     dual: verify --offline after apply prints ['differs\tdocs/installer-e2e-edited.md'], not the lines of [('left to merge', 'docs/installer-e2e-edited.md')]
+E   assert {'claude-only...d.md']", ...]} == {}
+E     
+E     Left contains 3 more items:
+E     [0m{[33m'[39;49;00m[33mclaude-only[39;49;00m[33m'[39;49;00m: [[33m"[39;49;00m[33mplan --release v2000.01.03 exits 2, not 0: [[39;49;00m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCode [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33mWorkspace[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mpython.exe[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+______________________________ test_edited_file _______________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\e2e\e2e_installer.py:1626: in test_edited_file
+    assert failures == {}, report(failures=failures)
+E   AssertionError: claude-only: plan --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan does not print 'changed since install\tdocs/installer-e2e-edited.md': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: the lock lists [] left to merge, not ['docs/installer-e2e-edited.md']
+E     claude-only: config/framework-lock.sha256 does not record docs/installer-e2e-edited.md at the target digest 8c0f8f1a12f4204a8fc0ae7e7f1b01771d6411499053109552858e7dad6ec9eb
+E     claude-only: verify --offline after apply exits 20, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only-update: exit 20
+E     --- stdout
+E     differs	docs/installer-e2e-edited.md
+E     
+E     --- stderr
+E     
+E     claude-only: verify --offline after apply prints ['differs\tdocs/installer-e2e-edited.md'], not the lines of [('left to merge', 'docs/installer-e2e-edited.md')]
+E     kiro-only: plan --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan does not print 'changed since install\tdocs/installer-e2e-edited.md': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: the lock lists [] left to merge, not ['docs/installer-e2e-edited.md']
+E     kiro-only: config/framework-lock.sha256 does not record docs/installer-e2e-edited.md at the target digest 8c0f8f1a12f4204a8fc0ae7e7f1b01771d6411499053109552858e7dad6ec9eb
+E     kiro-only: verify --offline after apply exits 20, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only-update: exit 20
+E     --- stdout
+E     differs	docs/installer-e2e-edited.md
+E     
+E     --- stderr
+E     
+E     kiro-only: verify --offline after apply prints ['differs\tdocs/installer-e2e-edited.md'], not the lines of [('left to merge', 'docs/installer-e2e-edited.md')]
+E     dual: plan --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan does not print 'changed since install\tdocs/installer-e2e-edited.md': ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: the lock lists [] left to merge, not ['docs/installer-e2e-edited.md']
+E     dual: config/framework-lock.sha256 does not record docs/installer-e2e-edited.md at the target digest 8c0f8f1a12f4204a8fc0ae7e7f1b01771d6411499053109552858e7dad6ec9eb
+E     dual: verify --offline after apply exits 20, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual-update: exit 20
+E     --- stdout
+E     differs	docs/installer-e2e-edited.md
+E     
+E     --- stderr
+E     
+E     dual: verify --offline after apply prints ['differs\tdocs/installer-e2e-edited.md'], not the lines of [('left to merge', 'docs/installer-e2e-edited.md')]
+E   assert {'claude-only...dited.md')]"]} == {}
+E     
+E     Left contains 3 more items:
+E     [0m{[33m'[39;49;00m[33mclaude-only[39;49;00m[33m'[39;49;00m: [[33m"[39;49;00m[33mplan --release v2000.01.03 exits 2, not 0: [[39;49;00m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCode [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33mWorkspace[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mpython.exe[39;...
+E     
+E     ...Full output truncated, use '-vv' to show
+_______________________________ test_kiro_only ________________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\e2e\e2e_installer.py:1687: in test_kiro_only
+    assert failures == {}, report(failures=failures)
+E   AssertionError: kiro-only: .kiro/docs/installer-e2e-guide.md holds (b'Read .kiro/steering/ first, run .kiro/hooks-bin/hooks.py, see .kiro/docs/.\n', b'Read .kiro/steering/ first, run .kiro/hooks-bin/hooks.py, see .kiro/docs/.\n') after install and after apply, not (b'Read .kiro/steering/ first, run .kiro/hooks-bin/hooks.py, see .kiro/docs/.\n', b'Read .kiro/steering/ first, then .kiro/docs/.\n')
+E     claude-only: .claude/docs/installer-e2e-guide.md holds (b'Read .claude/rules/ first, run .claude/hooks/hooks.py, see .claude/docs/.\n', b'Read .claude/rules/ first, run .claude/hooks/hooks.py, see .claude/docs/.\n') after install and after apply, not (b'Read .claude/rules/ first, run .claude/hooks/hooks.py, see .claude/docs/.\n', b'Read .claude/rules/ first, then .claude/docs/.\n')
+E   assert {'kiro-only':...docs/.\\n')"]} == {}
+E     
+E     Left contains 2 more items:
+E     [0m{[33m'[39;49;00m[33mclaude-only[39;49;00m[33m'[39;49;00m: [[33m"[39;49;00m[33m.claude/docs/installer-e2e-guide.md holds (b[39;49;00m[33m'[39;49;00m[33mRead [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E                      [33m'[39;49;00m[33m.claude/rules/ first, run .claude/hooks/hooks.py, see [39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33m.claude/docs/.[39;49;00m[33m\\[39;49;00m[33mn[39;49;00m[33m'[39;49;00m[33m, b[39;49;00m[33m'[39;49;00m[33mRead .claude/rules/ first, run [39;49;00m[33m"[39;49;00m[90m[...
+E     
+E     ...Full output truncated, use '-vv' to show
+________________________________ test_refusals ________________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\e2e\e2e_installer.py:1727: in test_refusals
+    assert failures == {}, report(failures=failures)
+E   AssertionError: claude-only: plan --release v2000.13.01 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.13.01'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.13.01 (AC-4.1) does not name ['v2000.13.01']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.13.01'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.04 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.04'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.04 (AC-4.2) does not name ['v2000.01.04']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.04'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.05 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.05'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.05 (AC-4.2) does not name ['v2000.01.05']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.05'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.01 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.01'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: plan --release v2000.01.01 (AC-4.3) does not name ['v2000.01.01', 'v2000.01.02']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.01'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     claude-only: apply --release v2000.01.03 on main exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     claude-only: apply --release v2000.01.03 beside an untracked file exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     claude-only: apply --release v2000.01.02 on framework-update-v2000.01.03 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.02'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\claude-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.13.01 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.13.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.13.01 (AC-4.1) does not name ['v2000.13.01']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.13.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.04 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.04', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.04 (AC-4.2) does not name ['v2000.01.04']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.04', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.05 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.05', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.05 (AC-4.2) does not name ['v2000.01.05']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.05', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.01 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: plan --release v2000.01.01 (AC-4.3) does not name ['v2000.01.01', 'v2000.01.02']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     kiro-only: apply --release v2000.01.03 on main exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     kiro-only: apply --release v2000.01.03 beside an untracked file exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     kiro-only: apply --release v2000.01.02 on framework-update-v2000.01.03 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.02', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\kiro-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.13.01 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.13.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.13.01 (AC-4.1) does not name ['v2000.13.01']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.13.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.04 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.04', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.04 (AC-4.2) does not name ['v2000.01.04']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.04', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.05 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.05', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.05 (AC-4.2) does not name ['v2000.01.05']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.05', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.01 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: plan --release v2000.01.01 (AC-4.3) does not name ['v2000.01.01', 'v2000.01.02']: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'plan', '--release', 'v2000.01.01', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'plan' (choose from install, verify, status)
+E     
+E     dual: apply --release v2000.01.03 on main exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     dual: apply --release v2000.01.03 beside an untracked file exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     dual: apply --release v2000.01.02 on framework-update-v2000.01.03 exits 2, not 22: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.02', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw1/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw1\installer-e2e0\dual-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E   assert {'claude-only...tus)\n', ...]} == {}
+E     
+E     Left contains 3 more items:
+E     [0m{[33m'[39;49;00m[33mclaude-only[39;49;00m[33m'[39;49;00m: [[33m"[39;49;00m[33mplan --release v2000.13.01 exits 2, not 22: [[39;49;00m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCode [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33mWorkspace[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mpython.exe[39...
+E     
+E     ...Full output truncated, use '-vv' to show
+_________________ test_repositories_in_tmp_checkout_unchanged _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\e2e\e2e_installer.py:1781: in test_repositories_in_tmp_checkout_unchanged
+    assert failures == {}, report(failures=failures)
+E   AssertionError: claude-only: apply --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\claude-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     kiro-only: apply --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw0/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\kiro-only-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E     dual: apply --release v2000.01.03 exits 2, not 0: ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'apply', '--release', 'v2000.01.03', '--source', 'file:///D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-565/popen-gw0/installer-e2e0/framework.git'] in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-565\popen-gw0\installer-e2e0\dual-update: exit 2
+E     --- stdout
+E     
+E     --- stderr
+E     usage: framework_install.py [-h] VERB ...
+E     framework_install.py: error: argument VERB: invalid choice: 'apply' (choose from install, verify, status)
+E     
+E   assert {'claude-only..., status)\n']} == {}
+E     
+E     Left contains 3 more items:
+E     [0m{[33m'[39;49;00m[33mclaude-only[39;49;00m[33m'[39;49;00m: [[33m"[39;49;00m[33mapply --release v2000.01.03 exits 2, not 0: [[39;49;00m[33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCode [39;49;00m[33m"[39;49;00m[90m[39;49;00m
+E                      [33m"[39;49;00m[33mWorkspace[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33m\\[39;49;00m[33mpython.exe[39...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED test\e2e\e2e_installer.py::test_checksums_match_release - AssertionErr...
+FAILED test\e2e\e2e_installer.py::test_install_and_update - AssertionError: c...
+FAILED test\e2e\e2e_installer.py::test_edited_file - AssertionError: claude-o...
+FAILED test\e2e\e2e_installer.py::test_kiro_only - AssertionError: kiro-only:...
+FAILED test\e2e\e2e_installer.py::test_refusals - AssertionError: claude-only...
+FAILED test\e2e\e2e_installer.py::test_repositories_in_tmp_checkout_unchanged
+======================== 6 failed, 2 passed in 53.84s =========================
+exit=1

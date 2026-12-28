@@ -1,5 +1,5 @@
-"""The installer engine's verbs (issue #168, design § Components, § Data flow, D8, D10, D11 and D12): ``Command`` and
-its kinds ``InstallCommand``, ``VerifyCommand`` and ``StatusCommand``.
+"""The installer engine's verbs (issue #168, design § Components, § Data flow, D2, D8, D10, D11 and D12): ``Command``
+and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``, ``VerifyCommand`` and ``StatusCommand``.
 
 A ``Command`` is one verb run from the project root, the current directory (§ Data flow, "The root"). ``run`` prints
 the verb's result lines through ``sys.stdout.write``, looked up at each write, and returns an ``Outcome``, ``SUCCESS``
@@ -25,6 +25,23 @@ directory and ``ensure_release``). ``naming_written`` turns a failure after the 
   ``project.FileWriter``, then the marker of each present tree (``<commit> <UTC date YYYY-MM-DD> <tag>`` and LF, the
   marker ``framework_update_check.installed_tag`` reads, UB-2), then ``lock.render_lock``'s files, the checksum file
   first and the lock JSON last. It prints nothing more.
+* ``plan`` (§ Data flow ``plan``; AC-4.1 to AC-4.8): ``UpdateCommand``'s steps in D8's "Order": a tag that is not a
+  release tag is refused, naming it, before any git process; then ``lock.read_lock`` (no lock is refused, AC-4.4);
+  then a tag that orders before the lock's by ``framework_update_check.release_tag_key`` is refused, naming both
+  (AC-4.3; an equal tag is planned); then the present trees, the source, the top level and the cache, which refuses a
+  tag that names no release (AC-4.2). It reads the target with ``release.read_release`` for the present trees and the
+  lock's groups, gives each locked path its state against its recorded digest and each target path the lock does not
+  record its state against the target's, and prints ``planning.make_plan``'s entries, one line each: the category, a
+  TAB and the path. It writes nothing outside the bare cache (AC-4.7).
+* ``apply`` (§ Data flow ``apply``; AC-5.1 to AC-5.5): ``plan``'s steps, with D2's branch (``project.BranchRule``; a
+  detached HEAD is refused) and an empty ``status --porcelain --untracked-files=normal`` checked after the top level
+  and before the cache, so a refusal writes nothing. Every path it would delete or write is judged by
+  ``paths.target_on_disk`` before the first change; then it deletes the ``remove`` paths, writes the ``replace`` and
+  ``add`` paths with the target's content, leaves each ``changed since install`` path as it is, and writes
+  ``lock.render_lock``'s files for the target, the checksum file first and the lock JSON last: the target's files and
+  digests, the lock's groups, and ``left_to_merge`` the target paths the plan names ``changed since install`` (AC-5.2).
+  It writes no marker, commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its
+  first write is a ``WriteError`` naming the paths written (AC-5.5). It prints nothing.
 * ``verify`` (§ Data flow ``verify --offline``, ``verify``): ``lock.read_lock``, then ``verifying.check_offline``'s
   report; without ``--offline`` the release report of ``verifying.check_release`` against the lock's release for the
   present trees and the lock's groups follows it, the two printed one after the other and never merged, since a path
@@ -48,7 +65,7 @@ import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import ClassVar, Collection, Iterator, List, Sequence, Set, Tuple, Type
+from typing import ClassVar, Collection, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple, Type
 
 import framework_settings
 import framework_update_check
@@ -74,7 +91,8 @@ from framework_installer.git import (
 from framework_installer.layout import TREE_DIRS
 from framework_installer.lock import LOCK_PATH, Lock, read_lock, read_lock_listing, render_lock
 from framework_installer.paths import target_on_disk
-from framework_installer.project import FileWriter, Project
+from framework_installer.planning import Category, Plan, make_plan
+from framework_installer.project import BRANCH_PREFIX, BranchRule, FileWriter, Project
 from framework_installer.release import ReleaseFile, read_release
 from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_offline, check_release
 
@@ -100,6 +118,17 @@ MESSAGE_SOURCE_NOT_TEXT = f"{framework_settings.KEY_UPDATE_SOURCE_URL}: must be 
 MESSAGE_NOT_COMMIT = "{step} printed {answer!r}, not a commit id"
 MESSAGE_WRITTEN_TWICE = "release {tag}: {path!r} is mapped by the layout onto a file the engine writes itself"
 MESSAGE_WRITTEN_BEFORE = "{reason}; the paths written before it follow"
+MESSAGE_LOCK_TAG = f"the lock {LOCK_PATH}: its release tag {{tag!r}} is not a release tag"
+MESSAGE_OLDER_TAG = (
+    "{tag} orders before the lock's release tag {locked}: an update installs the lock's release or a later one"
+)
+MESSAGE_BRANCH_FORMS = (
+    f"{BRANCH_PREFIX}{{tag}} or a hand-run {BRANCH_PREFIX}<YYYYMMDD> or {BRANCH_PREFIX}<YYYYMMDD>-<N>"
+)
+MESSAGE_WRONG_BRANCH = f"apply --release {{tag}} runs on the branch {MESSAGE_BRANCH_FORMS}, not on {{branch}}"
+MESSAGE_DETACHED = f"apply --release {{tag}} runs on the branch {MESSAGE_BRANCH_FORMS}, not on a detached HEAD"
+MESSAGE_NOT_CLEAN = "the working tree is not clean, so apply writes nothing: git status lists {entries}"
+STATUS_ENTRY_SEPARATOR = "; "
 
 
 # --- Outcomes (design D10) ------------------------------------------------------------------------------------------
@@ -196,14 +225,18 @@ def utc_date() -> str:
     return datetime.now(tz=timezone.utc).date().isoformat()
 
 
-def install_lock(*, tag: str, groups: Collection[str], files: Sequence[ReleaseFile]) -> Lock:
-    """The lock of an install of `tag` with `groups` that writes `files`: nothing left to the merge (AC-2.1)."""
+def release_lock(
+    *, tag: str, groups: Collection[str], files: Sequence[ReleaseFile], left_to_merge: Collection[str] = ()
+) -> Lock:
+    """The lock of the release `tag` with `groups` whose framework files are `files`, each with the digest of its
+    installed content, and `left_to_merge` the paths left to the update run's merge: none after an install (AC-2.1),
+    the target paths named `changed since install` after `apply` (AC-5.2)."""
     return Lock(
         release_tag=tag,
         groups=tuple(sorted(groups)),
         files={file.install_path: file.source_path for file in files},
         digests={file.install_path: digest(data=file.content) for file in files},
-        left_to_merge=(),
+        left_to_merge=tuple(sorted(left_to_merge)),
     )
 
 
@@ -216,9 +249,88 @@ def install_writes(
     writes = [PendingWrite(path=file.install_path, data=file.content, executable=file.executable) for file in files]
     marker_data = marker.encode(encoding=TEXT_ENCODING)
     writes.extend(PendingWrite(path=path, data=marker_data, executable=False) for path in marker_paths(trees=trees))
-    rendered = render_lock(lock=install_lock(tag=tag, groups=groups, files=files))
-    writes.extend(PendingWrite(path=path, data=data, executable=False) for path, data in rendered.items())
+    writes.extend(lock_writes(lock=release_lock(tag=tag, groups=groups, files=files)))
     return checked_writes(tag=tag, writes=writes)
+
+
+def lock_writes(*, lock: Lock) -> List[PendingWrite]:
+    """`lock.render_lock`'s two files of `lock` in write order: the checksum file first, the lock JSON last."""
+    return [PendingWrite(path=path, data=data, executable=False) for path, data in render_lock(lock=lock).items()]
+
+
+# --- The update (design § Data flow ``plan`` and ``apply``) ---------------------------------------------------------
+
+#: The categories whose paths `apply` writes with the target's content (§ Data flow ``apply`` step 2).
+WRITTEN_CATEGORIES: FrozenSet[Category] = frozenset({Category.REPLACE, Category.ADD})
+
+
+@dataclass(frozen=True)
+class UpdatePlan:
+    """An update to the release `tag` of the project whose lock is `lock`: the target's framework files `target`
+    (`release.read_release` for the present trees and the lock's groups) and `make_plan`'s `plan` from the lock to
+    them."""
+
+    tag: str
+    lock: Lock
+    target: Tuple[ReleaseFile, ...]
+    plan: Plan
+
+    def paths(self, *, categories: Collection[Category]) -> List[str]:
+        """The paths the plan names with one of `categories`, in print order."""
+        return [entry.path for entry in self.plan.entries if entry.category in categories]
+
+    def lines(self) -> List[str]:
+        """What `plan` prints: one line per path the plan names, the category, a TAB and the path, in print order."""
+        return [f"{entry.category.value}{LINE_SEPARATOR}{entry.path}" for entry in self.plan.entries]
+
+    def new_lock(self) -> Lock:
+        """The lock `apply` writes: every target file with its target digest, the lock's groups, and the target paths
+        the plan names `changed since install` left to the merge (AC-5.2); a changed path the target drops is not
+        recorded."""
+        targets = {file.install_path for file in self.target}
+        changed = self.paths(categories=(Category.CHANGED_SINCE_INSTALL,))
+        return release_lock(
+            tag=self.tag,
+            groups=self.lock.groups,
+            files=self.target,
+            left_to_merge=[path for path in changed if path in targets],
+        )
+
+    def writes(self) -> List[PendingWrite]:
+        """What `apply` writes, in write order: each `replace` and `add` path with the target's content, then the
+        checksum file and the lock JSON last (§ Data flow ``apply`` steps 2 and 3); no marker."""
+        files = {file.install_path: file for file in self.target}
+        writes = [
+            PendingWrite(path=path, data=files[path].content, executable=files[path].executable)
+            for path in self.paths(categories=WRITTEN_CATEGORIES)
+        ]
+        writes.extend(lock_writes(lock=self.new_lock()))
+        return checked_writes(tag=self.tag, writes=writes)
+
+
+def path_states(*, project: Project, lock: Lock, target: Sequence[ReleaseFile]) -> Dict[str, str]:
+    """The state `make_plan` reads for each path (§ Data flow ``plan`` step 3): a locked path's against its recorded
+    digest, and a target path the lock does not record against the target's digest, of which `make_plan` reads only
+    whether a file is there."""
+    states = {path: project.state_of(path=path, digest=lock.digests[path]) for path in lock.files}
+    for file in target:
+        if file.install_path not in states:
+            states[file.install_path] = project.state_of(path=file.install_path, digest=digest(data=file.content))
+    return states
+
+
+def apply_changes(*, root: Path, deletes: Sequence[str], writes: Sequence[PendingWrite]) -> None:
+    """Every target of `deletes` and `writes` judged by `target_on_disk` first, so a link refuses before any change;
+    then each of `deletes` removed and each of `writes` written in order, through one `FileWriter` inside
+    `naming_written` (§ Data flow ``apply`` steps 2 to 4)."""
+    for path in (*deletes, *(pending.path for pending in writes)):
+        target_on_disk(root=root, path=path)
+    writer = FileWriter(root=root)
+    with naming_written(writer=writer):
+        for path in deletes:
+            writer.delete(path=path)
+        for pending in writes:
+            writer.write(path=pending.path, data=pending.data, executable=pending.executable)
 
 
 # --- The verbs ------------------------------------------------------------------------------------------------------
@@ -348,6 +460,81 @@ class InstallCommand(ReleaseCommand):
         if any(not group for group in groups):
             raise RefusedError(message=MESSAGE_EMPTY_GROUP)
         return groups
+
+
+class UpdateCommand(ReleaseCommand):
+    """A verb that updates a project holding a lock to the release `--release` names (`plan`, `apply`): the steps both
+    run, in D8's "Order", and the plan they share (§ Data flow ``plan``)."""
+
+    refusals = (RefusedError, ReleaseError, NoLockError)
+
+    def update_plan(self) -> UpdatePlan:
+        """The plan from the project's lock to the release `--release` names, every refusal before the first write:
+        the tag's form, the lock, the tag order and the present trees with no git process (D8 "Order"), then the
+        source, the top level, `check_tree`'s project-side checks and the cache."""
+        tag = self.checked_tag(tag=self.arguments.release)
+        lock = read_lock(root=self.root)
+        self.check_order(tag=tag, lock=lock)
+        project = Project(root=self.root)
+        trees = project.present_trees()
+        source = self.framework_source()
+        project_git = self.checked_project_git()
+        self.check_tree(project_git=project_git, tag=tag)
+        cache = self.release_cache(project_git=project_git, tag=tag, source=source)
+        target = tuple(read_release(cache=cache, tag=tag, trees=trees, groups=lock.groups))
+        states = path_states(project=project, lock=lock, target=target)
+        return UpdatePlan(tag=tag, lock=lock, target=target, plan=make_plan(lock=lock, states=states, target=target))
+
+    def check_order(self, *, tag: str, lock: Lock) -> None:
+        """Refuse a `tag` that orders before the lock's release tag by `release_tag_key`, naming both; an equal tag is
+        not refused (AC-4.3). A lock whose tag is no release tag is an error of the lock."""
+        locked = framework_update_check.release_tag_key(tag=lock.release_tag)
+        if locked is None:
+            raise InstallerError(message=MESSAGE_LOCK_TAG.format(tag=lock.release_tag))
+        wanted = framework_update_check.release_tag_key(tag=tag)
+        if wanted is None:
+            raise RefusedError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
+        if wanted < locked:
+            raise RefusedError(message=MESSAGE_OLDER_TAG.format(tag=tag, locked=lock.release_tag))
+
+    def check_tree(self, *, project_git: ProjectGit, tag: str) -> None:
+        """The project-side checks after the top level and before the cache: none for `plan`."""
+
+
+class PlanCommand(UpdateCommand):
+    """`plan --release TAG [--source SOURCE]` (§ Data flow ``plan``; AC-4.1 to AC-4.8)."""
+
+    verb = "plan"
+    summary = "print each path an update of this project to a release replaces, adds, removes or leaves to the merge"
+
+    def run(self) -> Outcome:
+        self.emit_lines(lines=self.update_plan().lines())
+        return Outcome.SUCCESS
+
+
+class ApplyCommand(UpdateCommand):
+    """`apply --release TAG [--source SOURCE]` in a clean update worktree (§ Data flow ``apply``; AC-5.1 to AC-5.5)."""
+
+    verb = "apply"
+    summary = "in a clean update worktree, write the plan's files and the lock of a release, and commit nothing"
+
+    def run(self) -> Outcome:
+        update = self.update_plan()
+        writes = update.writes()
+        apply_changes(root=self.root, deletes=update.paths(categories=(Category.REMOVE,)), writes=writes)
+        return Outcome.SUCCESS
+
+    def check_tree(self, *, project_git: ProjectGit, tag: str) -> None:
+        """Refuse a branch D2 does not accept for `tag`, a detached HEAD among them, and then a working tree whose
+        `status --porcelain --untracked-files=normal` lists anything (AC-5.3)."""
+        branch: Optional[str] = project_git.branch()
+        if not BranchRule(release=tag).accepts(branch=branch):
+            if branch is None:
+                raise RefusedError(message=MESSAGE_DETACHED.format(tag=tag))
+            raise RefusedError(message=MESSAGE_WRONG_BRANCH.format(tag=tag, branch=branch))
+        entries = [line for line in project_git.status().splitlines() if line.strip()]
+        if entries:
+            raise RefusedError(message=MESSAGE_NOT_CLEAN.format(entries=STATUS_ENTRY_SEPARATOR.join(entries)))
 
 
 class VerifyCommand(ReleaseCommand):
