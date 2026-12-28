@@ -151,11 +151,13 @@ from __future__ import annotations
 
 import argparse
 import configparser
+import http.client
 import importlib
 import json
 import logging
 import pkgutil
 import re
+import socket
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -202,6 +204,10 @@ JSON_INDENT = 2
 
 EXIT_OK = 0
 EXIT_API_ERROR = 1
+#: What a sent request raises when no answer arrives: `http.client.RemoteDisconnected` and a reset are
+#: `ConnectionError`s, a cut-short or malformed answer is an `http.client.HTTPException`, a read timeout is
+#: `socket.timeout` (`TimeoutError` from Python 3.10). A handler's own file errors are other `OSError`s and stay out.
+UNANSWERED_REQUEST_ERRORS = (http.client.HTTPException, ConnectionError, socket.timeout)
 EXIT_REFUSED = 2  # a usage error (argparse's code), a credential, repository or delivery-setting refusal
 
 logger = logging.getLogger("github_wrapper")
@@ -419,7 +425,8 @@ def _parse(*, arguments: List[str]) -> Tuple[argparse.Namespace, List[str]]:
 
 def _run_command(*, args: argparse.Namespace, token: str, owner: str, repo: str) -> int:
     """Call the parsed subcommand's handler with a `Transport` holding `token`: a `GitHubAPIError` is logged with its
-    details and exits 1; otherwise the handler's `None` is 0 and an integer is the exit code (the fork's
+    details and exits 1, and so does a sent request whose answer never arrived (`UNANSWERED_REQUEST_ERRORS`, logged
+    without a traceback); otherwise the handler's `None` is 0 and an integer is the exit code (the fork's
     `_exit_code_of`)."""
     transport = Transport(token=token)
     try:
@@ -428,6 +435,11 @@ def _run_command(*, args: argparse.Namespace, token: str, owner: str, repo: str)
         logger.error("%s", exc)
         if exc.details is not None:
             logger.error("Details: %s", json.dumps(obj=exc.details, indent=JSON_INDENT))
+        return EXIT_API_ERROR
+    except UNANSWERED_REQUEST_ERRORS as exc:
+        # Raised after a request was sent, outside urllib's URLError wrapping, so the transport does not turn it into
+        # a GitHubAPIError: the host closed the connection before the status line, reset it, or a read timed out.
+        logger.error("GitHub API request got no answer: %s: %s", type(exc).__name__, exc)
         return EXIT_API_ERROR
     return EXIT_OK if result is None else int(result)
 

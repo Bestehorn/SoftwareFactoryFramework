@@ -12,7 +12,6 @@ Run: ``python scripts/run_tests.py test/test_github_api_transport.py`` (no netwo
 
 from __future__ import annotations
 
-import http.client
 import importlib.util
 import json
 import logging
@@ -1701,7 +1700,7 @@ class FirstConnectionFails:
     request that gets no HTTP answer (a ``URLError`` around the ``OSError``); every later one is answered from the
     host's routes, so a transport that resends gets the success and the row fails on its assertions."""
 
-    def __init__(self, *, host: Any, failure: Exception) -> None:
+    def __init__(self, *, host: Any, failure: OSError) -> None:
         self._host = host
         self._answer = host.answer
         self._failure = failure
@@ -1743,53 +1742,4 @@ def test_a_get_that_gets_no_answer_raises_without_a_resend(
     assert sleep.calls == [], "no wait"
     assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, at the first failure"
     assert outcome.raised.status_code is None, "no answer, so no status"
-    _assert_no_token(outcome=outcome, caplog=caplog)
-
-
-class FirstAnswerNeverArrives(FirstConnectionFails):
-    """As ``FirstConnectionFails``, for a request that was sent and whose answer never arrived: ``getresponse``
-    raises outside urllib's ``URLError`` wrapping, so the failure reaches the transport as it is."""
-
-    def __call__(self, *, request: urllib.request.Request) -> Any:
-        if self._failed:
-            return self._answer(request=request)
-        self._failed = True
-        self._host.requests.append(fx.RecordedRequest.of(request=request))
-        raise self._failure
-
-
-# What ``HTTPConnection.getresponse`` and a read of the socket raise: the host closed the connection before the status
-# line (an ``OSError`` and an ``http.client.HTTPException``), a status line that is not HTTP's (an ``HTTPException``
-# alone), a reset and a read timeout (``OSError`` alone). Each takes its message positionally only.
-UNANSWERED_FAILURES = [
-    pytest.param(
-        http.client.RemoteDisconnected("Remote end closed connection without response"), id="remote-disconnected"
-    ),
-    pytest.param(http.client.BadStatusLine("garbage"), id="bad-status-line"),
-    pytest.param(ConnectionResetError("Connection reset by peer"), id="connection-reset"),
-    pytest.param(socket.timeout("timed out"), id="read-timeout"),
-]
-
-
-@pytest.mark.parametrize("failure", UNANSWERED_FAILURES)
-def test_a_sent_request_whose_answer_never_arrives_raises_the_api_error(
-    failure: Exception,
-    fake: Any,
-    sleep: RecordingSleep,
-    caplog: pytest.LogCaptureFixture,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    caplog.set_level(level=logging.DEBUG)
-    api = load_api()
-    transport = make_transport(api=api, sleep=sleep)
-    # Reached only by a transport that resends after a request that got no answer.
-    fake.route(method=METHOD_GET, url=GET_CALL.path, replies=[GET_CALL.success()])
-    monkeypatch.setattr(target=fake, name="answer", value=FirstAnswerNeverArrives(host=fake, failure=failure))
-
-    outcome = _attempt(api=api, call=lambda: GET_CALL.send(transport=transport))
-    assert fake.urls() == [GET_CALL.url], "sent once: a request that got no answer is not resent"
-    assert sleep.calls == [], "no wait"
-    assert type(outcome.raised) is api.errors.GitHubAPIError, "the plain GitHubAPIError, not the raw failure"
-    assert outcome.raised.status_code is None, "no answer, so no status"
-    assert METHOD_GET in str(outcome.raised), "the message names the request's method"
     _assert_no_token(outcome=outcome, caplog=caplog)

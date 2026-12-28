@@ -20,6 +20,7 @@ Run: ``python scripts/run_tests.py test/test_github_wrapper_compat.py`` (no netw
 from __future__ import annotations
 
 import argparse
+import http.client
 import importlib
 import importlib.util
 import inspect
@@ -613,6 +614,46 @@ def test_a_start_refuses_a_defaulted_host_name_no_claim_can_record(
     messages = _log_messages(caplog=caplog)
     assert any(OPTION_HOST in message for message in messages), f"no log record names {OPTION_HOST}: {messages}"
     host.assert_every_request_routed()
+
+
+# What a sent request raises when its answer never arrives, outside urllib's ``URLError`` wrapping: the host closed the
+# connection before the status line, a status line that is not HTTP's, a reset, a read timeout. Each takes its message
+# positionally only. Observed in CI run 52355417121: ``update-issue`` ended in a ``RemoteDisconnected`` traceback.
+REMOTE_DISCONNECTED_TEXT = "Remote end closed connection without response"
+UNANSWERED_FAILURES = [
+    pytest.param(http.client.RemoteDisconnected(REMOTE_DISCONNECTED_TEXT), id="remote-disconnected"),
+    pytest.param(http.client.BadStatusLine("garbage"), id="bad-status-line"),
+    pytest.param(ConnectionResetError("Connection reset by peer"), id="connection-reset"),
+    pytest.param(socket.timeout("timed out"), id="read-timeout"),
+]
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=UNANSWERED_FAILURES)
+def test_a_request_whose_answer_never_arrives_exits_1_with_a_message(
+    failure: Exception,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A request that was sent and got no answer exits 1 with one ERROR naming the failure, as an API error does;
+    the failure does not leave ``main`` as a traceback, and the request is sent once."""
+    caplog.set_level(level=logging.DEBUG)
+    host = fx.enter_project(project=fx.PROJECT, root=tmp_path, monkeypatch=monkeypatch, routes=())
+
+    def never_answers(*, request: Any) -> Any:
+        host.requests.append(fx.RecordedRequest.of(request=request))
+        raise failure
+
+    monkeypatch.setattr(target=host, name="answer", value=never_answers)
+    exit_code = run_main(wrapper=load_wrapper(monkeypatch=monkeypatch), argv=GET_ISSUE_1)
+    captured = capsys.readouterr()
+    assert exit_code == fx.EXIT_API_ERROR, f"exit {exit_code}; stdout {captured.out!r}"
+    assert captured.out == "", "a request that got no answer printed a document"
+    assert len(host.requests) == 1, f"sent {len(host.requests)} times: a request that got no answer is not resent"
+    errors = [record.getMessage() for record in caplog.records if record.levelno == logging.ERROR]
+    assert len(errors) == 1, f"one ERROR for the one failure: {errors}"
+    assert type(failure).__name__ in errors[0] and str(failure) in errors[0], f"the ERROR names the failure: {errors}"
 
 
 @pytest.mark.parametrize(argnames="words", argvalues=START_SPELLINGS, ids=_spelling_id)

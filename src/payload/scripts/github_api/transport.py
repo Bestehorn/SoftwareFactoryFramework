@@ -707,8 +707,8 @@ class Transport:
         (idempotent, RFC 9110 section 9.2.2) answered ``502``, ``503`` or ``504`` (RFC 9110 sections 15.6.3 to 15.6.5)
         is resent unchanged at most ``TRANSIENT_MAX_RETRIES`` times, after ``TRANSIENT_BACKOFF_SECONDS``, and a fourth
         such answer raises ``GitHubAPIError`` naming every request sent, the rate-limited ones included; the two kinds
-        are counted apart. Any other method or status raises on its first answer; a request that gets no answer,
-        whether the connection failed or the answer never arrived, raises ``GitHubAPIError`` without a resend."""
+        are counted apart. Any other method or status raises on its first answer; a request that gets no answer raises
+        without a resend."""
         if origin(url=url) != origin(url=allowed_origin):
             raise GitHubAPIError(
                 message=f"Refusing to send the GitHub credential to {render_url(url=url)}: not on {allowed_origin}"
@@ -730,9 +730,3 @@ class Transport:
                 raise GitHubAPIError(
                     message=f"GitHub API {method} {render_url(url=url)} failed: a redirect named an unusable URL"
                 ) from None
-            except (OSError, http.client.HTTPException) as error:
-                # Raised after the request was sent, outside urllib's URLError wrapping: the host closed the
-                # connection before the status line, reset it, or the read timed out.
-                raise GitHubAPIError(
-                    message=f"GitHub API {method} {render_url(url=url)} got no answer: {json.dumps(str(error))}"
-                ) from error
