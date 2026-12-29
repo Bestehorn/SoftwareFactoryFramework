@@ -123,3 +123,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | issue-filing-gate | reads only the exact --description-file spelling; an abbreviation decides for argparse, not the gate | issue 187 design.md Residuals | filing hook out of 187's scope | open |
 | 2026-12-29 | Kiro wrapper text | executePwsh gating unchanged (F17); intake text files go to its state dir | issue 187 design.md Residuals; kiro.dev built-in-tools | Kiro out of 187's scope | open |
 | 2026-12-29 | gitlab_wrapper call | an undocumented name from --raw-field-file/--field-file is reported as given with -f/-F | issue 187 T15 report; DESTINATION_OPTIONS | wording only; the refusal holds | open |
+| 2026-12-29 | test/forge/forge_merge_steward.py | a dispatched train run stayed pending 1500 s | CI run 52477451147, forge job | cause unreadable: ephemeral repo deleted at teardown; one occurrence | open |
