@@ -126,7 +126,9 @@ python scripts/run_tests.py test/test_wrapper_verb_instructions.py test/test_rem
 ```
 
 Green adds the existing guards of § Testing Strategy: `test/test_instruction_corpus_budget.py`,
-`src/payload/test/test_instruction_corpus_budget.py`, `test/test_framework_install_layout.py`.
+`src/payload/test/test_instruction_corpus_budget.py`, `test/test_framework_install_layout.py`; and the tests that read
+the map: `test/test_github_wrapper_contract.py`, `test/test_github_graphql_contract.py`,
+`test/test_forge_suite_layout.py`, `test/test_forge_gitlab_layout.py`.
 
 - [ ] T18 TEST: the § Testing Strategy rows of `test/test_wrapper_verb_instructions.py` and
   `test/test_remote_sync_texts.py`. — Files: `test/test_wrapper_verb_instructions.py`, `test/test_remote_sync_texts.py`
