@@ -132,3 +132,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | framework root, git hooks | a Windows git hook without OS in its environment refuses a drive-letter root the Python readers accept | #182 requirements.md Residuals, D10 | fail-closed, exit 1 naming the record | open |
 | 2026-12-29 | framework root record | a root ending ::$INDEX_ALLOCATION is a directory to Python, not to Git Bash [ -d ] | #182 security iteration-03, DL-021 | each reader starts the gates or refuses; none fails open | open |
 | 2026-12-29 | run_checks tests workers | tests_argv (CI-aware worker count) has no caller; the tests row runs pytest_argv's --workers auto locally too | #182 verifier-report.md F7 | pre-existing; which is right is a design call | open |
+| 2026-12-29 | memory_compile rule incidents | extract-rule-incidents writes into the target's rule a pointer relative to the root's archive | #182 rework 3; design D7, D8 | follows D7/D8; no failure seen | open |

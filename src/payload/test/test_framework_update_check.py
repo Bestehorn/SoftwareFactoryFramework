@@ -26,11 +26,11 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.1 and AC-3.3 rows only;
 this module is not shipped (design § Testing Strategy).
 
-Issue #182 adds the framework-root rows (its AC-2.3, AC-3.1 and AC-4.2; its design D1, D3 and D9): a target and a
-framework root, each a ``git init`` repository of ``Repositories``, the target's git directory holding the root record
-in the ``json.dumps`` form of that design's D1 (``write_root_record``). ``call_main`` given ``roots_calls`` wraps
-``framework_settings.framework_roots``, reached through the check's attribute of that name, in a counting stand-in
-only after asserting that the accessor has it (``count_framework_roots``).
+Issue #182 adds the framework-root rows (its AC-2.1, AC-2.3, AC-3.1 and AC-4.2; its design D1, D3, D7 and D9): a
+target and a framework root, each a ``git init`` repository of ``Repositories``, the target's git directory holding the
+root record in the ``json.dumps`` form of that design's D1 (``write_root_record``). ``call_main`` given ``roots_calls``
+wraps ``framework_settings.framework_roots``, reached through the check's attribute of that name, in a counting
+stand-in only after asserting that the accessor has it (``count_framework_roots``).
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_check.py`` (needs git on PATH; no network).
 """
@@ -2545,7 +2545,7 @@ def test_the_public_helpers_answer_as_their_private_forms(tmp_path: Path) -> Non
     assert_marker_text_tag_answers(check=check, base=tmp_path)
 
 
-# --- Issue #182: the framework root's clone (its AC-2.3, AC-3.1, AC-4.2) --------------------------------------------
+# --- Issue #182: the framework root's clone (its AC-2.1, AC-2.3, AC-3.1, AC-4.2) ------------------------------------
 
 
 def runs_in(*, run: RecordedRun, directory: Path) -> bool:
@@ -2601,6 +2601,44 @@ def test_the_check_from_a_configured_target_keeps_its_files_in_the_framework_roo
     ]
     assert elsewhere == [], f"git ran outside the framework root {framework}: {elsewhere}"
     assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+
+
+def test_record_source_from_a_configured_target_writes_the_framework_roots_settings(
+    repos: Repositories,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1 (design D7, D9): `record-source --framework <clone>` started in a target whose root record
+    names a framework root stores the clone's `origin`, its user information removed, as `update.source_url` in the
+    root's `config/framework.json`, prints only `SOURCE_RECORDED_LINE` and exits 0; the target gets no
+    `config/framework.json` and no other change."""
+    check = load_check(names=(NAME_MAIN, NAME_RECORD_SOURCE))
+    caplog.set_level(level=logging.DEBUG)
+    framework = repos.clone_with_origin(name=FRAMEWORK_DIR_NAME, url=URL_HTTPS_TOKEN)
+    root = repos.project(name=FRAMEWORK_ROOT_DIR_NAME, settings=settings_bytes(update={MEMBER_MODE: MODE_ASK}))
+    target = repos.repository(name=TARGET_DIR_NAME)
+    write_root_record(target=target, value=root.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = call_main(
+        check=check,
+        root=target,
+        argv=[CMD_RECORD_SOURCE, OPTION_FRAMEWORK, str(framework)],
+        monkeypatch=monkeypatch,
+    )
+    out, err = streams_and_log(capsys=capsys, caplog=caplog)
+    target_settings = target / PROJECT_FILE
+    assert not target_settings.exists(), (
+        f"record-source wrote {target_settings} in the target: {target_settings.read_bytes()!r}; the value belongs in "
+        f"{root / PROJECT_FILE} (AC-2.1)"
+    )
+    changed = changed_paths(before=before, after=snapshot(root=target))
+    assert changed == [], f"record-source wrote {changed} in the target {target}"
+    assert code == EXIT_RECORDED, f"exit {code!r}: {out}{err}"
+    assert_one_line(out=out, line=SOURCE_RECORDED_LINE)
+    assert TOKEN_FRAGMENT not in out + err, f"the output holds the credential: {out}{err}"
+    assert stored_source_url(project=root) == URL_HTTPS
 
 
 def test_the_check_from_a_target_whose_root_is_missing_exits_1(

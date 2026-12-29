@@ -15,16 +15,22 @@ patched rows replace `hooklib.framework_root` with a stand-in that answers the t
 the root (AC-4.1). The `KIRO` row (UB-4) and the local-settings row (AC-1.5) pin behaviour that holds before the change.
 The expected texts are this module's own literals.
 
-The rows of the last section answer the verifier's findings F1, F2 and F4: the freshness cache keyed on the root's
-release marker, the loop gate's hand-off check and freshness check under a configured root, and a record that cannot be
-read. Their stand-ins replace `hooklib.framework_stale` (no git starts; it reads the marker of the directory it is
-given), `hooklib.framework_follow_verdict`, the `subprocess` module inside `gate_issue_loop` (each process is recorded,
-none starts) and `Path.read_bytes` for the record alone.
+The rows for the verifier's findings F1, F2 and F4 pin the freshness cache keyed on the root's release marker, the
+loop gate's hand-off check and freshness check under a configured root, and a record that cannot be read. Their
+stand-ins replace `hooklib.framework_stale` (no git starts; it reads the marker of the directory it is given),
+`hooklib.framework_follow_verdict`, the `subprocess` module inside `gate_issue_loop` (each process is recorded, none
+starts) and `Path.read_bytes` for the record alone.
 
-The rows of the final section answer the verifier's findings F8 and F9: the follow verdict looks for the live runs
-under the root, and every message of the loop gate and the reinject gate that names the wrapper names the root's. They
-run the real `framework_follow_verdict` and replace only `hooklib._git_bytes`, the one way it runs git (no process
-starts), and, at session start, `hooklib._git`, which the reinject gate's working-tree status runs through.
+The rows for the verifier's findings F8 and F9 pin that the follow verdict looks for the live runs under the root, and
+that every message of the loop gate and the reinject gate that names the wrapper names the root's. They run the real
+`framework_follow_verdict` and replace only `hooklib._git_bytes`, the one way it runs git (no process starts), and, at
+session start, `hooklib._git`, which the reinject gate's working-tree status runs through.
+
+The rows of the last section answer the verifier's findings F10 and F11 at the loop gate's Stop in a configured
+target: its freshness check is asked about the target, every git call of its follow verdict runs in the target, its
+FOLLOW refusal prints the move as `git -C "<target>"`, and a live run registered under the root holds a contract
+change. They use the same two stand-ins, the first recording the directory each freshness check is asked about, and
+assert every directory the stand-ins record.
 """
 
 from __future__ import annotations
@@ -1088,4 +1094,193 @@ def test_every_gate_message_names_the_root_s_wrapper(
     assert named == [expected], (
         f"{site.name}, {target.name}: `python <wrapper> {site.verb}` names {named}, not the root's wrapper {expected} "
         f"(the target's would read {TARGET_WRAPPER_TEXT!r}, none {lib.WRAPPER_PLACEHOLDER!r}): {printed!r}"
+    )
+
+
+# =====================================================================================================================
+# AC-1.2, AC-1.5 — the loop gate's freshness check, follow verdict and move stay in the target (verifier F10, F11)
+# =====================================================================================================================
+
+#: The loop gate's name in the hook decision log, the name of its block counter, and what it logs for HOLD.
+LOOP_GATE = "issue-loop-gate"
+LOOP_COUNTER = "loop"
+HOLD_DECISION = "FRAMEWORK_HOLD"
+HOLD_DETAIL = "run={run} trunk={trunk} held_by={runs}"
+#: What the loop gate prints when it stands down at its block cap.
+AT_CAP_HEAD = "this gate no longer objects"
+#: The fast-forward a FOLLOW refusal prints; the group is the directory it moves.
+MOVED_DIRECTORY = 'git -C "([^"]+)" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main'
+
+
+def record_the_stale_check(*, monkeypatch: pytest.MonkeyPatch, contract_change: bool = False) -> List[Path]:
+    """`stand_in_framework_stale`, each call's `project_dir` recorded before the stand-in answers: the directory whose
+    fetched trunk the freshness check is asked to judge, and in which the real check runs every git call. -> those
+    directories, in order."""
+    stand_in_framework_stale(monkeypatch=monkeypatch, contract_change=contract_change)
+    answer = lib.framework_stale
+    asked: List[Path] = []
+
+    def recording(
+        project_dir: Path, local_version: str, host: lib.Host = lib.CLAUDE, *, marker_dir: Optional[Path] = None
+    ) -> Optional[lib.FrameworkStale]:
+        asked.append(Path(project_dir))
+        return answer(project_dir=project_dir, local_version=local_version, host=host, marker_dir=marker_dir)
+
+    monkeypatch.setattr(target=lib, name=FRAMEWORK_STALE_NAME, value=recording)
+    return asked
+
+
+class RootedStop(NamedTuple):
+    """The loop gate's answer at a Stop of the session's working run in a configured target, and the directories its
+    freshness path went to."""
+
+    decision: lib.Decision
+    asked: List[Path]  # the directory each freshness check was asked about
+    git_directories: List[Path]  # the directory of each git call of the follow verdict
+    run_dir: Path  # the session's own run, under the root
+
+
+def rooted_stop(
+    *,
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    contract_change: bool = False,
+    holder: Optional[str] = None,
+    capped: bool = False,
+) -> RootedStop:
+    """The loop gate at a Stop of the session's single-issue run of ISSUE_NUMBER at work in the target. The recorded
+    stand-in freshness check answers a trunk on TRUNK_TAG, a contract change with `contract_change`; the real follow
+    verdict runs on stand-in git that finds HEAD an ancestor of the trunk and no touched path changed. With `holder`,
+    LIVE_SID's live run stays registered only under the directory that label names, before the session's own run is
+    seeded under the root; with `capped`, the session's loop counter under the root has reached its cap."""
+    if holder is not None:
+        keep_the_live_run_only_in(world=world, label=holder)
+    run_dir = seed_single_issue_run(world=world, phase=PHASE_IMPLEMENT)
+    asked = record_the_stale_check(monkeypatch=monkeypatch, contract_change=contract_change)
+    git_directories = stand_in_verdict_git(monkeypatch=monkeypatch, ancestor=IS_ANCESTOR)
+    if capped:
+        counter = lib.counter_path(base=world.root / STATE_BASES[lib.CLAUDE.name], name=LOOP_COUNTER, session=SID)
+        assert lib.counter_mark_capped(counter=counter), f"the loop counter's cap cannot be marked at {counter}"
+    decision = gate_issue_loop.run(ctx=stop_context(project=world.target))
+    return RootedStop(decision=decision, asked=asked, git_directories=git_directories, run_dir=run_dir)
+
+
+def the_freshness_refusal(*, stop: RootedStop) -> str:
+    """What the loop gate printed, after an assertion that it is the freshness refusal."""
+    assert stop.decision.exit_code == EXIT_BLOCK and FRESHNESS_HEAD in stop.decision.stderr, (
+        f"the loop gate gave no freshness refusal: exit {stop.decision.exit_code}, standard error "
+        f"{stop.decision.stderr!r}"
+    )
+    return stop.decision.stderr
+
+
+def test_the_loop_gate_asks_the_freshness_check_about_the_target(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1.5 (design D5, verifier F10): at a Stop of a configured target's working run, the loop gate asks its
+    freshness check about the target, once: the release is judged by the target's fetched trunk, and the check runs
+    its git in the directory it is asked about. The root's own trunk is #185's."""
+    assert_configured(world=world)
+    stop = rooted_stop(world=world, monkeypatch=monkeypatch)
+    the_freshness_refusal(stop=stop)
+    asked = [directory.resolve() for directory in stop.asked]
+    assert asked == [world.target.resolve()], (
+        f"the loop gate asked its freshness check about {stop.asked}, not once about the target {world.target} "
+        f"(the root is {world.root})"
+    )
+
+
+def test_the_loop_gate_s_follow_verdict_runs_git_in_the_target(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1.5 (design D5, verifier F10): every git call of the loop gate's follow verdict at a Stop of a configured
+    target's working run — `merge-base --is-ancestor`, the diff and the status of the touched paths — runs in the
+    target, whose HEAD and working tree the fast-forward moves, and none in the root."""
+    assert_configured(world=world)
+    stop = rooted_stop(world=world, monkeypatch=monkeypatch)
+    the_freshness_refusal(stop=stop)
+    assert stop.git_directories and all(
+        same_path(found=directory, expected=world.target) for directory in stop.git_directories
+    ), (
+        f"the loop gate's follow verdict ran git in {stop.git_directories}, not only in the target {world.target} "
+        f"(the root is {world.root})"
+    )
+
+
+def test_the_loop_gate_s_follow_refusal_moves_the_target(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-1.5 (design D5, verifier F10): the loop gate's FOLLOW refusal at a Stop of a configured target's working run
+    prints the fast-forward once, as `git -C "<target>" merge --ff-only ...`: it moves the target, never the root."""
+    assert_configured(world=world)
+    stop = rooted_stop(world=world, monkeypatch=monkeypatch)
+    refusal = the_freshness_refusal(stop=stop)
+    moved = re.findall(pattern=MOVED_DIRECTORY, string=refusal)
+    assert [Path(directory).resolve() for directory in moved] == [world.target.resolve()], (
+        f"the FOLLOW refusal moves {moved}, not once the target {world.target} (the root is {world.root}): {refusal!r}"
+    )
+
+
+class LoopHoldCase(NamedTuple):
+    name: str
+    holder: str  # the label of the one directory, target or root, whose Claude Code agent state keeps LIVE_SID's run
+    capped: bool  # True: the session's loop counter has reached its cap
+    exit_code: int  # what the loop gate exits with
+    head: str  # a phrase of what the loop gate prints
+    held: bool  # True: HOLD is logged naming the root's run, and no freshness refusal is printed
+
+
+LOOP_HOLD_CASES = (
+    LoopHoldCase(
+        name="a-live-run-under-the-root-holds-and-the-brake-refuses-the-working-run",
+        holder=ROOT,
+        capped=False,
+        exit_code=EXIT_BLOCK,
+        head=BRAKE_HEAD,
+        held=True,
+    ),
+    LoopHoldCase(
+        name="a-live-run-under-the-root-holds-and-the-capped-run-may-stop",
+        holder=ROOT,
+        capped=True,
+        exit_code=EXIT_ALLOW,
+        head=AT_CAP_HEAD,
+        held=True,
+    ),
+    LoopHoldCase(
+        name="a-live-run-only-in-the-target-holds-nothing",
+        holder=TARGET,
+        capped=False,
+        exit_code=EXIT_BLOCK,
+        head=FOLLOW_TEXT,
+        held=False,
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=LOOP_HOLD_CASES, ids=[case.name for case in LOOP_HOLD_CASES])
+def test_the_loop_gate_holds_for_a_live_run_under_the_root(
+    case: LoopHoldCase, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.2 (design D5, verifier F11): at a Stop of a configured target's working run behind a contract change, the
+    loop gate's follow verdict looks for the live runs under the root. With a live, unparked run registered under the
+    root's agent state, the gate logs HOLD naming that run, prints no freshness refusal and writes no acknowledgement,
+    and falls through to the brake: a working run is refused by the brake, and a run at its block cap may stop. With
+    that run registered only under the target's, the gate refuses the stop with the FOLLOW move."""
+    assert_configured(world=world)
+    stop = rooted_stop(
+        world=world, monkeypatch=monkeypatch, contract_change=True, holder=case.holder, capped=case.capped
+    )
+    printed = stop.decision.stderr
+    assert stop.decision.exit_code == case.exit_code and case.head in printed, (
+        f"{case.name}: the loop gate exits {stop.decision.exit_code} without {case.head!r}, not {case.exit_code} with "
+        f"it: {printed!r}"
+    )
+    assert (FRESHNESS_HEAD in printed) != case.held, (
+        f"{case.name}: the freshness refusal is {'' if FRESHNESS_HEAD in printed else 'not '}printed: {printed!r}"
+    )
+    detail = HOLD_DETAIL.format(run=SID[:8], trunk=TRUNK_TAG, runs=run_id_of(label=ROOT))
+    expected_holds = [f"{LOOP_GATE}\t{HOLD_DECISION}\t{detail}"] if case.held else []
+    logged = logged_lines(directory=world.root)
+    holds = [line.split("\t", 1)[1] for line in logged if f"\t{LOOP_GATE}\t{HOLD_DECISION}\t" in line]
+    assert holds == expected_holds, (
+        f"{case.name}: the loop gate logged the holds {holds}, not {expected_holds}; the root's log holds {logged}"
+    )
+    ack = lib.framework_ack_file(run_dir=stop.run_dir, version=TRUNK_TAG)
+    assert not ack.exists(), (
+        f"{case.name}: the loop gate wrote the acknowledgement {ack}: {ack.read_text(encoding=ENCODING)!r}"
     )

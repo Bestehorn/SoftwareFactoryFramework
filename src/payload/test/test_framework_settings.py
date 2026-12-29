@@ -29,7 +29,8 @@ design's D1 (``write_root_record``), run in-process by ``run_main``, whose ``roo
 in a counting stand-in only after asserting that the accessor has it (``count_framework_roots``). The unreadable-record
 row (its AC-3.1, design D3) refuses ``Path.read_bytes`` of the record with a ``PermissionError``
 (``refusing_record_reads``): a record that is a directory reads as holding nothing (its design D1), so only a refused
-read reaches the resolver's ``OSError`` path.
+read reaches the resolver's ``OSError`` path. The ``.git``-file row (its UB-1, design D1) writes a ``.git`` file with no
+``gitdir:`` line into a directory that git never initialised.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
@@ -310,6 +311,11 @@ GET_MERGE_ROOT_LINE = f'"{MODE_STEWARD}" ({PROJECT_FILE})'
 #: The `strerror` of the `PermissionError` the stand-in for `Path.read_bytes` raises for the root record: the reason
 #: design D3's message carries.
 UNREADABLE_RECORD_REASON = "the root record is refused by the test's read stand-in"
+#: A directory whose `.git` is a file, and the contents of such a file that hold no `gitdir:` line (design D1): empty,
+#: other text, and the word without its colon. Such a directory has no git directory, so it is not configured.
+GIT_FILE_DIRECTORY_NAME = "git-file-without-gitdir"
+GIT_FILES_WITHOUT_GITDIR: Tuple[bytes, ...] = (b"", b"not a pointer to a git directory\n", b"gitdir ../other/.git\n")
+GIT_FILE_CASE_IDS: Tuple[str, ...] = ("empty", "other-text", "gitdir-without-colon")
 
 # --- The schema document ------------------------------------------------------------------------------------------
 FIELD_KEY = "key"
@@ -2369,6 +2375,40 @@ def test_get_from_a_checkout_without_a_root_record_names_todays_origins(
     code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
     assert code == EXIT_OK
     assert capsys.readouterr().out.splitlines() == [GET_MERGE_DEFAULT_LINE]
+
+
+@pytest.mark.parametrize(argnames="pointer", argvalues=GIT_FILES_WITHOUT_GITDIR, ids=GIT_FILE_CASE_IDS)
+def test_a_git_file_without_a_gitdir_line_is_not_configured(
+    pointer: bytes,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 UB-1 (design D1, D3): a directory whose `.git` is a file without a `gitdir:` line has no git
+    directory, so it is not configured: `framework_roots` raises nothing and answers the default for both roots and no
+    record, and `get` there reads the directory's own `config/framework.json` and names its origin as today."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    start = tmp_path / GIT_FILE_DIRECTORY_NAME
+    write_bytes(path=start / GIT_DIR_NAME, data=pointer)
+    write_json(path=start / PROJECT_FILE, document=nested(pairs={KEY_BATCH_SIZE: BATCH_SIZE_VALUE}))
+    try:
+        roots = accessor.framework_roots(start=start, default=start)
+    except accessor.SettingsError as error:
+        raise AssertionError(
+            f"a .git file holding {pointer!r} made framework_roots raise {type(error).__name__}: {error}"
+        ) from error
+    expected = accessor.FrameworkRoots(framework=start, target=start, record=None)
+    assert roots == expected, f"a .git file holding {pointer!r} resolved to {roots!r}, not {expected!r}"
+    before = snapshot(root=start)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=start, argv=[CMD_GET, KEY_BATCH_SIZE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out.splitlines()
+    assert code == EXIT_OK, f"get beside a .git file holding {pointer!r} exited {code}: {printed} {caplog.text}"
+    assert printed == [GET_BATCH_SIZE_LINE]
+    assert snapshot(root=start) == before
+    assert (start / GIT_DIR_NAME).read_bytes() == pointer
 
 
 def refusing_record_reads(*, monkeypatch: pytest.MonkeyPatch, record: Path) -> List[Path]:

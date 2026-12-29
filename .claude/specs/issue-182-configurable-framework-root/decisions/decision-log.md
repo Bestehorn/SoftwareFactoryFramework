@@ -244,3 +244,12 @@
 **Evidence:** evidence/verifier-report-02.md sections 2 and 5.
 **Supersedes:** none
 **Artifacts touched:** src/hooks/tests/test_framework_root.py
+
+## DL-029 — 2026-12-29T22:07:38Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** The third check (verify-03 REFUTED F10-F15, test gaps only) exhausts the cap of three; ask the operator on the issue whether to merge after a green CI run, run a fourth check, or leave PR 207 unmerged, and add rework-3 tests for F10-F15 meanwhile.
+**Driver:** evidence/verifier-report-03.md: ten mutants survive (H1-H3, H19, P9, P10, P23, P25) in code CI and the E2E pass; the same limit and question as issues 177 and 188.
+**Alternatives considered:** merge on the green CI without asking (the cap reserves that call for the operator); a fourth check unasked (rejected, each round found new spots).
+**Evidence:** evidence/verifier-report-03.md sections 2 and 4; issue 182 comment 8201418015.
+**Supersedes:** none
+**Artifacts touched:** src/hooks/tests/test_framework_root.py and src/payload/test modules (rework 3)

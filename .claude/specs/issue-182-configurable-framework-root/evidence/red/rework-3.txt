@@ -1,0 +1,335 @@
+=== MUTANT H1 (F10) the loop gate's follow lines name the root (src/hooks/gate_issue_loop.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [44 items]
+
+..........................................F.                             [100%]
+================================== FAILURES ===================================
+____________ test_the_loop_gate_s_follow_refusal_moves_the_target _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:1213: in test_the_loop_gate_s_follow_refusal_moves_the_target
+    assert [Path(directory).resolve() for directory in moved] == [world.target.resolve()], (
+E   AssertionError: the FOLLOW refusal moves ['D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1614\\popen-gw1\\test_the_loop_gate_s_follow_re0\\root'], not once the target D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1614\popen-gw1\test_the_loop_gate_s_follow_re0\target (the root is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1614\popen-gw1\test_the_loop_gate_s_follow_re0\root): 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.31; this checkout runs v2026.01.02.\nThe rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they\nare read from this checkout, which nobody has moved.\n\nThe checkout is strictly behind `refs/remotes/origin/main` and no path the fast-forward touches is modified, staged or untracked. Run:\n    git -C "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1614\\popen-gw1\\test_the_loop_gate_s_follow_re0\\root" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main\nIt is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that stopped being true.\nThen read `.claude/hooks/REVISION_NOTICE.md`.\n\nThen create this file so this message does not repeat:\n    D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1614\\popen-gw1\\test_the_loop_gate_s_follow_re0\\root\\.claude\\agent-state\\issue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n'
+E   assert [WindowsPath(...ow_re0/root')] == [WindowsPath(..._re0/target')]
+E     
+E     At index 0 diff: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1614/popen-gw1/test_the_loop_gate_s_follow_re0/root[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1614/popen-gw1/test_the_loop_gate_s_follow_re0/target[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_s_follow_refusal_moves_the_target
+======================== 1 failed, 43 passed in 5.42s =========================
+
+=== MUTANT H2 (F10) the loop gate's follow verdict reads the root (src/hooks/gate_issue_loop.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [44 items]
+
+........................................F...                             [100%]
+================================== FAILURES ===================================
+_________ test_the_loop_gate_s_follow_verdict_runs_git_in_the_target __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:1198: in test_the_loop_gate_s_follow_verdict_runs_git_in_the_target
+    assert stop.git_directories and all(
+E   AssertionError: the loop gate's follow verdict ran git in [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve0/root'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve0/root'), WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve0/root')], not only in the target D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1615\popen-gw0\test_the_loop_gate_s_follow_ve0\target (the root is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1615\popen-gw0\test_the_loop_gate_s_follow_ve0\root)
+E   assert ([WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve...Path('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve0/root')] and False)
+E    +  where [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve...Path('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve0/root')] = RootedStop(decision=Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/...pytest-1615/popen-gw0/test_the_loop_gate_s_follow_ve0/root/.claude/agent-state/issue-work-orchestrator/runs/182a0000')).git_directories
+E    +  and   False = all(<generator object test_the_loop_gate_s_follow_verdict_runs_git_in_the_target.<locals>.<genexpr> at 0x0000016233E923E0>)
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_s_follow_verdict_runs_git_in_the_target
+======================== 1 failed, 43 passed in 6.43s =========================
+
+=== MUTANT H3 (F10) the loop gate's stale check judges the root (src/hooks/gate_issue_loop.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [44 items]
+
+........................................F...                             [100%]
+================================== FAILURES ===================================
+________ test_the_loop_gate_asks_the_freshness_check_about_the_target _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:1185: in test_the_loop_gate_asks_the_freshness_check_about_the_target
+    assert asked == [world.target.resolve()], (
+E   AssertionError: the loop gate asked its freshness check about [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1616/popen-gw1/test_the_loop_gate_asks_the_fr0/root')], not once about the target D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1616\popen-gw1\test_the_loop_gate_asks_the_fr0\target (the root is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1616\popen-gw1\test_the_loop_gate_asks_the_fr0\root)
+E   assert [WindowsPath(...he_fr0/root')] == [WindowsPath(..._fr0/target')]
+E     
+E     At index 0 diff: [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1616/popen-gw1/test_the_loop_gate_asks_the_fr0/root[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1616/popen-gw1/test_the_loop_gate_asks_the_fr0/target[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_asks_the_freshness_check_about_the_target
+======================== 1 failed, 43 passed in 5.79s =========================
+
+=== MUTANT H19 (F11) the loop gate's follow verdict drops framework_root (src/hooks/gate_issue_loop.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [44 items]
+
+.........................................FFF                             [100%]
+================================== FAILURES ===================================
+_ test_the_loop_gate_holds_for_a_live_run_under_the_root[a-live-run-under-the-root-holds-and-the-brake-refuses-the-working-run] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:1269: in test_the_loop_gate_holds_for_a_live_run_under_the_root
+    assert stop.decision.exit_code == case.exit_code and case.head in printed, (
+E   AssertionError: a-live-run-under-the-root-holds-and-the-brake-refuses-the-working-run: the loop gate exits 2 without '(the ISSUE-LOOP brake)', not 2 with it: 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.31; this checkout runs v2026.01.02.\nThe rules, phase fragments, agents and hooks this session works under were REPLACED on the trunk, and they\nare read from this checkout, which nobody has moved.\n\nThe checkout is strictly behind `refs/remotes/origin/main` and no path the fast-forward touches is modified, staged or untracked, and no other registered run of this clone is live and not parked. Run:\n    git -C "D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1617\\popen-gw0\\test_the_loop_gate_holds_for_a0\\target" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main\nIt is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that stopped being true.\nThen read `.claude/hooks/REVISION_NOTICE.md`.\n\nThen create this file so this message does not repeat:\n    D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1617\\popen-gw0\\test_the_loop_gate_holds_for_a0\\root\\.claude\\agent-state\\issue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n'
+E   assert (2 == 2 and '(the ISSUE-LOOP brake)' in 'issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWORK REVISION v2026.12.31; this checkout r...ssue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n')
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...sue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n').exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/main carries FRAMEWO...sue-work-orchestrator\\runs\\182a0000\\framework-ack-v2026.12.31\n\nDo not end the turn to report having read this.\n') = RootedStop(decision=Decision(exit_code=2, stdout='', stderr='issue-loop-gate: REFUSING the stop � refs/remotes/origin/...pytest-1617/popen-gw0/test_the_loop_gate_holds_for_a0/root/.claude/agent-state/issue-work-orchestrator/runs/182a0000')).decision
+E    +  and   2 = LoopHoldCase(name='a-live-run-under-the-root-holds-and-the-brake-refuses-the-working-run', holder='root', capped=False, exit_code=2, head='(the ISSUE-LOOP brake)', held=True).exit_code
+E    +  and   '(the ISSUE-LOOP brake)' = LoopHoldCase(name='a-live-run-under-the-root-holds-and-the-brake-refuses-the-working-run', holder='root', capped=False, exit_code=2, head='(the ISSUE-LOOP brake)', held=True).head
+_ test_the_loop_gate_holds_for_a_live_run_under_the_root[a-live-run-under-the-root-holds-and-the-capped-run-may-stop] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:1280: in test_the_loop_gate_holds_for_a_live_run_under_the_root
+    assert holds == expected_holds, (
+E   AssertionError: a-live-run-under-the-root-holds-and-the-capped-run-may-stop: the loop gate logged the holds [], not ['issue-loop-gate\tFRAMEWORK_HOLD\trun=182a0000 trunk=v2026.12.31 held_by=root-run']; the root's log holds ['2026-12-29T22:21:24Z\tissue-loop-gate\tFRAMEWORK_AUTO_ACK\trun=182a0000 trunk=v2026.12.31 blocks=0; falling through to the brake', "2026-12-29T22:21:24Z\tissue-loop-gate\tALLOW_AT_CAP\trun=182a0000 blocks=0 reason=still working at phase 'IMPLEMENT'"]
+E   assert [] == ['issue-loop-..._by=root-run']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33missue-loop-gate[39;49;00m[33m\t[39;49;00m[33mFRAMEWORK_HOLD[39;49;00m[33m\t[39;49;00m[33mrun=182a0000 trunk=v2026.12.31 held_by=root-run[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_loop_gate_holds_for_a_live_run_under_the_root[a-live-run-only-in-the-target-holds-nothing] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:1269: in test_the_loop_gate_holds_for_a_live_run_under_the_root
+    assert stop.decision.exit_code == case.exit_code and case.head in printed, (
+E   AssertionError: a-live-run-only-in-the-target-holds-nothing: the loop gate exits 2 without 'and no other registered run of this clone is live and not parked. Run:', not 2 with it: "issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop � run 182a0000 records itself as UNFINISHED.\n    Status: IN_PROGRESS\n    Phase:  IMPLEMENT\n    Claimed work: issue=#182\n\nYour own state file says this run has claimed tracked work and has not recorded itself as idle,\nfinished, or escalated � so by that record the work is not done. An unrequested summary, a progress\nreport, or 'shall I continue?' does not end a turn. Neither does waiting on background agents you\ndispatched � do the unblocked work while they run.\n\nWORKABLE_ISSUES_REMAIN is '', so this is a single-issue run: FINISH issue #182 end to\nend � implement, prove, PR, CI green, then merge and close (or, where the merge steward lands the\ntrunk, enqueue, wait with wait-landed until it LANDS, then hand off the deploy check) � before any turn\nends. That field selects this wording only; it does not and cannot release this gate.\n\nTHE WAYS OUT, all by APPENDING a new block at the END of\n    D:\\Users\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-1617\\popen-gw0\\test_the_loop_gate_holds_for_a1\\root\\.claude\\agent-state\\issue-work-orchestrator\\runs\\182a0000\\resume_state.md\n(hooks read the LAST occurrence of each field):\n  * finished     -> 'Phase: DONE'  (or COMPLETE/COMPLETED/FINISHED/CLOSED/ABANDONED/ESCALATED/CANCELLED)\n  * handed off   -> 'Phase: HANDED_OFF' � a single-issue run whose PR has LANDED and whose open items are\n                    all (post-deploy); check-handoff verifies both, and the verdict watcher owns the rest\n                    (never in a loop run)\n  * not begun    -> 'Status: NOT_STARTED'\n  * proven pause -> an 'AWAITING_USER' line naming the actual reason in full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n"
+E   assert (2 == 2 and 'and no other registered run of this clone is live and not parked. Run:' in 'issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop � run 182a0000 records itself as UNFINISHED.\n    Status: I... full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n')
+E    +  where 2 = Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop � run 182a0000 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n").exit_code
+E    +    where Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop � run 182a0000 reco...full. A placeholder or a\n                    one-word token is rejected; write the reason you would give a person.\n") = RootedStop(decision=Decision(exit_code=2, stdout='', stderr="issue-loop-gate (the ISSUE-LOOP brake): REFUSING the stop...pytest-1617/popen-gw0/test_the_loop_gate_holds_for_a1/root/.claude/agent-state/issue-work-orchestrator/runs/182a0000')).decision
+E    +  and   2 = LoopHoldCase(name='a-live-run-only-in-the-target-holds-nothing', holder='target', capped=False, exit_code=2, head='and no other registered run of this clone is live and not parked. Run:', held=False).exit_code
+E    +  and   'and no other registered run of this clone is live and not parked. Run:' = LoopHoldCase(name='a-live-run-only-in-the-target-holds-nothing', holder='target', capped=False, exit_code=2, head='and no other registered run of this clone is live and not parked. Run:', held=False).head
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_holds_for_a_live_run_under_the_root[a-live-run-under-the-root-holds-and-the-brake-refuses-the-working-run]
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_holds_for_a_live_run_under_the_root[a-live-run-under-the-root-holds-and-the-capped-run-may-stop]
+FAILED src\hooks\tests\test_framework_root.py::test_the_loop_gate_holds_for_a_live_run_under_the_root[a-live-run-only-in-the-target-holds-nothing]
+======================== 3 failed, 41 passed in 7.77s =========================
+
+=== MUTANT P9 (F12) memory_compile measures the root's rules (src/payload/scripts/memory_compile.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_memory_compile_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+...FF.....                                                               [100%]
+================================== FAILURES ===================================
+_ test_report_from_a_configured_checkout_measures_the_checkouts_rules_not_the_roots _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:498: in test_report_from_a_configured_checkout_measures_the_checkouts_rules_not_the_roots
+    assert corpus == expected_corpus, (
+E   AssertionError: report measured 8234 B of CLAUDE.md and the unscoped rules, not A's 1234 B and 5000 B (6234 B); B's rule is 7000 B
+E     File                                            Bytes        Cap  Status
+E     CLAUDE.md + unscoped rules                      8,234    100,000  OK
+E     paths:-scoped rules                             9,000     45,000  OK
+E     docs/forLLMConsumption.md                       4,567     40,000  OK
+E     docs/lessons-learned.md                             0     40,000  OK
+E     docs/findings-ledger.md                             0     60,000  OK
+E     
+E     Largest always-loaded files:
+E          7,000  .claude/rules/unscoped-rule.md
+E          1,234  CLAUDE.md
+E     
+E   assert 8234 == 6234
+_ test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:551: in test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive
+    assert written == [DATED_RULE_FILE], f"extract-rule-incidents wrote {written} in A\n{describe(done=done)}"
+E   AssertionError: extract-rule-incidents wrote [] in A
+E     exit 0
+E     --- stdout
+E     .claude/rules/dated-rule.md: 1 dated section(s) -> docs/archive/rule-incidents/dated-rule.md
+E     
+E     --- stderr
+E     
+E   assert [] == ['.claude/rul...ated-rule.md']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m.claude/rules/dated-rule.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_memory_compile_root.py::test_report_from_a_configured_checkout_measures_the_checkouts_rules_not_the_roots
+FAILED src/payload/test/test_memory_compile_root.py::test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive
+========================= 2 failed, 8 passed in 6.71s =========================
+
+=== MUTANT P10 (F13) memory_compile archives under the target (src/payload/scripts/memory_compile.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_memory_compile_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+....FFF...                                                               [100%]
+================================== FAILURES ===================================
+_ test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:551: in test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive
+    assert written == [DATED_RULE_FILE], f"extract-rule-incidents wrote {written} in A\n{describe(done=done)}"
+E   AssertionError: extract-rule-incidents wrote ['.claude/rules/dated-rule.md', 'docs/archive/rule-incidents/dated-rule.md'] in A
+E     exit 0
+E     --- stdout
+E     .claude/rules/dated-rule.md: 1 dated section(s) -> docs/archive/rule-incidents/dated-rule.md
+E     
+E     --- stderr
+E     
+E   assert ['.claude/rul...ated-rule.md'] == ['.claude/rul...ated-rule.md']
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdocs/archive/rule-incidents/dated-rule.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_age_pass_from_a_configured_checkout_rolls_into_the_framework_roots_archive _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:524: in test_the_age_pass_from_a_configured_checkout_rolls_into_the_framework_roots_archive
+    assert written == [], f"the age pass from A wrote {written} in A; the archive is {layout.framework / ARCHIVE_DIR}"
+E   AssertionError: the age pass from A wrote ['docs/archive/findings-ledger-2020-01.md', 'docs/archive/lessons-learned-2020-01.md'] in A; the archive is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1619\popen-gw1\test_the_age_pass_from_a_confi0\B\docs\archive
+E   assert ['docs/archiv...d-2020-01.md'] == []
+E     
+E     Left contains 2 more items, first extra item: [0m[33m'[39;49;00m[33mdocs/archive/findings-ledger-2020-01.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+__ test_search_from_a_configured_checkout_reads_the_framework_roots_archive ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:572: in test_search_from_a_configured_checkout_reads_the_framework_roots_archive
+    assert found.returncode == EXIT_OK, f"search did not find B's archived row: {describe(done=found)}"
+E   AssertionError: search did not find B's archived row: exit 1
+E     --- stdout
+E     no hits for rootarchivemarker in the ledger, the lessons or docs/archive/
+E     
+E     --- stderr
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-B', 'D:\\Users\\be...arker'], returncode=1, stdout='no hits for rootarchivemarker in the ledger, the lessons or docs/archive/\n', stderr='').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_memory_compile_root.py::test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive
+FAILED src/payload/test/test_memory_compile_root.py::test_the_age_pass_from_a_configured_checkout_rolls_into_the_framework_roots_archive
+FAILED src/payload/test/test_memory_compile_root.py::test_search_from_a_configured_checkout_reads_the_framework_roots_archive
+========================= 3 failed, 7 passed in 7.30s =========================
+
+=== MUTANT P23 (F14) framework_update_check records the source in the target (src/payload/scripts/framework_update_check.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [143 items]
+
+........................................................................ [ 50%]
+......................................................................F  [100%]
+================================== FAILURES ===================================
+_ test_record_source_from_a_configured_target_writes_the_framework_roots_settings _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_update_check.py:2632: in test_record_source_from_a_configured_target_writes_the_framework_roots_settings
+    assert not target_settings.exists(), (
+E   AssertionError: record-source wrote D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1620\popen-gw1\test_record_source_from_a_conf0\target\config\framework.json in the target: b'{\n  "update": {\n    "source_url": "https://example.invalid/r.git"\n  }\n}\n'; the value belongs in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1620\popen-gw1\test_record_source_from_a_conf0\framework-root\config\framework.json (AC-2.1)
+E   assert not True
+E    +  where True = exists()
+E    +    where exists = WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1620/popen-gw1/test_record_source_from_a_conf0/target/config/framework.json').exists
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_record_source_from_a_configured_target_writes_the_framework_roots_settings
+======================= 1 failed, 142 passed in 23.58s ========================
+
+=== MUTANT P25 (F15) a .git file without gitdir: is refused (src/payload/scripts/framework_settings.py) -> KILLED, exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_settings.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [123 items]
+
+........................................................................ [ 58%]
+..............................................FF..F                      [100%]
+================================== FAILURES ===================================
+_____ test_a_git_file_without_a_gitdir_line_is_not_configured[other-text] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2397: in test_a_git_file_without_a_gitdir_line_is_not_configured
+    roots = accessor.framework_roots(start=start, default=start)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1771: in framework_roots
+    record = _record_of(start=start)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1717: in _record_of
+    common = _common_directory(start=start)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1703: in _common_directory
+    git_directory = _git_directory(start=start)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1694: in _git_directory
+    raise FrameworkRootError(message=f"{dot}: no gitdir line")
+E   framework_settings_under_test_58.FrameworkRootError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1621\popen-gw0\test_a_git_file_without_a_gitd0\git-file-without-gitdir\.git: no gitdir line
+
+The above exception was the direct cause of the following exception:
+src\payload\test\test_framework_settings.py:2399: in test_a_git_file_without_a_gitdir_line_is_not_configured
+    raise AssertionError(
+E   AssertionError: a .git file holding b'not a pointer to a git directory\n' made framework_roots raise FrameworkRootError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1621\popen-gw0\test_a_git_file_without_a_gitd0\git-file-without-gitdir\.git: no gitdir line
+_ test_a_git_file_without_a_gitdir_line_is_not_configured[gitdir-without-colon] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2397: in test_a_git_file_without_a_gitdir_line_is_not_configured
+    roots = accessor.framework_roots(start=start, default=start)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1771: in framework_roots
+    record = _record_of(start=start)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1717: in _record_of
+    common = _common_directory(start=start)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1703: in _common_directory
+    git_directory = _git_directory(start=start)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1694: in _git_directory
+    raise FrameworkRootError(message=f"{dot}: no gitdir line")
+E   framework_settings_under_test_59.FrameworkRootError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1621\popen-gw0\test_a_git_file_without_a_gitd1\git-file-without-gitdir\.git: no gitdir line
+
+The above exception was the direct cause of the following exception:
+src\payload\test\test_framework_settings.py:2399: in test_a_git_file_without_a_gitdir_line_is_not_configured
+    raise AssertionError(
+E   AssertionError: a .git file holding b'gitdir ../other/.git\n' made framework_roots raise FrameworkRootError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1621\popen-gw0\test_a_git_file_without_a_gitd1\git-file-without-gitdir\.git: no gitdir line
+_______ test_a_git_file_without_a_gitdir_line_is_not_configured[empty] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_framework_settings.py:2397: in test_a_git_file_without_a_gitdir_line_is_not_configured
+    roots = accessor.framework_roots(start=start, default=start)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1771: in framework_roots
+    record = _record_of(start=start)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1717: in _record_of
+    common = _common_directory(start=start)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1703: in _common_directory
+    git_directory = _git_directory(start=start)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\scripts\framework_settings.py:1694: in _git_directory
+    raise FrameworkRootError(message=f"{dot}: no gitdir line")
+E   framework_settings_under_test_56.FrameworkRootError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1621\popen-gw1\test_a_git_file_without_a_gitd0\git-file-without-gitdir\.git: no gitdir line
+
+The above exception was the direct cause of the following exception:
+src\payload\test\test_framework_settings.py:2399: in test_a_git_file_without_a_gitdir_line_is_not_configured
+    raise AssertionError(
+E   AssertionError: a .git file holding b'' made framework_roots raise FrameworkRootError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1621\popen-gw1\test_a_git_file_without_a_gitd0\git-file-without-gitdir\.git: no gitdir line
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_settings.py::test_a_git_file_without_a_gitdir_line_is_not_configured[other-text]
+FAILED src/payload/test/test_framework_settings.py::test_a_git_file_without_a_gitdir_line_is_not_configured[gitdir-without-colon]
+FAILED src/payload/test/test_framework_settings.py::test_a_git_file_without_a_gitdir_line_is_not_configured[empty]
+======================= 3 failed, 120 passed in 17.10s ========================
+
+=== 8 of 8 mutants killed

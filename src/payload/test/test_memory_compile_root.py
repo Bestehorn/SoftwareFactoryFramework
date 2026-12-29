@@ -6,7 +6,11 @@ Layout: every row builds, under ``tmp_path``, a checkout ``A`` (``git -C A init`
 ``test_framework_update_check_e2e.UpdateProject.identity``) into whose ``scripts/`` directory
 ``src/payload/scripts/memory_compile.py`` and ``src/payload/scripts/framework_settings.py`` are copied, and a framework
 root ``B``. A configured row writes the root record of design D1 into ``A/.git`` in the ``json.dumps`` form design D2
-has the tests write, naming ``B``; the unusable row's record names a directory that does not exist.
+has the tests write, naming ``B``; the unusable row's record names a directory that does not exist. The rules row puts
+an unscoped and a ``paths:``-scoped rule of different sizes under both ``A/.claude/rules`` and ``B/.claude/rules``. The
+archive rows seed ``B``'s ledger and lessons with an entry dated ``OLD_DATE``, which the age pass of ``ledger add`` and
+``lesson add`` rolls into the archive; a dated section into a rule of the same name in ``A`` and in ``B``; or an
+archived ledger file into both ``A/docs/archive`` and ``B/docs/archive``, each holding a term of its own for ``search``.
 
 Runs: the copied script runs as a ``sys.executable`` child, ``python -B A/scripts/memory_compile.py`` with ``A`` as its
 working directory, bounded by ``CHILD_TIMEOUT_SECONDS`` (``-B``: no bytecode is written into ``A``). The counting row
@@ -77,6 +81,12 @@ DOCS_DIR = "docs"
 LEDGER_FILE = "docs/findings-ledger.md"
 LESSONS_FILE = "docs/lessons-learned.md"
 MAP_FILE = "docs/forLLMConsumption.md"
+ARCHIVE_DIR = "docs/archive"
+UNSCOPED_RULE_FILE = ".claude/rules/unscoped-rule.md"
+SCOPED_RULE_FILE = ".claude/rules/scoped-rule.md"
+DATED_RULE_FILE = ".claude/rules/dated-rule.md"
+#: The front matter that makes a rule `paths:`-scoped, as `memory_compile._scoped_rules` reads it.
+SCOPED_FRONT_MATTER = '---\npaths:\n  - "src/**"\n---\n'
 FILLER = "x"
 LINE_FEED = "\n"
 
@@ -129,18 +139,64 @@ REPORT = ("report",)
 LEDGER_SUMMARY_PREFIX = f"{LEDGER_FILE}: before "
 LESSONS_SUMMARY_PREFIX = f"{LESSONS_FILE}: before "
 EXIT_OK = 0
+#: `search` with no line holding every term.
+EXIT_NO_HITS = 1
 #: Design D7's refusal of `memory_compile.py`: a message on standard error, exit 2.
 EXIT_REFUSED = 2
 
+# --- The archive ----------------------------------------------------------------------------------------------------
+#: A date far older than the age pass of `ledger add` and `lesson add` keeps, and the archive month it rolls into.
+OLD_DATE = "2020-01-15"
+OLD_MONTH = "2020-01"
+LEDGER_ARCHIVE_FILE = f"{ARCHIVE_DIR}/findings-ledger-{OLD_MONTH}.md"
+LESSONS_ARCHIVE_FILE = f"{ARCHIVE_DIR}/lessons-learned-{OLD_MONTH}.md"
+RULE_INCIDENTS_FILE = f"{ARCHIVE_DIR}/rule-incidents/dated-rule.md"
+LEDGER_TABLE_HEAD = "| Date | Subject | Finding | Evidence | Why not filed | Status |\n|---|---|---|---|---|---|\n"
+AGED_ROW = f"| {OLD_DATE} | an aged subject | an aged finding | an aged pointer | an aged reason | {STATUS_OPEN} |"
+AGED_LEDGER = f"# Findings Ledger\n\n{LEDGER_TABLE_HEAD}{AGED_ROW}\n"
+AGED_LESSON_HEADING = f"## {OLD_DATE} - an aged lesson"
+AGED_LESSONS = LINE_FEED.join(
+    (
+        "# Lessons Learned",
+        "",
+        AGED_LESSON_HEADING,
+        f"- Date: {OLD_DATE}",
+        "- Lesson: An aged lesson without a mechanism",
+        "- Enforced-by: none",
+        f"- Scope: {SCOPE}",
+        "",
+    )
+)
+#: A dated section in the target's rule, which `extract-rule-incidents` moves into the archive, and one in the root's
+#: rule of the same name, which it must leave alone.
+TARGET_INCIDENT_HEADING = f"## {OLD_DATE} an incident in the target's rule"
+ROOT_INCIDENT_HEADING = "## 2020-02-20 an incident in the root's rule"
+EXTRACT_RULE_INCIDENTS = ("extract-rule-incidents", "--apply")
+#: The term only the root's archive holds, and the term only the target's archive holds (`search` folds case).
+ROOT_ARCHIVE_TERM = "rootarchivemarker"
+TARGET_ARCHIVE_TERM = "targetarchivemarker"
+ARCHIVED_ROW_TAIL = f" | a pointer | a reason | {STATUS_OPEN} |"
+ROOT_ARCHIVED_ROW = f"| {OLD_DATE} | {ROOT_ARCHIVE_TERM} | a row archived in the root{ARCHIVED_ROW_TAIL}"
+TARGET_ARCHIVED_ROW = f"| {OLD_DATE} | {TARGET_ARCHIVE_TERM} | a row archived in the target{ARCHIVED_ROW_TAIL}"
+SEARCH = "search"
+#: How `search` prints a hit: the file relative to the root that holds it (design D8), then the line.
+SEARCH_HIT_PREFIX = f"{LEDGER_ARCHIVE_FILE}: "
+
 # --- The report -----------------------------------------------------------------------------------------------------
 CORPUS_ROW = "CLAUDE.md + unscoped rules"
+SCOPED_ROW = "paths:-scoped rules"
 MAP_ROW = "docs/forLLMConsumption.md"
 FIGURE_SEPARATOR = ","
-#: Sizes unlike one another, so each figure `report` prints names the one file it measured.
+#: Sizes unlike one another, so each figure `report` prints names the one file it measured. The rule sizes keep every
+#: sum of one `CLAUDE.md` and one unscoped rule apart, so the corpus figure names both files it measured.
 CHECKOUT_CLAUDE_BYTES = 1_234
 ROOT_CLAUDE_BYTES = 2_345
 CHECKOUT_MAP_BYTES = 3_456
 ROOT_MAP_BYTES = 4_567
+CHECKOUT_UNSCOPED_RULE_BYTES = 5_000
+ROOT_UNSCOPED_RULE_BYTES = 7_000
+CHECKOUT_SCOPED_RULE_BYTES = 3_000
+ROOT_SCOPED_RULE_BYTES = 9_000
 
 
 # --- Fixtures -------------------------------------------------------------------------------------------------------
@@ -168,6 +224,16 @@ def write_text(*, path: Path, text: str) -> None:
 def sized_text(*, size: int) -> str:
     """A text of exactly `size` bytes in UTF-8, one line."""
     return FILLER * (size - len(LINE_FEED)) + LINE_FEED
+
+
+def scoped_text(*, size: int) -> str:
+    """A `paths:`-scoped rule of exactly `size` bytes in UTF-8: `SCOPED_FRONT_MATTER`, then one line of filler."""
+    return SCOPED_FRONT_MATTER + sized_text(size=size - len(SCOPED_FRONT_MATTER.encode(encoding=TEXT_ENCODING)))
+
+
+def dated_rule(*, heading: str) -> str:
+    """A rule whose one dated section opens with `heading`, after the rule's own text."""
+    return LINE_FEED.join(("# A rule", "", "The rule itself.", "", heading, "", "What happened.", ""))
 
 
 def snapshot(*, root: Path) -> Dict[str, bytes]:
@@ -283,6 +349,14 @@ class Layout:
         write_text(path=self.framework / CLAUDE_FILE, text=sized_text(size=ROOT_CLAUDE_BYTES))
         write_text(path=self.checkout / MAP_FILE, text=sized_text(size=CHECKOUT_MAP_BYTES))
         write_text(path=self.framework / MAP_FILE, text=sized_text(size=ROOT_MAP_BYTES))
+
+    def seed_rules(self) -> None:
+        """An unscoped and a `paths:`-scoped rule in both `A/.claude/rules` and `B/.claude/rules`, all four of
+        different sizes."""
+        write_text(path=self.checkout / UNSCOPED_RULE_FILE, text=sized_text(size=CHECKOUT_UNSCOPED_RULE_BYTES))
+        write_text(path=self.framework / UNSCOPED_RULE_FILE, text=sized_text(size=ROOT_UNSCOPED_RULE_BYTES))
+        write_text(path=self.checkout / SCOPED_RULE_FILE, text=scoped_text(size=CHECKOUT_SCOPED_RULE_BYTES))
+        write_text(path=self.framework / SCOPED_RULE_FILE, text=scoped_text(size=ROOT_SCOPED_RULE_BYTES))
 
     def run(self, *, args: Sequence[str]) -> subprocess.CompletedProcess[str]:
         """`python -B A/scripts/memory_compile.py <args>` with `A` as the working directory, bounded, captured."""
@@ -405,6 +479,103 @@ def test_report_from_a_configured_checkout_measures_the_checkouts_claude_md_and_
         f"report measured {figure} B of the map, not B's {ROOT_MAP_BYTES} B (A's is {CHECKOUT_MAP_BYTES} B)\n"
         f"{done.stdout}"
     )
+    assert changed(before=before, after=snapshot(root=layout.checkout)) == []
+
+
+def test_report_from_a_configured_checkout_measures_the_checkouts_rules_not_the_roots(tmp_path: Path) -> None:
+    """AC-2.2 (design D7): `report` started in `A`, whose record names `B`, counts the rules under `A/.claude/rules`,
+    the unscoped one into the always-loaded corpus beside `A`'s `CLAUDE.md` and the `paths:`-scoped one into the
+    scoped row, and none under `B/.claude/rules`; it writes nothing in `A`."""
+    layout = Layout(base=tmp_path).build()
+    layout.seed_report_files()
+    layout.seed_rules()
+    layout.configure()
+    before = snapshot(root=layout.checkout)
+    done = layout.run(args=REPORT)
+    assert done.returncode == EXIT_OK, describe(done=done)
+    corpus = report_figure(output=done.stdout, row=CORPUS_ROW)
+    expected_corpus = CHECKOUT_CLAUDE_BYTES + CHECKOUT_UNSCOPED_RULE_BYTES
+    assert corpus == expected_corpus, (
+        f"report measured {corpus} B of CLAUDE.md and the unscoped rules, not A's {CHECKOUT_CLAUDE_BYTES} B and "
+        f"{CHECKOUT_UNSCOPED_RULE_BYTES} B ({expected_corpus} B); B's rule is {ROOT_UNSCOPED_RULE_BYTES} B\n"
+        f"{done.stdout}"
+    )
+    scoped = report_figure(output=done.stdout, row=SCOPED_ROW)
+    assert scoped == CHECKOUT_SCOPED_RULE_BYTES, (
+        f"report measured {scoped} B of paths:-scoped rules, not A's {CHECKOUT_SCOPED_RULE_BYTES} B (B's is "
+        f"{ROOT_SCOPED_RULE_BYTES} B)\n{done.stdout}"
+    )
+    assert changed(before=before, after=snapshot(root=layout.checkout)) == []
+
+
+def test_the_age_pass_from_a_configured_checkout_rolls_into_the_framework_roots_archive(tmp_path: Path) -> None:
+    """AC-2.1 (design D7): `ledger add` and `lesson add` started in `A`, whose record names `B`, roll `B`'s aged
+    ledger row and aged lesson into `B/docs/archive/findings-ledger-<month>.md` and `lessons-learned-<month>.md`, out
+    of `B`'s active files, and write nothing in `A`, no `A/docs/archive` included."""
+    layout = Layout(base=tmp_path).build()
+    write_text(path=layout.framework / LEDGER_FILE, text=AGED_LEDGER)
+    write_text(path=layout.framework / LESSONS_FILE, text=AGED_LESSONS)
+    layout.configure()
+    before = snapshot(root=layout.checkout)
+    for args in (LEDGER_ADD, LESSON_ADD):
+        done = layout.run(args=args)
+        assert done.returncode == EXIT_OK, describe(done=done)
+    written = changed(before=before, after=snapshot(root=layout.checkout))
+    assert written == [], f"the age pass from A wrote {written} in A; the archive is {layout.framework / ARCHIVE_DIR}"
+    assert not (layout.checkout / ARCHIVE_DIR).exists(), f"{layout.checkout / ARCHIVE_DIR} was made"
+    ledger_archive = lines_of(path=layout.framework / LEDGER_ARCHIVE_FILE)
+    assert AGED_ROW in ledger_archive, f"B's {LEDGER_ARCHIVE_FILE} holds no {AGED_ROW!r}: {ledger_archive}"
+    assert AGED_ROW not in lines_of(path=layout.framework / LEDGER_FILE)
+    lessons_archive = lines_of(path=layout.framework / LESSONS_ARCHIVE_FILE)
+    assert AGED_LESSON_HEADING in lessons_archive, (
+        f"B's {LESSONS_ARCHIVE_FILE} holds no {AGED_LESSON_HEADING!r}: {lessons_archive}"
+    )
+    assert AGED_LESSON_HEADING not in lines_of(path=layout.framework / LESSONS_FILE)
+
+
+def test_rule_incidents_from_a_configured_checkout_move_the_checkouts_rule_into_the_roots_archive(
+    tmp_path: Path,
+) -> None:
+    """AC-2.1, AC-2.2 (design D7): `extract-rule-incidents --apply` started in `A`, whose record names `B`, moves the
+    dated section of `A`'s rule into `B/docs/archive/rule-incidents/`, rewrites that rule alone in `A`, makes no
+    `A/docs/archive`, and leaves `B`'s rule of the same name as it was."""
+    layout = Layout(base=tmp_path).build()
+    write_text(path=layout.checkout / DATED_RULE_FILE, text=dated_rule(heading=TARGET_INCIDENT_HEADING))
+    root_rule = dated_rule(heading=ROOT_INCIDENT_HEADING)
+    write_text(path=layout.framework / DATED_RULE_FILE, text=root_rule)
+    layout.configure()
+    before = snapshot(root=layout.checkout)
+    done = layout.run(args=EXTRACT_RULE_INCIDENTS)
+    assert done.returncode == EXIT_OK, describe(done=done)
+    written = changed(before=before, after=snapshot(root=layout.checkout))
+    assert written == [DATED_RULE_FILE], f"extract-rule-incidents wrote {written} in A\n{describe(done=done)}"
+    assert not (layout.checkout / ARCHIVE_DIR).exists(), f"{layout.checkout / ARCHIVE_DIR} was made"
+    assert TARGET_INCIDENT_HEADING not in lines_of(path=layout.checkout / DATED_RULE_FILE), describe(done=done)
+    incidents = lines_of(path=layout.framework / RULE_INCIDENTS_FILE)
+    assert TARGET_INCIDENT_HEADING in incidents, (
+        f"B's {RULE_INCIDENTS_FILE} holds no {TARGET_INCIDENT_HEADING!r}: {incidents}\n{describe(done=done)}"
+    )
+    assert ROOT_INCIDENT_HEADING not in incidents, f"B's own rule was extracted: {incidents}"
+    assert (layout.framework / DATED_RULE_FILE).read_bytes() == root_rule.encode(encoding=TEXT_ENCODING)
+
+
+def test_search_from_a_configured_checkout_reads_the_framework_roots_archive(tmp_path: Path) -> None:
+    """AC-2.1 (design D7, D8): `search` started in `A`, whose record names `B`, finds a line of
+    `B/docs/archive/findings-ledger-<month>.md` and names that file relative to `B`, finds nothing that only
+    `A/docs/archive` holds, and writes nothing in `A`."""
+    layout = Layout(base=tmp_path).build()
+    write_text(path=layout.framework / LEDGER_ARCHIVE_FILE, text=f"{LEDGER_TABLE_HEAD}{ROOT_ARCHIVED_ROW}\n")
+    write_text(path=layout.checkout / LEDGER_ARCHIVE_FILE, text=f"{LEDGER_TABLE_HEAD}{TARGET_ARCHIVED_ROW}\n")
+    layout.configure()
+    before = snapshot(root=layout.checkout)
+    found = layout.run(args=(SEARCH, ROOT_ARCHIVE_TERM))
+    assert found.returncode == EXIT_OK, f"search did not find B's archived row: {describe(done=found)}"
+    hit = f"{SEARCH_HIT_PREFIX}{ROOT_ARCHIVED_ROW}"
+    assert hit in found.stdout.splitlines(), f"search printed no {hit!r}: {describe(done=found)}"
+    missed = layout.run(args=(SEARCH, TARGET_ARCHIVE_TERM))
+    assert missed.returncode == EXIT_NO_HITS, f"search read A's archive: {describe(done=missed)}"
+    hits = [line for line in missed.stdout.splitlines() if line.startswith(SEARCH_HIT_PREFIX)]
+    assert hits == [], f"search printed A's archived row: {hits}"
     assert changed(before=before, after=snapshot(root=layout.checkout)) == []
 
 
