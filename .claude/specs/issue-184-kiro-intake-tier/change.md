@@ -34,8 +34,9 @@ decisions.
   SHALL require the `Tier:` line in place of the Suggested Scope indicator.
 - AC-3 The Kiro Completion Block specimen and its legend SHALL carry a `Tier` row where they carry `Scope` today, so
   both twins list the eight rows Outcome, Issue, Gate, Tier, Provenance, Evidence, Ledger, State in that order.
-- AC-4 WHEN either intake twin names a `SCOPE_*` value, lacks its one `# Tier Suggestion` section, or lists its
-  Completion Block rows otherwise than AC-3 states, a test in `test/test_intake_tier_twins.py` SHALL fail.
+- AC-4 WHEN either intake twin names a `SCOPE_*` value or the scope indicator, lacks its one `# Tier Suggestion`
+  section, or lists its Completion Block rows otherwise than AC-3 states, or the Kiro template lacks the AC-2 `Tier:`
+  line, a test in `test/test_intake_tier_twins.py` SHALL fail.
 
 ## Unchanged behaviour
 
@@ -60,16 +61,23 @@ parsed from the JSON):
 - `test_one_tier_suggestion_section` (AC-1): the line `# Tier Suggestion` occurs exactly once; its section, to the
   next level-1 heading, names the twin's proportionality path (`proportionality.md` for Claude,
   `.kiro/steering/proportionality.md` for Kiro), `S —`, `M —`, `L —` and `SMALLER tier`.
-- `test_no_scope_indicator` (AC-1): no match of `SCOPE_[A-Z]` and no `Suggested Scope` in the text.
+- `test_no_scope_indicator` (AC-1): no match of `SCOPE_[A-Z]`, no `Suggested Scope` and no `scope indicator` (case
+  ignored) in the text, and the word `tier` in each of its `# Mission Statement`, `# Evidence Requirements` and
+  `# Operating Principles` sections (each to the next level-1 heading).
 - `test_tier_line_follows_filing_rationale` (AC-2, Kiro only; the Claude template is `issue-draft-template.md`, which
   UB-3 leaves alone): in the Drafting Phase fence the line after `Filing-rationale:` opens with `Tier: S | M | L — `,
   and one checklist bullet names `Tier:`.
 - `test_completion_block_rows` (AC-3): the specimen table's labels and the legend's labels each equal the eight
-  labels of AC-3, in order.
+  labels of AC-3, in order. A legend label is the first word of a line indented exactly six spaces and followed by
+  two or more spaces; a deeper-indented line continues the entry above it.
+- `test_kiro_descriptor_keeps_its_encoding` (UB-1, Kiro only): the raw file decodes as UTF-8 and holds no `\u`
+  escape.
 
-Red: the Kiro parameters fail on their assertions before the `prompt` edit; the Claude parameters pass. Green: all
-pass, together with the two UB-2 modules. UB-1 is read from `git diff --numstat` and `git ls-files --eol` on the diff
-and from the `json.loads` every test above performs.
+Red: the Kiro parameters of the first four fail on their assertions before the `prompt` edit; the Claude parameters
+and the encoding test pass. Green: all pass, together with the two UB-2 modules. The rest of UB-1 and UB-2 is read
+from the decoded `prompt` diffed against `git show origin/main:clients/kiro/agents/issue-intake-agent.json`, captured
+as `evidence/prompt-diff.txt`: only the passages T-2 names change. `git diff --numstat` counts the one `prompt` line
+and `git ls-files --eol` shows `i/lf w/crlf`. UB-3 is read from `git diff --stat origin/main`, which names neither Claude file.
 
 ## Tasks
 
@@ -77,7 +85,7 @@ One wave. T-1 (TEST) writes `test/test_intake_tier_twins.py`; red is captured. T
 by decoding the JSON, replacing each named passage once and re-encoding only that member, so the other members' bytes
 stay as they are; green is captured with the UB-2 modules.
 
-- [ ] T-1 Twin tests (AC-4, covering AC-1 to AC-3)
+- [ ] T-1 Twin tests (AC-4, covering AC-1 to AC-3) and the encoding test (UB-1)
 - [ ] T-2 Kiro `prompt`: tier section, Mission bullet, evidence exception, template line, checklist, Completion Block,
   principle (AC-1 to AC-3, UB-1, UB-2)
 

@@ -35,3 +35,12 @@
 **Evidence:** `test/test_framework_update_issue_texts.py` module docstring; `clients/kiro/agents/issue-intake-agent.json` first line `"name":  "issue-intake-agent"`
 **Supersedes:** none
 **Artifacts touched:** change.md `## Tasks`
+
+## DL-005 — 2026-12-29T00:50:03Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Apply review iteration 01: B1 (the test also rejects `scope indicator` and requires `tier` in three sections), B2 (an encoding test plus a captured decoded-prompt diff against origin/main), C1 (the legend label rule) and D1 (AC-4 names the AC-2 condition).
+**Driver:** review/iteration-01.md B1, B2, C1, D1.
+**Alternatives considered:** a permanent test comparing the prompt with git history for B2 — rejected, after the merge it compares the file with itself.
+**Evidence:** review/iteration-01.md; change.md `## Tests`
+**Supersedes:** none
+**Artifacts touched:** change.md
