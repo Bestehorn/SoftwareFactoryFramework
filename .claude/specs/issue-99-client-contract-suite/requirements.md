@@ -114,7 +114,8 @@ whether a resumed session keeps its run, so that parking and resuming rest on ob
 - **AC-5.2** WHEN a session started with `--session-id S` is resumed with `--resume S`, THE scenario SHALL assert that
   every hook payload of both runs carries `session_id` S (design note §6.2).
 - **AC-5.3** WHEN that resumed run ends, THE scenario SHALL assert that the run directory's `resume_state.md` holds
-  exactly one `Seeded by session-register` header, the one the first run wrote.
+  exactly one ``Seeded by `session-register` at <stamp> (SessionStart, source: <source>).`` header, the one the first
+  run wrote (`src/hooks/gate_session_register.py`).
 - **AC-5.4** WHEN the resumed run passes `--settings` again with a value the first run's file lacks, THE scenario SHALL
   assert that the value is in effect in the resumed run.
 
@@ -229,8 +230,13 @@ clients' scenarios (KR1, CX1).
 
 ## Residuals
 
-- Plan §11 step 7 asks X1 to state its jobs per run against `CONCURRENT_BUILD_LIMIT`; no criterion, for the design.
-- Plan §11 "Not verified": a scheduled run's sender against `FILTER_GROUP`'s `ACTOR_ACCOUNT_ID`; a weekly run that gets
-  no runner waits, and nothing reports it.
+- Plan §11 "Not verified": a scheduled run's sender against `FILTER_GROUP`'s `ACTOR_ACCOUNT_ID`; a weekly run with no
+  runner fails once queued past GitHub's limit, its failed run and the owner's notification the only signals.
 - Plan §11 step 7's token-expiry reminder ("X1 may record the date"): not in #99's criteria; runner spec Residuals.
 - K5 #115 builds on AC-7.4's verdict (plan K5) but is not in #99's revision list; the #89 comment (AC-9.2) records it.
+- `actions/checkout@v4` and `actions/setup-python@v5` declare `using: node20`, which GitHub's runners retire; moving
+  `ci.yml` and `client-contract.yml` to `checkout@v5` and `setup-python@v6` together is a later change.
+- A `permissions.deny` rule for `Read(./credentials/**)` in every session's settings file would keep sessions off the
+  clone's test token (design "Secrets"); the frozen criteria hold no such rule.
+- The fork-approval policy read `first_time_contributors` on 2026-12-29; plan §11 operator step 4 sets all external
+  contributors, an operator setting outside this change (design "Trigger surface").

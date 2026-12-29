@@ -44,3 +44,47 @@
 **Evidence:** `cdk/settings.py` `CONCURRENT_BUILD_LIMIT`; plan §11 step 7, "Set 4 now. X1 states its jobs per run".
 **Supersedes:** none
 **Artifacts touched:** `design.md` (pending)
+
+## DL-006 — 2026-12-29T12:10:27Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** A scenario fails on an observed stream-event or hook-payload kind the shape fixtures lack; an unrecorded key of a known kind is only logged (`CONTRACT-SHAPE`).
+**Driver:** requirements AC-6.2 (fixtures cover every kind observed) needs a machine check; keys change more often than kinds.
+**Alternatives considered:** log unrecorded kinds only — leaves AC-6.2's coverage unchecked; fail on unrecorded keys too — reds the weekly run on every additive client field.
+**Evidence:** `design.md` "The capture hook and the shapes", `compare`.
+**Supersedes:** none
+**Artifacts touched:** `design.md`
+
+## DL-007 — 2026-12-29T12:10:27Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The capture hook takes its output path as a hook-command argument, not from the `--settings` env block.
+**Driver:** requirements AC-5.4: the env block is the thing under test, so the capture must not depend on it.
+**Alternatives considered:** an env variable for the path — a refuted AC-5.4 would then show as a broken capture instead of a `refuted` verdict.
+**Evidence:** `design.md` "Sessions", `write_settings` `capture=`.
+**Supersedes:** none
+**Artifacts touched:** `design.md`
+
+## DL-008 — 2026-12-29T12:10:27Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** No `--max-budget-usd`; spend is bounded by sessions per run, their `--max-turns`, timeouts, one run at a time (DL-005) and the runner's concurrent-build limit.
+**Driver:** design-phase decision 12 of the brief; the flag is a client-side estimate.
+**Alternatives considered:** pass a small budget — an estimate that "can pass the cap" adds a failure mode without bounding spend.
+**Evidence:** code.claude.com/docs/en/cli-reference `--max-budget-usd` ("Spend can pass the cap"); `design.md` "Sessions".
+**Supersedes:** none
+**Artifacts touched:** `design.md`
+
+## DL-009 — 2026-12-29T12:10:27Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The probe fails when `aws` is missing instead of installing a pinned AWS CLI.
+**Driver:** the image ships AWS CLI v2; plan §11 "The job" asked for an install only when `command -v aws` finds none.
+**Alternatives considered:** install a pinned CLI — a download step for a case the image does not have.
+**Evidence:** aws-codebuild-docker-images `ubuntu/standard/7.0` Dockerfile (AWS CLI v2 in `/usr/local/bin`); `design.md` "Deviations".
+**Supersedes:** none
+**Artifacts touched:** `design.md`
+
+## DL-010 — 2026-12-29T12:23:09Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** DL-002 stands; its evidence is restated to durable sources (standards C7: `tmp/` research is deleted at close-out).
+**Driver:** `review/standards/iteration-01.md` C7.
+**Evidence:** code.claude.com/docs/en/permission-modes, "Skip all checks with bypassPermissions mode" (refused "as root or under `sudo`"); `docs/reports/fleet-keeper-design-2026-12-04.md` §2 table, row "Leg".
+**Supersedes:** DL-002 (evidence line only)
+**Artifacts touched:** none
