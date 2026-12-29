@@ -209,7 +209,7 @@ The red run needs T2.1's `cdk/app.py` stub, which wave 1's fixture imports, and 
   ```
 - [x] V.3 The full suite, `test/cdk/` included: CI's `verify` job (`python scripts/run_checks.py --group tests`) on
   the pushed SHA, its verdict read through `scripts/github_wrapper.py`.
-- [ ] F.1 E2E — after the merge, in a linked worktree of merged main, each `python` below being its venv's absolute
+- [x] F.1 E2E — after the merge, in a linked worktree of merged main, each `python` below being its venv's absolute
   interpreter (D1), once the operator has saved the token (DL-011): the deploy, whose last step is the verifier,
   then `test/e2e/e2e_runner_deployed.py` through the e2e group (DL-007); CI holds no AWS access.
   ```
