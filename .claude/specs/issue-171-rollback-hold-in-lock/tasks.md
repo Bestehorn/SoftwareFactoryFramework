@@ -159,7 +159,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_commands.p
 
 ## Final
 
-- [ ] F.1 E2E: `test_a_reverted_merge_held_by_the_lock_files_no_issue` (design § Testing Strategy, End-to-end check:
+- [x] F.1 E2E: `test_a_reverted_merge_held_by_the_lock_files_no_issue` (design § Testing Strategy, End-to-end check:
   the `UpdateProject` fixture and steps 1 to 4), beside the unchanged `test_a_record_of_the_update_steps_is_kept`; run
   by the `tests` leg of the `ci.yml` `verify` job, whose run with the `installer-e2e` job also runs every suite UB-7
   names; locally `python scripts/run_tests.py src/payload/test/test_framework_update_check_e2e.py`. — Files:
