@@ -1,24 +1,10 @@
-# Review — design iteration 02 (consolidated, delta 91404bb..b840624)
+# Review — design iteration 03 (consolidated, delta b840624..df87b58)
 
-Lanes: standards CLEAN, security CLEAN, devops NOT-CLEAN (0 A, 1 B), test-architect NOT-CLEAN (0 A, 1 B).
-Best-practice was CLEAN at iteration 01 and saw no B since; it was not re-dispatched.
-Every iteration-01 finding is resolved (each lane's table), except O1, which is completed by O5.
+Lanes re-dispatched: devops CLEAN, test-architect CLEAN (TEST-READY: COVERED 10, GAP 0). Standards and security were
+CLEAN at iteration 02, best-practice at iteration 01. Every B of iterations 01 and 02 is resolved (each lane's table).
 
-## B — applied by the orchestrator
+The one new finding, T15 (C), is applied: the "New rows" entries of
+`test_the_check_judges_the_full_local_registration` and `test_the_selftest_lines_follow_the_file_that_registers`
+name the older dispatcher-path cases UB-1 assigns them.
 
-| Id | Lane | Fix |
-|---|---|---|
-| O5 | devops | § D5 restates both zero-failure sentences of setup Part 12.1; § Operability says so (DL-012 supersedes DL-008) |
-| T13 | test-architect | UB-1 adds the older dispatcher-path entry, `/` in `command` and `\` in `args`: WARN, `--check` exit 1, report holds `an older command form` and not `--no-commit`; both test rows list the case |
-
-## C / D — applied
-
-S6 (DL-011 adds DL-005 item 3's evidence), S7 and T14 (the § D3 Local bullet names the file and the command for a
-resolver error), S8 (Decisions needed reads DL-004 to DL-012), S9 (the narrow predicate is named
-`_is_dispatcher_entry`), S10 (Overview wording), Y1 (§ D3: a block pasted under an earlier `LAUNCHER` text matches
-neither clause), O6 ("holds no framework entry and nothing registers"), O7 (the #177 residual names update.txt § The
-memory compile item 6).
-
-## Next
-
-Delta iteration 03 for the two lanes with an open B: devops (O5) and test-architect (T13).
+Verdict: the design is APPROVED at iteration 03 of 4. Next: tasks.md.

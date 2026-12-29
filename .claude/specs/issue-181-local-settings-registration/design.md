@@ -226,13 +226,15 @@ New rows:
   for both answers, with `.claude/settings.json` absent, with one holding only a project hook
   (`scripts/project_guard.py`), and with one holding only `python .claude/hooks/format_hooks.py`, which is no
   framework entry. Also run with `hooks.lib.local_settings_file` patched to return a path outside `<project>/.claude/`,
-  and with `.claude/settings.json` of `{not json` and of `[]`.
+  with `.claude/settings.json` of `{not json` and of `[]`, and with one holding only an older dispatcher-path entry
+  (both spellings of UB-1).
 - `test_the_check_reports_a_registration_in_both_files` (unit). The printed block pasted into `.claude/settings.json`
   beside a file `--no-commit` wrote, then plain `local_registration`.
 - `test_the_selftest_lines_follow_the_file_that_registers` (unit). `_registration_line` and `_hooks_start_line` with a
   fixed interpreter, for a committed project, the Both case, a current full local registration, a project where
-  nothing registers (`.claude/settings.json` absent, or holding only `python .claude/hooks/format_hooks.py`), and a
-  `.claude/settings.json` of `{not json` and of `[]`.
+  nothing registers (`.claude/settings.json` absent, or holding only `python .claude/hooks/format_hooks.py`), a
+  `.claude/settings.json` of `{not json` and of `[]`, and one holding only an older dispatcher-path entry (both
+  spellings of UB-1).
 - `test_a_no_commit_install_runs_its_gates_from_the_local_file` (subprocess). The end-to-end check below.
 
 Changed row: `test_the_selftest_judges_the_per_host_record`. Both of its scratch projects first get a
