@@ -33,14 +33,20 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   tag that names no release (AC-4.2). It reads the target with ``release.read_release`` for the present trees and the
   lock's groups, gives each locked path its state against its recorded digest and each target path the lock does not
   record its state against the target's, and prints ``planning.make_plan``'s entries, one line each: the category, a
-  TAB and the path. It writes nothing outside the bare cache (AC-4.7).
+  TAB and the path. It writes nothing outside the bare cache (AC-4.7). With ``--rollback`` (issue #171, design D5;
+  AC-3.2, AC-3.4) the order check is the other way: a tag that does not order before the lock's, the lock's own
+  included, is refused, naming both, before any git process; after the plan's entries ``plan`` prints one more line,
+  ``hold`` (``WORD_HOLD``), a TAB and the lock's release tag. Without ``--rollback`` the order check is #168's
+  (UB-4).
 * ``apply`` (§ Data flow ``apply``; AC-5.1 to AC-5.5): ``plan``'s steps, with D2's branch (``project.BranchRule``; a
   detached HEAD is refused) and an empty ``status --porcelain --untracked-files=normal`` checked after the top level
   and before the cache, so a refusal writes nothing. Every path it would delete or write is judged by
   ``paths.target_on_disk`` before the first change; then it deletes the ``remove`` paths, writes the ``replace`` and
   ``add`` paths with the target's content, leaves each ``changed since install`` path as it is, and writes
   ``lock.render_lock``'s files for the target, the checksum file first and the lock JSON last: the target's files and
-  digests, the lock's groups, and ``left_to_merge`` the target paths the plan names ``changed since install`` (AC-5.2).
+  digests, the lock's groups, ``left_to_merge`` the target paths the plan names ``changed since install`` (AC-5.2),
+  and the holds ``lock.held_after`` keeps of the lock's holds against the target, those newer than it (#171 D5, D6;
+  AC-5.2); with ``--rollback`` the lock's release tag is one of those holds, so the lock holds it (AC-3.2).
   It writes no marker, commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its
   first write is a ``WriteError`` naming the paths written (AC-5.5). It prints nothing.
 * ``verify`` (§ Data flow ``verify --offline``, ``verify``): ``lock.read_lock``, then ``verifying.check_offline``'s
@@ -90,7 +96,7 @@ from framework_installer.git import (
     tag_commit,
 )
 from framework_installer.layout import TREE_DIRS
-from framework_installer.lock import LOCK_PATH, Lock, read_lock, read_lock_listing, render_lock
+from framework_installer.lock import LOCK_PATH, Lock, held_after, read_lock, read_lock_listing, render_lock
 from framework_installer.paths import target_on_disk
 from framework_installer.planning import Category, Plan, make_plan
 from framework_installer.project import BRANCH_PREFIX, BranchRule, FileWriter, Project
@@ -101,6 +107,8 @@ from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_of
 LINE_END = "\n"
 WORD_WRITE = "write"
 WORD_OVERWRITE = "overwrite"
+#: The word of the line `plan --rollback` prints after the plan: the lock's release tag is held (#171 D5, AC-3.2).
+WORD_HOLD = "hold"
 
 # --- The markers (requirements Glossary "Marker"; UB-2; `prompts/update.txt` `## Task` step 7) -----------------------
 MARKER_LINE = "{commit} {date} {tag}" + LINE_END
@@ -120,6 +128,9 @@ MESSAGE_WRITTEN_BEFORE = "{reason}; the paths written before it follow"
 MESSAGE_LOCK_TAG = f"the lock {LOCK_PATH}: its release tag {{tag!r}} is not a release tag"
 MESSAGE_OLDER_TAG = (
     "{tag} orders before the lock's release tag {locked}: an update installs the lock's release or a later one"
+)
+MESSAGE_NOT_OLDER_TAG = (
+    "{tag} does not order before the lock's release tag {locked}: --rollback installs a release before the lock's"
 )
 MESSAGE_BRANCH_FORMS = (
     f"{BRANCH_PREFIX}{{tag}} or a hand-run {BRANCH_PREFIX}<YYYYMMDD> or {BRANCH_PREFIX}<YYYYMMDD>-<N>"
@@ -225,17 +236,24 @@ def utc_date() -> str:
 
 
 def release_lock(
-    *, tag: str, groups: Collection[str], files: Sequence[ReleaseFile], left_to_merge: Collection[str] = ()
+    *,
+    tag: str,
+    groups: Collection[str],
+    files: Sequence[ReleaseFile],
+    left_to_merge: Collection[str] = (),
+    holds: Collection[str] = (),
 ) -> Lock:
     """The lock of the release `tag` with `groups` whose framework files are `files`, each with the digest of its
-    installed content, and `left_to_merge` the paths left to the update run's merge: none after an install (AC-2.1),
-    the target paths named `changed since install` after `apply` (AC-5.2)."""
+    installed content, `left_to_merge` the paths left to the update run's merge: none after an install (AC-2.1),
+    the target paths named `changed since install` after `apply` (AC-5.2), and `holds` the release tags it holds: none
+    after an install, `UpdatePlan.new_lock`'s after `apply` (#171 D5, D6)."""
     return Lock(
         release_tag=tag,
         groups=tuple(sorted(groups)),
         files={file.install_path: file.source_path for file in files},
         digests={file.install_path: digest(data=file.content) for file in files},
         left_to_merge=tuple(sorted(left_to_merge)),
+        holds=tuple(holds),
     )
 
 
@@ -266,26 +284,37 @@ WRITTEN_CATEGORIES: FrozenSet[Category] = frozenset({Category.REPLACE, Category.
 @dataclass(frozen=True)
 class UpdatePlan:
     """An update to the release `tag` of the project whose lock is `lock`: the target's framework files `target`
-    (`release.read_release` for the present trees and the lock's groups) and `make_plan`'s `plan` from the lock to
-    them."""
+    (`release.read_release` for the present trees and the lock's groups), `make_plan`'s `plan` from the lock to
+    them, and whether it is a rollback (`--rollback`, #171 D5), which holds the lock's release tag."""
 
     tag: str
     lock: Lock
     target: Tuple[ReleaseFile, ...]
     plan: Plan
+    rollback: bool
 
     def paths(self, *, categories: Collection[Category]) -> List[str]:
         """The paths the plan names with one of `categories`, in print order."""
         return [entry.path for entry in self.plan.entries if entry.category in categories]
 
     def lines(self) -> List[str]:
-        """What `plan` prints: one line per path the plan names, the category, a TAB and the path, in print order."""
-        return [f"{entry.category.value}{LINE_SEPARATOR}{entry.path}" for entry in self.plan.entries]
+        """What `plan` prints: one line per path the plan names, the category, a TAB and the path, in print order;
+        for a rollback one more line last, `hold`, a TAB and the lock's release tag (#171 D5, AC-3.2)."""
+        lines = [f"{entry.category.value}{LINE_SEPARATOR}{entry.path}" for entry in self.plan.entries]
+        if self.rollback:
+            lines.append(f"{WORD_HOLD}{LINE_SEPARATOR}{self.lock.release_tag}")
+        return lines
+
+    def new_holds(self) -> Tuple[str, ...]:
+        """The holds of the lock `apply` writes: `held_after` of the lock's holds, and for a rollback of the lock's
+        release tag too, against the target `tag`, the tags newer than it (#171 D5, D6; AC-3.2, AC-5.2)."""
+        holds = [*self.lock.holds, self.lock.release_tag] if self.rollback else list(self.lock.holds)
+        return held_after(holds=holds, release=self.tag)
 
     def new_lock(self) -> Lock:
-        """The lock `apply` writes: every target file with its target digest, the lock's groups, and the target paths
-        the plan names `changed since install` left to the merge (AC-5.2); a changed path the target drops is not
-        recorded."""
+        """The lock `apply` writes: every target file with its target digest, the lock's groups, the target paths the
+        plan names `changed since install` left to the merge (AC-5.2), a changed path the target drops not recorded,
+        and `new_holds`."""
         targets = {file.install_path for file in self.target}
         changed = self.paths(categories=(Category.CHANGED_SINCE_INSTALL,))
         return release_lock(
@@ -293,6 +322,7 @@ class UpdatePlan:
             groups=self.lock.groups,
             files=self.target,
             left_to_merge=[path for path in changed if path in targets],
+            holds=self.new_holds(),
         )
 
     def writes(self) -> List[PendingWrite]:
@@ -482,17 +512,33 @@ class UpdateCommand(ReleaseCommand):
         cache = self.release_cache(project_git=project_git, tag=tag, source=source)
         target = tuple(read_release(cache=cache, tag=tag, trees=trees, groups=lock.groups))
         states = path_states(project=project, lock=lock, target=target)
-        return UpdatePlan(tag=tag, lock=lock, target=target, plan=make_plan(lock=lock, states=states, target=target))
+        return UpdatePlan(
+            tag=tag,
+            lock=lock,
+            target=target,
+            plan=make_plan(lock=lock, states=states, target=target),
+            rollback=self.rollback(),
+        )
+
+    def rollback(self) -> bool:
+        """Whether the verb was given `--rollback` (#171 D5)."""
+        return bool(self.arguments.rollback)
 
     def check_order(self, *, tag: str, lock: Lock) -> None:
         """Refuse a `tag` that orders before the lock's release tag by `release_tag_key`, naming both; an equal tag is
-        not refused (AC-4.3). A lock whose tag is no release tag is an error of the lock."""
+        not refused (AC-4.3). With `--rollback` the order is the other way (#171 D5): a `tag` that does not order
+        before the lock's release tag, the lock's own included, is refused, naming both (AC-3.4). A lock whose tag is
+        no release tag is an error of the lock."""
         locked = framework_update_check.release_tag_key(tag=lock.release_tag)
         if locked is None:
             raise InstallerError(message=MESSAGE_LOCK_TAG.format(tag=lock.release_tag))
         wanted = framework_update_check.release_tag_key(tag=tag)
         if wanted is None:
             raise RefusedError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
+        if self.rollback():
+            if wanted >= locked:
+                raise RefusedError(message=MESSAGE_NOT_OLDER_TAG.format(tag=tag, locked=lock.release_tag))
+            return
         if wanted < locked:
             raise RefusedError(message=MESSAGE_OLDER_TAG.format(tag=tag, locked=lock.release_tag))
 
@@ -501,7 +547,7 @@ class UpdateCommand(ReleaseCommand):
 
 
 class PlanCommand(UpdateCommand):
-    """`plan --release TAG [--source SOURCE]` (§ Data flow ``plan``; AC-4.1 to AC-4.8)."""
+    """`plan --release TAG [--source SOURCE] [--rollback]` (§ Data flow ``plan``; AC-4.1 to AC-4.8; #171 D5)."""
 
     verb = "plan"
     summary = "print each path an update of this project to a release replaces, adds, removes or leaves to the merge"
@@ -512,7 +558,8 @@ class PlanCommand(UpdateCommand):
 
 
 class ApplyCommand(UpdateCommand):
-    """`apply --release TAG [--source SOURCE]` in a clean update worktree (§ Data flow ``apply``; AC-5.1 to AC-5.5)."""
+    """`apply --release TAG [--source SOURCE] [--rollback]` in a clean update worktree (§ Data flow ``apply``; AC-5.1
+    to AC-5.5; #171 D5)."""
 
     verb = "apply"
     summary = "in a clean update worktree, write the plan's files and the lock of a release, and commit nothing"

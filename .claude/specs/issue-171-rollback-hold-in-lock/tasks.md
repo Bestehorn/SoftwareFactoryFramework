@@ -80,16 +80,16 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_verifying.
   src/payload/test/test_framework_installer_commands.py
 ```
 
-- [ ] 3.1 TEST: `test_check_history`: `unheld rollback` and the newer tag, the tag in the entry's `path`, exactly when
+- [x] 3.1 TEST: `test_check_history`: `unheld rollback` and the newer tag, the tag in the entry's `path`, exactly when
   the lock's tag orders before the previous one and the lock does not hold it; the word is in `DRIFT_WORDS`. — Files:
   src/payload/test/test_framework_installer_verifying.py — Validates: AC-4.1
-- [ ] 3.2 TEST: `test_plan_rollback_names_hold`, `test_apply_rollback_writes_hold`,
+- [x] 3.2 TEST: `test_plan_rollback_names_hold`, `test_apply_rollback_writes_hold`,
   `test_rollback_option_refuses_a_tag_not_older` and `test_apply_keeps_newer_holds_only` (Correctness Properties
   AC-3.2, AC-3.4, AC-5.2). The existing `test_plan_refuses_older_tag` unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py — Validates: AC-3.2, AC-3.4, AC-5.2, UB-4
-- [ ] 3.3 IMPL: `check_history(lock, previous)`; `WORD_UNHELD_ROLLBACK` joins `DRIFT_WORDS` (D7). — Files:
+- [x] 3.3 IMPL: `check_history(lock, previous)`; `WORD_UNHELD_ROLLBACK` joins `DRIFT_WORDS` (D7). — Files:
   src/payload/scripts/framework_installer/verifying.py — Validates: AC-4.1
-- [ ] 3.4 IMPL: `--rollback` on `plan` and `apply`; `UpdateCommand.check_order` with it; `UpdatePlan.rollback`,
+- [x] 3.4 IMPL: `--rollback` on `plan` and `apply`; `UpdateCommand.check_order` with it; `UpdatePlan.rollback`,
   `new_lock` through `held_after`, `lines` with the `hold` line (D5). — Files:
   src/payload/scripts/framework_installer/commands.py, src/payload/scripts/framework_installer/cli.py — Validates:
   AC-3.2, AC-3.4, AC-5.2, UB-4

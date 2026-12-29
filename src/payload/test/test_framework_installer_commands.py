@@ -153,6 +153,32 @@ worktree of it:
 * ``test_refusals_change_nothing`` (AC-10.3): every refusal of ``plan``, ``apply`` and ``install`` above leaves the
   ``snapshot``, both lock files and every marker as they were.
 
+Issue #171 (``tasks.md`` task 3.2; AC-3.2, AC-3.4, AC-5.2, UB-4; design D1, D5 and D6) adds ``--rollback`` to ``plan``
+and ``apply``. The interface its rows fix for task 3.4:
+
+* ``plan --release TAG --rollback [--source SOURCE]`` prints the plan from the lock's release to ``TAG`` as ``plan``
+  prints one, then one line ``hold``, a TAB and the lock's release tag, and writes nothing (#168 AC-4.7).
+* ``apply --release TAG --rollback [--source SOURCE]`` writes the lock ``apply`` writes (#168 AC-5.2), whose
+  ``held_releases`` member holds the lock's release tag beside the lock's holds newer than ``TAG`` (D5, D6).
+* With ``--rollback``, a ``TAG`` that does not order before the lock's release tag exits 22 and writes nothing
+  (AC-3.4); without it, ``plan`` keeps #168's order check (UB-4, ``test_plan_refuses_older_tag``).
+* ``apply`` without ``--rollback`` writes, of the lock's holds, exactly those newer than ``TAG`` (AC-5.2).
+
+Rows of #171, each over a dual project with a release installed with the ``github`` group and the install committed:
+
+* ``test_plan_rollback_names_hold`` (AC-3.2): with the newer release locked, ``plan --release <older> --rollback``, in
+  process and through the entry script, prints the plan from the newer release to the older one built from
+  ``fx.INSTALLED``, then ``hold``, a TAB and the newer tag, and leaves the ``snapshot`` unchanged.
+* ``test_apply_rollback_writes_hold`` (AC-3.2, UB-5): through the entry script, in a clean worktree on a hand-run
+  branch, ``apply --release <older> --rollback`` follows that plan and writes the older release's lock, whose
+  ``held_releases`` is the newer tag alone and whose checksum file has no line for it.
+* ``test_rollback_option_refuses_a_tag_not_older`` (AC-3.4, UB-4): with the older release locked, ``plan --rollback``
+  and ``apply --rollback`` of the lock's own tag and of the newer tag each exit 22 with a reason, the ``snapshot``,
+  both lock files and every marker unchanged; ``plan`` of both tags without ``--rollback`` exits 0.
+* ``test_apply_keeps_newer_holds_only`` (AC-5.2, D6): a lock of the older release holding a tag before the newer
+  release, the newer tag itself and a tag after it, which ``verify --offline`` accepts; ``apply`` of the newer release
+  writes a lock holding the tag after it alone.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -2423,3 +2449,206 @@ def test_refusals_change_nothing(tmp_path: Path) -> None:
     failures = {name: problems for name, problems in results.items() if problems}
     assert failures == {}, f"refusals that exit otherwise or change a project file, the lock or a marker: {failures}"
     assert changed_paths(before=project_before, after=project_after) == [], "the refusals changed the main checkout"
+
+
+# ====================================================================================================================
+# Issue #171 task 3.2: `plan` and `apply` with `--rollback` (design D1, D5 and D6)
+# ====================================================================================================================
+
+# --- The option and what it adds (D1, D5) ---------------------------------------------------------------------------
+OPTION_ROLLBACK = "--rollback"
+#: The word of the line `plan --rollback` prints after the plan (AC-3.2).
+WORD_HOLD = "hold"
+#: That line: `hold`, a TAB and the lock's release tag.
+HOLD_LINE = f"{WORD_HOLD}{PLAN_SEPARATOR}{{tag}}"
+#: The lock JSON's member of the holds (D1).
+FIELD_HELD_RELEASES = "held_releases"
+#: The branch `apply --rollback` runs on: the hand-run form, which D2 accepts for any release.
+ROLLBACK_BRANCH = HAND_RUN_BRANCH
+HOLD_COMMIT = "Hold releases in the lock"
+#: AC-5.2's holds around the newer release: a tag before it, the tag itself and a tag after it (none a fixture release
+#: but the newer one; a hold is a tag, not a release the source must hold).
+HOLDS_AROUND_NEWER: Tuple[str, ...] = (EARLIER_TAG, fx.NEWER_TAG, fx.ABSENT_TAG)
+#: Of those, the holds newer than the newer release, which the lock `apply` of it writes keeps (D6, `held_after`).
+HOLDS_AFTER_NEWER: Tuple[str, ...] = (fx.ABSENT_TAG,)
+
+
+# --- The rollback projects and plans --------------------------------------------------------------------------------
+
+
+def rollback_arguments(*, arguments: Sequence[str]) -> List[str]:
+    """`arguments`, a `plan` or `apply` command line, with `--rollback` (D5)."""
+    return [*arguments, OPTION_ROLLBACK]
+
+
+def unedited_update_plan(*, locked: str, target: str) -> Dict[str, Tuple[str, ...]]:
+    """The plan from an untouched dual install of `locked` with the `github` group to the release `target`, built from
+    `fx.INSTALLED` by `make_plan`'s rules (§ Data flow ``plan``): `replace` a path both hold with other bytes, `add` a
+    path the target alone holds, `remove` a path the lock alone holds, nothing `changed since install`."""
+    old = target_files(tag=locked)
+    new = target_files(tag=target)
+    return {
+        REPLACE: tuple(sorted(path for path in new if path in old and new[path] != old[path])),
+        ADD: tuple(sorted(set(new) - set(old))),
+        REMOVE: tuple(sorted(set(old) - set(new))),
+        CHANGED_SINCE_INSTALL: (),
+    }
+
+
+def project_at(*, engine: Engine, tmp_path: Path, framework: Any, name: str, tag: str) -> Any:
+    """A dual project `name` with the release `tag` installed in process with the `github` group, the install
+    committed."""
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name)
+    installed = engine.run(
+        root=project.root, arguments=install_arguments(tag=tag, source=framework.url, groups=GITHUB_GROUP)
+    )
+    assert installed.status == EXIT_SUCCESS, f"install of {tag} in {name}: {installed.described()}"
+    project.commit_all(message=INSTALL_COMMIT)
+    return project
+
+
+def hold_in_lock(*, project: Any, holds: Sequence[str]) -> None:
+    """`holds` written as the `held_releases` member of `project`'s lock JSON, as a pull request writes a hold (D6),
+    the checksum file untouched, and committed."""
+    document, problem = lock_document(data=(project.root / LOCK_PATH).read_bytes())
+    assert document is not None, problem
+    document[FIELD_HELD_RELEASES] = list(holds)
+    text = json.dumps(obj=document, sort_keys=True, indent=fx.JSON_INDENT) + LINE_FEED
+    fx.write_bytes(path=project.root / LOCK_PATH, data=text.encode(encoding=TEXT_ENCODING))
+    project.commit_all(message=HOLD_COMMIT)
+
+
+def held_releases(*, after: Mapping[str, Optional[bytes]]) -> object:
+    """The `held_releases` member of the lock JSON in the `snapshot` `after`, None where the lock has none; a lock JSON
+    that is not a JSON object fails on an assertion."""
+    document, problem = lock_document(data=after.get(LOCK_PATH))
+    assert document is not None, problem
+    return document.get(FIELD_HELD_RELEASES)
+
+
+@dataclass(frozen=True)
+class RollbackRefusalCase(RefusalCase):
+    """A refusal of AC-3.4: `RefusalCase`'s command line with `--rollback`, judged by `refused_run`."""
+
+    def arguments(self, *, source: str) -> List[str]:
+        return rollback_arguments(arguments=super().arguments(source=source))
+
+
+# --- AC-3.2: plan --rollback names the hold -------------------------------------------------------------------------
+
+
+def test_plan_rollback_names_hold(tmp_path: Path) -> None:
+    """AC-3.2, D5: with the newer release locked, `plan --release <older> --rollback`, in process and through the
+    entry script, prints the plan from the newer release to the older one built from `fx.INSTALLED`, then `hold`, a
+    TAB and the newer tag, and leaves the project's `snapshot` unchanged (#168 AC-4.7)."""
+    forward = unedited_update_plan(locked=fx.OLDER_TAG, target=fx.NEWER_TAG)
+    literal = {category: tuple(sorted(UNEDITED_PLAN[category])) for category in PLAN_CATEGORIES}
+    assert forward == literal, f"the plan built from fx.INSTALLED is not the fixture's literal {literal}: {forward}"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    arguments = rollback_arguments(arguments=plan_arguments(tag=fx.OLDER_TAG, source=framework.url))
+    runs: Dict[str, Tuple[Outcome, List[str]]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = project_at(engine=engine, tmp_path=tmp_path, framework=framework, name="project", tag=fx.NEWER_TAG)
+        before = fx.snapshot(root=project.root)
+        for name, child in (("in process", False), ("entry script", True)):
+            outcome = engine.run(root=project.root, arguments=arguments, child=child)
+            runs[name] = (outcome, changed_paths(before=before, after=fx.snapshot(root=project.root)))
+    expected = [
+        *plan_lines(plan=unedited_update_plan(locked=fx.NEWER_TAG, target=fx.OLDER_TAG)),
+        HOLD_LINE.format(tag=fx.NEWER_TAG),
+    ]
+    details = {name: outcome.described() for name, (outcome, _) in runs.items()}
+    statuses = {name: outcome.status for name, (outcome, _) in runs.items()}
+    assert statuses == dict.fromkeys(runs, EXIT_SUCCESS), f"plan --rollback (AC-3.2): {details}"
+    printed = {name: outcome.lines() for name, (outcome, _) in runs.items()}
+    assert printed == dict.fromkeys(runs, expected), f"plan --rollback does not print {expected}: {details}"
+    changed = {name: paths for name, (_, paths) in runs.items()}
+    assert changed == dict.fromkeys(runs, []), f"plan --rollback changed project paths (#168 AC-4.7): {changed}"
+
+
+# --- AC-3.2: apply --rollback writes the hold -----------------------------------------------------------------------
+
+
+def test_apply_rollback_writes_hold(tmp_path: Path) -> None:
+    """AC-3.2, D5, UB-5: with the newer release locked, `apply --release <older> --rollback`, through the entry script
+    in a clean worktree on a hand-run branch, follows the plan from the newer release to the older one and writes the
+    older release's lock (#168 AC-5.2), whose `held_releases` is the newer tag alone and whose checksum file has one
+    line per framework file and none for the hold."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    arguments = rollback_arguments(arguments=apply_arguments(tag=fx.OLDER_TAG, source=framework.url))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = project_at(engine=engine, tmp_path=tmp_path, framework=framework, name="project", tag=fx.NEWER_TAG)
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        before = fx.snapshot(root=worktree)
+        outcome = engine.run(root=worktree, arguments=arguments, child=True)
+        after = fx.snapshot(root=worktree)
+    target = target_files(tag=fx.OLDER_TAG)
+    plan = unedited_update_plan(locked=fx.NEWER_TAG, target=fx.OLDER_TAG)
+    assert outcome.status == EXIT_SUCCESS, f"apply --rollback (AC-3.2): {outcome.described()}"
+    failures = apply_failures(before=before, after=after, plan=plan, target=target)
+    failures.extend(update_lock_failures(after=after, tag=fx.OLDER_TAG, files=target, left_to_merge=()))
+    assert failures == [], f"apply --rollback departs from the plan or from the lock apply writes (AC-3.2): {failures}"
+    held = held_releases(after=after)
+    assert held == [fx.NEWER_TAG], f"the lock apply --rollback wrote holds {held!r}, not [{fx.NEWER_TAG!r}] (AC-3.2)"
+
+
+# --- AC-3.4: --rollback refuses a tag that is not older -------------------------------------------------------------
+
+
+def test_rollback_option_refuses_a_tag_not_older(tmp_path: Path) -> None:
+    """AC-3.4, UB-4: with the older release locked, `plan --rollback` and `apply --rollback` (the latter in a clean
+    worktree on a hand-run branch) of the lock's own tag and of the newer tag each exit 22 with a reason and leave the
+    `snapshot`, both lock files and every marker of their root as they were; `plan` of both tags without
+    `--rollback` is not refused (#168 AC-4.3)."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        clean = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        rows: Tuple[Tuple[str, Path, str, bool], ...] = (
+            (VERB_PLAN, project.root, fx.OLDER_TAG, False),
+            (VERB_PLAN, project.root, fx.NEWER_TAG, True),
+            (VERB_APPLY, clean, fx.OLDER_TAG, True),
+            (VERB_APPLY, clean, fx.NEWER_TAG, False),
+        )
+        cases = [
+            RollbackRefusalCase(name=f"{verb} {OPTION_ROLLBACK} of {tag}", root=root, verb=verb, tag=tag, child=child)
+            for verb, root, tag, child in rows
+        ]
+        results = {case.name: refused_run(engine=engine, case=case, source=framework.url) for case in cases}
+        unrefused = {
+            tag: engine.run(root=project.root, arguments=plan_arguments(tag=tag, source=framework.url))
+            for tag in (fx.OLDER_TAG, fx.NEWER_TAG)
+        }
+    failures = {name: problems for name, problems in results.items() if problems}
+    assert failures == {}, f"{OPTION_ROLLBACK} of a tag that does not order before the lock's (AC-3.4): {failures}"
+    planned = {tag: outcome.described() for tag, outcome in unrefused.items() if outcome.status != EXIT_SUCCESS}
+    assert planned == {}, f"plan without {OPTION_ROLLBACK} refused a tag not before the lock's (UB-4): {planned}"
+
+
+# --- AC-5.2: apply keeps the holds newer than its release -----------------------------------------------------------
+
+
+def test_apply_keeps_newer_holds_only(tmp_path: Path) -> None:
+    """AC-5.2, D6: over a lock of the older release holding a tag before the newer release, the newer tag itself and a
+    tag after it, its checksum file untouched (so `verify --offline` exits 0), `apply` of the newer release without
+    `--rollback` writes the lock #168 AC-5.2 records, holding the tag after the newer release alone."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        hold_in_lock(project=project, holds=HOLDS_AROUND_NEWER)
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="update", branch=UPDATE_BRANCH)
+        verified = engine.run(root=worktree, arguments=verify_arguments(offline=True))
+        outcome = engine.run(root=worktree, arguments=apply_arguments(tag=fx.NEWER_TAG, source=framework.url))
+        after = fx.snapshot(root=worktree)
+    target = target_files(tag=fx.NEWER_TAG)
+    assert verified.status == EXIT_SUCCESS, f"verify --offline over the holds: {verified.described()}"
+    assert outcome.status == EXIT_SUCCESS, f"apply of {fx.NEWER_TAG} over the holds: {outcome.described()}"
+    failures = update_lock_failures(after=after, tag=fx.NEWER_TAG, files=target, left_to_merge=())
+    assert failures == [], f"the lock apply wrote departs from #168 AC-5.2: {failures}"
+    held = held_releases(after=after)
+    expected = list(HOLDS_AFTER_NEWER)
+    assert held == expected, f"the lock apply of {fx.NEWER_TAG} wrote holds {held!r}, not {expected!r} (AC-5.2)"

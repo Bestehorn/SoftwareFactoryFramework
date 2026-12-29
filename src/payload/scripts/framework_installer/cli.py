@@ -10,6 +10,9 @@ The exit statuses (D10): ``EXIT_SUCCESS`` 0, ``EXIT_ERROR`` 1, ``EXIT_USAGE`` 2 
 20, ``EXIT_NO_LOCK`` 21 (``verify``, ``status``) and ``EXIT_REFUSED`` 22 (``install``, ``plan``, ``apply``), each the
 status of one ``commands.Outcome``.
 
+``plan`` and ``apply`` take ``--rollback`` (``OPTION_ROLLBACK``, a flag; issue #171, design D5): ``--release`` then
+names a release before the lock's, and the lock's release tag is held, named by ``plan`` and written by ``apply``.
+
 Importing this module imports every engine module (``ENGINE_MODULES``), so ``main`` holds them all before a verb's
 first write and ``apply`` can replace the engine's own files (D4). The pattern is ``framework_settings.py``'s
 ``_parser`` and ``main``: one subparser per verb, its ``set_defaults`` naming the verb's ``Command``. Standard library
@@ -93,6 +96,7 @@ OPTION_SOURCE = "--source"
 OPTION_GROUP = "--group"
 OPTION_PLAN_ONLY = "--plan-only"
 OPTION_OFFLINE = "--offline"
+OPTION_ROLLBACK = "--rollback"
 TAG_METAVAR = "TAG"
 SOURCE_METAVAR = "SOURCE"
 GROUP_METAVAR = "NAME"
@@ -102,6 +106,10 @@ HELP_SOURCE = "the framework repository, a URL or a directory; update.source_url
 HELP_GROUP = "a group of project-dependent shared files to install (repeatable), such as github"
 HELP_PLAN_ONLY = "print each path install would write, write or overwrite, and write nothing"
 HELP_OFFLINE = "check the files against the lock only: no git process, no network"
+HELP_ROLLBACK = (
+    "roll back: --release names a release before the lock's, and the lock's release is held (plan names the hold, "
+    "apply writes it into the lock)"
+)
 WRITTEN_LINE = "written: {path}"
 
 
@@ -128,7 +136,8 @@ def _add_release(*, parser: argparse.ArgumentParser) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """The engine's parser: one subparser per verb, `install`, `plan`, `apply`, `verify` and `status`."""
+    """The engine's parser: one subparser per verb, `install`, `plan`, `apply`, `verify` and `status`; `plan` and
+    `apply` take `--rollback` (#171 D5)."""
     parser = argparse.ArgumentParser(prog=PROGRAM, description=DESCRIPTION)
     verbs = parser.add_subparsers(dest=ARGUMENT_VERB, required=True, metavar=VERB_METAVAR)
     install = _add_verb(verbs=verbs, command=InstallCommand)
@@ -138,7 +147,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     install.add_argument(OPTION_PLAN_ONLY, action="store_true", help=HELP_PLAN_ONLY)
     for command in (PlanCommand, ApplyCommand):
-        _add_release(parser=_add_verb(verbs=verbs, command=command))
+        update = _add_verb(verbs=verbs, command=command)
+        _add_release(parser=update)
+        update.add_argument(OPTION_ROLLBACK, action="store_true", help=HELP_ROLLBACK)
     verify = _add_verb(verbs=verbs, command=VerifyCommand)
     verify.add_argument(OPTION_OFFLINE, action="store_true", help=HELP_OFFLINE)
     _add_source(parser=verify)
