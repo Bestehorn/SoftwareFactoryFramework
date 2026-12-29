@@ -41,6 +41,20 @@ issue #28's criterion ids, which #46's repeat; each runs with ``run_product_case
 
 The input files are written under ``tmp_path`` before the run, so the rows that name one are built inside their test.
 
+Issue #187's rows (``issue-187/<criterion>/…``, its design D4) write their member files under ``tmp_path`` the same way:
+
+- AC-2.1, AC-2.3: ``--raw-field-file NAME=PATH`` and ``--field-file NAME=PATH`` on ``issues/update``, alone and among
+  ``-f`` and ``-F`` members, send the body their inline twin sends (each file member given with ``-f`` or ``-F`` and
+  the text of its file), byte for byte: the text with its byte-order mark and one final line end dropped and every
+  ``"``, ``'``, backtick, ``$`` and backslash kept, or that text parsed as JSON; every member in command-line order, a
+  name given twice holding its last value.
+- AC-3.3, AC-3.4: a ``--field-file`` whose text is not JSON is argparse's usage error for ``--field-file``, naming the
+  name and the path as ``json.dumps`` renders them and holding none of the file's content; exit 2 and no request.
+- AC-2.3 (a file member is one of the members ``-f`` and ``-F`` share, so every check judges it): a file member beside
+  ``--input`` is refused with today's text, which ``test_github_api_graphql_only.py`` pins, and a sentence naming
+  ``--raw-field-file`` and ``--field-file``; a file member of ``issues/create`` is refused naming ``create-issue``, as
+  a ``-f`` member is. Each exits 2 with no request.
+
 The fork has no ``call``, so ``CASES`` holds none of these rows and the fork parity test never runs them. No test opens
 a connection.
 
@@ -1390,3 +1404,332 @@ def test_a_raw_markdown_document_is_rendered(
     assert rendering.url == f"{fx.API_ORIGIN}{MARKDOWN_RAW_PATH}", f"the rendering went to {rendering.url}"
     assert rendering.header(name=fx.HEADER_CONTENT_TYPE) == MEDIA_TYPE_TEXT_PLAIN
     assert rendering.body == RAW_MARKDOWN, f"the body sent is not the Markdown bytes: {rendering.body!r}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #187 AC-2.1, AC-2.3, AC-3.3, AC-3.4 — ``--raw-field-file`` and ``--field-file``: body members read from files
+# ---------------------------------------------------------------------------------------------------------------------
+
+ISSUE_187 = "issue-187"
+ISSUE_187_AC_2_3 = "AC-2.3"
+ISSUE_187_AC_3_3 = "AC-3.3"
+OPTION_RAW_FIELD_FILE = "--raw-field-file"
+OPTION_FIELD_FILE = "--field-file"
+#: Each file option and the inline option its member is the twin of (issue #187 design D4): ``-f`` for text, ``-F`` for
+#: JSON.
+INLINE_TWINS: Dict[str, str] = {OPTION_RAW_FIELD_FILE: OPTION_RAW_FIELD_SHORT, OPTION_FIELD_FILE: OPTION_FIELD_SHORT}
+TEXT_ENCODING = "utf-8"
+#: What the text of a file leaves out (issue #187 requirements Glossary): a leading byte-order mark and one final line
+#: end, CR LF or LF.
+BYTE_ORDER_MARK = "\ufeff"
+CR_LF = "\r\n"
+LF = "\n"
+#: A text holding each character a shell can change (issue #187 AC-2.2): ``"``, ``'``, a backtick, ``$`` and a
+#: backslash.
+QUOTE_BEARING_TEXT = 'Keep the "quoted" words, it\'s `$HOME` in C:\\tmp'
+FIELD_STATE_REASON = "state_reason"
+STATE_REASON_REOPENED = "reopened"
+ASSIGNEES_JSON = json.dumps(obj=[ASSIGNEE_LOGIN])
+#: Where a test writes the member files, and the two projects an AC-2.3 row runs in, all under ``tmp_path``.
+MEMBER_FILES = "member-files"
+MEMBER_FILE_STEM = "member"
+MEMBER_FILE_SUFFIX = ".txt"
+TWIN_PROJECT = "inline-twin"
+FILE_PROJECT = "file-members"
+
+
+def file_text(*, text: str, start: str = "", end: str = "") -> bytes:
+    """A member file's bytes: ``start`` (a byte-order mark, or nothing), ``text`` and ``end`` (a line end, or nothing),
+    as UTF-8."""
+    return f"{start}{text}{end}".encode(encoding=TEXT_ENCODING)
+
+
+@dataclass(frozen=True)
+class Member:
+    """One body member of an issue #187 call: ``option NAME=text`` for ``-f`` or ``-F``; for a file option, ``option
+    NAME=<path>`` of a file holding ``content``, whose inline twin is ``NAME=text`` given with the option
+    ``INLINE_TWINS`` names."""
+
+    option: str
+    name: str
+    text: str
+    content: bytes = b""
+
+
+def member_arguments(*, members: Sequence[Member], directory: Path) -> Tuple[str, ...]:
+    """The arguments that give ``members``, in order; each file member's file is written under ``directory`` first and
+    named by its absolute path."""
+    arguments: List[str] = []
+    for index, member in enumerate(members):
+        value = member.text
+        if member.option in INLINE_TWINS:
+            path = directory / f"{MEMBER_FILE_STEM}-{index}{MEMBER_FILE_SUFFIX}"
+            path.write_bytes(data=member.content)
+            value = str(path)
+        arguments.extend((member.option, f"{member.name}={value}"))
+    return tuple(arguments)
+
+
+def twin_arguments(*, members: Sequence[Member]) -> Tuple[str, ...]:
+    """The inline twin's arguments for ``members``, in order: each ``NAME=text``, a file option replaced by its inline
+    twin."""
+    return tuple(
+        argument
+        for member in members
+        for argument in (INLINE_TWINS.get(member.option, member.option), f"{member.name}={member.text}")
+    )
+
+
+@dataclass(frozen=True)
+class FileMemberCall:
+    """An issue #187 AC-2.3 row: ``call issues/update --path issue_number=5`` and ``members``, and the JSON body both it
+    and its inline twin send, its members in the order they are sent."""
+
+    slug: str
+    members: Tuple[Member, ...]
+    body: Dict[str, Any]
+
+
+def file_member_call_name(file_call: FileMemberCall) -> str:
+    """The test id of an issue #187 AC-2.3 row."""
+    return file_call.slug
+
+
+TITLE_FROM_A_FILE = Member(
+    option=OPTION_RAW_FIELD_FILE,
+    name=FIELD_TITLE,
+    text=QUOTE_BEARING_TEXT,
+    content=file_text(text=QUOTE_BEARING_TEXT, start=BYTE_ORDER_MARK, end=CR_LF),
+)
+ASSIGNEES_FROM_A_FILE = Member(
+    option=OPTION_FIELD_FILE,
+    name=fx.FIELD_ASSIGNEES,
+    text=ASSIGNEES_JSON,
+    content=file_text(text=ASSIGNEES_JSON, start=BYTE_ORDER_MARK, end=LF),
+)
+TITLE_AS_A_JSON_STRING_FROM_A_FILE = Member(
+    option=OPTION_FIELD_FILE,
+    name=FIELD_TITLE,
+    text=json.dumps(obj=QUOTE_BEARING_TEXT),
+    content=file_text(text=json.dumps(obj=QUOTE_BEARING_TEXT), end=LF),
+)
+STATE_REASON_FROM_A_FILE = Member(
+    option=OPTION_RAW_FIELD_FILE,
+    name=FIELD_STATE_REASON,
+    text=STATE_REASON_REOPENED,
+    content=file_text(text=STATE_REASON_REOPENED, end=LF),
+)
+INLINE_TITLE = Member(option=OPTION_RAW_FIELD_SHORT, name=FIELD_TITLE, text=UPDATED_TITLE)
+
+FILE_MEMBER_CALLS: Tuple[FileMemberCall, ...] = (
+    FileMemberCall(
+        slug="raw-field-file-text-holding-quotes",
+        members=(TITLE_FROM_A_FILE,),
+        body={FIELD_TITLE: QUOTE_BEARING_TEXT},
+    ),
+    FileMemberCall(
+        slug="field-file-json-array",
+        members=(ASSIGNEES_FROM_A_FILE,),
+        body={fx.FIELD_ASSIGNEES: [ASSIGNEE_LOGIN]},
+    ),
+    FileMemberCall(
+        slug="field-file-json-string-holding-quotes",
+        members=(TITLE_AS_A_JSON_STRING_FROM_A_FILE,),
+        body={FIELD_TITLE: QUOTE_BEARING_TEXT},
+    ),
+    FileMemberCall(
+        slug="file-members-among-inline-members-in-command-line-order",
+        members=(
+            Member(option=OPTION_RAW_FIELD_SHORT, name=fx.FIELD_STATE, text=fx.STATE_OPEN),
+            ASSIGNEES_FROM_A_FILE,
+            Member(option=OPTION_FIELD_SHORT, name=FIELD_TITLE, text=json.dumps(obj=UPDATED_TITLE)),
+            STATE_REASON_FROM_A_FILE,
+        ),
+        body={
+            fx.FIELD_STATE: fx.STATE_OPEN,
+            fx.FIELD_ASSIGNEES: [ASSIGNEE_LOGIN],
+            FIELD_TITLE: UPDATED_TITLE,
+            FIELD_STATE_REASON: STATE_REASON_REOPENED,
+        },
+    ),
+    FileMemberCall(
+        slug="a-file-member-after-an-inline-one-holds-the-last-value",
+        members=(INLINE_TITLE, TITLE_FROM_A_FILE),
+        body={FIELD_TITLE: QUOTE_BEARING_TEXT},
+    ),
+    FileMemberCall(
+        slug="an-inline-member-after-a-file-one-holds-the-last-value",
+        members=(TITLE_FROM_A_FILE, INLINE_TITLE),
+        body={FIELD_TITLE: UPDATED_TITLE},
+    ),
+)
+
+
+def _issue_5_update(*, name: str, members: Tuple[str, ...], body: Dict[str, Any]) -> Any:
+    """``call issues/update --path issue_number=5`` and ``members``: one ``PATCH`` of issue 5 whose body is ``body``,
+    answered with the updated issue, which prints."""
+    return fx.GoldenCase(
+        name=name,
+        argv=(CALL, OP_ISSUES_UPDATE, OPTION_PATH, "issue_number=5", *members),
+        stdout=fx.printed_json(value=UPDATED_ISSUE_5),
+        exit_code=fx.EXIT_OK,
+        routes=(
+            fx.StaticRouteSpec(method=fx.METHOD_PATCH, url=fx.ISSUE_5_PATH, replies=(fx.Reply(body=UPDATED_ISSUE_5),)),
+        ),
+        writes=(fx.NonGetRequest(method=fx.METHOD_PATCH, path=fx.ISSUE_5_PATH, body=body),),
+    )
+
+
+@pytest.mark.parametrize(argnames="file_call", argvalues=FILE_MEMBER_CALLS, ids=file_member_call_name)
+def test_a_file_member_is_sent_as_its_inline_twin(
+    file_call: FileMemberCall, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-2.1, AC-2.3 (design D4): ``call issues/update --path issue_number=5`` with ``--raw-field-file`` and
+    ``--field-file`` members, alone or among ``-f`` and ``-F`` ones, exits 0 and sends one ``PATCH`` whose body is the
+    one its inline twin sends, byte for byte: a ``--raw-field-file`` member holds the text of its file as a string (a
+    byte-order mark and one final CR LF or LF dropped, every ``"``, ``'``, backtick, ``$`` and backslash kept), a
+    ``--field-file`` member that text parsed as JSON; the members keep their command-line order, and a name given twice
+    holds its last value whichever option gave it."""
+    directory = tmp_path / MEMBER_FILES
+    directory.mkdir()
+    name = f"{ISSUE_187}/{ISSUE_187_AC_2_3}/exit-0/{file_call.slug}"
+    twin = _issue_5_update(
+        name=f"{name}/inline-twin", members=twin_arguments(members=file_call.members), body=file_call.body
+    )
+    given = _issue_5_update(
+        name=name, members=member_arguments(members=file_call.members, directory=directory), body=file_call.body
+    )
+
+    twin_requests = fx.run_product_case(case=twin, root=tmp_path / TWIN_PROJECT, monkeypatch=monkeypatch, capsys=capsys)
+    requests = fx.run_product_case(case=given, root=tmp_path / FILE_PROJECT, monkeypatch=monkeypatch, capsys=capsys)
+
+    assert [request.body for request in requests] == [request.body for request in twin_requests], (
+        f"{name}: the body sent differs from the inline twin's"
+    )
+    assert [list(request.json()) for request in requests] == [list(file_call.body)], (
+        f"{name}: the members are not sent in command-line order"
+    )
+
+
+#: A text no refusal may hold: it is written into the file only (issue #187 AC-3.4).
+CONTENT_SENTINEL = "field-file-content-sentinel"
+#: ``--field-file`` texts ``json.loads`` refuses, each with its slug: words, and a ``NaN``, which ``call.py`` refuses.
+NOT_JSON_FIELD_FILES: Tuple[Tuple[str, bytes], ...] = (
+    ("text-that-is-not-json", file_text(text=f"{CONTENT_SENTINEL} is not JSON", end=LF)),
+    ("a-json-constant", file_text(text=f'[NaN, "{CONTENT_SENTINEL}"]', end=LF)),
+)
+NOT_JSON_FILE = "not-json.txt"
+
+
+@pytest.mark.parametrize(
+    argnames=("slug", "content"),
+    argvalues=NOT_JSON_FIELD_FILES,
+    ids=[slug for slug, _ in NOT_JSON_FIELD_FILES],
+)
+def test_a_field_file_that_is_not_json_is_refused_without_its_content(
+    slug: str,
+    content: bytes,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Issue #187 AC-3.3, AC-3.4 (design D4 ``json_file_member``): ``call issues/update --path issue_number=5
+    --field-file title=<file>``, the file's text not JSON (``NaN`` included), exits 2 with nothing on standard output
+    and no request; standard error is argparse's usage message, whose ``argument --field-file:`` error names ``title``
+    and the path, each as ``json.dumps`` renders it, and standard error holds no part of the file's content."""
+    path = tmp_path / NOT_JSON_FILE
+    path.write_bytes(data=content)
+    case = fx.GoldenCase(
+        name=f"{ISSUE_187}/{ISSUE_187_AC_3_3}/exit-2/{slug}",
+        argv=(CALL, OP_ISSUES_UPDATE, OPTION_PATH, "issue_number=5", OPTION_FIELD_FILE, f"{FIELD_TITLE}={path}"),
+        stdout="",
+        exit_code=fx.EXIT_REFUSED,
+    )
+    stderr = run_reading_stderr(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+
+    lines = stderr.splitlines()
+    assert any(line.startswith(USAGE_PREFIX) for line in lines), (
+        f"{case.name}: standard error holds no usage: {stderr!r}"
+    )
+    named_option = argument_named(option=OPTION_FIELD_FILE)
+    messages = [line.split(named_option, 1)[1] for line in lines if named_option in line]
+    assert messages, f"{case.name}: no usage error names the option {OPTION_FIELD_FILE}: {stderr!r}"
+    named_texts = (json.dumps(obj=FIELD_TITLE), json.dumps(obj=str(path)))
+    assert any(all(text in message for text in named_texts) for message in messages), (
+        f"{case.name}: no usage error names both the name and the path {list(named_texts)}: {messages}"
+    )
+    assert CONTENT_SENTINEL not in stderr, f"{case.name}: standard error holds the file's content: {stderr!r}"
+
+
+#: A file member's slug, its option and the bytes of its file: text for ``--raw-field-file``, JSON for ``--field-file``.
+FILE_MEMBER_OPTIONS: Tuple[Tuple[str, str, bytes], ...] = (
+    ("raw-field-file", OPTION_RAW_FIELD_FILE, file_text(text=UPDATED_TITLE)),
+    ("field-file", OPTION_FIELD_FILE, file_text(text=json.dumps(obj=UPDATED_TITLE))),
+)
+FILE_MEMBER_OPTION_SLUGS = [slug for slug, _, _ in FILE_MEMBER_OPTIONS]
+MEMBER_FILE = "member.txt"
+FIELD_TEXT = "text"
+#: Issue #187 design D4: ``refuse_both_bodies`` keeps today's text, which ``test_github_api_graphql_only.py`` pins, and
+#: adds a sentence naming both file options; the one record matches every pattern.
+BOTH_BODIES_REFUSED = f"{OPTION_INPUT} together with {NAMED_RAW_FIELD} or {NAMED_FIELD}"
+BOTH_BODIES_AND_THE_FILE_OPTIONS_NAMED = (
+    re.escape(BOTH_BODIES_REFUSED),
+    re.escape(OPTION_RAW_FIELD_FILE),
+    re.escape(OPTION_FIELD_FILE),
+)
+
+
+@pytest.mark.parametrize(
+    argnames=("slug", "option", "content"), argvalues=FILE_MEMBER_OPTIONS, ids=FILE_MEMBER_OPTION_SLUGS
+)
+def test_a_raw_body_with_a_file_member_is_refused(
+    slug: str,
+    option: str,
+    content: bytes,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #187 AC-2.3, design D4 (issue #46 AC-1.3 kept): ``--raw-field-file text=<file>`` or ``--field-file
+    text=<file>`` beside ``--input`` of a file on ``markdown/render-raw`` exits 2 with nothing on standard output and no
+    request, and one log record holds today's ``--input together with -f/--raw-field or -F/--field`` and names
+    ``--raw-field-file`` and ``--field-file``."""
+    member_file = tmp_path / MEMBER_FILE
+    member_file.write_bytes(data=content)
+    markdown = tmp_path / MARKDOWN_INPUT_FILE
+    markdown.write_bytes(data=MARKDOWN_INPUT)
+    case = fx.GoldenCase(
+        name=f"{ISSUE_187}/{ISSUE_187_AC_2_3}/exit-2/{slug}-beside-input",
+        argv=(CALL, OP_MARKDOWN_RENDER_RAW, option, f"{FIELD_TEXT}={member_file}", OPTION_INPUT, str(markdown)),
+        stdout="",
+        exit_code=fx.EXIT_REFUSED,
+        log=fx.LogExpectation(refusal=BOTH_BODIES_AND_THE_FILE_OPTIONS_NAMED, withheld=()),
+    )
+    _judge_logged(case=case, tmp_path=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
+
+
+@pytest.mark.parametrize(
+    argnames=("slug", "option", "content"), argvalues=FILE_MEMBER_OPTIONS, ids=FILE_MEMBER_OPTION_SLUGS
+)
+def test_a_gated_operation_with_a_file_member_names_its_subcommand(
+    slug: str,
+    option: str,
+    content: bytes,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #187 AC-2.3, design D4 (issue #28 AC-1.1 kept): ``call issues/create`` with its ``title`` given by
+    ``--raw-field-file`` or ``--field-file`` is refused as ``-f title=T`` is: exit 2, no request, and one log record
+    naming the ID, ``create-issue`` and that it sends the record."""
+    member_file = tmp_path / MEMBER_FILE
+    member_file.write_bytes(data=content)
+    case = _refusal(
+        criterion=f"{ISSUE_187}/{ISSUE_187_AC_2_3}",
+        slug=f"{OP_ISSUES_CREATE}/{slug}",
+        argv=(CALL, OP_ISSUES_CREATE, option, f"{FIELD_TITLE}={member_file}"),
+        patterns=(named(name=OP_ISSUES_CREATE), re.escape(SUBCOMMAND_CREATE_ISSUE), re.escape(SENDS_IT)),
+    )
+    _judge_logged(case=case, tmp_path=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)

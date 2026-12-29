@@ -21,7 +21,15 @@ What is pinned, each case through the product's ``main(argv=["call", ...])`` aga
   format the page does not list, and a header the record does not declare, given with ``--header`` or ``-f``, are
   refused with exit 2 and no request; a ``--header`` name is matched ignoring case and kept under its declared
   spelling; the S3 import is refused as a gated ID no subcommand sends; and ``commands/call.py``'s docstring names
-  each form (AC-9.1).
+  each form (AC-9.1);
+- issue #187's file attributes (its design.md D4), each file written under the ``project`` fixture by its test:
+  ``--raw-field-file NAME=PATH`` and ``--field-file NAME=PATH`` on ``plan#update-an-issue``, alone and among ``-f``
+  and ``-F`` values, send the body their inline twin sends, byte for byte: the text of the file (a byte-order mark and
+  one final line end dropped, every ``"``, ``'``, backtick, ``$`` and backslash kept) or that text parsed as JSON,
+  every attribute in command-line order, a name given twice holding its last value (AC-2.1, AC-2.3); a
+  ``--field-file`` whose text is not JSON is argparse's usage error naming the name and the path and none of the
+  file's content (AC-3.3, AC-3.4); a file attribute beside ``--input`` is refused with today's text and a sentence
+  naming both file options, and one of a gated ID is refused as a ``-f`` value is (AC-2.3).
 
 A refusal is judged by its ``logging`` record (``caplog``) and argparse's by standard error (``capsys``), each with no
 request recorded; output that is not JSON is read as bytes (``capsysbinary``). A synthetic record (design.md "Testing
@@ -2635,4 +2643,287 @@ def test_the_call_docstring_names_the_request_forms() -> None:
     assert any(line.count(PATH_ID_GIVEN) >= 2 for line in usage.splitlines()), (
         f"no line of the docstring of commands/call.py holds {PATH_ID_GIVEN!r} twice: the two values of a path "
         "holding id twice (issue #63 AC-9.1, design.md D2)"
+    )
+
+
+# --- Issue #187 AC-2.1, AC-2.3, AC-3.3, AC-3.4: attributes read from files -------------------------------------------
+
+OPTION_RAW_FIELD_FILE = "--raw-field-file"
+OPTION_FIELD_FILE = "--field-file"
+# Each file option and the inline option its value is the twin of (issue #187 design.md D4): `-f` for text, `-F` for
+# JSON.
+INLINE_TWINS: Mapping[str, str] = {OPTION_RAW_FIELD_FILE: OPTION_RAW_FIELD, OPTION_FIELD_FILE: OPTION_FIELD}
+# What the text of a file leaves out (issue #187 requirements.md Glossary): a leading byte-order mark and one final
+# line end, CR LF or LF.
+BYTE_ORDER_MARK = "\ufeff"
+CR_LF_TEXT = "\r\n"
+# A text holding each character a shell can change (issue #187 AC-2.2): `"`, `'`, a backtick, `$` and a backslash.
+QUOTE_BEARING_TEXT = 'Keep the "quoted" words, it\'s `$HOME` in C:\\tmp'
+FIELD_DESCRIPTION = "description"
+FIELD_STATE_EVENT = "state_event"
+FIELD_CONFIDENTIAL = "confidential"
+FIELD_STATUS = "status"
+STATE_EVENT_CLOSE = "close"
+STATUS_HIDDEN = "hidden"
+UPDATED_TITLE = "T"
+ASSIGNEE_IDS: List[int] = [1, 2]
+ASSIGNEE_IDS_JSON = json.dumps(obj=ASSIGNEE_IDS)
+SUBCOMMAND_ISSUE_CREATE = "issue create"
+# Where a test writes its attribute files, under the `project` fixture.
+MEMBER_FILES = "member-files"
+MEMBER_FILE_STEM = "member"
+MEMBER_FILE_SUFFIX = ".txt"
+MEMBER_FILE = "member.txt"
+
+
+def file_text(*, text: str, start: str = "", end: str = "") -> bytes:
+    """An attribute file's bytes: ``start`` (a byte-order mark, or nothing), ``text`` and ``end`` (a line end, or
+    nothing), as UTF-8."""
+    return f"{start}{text}{end}".encode(encoding=TEXT_ENCODING)
+
+
+class Member(NamedTuple):
+    """One attribute of an issue #187 call: ``option NAME=text`` for ``-f`` or ``-F``; for a file option, ``option
+    NAME=<path>`` of a file holding ``content``, whose inline twin is ``NAME=text`` given with the option
+    ``INLINE_TWINS`` names."""
+
+    option: str
+    name: str
+    text: str
+    content: bytes = b""
+
+
+def member_arguments(*, members: Sequence[Member], directory: Path) -> Tuple[str, ...]:
+    """The arguments that give ``members``, in order; each file attribute's file is written under ``directory`` first
+    and named by its absolute path."""
+    arguments: List[str] = []
+    for index, member in enumerate(members):
+        value = member.text
+        if member.option in INLINE_TWINS:
+            path = directory / f"{MEMBER_FILE_STEM}-{index}{MEMBER_FILE_SUFFIX}"
+            path.write_bytes(data=member.content)
+            value = str(path)
+        arguments.extend((member.option, f"{member.name}={value}"))
+    return tuple(arguments)
+
+
+def twin_arguments(*, members: Sequence[Member]) -> Tuple[str, ...]:
+    """The inline twin's arguments for ``members``, in order: each ``NAME=text``, a file option replaced by its inline
+    twin."""
+    return tuple(
+        argument
+        for member in members
+        for argument in (INLINE_TWINS.get(member.option, member.option), f"{member.name}={member.text}")
+    )
+
+
+class FileMemberCase(NamedTuple):
+    """An issue #187 AC-2.3 call of ``plan#update-an-issue --path issue_iid=5`` with ``members``, and the JSON body both
+    it and its inline twin send, its attributes in the order they are sent."""
+
+    members: Tuple[Member, ...]
+    body: Dict[str, Any]
+
+
+def file_member_cases() -> List[Any]:
+    """Issue #187 design.md "Correctness Properties" AC-2.1, AC-2.3: each file option alone, a JSON string holding
+    quotes, file attributes among inline ones, and a name given twice by a file and an inline option in either order."""
+    title = Member(
+        option=OPTION_RAW_FIELD_FILE,
+        name=FIELD_TITLE,
+        text=QUOTE_BEARING_TEXT,
+        content=file_text(text=QUOTE_BEARING_TEXT, start=BYTE_ORDER_MARK, end=CR_LF_TEXT),
+    )
+    assignees = Member(
+        option=OPTION_FIELD_FILE,
+        name=FIELD_ASSIGNEE_IDS,
+        text=ASSIGNEE_IDS_JSON,
+        content=file_text(text=ASSIGNEE_IDS_JSON, start=BYTE_ORDER_MARK, end=LINE_END),
+    )
+    description_as_json = Member(
+        option=OPTION_FIELD_FILE,
+        name=FIELD_DESCRIPTION,
+        text=json.dumps(obj=QUOTE_BEARING_TEXT),
+        content=file_text(text=json.dumps(obj=QUOTE_BEARING_TEXT), end=LINE_END),
+    )
+    description_as_text = Member(
+        option=OPTION_RAW_FIELD_FILE,
+        name=FIELD_DESCRIPTION,
+        text=QUOTE_BEARING_TEXT,
+        content=file_text(text=QUOTE_BEARING_TEXT, end=LINE_END),
+    )
+    inline_title = Member(option=OPTION_RAW_FIELD, name=FIELD_TITLE, text=UPDATED_TITLE)
+    among = FileMemberCase(
+        members=(
+            Member(option=OPTION_RAW_FIELD, name=FIELD_STATE_EVENT, text=STATE_EVENT_CLOSE),
+            assignees,
+            Member(option=OPTION_FIELD, name=FIELD_CONFIDENTIAL, text=json.dumps(obj=True)),
+            description_as_text,
+        ),
+        body={
+            FIELD_STATE_EVENT: STATE_EVENT_CLOSE,
+            FIELD_ASSIGNEE_IDS: ASSIGNEE_IDS,
+            FIELD_CONFIDENTIAL: True,
+            FIELD_DESCRIPTION: QUOTE_BEARING_TEXT,
+        },
+    )
+    return [
+        pytest.param(
+            FileMemberCase(members=(title,), body={FIELD_TITLE: QUOTE_BEARING_TEXT}),
+            id="raw-field-file-text-holding-quotes",
+        ),
+        pytest.param(
+            FileMemberCase(members=(assignees,), body={FIELD_ASSIGNEE_IDS: ASSIGNEE_IDS}), id="field-file-json-array"
+        ),
+        pytest.param(
+            FileMemberCase(members=(description_as_json,), body={FIELD_DESCRIPTION: QUOTE_BEARING_TEXT}),
+            id="field-file-json-string-holding-quotes",
+        ),
+        pytest.param(among, id="file-members-among-inline-members-in-command-line-order"),
+        pytest.param(
+            FileMemberCase(members=(inline_title, title), body={FIELD_TITLE: QUOTE_BEARING_TEXT}),
+            id="a-file-member-after-an-inline-one-holds-the-last-value",
+        ),
+        pytest.param(
+            FileMemberCase(members=(title, inline_title), body={FIELD_TITLE: UPDATED_TITLE}),
+            id="an-inline-member-after-a-file-one-holds-the-last-value",
+        ),
+    ]
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=file_member_cases())
+def test_a_file_member_is_sent_as_its_inline_twin(
+    case: FileMemberCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-2.1, AC-2.3 (design.md D4): ``call plan#update-an-issue --path issue_iid=5`` with
+    ``--raw-field-file`` and ``--field-file`` attributes, alone or among ``-f`` and ``-F`` ones, exits 0 and sends one
+    ``PUT`` whose body is the one its inline twin sends, byte for byte: a ``--raw-field-file`` attribute holds the text
+    of its file as a string (a byte-order mark and one final CR LF or LF dropped, every ``"``, ``'``, backtick, ``$``
+    and backslash kept), a ``--field-file`` attribute that text parsed as JSON; the attributes keep their command-line
+    order, and a name given twice holds its last value whichever option gave it."""
+    directory = project / MEMBER_FILES
+    directory.mkdir()
+    answer_anything(fake=fake_gitlab)
+    answer_anything(fake=fake_gitlab)
+    twin = (OP_UPDATE_ISSUE, *ISSUE_PATH, *twin_arguments(members=case.members))
+    given = (OP_UPDATE_ISSUE, *ISSUE_PATH, *member_arguments(members=case.members, directory=directory))
+
+    twin_code = run_call(root=project, argv=twin)
+    twin_captured = capsys.readouterr()
+    assert twin_code == EXIT_OK, f"the inline twin {list(twin)} exits {twin_code}; stderr:\n{twin_captured.err}"
+    code = run_call(root=project, argv=given)
+    captured = capsys.readouterr()
+
+    assert code == EXIT_OK, f"call {list(given)} exits {EXIT_OK}, got {code}; stderr:\n{captured.err}"
+    assert sent(fake=fake_gitlab) == [(METHOD_PUT, ISSUE_URL), (METHOD_PUT, ISSUE_URL)], "one PUT of the issue each"
+    twin_request, request = fake_gitlab.requests
+    assert request.body == twin_request.body, (
+        f"the body sent differs from the inline twin's: {request.body!r} against {twin_request.body!r}"
+    )
+    assert list(request.json().items()) == list(case.body.items()), (
+        f"the attributes, in command-line order, a name given twice holding its last value: {request.json()!r}"
+    )
+
+
+# A text no refusal may hold: it is written into the file only (issue #187 AC-3.4).
+CONTENT_SENTINEL = "field-file-content-sentinel"
+NOT_JSON_FILE = "not-json.txt"
+
+
+@pytest.mark.parametrize(
+    argnames="content",
+    argvalues=[
+        pytest.param(file_text(text=f"{CONTENT_SENTINEL} is not JSON", end=LINE_END), id="text-that-is-not-json"),
+        pytest.param(file_text(text=f'[NaN, "{CONTENT_SENTINEL}"]', end=LINE_END), id="a-json-constant"),
+    ],
+)
+def test_a_field_file_that_is_not_json_is_refused_without_its_content(
+    content: bytes, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-3.3, AC-3.4 (design.md D4 ``json_file_member``): ``call plan#update-an-issue --path issue_iid=5
+    --field-file title=<file>``, the file's text not JSON (``NaN`` included), exits 2 before any request with nothing
+    on standard output; standard error is argparse's usage message, whose ``argument --field-file:`` error names
+    ``title`` and the path, each as ``json.dumps`` renders it, and standard error holds no part of the file's
+    content."""
+    path = project / NOT_JSON_FILE
+    path.write_bytes(data=content)
+    answer_anything(fake=fake_gitlab)
+    code = run_call(root=project, argv=(OP_UPDATE_ISSUE, *ISSUE_PATH, OPTION_FIELD_FILE, f"{FIELD_TITLE}={path}"))
+    captured = capsys.readouterr()
+    assert code == EXIT_USAGE, f"a field file that is not JSON exits {EXIT_USAGE}, got {code}; stderr:\n{captured.err}"
+    assert sent(fake=fake_gitlab) == [], "argparse refuses the file before the config is read: no request"
+    assert captured.out == "", f"a usage error prints nothing on standard output:\n{captured.out}"
+    lines = captured.err.splitlines()
+    assert any(line.startswith(USAGE_PREFIX) for line in lines), f"standard error holds no usage:\n{captured.err}"
+    named_option = argument_named(option=OPTION_FIELD_FILE)
+    messages = [line.split(sep=named_option, maxsplit=1)[1] for line in lines if named_option in line]
+    assert messages, f"no usage error names the option {OPTION_FIELD_FILE} (AC-3.3); stderr:\n{captured.err}"
+    named_texts = (json.dumps(obj=FIELD_TITLE), json.dumps(obj=str(path)))
+    assert any(all(text in message for text in named_texts) for message in messages), (
+        f"the usage error names the name and the path as json.dumps renders them, {list(named_texts)}: {messages}"
+    )
+    assert CONTENT_SENTINEL not in captured.err, f"standard error holds the file's content (AC-3.4):\n{captured.err}"
+
+
+# Each file option with the bytes of its file, its value for `status` or `title`: text, and a JSON string.
+FILE_MEMBER_OPTIONS = (
+    pytest.param(OPTION_RAW_FIELD_FILE, file_text(text=STATUS_HIDDEN), id="raw-field-file"),
+    pytest.param(OPTION_FIELD_FILE, file_text(text=json.dumps(obj=STATUS_HIDDEN)), id="field-file"),
+)
+
+
+@pytest.mark.parametrize(argnames=("option", "content"), argvalues=FILE_MEMBER_OPTIONS)
+def test_a_raw_body_beside_a_file_member_is_refused(
+    option: str,
+    content: bytes,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #187 AC-2.3, design.md D4 (issue #40 AC-3.2 kept): ``--raw-field-file status=<file>`` or ``--field-file
+    status=<file>`` beside ``--input`` on a raw-body record exits 2 with no request, and one log record holds today's
+    ``--input together with -f/--raw-field or -F/--field`` and names ``--raw-field-file`` and ``--field-file``."""
+    member_file = project / MEMBER_FILE
+    member_file.write_bytes(data=content)
+    answer_anything(fake=fake_gitlab)
+    code = run_call(
+        root=project,
+        argv=(
+            OP_UPLOAD_PACKAGE_FILE,
+            *PACKAGE_FILE_PATH,
+            option,
+            f"{FIELD_STATUS}={member_file}",
+            OPTION_INPUT,
+            UPLOAD_MARK,
+        ),
+    )
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+    expected = (BOTH_BODIES_REFUSED, OPTION_RAW_FIELD_FILE, OPTION_FIELD_FILE)
+    assert any(all(text in message for text in expected) for message in messages), (
+        f"one log record holds {list(expected)}: today's refusal of both bodies and a sentence naming both file "
+        f"options (issue #187 design.md D4); logged: {messages!r}"
+    )
+
+
+@pytest.mark.parametrize(argnames=("option", "content"), argvalues=FILE_MEMBER_OPTIONS)
+def test_a_gated_operation_with_a_file_member_names_its_subcommand(
+    option: str,
+    content: bytes,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #187 AC-2.3, design.md D4 (issue #41 AC-1.1 kept): ``call plan#create-an-issue`` with its ``title`` given
+    by ``--raw-field-file`` or ``--field-file`` is refused as ``-f title=T`` is: exit 2, no request, and the first log
+    record names the ID and ``issue create``."""
+    member_file = project / MEMBER_FILE
+    member_file.write_bytes(data=content)
+    answer_anything(fake=fake_gitlab)
+    code = run_call(root=project, argv=(OP_CREATE_ISSUE, option, f"{FIELD_TITLE}={member_file}"))
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+    assert OP_CREATE_ISSUE in messages[0] and SUBCOMMAND_ISSUE_CREATE in messages[0], (
+        f"the first log record names the gated ID {OP_CREATE_ISSUE!r} and the subcommand to use, "
+        f"{SUBCOMMAND_ISSUE_CREATE!r}; logged: {messages!r}"
     )

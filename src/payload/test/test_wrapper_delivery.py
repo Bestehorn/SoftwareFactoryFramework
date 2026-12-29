@@ -13,6 +13,11 @@ old file naming the other host beside it that the project file overrides. An uns
 refuses the verb with the wrapper's configuration-error exit (GitHub 2, GitLab 1): logged, never raised, and the
 steward is not run.
 
+The ``dequeue-pr`` rows (issue #187 design D5) run each wrapper's ``main(argv=...)`` in a project holding the token file
+and the settings it reads before the hand-off: ``dequeue-pr 77 --reason-file <path>`` reaches the steward as
+``dequeue 77 --reason-file <path>``, the steward reading the file, so the reason's text never crosses a shell; a GitHub
+``dequeue-pr`` given neither ``--reason`` nor ``--reason-file`` is a usage error, and GitLab hands any argv unchanged.
+
 Run: ``python scripts/run_tests.py test/test_wrapper_delivery.py`` (no network; the steward is not executed).
 """
 
@@ -24,7 +29,7 @@ import logging
 import subprocess
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import pytest
 
@@ -56,6 +61,28 @@ KWARG_INPUT = "input"
 KWARG_ENV = "env"
 STEWARD_SCRIPT_SUFFIX = "scripts/merge_steward.py"
 STEWARD_STDIN_OPTION = "--token-stdin"
+
+# The `dequeue-pr` rows (issue #187 design D5, AC-2.1, AC-2.5): the verb, the steward's verb, the reason options, and a
+# reason file whose text holds `"`, `'`, a backtick and `$`, which no shell may reach.
+DEQUEUE_VERB = "dequeue-pr"
+STEWARD_DEQUEUE = "dequeue"
+PR_NUMBER = "77"
+REASON_OPTION = "--reason"
+REASON_FILE_OPTION = "--reason-file"
+REASON_FILE = Path("dequeue-reason.txt")
+REASON_TEXT = 'superseded by "#78": it\'s `done`, $HOME kept'
+USAGE_EXIT = 2  # argparse's usage-error exit
+# What `main` reads before it hands a delivery verb to the steward. Every name is an `sff-test-*` one, which the
+# test-marker guard of either wrapper serves.
+TOKEN_FILES = {HOST_GITHUB: Path("credentials") / "github-pat.txt", HOST_GITLAB: Path("credentials") / "gitlab-pat.txt"}
+GIT_CONFIG_FILE = Path(".git") / "config"
+GITHUB_ORIGIN = "https://github.com/example/sff-test-delivery.git"
+GIT_CONFIG_TEXT = f'[remote "origin"]\n\turl = {GITHUB_ORIGIN}\n'
+NAMESPACE_GITLAB = "gitlab"
+FIELD_HOSTNAME = "hostname"
+FIELD_PROJECT_ID = "project_id"
+GITLAB_HOSTNAME = "gitlab.example.invalid"
+GITLAB_PROJECT_ID = "example/sff-test-delivery"
 
 #: The delivery verbs, their arguments and the steward verb each one runs.
 DELIVERY_VERB_CASES = [
@@ -283,3 +310,79 @@ def test_a_settings_error_refuses_the_delivery_verb_cleanly(
     assert missing == [], f"the log does not name {missing}: {logged!r}"
     tracebacks = [record.getMessage() for record in caplog.records if record.exc_info is not None]
     assert tracebacks == [], f"records logged with a traceback: {tracebacks}"
+
+
+def run_main(*, wrapper: ModuleType, argv: Sequence[str]) -> Any:
+    """``wrapper.main(argv=argv)``'s exit code: its return value, or the code of the ``SystemExit`` an argparse usage
+    error raises."""
+    try:
+        return wrapper.main(argv=list(argv))
+    except SystemExit as exit_request:
+        return exit_request.code
+
+
+def enter_wrapper_project(*, root: Path, host: str) -> None:
+    """What the wrapper of ``host`` reads in ``main`` before it hands a delivery verb to the steward, written under
+    ``root``: its token file, and ``config/framework.json`` naming ``host`` as ``delivery.host``; for GitHub a
+    ``.git/config`` whose ``origin`` names a GitHub repository, for GitLab the ``gitlab.hostname`` and
+    ``gitlab.project_id`` settings."""
+    settings: Dict[str, Any] = {NAMESPACE_DELIVERY: {FIELD_MERGE: MERGE_STEWARD, FIELD_HOST: host}}
+    if host == HOST_GITHUB:
+        write_text(root=root, relative=GIT_CONFIG_FILE, text=GIT_CONFIG_TEXT)
+    else:
+        settings[NAMESPACE_GITLAB] = {FIELD_HOSTNAME: GITLAB_HOSTNAME, FIELD_PROJECT_ID: GITLAB_PROJECT_ID}
+    write_text(root=root, relative=FRAMEWORK_FILE, text=json.dumps(settings))
+    write_text(root=root, relative=TOKEN_FILES[host], text=TOKEN)
+
+
+@pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
+def test_dequeue_pr_hands_the_steward_its_reason_file(
+    path: Path, project: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.1: ``dequeue-pr 77 --reason-file <path>`` through ``main`` hands the steward ``dequeue 77 --reason-file
+    <path>``, the path as given and the file's text nowhere in argv, and returns the steward's exit code. GitHub parses
+    it in ``dequeue-pr``'s group of ``--reason`` and ``--reason-file``; GitLab hands its argv after the verb unchanged,
+    as it hands every delivery verb's."""
+    wrapper = load(path=path)
+    host = host_of(path=path)
+    enter_wrapper_project(root=project, host=host)
+    write_text(root=project, relative=REASON_FILE, text=REASON_TEXT)
+    reason_path = str(project / REASON_FILE)
+    seen = capture(monkeypatch=monkeypatch, code=STEWARD_EXIT)
+
+    code = run_main(wrapper=wrapper, argv=[DEQUEUE_VERB, PR_NUMBER, REASON_FILE_OPTION, reason_path])
+
+    assert code == STEWARD_EXIT, f"exit {code}: the {host} wrapper did not hand {REASON_FILE_OPTION} to the steward"
+    command = seen.get(SEEN_COMMAND)
+    assert command is not None, "the steward never ran"
+    assert command[1].replace("\\", "/").endswith(STEWARD_SCRIPT_SUFFIX), command
+    assert command[2:] == [STEWARD_STDIN_OPTION, STEWARD_DEQUEUE, PR_NUMBER, REASON_FILE_OPTION, reason_path]
+    assert REASON_TEXT not in " ".join(command), "the file's text never reaches the steward's argv"
+
+
+@pytest.mark.parametrize(argnames="path", argvalues=WRAPPERS, ids=wrapper_id)
+def test_dequeue_pr_given_neither_reason_option(
+    path: Path, project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.5: ``dequeue-pr 77`` with neither ``--reason`` nor ``--reason-file``. GitHub requires one of them:
+    argparse's usage error exits 2 naming ``--reason`` on standard error, and the steward is not run. GitLab parses no
+    delivery verb: it hands the steward ``dequeue 77`` unchanged, whose own parser gives the reason its default, and
+    returns the steward's exit code."""
+    wrapper = load(path=path)
+    host = host_of(path=path)
+    enter_wrapper_project(root=project, host=host)
+    seen = capture(monkeypatch=monkeypatch, code=STEWARD_EXIT)
+
+    code = run_main(wrapper=wrapper, argv=[DEQUEUE_VERB, PR_NUMBER])
+
+    if host == HOST_GITHUB:
+        assert code == USAGE_EXIT, f"exit {code}; the steward ran with {seen.get(SEEN_COMMAND)}"
+        assert seen == {}, "a dequeue-pr given no reason option never runs the steward"
+        stderr = capsys.readouterr().err
+        assert REASON_OPTION in stderr, f"the usage error does not name {REASON_OPTION}: {stderr!r}"
+    else:
+        assert code == STEWARD_EXIT, f"exit {code}: the GitLab wrapper did not hand dequeue-pr to the steward"
+        command = seen.get(SEEN_COMMAND)
+        assert command is not None, "the steward never ran"
+        unparsed = [STEWARD_STDIN_OPTION, STEWARD_DEQUEUE, PR_NUMBER]
+        assert command[2:] == unparsed, "the argv after the verb reaches the steward unparsed"

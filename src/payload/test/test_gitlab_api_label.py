@@ -21,14 +21,32 @@ fake GitLab host and the socket guard (``gitlab_wrapper_fixtures.py``, loaded by
 the create is scripted for its exact URL and the read-back queued with ``script_next``, so whatever second request the
 verb sends is answered and judged by the request assertion.
 
+The file options (issue #187 AC-2.1, AC-2.4, AC-2.5; its design D3, D9):
+
+- ``--name-file`` and ``--description-file`` name files written in the scratch project and given relative to it (the
+  working directory): the name file holds a byte-order mark, the name and a CR LF end, the description file a
+  description holding ``"``, ``'``, a backtick, ``$`` and a backslash, then an LF end. Each row sends exactly the one
+  create the inline options send with the text of the file, prints the created label and exits 0;
+- an inline option given with its file option, and neither of the required ``--name`` pair, exit 2 with argparse's own
+  error line (``not allowed with``, ``one of the arguments``) naming both options of the pair, print nothing and send
+  nothing; both files exist, so no row is refused for its file;
+- the ``label create`` parser holds both file options and its usage entry in the entry script's docstring names every
+  option of that parser.
+
+While the file options are not written, argparse refuses them as unrecognized arguments (or ``--name`` as required)
+with exit 2: the file rows fail on their exit-code assertion, the refusal rows on their assertion that standard error
+holds argparse's error line, and the usage test on its assertion that the parser holds the file options.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_api_label.py`` (no network).
 """
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 import logging
+import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -175,14 +193,19 @@ class Run:
         return f"exit {self.code}; stdout {self.out!r}; stderr {self.err!r}; requests {list(self.sent)}"
 
 
+def run_wrapper(*, fake: Any, capsys: pytest.CaptureFixture[str], argv: Sequence[str]) -> Run:
+    """``main(argv=argv)`` of a freshly loaded entry script, in the ``project`` fixture."""
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=list(argv))
+    captured = capsys.readouterr()
+    sent = tuple((request.method, request.url, sent_body(request=request)) for request in fake.requests)
+    return Run(code=code, out=captured.out, err=captured.err, sent=sent)
+
+
 def run_label_create(*, fake: Any, capsys: pytest.CaptureFixture[str], options: Sequence[str]) -> Run:
     """``main(argv=["label", "create", "--name", LABEL_NAME, "--color", LABEL_COLOR, *options])`` of a freshly loaded
     entry script, in the ``project`` fixture."""
     argv = [*VERB, OPTION_NAME, LABEL_NAME, OPTION_COLOR, LABEL_COLOR, *options]
-    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=argv)
-    captured = capsys.readouterr()
-    sent = tuple((request.method, request.url, sent_body(request=request)) for request in fake.requests)
-    return Run(code=code, out=captured.out, err=captured.err, sent=sent)
+    return run_wrapper(fake=fake, capsys=capsys, argv=argv)
 
 
 def create_body(*, description: Optional[str]) -> Dict[str, Any]:
@@ -333,3 +356,226 @@ def test_label_create_existing_is_success(
     assert not missing, f"the create's error is logged (D9 'absent -> the error'): missing {missing}; logged {errors!r}"
     shown = [text for text in case.not_logged if text in errors]
     assert not shown, f"the read-back's 404 is not the error reported (D9): {shown} in {errors!r}"
+
+
+# --- Issue #187 AC-2.1, AC-2.4, AC-2.5: the file options (its design D3, D9) -----------------------------------------
+
+GROUP_LABEL = "label"
+VERB_CREATE = "create"
+OPTION_NAME_FILE = "--name-file"
+OPTION_DESCRIPTION_FILE = "--description-file"
+FILE_OPTIONS = (OPTION_NAME_FILE, OPTION_DESCRIPTION_FILE)
+HELP_OPTIONS = ("-h", "--help")
+EXIT_USAGE = 2
+
+# argparse's own words for a mutually exclusive pair given twice, and for a required pair given neither.
+ARGPARSE_NOT_ALLOWED_WITH = "not allowed with"
+ARGPARSE_ONE_OF_THE_ARGUMENTS = "one of the arguments"
+
+# The files the rows name, relative to the scratch project, which is the working directory.
+NAME_FILE = "label-name.txt"
+DESCRIPTION_FILE = "label-description.txt"
+BYTE_ORDER_MARK = "\ufeff"
+CRLF = "\r\n"
+# A description holding `"`, `'`, a backtick, `$` and a backslash: the characters a shell changes in argv.
+QUOTED_DESCRIPTION = 'Applies a "framework" release: the `update` step\'s $HOME and C:\\tmp stay as written'
+# Each file's bytes as text: a byte-order mark and one final line end, which the text of the file drops.
+NAME_FILE_TEXT = BYTE_ORDER_MARK + LABEL_NAME + CRLF
+DESCRIPTION_FILE_TEXT = QUOTED_DESCRIPTION + LINE_END
+NAME_FILE_ENTRY = (NAME_FILE, NAME_FILE_TEXT)
+DESCRIPTION_FILE_ENTRY = (DESCRIPTION_FILE, DESCRIPTION_FILE_TEXT)
+
+# The argv of each option a row gives.
+NAME_INLINE = (OPTION_NAME, LABEL_NAME)
+NAME_FROM_FILE = (OPTION_NAME_FILE, NAME_FILE)
+COLOR_GIVEN = (OPTION_COLOR, LABEL_COLOR)
+DESCRIPTION_INLINE = (OPTION_DESCRIPTION, LABEL_DESCRIPTION)
+DESCRIPTION_FROM_FILE = (OPTION_DESCRIPTION_FILE, DESCRIPTION_FILE)
+
+
+def write_files(*, root: Path, files: Sequence[Tuple[str, str]]) -> None:
+    """Write each ``(name, text)`` of ``files`` under ``root`` as UTF-8 bytes, so no line end is translated."""
+    for name, text in files:
+        (root / name).write_bytes(data=text.encode(encoding=TEXT_ENCODING))
+
+
+@dataclass(frozen=True)
+class FileCase:
+    """``label create`` given ``argv`` after its verb in a project holding ``files``: the one create sends ``name``
+    ``LABEL_NAME``, ``color`` and ``description`` (not sent when ``None``), the created label is printed, exit 0."""
+
+    argv: Tuple[str, ...]
+    files: Tuple[Tuple[str, str], ...]
+    description: Optional[str]
+
+
+FILE_CASES = (
+    pytest.param(
+        FileCase(argv=(*NAME_FROM_FILE, *COLOR_GIVEN), files=(NAME_FILE_ENTRY,), description=None),
+        id="name-file-sends-the-text-of-the-file-as-the-name",
+    ),
+    pytest.param(
+        FileCase(
+            argv=(*NAME_INLINE, *COLOR_GIVEN, *DESCRIPTION_FROM_FILE),
+            files=(DESCRIPTION_FILE_ENTRY,),
+            description=QUOTED_DESCRIPTION,
+        ),
+        id="description-file-sends-the-text-of-the-file-as-the-description",
+    ),
+    pytest.param(
+        FileCase(
+            argv=(*NAME_FROM_FILE, *COLOR_GIVEN, *DESCRIPTION_FROM_FILE),
+            files=(NAME_FILE_ENTRY, DESCRIPTION_FILE_ENTRY),
+            description=QUOTED_DESCRIPTION,
+        ),
+        id="both-file-options-send-the-text-of-each-file",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=FILE_CASES)
+def test_label_create_file_options_send_the_text_of_the_file(
+    case: FileCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-2.1 (design D3): ``--name-file`` and ``--description-file`` send the text of their file where
+    ``--name`` and ``--description`` send theirs: one ``POST /projects/4242/labels``, its ``name`` and ``description``
+    the file's text with the byte-order mark and the final line end dropped and every quote, backtick, ``$`` and
+    backslash kept; no read-back; the created label printed, exit 0."""
+    write_files(root=project, files=case.files)
+    created = label_record(description=case.description)
+    fake_gitlab.script(method=METHOD_POST, url=LABELS_URL, status=STATUS_CREATED, body=created)
+
+    run = run_wrapper(fake=fake_gitlab, capsys=capsys, argv=(*VERB, *case.argv))
+
+    assert run.code == EXIT_OK, f"`label create` with a file option exits {EXIT_OK}: {run.described()}"
+    assert run.sent == ((METHOD_POST, LABELS_URL, create_body(description=case.description)),), (
+        f"exactly the create the inline options send with the text of the file (AC-2.1): {run.described()}"
+    )
+    assert run.out == printed(value=created), f"the created label, as print_json writes it: {run.described()}"
+
+
+@dataclass(frozen=True)
+class RefusalCase:
+    """``label create`` given ``argv`` after its verb in a project holding both files: exit 2, an argparse error line
+    holding ``words`` and naming each of ``options``, nothing printed on standard output, no request."""
+
+    argv: Tuple[str, ...]
+    words: str
+    options: Tuple[str, str]
+
+
+REFUSAL_CASES = (
+    pytest.param(
+        RefusalCase(
+            argv=(*NAME_INLINE, *NAME_FROM_FILE, *COLOR_GIVEN),
+            words=ARGPARSE_NOT_ALLOWED_WITH,
+            options=(OPTION_NAME, OPTION_NAME_FILE),
+        ),
+        id="name-and-name-file-both-given",
+    ),
+    pytest.param(
+        RefusalCase(
+            argv=(*NAME_INLINE, *COLOR_GIVEN, *DESCRIPTION_INLINE, *DESCRIPTION_FROM_FILE),
+            words=ARGPARSE_NOT_ALLOWED_WITH,
+            options=(OPTION_DESCRIPTION, OPTION_DESCRIPTION_FILE),
+        ),
+        id="description-and-description-file-both-given",
+    ),
+    pytest.param(
+        RefusalCase(
+            argv=(*COLOR_GIVEN, *DESCRIPTION_INLINE),
+            words=ARGPARSE_ONE_OF_THE_ARGUMENTS,
+            options=(OPTION_NAME, OPTION_NAME_FILE),
+        ),
+        id="neither-name-nor-name-file-given",
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=REFUSAL_CASES)
+def test_label_create_refuses_a_pair_given_twice_or_not_at_all(
+    case: RefusalCase, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #187 AC-2.4, AC-2.5 (design D1, D3): an inline option given with its file option, and neither of the
+    required ``--name`` pair, are argparse's usage error: exit 2, an error line naming both options, nothing printed
+    and no request sent. The create is scripted, so a request sent is answered and judged by the request assertion."""
+    write_files(root=project, files=(NAME_FILE_ENTRY, DESCRIPTION_FILE_ENTRY))
+    fake_gitlab.script(method=METHOD_POST, url=LABELS_URL, status=STATUS_CREATED, body=label_record(description=None))
+
+    run = run_wrapper(fake=fake_gitlab, capsys=capsys, argv=(*VERB, *case.argv))
+
+    assert run.code == EXIT_USAGE, f"`label create` {list(case.argv)} exits {EXIT_USAGE}: {run.described()}"
+    errors = [line for line in run.err.splitlines() if case.words in line]
+    assert errors, f"no line of standard error says {case.words!r} (AC-2.4, AC-2.5): {run.described()}"
+    unnamed = [option for option in case.options if not names_option(text=errors[0], option=option)]
+    assert not unnamed, f"the error line names both options of the pair: missing {unnamed} in {errors[0]!r}"
+    assert run.out == "", f"a usage error prints nothing on standard output: {run.described()}"
+    assert run.sent == (), f"a usage error sends no request: {run.described()}"
+
+
+# --- The usage block (issue #187 design D9: each new option named beside its inline option) ---------------------------
+
+USAGE_LINE_PREFIX = "python scripts/gitlab_wrapper.py "
+LABEL_CREATE_USAGE = re.compile(pattern=r"^python scripts/gitlab_wrapper\.py label create(?![\w-])")
+COMMENT_MARKER = "#"
+ENTRY_JOIN = " "
+WHITE_SPACE = re.compile(pattern=r"\s+")
+OPTION_EDGE_BEFORE = r"(?<![\w-])"
+OPTION_EDGE_AFTER = r"(?![\w-])"
+
+
+def subcommand_parser(*, parser: argparse.ArgumentParser, name: str) -> Optional[argparse.ArgumentParser]:
+    """The parser of ``parser``'s subcommand ``name``; ``None`` when it has no such subcommand."""
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            chosen = action.choices.get(name)
+            return chosen if isinstance(chosen, argparse.ArgumentParser) else None
+    return None
+
+
+def usage_entry(*, doc: str) -> str:
+    """The ``label create`` entry of the usage ``doc``: its one usage line and every line under it up to the next
+    usage line or the blank line ending the list, each stripped of its indentation and its ``#``, joined with one
+    space and every run of white space made one space."""
+    lines = doc.splitlines()
+    starts = [number for number, line in enumerate(lines) if LABEL_CREATE_USAGE.match(string=line.strip()) is not None]
+    assert len(starts) == 1, (
+        f"the docstring of {fixtures.WRAPPER_FILE.name} holds {len(starts)} usage lines naming `label create`, "
+        "expected one"
+    )
+    entry = [lines[starts[0]].strip()]
+    for line in lines[starts[0] + 1 :]:
+        text = line.strip()
+        if not text or text.startswith(USAGE_LINE_PREFIX):
+            break
+        entry.append(text[len(COMMENT_MARKER) :].strip() if text.startswith(COMMENT_MARKER) else text)
+    return WHITE_SPACE.sub(repl=ENTRY_JOIN, string=ENTRY_JOIN.join(entry))
+
+
+def names_option(*, text: str, option: str) -> bool:
+    """Whether ``text`` names the option string ``option`` whole."""
+    pattern = f"{OPTION_EDGE_BEFORE}{re.escape(pattern=option)}{OPTION_EDGE_AFTER}"
+    return re.search(pattern=pattern, string=text) is not None
+
+
+def test_the_usage_block_names_the_label_file_options() -> None:
+    """Issue #187 AC-2.1 (design D3, D9): the ``label create`` parser holds ``--name-file`` and ``--description-file``,
+    and the ``label create`` entry of the entry script's docstring names every option string of that parser but
+    ``-h`` and ``--help``."""
+    wrapper = fixtures.load_wrapper(module_name=WRAPPER_MODULE)
+    group = subcommand_parser(parser=wrapper.build_parser(), name=GROUP_LABEL)
+    assert group is not None, f"{fixtures.WRAPPER_FILE.name} has no `{GROUP_LABEL}` group"
+    verb = subcommand_parser(parser=group, name=VERB_CREATE)
+    assert verb is not None, f"the `{GROUP_LABEL}` group of {fixtures.WRAPPER_FILE.name} has no `{VERB_CREATE}`"
+    doc = wrapper.__doc__
+    assert doc, f"{fixtures.WRAPPER_FILE} has no module docstring"
+
+    options = [option for action in verb._actions for option in action.option_strings if option not in HELP_OPTIONS]
+    absent = [option for option in FILE_OPTIONS if option not in options]
+    assert not absent, f"the `{GROUP_LABEL} {VERB_CREATE}` parser takes no {absent} (D3); it takes {options}"
+    entry = usage_entry(doc=doc)
+    missing = [option for option in options if not names_option(text=entry, option=option)]
+    assert not missing, (
+        f"the `label create` usage entry of {fixtures.WRAPPER_FILE.name} names every option of the verb (D9); "
+        f"missing {missing}. The entry reads: {entry}"
+    )

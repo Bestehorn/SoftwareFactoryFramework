@@ -1,5 +1,5 @@
-"""Tests for ``mr list`` on the GitLab wrapper, each through the product's ``main`` against the fake GitLab host
-(issue #93, design.md D9; AC-7.2).
+"""Tests for ``mr list`` and ``mr create``'s title on the GitLab wrapper, each through the product's ``main`` against
+the fake GitLab host (issue #93, design.md D9; AC-7.2; issue #187, design.md D1, D3).
 
 Every case runs ``main(argv=["mr", "list", "--source-branch", <branch>, ...])`` in a scratch project whose settings
 (``gitlab_wrapper_fixtures.write_config``) name the project ``4242`` on the fake host. What is pinned:
@@ -23,6 +23,15 @@ verb's parser. The base wrapper has no ``mr list``: argparse exits 2 there, so e
 code assertion, and the usage test on the ``mr`` group holding no ``list``. The fake GitLab host and the socket guard
 (``gitlab_wrapper_fixtures.py``, loaded by path) are installed for every test; the pages are queued with
 ``script_next``, so whatever request the verb sends is answered and judged by the request assertion.
+
+``mr create``'s title (issue #187, design.md D1, D3; AC-2.1, AC-2.4, AC-2.5, AC-3.1, AC-3.2, UB-1): ``--title-file``
+sends the text of the file, its leading byte-order mark and its final CR LF left out, in exactly the request
+``--title`` sends with that text, which holds ``"``, ``'``, a backtick, ``$`` and a backslash: one ``POST
+/projects/4242/merge_requests`` whose JSON body is the source branch, the target branch, the title and
+``remove_source_branch``. ``--title`` with ``--title-file`` exits 2 with argparse's ``not allowed with``; a
+``--title-file`` naming a path no file is at, or a file whose bytes are not UTF-8, exits 2 with standard error holding
+``argument --title-file:`` and the path; neither option exits 2 with argparse's ``one of the arguments`` naming both;
+none sends a request. Each file lies in the project and is named by a path relative to it, the working directory.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_api_mr.py`` (no network).
 """
@@ -373,4 +382,162 @@ def test_the_usage_block_names_mr_list() -> None:
     assert not missing, (
         f"the `mr list` usage entry of {fixtures.WRAPPER_FILE.name} names every option of the verb (D9); missing "
         f"{missing}. The entry reads: {entry}"
+    )
+
+
+# --- Issue #187 (design.md D1, D3): `mr create`'s title, inline or in a file ------------------------------------------
+
+CREATE_VERB = (GROUP_NAME, "create")
+# The option strings of `mr create` (design.md D3), each this module's literal.
+OPTION_SOURCE = "--source"
+OPTION_TARGET = "--target"
+OPTION_TITLE = "--title"
+OPTION_TITLE_FILE = "--title-file"
+METHOD_POST = "POST"
+EXIT_USAGE = 2
+# conventions.md "Responses": `201` with the new resource for a create.
+CREATED = 201
+# The body key `ai-coding#create-a-merge-request` takes beside the branches and the title (rest/ai-coding.md "Create
+# a merge request").
+FIELD_REMOVE_SOURCE_BRANCH = "remove_source_branch"
+TEXT_ENCODING = "utf-8"
+# The title holds every `"`, `'`, backtick, `$` and backslash of it; its file adds a byte-order mark and a CR LF end,
+# which are not part of the file's text (design.md D1). The mark is built from its code point: this file stays ASCII.
+BYTE_ORDER_MARK = chr(0xFEFF)
+CR_LF = "\r\n"
+QUOTED_MR_TITLE = 'Update the framework to "v2026.12.24": it\'s `$TAG` on C:\\main\\'
+# The files a case writes in the project, the working directory, each named by a path relative to it (AC-2.6).
+TITLE_FILE = "title.txt"
+ABSENT_FILE = "absent.txt"  # never written
+NOT_UTF8_FILE = "latin.txt"
+# 0xE9 opens a three-byte sequence that the space cannot continue; 0xFF and 0xFE open none.
+NOT_UTF8_BYTES = b"caf\xe9 \xff\xfe"
+PROJECT_TEXT_FILES = (
+    (TITLE_FILE, (BYTE_ORDER_MARK + QUOTED_MR_TITLE + CR_LF).encode(encoding=TEXT_ENCODING)),
+    (NOT_UTF8_FILE, NOT_UTF8_BYTES),
+)
+# argparse's own words (docs.python.org/3.9/library/argparse.html, "Mutual exclusion" and "type"): today's
+# `unrecognized arguments` and `the following arguments are required`, also exit 2, hold none of them.
+NOT_ALLOWED_WITH = "argument {second}: not allowed with argument {first}"
+ONE_OF_REQUIRED = re.compile(pattern=r"one of the arguments (?P<options>.+?) is required")
+FILE_REFUSAL = "argument {option}:"
+
+
+@dataclass(frozen=True)
+class CreateRun:
+    """One run of ``mr create``: its exit code, its output, and every request's method, URL and JSON body."""
+
+    code: Any
+    out: str
+    err: str
+    sent: Tuple[Tuple[str, str, Any], ...]
+
+    def described(self) -> str:
+        return f"exit {self.code}; stdout {self.out!r}; stderr {self.err!r}; requests {list(self.sent)}"
+
+
+def json_body(*, request: Any) -> Any:
+    """A recorded request's body decoded as JSON; ``None`` when it carried none."""
+    return None if request.body is None else request.json()
+
+
+def write_text_files(*, project: Path) -> None:
+    """Every file of ``PROJECT_TEXT_FILES`` in ``project``, written as bytes so no line end is translated."""
+    for name, data in PROJECT_TEXT_FILES:
+        (project / name).write_bytes(data=data)
+
+
+def run_mr_create(
+    *, project: Path, fake: Any, capsys: pytest.CaptureFixture[str], title_options: Sequence[str]
+) -> CreateRun:
+    """``main(argv=["mr", "create", "--source", SOURCE_BRANCH, "--target", TARGET_BRANCH, *title_options])`` of a
+    freshly loaded entry script, in ``project`` (the ``project`` fixture, the working directory), its text files
+    written."""
+    write_text_files(project=project)
+    argv = [*CREATE_VERB, OPTION_SOURCE, SOURCE_BRANCH, OPTION_TARGET, TARGET_BRANCH, *title_options]
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=argv)
+    captured = capsys.readouterr()
+    sent = tuple((request.method, request.url, json_body(request=request)) for request in fake.requests)
+    return CreateRun(code=code, out=captured.out, err=captured.err, sent=sent)
+
+
+def refused_mr_create(
+    *, project: Path, fake: Any, capsys: pytest.CaptureFixture[str], title_options: Sequence[str]
+) -> str:
+    """Run ``mr create`` with ``title_options``; assert exit 2 and no request sent, and return standard error."""
+    run = run_mr_create(project=project, fake=fake, capsys=capsys, title_options=title_options)
+    assert run.code == EXIT_USAGE, f"`mr create` exits {EXIT_USAGE}: {run.described()}"
+    assert run.sent == (), f"a usage error sends no request: {run.described()}"
+    return run.err
+
+
+TITLE_FORMS = (
+    pytest.param((OPTION_TITLE, QUOTED_MR_TITLE), id="title-inline"),
+    pytest.param((OPTION_TITLE_FILE, TITLE_FILE), id="title-file"),
+)
+
+
+@pytest.mark.parametrize(argnames="title_options", argvalues=TITLE_FORMS)
+def test_mr_create_sends_the_title_inline_or_from_its_file(
+    title_options: Tuple[str, ...], project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.1, UB-1 (design.md D1, D3): ``--title-file`` sends the text of the file, its byte-order mark and its CR LF
+    end left out, where ``--title`` sends the value given; both forms send the one create and print its answer."""
+    created = {**merge_request(iid=FIRST_IID, state=STATE_OPENED), FIELD_TITLE: QUOTED_MR_TITLE}
+    fake_gitlab.script(method=METHOD_POST, url=MERGE_REQUESTS_URL, status=CREATED, body=created)
+
+    run = run_mr_create(project=project, fake=fake_gitlab, capsys=capsys, title_options=title_options)
+
+    assert run.code == EXIT_OK, f"`mr create` exits {EXIT_OK}: {run.described()}"
+    body = {
+        FIELD_SOURCE_BRANCH: SOURCE_BRANCH,
+        FIELD_TARGET_BRANCH: TARGET_BRANCH,
+        FIELD_TITLE: QUOTED_MR_TITLE,
+        FIELD_REMOVE_SOURCE_BRANCH: True,
+    }
+    assert run.sent == ((METHOD_POST, MERGE_REQUESTS_URL, body),), (
+        f"one create, the title exactly as written: {run.described()}"
+    )
+    assert run.out == printed(value=created), f"the created merge request, as print_json writes it: {run.described()}"
+
+
+def test_mr_create_given_title_and_title_file_is_a_usage_error(
+    project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.4 (design.md D1): ``--title`` then ``--title-file`` naming a readable file: argparse refuses the second,
+    naming both; exit 2, nothing sent."""
+    err = refused_mr_create(
+        project=project,
+        fake=fake_gitlab,
+        capsys=capsys,
+        title_options=(OPTION_TITLE, QUOTED_MR_TITLE, OPTION_TITLE_FILE, TITLE_FILE),
+    )
+    expected = NOT_ALLOWED_WITH.format(second=OPTION_TITLE_FILE, first=OPTION_TITLE)
+    assert expected in err, f"argparse refuses the pair with {expected!r}:\n{err}"
+
+
+@pytest.mark.parametrize(
+    argnames="path",
+    argvalues=(pytest.param(ABSENT_FILE, id="missing"), pytest.param(NOT_UTF8_FILE, id="not-utf8")),
+)
+def test_mr_create_with_an_unreadable_title_file_is_a_usage_error_naming_the_option_and_the_path(
+    path: str, project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-3.1, AC-3.2 (design.md D1): argparse refuses the file through the option's ``type``, exits 2 with standard
+    error naming ``--title-file`` and the path, and nothing is sent."""
+    err = refused_mr_create(project=project, fake=fake_gitlab, capsys=capsys, title_options=(OPTION_TITLE_FILE, path))
+    assert FILE_REFUSAL.format(option=OPTION_TITLE_FILE) in err, f"the usage error names {OPTION_TITLE_FILE}:\n{err}"
+    assert path in err, f"the usage error names the path {path!r}:\n{err}"
+
+
+def test_mr_create_given_no_title_is_a_usage_error_naming_both_options(
+    project: Path, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.5 (design.md D1, D3): the title is required as exactly one of ``--title`` and ``--title-file``; given
+    neither, argparse exits 2 naming both, nothing sent."""
+    err = refused_mr_create(project=project, fake=fake_gitlab, capsys=capsys, title_options=())
+    match = ONE_OF_REQUIRED.search(string=err)
+    assert match is not None, f"the usage error is argparse's 'one of the arguments ... is required':\n{err}"
+    assert sorted(match.group("options").split()) == sorted((OPTION_TITLE, OPTION_TITLE_FILE)), (
+        f"the usage error names {OPTION_TITLE} and {OPTION_TITLE_FILE}:\n{err}"
     )

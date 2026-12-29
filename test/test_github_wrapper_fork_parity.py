@@ -21,13 +21,18 @@ the subparser the fork's ``_build_parser()`` builds and the one the product's en
 ``src/payload/scripts/github_wrapper.py``, builds take the same arguments, option by option and positional by
 positional: the option strings, and each argument's action kind, ``dest``, ``nargs``, ``const``, ``default``, ``type``,
 ``choices``, ``required`` and mutually exclusive group, and the parser's ``allow_abbrev``. The fork's ``--token-stdin``
-is left out of the fork's side only, so the product carrying it would still be a difference (UB-2.1). One deviation is
-named, in ``PARSER_DEVIATIONS``: issue #78's AC-5 sets ``wait-run``'s ``--timeout-seconds`` default to 540 where the
+is left out of the fork's side only, so the product carrying it would still be a difference (UB-2.1). The deviations
+are named in ``PARSER_DEVIATIONS``: issue #78's AC-5 sets ``wait-run``'s ``--timeout-seconds`` default to 540 where the
 fork's is 3600, so for that one attribute the test asserts the product's value is 540 instead of the fork's, and it
-still compares that argument's other attributes and every other argument as before (issue #78's UB-1). The arguments
-the product adds on purpose are named in ``PARSER_ADDITIONS``: issue #101's D8 gives ``--host`` and ``--run-id`` to both
-start spellings and both release spellings (AC-1.5) and ``--claim-host`` to both release spellings, so the test asserts
-the product carries each and the fork does not, sets it aside, and compares every other argument as before (UB-2).
+still compares that argument's other attributes and every other argument as before (issue #78's UB-1). Issue #187's D2
+and D5 put each inline free-text option of ``create-issue``, ``update-issue``, ``checklist``, ``create-pr``,
+``approve-pr``, ``merge-pr`` and ``dequeue-pr`` in one mutually exclusive group with its file option (``TEXT_GROUPS``),
+so the test asserts each such option's group at the product's shape and, for ``create-issue --title`` and
+``dequeue-pr --reason``, whose group is the required one, ``required`` at ``False`` (AC-2.4, AC-2.5). The arguments the
+product adds on purpose are named in ``PARSER_ADDITIONS``: issue #101's D8 gives ``--host`` and ``--run-id`` to both
+start spellings and both release spellings (AC-1.5) and ``--claim-host`` to both release spellings, and issue #187 gives
+each of those verbs its file options (AC-2.1), so the test asserts the product carries each and the fork does not, sets
+it aside, and compares every other argument as before (UB-2; issue #187's UB-1).
 
 Both the tag and the fixtures exist only in this repository, so this module lives in ``test/`` and is never installed
 into a project. No test opens a connection.
@@ -267,8 +272,60 @@ DEFAULT_ATTRIBUTE = "default"
 #: Issue #78's AC-5: ``wait-run`` waits one bounded foreground call by default, not the fork's hour.
 WAIT_RUN_TIMEOUT_SECONDS_DEFAULT = 540
 WAIT_RUN_TIMEOUT_REASON = "issue #78 AC-5: wait-run's --timeout-seconds defaults to 540"
+
+
+@dataclass(frozen=True)
+class TextGroup:
+    """A mutually exclusive group issue #187 gives a fork verb (design D2, D5): the spelling, each inline free-text
+    option with its file option, and whether one member is required, as the inline option is required today (AC-2.5)."""
+
+    spelling: Tuple[str, ...]
+    pairs: Tuple[Tuple[str, str], ...]
+    required: bool
+
+    def shape(self) -> ExclusiveGroupShape:
+        """The group as ``_parser_shape`` gives it to each member: its ``required`` and every member's key, sorted."""
+        return ExclusiveGroupShape(
+            required=self.required, members=tuple(sorted(option for pair in self.pairs for option in pair))
+        )
+
+
+EXCLUSIVE_GROUP_ATTRIBUTE = "exclusive_group"
+REQUIRED_ATTRIBUTE = "required"
+TITLE_OPTION = "--title"
+TITLE_FILE_OPTION = "--title-file"
+BODY_OPTION = "--body"
+BODY_FILE_OPTION = "--body-file"
+COMMIT_MESSAGE_OPTION = "--commit-message"
+COMMIT_MESSAGE_FILE_OPTION = "--commit-message-file"
+TICK_OPTION = "--tick"
+TICK_FILE_OPTION = "--tick-file"
+UNTICK_OPTION = "--untick"
+UNTICK_FILE_OPTION = "--untick-file"
+REASON_OPTION = "--reason"
+REASON_FILE_OPTION = "--reason-file"
+#: Issue #187's groups of the fork verbs: ``create-issue``'s and ``dequeue-pr``'s are required, as ``--title`` and
+#: ``--reason`` are today; ``checklist``'s existing ``--tick``/``--untick`` group takes both file options.
+TEXT_GROUPS: Tuple[TextGroup, ...] = (
+    TextGroup(spelling=("create-issue",), pairs=((TITLE_OPTION, TITLE_FILE_OPTION),), required=True),
+    TextGroup(spelling=("update-issue",), pairs=((TITLE_OPTION, TITLE_FILE_OPTION),), required=False),
+    TextGroup(
+        spelling=("checklist",),
+        pairs=((TICK_OPTION, TICK_FILE_OPTION), (UNTICK_OPTION, UNTICK_FILE_OPTION)),
+        required=False,
+    ),
+    TextGroup(spelling=("create-pr",), pairs=((TITLE_OPTION, TITLE_FILE_OPTION),), required=False),
+    TextGroup(spelling=("approve-pr",), pairs=((BODY_OPTION, BODY_FILE_OPTION),), required=False),
+    TextGroup(spelling=("merge-pr",), pairs=((COMMIT_MESSAGE_OPTION, COMMIT_MESSAGE_FILE_OPTION),), required=False),
+    TextGroup(spelling=("dequeue-pr",), pairs=((REASON_OPTION, REASON_FILE_OPTION),), required=True),
+)
+TEXT_GROUP_REASON = "issue #187 AC-2.4: an inline option and its file option exclude each other"
+TEXT_REQUIRED_REASON = "issue #187 AC-2.5: the group, not the inline option, requires one of the two"
+TEXT_FILE_REASON = "issue #187 AC-2.1: a file option beside the inline free-text option"
 #: Every attribute the product carries at its own value; each other attribute of the same argument, and every other
-#: argument, is still compared with the fork's (issue #78's UB-1).
+#: argument, is still compared with the fork's (issue #78's UB-1, issue #187's UB-1). Issue #187's: each inline option
+#: of a ``TEXT_GROUPS`` group at the group's shape, and the inline option of a required group (``create-issue --title``,
+#: ``dequeue-pr --reason``) not required itself, since argparse refuses a required member of an exclusive group.
 PARSER_DEVIATIONS: Tuple[ParserDeviation, ...] = (
     ParserDeviation(
         spelling=WAIT_RUN_SPELLING,
@@ -276,6 +333,29 @@ PARSER_DEVIATIONS: Tuple[ParserDeviation, ...] = (
         attribute=DEFAULT_ATTRIBUTE,
         product_value=WAIT_RUN_TIMEOUT_SECONDS_DEFAULT,
         reason=WAIT_RUN_TIMEOUT_REASON,
+    ),
+    *(
+        ParserDeviation(
+            spelling=group.spelling,
+            argument=inline_option,
+            attribute=EXCLUSIVE_GROUP_ATTRIBUTE,
+            product_value=group.shape(),
+            reason=TEXT_GROUP_REASON,
+        )
+        for group in TEXT_GROUPS
+        for inline_option, _ in group.pairs
+    ),
+    *(
+        ParserDeviation(
+            spelling=group.spelling,
+            argument=inline_option,
+            attribute=REQUIRED_ATTRIBUTE,
+            product_value=False,
+            reason=TEXT_REQUIRED_REASON,
+        )
+        for group in TEXT_GROUPS
+        if group.required
+        for inline_option, _ in group.pairs
     ),
 )
 
@@ -302,8 +382,8 @@ CLAIM_HOST_OPTION = "--claim-host"
 CLAIMER_OPTIONS = (HOST_OPTION, RUN_ID_OPTION)
 CLAIMER_OPTIONS_REASON = "issue #101 AC-1.5: the start and release verbs take --host and --run-id"
 CLAIM_HOST_REASON = "issue #101 D8: the release verb takes --claim-host (AC-3.4, AC-3.5)"
-#: Every argument the product adds on purpose (issue #101's D8); every other argument of the same subparser is still
-#: compared with the fork's (UB-2).
+#: Every argument the product adds on purpose (issue #101's D8; issue #187's D2 and D5, each file option of
+#: ``TEXT_GROUPS``); every other argument of the same subparser is still compared with the fork's (UB-2).
 PARSER_ADDITIONS: Tuple[ParserAddition, ...] = (
     *(
         ParserAddition(spelling=spelling, argument=option, reason=CLAIMER_OPTIONS_REASON)
@@ -313,6 +393,11 @@ PARSER_ADDITIONS: Tuple[ParserAddition, ...] = (
     *(
         ParserAddition(spelling=spelling, argument=CLAIM_HOST_OPTION, reason=CLAIM_HOST_REASON)
         for spelling in RELEASE_SPELLINGS
+    ),
+    *(
+        ParserAddition(spelling=group.spelling, argument=file_option, reason=TEXT_FILE_REASON)
+        for group in TEXT_GROUPS
+        for _, file_option in group.pairs
     ),
 )
 
@@ -453,8 +538,9 @@ def test_the_parsers_match_option_by_option(
     ``PARSER_DEVIATIONS`` attribute is asserted at the product's own value instead (issue #78's AC-5: ``wait-run``'s
     ``--timeout-seconds`` default is 540), and the rest of the argument is compared as before (issue #78's UB-1). Each
     ``PARSER_ADDITIONS`` argument is asserted present in the product's subparser and absent from the fork's, then set
-    aside (issue #101's AC-1.5: ``--host``, ``--run-id`` and release's ``--claim-host``), and every other argument is
-    compared as before (issue #101's UB-2)."""
+    aside (issue #101's AC-1.5: ``--host``, ``--run-id`` and release's ``--claim-host``; issue #187's AC-2.1: each file
+    option of ``TEXT_GROUPS``), and every other argument is compared as before (issue #101's UB-2, issue #187's UB-1);
+    issue #187's group and ``required`` deviations are asserted the same way (AC-2.4, AC-2.5)."""
     fork = fx.load_script(path=fork_script, name=FORK_MODULE, monkeypatch=monkeypatch)
     product = fx.load_script(path=PRODUCT_SCRIPT, name=PRODUCT_MODULE, monkeypatch=monkeypatch)
     fork_parser = _subparser(parser=fork._build_parser(), spelling=spelling, wrapper=FORK_NAME)

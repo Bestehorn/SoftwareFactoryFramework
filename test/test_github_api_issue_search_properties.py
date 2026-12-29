@@ -10,7 +10,8 @@ Each property holds on each copy:
   asked for; ``complete(hits=...)`` records the hits it is given and gives them back with a completed ``url``; and
   ``forge_cuts()`` is empty. The request is a ``SearchRequest`` (D2's ``query``, ``kind``, ``filters`` and ``limit``)
   with no kind, no filter and the drawn limit. For any searches, each a list of pages of hits, and any limit: the
-  document, as JSON, is ``{"hits": ..., "cut": ...}``, its hits the first ``limit`` of the reference round merge
+  document, as JSON, is ``{"query": ..., "hits": ..., "cut": ...}`` in that key order, its ``query`` the request's
+  (issue #187 design D6, AC-4.1, UB-3), its hits the first ``limit`` of the reference round merge
   (``_round_merge``: round after round, the next hit of every search that still holds one, in the searches' order)
   as ``complete`` gave them back, its cut ``["--limit"]`` exactly when the searches hold more than ``limit`` hits;
   ``complete`` was given exactly those hits; the exit code is 0 with a hit printed, else 10; every search's first page
@@ -50,6 +51,18 @@ title and web URL in both kinds of hit, a null ``sha``, ``matched``, ``comment_i
 ``comment_url``. A comment hit's ``comment_url`` is not compared: D4 has ``complete`` read it with
 ``issues/get-comment`` for printed hits only, and ``github_item_hits`` reads nothing.
 
+Issue #187 (``.claude/specs/issue-187-quote-safe-text-channels/``, design.md D6, D7 and § Correctness Properties)
+adds, on each contract copy, ``searchable_phrase(text=...)`` (AC-1.4, AC-1.5): every text holding ``"`` is refused as a
+usage error, and every other text is accepted exactly when it is a searchable query, as its stripped text. On each
+package, the contract and its adapter imported as the entry script imports them (``_package_module``), AC-1.1 and
+AC-1.2: for any list of phrases ``searchable_phrase`` accepts and any optional free query (a searchable one, which may
+hold its own ``"``), the request whose ``query`` is ``search_text(free=..., phrases=...)`` makes GitHub's
+``_item_query`` ``q`` and GitLab's ``search`` value, the one ``registry.pages`` is given (``_RecordingRegistry``), whose
+matches of ``QUOTED_TERM``, the Python spelling of design D6's ``REGEX_QUOTED_TERM``, are the free query's own matches
+and then one ``"P"`` per phrase, in the order given. A match cannot span the free query and a phrase: a phrase starts
+with no white space, so the quote opening it closes no earlier term. While ``searchable_phrase`` or ``search_text`` is
+not written, these properties fail on the assertion naming it.
+
 Every name and expected value is this module's own literal or oracle, never read from the module under test. The
 examples of the same functions are ``src/payload/test/test_github_api_search_contract.py``'s.
 
@@ -74,12 +87,13 @@ import dataclasses
 import importlib
 import importlib.util
 import json
+import re
 import sys
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 import pytest
 from hypothesis import example, given, settings
@@ -167,9 +181,12 @@ def _named(*, contract: ModuleType, name: str) -> Any:
 
 # --- AC-3.1: the driver's round merge and its page reads (D6) --------------------------------------------------------
 
-# D8's document and hit keys, the values every drawn hit carries, D6's limit cut and the exit table's codes.
+# D8's document and hit keys, issue #187's `query` first, the values every drawn hit carries, D6's limit cut and the
+# exit table's codes.
+KEY_QUERY = "query"
 KEY_HITS = "hits"
 KEY_CUT = "cut"
+DOCUMENT_KEYS = [KEY_QUERY, KEY_HITS, KEY_CUT]
 KEY_KIND = "kind"
 KEY_NUMBER = "number"
 KEY_STATE = "state"
@@ -360,10 +377,10 @@ def test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit(
     contract_copy: ContractCopy, page_sizes: List[List[int]], limit: int
 ) -> None:
     """AC-3.1 property (D6): for any searches, each a list of pages of hits, and any limit, ``search_document`` prints
-    the first ``limit`` hits of the reference round merge as ``complete`` gave them, with the limit cut exactly when
-    the searches hold more hits, and exits 0 with a hit printed, else 10; it sends every search, and asks for each
-    search's pages exactly as the reference driver does, so no page beyond a search's first once it holds ``limit + 1``
-    hits."""
+    the request's query first (issue #187 AC-4.1, UB-3), then the first ``limit`` hits of the reference round merge as
+    ``complete`` gave them, with the limit cut exactly when the searches hold more hits, and exits 0 with a hit
+    printed, else 10; it sends every search, and asks for each search's pages exactly as the reference driver does, so
+    no page beyond a search's first once it holds ``limit + 1`` hits."""
     contract = _contract(contract_copy=contract_copy)
     hit_type = _named(contract=contract, name=HIT)
     search_document = _named(contract=contract, name=SEARCH_DOCUMENT)
@@ -378,9 +395,11 @@ def test_the_driver_prints_the_round_merge_and_reads_no_page_past_the_extra_hit(
     printed = merged[:limit]
     outcome = f"searches of page sizes {page_sizes}, limit {limit}: pages asked for {forge.asked}"
     assert json.loads(s=json.dumps(obj=document)) == {
+        KEY_QUERY: QUERY,
         KEY_HITS: [_completed(hit=hit) for hit in printed],
         KEY_CUT: [CUT_LIMIT] if len(merged) > limit else [],
     }, outcome
+    assert list(document) == DOCUMENT_KEYS, f"the document's keys, `query` first (issue #187): {list(document)}"
     assert [hit.title for hit in forge.completed] == [hit[KEY_TITLE] for hit in printed], outcome
     assert exit_code == (EXIT_OK if printed else EXIT_NO_HIT), outcome
     asked = _pages_asked_of(asked=forge.asked, searches=len(page_sizes))
@@ -1161,3 +1180,185 @@ def test_an_item_gives_its_item_hit_unless_only_comments_matched_and_one_hit_per
     assert hits, f"no hit; {outcome}"
     assert len(hits) == len(expected), f"{len(expected)} hits expected; {outcome}"
     assert [_hit_fields(hit=hit, keys=list(want)) for hit, want in zip(hits, expected)] == expected, outcome
+
+
+# --- Issue #187 AC-1.4, AC-1.5: a phrase holding a quote is refused (design D6) ---------------------------------------
+
+#: The names design D6 gives the contract's new members, and the character a phrase may not hold.
+SEARCHABLE_PHRASE = "searchable_phrase"
+SEARCH_TEXT = "search_text"
+PHRASE_QUOTE = '"'
+#: Any character but a surrogate, which no text from an argv holds; and any but a surrogate and ``"``.
+ANY_CHARACTER = st.characters(exclude_categories=("Cs",))
+ANY_BUT_A_QUOTE = st.characters(exclude_categories=("Cs",), exclude_characters=PHRASE_QUOTE)
+#: The texts drawn around a ``"``: of the query characters (white space ``str.strip`` removes and keeps, and ``"``
+#: again) or of any character.
+AROUND_A_QUOTE = st.text(alphabet=QUERY_CHARACTERS, max_size=6) | st.text(alphabet=ANY_CHARACTER, max_size=6)
+
+
+@pytest.mark.usefixtures("scripts_on_path")
+@ON_EACH_COPY
+# As for the properties above: the first example's load would count against a deadline as unreliable timing.
+@settings(deadline=None)
+@given(before=AROUND_A_QUOTE, after=AROUND_A_QUOTE)
+@example(before="", after="")
+@example(before="forge ", after="intact")
+@example(before="", after='forge intact"')
+@example(before="  forge", after="intact  ")
+def test_searchable_phrase_refuses_every_text_holding_a_quote(
+    contract_copy: ContractCopy, before: str, after: str
+) -> None:
+    """Issue #187 AC-1.4 property (design D6): every text holding ``"``, wherever it stands and whatever is around it,
+    ``searchable_phrase`` refuses as a usage error, so no phrase it accepts holds one (AC-1.5)."""
+    searchable_phrase = _named(contract=_contract(contract_copy=contract_copy), name=SEARCHABLE_PHRASE)
+    text = f"{before}{PHRASE_QUOTE}{after}"
+    with pytest.raises(expected_exception=ARGPARSE_REFUSALS):
+        searchable_phrase(text=text)
+
+
+@pytest.mark.usefixtures("scripts_on_path")
+@ON_EACH_COPY
+# As for the properties above: the first example's load would count against a deadline as unreliable timing.
+@settings(deadline=None)
+@given(text=QUERY_TEXTS)
+@example(text="ab")
+@example(text=" forge intact ")
+@example(text="it's")
+@example(text="a")
+@example(text='a"')
+@example(text="\u3000ab\u3000")
+def test_searchable_phrase_accepts_exactly_the_searchable_texts_holding_no_quote(
+    contract_copy: ContractCopy, text: str
+) -> None:
+    """Issue #187 AC-1.4 property (design D6): ``searchable_phrase`` accepts exactly the texts that hold no ``"`` and
+    whose stripped length makes a searchable query, two characters or more, and returns the stripped text; every other
+    text it refuses as a usage error."""
+    searchable_phrase = _named(contract=_contract(contract_copy=contract_copy), name=SEARCHABLE_PHRASE)
+    stripped = text.strip()
+    if PHRASE_QUOTE not in text and len(stripped) >= SEARCHABLE_LENGTH:
+        assert searchable_phrase(text=text) == stripped, f"searchable_phrase({text!r})"
+    else:
+        with pytest.raises(expected_exception=ARGPARSE_REFUSALS):
+            searchable_phrase(text=text)
+
+
+# --- Issue #187 AC-1.1, AC-1.2: each phrase one quoted term of what each forge is sent (design D6, D7) ---------------
+
+#: The Python spelling of design D6's ``REGEX_QUOTED_TERM``: a ``"``-enclosed term after the start or one space, and
+#: before one space or the end. It has no capturing group, so ``findall`` gives the whole matches.
+QUOTED_TERM = re.compile(pattern=r'(?:\A|(?<= ))"[^"]+"(?= |\Z)')
+CONTRACT_MODULE = "_search_contract"
+ON_EACH_PACKAGE = pytest.mark.parametrize(argnames="package", argvalues=PACKAGES, ids=PACKAGES)
+#: The contract's kind and the member every request below searches, so each forge sends one item search first.
+KIND = "Kind"
+KIND_ISSUE_MEMBER = "ISSUE"
+#: The GitHub adapter's ``q`` of an item search (D4), and the repository it names.
+GITHUB_ITEM_QUERY = "_item_query"
+OWNER = "o"
+REPO = "r"
+#: The GitLab adapter's Strategy, its name for ``gitlab_api.registry``, the project, and the value of
+#: ``analytics#search-a-project`` the search text is sent as (D5).
+GITLAB_SEARCH_FORGE = "GitLabSearchForge"
+GITLAB_REGISTRY = "registry"
+GITLAB_PROJECT = "4242"
+FIELD_SEARCH = "search"
+REQUEST_LIMIT = 1
+#: Phrase characters: the query characters but ``"``, so white space ``str.strip`` removes and keeps, inside a phrase
+#: too.
+PHRASE_CHARACTERS = tuple(character for character in QUERY_CHARACTERS if character != PHRASE_QUOTE)
+PHRASE_TEXTS = st.text(alphabet=PHRASE_CHARACTERS, min_size=2, max_size=8) | st.text(
+    alphabet=ANY_BUT_A_QUOTE, min_size=2, max_size=8
+)
+#: The phrases ``searchable_phrase`` accepts, as given: no ``"``, two characters or more once stripped.
+ACCEPTED_PHRASES = PHRASE_TEXTS.filter(condition=lambda text: len(text.strip()) >= SEARCHABLE_LENGTH)
+PHRASE_LISTS = st.lists(elements=ACCEPTED_PHRASES, min_size=1, max_size=4)
+#: An optional free query, as given: none, or a searchable query, which may hold ``"`` of its own.
+FREE_QUERIES = st.none() | QUERY_TEXTS.filter(condition=lambda text: len(text.strip()) >= SEARCHABLE_LENGTH)
+
+
+def _package_module(*, package: str, module: str) -> ModuleType:
+    """``<package>.commands.<module>`` from the product scripts directory, imported as the entry script imports it, so
+    the adapter and the request share one contract; while its file is not written the calling test fails on this
+    assertion, and one imported from any other directory fails it too."""
+    path = SCRIPTS_DIR / package / COMMANDS / f"{module}.py"
+    assert path.is_file(), f"{path.relative_to(ROOT).as_posix()} does not exist"
+    imported = importlib.import_module(name=f"{package}.{COMMANDS}.{module}")
+    loaded_from = Path(str(imported.__file__)).resolve()
+    assert loaded_from == path.resolve(), f"{imported.__name__} was imported from {loaded_from}"
+    return imported
+
+
+class _RecordingRegistry:
+    """``gitlab_api.registry`` as the GitLab adapter calls it for a search: each ``pages`` call's values recorded, and
+    no item answered, so nothing is sent."""
+
+    def __init__(self) -> None:
+        self.values: List[Dict[str, Any]] = []
+
+    def pages(self, *, transport: Any, operation_id: str, values: Mapping[str, Any]) -> Iterator[Any]:
+        """Record ``values``; answer no item."""
+        self.values.append(dict(values))
+        return iter(())  # positional: iter takes its iterable positional-only
+
+
+def _github_q(*, adapter: ModuleType, request: Any, kind: Any) -> str:
+    """GitHub's ``q`` of the item search of ``kind`` for ``request`` (D4)."""
+    item_query = _named(contract=adapter, name=GITHUB_ITEM_QUERY)
+    return str(item_query(request=request, kind=kind, owner=OWNER, repo=REPO))
+
+
+def _gitlab_search(*, adapter: ModuleType, request: Any) -> str:
+    """GitLab's ``search`` value of the first scope's first page for ``request`` (D5), as ``registry.pages`` is given
+    it."""
+    recording = _RecordingRegistry()
+    forge = _named(contract=adapter, name=GITLAB_SEARCH_FORGE)(transport=None, project=GITLAB_PROJECT)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=adapter, name=GITLAB_REGISTRY, value=recording)
+        first = forge.searches(request=request)[0]
+        next(first, None)  # positional: next takes its iterator and its default positional-only
+    assert len(recording.values) == 1, f"the first scope's first page is one search: {recording.values}"
+    return str(recording.values[0][FIELD_SEARCH])
+
+
+@pytest.mark.usefixtures("scripts_on_path")
+@ON_EACH_PACKAGE
+# As for the properties above: the first example's import would count against a deadline as unreliable timing.
+@settings(deadline=None)
+@given(free=FREE_QUERIES, phrases=PHRASE_LISTS)
+# One phrase alone.
+@example(free=None, phrases=["forge intact"])
+# A free query, then two phrases in the order given.
+@example(free="needle", phrases=["forge intact", "quote safe"])
+# A free query holding its own quoted term, and a phrase with outer white space.
+@example(free='"duplicate defect" needle', phrases=["  forge intact  "])
+# A free query holding an unpaired quote, which pairs with no phrase's.
+@example(free='a "b', phrases=["it's here", "zz"])
+def test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given(
+    package: str, free: Optional[str], phrases: List[str]
+) -> None:
+    """Issue #187 AC-1.1, AC-1.2 property (design D6, D7): for any phrases ``searchable_phrase`` accepts and any
+    optional free query, the request whose ``query`` is ``search_text(free=..., phrases=...)`` makes GitHub's ``q`` and
+    GitLab's ``search`` value hold, as ``QUOTED_TERM``'s matches, the free query's own matches, then one ``"P"`` per
+    phrase ``P``, stripped, in the order given."""
+    contract = _package_module(package=package, module=CONTRACT_MODULE)
+    adapter = _package_module(package=package, module=ISSUE_SEARCH)
+    searchable_query = _named(contract=contract, name=SEARCHABLE_QUERY)
+    searchable_phrase = _named(contract=contract, name=SEARCHABLE_PHRASE)
+    search_text = _named(contract=contract, name=SEARCH_TEXT)
+    kind = getattr(_named(contract=contract, name=KIND), KIND_ISSUE_MEMBER)
+    free_query = None if free is None else searchable_query(text=free)
+    accepted = [searchable_phrase(text=phrase) for phrase in phrases]
+    filters = _named(contract=contract, name=FILTERS)(label=None, author=None, created_from=None, created_to=None)
+    request = _named(contract=contract, name=SEARCH_REQUEST)(
+        query=search_text(free=free_query, phrases=accepted), kind=kind, filters=filters, limit=REQUEST_LIMIT
+    )
+
+    if package == GITHUB_PACKAGE:
+        sent = _github_q(adapter=adapter, request=request, kind=kind)
+    else:
+        sent = _gitlab_search(adapter=adapter, request=request)
+
+    own_terms = [] if free is None else QUOTED_TERM.findall(string=free.strip())
+    expected = [*own_terms, *(f"{PHRASE_QUOTE}{phrase.strip()}{PHRASE_QUOTE}" for phrase in phrases)]
+    terms = QUOTED_TERM.findall(string=sent)
+    assert terms == expected, f"{package} is sent {sent!r}, whose quoted terms are {terms!r}, not {expected!r}"
