@@ -1,0 +1,19 @@
+# tasks: T9
+# CI run 52495200431 on PR 203 head c9aea2d, read through scripts/github_wrapper.py
+wait-run 52495200431: {"run_id": 52495200431, "status": "completed", "conclusion": "success"}
+get-jobs 52495200431: 9 jobs, every one completed success (forge-gitlab, forge, verify lint/types/tests/security, installer-e2e ubuntu-latest and windows-latest, report)
+verify (tests): ======================= 8577 passed in 260.46s (0:04:20) =======================
+verify (tests): testpaths: src/hooks/tests, src/payload/test, test (so test/test_install_mode_texts.py is collected; no failure, no error)
+verify (tests): src/payload/test/test_install_mode.py                                         447      4    99%   352, 370, 457-458
+verify (tests): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types): CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (lint): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+forge: ======================== 53 passed in 898.32s (0:14:58) ========================
+forge-gitlab: ======================== 50 passed in 285.16s (0:04:45) ========================
+installer-e2e (windows-latest): test\e2e_installer\e2e_install_mode.py ......                            [ 42%]
+installer-e2e (windows-latest): ============================= 14 passed in 30.67s =============================
+installer-e2e (ubuntu-latest): test/e2e_installer/e2e_install_mode.py ......                            [ 42%]
+installer-e2e (ubuntu-latest): ============================== 14 passed in 8.07s ==============================
+get-logs 52495200431 searched for 'SKIPPED' and ' skipped': only the CHECK SUMMARY lines above, each "0 skipped", and two forge INFO lines naming a skipped release (test data, not a pytest skip)
