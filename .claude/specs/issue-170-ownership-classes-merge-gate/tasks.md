@@ -163,16 +163,16 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/test_framework_install_layout.py
 ```
 
-- [ ] 3.1 TEST: `test_category_table_per_class` (parametrized over every combination of class, locked or not, state,
+- [x] 3.1 TEST: `test_category_table_per_class` (parametrized over every combination of class, locked or not, state,
   target present, target digest equal, `backups` and `unapplied`; the oracle is D5's precedence and table restated as a
   literal — Correctness Properties' exhaustive examples); `test_merge_prints_after_remove_before_changed`; the pin
   `test_categories_match_clauses`: `CATEGORY_WORDS` gains `merge` after `remove`. The existing rows, whose locks record
   no class, unchanged. — Files: src/payload/test/test_framework_installer_planning.py — Validates: AC-1.3, AC-2.1,
   AC-2.2, AC-3.1, AC-3.4, AC-5.1, AC-5.2, AC-6.1, AC-6.2, AC-7.3, UB-3, UB-10
-- [ ] 3.2 TEST: `test_layout_matches_setup_prompts` gains two points: the Kiro agents row's class is `tolerant` and no
+- [x] 3.2 TEST: `test_layout_matches_setup_prompts` gains two points: the Kiro agents row's class is `tolerant` and no
   other row gives one; the `structured` member names the three targets, each source a tracked file. — Files:
   test/test_framework_install_layout.py — Validates: AC-1.4
-- [ ] 3.3 TEST: `test_install_records_a_class_per_file` (the lock JSON equals #168's literal plus `classes`);
+- [x] 3.3 TEST: `test_install_records_a_class_per_file` (the lock JSON equals #168's literal plus `classes`);
   `test_install_keeps_an_existing_seeded_file`; `test_verify_skips_merged_structured_seeded_project` (offline and
   online, with a source); `test_own_records_project_and_reason` (only `config/framework-lock.json` changes,
   `fx.snapshot`; exit 0; no process recorded); `test_own_refusals` (no lock, an unrecorded path, an empty and a blank
@@ -182,24 +182,24 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   `test_status_prints_tag_and_paths` and `test_status_reads_only_lock` unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py, src/payload/test/framework_installer_fixtures.py — Validates:
   AC-1.1, AC-1.2, AC-1.3, AC-5.1, AC-5.2, AC-5.3, AC-5.4, UB-4, UB-6, UB-9, UB-10
-- [ ] 3.4 TEST: `test_read_lock_refuses_unknown_class_or_kind` gains `own`: each case exits 1 through `own`, the
+- [x] 3.4 TEST: `test_read_lock_refuses_unknown_class_or_kind` gains `own`: each case exits 1 through `own`, the
   problem in the message. — Files: src/payload/test/test_framework_installer_lock.py — Validates: AC-1.5
-- [ ] 3.5 IMPL: `planning.py` (D5): `Category.MERGE` between `REMOVE` and `CHANGED_SINCE_INSTALL`; `ClassRule`,
+- [x] 3.5 IMPL: `planning.py` (D5): `Category.MERGE` between `REMOVE` and `CHANGED_SINCE_INSTALL`; `ClassRule`,
   `ManagedRule`, `MergedRule(ManagedRule)`, `TolerantRule(ManagedRule)`, `SeededRule`, `ProjectRule` and `RULES`;
   `make_plan`'s `backups`, `unapplied` and `structured` with empty defaults; the precedence and the rules table. —
   Files: src/payload/scripts/framework_installer/planning.py — Green: 3.1, 3.3 — Validates: AC-1.3, AC-2.1, AC-2.2,
   AC-3.1, AC-3.4, AC-5.1, AC-5.2, AC-6.1, AC-6.2, AC-7.3, UB-3
-- [ ] 3.6 IMPL: `layout.json`: `"class": "tolerant"` on the row `clients/kiro/agents/` → `.kiro/agents/`, and the
+- [x] 3.6 IMPL: `layout.json`: `"class": "tolerant"` on the row `clients/kiro/agents/` → `.kiro/agents/`, and the
   member `structured` naming the three targets with 2.7's and 2.8's sources (D2, D3). — Files:
   src/payload/scripts/framework_installer/layout.json — Green: 3.2 — Validates: AC-1.4
-- [ ] 3.7 IMPL: `commands.py`: `release_lock` records each file's class from its `ReleaseFile` (D10 `install`);
+- [x] 3.7 IMPL: `commands.py`: `release_lock` records each file's class from its `ReleaseFile` (D10 `install`);
   `install_writes` drops a seeded write over a present file (D9 Seeded); `VerifyCommand.release_report` reads the
   lock's release through `read_target` and `overlaid` (D11); `OwnCommand` (D9 `own` steps 1 to 4, its refusals and
   exit statuses). `cli.py`: `build_parser` registers `own PATH --reason TEXT` through `_add_verb`; `ENGINE_MODULES`
   gains `ownership`, `overlays` and `structured`. — Files: src/payload/scripts/framework_installer/commands.py,
   src/payload/scripts/framework_installer/cli.py — Green: 3.3, 3.4 — Validates: AC-1.1, AC-1.2, AC-1.5, AC-5.1, AC-5.3,
   AC-5.4, UB-4, UB-6
-- [ ] 3.8 IMPL: `verifying.py` (D11): `check_offline` skips each `files` key whose class is `merged`, `seeded` or
+- [x] 3.8 IMPL: `verifying.py` (D11): `check_offline` skips each `files` key whose class is `merged`, `seeded` or
   `project`; `check_release` skips `project` paths. — Files: src/payload/scripts/framework_installer/verifying.py —
   Green: 3.3 — Validates: UB-6
 

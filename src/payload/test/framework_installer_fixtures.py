@@ -25,7 +25,11 @@ The classed release (issue #170, design D2, D3): ``CLASSED_RELEASE`` (``CLASSED_
 under ``classed_layout()``, so it installs what ``INSTALLED[NEWER_TAG]`` holds. Its rows of ``CLASSED_ROW_CLASSES``
 give a class (an exact row ``merged``, two prefix rows ``seeded`` and ``tolerant``, one ``managed`` explicitly), and
 its ``structured`` member names D3's three targets, each with a source of ``CLASSED_STRUCTURED`` that no row maps.
-``CLASSED_FILE_CLASSES`` is the class of each install path it maps.
+``CLASSED_FILE_CLASSES`` is the class of each install path it maps. Its successor ``CLASSED_LATER_RELEASE``
+(``CLASSED_LATER_TAG``, design D5, D9, D10) changes ``tool.py``, ``hooks.py``, both rules and the guide, drops
+``lib/util.py``, and gives its rows the classed release's classes but none to the row of ``tool.py``; its layout has
+no ``structured`` member. ``CLASSED_LATER_INSTALLED`` is what it installs for every part, and
+``CLASSED_LATER_FILE_CLASSES`` the class of each install path it maps.
 
 The project: ``make_project(tmp_path=..., trees=...)`` is a ``git init`` project whose ``origin`` is a path that does
 not exist. It holds a committed ``.gitignore`` of ``__pycache__/`` and one committed project file in each present tree,
@@ -510,6 +514,9 @@ CLASS_MANAGED = "managed"
 CLASS_MERGED = "merged"
 CLASS_SEEDED = "seeded"
 CLASS_TOLERANT = "tolerant"
+#: The two classes no row gives (design D2): a structured file's, and the class `own` records.
+CLASS_STRUCTURED = "structured"
+CLASS_PROJECT = "project"
 #: After `NEWER_TAG` and before `SIDE_TAG`, so `make_framework` may publish it after the fixture releases.
 CLASSED_TAG = "v2000.01.03.1"
 #: D3's structured install paths besides `GITIGNORE`.
@@ -592,14 +599,19 @@ CLASSED_FILE_CLASSES: Mapping[str, str] = MappingProxyType(
 )
 
 
+def give_row_classes(*, layout: Dict[str, Any], classes: Mapping[str, str]) -> Dict[str, Any]:
+    """`layout` with each row whose `source` `classes` names given that class (design D2), every other row as it is."""
+    for row in layout[FIELD_ROWS]:
+        if row[FIELD_SOURCE] in classes:
+            row[FIELD_CLASS] = classes[row[FIELD_SOURCE]]
+    return layout
+
+
 def classed_layout() -> Dict[str, Any]:
     """A fresh copy of the classed release's `layout.json` document: `fixture_layout()` with each row of
     `CLASSED_ROW_CLASSES` given its class (design D2), and the `structured` member naming D3's three targets with the
     sources of `CLASSED_STRUCTURED`, which no row maps (design D3 "The member")."""
-    layout = fixture_layout()
-    for row in layout[FIELD_ROWS]:
-        if row[FIELD_SOURCE] in CLASSED_ROW_CLASSES:
-            row[FIELD_CLASS] = CLASSED_ROW_CLASSES[row[FIELD_SOURCE]]
+    layout = give_row_classes(layout=fixture_layout(), classes=CLASSED_ROW_CLASSES)
     layout[FIELD_STRUCTURED] = [
         {FIELD_TARGET: target, FIELD_SOURCE: source} for target, (source, _) in CLASSED_STRUCTURED.items()
     ]
@@ -618,6 +630,86 @@ def classed_release_files() -> Dict[str, bytes]:
 #: `INSTALLED[NEWER_TAG]` holds, each file with its class of `CLASSED_FILE_CLASSES`.
 CLASSED_RELEASE = Release(
     tag=CLASSED_TAG, files=MappingProxyType(classed_release_files()), executable=EXECUTABLE_SOURCES
+)
+
+# --- The classed release's successor (issue #170, design D5, D9, D10) -----------------------------------------------
+#: After `CLASSED_TAG` and before `SIDE_TAG`: an update of a project that installed the classed release may plan it.
+CLASSED_LATER_TAG = "v2000.01.03.2"
+TOOL_LATER = b"TOOL = 'later'\n"
+HOOKS_LATER = b"HOOKS = 'later'\n"
+HOUSE_RULES_LATER = b"# House rules, as the later release words them\n"
+ADDED_RULE_LATER = b"# Added by the newer release, reworded by the later one\n"
+GUIDE_LATER = b"Read .claude/rules/house rules.md last.\n"
+GUIDE_LATER_KIRO = b"Read .kiro/steering/house rules.md last.\n"
+#: The class each row of the later release gives, by its `source`: the classed release's, except that the exact row of
+#: `tool.py` gives none, so the target says `managed` where the classed release's lock says `merged` (AC-1.3).
+CLASSED_LATER_ROW_CLASSES: Mapping[str, str] = MappingProxyType(
+    {
+        GITHOOKS_PREFIX: CLASS_MANAGED,
+        RULES_PREFIX: CLASS_SEEDED,
+        AGENTS_PREFIX: CLASS_TOLERANT,
+    }
+)
+#: What the later release installs for the three trees and the `github` group, install path to installed content:
+#: the newer release's files with `tool.py`, `hooks.py`, both rules and the guide changed, and `lib/util.py` dropped.
+CLASSED_LATER_INSTALLED: Mapping[str, bytes] = MappingProxyType(
+    {
+        TOOL_TARGET: TOOL_LATER,
+        PRE_COMMIT_TARGET: PRE_COMMIT,
+        GITHUB_TOOL_TARGET: GITHUB_TOOL,
+        HOOKS_TARGET: HOOKS_LATER,
+        HOUSE_RULES_TARGET: HOUSE_RULES_LATER,
+        ADDED_RULE_TARGET: ADDED_RULE_LATER,
+        AGENT_TARGET: AGENT,
+        ADDED_AGENT_TARGET: ADDED_AGENT,
+        GUIDE_TARGET: GUIDE_LATER_KIRO,
+    }
+)
+#: The class of each install path the later release maps: its row's, `managed` for a row that gives none.
+CLASSED_LATER_FILE_CLASSES: Mapping[str, str] = MappingProxyType(
+    {
+        TOOL_TARGET: CLASS_MANAGED,
+        PRE_COMMIT_TARGET: CLASS_MANAGED,
+        GITHUB_TOOL_TARGET: CLASS_MANAGED,
+        HOOKS_TARGET: CLASS_MANAGED,
+        HOUSE_RULES_TARGET: CLASS_SEEDED,
+        ADDED_RULE_TARGET: CLASS_SEEDED,
+        AGENT_TARGET: CLASS_TOLERANT,
+        ADDED_AGENT_TARGET: CLASS_TOLERANT,
+        GUIDE_TARGET: CLASS_MANAGED,
+    }
+)
+
+
+def classed_later_layout() -> Dict[str, Any]:
+    """A fresh copy of the later release's `layout.json` document: `fixture_layout()` with each row of
+    `CLASSED_LATER_ROW_CLASSES` given its class, and no `structured` member, so an update from the classed release,
+    whose install records no framework entries, judges no structured path (design D4 "Paths judged")."""
+    return give_row_classes(layout=fixture_layout(), classes=CLASSED_LATER_ROW_CLASSES)
+
+
+def classed_later_files() -> Dict[str, bytes]:
+    """The later release's tree: the newer release's files under `classed_later_layout()`, five sources changed and
+    `lib/util.py` dropped."""
+    files = dict(NEWER_RELEASE.files)
+    del files[UTIL_SOURCE]
+    files.update(
+        {
+            LAYOUT_PATH: layout_bytes(layout=classed_later_layout()),
+            TOOL_SOURCE: TOOL_LATER,
+            HOOKS_SOURCE: HOOKS_LATER,
+            HOUSE_RULES_SOURCE: HOUSE_RULES_LATER,
+            ADDED_RULE_SOURCE: ADDED_RULE_LATER,
+            GUIDE_SOURCE: GUIDE_LATER,
+        }
+    )
+    return files
+
+
+#: The classed release's successor: it installs `CLASSED_LATER_INSTALLED`, each file with its class of
+#: `CLASSED_LATER_FILE_CLASSES`.
+CLASSED_LATER_RELEASE = Release(
+    tag=CLASSED_LATER_TAG, files=MappingProxyType(classed_later_files()), executable=EXECUTABLE_SOURCES
 )
 
 

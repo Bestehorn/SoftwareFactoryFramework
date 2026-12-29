@@ -153,6 +153,29 @@ worktree of it:
 * ``test_refusals_change_nothing`` (AC-10.3): every refusal of ``plan``, ``apply`` and ``install`` above leaves the
   ``snapshot``, both lock files and every marker as they were.
 
+Issue #170 (task 3.3; design D5, D9, D10, D11): every assertion on the lock JSON's members gains ``classes``, each
+file's class, ``managed`` for a release whose rows give none (``lock_failures``, ``update_lock_failures``; UB-10). A
+test records a ``project`` path or a structured path by editing the lock JSON, as a project that commits its lock may
+(``record_project``, ``record_structured``). The rows, over ``fx.CLASSED_RELEASE`` and its successor
+``fx.CLASSED_LATER_RELEASE``:
+
+* ``test_install_records_a_class_per_file`` (AC-1.1, AC-1.2, UB-4): an install of a release whose rows give no class
+  and of the classed release writes #168's paths, contents and checksum file, and a lock JSON that is #168's members
+  plus ``classes`` and nothing else, in its bytes as D1 renders them.
+* ``test_install_keeps_an_existing_seeded_file`` (AC-5.1): a seeded file the project holds is left byte for byte and
+  recorded with the release's source, digest and the class ``seeded``.
+* ``test_verify_skips_merged_structured_seeded_project`` (UB-6): changed merged, seeded, project and structured files
+  leave ``verify --offline`` and ``verify`` with a source at exit 0, naming nothing.
+* ``test_own_records_project_and_reason`` (AC-5.3): ``own <path> --reason <text>`` of a ``files`` path and of a
+  structured path changes the lock JSON alone, to the lock before with the class ``project`` and the reason, prints
+  nothing, starts no process and exits 0.
+* ``test_own_refusals`` (AC-5.4): no lock, a path the lock does not record or the path rule refuses, an empty and a
+  blank text each exit 22 with a reason, the ``snapshot`` unchanged.
+* ``test_plan_acts_by_locked_class`` (AC-1.1 to AC-1.3): a changed file the lock records ``merged`` and the target row
+  gives no class is ``merge``, printed after ``remove``; the lock ``apply`` writes gives it ``managed``.
+* ``test_apply_skips_seeded_and_project_files`` (AC-5.1, AC-5.2): ``plan`` names no present seeded file and no project
+  file, whatever the target holds; ``apply`` leaves each byte for byte.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -160,6 +183,7 @@ network).
 from __future__ import annotations
 
 import contextlib
+import copy
 import hashlib
 import importlib.util
 import io
@@ -267,6 +291,14 @@ FIELD_RELEASE_TAG = "release_tag"
 FIELD_GROUPS = "groups"
 FIELD_FILES = "files"
 FIELD_LEFT_TO_MERGE = "left_to_merge"
+FIELD_FORMAT = "format"
+#: The lock `format` and the JSON's indent (design D1; issue #170 D1 keeps `format` 1).
+LOCK_FORMAT = 1
+LOCK_JSON_INDENT = 2
+#: The class records of issue #170 design D1, each a member only when it is not empty.
+FIELD_CLASSES = "classes"
+FIELD_REASONS = "reasons"
+FIELD_FRAMEWORK_ENTRIES = "framework_entries"
 TEXT_ENCODING = "utf-8"
 LINE_FEED = "\n"
 LINE_FEED_BYTES = b"\n"
@@ -497,11 +529,25 @@ def lock_document(*, data: Optional[bytes]) -> Tuple[Optional[Dict[str, Any]], s
     return document, ""
 
 
+def expected_classes(*, files: Mapping[str, bytes], classes: Optional[Mapping[str, str]]) -> Dict[str, str]:
+    """The class the lock records for each install path of `files`: its entry of `classes`, or `managed` for every one
+    when `classes` is None, as for a release whose rows give no class (issue #170 AC-1.1, AC-1.2, UB-4, UB-10)."""
+    if classes is None:
+        return dict.fromkeys(files, fx.CLASS_MANAGED)
+    return {path: classes[path] for path in files}
+
+
 def lock_failures(
-    *, after: Mapping[str, Optional[bytes]], tag: str, groups: Sequence[str], files: Mapping[str, bytes]
+    *,
+    after: Mapping[str, Optional[bytes]],
+    tag: str,
+    groups: Sequence[str],
+    files: Mapping[str, bytes],
+    classes: Optional[Mapping[str, str]] = None,
 ) -> List[str]:
     """Each way the lock files in `after` are not those of an install of `tag` with `groups` that wrote `files`
-    (AC-2.1, AC-2.2; § Lock and checksum file)."""
+    (AC-2.1, AC-2.2; § Lock and checksum file), each file with its class of `classes`, `managed` by default (issue #170
+    AC-1.1, UB-10)."""
     failures: List[str] = []
     expected_checksums = checksum_file(digests=file_digests(files=files))
     if after.get(CHECKSUM_PATH) != expected_checksums:
@@ -514,6 +560,7 @@ def lock_failures(
         FIELD_GROUPS: sorted(groups),
         FIELD_FILES: {path: fx.INSTALL_SOURCES[path] for path in files},
         FIELD_LEFT_TO_MERGE: [],
+        FIELD_CLASSES: expected_classes(files=files, classes=classes),
     }
     for name, value in expected.items():
         if document.get(name) != value:
@@ -528,10 +575,14 @@ def install_failures(
     tag: str,
     trees: Sequence[str],
     groups: Sequence[str],
+    installs_as: Optional[str] = None,
+    classes: Optional[Mapping[str, str]] = None,
 ) -> List[str]:
     """Each way an install of `tag` for `trees` and `groups` departs from the fixture's literal (AC-1.1): the written
-    paths, each framework file's bytes, the lock files, and nothing removed."""
-    files = expected_files(tag=tag, trees=trees, groups=groups)
+    paths, each framework file's bytes, the lock files, and nothing removed. `installs_as` is the tag whose
+    `fx.INSTALLED` literal the release installs, `tag` itself by default, and `classes` the class of each file, every
+    one `managed` by default (issue #170 UB-4)."""
+    files = expected_files(tag=installs_as or tag, trees=trees, groups=groups)
     failures: List[str] = []
     written = written_paths(before=before, after=after)
     expected = sorted({*files, *LOCK_FILES, *marker_paths(trees=trees)})
@@ -543,7 +594,7 @@ def install_failures(
     wrong = {path: after.get(path) for path, content in files.items() if after.get(path) != content}
     if wrong:
         failures.append(f"these files do not hold their installed content: {wrong}")
-    failures.extend(lock_failures(after=after, tag=tag, groups=groups, files=files))
+    failures.extend(lock_failures(after=after, tag=tag, groups=groups, files=files, classes=classes))
     return failures
 
 
@@ -1659,11 +1710,17 @@ def apply_failures(
 
 
 def update_lock_failures(
-    *, after: Mapping[str, Optional[bytes]], tag: str, files: Mapping[str, bytes], left_to_merge: Sequence[str]
+    *,
+    after: Mapping[str, Optional[bytes]],
+    tag: str,
+    files: Mapping[str, bytes],
+    left_to_merge: Sequence[str],
+    classes: Optional[Mapping[str, str]] = None,
 ) -> List[str]:
     """Each way the lock files in `after` are not those `apply` of `tag` writes for the target `files` over the
     `github` group (AC-5.2): one checksum line per target file with its target digest, and the JSON's tag, groups,
-    files and `left_to_merge`."""
+    files, `left_to_merge` and `classes`, each target file's of `classes`, `managed` by default (issue #170 AC-1.1,
+    AC-1.2, UB-10)."""
     failures: List[str] = []
     expected_checksums = checksum_file(digests=file_digests(files=files))
     if after.get(CHECKSUM_PATH) != expected_checksums:
@@ -1676,6 +1733,7 @@ def update_lock_failures(
         FIELD_GROUPS: sorted(GITHUB_GROUP),
         FIELD_FILES: {path: fx.INSTALL_SOURCES[path] for path in files},
         FIELD_LEFT_TO_MERGE: sorted(left_to_merge),
+        FIELD_CLASSES: expected_classes(files=files, classes=classes),
     }
     failures.extend(
         f"{LOCK_PATH} {name} is {document.get(name)!r}, not {value!r}"
@@ -2423,3 +2481,554 @@ def test_refusals_change_nothing(tmp_path: Path) -> None:
     failures = {name: problems for name, problems in results.items() if problems}
     assert failures == {}, f"refusals that exit otherwise or change a project file, the lock or a marker: {failures}"
     assert changed_paths(before=project_before, after=project_after) == [], "the refusals changed the main checkout"
+
+
+# ====================================================================================================================
+# Issue #170 task 3.3: the classes in `install`, `verify`, `own`, `plan` and `apply` (design D5, D9, D10, D11)
+# ====================================================================================================================
+
+# --- `own` (design D9) ----------------------------------------------------------------------------------------------
+VERB_OWN = "own"
+OPTION_REASON = "--reason"
+#: A reason with quotes, which the lock holds only through `json.dumps` (design § Security Considerations).
+OWN_REASON = 'the project words its "house" rules itself'
+STRUCTURED_REASON = "the project keeps its own ignore lines"
+EMPTY_REASON = ""
+BLANK_REASON = " \t "
+#: A project file the lock records in neither `files` nor `framework_entries` (AC-5.4).
+UNRECORDED_PATH = fx.TREE_PROJECT_FILES[fx.TREE_CLAUDE][0]
+#: A path the path rule refuses, for its component `..` (`paths.checked_path`; design D9 `own` step 2).
+REFUSED_PATH = "../outside.md"
+#: The paths `test_own_records_project_and_reason` owns, each with its reason: a `files` path and a structured path.
+OWNED: Tuple[Tuple[str, str], ...] = ((fx.HOUSE_RULES_TARGET, OWN_REASON), (fx.GITIGNORE, STRUCTURED_REASON))
+
+# --- A structured record in the lock (design D1, D4 `LineFormat`) ---------------------------------------------------
+#: `fx.GITIGNORE_ENTRIES` read as D4's line identities.
+GITIGNORE_IDENTITIES: Tuple[Tuple[str, ...], ...] = (("__pycache__/",), ("tmp/",))
+PROJECT_IGNORE_LINE = b"local/\n"
+
+# --- An install over a seeded file (AC-5.1) -------------------------------------------------------------------------
+PROJECT_HOUSE_RULES = b"# The project's own house rules\n"
+
+# --- The update from the classed release to its successor (design D5) -----------------------------------------------
+MERGE = "merge"
+CLASSED_UPDATE_BRANCH = f"{BRANCH_PREFIX}{fx.CLASSED_LATER_TAG}"
+#: The merged file changed after the classed release installed it.
+LOCKED_CLASS_EDITS: Tuple[Edit, ...] = (Edit(path=fx.TOOL_TARGET, data=fx.TOOL_NEWER + LOCAL_EDIT),)
+#: What `plan` prints for that state (design D5's table and print order): the merged file `merge`, the unchanged
+#: managed files the target changes `replace` and the one it drops `remove`, and the unchanged seeded files nothing.
+LOCKED_CLASS_PLAN: Tuple[str, ...] = (
+    PLAN_LINE.format(category=REPLACE, path=fx.HOOKS_TARGET),
+    PLAN_LINE.format(category=REPLACE, path=fx.GUIDE_TARGET),
+    PLAN_LINE.format(category=REMOVE, path=fx.UTIL_TARGET),
+    PLAN_LINE.format(category=MERGE, path=fx.TOOL_TARGET),
+)
+#: The paths recorded `project` before the update: one the project edits and the target changes, and an unchanged one
+#: the target drops.
+SKIPPED_OWNED: Tuple[str, ...] = (fx.GUIDE_TARGET, fx.UTIL_TARGET)
+#: A seeded file and a project file the project edits.
+SKIPPED_EDITS: Tuple[Edit, ...] = (
+    Edit(path=fx.HOUSE_RULES_TARGET, data=fx.HOUSE_RULES + LOCAL_EDIT),
+    Edit(path=fx.GUIDE_TARGET, data=fx.GUIDE_NEWER_KIRO + LOCAL_EDIT),
+)
+#: The seeded and project paths `apply` leaves as they are: an edited and an unchanged seeded file the target changes,
+#: an edited project file the target changes and an unchanged one the target drops.
+SKIPPED_PATHS: Tuple[str, ...] = (fx.HOUSE_RULES_TARGET, fx.ADDED_RULE_TARGET, fx.GUIDE_TARGET, fx.UTIL_TARGET)
+#: What `plan` prints for that state: only the unchanged files whose class is `managed` or `merged`, which the target
+#: changes, are `replace`.
+SKIPPED_PLAN: Tuple[str, ...] = (
+    PLAN_LINE.format(category=REPLACE, path=fx.HOOKS_TARGET),
+    PLAN_LINE.format(category=REPLACE, path=fx.TOOL_TARGET),
+)
+
+# --- verify per class (design D11) ----------------------------------------------------------------------------------
+#: A changed file of each class `verify --offline` skips: the merged file, an edited and a deleted seeded file, an
+#: edited project file, and the structured `.gitignore`, which is no `files` key.
+VERIFY_SKIPPED_EDITS: Tuple[Edit, ...] = (
+    Edit(path=fx.TOOL_TARGET, data=fx.TOOL_NEWER + LOCAL_EDIT),
+    Edit(path=fx.HOUSE_RULES_TARGET, data=fx.HOUSE_RULES + LOCAL_EDIT),
+    Edit(path=fx.ADDED_RULE_TARGET, data=None),
+    Edit(path=fx.GUIDE_TARGET, data=fx.GUIDE_NEWER_KIRO + LOCAL_EDIT),
+    Edit(path=fx.GITIGNORE, data=fx.GITIGNORE_BYTES + PROJECT_IGNORE_LINE),
+)
+#: A project file whose recorded digest the project changed with it, so only the release half could name it.
+VERIFY_RERECORDED_PROJECT = fx.UTIL_TARGET
+
+
+# --- The lock JSON, written and edited by the test ------------------------------------------------------------------
+
+
+def lock_json_bytes(*, document: Mapping[str, Any]) -> bytes:
+    """`document` as design D1 writes the lock JSON: `json.dumps(sort_keys=True, indent=2)`, a line feed, UTF-8."""
+    text = json.dumps(obj=document, sort_keys=True, indent=LOCK_JSON_INDENT) + LINE_FEED
+    return text.encode(encoding=TEXT_ENCODING)
+
+
+def lock_json_failures(*, data: Optional[bytes], expected: Mapping[str, Any]) -> List[str]:
+    """How the lock JSON `data` departs from the object `expected`, or from its bytes as design D1 renders them."""
+    document, problem = lock_document(data=data)
+    if document is None:
+        return [problem]
+    if document != dict(expected):
+        return [f"{LOCK_PATH} holds {document!r}, not {dict(expected)!r}"]
+    rendered = lock_json_bytes(document=expected)
+    if data != rendered:
+        return [f"{LOCK_PATH} is {data!r}, not the bytes {rendered!r} (design D1)"]
+    return []
+
+
+def install_lock_document(
+    *, tag: str, groups: Sequence[str], files: Mapping[str, bytes], classes: Optional[Mapping[str, str]]
+) -> Dict[str, Any]:
+    """The lock JSON an install of `tag` with `groups` that wrote `files` writes: #168's members and `classes`, each
+    file's class of `classes` (`managed` for every one when None), and no other member (issue #170 UB-4, D10)."""
+    return {
+        FIELD_FORMAT: LOCK_FORMAT,
+        FIELD_RELEASE_TAG: tag,
+        FIELD_GROUPS: sorted(groups),
+        FIELD_FILES: {path: fx.INSTALL_SOURCES[path] for path in files},
+        FIELD_LEFT_TO_MERGE: [],
+        FIELD_CLASSES: expected_classes(files=files, classes=classes),
+    }
+
+
+def read_lock_document(*, root: Path) -> Dict[str, Any]:
+    """The lock JSON under `root` as an object; a lock that is not one fails on an assertion."""
+    path = root / LOCK_PATH
+    document, problem = lock_document(data=path.read_bytes() if path.is_file() else None)
+    assert document is not None, problem
+    return document
+
+
+def write_lock_document(*, root: Path, document: Mapping[str, Any]) -> None:
+    """`document` written as the lock JSON under `root`; the checksum file is left as it is."""
+    fx.write_bytes(path=root / LOCK_PATH, data=lock_json_bytes(document=document))
+
+
+def owned_document(*, document: Mapping[str, Any], path: str, reason: str) -> Dict[str, Any]:
+    """A copy of the lock JSON `document` with `path` given the class `project` and the reason `reason`, every other
+    member as it is (design D9 `own` step 4)."""
+    owned: Dict[str, Any] = copy.deepcopy(x=dict(document))
+    owned.setdefault(FIELD_CLASSES, {})[path] = fx.CLASS_PROJECT
+    owned.setdefault(FIELD_REASONS, {})[path] = reason
+    return owned
+
+
+def record_project(*, root: Path, path: str, reason: str) -> None:
+    """`path` recorded `project` with `reason` by an edit of the lock JSON under `root`, as a project that commits its
+    lock may record it (design § Security Considerations, "The gate"); the checksum file is left as it is."""
+    document = owned_document(document=read_lock_document(root=root), path=path, reason=reason)
+    write_lock_document(root=root, document=document)
+
+
+def record_structured(*, root: Path, path: str, identities: Sequence[Tuple[str, ...]]) -> None:
+    """`path` recorded by an edit of the lock JSON under `root` as a structured file whose framework entries are
+    `identities`: the record design D10 has `apply` write (D1, D4)."""
+    document = read_lock_document(root=root)
+    document.setdefault(FIELD_CLASSES, {})[path] = fx.CLASS_STRUCTURED
+    document.setdefault(FIELD_FRAMEWORK_ENTRIES, {})[path] = [list(identity) for identity in identities]
+    write_lock_document(root=root, document=document)
+
+
+def own_arguments(*, path: str, reason: str) -> List[str]:
+    """`own <path> --reason <reason>` (design D9)."""
+    return [VERB_OWN, path, OPTION_REASON, reason]
+
+
+# --- AC-1.1, AC-1.2, UB-4: install records a class per file ---------------------------------------------------------
+
+
+class ClassedInstall(NamedTuple):
+    """One install of `test_install_records_a_class_per_file`: the project's name, the tag, the tag whose
+    `fx.INSTALLED` literal the release installs, each file's class (None: every one `managed`), and whether the entry
+    script runs it."""
+
+    name: str
+    tag: str
+    installs_as: str
+    classes: Optional[Mapping[str, str]]
+    child: bool
+
+
+CLASSED_INSTALLS: Tuple[ClassedInstall, ...] = (
+    ClassedInstall(name="unclassed", tag=fx.OLDER_TAG, installs_as=fx.OLDER_TAG, classes=None, child=False),
+    ClassedInstall(
+        name="classed", tag=fx.CLASSED_TAG, installs_as=fx.NEWER_TAG, classes=fx.CLASSED_FILE_CLASSES, child=True
+    ),
+)
+
+
+def classed_install_failures(
+    *,
+    case: ClassedInstall,
+    outcome: Outcome,
+    before: Mapping[str, Optional[bytes]],
+    after: Mapping[str, Optional[bytes]],
+) -> List[str]:
+    """Each way `case`'s install departs from UB-4 and D10 `install`: its status, #168's paths, contents and checksum
+    file, and a lock JSON that is #168's members plus `classes` and nothing else."""
+    failures = [] if outcome.status == EXIT_SUCCESS else [f"install: {outcome.described()}"]
+    failures.extend(
+        install_failures(
+            before=before,
+            after=after,
+            tag=case.tag,
+            trees=DUAL,
+            groups=GITHUB_GROUP,
+            installs_as=case.installs_as,
+            classes=case.classes,
+        )
+    )
+    files = expected_files(tag=case.installs_as, trees=DUAL, groups=GITHUB_GROUP)
+    expected = install_lock_document(tag=case.tag, groups=GITHUB_GROUP, files=files, classes=case.classes)
+    failures.extend(lock_json_failures(data=after.get(LOCK_PATH), expected=expected))
+    return failures
+
+
+def test_install_records_a_class_per_file(tmp_path: Path) -> None:
+    """Issue #170 AC-1.1, AC-1.2, UB-4, D10 `install`: into a project that holds no file at a path it writes, `install`
+    writes #168's paths, contents and checksum file, and a lock JSON that is #168's members plus `classes`, one class
+    per recorded file: its row's, `managed` for a row that gives none; in process and through the entry script."""
+    newer_paths = sorted(expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP))
+    assert sorted(fx.CLASSED_FILE_CLASSES) == newer_paths, "the classed release's classes do not cover what it installs"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(*fx.FIXTURE_RELEASES, fx.CLASSED_RELEASE))
+    projects = {case.name: fx.make_project(tmp_path=tmp_path, trees=DUAL, name=case.name) for case in CLASSED_INSTALLS}
+    before = {name: fx.snapshot(root=project.root) for name, project in projects.items()}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        outcomes = {
+            case.name: engine.run(
+                root=projects[case.name].root,
+                arguments=install_arguments(tag=case.tag, source=framework.url, groups=GITHUB_GROUP),
+                child=case.child,
+            )
+            for case in CLASSED_INSTALLS
+        }
+    failures = {
+        case.name: classed_install_failures(
+            case=case,
+            outcome=outcomes[case.name],
+            before=before[case.name],
+            after=fx.snapshot(root=projects[case.name].root),
+        )
+        for case in CLASSED_INSTALLS
+    }
+    assert failures == {case.name: [] for case in CLASSED_INSTALLS}, f"issue #170 UB-4, AC-1.1: {failures}"
+
+
+# --- AC-5.1: install keeps a present seeded file --------------------------------------------------------------------
+
+
+def test_install_keeps_an_existing_seeded_file(tmp_path: Path) -> None:
+    """Issue #170 AC-5.1, D9 "Seeded": `install` leaves a seeded file the project already holds byte for byte and still
+    records it in the lock, with its release source, its release digest and the class `seeded`; it writes every other
+    file, the seeded file it does not hold among them."""
+    seeded = {path: fx.CLASSED_FILE_CLASSES[path] for path in (fx.HOUSE_RULES_TARGET, fx.ADDED_RULE_TARGET)}
+    assert seeded == dict.fromkeys(seeded, fx.CLASS_SEEDED), f"the classed release's rules are not seeded: {seeded}"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE,))
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    fx.write_bytes(path=project.root / fx.HOUSE_RULES_TARGET, data=PROJECT_HOUSE_RULES)
+    before = fx.snapshot(root=project.root)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        outcome = engine.run(
+            root=project.root,
+            arguments=install_arguments(tag=fx.CLASSED_TAG, source=framework.url, groups=GITHUB_GROUP),
+        )
+    after = fx.snapshot(root=project.root)
+    files = expected_files(tag=fx.NEWER_TAG, trees=DUAL, groups=GITHUB_GROUP)
+    assert outcome.status == EXIT_SUCCESS, f"install: {outcome.described()}"
+    kept = after.get(fx.HOUSE_RULES_TARGET)
+    assert kept == PROJECT_HOUSE_RULES, f"install wrote {kept!r} over the present seeded file (AC-5.1)"
+    written = written_paths(before=before, after=after)
+    expected_written = sorted({*files, *LOCK_FILES, *marker_paths(trees=DUAL)} - {fx.HOUSE_RULES_TARGET})
+    assert written == expected_written, f"install wrote {written}, not {expected_written}"
+    wrong = {path: after.get(path) for path in expected_written if path in files and after.get(path) != files[path]}
+    assert wrong == {}, f"these files do not hold their installed content: {wrong}"
+    lock = lock_failures(
+        after=after, tag=fx.CLASSED_TAG, groups=GITHUB_GROUP, files=files, classes=fx.CLASSED_FILE_CLASSES
+    )
+    assert lock == [], f"the lock does not record the kept seeded file as the release's (D9 'Seeded'): {lock}"
+
+
+# --- UB-6: verify skips merged, structured, seeded and project files ------------------------------------------------
+
+
+def test_verify_skips_merged_structured_seeded_project(tmp_path: Path) -> None:
+    """Issue #170 UB-6, D11: after a changed merged file, an edited and a deleted seeded file, an edited project file,
+    a project file whose recorded digest changed with it, and a changed structured `.gitignore`, `verify --offline`
+    and `verify` with a source both exit 0 and name no path."""
+    classes = {path: fx.CLASSED_FILE_CLASSES[path] for path in (fx.TOOL_TARGET, fx.HOUSE_RULES_TARGET)}
+    assert classes == {fx.TOOL_TARGET: fx.CLASS_MERGED, fx.HOUSE_RULES_TARGET: fx.CLASS_SEEDED}, classes
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE,))
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    root = project.root
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        installed = engine.run(
+            root=root, arguments=install_arguments(tag=fx.CLASSED_TAG, source=framework.url, groups=GITHUB_GROUP)
+        )
+        assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+        for path in (fx.GUIDE_TARGET, VERIFY_RERECORDED_PROJECT):
+            record_project(root=root, path=path, reason=OWN_REASON)
+        record_structured(root=root, path=fx.GITIGNORE, identities=GITIGNORE_IDENTITIES)
+        make_edits(root=root, edits=VERIFY_SKIPPED_EDITS)
+        edit_entry(root=root, path=VERIFY_RERECORDED_PROJECT, data=fx.UTIL + LOCAL_EDIT)
+        outcomes = {
+            "verify --offline": engine.run(root=root, arguments=verify_arguments(offline=True)),
+            "verify": engine.run(root=root, arguments=verify_arguments(offline=False, source=framework.url)),
+        }
+    failures = {
+        name: outcome.described()
+        for name, outcome in outcomes.items()
+        if outcome.status != EXIT_SUCCESS or outcome.lines() != []
+    }
+    assert failures == {}, f"verify names a merged, structured, seeded or project file (UB-6): {failures}"
+
+
+# --- AC-5.3: own records project and the reason ---------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class OwnRun:
+    """One `own` of `test_own_records_project_and_reason`: its path and reason, its outcome, the project's `snapshot`
+    before and after, the lock JSON before it, and the argv of every process it started."""
+
+    path: str
+    reason: str
+    outcome: Outcome
+    before: Mapping[str, Optional[bytes]]
+    after: Mapping[str, Optional[bytes]]
+    document: Mapping[str, Any]
+    processes: List[List[str]]
+
+
+def own_run_failures(*, run: OwnRun) -> List[str]:
+    """Each way `run` departs from AC-5.3 and D9 `own`: exit 0, nothing printed, no process, the lock JSON the only
+    changed path, and it the lock before with the path's class `project` and its reason, as D1 renders it."""
+    failures = [] if run.outcome.status == EXIT_SUCCESS else [f"exit {run.outcome.status}, not {EXIT_SUCCESS}"]
+    if run.outcome.lines():
+        failures.append(f"own printed {run.outcome.lines()}")
+    if run.processes:
+        failures.append(f"own started the processes {run.processes}")
+    changed = changed_paths(before=run.before, after=run.after)
+    if changed != [LOCK_PATH]:
+        failures.append(f"own changed {changed}, not {LOCK_PATH} alone")
+    expected = owned_document(document=run.document, path=run.path, reason=run.reason)
+    failures.extend(lock_json_failures(data=run.after.get(LOCK_PATH), expected=expected))
+    return [*failures, run.outcome.described()] if failures else []
+
+
+def test_own_records_project_and_reason(tmp_path: Path) -> None:
+    """Issue #170 AC-5.3, D9 `own`: `own <path> --reason <text>`, for a `files` path and for a structured path the lock
+    records, gives the path the class `project` and the reason, keeps every other member of the lock JSON (the
+    structured path's `framework_entries` among them), changes no other file, prints nothing, starts no process and
+    exits 0."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL)
+    runs: List[OwnRun] = []
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        installed = engine.run(
+            root=project.root, arguments=install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+        )
+        assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+        record_structured(root=project.root, path=fx.GITIGNORE, identities=GITIGNORE_IDENTITIES)
+        for path, reason in OWNED:
+            before = fx.snapshot(root=project.root)
+            document = read_lock_document(root=project.root)
+            with fx.recording_processes() as record:
+                outcome = engine.run(root=project.root, arguments=own_arguments(path=path, reason=reason))
+            processes = [call.argv for call in (*record.runs, *record.processes)]
+            after = fx.snapshot(root=project.root)
+            runs.append(
+                OwnRun(
+                    path=path,
+                    reason=reason,
+                    outcome=outcome,
+                    before=before,
+                    after=after,
+                    document=document,
+                    processes=processes,
+                )
+            )
+    failures = {run.path: own_run_failures(run=run) for run in runs}
+    assert failures == {path: [] for path, _ in OWNED}, f"own (AC-5.3): {failures}"
+
+
+# --- AC-5.4: own's refusals -----------------------------------------------------------------------------------------
+
+
+class OwnRefusal(NamedTuple):
+    """One refusal of `own`: its name, whether its project holds a lock, the path and the reason it is given, and
+    whether the entry script runs it."""
+
+    name: str
+    locked: bool
+    path: str
+    reason: str
+    child: bool
+
+
+OWN_REFUSALS: Tuple[OwnRefusal, ...] = (
+    OwnRefusal(name="no lock", locked=False, path=fx.TOOL_TARGET, reason=OWN_REASON, child=True),
+    OwnRefusal(
+        name="a path the lock does not record", locked=True, path=UNRECORDED_PATH, reason=OWN_REASON, child=False
+    ),
+    OwnRefusal(name="a path the path rule refuses", locked=True, path=REFUSED_PATH, reason=OWN_REASON, child=False),
+    OwnRefusal(name="an empty text", locked=True, path=fx.TOOL_TARGET, reason=EMPTY_REASON, child=False),
+    OwnRefusal(name="a blank text", locked=True, path=fx.TOOL_TARGET, reason=BLANK_REASON, child=True),
+)
+
+
+def test_own_refusals(tmp_path: Path) -> None:
+    """Issue #170 AC-5.4, D9 `own` steps 1 to 3: without a lock, for a path the lock does not record or the path rule
+    refuses, and for an empty and a blank text, `own` exits 22 with a reason and leaves the `snapshot` unchanged, in
+    process and through the entry script."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    locked = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="locked")
+    lockless = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="lockless")
+    results: Dict[str, Tuple[Outcome, Sequence[str]]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        installed = engine.run(
+            root=locked.root, arguments=install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+        )
+        assert installed.status == EXIT_SUCCESS, f"install: {installed.described()}"
+        assert (locked.root / UNRECORDED_PATH).is_file(), f"the project holds no {UNRECORDED_PATH}"
+        for case in OWN_REFUSALS:
+            root = locked.root if case.locked else lockless.root
+            before = fx.snapshot(root=root)
+            outcome = engine.run(
+                root=root, arguments=own_arguments(path=case.path, reason=case.reason), child=case.child
+            )
+            results[case.name] = (outcome, changed_paths(before=before, after=fx.snapshot(root=root)))
+    failures = refusal_failures(results=results)
+    assert failures == {}, f"own's refusals (AC-5.4): {failures}"
+
+
+# --- AC-1.3: plan acts by the class the lock records ----------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ClassedUpdate:
+    """One update from the classed release to its successor in a `framework-update-<tag>` worktree: the outcomes of
+    `plan` and `apply`, and the worktree's `snapshot` before and after."""
+
+    planned: Outcome
+    applied: Outcome
+    before: Mapping[str, Optional[bytes]]
+    after: Mapping[str, Optional[bytes]]
+
+
+def classed_update(
+    *, engine: Engine, tmp_path: Path, framework: Any, name: str, owned: Sequence[str], edits: Sequence[Edit]
+) -> ClassedUpdate:
+    """A dual project `name` with the classed release installed in process with the `github` group and committed;
+    each of `owned` recorded `project` in its lock and `edits` made, both committed; then `plan` and `apply` of the
+    later classed release in a new worktree on `framework-update-<its tag>`."""
+    project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name=name)
+    installed = engine.run(
+        root=project.root, arguments=install_arguments(tag=fx.CLASSED_TAG, source=framework.url, groups=GITHUB_GROUP)
+    )
+    assert installed.status == EXIT_SUCCESS, f"install in {name}: {installed.described()}"
+    project.commit_all(message=INSTALL_COMMIT)
+    for path in owned:
+        record_project(root=project.root, path=path, reason=OWN_REASON)
+    make_edits(root=project.root, edits=edits)
+    project.commit_all(message=EDIT_COMMIT)
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=f"{name}-update", branch=CLASSED_UPDATE_BRANCH)
+    before = fx.snapshot(root=worktree)
+    planned = engine.run(root=worktree, arguments=plan_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
+    applied = engine.run(root=worktree, arguments=apply_arguments(tag=fx.CLASSED_LATER_TAG, source=framework.url))
+    return ClassedUpdate(planned=planned, applied=applied, before=before, after=fx.snapshot(root=worktree))
+
+
+def applied_class_failures(*, document: Mapping[str, Any]) -> List[str]:
+    """Each way the lock JSON `apply` of the later classed release wrote departs from AC-1.1 and AC-1.2: its `files`
+    are the later release's, `classes` gives each its target class (`scripts/tool.py` `managed`), and there is a class
+    for every `files` and `framework_entries` key and for nothing else."""
+    files = document.get(FIELD_FILES)
+    classes = document.get(FIELD_CLASSES)
+    entries = document.get(FIELD_FRAMEWORK_ENTRIES, {})
+    if not isinstance(files, dict) or not isinstance(classes, dict) or not isinstance(entries, dict):
+        return [
+            f"{LOCK_PATH} holds no {FIELD_FILES}, {FIELD_CLASSES} and {FIELD_FRAMEWORK_ENTRIES} objects: {document}"
+        ]
+    failures: List[str] = []
+    if sorted(files) != sorted(fx.CLASSED_LATER_INSTALLED):
+        failures.append(f"{FIELD_FILES} records {sorted(files)}, not {sorted(fx.CLASSED_LATER_INSTALLED)}")
+    if classes.get(fx.TOOL_TARGET) != fx.CLASS_MANAGED:
+        failures.append(f"{fx.TOOL_TARGET} has the class {classes.get(fx.TOOL_TARGET)!r}, not the target row's managed")
+    file_classes = {path: classes.get(path) for path in files}
+    target_classes = {path: fx.CLASSED_LATER_FILE_CLASSES.get(path) for path in files}
+    if file_classes != target_classes:
+        failures.append(f"the {FIELD_FILES} paths have the classes {file_classes}, not their target's {target_classes}")
+    if sorted(classes) != sorted({*files, *entries}):
+        failures.append(f"{FIELD_CLASSES} names {sorted(classes)}, not each recorded path {sorted({*files, *entries})}")
+    return failures
+
+
+def test_plan_acts_by_locked_class(tmp_path: Path) -> None:
+    """Issue #170 AC-1.1, AC-1.2, AC-1.3, D5, D10: where the lock says `merged` and the target's row gives no class,
+    `plan` acts by the lock and names the changed merged file `merge`, after `remove`; the lock `apply` then writes
+    gives that path `managed`, the target row's class, and a class to every `files` and `framework_entries` key."""
+    assert fx.CLASSED_FILE_CLASSES[fx.TOOL_TARGET] == fx.CLASS_MERGED, "the classed release does not merge tool.py"
+    assert fx.CLASSED_LATER_FILE_CLASSES[fx.TOOL_TARGET] == fx.CLASS_MANAGED, "the later release classes tool.py"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="locked-class",
+            owned=(),
+            edits=LOCKED_CLASS_EDITS,
+        )
+    expected = list(LOCKED_CLASS_PLAN)
+    assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
+    assert run.planned.lines() == expected, f"plan does not print {expected} (AC-1.3): {run.planned.described()}"
+    assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
+    document, problem = lock_document(data=run.after.get(LOCK_PATH))
+    assert document is not None, problem
+    failures = applied_class_failures(document=document)
+    assert failures == [], f"the lock apply wrote (AC-1.1, AC-1.2): {failures}"
+
+
+# --- AC-5.1, AC-5.2: apply skips seeded and project files -----------------------------------------------------------
+
+
+def test_apply_skips_seeded_and_project_files(tmp_path: Path) -> None:
+    """Issue #170 AC-5.1, AC-5.2, D5 precedence, D9: `plan` names no present seeded file, whatever the target holds for
+    it, and no project file, whether the target changes or drops it; `apply` leaves each of them byte for byte and
+    changes only the paths `plan` names and the lock files."""
+    seeded = {path: fx.CLASSED_FILE_CLASSES[path] for path in (fx.HOUSE_RULES_TARGET, fx.ADDED_RULE_TARGET)}
+    assert seeded == dict.fromkeys(seeded, fx.CLASS_SEEDED), f"the classed release's rules are not seeded: {seeded}"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(fx.CLASSED_RELEASE, fx.CLASSED_LATER_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        run = classed_update(
+            engine=engine,
+            tmp_path=tmp_path,
+            framework=framework,
+            name="seeded-and-project",
+            owned=SKIPPED_OWNED,
+            edits=SKIPPED_EDITS,
+        )
+    expected = list(SKIPPED_PLAN)
+    held = [path for path in SKIPPED_PATHS if not isinstance(run.before.get(path), bytes)]
+    assert held == [], f"the update worktree holds no {held}"
+    assert run.planned.status == EXIT_SUCCESS, f"plan: {run.planned.described()}"
+    assert run.planned.lines() == expected, (
+        f"plan does not print {expected} (AC-5.1, AC-5.2): {run.planned.described()}"
+    )
+    assert run.applied.status == EXIT_SUCCESS, f"apply: {run.applied.described()}"
+    kept = {path: run.after.get(path) for path in SKIPPED_PATHS}
+    assert kept == {path: run.before.get(path) for path in SKIPPED_PATHS}, (
+        "apply wrote or deleted a seeded or project file"
+    )
+    failures = apply_failures(
+        before=run.before, after=run.after, plan=printed_plan(outcome=run.planned), target=fx.CLASSED_LATER_INSTALLED
+    )
+    assert failures == [], f"apply departs from the plan it follows: {failures}"

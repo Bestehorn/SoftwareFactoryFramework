@@ -258,3 +258,11 @@
 **Alternatives considered:** Sort in `render_lock` (D1 states no order; one writer ordering is enough).
 **Evidence:** `lock.py` `_entry_problems`, `render_lock`; `release.py` `check_structured_source`; `clients/claude/rules/native-tools-over-shell.md` opening paragraph; `prompts/setup-kiro.txt` PART 8A.2 launcher paragraph.
 **Artifacts touched:** none
+
+## DL-033 — 2026-12-30T00:30:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The rebase onto `origin/main` `fcbda63` keeps both appended blocks of `test_framework_installer_git.py`: main's no-automatic-maintenance test first, then this change's merge-file section.
+**Driver:** the one conflict hunk of the rebase, resolved by code-merge-reviewer; main's commit 6c2c179 fixes a stale `maintenance.lock` CI failure and touches neither `git.py` nor a fixture the merge-file tests call.
+**Alternatives considered:** none (the two blocks are independent additions).
+**Evidence:** `test_framework_installer_git.py` `test_a_fixture_repository_starts_no_automatic_maintenance`, `test_merge_file_clean_and_conflict`; the reviewer's runs "46 passed", "9 passed", "76 passed".
+**Artifacts touched:** src/payload/test/test_framework_installer_git.py

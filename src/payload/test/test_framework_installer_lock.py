@@ -1,7 +1,7 @@
 """Tests of the installer engine's lock files, ``framework_installer.lock`` (issue #168, ``tasks.md`` task 3.1; AC-2.1,
 AC-2.2, AC-2.4, AC-3.5; design D1, D10 and § Lock and checksum file), and its class records (issue #170, ``tasks.md``
-task 2.1; AC-1.1, AC-1.5, AC-7.1, UB-3, UB-4; design D1, D7 "Shape" and "Recording", § Correctness Properties AC-1.1,
-AC-1.5 and AC-7.1).
+tasks 2.1 and 3.4; AC-1.1, AC-1.5, AC-7.1, UB-3, UB-4; design D1, D7 "Shape" and "Recording", D9 ``own``,
+§ Correctness Properties AC-1.1, AC-1.5 and AC-7.1).
 
 Loading: as in ``test_framework_installer_checksums.py``, the shared ``framework_installer_fixtures.py`` is loaded by
 path at import, and the engine is loaded by ``load_installer(monkeypatch=...)`` in each test's own body, inside its
@@ -10,7 +10,7 @@ path at import, and the engine is loaded by ``load_installer(monkeypatch=...)`` 
 is asserted defined before it is read; a row of issue #170 asserts each ``Lock`` field and constant task 2.5 adds
 before it passes or reads one (``dataclasses.fields(Lock)``, ``hasattr``). The module is pure (design § Components): no
 test here starts git, since ``plan``, ``apply`` and ``verify`` refuse a lock ``read_lock`` refuses before their first
-git process (#168 D8 "Order").
+git process (#168 D8 "Order"), and ``own`` starts no process (D9 ``own``).
 
 What the tests read of ``framework_installer.lock`` (design § Components names the symbols; this is the interface task
 3.4 builds):
@@ -90,7 +90,9 @@ The rows of issue #170:
   ``read_lock`` with an ``InstallerError`` that is neither a ``NoLockError`` nor a ``RefusedError``, its message naming
   the case's texts (the offending path, and the offending class, kind, member, ``CR``, ``reason`` or ``structured``);
   ``plan``, ``apply``, ``verify`` and ``verify --offline``, run in process through ``cli.main`` from that directory,
-  each exit 1 with those texts in their reasons. For the unknown class and the unknown kind, § Correctness Properties
+  each exit 1 with those texts in their reasons. So does ``own PATH --reason TEXT`` (task 3.4) of a path the lock
+  records, with a text that is not blank, since its first step is ``read_lock`` (D9 ``own`` step 1); it is checked by
+  its own assertion after the four legs above. For the unknown class and the unknown kind, § Correctness Properties
   AC-1.5: Hypothesis over strings that are none of the six classes, and kinds that are none of the four: ``read_lock``
   raises an ``InstallerError``, never a ``NoLockError`` or a ``RefusedError``.
 * ``test_lock_without_class_records_renders_today`` (UB-3, UB-4; D1 "Members"): a ``Lock`` built with its five fields
@@ -754,6 +756,12 @@ OPTION_SOURCE = "--source"
 OPTION_OFFLINE = "--offline"
 #: A source no fetch may reach: each verb refuses the lock before its first git process.
 MISSING_SOURCE_NAME = "no-framework.git"
+#: `own PATH --reason TEXT` (design D9 `own`): a path the valid lock records as a `files` key, and a text that is not
+#: blank, so the lock is the one thing `own` can refuse (its step 1, `read_lock`, comes before its checks).
+VERB_OWN = "own"
+OPTION_REASON = "--reason"
+OWN_PATH = fx.TOOL_TARGET
+OWN_REASON = "the project keeps its own tool"
 EXIT_SUCCESS = 0
 EXIT_ERROR = 1
 LOG_FORMAT = "%(message)s"
@@ -1341,6 +1349,11 @@ def verb_arguments(*, source: str) -> Dict[str, List[str]]:
     }
 
 
+def own_arguments() -> List[str]:
+    """`own PATH --reason TEXT` of a path the valid lock records, with a text that is not blank (AC-1.5, D9 `own`)."""
+    return [VERB_OWN, OWN_PATH, OPTION_REASON, OWN_REASON]
+
+
 def verb_failures(*, runs: Mapping[str, VerbRun], needles: Sequence[str]) -> Dict[str, str]:
     """Each run of `runs` that does not exit 1 or whose output and reasons do not name each of `needles`."""
     return {
@@ -1390,7 +1403,8 @@ def test_lock_round_trips_class_records(tmp_path: Path) -> None:
 def test_read_lock_refuses_unknown_class_or_kind(tmp_path: Path, case_name: str) -> None:
     """AC-1.5, D1 "Rules" and "Reading", D7 "Shape": the valid lock is read; the case's lock is refused by `read_lock`
     with an `InstallerError` that is neither a `NoLockError` nor a `RefusedError`, naming the case's texts, and `plan`,
-    `apply` and `verify` each exit 1 naming them; for an unknown class and an unknown kind, so is every drawn one."""
+    `apply`, `verify` and `own` each exit 1 naming them; for an unknown class and an unknown kind, so is every drawn
+    one."""
     base = base_record()
     checksums = base.checksums()
     case = refusal_cases()[case_name]
@@ -1411,6 +1425,7 @@ def test_read_lock_refuses_unknown_class_or_kind(tmp_path: Path, case_name: str)
             verb: run_verb(cli=cli, root=root, arguments=arguments)
             for verb, arguments in verb_arguments(source=source).items()
         }
+        own_run = run_verb(cli=cli, root=root, arguments=own_arguments())
         if case.redraw is not None and case.values is not None:
             redraw = case.redraw
             drawn_root = tmp_path / f"{case.name}{DRAWN_SUFFIX}"
@@ -1434,6 +1449,11 @@ def test_read_lock_refuses_unknown_class_or_kind(tmp_path: Path, case_name: str)
     failures = verb_failures(runs=runs, needles=case.needles)
     assert failures == {}, (
         f"these verbs do not exit {EXIT_ERROR} naming {list(case.needles)} on the {case_name} lock: {failures}"
+    )
+    own_failures = verb_failures(runs={VERB_OWN: own_run}, needles=case.needles)
+    assert own_failures == {}, (
+        f"{VERB_OWN} {OWN_PATH} {OPTION_REASON} TEXT does not exit {EXIT_ERROR} naming {list(case.needles)} on the "
+        f"{case_name} lock (AC-1.5, D9 `own` step 1): {own_failures}"
     )
 
 

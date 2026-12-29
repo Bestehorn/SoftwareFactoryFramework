@@ -58,7 +58,8 @@
     {
       "source": "clients/kiro/agents/",
       "target": ".kiro/agents/",
-      "tree": "kiro"
+      "tree": "kiro",
+      "class": "tolerant"
     },
     {
       "source": "clients/kiro/prompts/",
@@ -208,6 +209,20 @@
       "target": "test/test_wrapper_delivery.py",
       "tree": "shared",
       "group": "steward"
+    }
+  ],
+  "structured": [
+    {
+      "target": ".claude/settings.json",
+      "source": "templates/framework-entries/settings.json.template"
+    },
+    {
+      "target": "CLAUDE.md",
+      "source": "templates/framework-entries/CLAUDE.md.template"
+    },
+    {
+      "target": ".gitignore",
+      "source": "templates/framework-entries/gitignore.template"
     }
   ]
 }
