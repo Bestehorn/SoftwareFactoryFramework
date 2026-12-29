@@ -12,14 +12,13 @@ test module's existing loader, and in T1 `src/hooks/hooklib.py` and `src/payload
 path inside each test body. A new name is read after an `assert hasattr(...)` naming it; a new keyword (`marker_dir`,
 `framework_root`) is passed after an assert that `inspect.signature(...).parameters` holds it; a counting stand-in is
 installed only after its `hasattr` assert. Each "Red" names the assertion today's code fails. Rows that hold today
-pass in the red run, which is valid with them passing: the not-configured (UB-1), `KIRO` (UB-4) and fail-open (UB-2)
-rows, and the rows of `e2e_installer.py`, which T17's command also collects.
+pass in a valid red run: the not-configured (UB-1), `KIRO` (UB-4) and fail-open (UB-2) rows, and the rows of
+`e2e_installer.py`, which T17's command also collects.
 
 Green runs follow `git add` of the wave's new files (`test/test_layout.py` judges `git ls-files`) and add the
-regression readers: after waves 1 and 2, `src/hooks/tests` and `src/payload/test` (every hook module imports
-`hooklib`; the wrappers, the steward and the update scripts import `framework_settings`), `test/cdk/test_boundaries.py`
-and `test/test_mypy_baseline.py`;
-after every wave, each `test/test_*.py` that names a file the wave changes (a Grep for the changed file names).
+regression readers: after waves 1 and 2, `src/hooks/tests`, `src/payload/test`, `test/cdk/test_boundaries.py` and
+`test/test_mypy_baseline.py`; after every wave, each `test/test_*.py` that names a file the wave changes (a Grep for
+the changed file names) and `test/test_layout.py`, which reads every tracked file the wave adds.
 
 ## Wave 1 — the record and its four readers (§ D1, § D3, § D4, § D6, § D10; D5's `_degraded_stop`)
 
@@ -44,8 +43,9 @@ python scripts/run_tests.py test/test_framework_root_agreement.py src/hooks/test
   backslash in `test_registration_block_is_the_launcher_in_exec_form`, the previous-launcher rows. Red: today's
   launcher runs the target's stub, which prints its path. — Files: `src/hooks/tests/test_dispatcher.py` — Depends:
   none — Validates: AC-1.1, UB-2, UB-3
-- [ ] T3 TEST: `test_round3.py` (extend `_install(truncate_library=True)`), its row. Red: the Stop counter is in the
-  target. — Files: `src/hooks/tests/test_round3.py` — Depends: none — Validates: AC-1.2, AC-4.1
+- [ ] T3 TEST: `test_round3.py` (extend `_install(truncate_library=True)`), its row. Red: no counter under the root's
+  agent state (today's `_degraded_stop` keys it on `CLAUDE_PROJECT_DIR`). — Files: `src/hooks/tests/test_round3.py`
+  — Depends: none — Validates: AC-1.2, AC-4.1
 - [ ] T4 TEST: `test_framework_settings.py` (extend `run_main`), its row, with an unusable case and a counting case
   as wave 2 states them (`EXIT_SETTINGS_ERROR`). Red: `get` prints the default. — Files:
   `src/payload/test/test_framework_settings.py` — Depends: none — Validates: AC-2.1, AC-3.1, AC-4.2, UB-1
@@ -53,12 +53,12 @@ python scripts/run_tests.py test/test_framework_root_agreement.py src/hooks/test
   (`Context.framework_root` is T18's). — Files: `src/hooks/hooklib.py` — Depends: T1 (red captured) — Validates: as
   T1
 - [ ] T6 IMPL: § D1, § D3, D7's `framework_settings.py` row — `ROOT_RECORD_FILE_NAME`, `ROOT_MEMBER`,
-  `FrameworkRoots`, `FrameworkRootError`, `framework_roots`; `main` calls it once after argument parsing. Standard
-  library only, Python 3.9. — Files: `src/payload/scripts/framework_settings.py` — Depends: T1, T4 (red captured) —
-  Validates: as T1, T4
+  `FrameworkRoots`, `FrameworkRootError`, `framework_roots`; `main` calls it once after argument parsing; its
+  docstring (§ Documentation to update). Standard library only, Python 3.9. — Files:
+  `src/payload/scripts/framework_settings.py` — Depends: T1, T4 (red captured) — Validates: as T1, T4
 - [ ] T7 IMPL: § D6 — `LAUNCHER`, `PREVIOUS_LAUNCHERS`, `_is_launcher_hook`, `_is_framework_entry`,
-  `_is_dispatcher_entry`, `_launch_event`, `_launch_fields`; D5's `_degraded_stop`. — Files: `src/hooks/hooks.py` —
-  Depends: T1, T2, T3 (red captured) — Validates: as T1, T2, T3
+  `_is_dispatcher_entry`, `_launch_event`, `_launch_fields`; D5's `_degraded_stop`; `LAUNCHER`'s comment. — Files:
+  `src/hooks/hooks.py` — Depends: T1, T2, T3 (red captured) — Validates: as T1, T2, T3
 - [ ] T8 IMPL: § D10 — `FRAMEWORK_ROOT` and its block, the venv, `run_tests.py` and `.pre-commit-config.yaml` as D10
   gives them, the refusal texts on `$FRAMEWORK_ROOT`, `OUTAGE_MARKER` unchanged. — Files:
   `templates/githooks/pre-commit`, `templates/githooks/pre-push` — Depends: T1 (red captured) — Validates: AC-2.4,
@@ -113,8 +113,10 @@ whose counting stand-in for `framework_settings.framework_roots` `main` calls on
 - [ ] T17 TEST (E2E): `e2e_framework_root.py` (new), design § End-to-end check steps 1 to 6; at import it loads only
   `src/payload/test/test_framework_update_check_e2e.py`, by path under its own `sys.modules` key as
   `e2e_installer._load_by_path` does, and it builds the root and the target under `tmp_path` inside the test body.
-  Red (after wave 1): step 3 finds no `NO_VERDICT` line under `root/.claude/agent-state`. — Files:
-  `test/e2e_installer/e2e_framework_root.py` — Depends: wave 1 — Validates: AC-1.1, AC-1.2, AC-2.1, AC-5.1, AC-5.2
+  It rewords the `pytest.ini` comment. Red (after wave 1): step 3's standard error holds no `claim-before-worktree:
+  no verdict for issue #7`, and no `NO_VERDICT` line is under `root/.claude/agent-state` (the root's gate finds no
+  wrapper in the target and allows silently). — Files: `test/e2e_installer/e2e_framework_root.py`,
+  `test/e2e_installer/pytest.ini` — Depends: wave 1 — Validates: AC-1.1, AC-1.2, AC-2.1, AC-5.1, AC-5.2
 - [ ] T18 IMPL: § D5 — `Context.framework_root` (once per dispatch), `Context.state_base`, `Context.contract_version`
   and the reader table's keyword-only parameters, `None` by default; `gate_claim`, `gate_issue_loop` and
   `gate_merge_steward` pass `ctx.framework_root` to `delivery_settings`, `project_wrapper`, `python_interpreter`,
@@ -124,35 +126,33 @@ whose counting stand-in for `framework_settings.framework_roots` `main` calls on
   `src/hooks/gate_reinject.py` — Depends: wave 1; T9, T10, T11, T17 (red captured) — Validates: as T9 to T11; T17
   step 3
 - [ ] T19 IMPL: § D9 — each `main` calls `framework_roots` once and gives `roots.framework` to `run_check`,
-  `record_source` and `Project(root=…)`. — Files: `src/payload/scripts/framework_update_check.py`,
-  `src/payload/scripts/framework_update_issue.py` — Depends: T12 (red captured) — Validates: as T12
+  `record_source` and `Project(root=…)`; `framework_update_check.py`'s docstring. — Files:
+  `src/payload/scripts/framework_update_check.py`, `src/payload/scripts/framework_update_issue.py` — Depends: T12
+  (red captured) — Validates: as T12
 - [ ] T20 IMPL: § D7, § D8 — the two wrapper rows: `CREDENTIALS_FILE`, `_read_settings`, `gitlab_token`, the delivery
   settings and `STEWARD_SCRIPT` under `roots.framework`; `GIT_CONFIG_FILE` and the steward's working directory in the
-  target. — Files: `src/payload/scripts/github_wrapper.py`, `src/payload/scripts/gitlab_wrapper.py` — Depends: T13
-  (red captured) — Validates: as T13
+  target; the comment above `import framework_settings` restated: every verb reads it through `framework_roots`. —
+  Files: `src/payload/scripts/github_wrapper.py`, `src/payload/scripts/gitlab_wrapper.py` — Depends: T13 (red
+  captured) — Validates: as T13
 - [ ] T21 IMPL: § D7 — the `merge_steward.py` row and its bullet (`default=ROOT`, the constants rebound in `main`, an
   explicit `--config` still wins). — Files: `src/payload/scripts/merge_steward.py` — Depends: T14 (red captured) —
   Validates: as T14
 - [ ] T22 IMPL: § D7 — the `run_checks.py` row and its bullet; the `framework_settings` import by
   `framework_update_check.py`'s idiom. — Files: `src/payload/scripts/run_checks.py` — Depends: T15 (red captured) —
   Validates: as T15
-- [ ] T23 IMPL: § D7 — the `memory_compile.py` row and its bullet (`default=ROOT`, `_rel`), the same import idiom. —
-  Files: `src/payload/scripts/memory_compile.py` — Depends: T16, T17 (red captured) — Validates: as T16; T17 step 4
+- [ ] T23 IMPL: § D7 — the `memory_compile.py` row and its bullet (`default=ROOT`, `_rel`, the restated docstring
+  line), the same import idiom. — Files: `src/payload/scripts/memory_compile.py` — Depends: T16 (red captured) —
+  Validates: as T16
 
 ## Wave 3 — the docs (design § Documentation to update)
 
-Capture, green once after T24: the readers the header names, `src/hooks/tests/test_dispatcher.py` (it reads
-`hooks.__doc__`), `src/payload/test/test_{framework_settings,framework_update_check,memory_compile_root}.py`, and the
-`installer-e2e` command, whose configfile changes.
+Capture, green once after T24: the readers the header names.
 
-- [ ] T24 DOC: every bullet of § Documentation to update — the map's `## Layout` line, the map under its cap
-  (`post-activity.md`); `src/hooks/MIGRATION.md` §8; the `prompts/setup-claude.txt` paragraph that opens
-  "`<LAUNCHER>` is a fixed one-line Python program"; the `pytest.ini` comment; the docstrings, D7's restated
-  `memory_compile.py` line included, and `LAUNCHER`'s comment. — Files: `docs/forLLMConsumption.md`,
-  `src/hooks/MIGRATION.md`, `prompts/setup-claude.txt`, `test/e2e_installer/pytest.ini`,
-  `src/payload/scripts/framework_settings.py`, `src/payload/scripts/memory_compile.py`,
-  `src/payload/scripts/framework_update_check.py`, `src/hooks/hooks.py` — Depends: wave 2 — Validates: no criterion
-  (the docs); wave 3's green run
+- [ ] T24 DOC: § Documentation to update's map, §8 and setup-prompt bullets — the map's `## Layout` line, the map
+  under its cap (`post-activity.md`); `src/hooks/MIGRATION.md` §8; the `prompts/setup-claude.txt` paragraph that
+  opens "`<LAUNCHER>` is a fixed one-line Python program". — Files: `docs/forLLMConsumption.md`,
+  `src/hooks/MIGRATION.md`, `prompts/setup-claude.txt` — Depends: wave 2 — Validates: no criterion (the docs); wave
+  3's green run
 
 ## Close (the conductor)
 
@@ -182,7 +182,7 @@ Capture, green once after T24: the readers the header names, `src/hooks/tests/te
 | AC-3.3 | T1 | T5, T7 |
 | AC-4.1 | T3, T9 | T7, T18 |
 | AC-4.3 | T1 (T25 in CI) | T5 to T8 |
-| AC-5.1, AC-5.2 | T17 (T25 in CI) | T6, T7, T18, T23 |
+| AC-5.1, AC-5.2 | T17 (T25 in CI) | T6, T7, T18 |
 | UB-1 | T4, T15, T16; the regression readers | T6, T22, T23 |
 | UB-2 | T2, T11 | T7, T18 |
 | UB-3 | T2 | T7 |
