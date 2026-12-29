@@ -37,7 +37,9 @@ The tests run in file order (the suite refuses a distributed run), each on the s
   ``framework-update-awaiting-approval``: the mode is ``auto``); every other issue of that title the two created is
   closed and carries a note whose first line is ``Duplicate of #<the open one>``; both result files are
   ``in-progress`` naming the open issue; its description opens with the three provenance lines and holds both tags'
-  messages.
+  messages, and under ``## Releases crossed``, before the first release, only the paragraph naming the target's
+  contract line computed from git, ``Contract: unchanged since v2020.02.01``, in a code span (issue #173 design D10,
+  AC-4.2).
 - ``test_hold_stops_take`` (AC-4.1, AC-4.2): with an open issue labelled ``framework-update-hold`` (the function
   fixture ``hold_issue``, which closes it afterwards unless the test did, so no hold outlives the test in the shared
   project), ``take`` of the update issue in A exits 11 printing ``held v2020.03.01: hold`` and records ``held``
@@ -146,6 +148,15 @@ CROSSED_TAG = "v2020.02.01"
 TARGET_TAG = "v2020.03.01"
 RELEASE_TAGS = (CROSSED_TAG, TARGET_TAG)
 RELEASE_MESSAGE = "The forge suite's framework release {tag}, whose notes the update issue carries."
+
+# Issue #173 design D10: under ``## Releases crossed`` and before the first release's ``### `` heading, the description
+# holds one paragraph naming the target's contract line, computed from git, in a code span. Both tags of
+# ``RELEASE_TAGS`` are on the source's one commit, which holds no ``src/hooks/CONTRACT_VERSION``, so the target's line
+# is ``unchanged`` since the release tag below it in the source, ``CROSSED_TAG``.
+RELEASES_HEADING = "## Releases crossed"
+RELEASE_HEADING_PREFIX = "### "
+CONTRACT_LINE = "Contract: unchanged since v2020.02.01"
+CONTRACT_PARAGRAPH = "The contract line of {tag}, computed from git: ` {line} `"
 
 # The setup commit: the marker (its first line's third field the installed tag) and the project file.
 MARKER_PATH = Path(".claude") / "FRAMEWORK_COMMIT"
@@ -720,6 +731,17 @@ def _assert_duplicates_closed(*, project: Any, survivor: int, machines: Sequence
         assert comment in first_lines, f"the closed issue #{duplicate} has no note {comment!r}: {first_lines}"
 
 
+def _before_first_release(*, description: str) -> List[str]:
+    """The lines of ``description`` that are not blank, after its line ``## Releases crossed`` and before its first
+    line opening with ``### ``; a description without that heading fails."""
+    lines = description.splitlines()
+    assert RELEASES_HEADING in lines, f"the update issue's description has no line {RELEASES_HEADING!r}:\n{description}"
+    after = lines[lines.index(RELEASES_HEADING) + 1 :]
+    releases = [index for index, line in enumerate(after) if line.startswith(RELEASE_HEADING_PREFIX)]
+    end = releases[0] if releases else len(after)
+    return [line for line in after[:end] if line.strip()]
+
+
 def test_two_filers_leave_one_open_issue(ephemeral_project: Any, update_world: UpdateWorld) -> None:
     project = ephemeral_project
     machines = update_world.machines
@@ -753,6 +775,12 @@ def test_two_filers_leave_one_open_issue(ephemeral_project: Any, update_world: U
     assert opening == PROVENANCE_LINES, f"issue #{number}'s description opens {opening}, not {PROVENANCE_LINES}"
     missing = [tag for tag in RELEASE_TAGS if RELEASE_MESSAGE.format(tag=tag) not in description]
     assert not missing, f"issue #{number}'s description lacks the messages of {missing}:\n{description}"
+    paragraph = CONTRACT_PARAGRAPH.format(tag=TARGET_TAG, line=CONTRACT_LINE)
+    shown = _before_first_release(description=description)
+    assert shown == [paragraph], (
+        f"issue #{number}'s description holds {shown} under {RELEASES_HEADING!r} before its first release, not "
+        f"[{paragraph!r}]:\n{description}"
+    )
 
 
 def test_hold_stops_take(ephemeral_project: Any, update_world: UpdateWorld, hold_issue: int) -> None:

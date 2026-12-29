@@ -37,7 +37,7 @@ python scripts/run_tests.py src/payload/test/test_framework_update_issue.py test
 Green adds T1's two `framework_update_check` modules, the readers of the script's text
 `test/test_framework_update_{issue,command}_texts.py`, and `test/test_mypy_baseline.py`.
 
-- [ ] T1 TEST: § Testing Strategy "`src/payload/test/test_framework_update_issue.py`": the `previous_release_tag`
+- [x] T1 TEST: § Testing Strategy "`src/payload/test/test_framework_update_issue.py`": the `previous_release_tag`
   property; the `contract_line` table; `FrameworkSource.contracts` (default empty); `assert_update_body` with
   `contract`, the paragraph after `## Releases crossed` and before the first `### `, and `NOTES_CASES` passing
   `Contract: unchanged since v2026.01.06`; `CONTRACT_CASES`, the target whose message contradicts git and the
@@ -47,13 +47,13 @@ Green adds T1's two `framework_update_check` modules, the readers of the script'
   `src/payload/test/test_framework_update_check.py` and `src/payload/test/test_framework_update_check_e2e.py` not
   edited, run in this wave's green (UB-1). — Files: `src/payload/test/test_framework_update_issue.py` — Depends:
   none — Validates: AC-3.2, AC-3.4, AC-4.1, AC-4.2, UB-1, UB-2, UB-3, UB-4
-- [ ] T2 TEST (E2E, CI): `_assert_update_issue` of `test/forge/forge_framework_update.py` and the description check of
+- [x] T2 TEST (E2E, CI): `_assert_update_issue` of `test/forge/forge_framework_update.py` and the description check of
   `test_two_filers_leave_one_open_issue` of `test/forge_gitlab/forge_framework_update.py` assert § D10's contract
   paragraph for their target, its line `Contract: unchanged since <the release tag below the target in their source>`,
   as their own literal (§ Testing Strategy "The forge update tests"); no other row changes. — Files:
   `test/forge/forge_framework_update.py`, `test/forge_gitlab/forge_framework_update.py` — Depends: none — Validates:
   AC-4.2
-- [ ] T3 IMPL: § D2 `previous_release_tag`, `contract_text`, `contract_line`; § D3's constants and step names; § D10
+- [x] T3 IMPL: § D2 `previous_release_tag`, `contract_text`, `contract_line`; § D3's constants and step names; § D10
   `Crossed`, `CrossedNotes`, `crossed_tags`, `release_notes` (the previous tag's refspec in the one depth-one fetch,
   the contract line read inside the same temporary directory), `render_body` with `BODY_CONTRACT`, `Filing._body`,
   and the module docstring's account of the body. `framework_update_check.py` is not edited (UB-1). Standard library
