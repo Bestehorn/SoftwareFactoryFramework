@@ -393,9 +393,8 @@ to stdout/stderr as today.
 
 - Findings-ledger rows: `gate_scoped_temp.run` writes `<project>/.claude/settings.local.json`, not the file
   `local_settings_file` names; `local_settings_file` misses the home-directory and ownership exceptions (§ Overview).
-- #177 (N1): the prompts name no `--no-commit`; update step 9's plain `registration --local` becomes `--no-commit`,
-  then `--check`, which exits 2 where an older release ignored `--no-commit`; update.txt § The memory compile item 6's
-  `--check` exit-code sentence (a missing `.claude/settings.json` now takes the Local rows); excluding the local file.
+- #177 (N1): `--no-commit` in the prompts (update step 9 then `--check`, exit 2 under an older release); update.txt's
+  memory-compile item 6 exit codes (a missing `settings.json` now takes the Local rows); git-excluding the local file.
 - CI changes only by promotion: `verify (tests)` is Ubuntu-only and `installer-e2e` runs only `test/e2e_installer`, so
   a Windows `python.exe` launch and E2E step 4's Windows branch run only on Windows hook-suite hosts; in CI, AC-4.1's
   Windows clause rests on the patched `local_settings_file` row.
