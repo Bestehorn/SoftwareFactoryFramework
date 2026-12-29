@@ -16,7 +16,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from types import MappingProxyType
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 TEXT_ENCODING = "utf-8"
 
@@ -76,6 +77,15 @@ KEY_OUTPUT_TOKENS = "output_tokens"
 KEY_MODEL_USAGE = "modelUsage"
 KEY_MODEL_OUTPUT_TOKENS = "outputTokens"
 KEY_PERMISSION_DENIALS = "permission_denials"
+
+#: The keys ``shape_of`` flattens one level, by event ``type`` (design "The capture hook and the shapes").
+NESTED_BY_TYPE: Mapping[str, Tuple[str, ...]] = MappingProxyType(
+    {
+        TYPE_RESULT: (KEY_USAGE,),
+        TYPE_ASSISTANT: (KEY_MESSAGE,),
+        TYPE_USER: (KEY_MESSAGE,),
+    }
+)
 
 #: The ``details`` keys of a ``StreamFormatError``.
 DETAIL_PATH = "path"

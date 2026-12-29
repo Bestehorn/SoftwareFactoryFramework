@@ -100,7 +100,7 @@ Run set: `test/test_client_contract_layout.py` and T1.4's.
 Run set: `test/test_client_contract_layout.py`, `test/test_installed_clone.py`, `test/test_payload_shapes.py`, and
 T1.4's.
 
-- [ ] T4.1 TEST — `test/test_client_contract_layout.py`, extended: AC-1.1 (the suite ini parsed with
+- [x] T4.1 TEST — `test/test_client_contract_layout.py`, extended: AC-1.1 (the suite ini parsed with
   `CaseKeepingParser`, first asserting that it exists; the file-name rule); AC-1.2 (both `collect_only` runs); AC-2.1's
   clause on `contract_*.py`; AC-3.2 (each scenario module loaded by path after T2.1's four helpers and
   `payload_shapes.py`; AC-3.1's oracle over every `PLANS` entry and `PROBE_PLAN`; its AST rules, including that the
@@ -108,24 +108,24 @@ T1.4's.
   and AC-4.2's AST rules, the `settings-again` ordering included; UB-3 through AC-1.2's default collection. Files:
   `test/test_client_contract_layout.py`. Validates: AC-1.1, AC-1.2, AC-2.1, AC-3.1, AC-3.2, AC-4.1, AC-4.2, AC-5.4,
   UB-3. Done-when: red on assertions.
-- [ ] T4.2 TEST (live) — design "Scenario: `contract_resume.py`": `PLANS`, `RELIED_ON` and
+- [x] T4.2 TEST (live) — design "Scenario: `contract_resume.py`": `PLANS`, `RELIED_ON` and
   `test_a_resumed_session_keeps_its_run`. Files: `test/client_contract/contract_resume.py`. Validates: AC-2.2,
   AC-2.3, AC-4.1, AC-4.2, AC-5.2 to AC-5.4, AC-6.1 to AC-6.3, AC-7.1, AC-7.2. Done-when: T4.1's rules pass over it.
-- [ ] T4.3 TEST (live) — design "Scenario: `contract_stop_gate.py`": `PLANS`, `RELIED_ON`,
+- [x] T4.3 TEST (live) — design "Scenario: `contract_stop_gate.py`": `PLANS`, `RELIED_ON`,
   `test_a_blocking_stop_gate_holds_the_turn`, `SCENARIO_ISSUE` and `MAX_TURNS_STOP`. Files:
   `test/client_contract/contract_stop_gate.py`. Validates: AC-2.2, AC-2.3, AC-4.1, AC-4.2, AC-5.1, AC-6.2, AC-6.3.
   Done-when: T4.1's rules pass over it.
-- [ ] T4.4 TEST (live) — design "Scenario: `contract_cold_resume.py`": `PLANS`, `RELIED_ON`,
+- [x] T4.4 TEST (live) — design "Scenario: `contract_cold_resume.py`": `PLANS`, `RELIED_ON`,
   `test_a_cold_resume_against_a_held_wait`, `CHUNK_SECONDS`, `CHUNKS`, `MAX_TURNS_HELD`, `OUTPUT_BURNDOWN_FACTOR` and
   the module-level prompt. Files: `test/client_contract/contract_cold_resume.py`. Validates: AC-2.2, AC-2.3, AC-4.1,
   AC-4.2, AC-6.2, AC-6.3, AC-7.3. Done-when: T4.1's rules pass over it.
-- [ ] T4.5 TEST (live) — design "Scenario: `contract_broken_credentials.py`": `PLANS`, `RELIED_ON`,
+- [x] T4.5 TEST (live) — design "Scenario: `contract_broken_credentials.py`": `PLANS`, `RELIED_ON`,
   `test_a_session_without_credentials_names_the_category` and `MAX_TURNS_BROKEN`. Files:
   `test/client_contract/contract_broken_credentials.py`. Validates: AC-2.2, AC-2.3, AC-4.1, AC-4.2, AC-6.2, AC-6.3,
   AC-7.4. Done-when: T4.1's rules pass over it.
-- [ ] T4.6 IMPL — design "Collection": the suite ini. Files: `test/client_contract/pytest.ini`. Validates: AC-1.1,
+- [x] T4.6 IMPL — design "Collection": the suite ini. Files: `test/client_contract/pytest.ini`. Validates: AC-1.1,
   AC-1.2. Paired: T4.1. Done-when: T4.1's tests green.
-- [ ] T4.7 IMPL — design "The capture hook and the shapes": `capture_hook.py`. Files:
+- [x] T4.7 IMPL — design "The capture hook and the shapes": `capture_hook.py`. Files:
   `test/client_contract/capture_hook.py`. Validates: AC-5.2, AC-5.4, AC-6.3. Paired: T4.1, T4.2, T4.3. Done-when:
   T4.1's module rules pass over it in the wave's green run, and T4.2 and T4.3 judge its behaviour in F.1.
 

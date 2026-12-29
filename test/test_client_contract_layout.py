@@ -1,7 +1,7 @@
-"""The client-contract suite's offline guards, helpers, probe and workflow, read and loaded from the repository (issue
-#99, design.md "Collection", "The installed clone", "Sessions", "Verdict lines", "Scenario:
-`contract_broken_credentials.py`", "The probe", "The workflow", Testing Strategy, Correctness Properties; AC-1.3,
-AC-2.1, AC-3.1, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-7.4, AC-8.1 to AC-8.8, UB-1, UB-3).
+"""The client-contract suite's offline guards, configuration, helpers, scenarios, probe and workflow, read and loaded
+from the repository (issue #99, design.md "Collection", "The installed clone", "Sessions", "Verdict lines", the four
+"Scenario:" sections, "The probe", "The workflow", Testing Strategy, Correctness Properties; AC-1.1 to AC-1.3, AC-2.1,
+AC-3.1 to AC-3.4, AC-4.1, AC-4.2, AC-5.4, AC-7.4, AC-8.1 to AC-8.8, UB-1, UB-3).
 
 ``test/client_contract/`` is a live tree with its own ``pytest.ini``: the default collection collects none of its
 scenarios but imports its ``conftest.py``. These tests run in the default collection with no network, no credential
@@ -50,6 +50,30 @@ and no ``claude``:
   a missing ``result``, none for a last ``result`` that is no error; and ``main``, with its ``aws`` runs
   (``subprocess.run``), ``session_builder.start``, its two checks and ``os.geteuid`` replaced and every other process
   start refused, runs both checks and exits 1 when one gives a problem, logging each, and 0 when neither does.
+- AC-1.1: ``test/client_contract/pytest.ini``, read with L's ``CaseKeepingParser``, is L's
+  ``EXPECTED_FORGE_CONFIGURATION`` but ``python_files = contract_*.py``; no path of either tree is named ``test_*.py``
+  or ``*_test.py``.
+- AC-1.2, UB-3: ``pytest --collect-only`` (L's ``collect_only``, which runs no test) collects nothing under
+  ``-c pyproject.toml test/client_contract``, so the default collection runs no scenario; on the suite path, with its
+  configfile in place, it collects exactly the ``test_`` functions an AST walk finds in the ``contract_*.py`` modules.
+- AC-2.1 (AST): no ``contract_*.py`` calls ``provision``.
+- AC-3.1, AC-3.2: each ``contract_*.py``, loaded by path after the four helpers and ``payload_shapes.py`` with every
+  process start refused, has a non-empty ``PLANS`` holding every plan it binds, and each entry and ``PROBE_PLAN``
+  starts a keeper leg. AST: a string naming ``claude`` occurs only as ``session_builder.CLAUDE``; ``session_builder.py``
+  makes one process start, inside ``start``, its argv a call of ``arguments``; ``runner_probe.py`` starts only
+  ``aws`` from a list literal; no other module imports ``subprocess`` or starts a process; ``SessionPlan(...)`` is
+  called only at module level.
+- AC-4.1, AC-5.4 (AST; DL-013): each scenario ``test_`` function calls ``log_verdict`` and ends with its one
+  ``assert``, ``assert not problems`` with or without a message, every ``log_verdict`` call before it; no other
+  ``assert`` exists in the suite; ``contract_resume.py`` logs its ``settings-again`` verdict, a statement of its own,
+  before the statement that raises its ``session-id`` precondition.
+- AC-4.2 (AST): each scenario binds ``RELIED_ON`` once at module level and names it elsewhere only as
+  ``expectation_problem``'s ``relied_on=``; no ``Verdict(...)`` argument names ``RELIED_ON`` or
+  ``expectation_problem``.
+
+Each AST rule over ``contract_*.py`` first asserts that the scanned set is exactly design Components' four scenario
+modules, and each rule over every module of ``test/client_contract/`` that the set holds every module Components puts
+there, ``capture_hook.py`` among them, so no rule passes over a missing file.
 
 Every subject, and L (``test/test_forge_suite_layout.py``, whose AST helpers these tests reuse), is loaded by path
 inside a test body (``_load_by_path``) after asserting that its file exists, so a missing subject fails its test on an
@@ -66,7 +90,9 @@ from __future__ import annotations
 
 import ast
 import builtins
+import configparser
 import contextlib
+import fnmatch
 import importlib.util
 import io
 import json
@@ -78,6 +104,7 @@ import socket
 import subprocess
 import sys
 import uuid
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from types import ModuleType
@@ -448,6 +475,78 @@ VERSION_COMMAND = "claude --version"
 #: AC-8.6, AC-8.7: the probe step's and the suite step's commands.
 PROBE_COMMAND = f"python {PROBE_NAME}"
 SUITE_COMMAND = "python scripts/run_tests.py --workers 1 test/client_contract"
+
+# AC-1.1, AC-1.2: the suite's own configfile and the files its `python_files` collects (design "Collection").
+SUITE_PATH = "test/client_contract"
+SUITE_CONFIGURATION_PATH = SUITE_DIRECTORY / "pytest.ini"
+SUITE_CONFIGURATION_NAME = "test/client_contract/pytest.ini"
+SUITE_CONFIGURATION_DESCRIPTION = "the client-contract suite's configfile"
+PYTHON_FILES_KEY = "python_files"
+SCENARIO_FILES = "contract_*.py"
+#: The names pytest's default ``python_files`` collects, which no path of either tree may have.
+DEFAULT_TEST_FILES = ("test_*.py", "*_test.py")
+EVERY_PATH = "*"
+CONFIGURATION_FLAG = "-c"
+#: design Components: the four scenario modules, and every module it puts under `test/client_contract/`, which a rule
+#: over the whole suite first finds there.
+SCENARIO_NAMES = (
+    "contract_broken_credentials.py",
+    "contract_cold_resume.py",
+    "contract_resume.py",
+    "contract_stop_gate.py",
+)
+SUITE_MODULE_NAMES = (
+    "conftest.py",
+    "stream_reader.py",
+    "session_builder.py",
+    "settings_writer.py",
+    "verdict_log.py",
+    "payload_shapes.py",
+    "capture_hook.py",
+    "runner_probe.py",
+    *SCENARIO_NAMES,
+)
+SCENARIO_DESCRIPTION = "the client-contract scenario"
+SCENARIO_IMPORT = "{name} was imported"
+#: The shapes helper, loaded by path after the four helpers under the name the scenarios import it by.
+PAYLOAD_SHAPES = "payload_shapes"
+PAYLOAD_SHAPES_PATH = SUITE_DIRECTORY / f"{PAYLOAD_SHAPES}{PYTHON_SUFFIX}"
+
+# AC-3.2: what only the session builder may do (design "Sessions", Correctness Properties AC-3.2).
+SESSION_BUILDER_PATH = SUITE_DIRECTORY / f"{SESSION_BUILDER}{PYTHON_SUFFIX}"
+SESSION_BUILDER_NAME = "test/client_contract/session_builder.py"
+PLANS_SYMBOL = "PLANS"
+PLAN_CLASS = "SessionPlan"
+CLAUDE_CONSTANT = "CLAUDE"
+ARGUMENTS_FUNCTION = "arguments"
+SUBPROCESS_MODULE = "subprocess"
+OS_MODULE = "os"
+#: The ``os`` functions that start a program: these, and every ``exec*``, ``spawn*`` and ``posix_spawn*``.
+OS_STARTS = frozenset({"system", "popen", "startfile"})
+OS_START_PREFIXES = ("exec", "spawn", "posix_spawn")
+#: The scopes whose body does not run at module level.
+NESTED_SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)
+#: How a problem shows an argument a call does not give.
+NOTHING_SHOWN = "nothing"
+
+# AC-4.1, AC-4.2, AC-5.4: how a scenario logs and checks its verdicts (design "Verdict lines"; DL-013).
+LOG_VERDICT_FUNCTION = "log_verdict"
+VERDICT_CLASS = "Verdict"
+EXPECTATION_FUNCTION = "expectation_problem"
+RELIED_ON_NAME = "RELIED_ON"
+RELIED_ON_PARAMETER = "relied_on"
+VERDICT_PARAMETER = "verdict"
+SIGNAL_PARAMETER = "signal"
+#: What no ``Verdict(...)`` argument may name: a verdict is computed from the observation alone.
+EXPECTATION_NAMES = (RELIED_ON_NAME, EXPECTATION_FUNCTION)
+#: The name a scenario collects its problems in; its closing ``assert not problems`` asserts it empty.
+PROBLEMS_NAME = "problems"
+RESUME_SCENARIO_PATH = SUITE_DIRECTORY / "contract_resume.py"
+RESUME_SCENARIO_NAME = "test/client_contract/contract_resume.py"
+RESUME_TEST = "test_a_resumed_session_keeps_its_run"
+SETTINGS_AGAIN_SIGNAL = "settings-again"
+SESSION_ID_SIGNAL = "session-id"
+SESSION_ERROR = "ContractSessionError"
 
 
 def _is_loaded_from(*, module: ModuleType, path: Path) -> bool:
@@ -1927,3 +2026,758 @@ def test_the_job_ends_with_the_suite_and_lets_no_failure_pass(offline: None) -> 
     muted = [CLIENT_CONTRACT_JOB] if layout.KEY_CONTINUE_ON_ERROR in job else []
     muted += [repr(step) for step in steps if layout.KEY_CONTINUE_ON_ERROR in step]
     assert not muted, f"`{layout.KEY_CONTINUE_ON_ERROR}:` lets a failure pass in {muted}"
+
+
+def _relative_to_suite(*, path: Path) -> str:
+    """``path``'s path from ``test/client_contract/``, the rootdir the suite's configfile makes."""
+    return path.relative_to(SUITE_DIRECTORY).as_posix()
+
+
+def _scenario_modules() -> list[Path]:
+    """The ``contract_*.py`` files under ``test/client_contract/``, asserted to be exactly design Components' four
+    scenario modules, so a rule over them misses none and is never vacuous."""
+    found = sorted(SUITE_DIRECTORY.rglob(SCENARIO_FILES)) if SUITE_DIRECTORY.is_dir() else []
+    names = [_relative_to_suite(path=path) for path in found]
+    expected = sorted(SCENARIO_NAMES)
+    assert names == expected, f"{SUITE_PATH} holds the `{SCENARIO_FILES}` modules {names}, not exactly {expected}"
+    return found
+
+
+def _suite_modules() -> list[Path]:
+    """Every ``.py`` file under ``test/client_contract/``, asserted to include each module design Components puts
+    there, so a rule over the whole suite scans every one of them."""
+    found = sorted(SUITE_DIRECTORY.rglob(PYTHON_FILES)) if SUITE_DIRECTORY.is_dir() else []
+    missing = [name for name in SUITE_MODULE_NAMES if SUITE_DIRECTORY / name not in found]
+    assert not missing, (
+        f"{SUITE_PATH} lacks the design Components modules {missing}; it holds "
+        f"{[_relative_to_suite(path=path) for path in found]}"
+    )
+    return found
+
+
+@dataclass(frozen=True)
+class SuiteModule:
+    """One ``.py`` file under ``test/client_contract/``, parsed; ``name`` is its path from the repository root."""
+
+    path: Path
+    name: str
+    tree: ast.Module
+
+
+def _read_modules(*, paths: Sequence[Path]) -> list[SuiteModule]:
+    return [SuiteModule(path=path, name=_relative(path=path), tree=_parsed(path=path)) for path in paths]
+
+
+def _test_functions(*, tree: ast.Module, layout: ModuleType) -> list[Any]:
+    """``tree``'s module-level ``test_`` functions, the ones pytest collects."""
+    return [
+        node
+        for node in tree.body
+        if isinstance(node, layout.FUNCTION_NODES) and node.name.startswith(layout.TEST_PREFIX)
+    ]
+
+
+def _shown(*, node: Optional[ast.AST]) -> str:
+    """``node`` as source, or ``nothing`` when a call gives none."""
+    return NOTHING_SHOWN if node is None else ast.unparse(ast_obj=node)
+
+
+def _keyword(*, call: ast.Call, name: str) -> Optional[ast.expr]:
+    """The value ``call`` gives its keyword ``name``; ``None`` when it gives none."""
+    return next((keyword.value for keyword in call.keywords if keyword.arg == name), None)
+
+
+def _assigned_targets(*, statement: ast.AST) -> list[ast.Name]:
+    """The names an assignment, or an annotated assignment with a value, binds directly."""
+    if isinstance(statement, ast.Assign):
+        return [target for target in statement.targets if isinstance(target, ast.Name)]
+    if isinstance(statement, ast.AnnAssign) and statement.value is not None and isinstance(statement.target, ast.Name):
+        return [statement.target]
+    return []
+
+
+def _assigned(*, statement: ast.AST) -> list[tuple[str, ast.expr]]:
+    """Each name an assignment or an annotated assignment binds directly, with the value it binds."""
+    if not isinstance(statement, (ast.Assign, ast.AnnAssign)) or statement.value is None:
+        return []
+    return [(target.id, statement.value) for target in _assigned_targets(statement=statement)]
+
+
+def _module_values(*, tree: ast.Module, name: str) -> list[ast.expr]:
+    """The values ``tree``'s module-level assignments bind to ``name``."""
+    return [value for statement in tree.body for bound, value in _assigned(statement=statement) if bound == name]
+
+
+def _suite_configuration(*, layout: ModuleType) -> dict[str, str]:
+    """``test/client_contract/pytest.ini``, asserted to exist and read with L's ``CaseKeepingParser``, which keeps each
+    key as pytest reads it: the keys of its one section ``[pytest]``."""
+    assert SUITE_CONFIGURATION_PATH.is_file(), (
+        f"{SUITE_CONFIGURATION_DESCRIPTION} {SUITE_CONFIGURATION_NAME} does not exist"
+    )
+    parser = layout.CaseKeepingParser(interpolation=None)
+    text = SUITE_CONFIGURATION_PATH.read_text(encoding=SOURCE_ENCODING)
+    try:
+        parser.read_string(string=text, source=SUITE_CONFIGURATION_NAME)
+    except configparser.Error as error:
+        pytest.fail(reason=f"{SUITE_CONFIGURATION_NAME} is not an INI file configparser reads: {error}")
+    sections = parser.sections()
+    assert sections == [layout.CONFIGURATION_SECTION], (
+        f"{SUITE_CONFIGURATION_NAME} holds the sections {sections}, not exactly [{layout.CONFIGURATION_SECTION}]"
+    )
+    return dict(parser[layout.CONFIGURATION_SECTION])
+
+
+def test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files(offline: None) -> None:
+    """AC-1.1: ``test/client_contract/pytest.ini``, read with ``CaseKeepingParser``, holds one section ``[pytest]`` with
+    exactly the keys and values of L's ``EXPECTED_FORGE_CONFIGURATION`` but ``python_files = contract_*.py``."""
+    layout = _layout()
+    keys = _suite_configuration(layout=layout)
+    expected = {**layout.EXPECTED_FORGE_CONFIGURATION, PYTHON_FILES_KEY: SCENARIO_FILES}
+    assert keys == expected, f"{SUITE_CONFIGURATION_NAME} holds {keys}, not exactly {expected}"
+
+
+def _is_default_test_name(*, name: str) -> bool:
+    """``name``, case folded, matches a pattern of pytest's default ``python_files``."""
+    folded = name.casefold()
+    return any(fnmatch.fnmatchcase(name=folded, pat=pattern) for pattern in DEFAULT_TEST_FILES)
+
+
+def test_no_path_of_either_tree_is_named_for_the_default_collection(offline: None) -> None:
+    """AC-1.1: no path under ``test/client_contract/`` or ``test/fleet_support/`` is named, case folded, ``test_*.py``
+    or ``*_test.py``, the names the default collection's ``python_files`` takes; the scanned paths include both trees'
+    first files."""
+    paths = sorted(path for tree in CONTRACT_TREES if tree.is_dir() for path in tree.rglob(EVERY_PATH))
+    missing = [_relative(path=path) for path in (CONFTEST_PATH, INSTALLED_CLONE_PATH) if path not in paths]
+    assert not missing, f"the scanned trees lack {missing}; they hold {[_relative(path=path) for path in paths]}"
+    named = [_relative(path=path) for path in paths if _is_default_test_name(name=path.name)]
+    assert not named, f"the default collection's `{PYTHON_FILES_KEY}` would take {named}"
+
+
+def _collection_errors(*, layout: ModuleType, output: str) -> list[str]:
+    """The markers of a collection error that ``output`` holds."""
+    return [marker for marker in layout.COLLECTION_ERROR_MARKERS if marker in output]
+
+
+def test_the_default_collection_collects_no_scenario(offline: None) -> None:
+    """AC-1.2, UB-3: ``pytest --collect-only -c pyproject.toml test/client_contract`` (L's ``collect_only``), which
+    imports the suite's conftest and runs no test, exits with no tests collected and no collection error, so the
+    default collection, the one the ``verify`` job runs with no credential file and no ``claude``, runs no
+    scenario."""
+    layout = _layout()
+    completed = layout.collect_only(arguments=[CONFIGURATION_FLAG, layout.DEFAULT_CONFIGURATION, SUITE_PATH])
+    output = completed.stdout + completed.stderr
+    expected = int(pytest.ExitCode.NO_TESTS_COLLECTED)
+    assert completed.returncode == expected, f"the collection exited {completed.returncode}, not {expected}:\n{output}"
+    assert layout.NO_TESTS_COLLECTED in output, f"the collection does not say `{layout.NO_TESTS_COLLECTED}`:\n{output}"
+    errors = _collection_errors(layout=layout, output=output)
+    assert not errors, f"the collection reports {errors}:\n{output}"
+
+
+def _scenario_test_functions(*, layout: ModuleType) -> set[tuple[str, str]]:
+    """Each module-level ``test_`` function an AST walk finds in the four ``contract_*.py`` modules: its module's path
+    from ``test/client_contract/``, the rootdir the suite's configfile makes, and its name."""
+    return {
+        (_relative_to_suite(path=module.path), function.name)
+        for module in _read_modules(paths=_scenario_modules())
+        for function in _test_functions(tree=module.tree, layout=layout)
+    }
+
+
+def test_the_suite_path_collects_every_scenario(offline: None) -> None:
+    """AC-1.2: with ``test/client_contract/pytest.ini`` in place, ``pytest --collect-only test/client_contract`` (L's
+    ``collect_only``), which runs no test, exits 0 with no collection error and lists exactly the module-level
+    ``test_`` functions an AST walk finds in the four ``contract_*.py`` modules, a set that is not empty."""
+    assert SUITE_CONFIGURATION_PATH.is_file(), (
+        f"{SUITE_CONFIGURATION_DESCRIPTION} {SUITE_CONFIGURATION_NAME} does not exist"
+    )
+    layout = _layout()
+    expected = _scenario_test_functions(layout=layout)
+    assert expected, f"{SUITE_PATH}/{SCENARIO_FILES} defines no module-level `{layout.TEST_PREFIX}` function"
+    completed = layout.collect_only(arguments=[SUITE_PATH])
+    output = completed.stdout + completed.stderr
+    succeeded = int(pytest.ExitCode.OK)
+    assert completed.returncode == succeeded, (
+        f"the collection exited {completed.returncode}, not {succeeded}:\n{output}"
+    )
+    errors = _collection_errors(layout=layout, output=output)
+    assert not errors, f"the collection reports {errors}:\n{output}"
+    collected = layout.collected_tests(output=completed.stdout)
+    assert collected == expected, (
+        f"the collection of {SUITE_PATH} lists {sorted(collected - expected)} beyond the `{layout.TEST_PREFIX}` "
+        f"functions of its `{SCENARIO_FILES}` modules and misses {sorted(expected - collected)}:\n{output}"
+    )
+
+
+def test_no_scenario_provisions_a_repository_of_its_own(offline: None) -> None:
+    """AC-2.1: no ``contract_*.py`` module calls ``provision``, so each scenario's repository comes only from the
+    conftest's function-scoped ``installed_clone`` fixture."""
+    layout = _layout()
+    problems = [
+        f"{module.name}:{call.lineno}: calls `{layout.PROVISION}`"
+        for module in _read_modules(paths=_scenario_modules())
+        for call in layout.calls_named(nodes=list(ast.walk(node=module.tree)), name=layout.PROVISION)
+    ]
+    assert not problems, "a scenario provisions a repository itself:\n" + "\n".join(problems)
+
+
+def _scenario(*, path: Path, patch: pytest.MonkeyPatch) -> ModuleType:
+    """The scenario module ``path``, loaded by path under its own name (``_load_by_path``) after the four helpers
+    (``_helper``) and ``payload_shapes.py``, so its by-name imports of them resolve from ``sys.modules`` (design
+    "Collection"); every process start is refused while it is imported (``_no_process_start``)."""
+    _helper(name=HELPERS[-1], patch=patch)
+    _load_by_path(path=PAYLOAD_SHAPES_PATH, name=PAYLOAD_SHAPES, description=HELPER_DESCRIPTION)
+    with _no_process_start(during=SCENARIO_IMPORT.format(name=_relative(path=path))):
+        return _load_by_path(path=path, name=path.stem, description=SCENARIO_DESCRIPTION)
+
+
+def _keeper_leg_problems(*, builder: ModuleType, plan: Any, label: str) -> list[str]:
+    """AC-3.1 for ``plan``: a ``SessionPlan`` whose argument list is a keeper leg's (``_argument_problems``), each
+    problem prefixed with ``label``."""
+    if not isinstance(plan, builder.SessionPlan):
+        return [f"{label} is {plan!r}, not a `{PLAN_CLASS}`"]
+    argv = builder.arguments(plan=plan, session_id=SESSION_ID, settings_file=SETTINGS_FILE)
+    problems = _argument_problems(argv=argv, plan=plan, session_id=SESSION_ID, settings_file=SETTINGS_FILE)
+    return [f"{label}, whose argument list is {argv!r}: {problem}" for problem in problems]
+
+
+def _plans_problems(*, module: ModuleType, name: str, builder: ModuleType) -> list[str]:
+    """AC-3.2 for one scenario module: ``PLANS`` is a non-empty tuple holding every ``SessionPlan`` the module binds at
+    module level, and each entry starts a keeper leg (``_keeper_leg_problems``)."""
+    plans = getattr(module, PLANS_SYMBOL, None)
+    if not isinstance(plans, tuple) or not plans:
+        return [f"{name}: `{PLANS_SYMBOL}` is {plans!r}, not a tuple of plans that is not empty"]
+    problems = [
+        problem
+        for index, plan in enumerate(plans)
+        for problem in _keeper_leg_problems(builder=builder, plan=plan, label=f"{name}: `{PLANS_SYMBOL}[{index}]`")
+    ]
+    unlisted = [
+        symbol
+        for symbol, value in vars(module).items()
+        if isinstance(value, builder.SessionPlan) and all(value is not plan for plan in plans)
+    ]
+    return problems + ([f"{name}: binds the plans {unlisted} outside `{PLANS_SYMBOL}`"] if unlisted else [])
+
+
+def test_every_scenario_plan_and_the_probe_plan_start_a_keeper_leg(
+    monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-3.1, AC-3.2: each of the four ``contract_*.py`` modules, loaded by path after the four helpers and
+    ``payload_shapes.py`` with every process start refused, has a non-empty ``PLANS`` tuple that holds every
+    ``SessionPlan`` it binds at module level; ``arguments`` of each entry and of ``runner_probe.PROBE_PLAN`` starts
+    ``[claude, -p]``, holds the leg's flag pairs and exactly one of ``--session-id`` or ``--resume``, and none of
+    ``--bare``, ``--permission-mode`` or ``--dangerously-skip-permissions`` (``_argument_problems``)."""
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    problems: list[str] = []
+    for path in _scenario_modules():
+        module = _scenario(path=path, patch=monkeypatch)
+        problems += _plans_problems(module=module, name=_relative(path=path), builder=builder)
+    probe = _probe(patch=monkeypatch)
+    plan = _symbol(module=probe, name=PROBE_PLAN_SYMBOL, description=PROBE_DESCRIPTION)
+    problems += _keeper_leg_problems(builder=builder, plan=plan, label=f"{PROBE_NAME}: `{PROBE_PLAN_SYMBOL}`")
+    assert not problems, "a plan does not start a keeper leg:\n" + "\n".join(problems)
+
+
+def _strings(*, tree: ast.Module, layout: ModuleType) -> list[ast.Constant]:
+    """Every string constant of ``tree`` but its docstrings (L's ``docstring_constants``), f-strings' literal parts
+    included."""
+    docstrings = layout.docstring_constants(tree=tree)
+    return [
+        node
+        for node in ast.walk(node=tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and node not in docstrings
+    ]
+
+
+def _claude_strings(*, module: SuiteModule, layout: ModuleType) -> list[str]:
+    """AC-3.2 for one suite module: each string that is a name of the ``claude`` program (``CLAUDE_PROGRAMS``, case
+    folded) and is not the value ``session_builder.py`` binds to ``CLAUDE``."""
+    allowed = _module_values(tree=module.tree, name=CLAUDE_CONSTANT) if module.path == SESSION_BUILDER_PATH else []
+    return [
+        f"{module.name}:{node.lineno}: the string {node.value!r} names `{CLAUDE_PROGRAM}` outside "
+        f"`{SESSION_BUILDER}.{CLAUDE_CONSTANT}`"
+        for node in _strings(tree=module.tree, layout=layout)
+        if node.value.strip().casefold() in CLAUDE_PROGRAMS and all(node is not value for value in allowed)
+    ]
+
+
+def test_only_the_session_builder_names_the_claude_program(offline: None) -> None:
+    """AC-3.2: ``session_builder.py`` binds ``CLAUDE`` once at module level, to ``"claude"``; in every module of
+    ``test/client_contract/``, design Components' modules all among them, a string other than a docstring that is a
+    name of the program (``CLAUDE_PROGRAMS``, case folded) occurs only as that value."""
+    layout = _layout()
+    modules = _read_modules(paths=_suite_modules())
+    values = _module_values(tree=_parsed(path=SESSION_BUILDER_PATH), name=CLAUDE_CONSTANT)
+    is_claude = len(values) == 1 and isinstance(values[0], ast.Constant) and values[0].value == CLAUDE_PROGRAM
+    assert is_claude, (
+        f"{SESSION_BUILDER_NAME} binds `{CLAUDE_CONSTANT}` at module level to "
+        f"{[_shown(node=value) for value in values]}, not once to {CLAUDE_PROGRAM!r}"
+    )
+    problems = [problem for module in modules for problem in _claude_strings(module=module, layout=layout)]
+    assert not problems, f"a suite module names `{CLAUDE_PROGRAM}` past the builder:\n" + "\n".join(problems)
+
+
+@dataclass(frozen=True)
+class ProcessBindings:
+    """What a module binds to the modules that start a program: the names of ``subprocess`` and of ``os``, the names
+    it imports from ``subprocess``, and each name it imports from ``os`` with the function it imports."""
+
+    subprocess_modules: frozenset[str]
+    subprocess_names: frozenset[str]
+    os_modules: frozenset[str]
+    os_names: Mapping[str, str]
+
+
+def _module_names(*, tree: ast.Module, module: str) -> frozenset[str]:
+    """``module`` and each name an ``import`` binds to it (``import subprocess as sp`` binds ``sp``)."""
+    aliases = {
+        alias.asname
+        for node in ast.walk(node=tree)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+        if alias.name == module and alias.asname
+    }
+    return frozenset({module, *aliases})
+
+
+def _imported_from(*, tree: ast.Module, module: str) -> dict[str, str]:
+    """Each name ``from <module> import`` binds, with the name it imports."""
+    return {
+        alias.asname or alias.name: alias.name
+        for node in ast.walk(node=tree)
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == module
+        for alias in node.names
+    }
+
+
+def _process_bindings(*, tree: ast.Module) -> ProcessBindings:
+    return ProcessBindings(
+        subprocess_modules=_module_names(tree=tree, module=SUBPROCESS_MODULE),
+        subprocess_names=frozenset(_imported_from(tree=tree, module=SUBPROCESS_MODULE)),
+        os_modules=_module_names(tree=tree, module=OS_MODULE),
+        os_names=_imported_from(tree=tree, module=OS_MODULE),
+    )
+
+
+def _is_os_start(*, name: str) -> bool:
+    """``name`` is an ``os`` function that starts a program."""
+    return name in OS_STARTS or name.startswith(OS_START_PREFIXES)
+
+
+def _starts_process(*, call: ast.Call, bindings: ProcessBindings, layout: ModuleType) -> bool:
+    """``call`` calls ``subprocess``, or an ``os`` function that starts a program, by any name the module binds."""
+    function = call.func
+    if isinstance(function, ast.Attribute):
+        through_os = isinstance(function.value, ast.Name) and function.value.id in bindings.os_modules
+        through_subprocess = layout.is_rooted_in(node=function.value, roots=bindings.subprocess_modules)
+        return bool(through_subprocess) or (through_os and _is_os_start(name=function.attr))
+    if isinstance(function, ast.Name):
+        imported = bindings.os_names.get(function.id)
+        return function.id in bindings.subprocess_names or (imported is not None and _is_os_start(name=imported))
+    return False
+
+
+def _process_starts(*, tree: ast.Module, layout: ModuleType) -> list[ast.Call]:
+    """Every call of ``tree`` that starts a process (``_starts_process``)."""
+    bindings = _process_bindings(tree=tree)
+    return [
+        node
+        for node in ast.walk(node=tree)
+        if isinstance(node, ast.Call) and _starts_process(call=node, bindings=bindings, layout=layout)
+    ]
+
+
+def _argv_of(*, call: ast.Call) -> Optional[ast.expr]:
+    """What a process start runs: its ``args=``, else its first argument."""
+    named = _keyword(call=call, name=ARGS_PARAMETER)
+    if named is not None:
+        return named
+    return call.args[0] if call.args else None
+
+
+def _is_aws_argv(*, argv: Optional[ast.expr]) -> bool:
+    """``argv`` is a list or tuple display whose first element is the string ``aws``."""
+    if not isinstance(argv, (ast.List, ast.Tuple)) or not argv.elts:
+        return False
+    first = argv.elts[0]
+    return isinstance(first, ast.Constant) and first.value == AWS_PROGRAM
+
+
+def test_the_session_builder_starts_its_one_process_in_start_from_arguments(offline: None) -> None:
+    """AC-3.2: ``session_builder.py`` makes one process start (a call of ``subprocess``, or of an ``os`` function that
+    starts a program), inside its module-level ``start``, and that start's argv (``args=``, else its first argument) is
+    a call of the module's ``arguments``."""
+    assert SESSION_BUILDER_PATH.is_file(), f"{HELPER_DESCRIPTION} {SESSION_BUILDER_NAME} does not exist"
+    layout = _layout()
+    tree = _parsed(path=SESSION_BUILDER_PATH)
+    starts = _process_starts(tree=tree, layout=layout)
+    assert len(starts) == 1, f"{SESSION_BUILDER_NAME} starts a process at lines {[call.lineno for call in starts]}"
+    functions = [node for node in tree.body if isinstance(node, layout.FUNCTION_NODES) and node.name == START_FUNCTION]
+    assert len(functions) == 1, (
+        f"{SESSION_BUILDER_NAME} defines `{START_FUNCTION}` at module level {len(functions)} times, not once"
+    )
+    start = starts[0]
+    inside = any(node is start for node in layout.body_nodes(function=functions[0]))
+    assert inside, f"{SESSION_BUILDER_NAME}:{start.lineno}: its process start is not inside `{START_FUNCTION}`"
+    argv = _argv_of(call=start)
+    from_arguments = (
+        isinstance(argv, ast.Call) and isinstance(argv.func, ast.Name) and argv.func.id == ARGUMENTS_FUNCTION
+    )
+    assert from_arguments, (
+        f"{SESSION_BUILDER_NAME}:{start.lineno}: its process start runs `{_shown(node=argv)}`, not a call of "
+        f"`{ARGUMENTS_FUNCTION}`"
+    )
+
+
+def _process_start_problems(*, module: SuiteModule, layout: ModuleType) -> list[str]:
+    """AC-3.2 for one suite module other than ``session_builder.py``, whose one start its own test judges: each process
+    start of ``runner_probe.py`` runs a list literal starting ``aws``; any other module neither imports ``subprocess``
+    (L's ``subprocess_imports``) nor starts a process."""
+    starts = _process_starts(tree=module.tree, layout=layout)
+    if module.path == PROBE_PATH:
+        return [
+            f"{module.name}:{call.lineno}: starts a process whose argv is not a list literal starting `{AWS_PROGRAM}`"
+            for call in starts
+            if not _is_aws_argv(argv=_argv_of(call=call))
+        ]
+    only = f"which only {SESSION_BUILDER_NAME} and {PROBE_NAME} may"
+    imports = [
+        f"{module.name}:{line}: imports `{SUBPROCESS_MODULE}`, {only}"
+        for line in layout.subprocess_imports(tree=module.tree)
+    ]
+    return imports + [f"{module.name}:{call.lineno}: starts a process, {only}" for call in starts]
+
+
+def test_only_the_session_builder_and_the_probe_start_a_process(offline: None) -> None:
+    """AC-3.2: in the modules of ``test/client_contract/``, design Components' modules all among them, a call of
+    ``subprocess`` or of an ``os`` function that starts a program (``system``, ``popen``, ``startfile``, ``exec*``,
+    ``spawn*``, ``posix_spawn*``) appears only in ``session_builder.py``, which its own test judges, and in
+    ``runner_probe.py``, where each runs a list literal starting ``aws``; no other module imports ``subprocess``."""
+    layout = _layout()
+    modules = [module for module in _read_modules(paths=_suite_modules()) if module.path != SESSION_BUILDER_PATH]
+    problems = [problem for module in modules for problem in _process_start_problems(module=module, layout=layout)]
+    assert not problems, "a suite module starts a process past the builder and the probe:\n" + "\n".join(problems)
+
+
+def _nested_calls(*, tree: ast.Module, name: str, layout: ModuleType) -> list[ast.Call]:
+    """The calls of ``name`` inside a function, a lambda or a class of ``tree``, none of which runs at module level."""
+    nested = {
+        id(node): node
+        for scope in ast.walk(node=tree)
+        if isinstance(scope, NESTED_SCOPES)
+        for node in ast.walk(node=scope)
+        if isinstance(node, ast.Call) and layout.called_name(call=node) == name
+    }
+    return sorted(nested.values(), key=lambda call: call.lineno)
+
+
+def test_session_plans_are_made_at_module_level_only(offline: None) -> None:
+    """AC-3.2: in every module of ``test/client_contract/``, design Components' modules all among them,
+    ``SessionPlan(...)`` is called only at module level, never inside a function, a lambda or a class, so each plan a
+    session runs is one a module binds as it is imported, where the plan test reads it."""
+    layout = _layout()
+    problems = [
+        f"{module.name}:{call.lineno}: calls `{PLAN_CLASS}` inside a function, a lambda or a class"
+        for module in _read_modules(paths=_suite_modules())
+        for call in _nested_calls(tree=module.tree, name=PLAN_CLASS, layout=layout)
+    ]
+    assert not problems, f"a `{PLAN_CLASS}` is made below module level:\n" + "\n".join(problems)
+
+
+def _is_problems_assert(*, statement: ast.AST) -> bool:
+    """``statement`` is ``assert not problems``, with or without a message (DL-013)."""
+    if not isinstance(statement, ast.Assert):
+        return False
+    test = statement.test
+    return (
+        isinstance(test, ast.UnaryOp)
+        and isinstance(test.op, ast.Not)
+        and isinstance(test.operand, ast.Name)
+        and test.operand.id == PROBLEMS_NAME
+    )
+
+
+def _scenario_test_problems(*, function: Any, name: str, layout: ModuleType) -> list[str]:
+    """AC-4.1 for one scenario ``test_`` function: its last statement is ``assert not problems`` and its one
+    ``assert``; it calls ``log_verdict``, and each call lies in a statement before that last one."""
+    nodes = layout.body_nodes(function=function)
+    last = function.body[-1]
+    problems = []
+    if not _is_problems_assert(statement=last):
+        problems.append(
+            f"{name}:{last.lineno}: the last statement of `{function.name}` is not `assert not {PROBLEMS_NAME}`"
+        )
+    asserts = [node.lineno for node in nodes if isinstance(node, ast.Assert)]
+    if len(asserts) != 1:
+        problems.append(f"{name}: `{function.name}` asserts at lines {asserts}, not once")
+    logged = layout.calls_named(nodes=nodes, name=LOG_VERDICT_FUNCTION)
+    if not logged:
+        problems.append(f"{name}: `{function.name}` calls no `{LOG_VERDICT_FUNCTION}`")
+    closing = len(function.body) - 1
+    problems += [
+        f"{name}:{call.lineno}: `{function.name}` calls `{LOG_VERDICT_FUNCTION}` in its closing statement, not before"
+        for call in logged
+        if layout.holding_statement(function=function, node=call) >= closing
+    ]
+    return problems
+
+
+def _verdict_order_problems(*, module: SuiteModule, layout: ModuleType) -> list[str]:
+    """AC-4.1 for one scenario module: it defines a ``test_`` function, each ends as ``_scenario_test_problems``
+    requires, and no ``log_verdict`` call lies outside them, where it could not be shown to precede their assert."""
+    functions = _test_functions(tree=module.tree, layout=layout)
+    if not functions:
+        return [f"{module.name}: defines no module-level `{layout.TEST_PREFIX}` function"]
+    problems = [
+        problem
+        for function in functions
+        for problem in _scenario_test_problems(function=function, name=module.name, layout=layout)
+    ]
+    inside = [node for function in functions for node in layout.body_nodes(function=function)]
+    logged = layout.calls_named(nodes=list(ast.walk(node=module.tree)), name=LOG_VERDICT_FUNCTION)
+    return problems + [
+        f"{module.name}:{call.lineno}: calls `{LOG_VERDICT_FUNCTION}` outside a `{layout.TEST_PREFIX}` function"
+        for call in logged
+        if all(call is not node for node in inside)
+    ]
+
+
+def test_every_scenario_logs_its_verdicts_before_its_one_assert(offline: None) -> None:
+    """AC-4.1 (DL-013): each module-level ``test_`` function of the four ``contract_*.py`` modules calls
+    ``log_verdict`` and ends with its one ``assert``, ``assert not problems`` with or without a message; every
+    ``log_verdict`` call of those modules lies in such a function, in a statement before that ``assert``."""
+    layout = _layout()
+    problems = [
+        problem
+        for module in _read_modules(paths=_scenario_modules())
+        for problem in _verdict_order_problems(module=module, layout=layout)
+    ]
+    assert not problems, "a scenario does not log its verdicts before its one assert:\n" + "\n".join(problems)
+
+
+def _closing_asserts(*, modules: Sequence[SuiteModule], layout: ModuleType) -> list[ast.stmt]:
+    """The ``assert not problems`` statements that close a ``test_`` function of a scenario module."""
+    scenarios = set(_scenario_modules())
+    return [
+        function.body[-1]
+        for module in modules
+        if module.path in scenarios
+        for function in _test_functions(tree=module.tree, layout=layout)
+        if _is_problems_assert(statement=function.body[-1])
+    ]
+
+
+def test_no_suite_module_asserts_but_to_close_a_scenario(offline: None) -> None:
+    """AC-4.1: in the modules of ``test/client_contract/``, design Components' modules all among them, every ``assert``
+    is the ``assert not problems`` that closes a ``test_`` function of one of the four ``contract_*.py`` modules; a
+    helper or a precondition raises, never asserts."""
+    layout = _layout()
+    modules = _read_modules(paths=_suite_modules())
+    closing = _closing_asserts(modules=modules, layout=layout)
+    problems = [
+        f"{module.name}:{node.lineno}: an `assert` that closes no scenario"
+        for module in modules
+        for node in ast.walk(node=module.tree)
+        if isinstance(node, ast.Assert) and all(node is not other for other in closing)
+    ]
+    assert not problems, "a suite module asserts outside a scenario's closing assert:\n" + "\n".join(problems)
+
+
+def _module_strings(*, tree: ast.Module) -> dict[str, str]:
+    """Each name ``tree`` binds once at module level, by an assignment or an annotated assignment, to a string
+    constant, with that string (``SIGNAL_SETTINGS_AGAIN = "settings-again"``)."""
+    values: dict[str, list[ast.expr]] = {}
+    for statement in tree.body:
+        for name, value in _assigned(statement=statement):
+            values.setdefault(name, []).append(value)
+    return {
+        name: bound[0].value
+        for name, bound in values.items()
+        if len(bound) == 1 and isinstance(bound[0], ast.Constant) and isinstance(bound[0].value, str)
+    }
+
+
+def _resolved(*, node: Optional[ast.AST], strings: Mapping[str, str]) -> Optional[str]:
+    """``node``'s string: a string constant's own, or that of a module-level name ``strings`` holds; ``None``
+    otherwise."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    return strings.get(node.id) if isinstance(node, ast.Name) else None
+
+
+def _verdict_signal(*, node: Optional[ast.AST], strings: Mapping[str, str], layout: ModuleType) -> Optional[str]:
+    """The ``signal=`` of a ``Verdict(...)`` call, resolved (``_resolved``); ``None`` for anything else."""
+    if not isinstance(node, ast.Call) or layout.called_name(call=node) != VERDICT_CLASS:
+        return None
+    return _resolved(node=_keyword(call=node, name=SIGNAL_PARAMETER), strings=strings)
+
+
+def _settings_again_bindings(*, function: Any, strings: Mapping[str, str], layout: ModuleType) -> dict[str, ast.AST]:
+    """Each name ``function`` binds exactly once, to a ``Verdict(...)`` whose signal is ``settings-again``, with the
+    statement that binds it."""
+    nodes = layout.body_nodes(function=function)
+    stores = Counter(node.id for node in nodes if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store))
+    return {
+        name: node
+        for node in nodes
+        for name, value in _assigned(statement=node)
+        if stores[name] == 1 and _verdict_signal(node=value, strings=strings, layout=layout) == SETTINGS_AGAIN_SIGNAL
+    }
+
+
+def _settings_again_logs(
+    *, function: Any, strings: Mapping[str, str], layout: ModuleType
+) -> list[tuple[ast.Call, Optional[ast.AST]]]:
+    """Each ``log_verdict`` call of ``function`` given the ``settings-again`` ``Verdict``, inline or through a name
+    bound once to it, with the statement that binds that name (``None`` for an inline ``Verdict``)."""
+    bindings = _settings_again_bindings(function=function, strings=strings, layout=layout)
+    logs: list[tuple[ast.Call, Optional[ast.AST]]] = []
+    for call in layout.calls_named(nodes=layout.body_nodes(function=function), name=LOG_VERDICT_FUNCTION):
+        given = _keyword(call=call, name=VERDICT_PARAMETER)
+        if _verdict_signal(node=given, strings=strings, layout=layout) == SETTINGS_AGAIN_SIGNAL:
+            logs.append((call, None))
+        elif isinstance(given, ast.Name) and given.id in bindings:
+            logs.append((call, bindings[given.id]))
+    return logs
+
+
+def _is_session_id_precondition(*, node: ast.AST, strings: Mapping[str, str], layout: ModuleType) -> bool:
+    """``node`` raises ``ContractSessionError(...)`` with a part that resolves (``_resolved``) to the signal
+    ``session-id``, as its ``details`` name it."""
+    error = node.exc if isinstance(node, ast.Raise) else None
+    if not isinstance(error, ast.Call) or layout.called_name(call=error) != SESSION_ERROR:
+        return False
+    return any(_resolved(node=part, strings=strings) == SESSION_ID_SIGNAL for part in ast.walk(node=error))
+
+
+def _settings_again_problems(*, function: Any, strings: Mapping[str, str], layout: ModuleType) -> list[str]:
+    """AC-5.4's ordering (design Correctness Properties AC-4.1): one ``log_verdict`` call logs the ``settings-again``
+    verdict, as a statement of ``function``'s own body, after the statement that binds that verdict and before the
+    statement of that body that raises the ``session-id`` precondition's ``ContractSessionError``, of which there is
+    one."""
+    logs = _settings_again_logs(function=function, strings=strings, layout=layout)
+    if len(logs) != 1:
+        return [f"{len(logs)} `{LOG_VERDICT_FUNCTION}` calls log the `{SETTINGS_AGAIN_SIGNAL}` verdict, not one"]
+    call, binding = logs[0]
+    direct = [index for index, item in enumerate(function.body) if isinstance(item, ast.Expr) and item.value is call]
+    if not direct:
+        return [f"line {call.lineno}: the `{SETTINGS_AGAIN_SIGNAL}` verdict is logged by no statement of its own"]
+    logged_at = direct[0]
+    problems = []
+    if binding is not None and layout.holding_statement(function=function, node=binding) >= logged_at:
+        problems.append(f"line {call.lineno}: the `{SETTINGS_AGAIN_SIGNAL}` verdict is logged before it is bound")
+    nodes = layout.body_nodes(function=function)
+    raises = [node for node in nodes if _is_session_id_precondition(node=node, strings=strings, layout=layout)]
+    if len(raises) != 1:
+        lines = [node.lineno for node in raises]
+        return problems + [f"the `{SESSION_ID_SIGNAL}` precondition's `{SESSION_ERROR}` is raised at lines {lines}"]
+    raised_at = layout.holding_statement(function=function, node=raises[0])
+    if logged_at >= raised_at:
+        problems.append(
+            f"line {call.lineno}: the `{SETTINGS_AGAIN_SIGNAL}` verdict is logged at or after the statement at line "
+            f"{function.body[raised_at].lineno} that raises the `{SESSION_ID_SIGNAL}` precondition"
+        )
+    return problems
+
+
+def test_the_settings_again_verdict_is_logged_before_the_session_id_precondition(offline: None) -> None:
+    """AC-5.4, AC-4.1: in ``contract_resume.py``'s ``test_a_resumed_session_keeps_its_run``, the one ``log_verdict``
+    call given the ``Verdict`` whose ``signal`` is ``settings-again`` (a string, or a module-level name bound once to
+    it; the ``Verdict`` inline, or bound once to a name in the function) is a statement of the function's own body,
+    after the statement that binds that ``Verdict`` and before the statement of that body that raises the
+    ``session-id`` precondition's ``ContractSessionError``, so an absent or empty ``capture-2.jsonl`` is still logged
+    as ``refuted``."""
+    layout = _layout()
+    _scenario_modules()
+    tree = _parsed(path=RESUME_SCENARIO_PATH)
+    functions = [function for function in _test_functions(tree=tree, layout=layout) if function.name == RESUME_TEST]
+    assert len(functions) == 1, f"{RESUME_SCENARIO_NAME} defines `{RESUME_TEST}` at module level {len(functions)} times"
+    problems = _settings_again_problems(function=functions[0], strings=_module_strings(tree=tree), layout=layout)
+    assert not problems, f"{RESUME_SCENARIO_NAME} `{RESUME_TEST}`:\n" + "\n".join(problems)
+
+
+def _relied_on_definitions(*, tree: ast.Module) -> list[ast.Name]:
+    """The ``RELIED_ON`` targets of ``tree``'s module-level assignments and annotated assignments: its definitions."""
+    return [
+        target
+        for statement in tree.body
+        for target in _assigned_targets(statement=statement)
+        if target.id == RELIED_ON_NAME
+    ]
+
+
+def _relied_on_arguments(*, tree: ast.Module, layout: ModuleType) -> list[tuple[ast.Call, Optional[ast.expr]]]:
+    """Each ``expectation_problem(...)`` call of ``tree`` with what it gives ``relied_on=``."""
+    calls = layout.calls_named(nodes=list(ast.walk(node=tree)), name=EXPECTATION_FUNCTION)
+    return [(call, _keyword(call=call, name=RELIED_ON_PARAMETER)) for call in calls]
+
+
+def _is_relied_on(*, node: Optional[ast.AST]) -> bool:
+    return isinstance(node, ast.Name) and node.id == RELIED_ON_NAME
+
+
+def _expectation_call_problems(*, module: SuiteModule, layout: ModuleType) -> list[str]:
+    """The module calls ``expectation_problem``, and gives each call ``relied_on=RELIED_ON``."""
+    given = _relied_on_arguments(tree=module.tree, layout=layout)
+    if not given:
+        return [f"{module.name}: calls no `{EXPECTATION_FUNCTION}`"]
+    return [
+        f"{module.name}:{call.lineno}: gives `{EXPECTATION_FUNCTION}` `{RELIED_ON_PARAMETER}={_shown(node=value)}`, "
+        f"not `{RELIED_ON_PARAMETER}={RELIED_ON_NAME}`"
+        for call, value in given
+        if not _is_relied_on(node=value)
+    ]
+
+
+def _verdict_argument_problems(*, module: SuiteModule, layout: ModuleType) -> list[str]:
+    """No argument of a ``Verdict(...)`` call names ``RELIED_ON`` or ``expectation_problem`` (L's
+    ``named_identifiers``)."""
+    problems = []
+    for call in layout.calls_named(nodes=list(ast.walk(node=module.tree)), name=VERDICT_CLASS):
+        arguments = [*call.args, *(keyword.value for keyword in call.keywords)]
+        named = sorted(
+            {
+                identifier
+                for argument in arguments
+                for node in ast.walk(node=argument)
+                for identifier in layout.named_identifiers(node=node)
+                if identifier in EXPECTATION_NAMES
+            }
+        )
+        if named:
+            problems.append(f"{module.name}:{call.lineno}: an argument of `{VERDICT_CLASS}(...)` names {named}")
+    return problems
+
+
+def _relied_on_problems(*, module: SuiteModule, layout: ModuleType) -> list[str]:
+    """AC-4.2 for one scenario module: ``RELIED_ON`` is bound once, by a module-level assignment or annotated
+    assignment; it is named elsewhere only as ``expectation_problem``'s ``relied_on=``, which every call gives it; and
+    no ``Verdict(...)`` argument names ``RELIED_ON`` or ``expectation_problem``."""
+    definitions = _relied_on_definitions(tree=module.tree)
+    problems = []
+    if len(definitions) != 1:
+        problems.append(f"{module.name}: binds `{RELIED_ON_NAME}` at module level {len(definitions)} times, not once")
+    problems += _expectation_call_problems(module=module, layout=layout)
+    reads = [value for _, value in _relied_on_arguments(tree=module.tree, layout=layout) if _is_relied_on(node=value)]
+    allowed = [*definitions, *reads]
+    problems += [
+        f"{module.name}:{layout.line_of(node=node)}: names `{RELIED_ON_NAME}` other than as "
+        f"`{EXPECTATION_FUNCTION}`'s `{RELIED_ON_PARAMETER}=`"
+        for node in ast.walk(node=module.tree)
+        if RELIED_ON_NAME in layout.named_identifiers(node=node) and all(node is not other for other in allowed)
+    ]
+    return problems + _verdict_argument_problems(module=module, layout=layout)
+
+
+def test_what_a_scenario_relies_on_never_feeds_its_verdicts(offline: None) -> None:
+    """AC-4.2: each of the four ``contract_*.py`` modules binds ``RELIED_ON`` once, by a module-level assignment or
+    annotated assignment, its definition; names it elsewhere only as the ``relied_on=`` of ``expectation_problem``,
+    which it calls, every call with ``relied_on=RELIED_ON``; and gives no ``Verdict(...)`` an argument that names
+    ``RELIED_ON`` or ``expectation_problem``, so a verdict is computed from the observation alone."""
+    layout = _layout()
+    problems = [
+        problem
+        for module in _read_modules(paths=_scenario_modules())
+        for problem in _relied_on_problems(module=module, layout=layout)
+    ]
+    assert not problems, "a scenario's verdicts depend on what it relies on:\n" + "\n".join(problems)
