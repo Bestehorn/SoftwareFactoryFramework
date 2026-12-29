@@ -218,3 +218,27 @@
 **Alternatives considered:** A findings-ledger row (leaves a shipped example wrong after this change lands).
 **Evidence:** `prompts/setup-claude.txt` (two `"matcher": "Bash|executeBash|execute_bash|execute_cmd|shell"` lines); design D13.
 **Artifacts touched:** `tasks.md` (task 2.9)
+
+## DL-028 — 2026-12-29T20:55:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Task 1.1's test builds its two layout-data paths that do not exist in wave 1 (`templates/framework-entries/`, written by 2.7, and the invented source `clients/claude/settings.json`) from prefix constants, as the same file already builds `local.template` and `second-ignore.template`; the guard and the D3 paths are unchanged.
+**Driver:** `evidence/red/wave-1.txt`: `test/test_layout.py::test_every_framework_path_named_in_a_live_file_exists` failed on `test_framework_installer_layout.py:230` and `:247`, so wave 1's green run could not be green before wave 2 writes the directory.
+**Alternatives considered:** Move 2.7 and 2.8 into wave 1 (their tests are wave 2's 2.3, which would then never be red); narrow the guard's scope to skip test files (a guard change outside the ask).
+**Evidence:** `test/test_layout.py` `resolves` and `FRAMEWORK_PATH`; `src/payload/test/test_framework_installer_layout.py` `UNKNOWN_STRUCTURED_PAIR`, `SECOND_GITIGNORE_PAIR`.
+**Artifacts touched:** `src/payload/test/test_framework_installer_layout.py`
+
+## DL-029 — 2026-12-29T21:40:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Wave 1's open implementation choices are accepted as built: the gate reads the branch only for a path the lock judges (D12 fixes no order, and every input gets the same decision); an excluded overlay path is not `unapplied`; `merge_file`'s operand-write `OSError` is a `GitCallError`; a broken target source in `structured` is a `ReleaseError` (exit 22) and a malformed copy an `EntriesError`; `parse_layout` refuses a row onto a structured target only when the member names it (UB-3).
+**Driver:** the implementers' reports of tasks 1.10 to 1.14, each naming a case D4, D6, D7, D2/D3 or D12 leaves open; DL-026's declined N-C1 changed D12's text, which this leaves unchanged.
+**Alternatives considered:** Re-dispatch to the opposite reading of each (no criterion, test or design sentence prefers it).
+**Evidence:** `src/hooks/gate_framework_paths.py` `run`; `framework_installer/overlays.py` `overlaid`; `git.py` `ProjectGit.merge_file`; `structured.py` `union`; `layout.py` `parse_layout`; their green runs in the implementers' reports.
+**Artifacts touched:** none
+
+## DL-030 — 2026-12-29T22:05:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Task 2.11 (wave 2) replaces `structured.py`'s own three install-path constants with `layout.py`'s `STRUCTURED_*`, so the three paths are written once.
+**Driver:** tasks 1.10 and 1.12 ran in one wave, so each defined the three paths (`layout.STRUCTURED_SETTINGS` and `structured.SETTINGS_PATH` and their siblings); no later task touches `structured.py`.
+**Alternatives considered:** Leave both copies (a duplicate a VERIFY standards lane reports as B).
+**Evidence:** `layout.py` `STRUCTURED_TARGETS`; `structured.py` `SETTINGS_PATH`, `CLAUDE_MD_PATH`, `GITIGNORE_PATH`.
+**Artifacts touched:** `tasks.md` (task 2.11)

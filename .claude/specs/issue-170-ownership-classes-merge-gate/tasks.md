@@ -24,68 +24,68 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 python scripts/run_tests.py src/hooks/tests
 ```
 
-- [ ] 1.1 TEST: `test_row_class_is_read` (each of `ROW_CLASSES` as the row's `file_class`; `project`, `structured` and
+- [x] 1.1 TEST: `test_row_class_is_read` (each of `ROW_CLASSES` as the row's `file_class`; `project`, `structured` and
   an unknown value each named in the `ReleaseError`); `test_structured_member_is_read` (the three targets as literal
   `StructuredRow`s; an unknown target, a target twice, a row that maps a structured target and a member that is not a
   list each refused and named); `test_layout_without_new_members_reads_as_today` (a #168 layout gives every row
   `managed` and no `structured`). — Files: src/payload/test/test_framework_installer_layout.py — Validates: AC-1.2,
   UB-3
-- [ ] 1.2 TEST: the overlays module (new): `test_literal_replacement_is_apply_rewrite` and
+- [x] 1.2 TEST: the overlays module (new): `test_literal_replacement_is_apply_rewrite` and
   `test_parameter_replaces_each_placeholder` (Hypothesis, Correctness Properties AC-7.2);
   `test_front_matter_line_is_added`; `test_overlay_that_does_not_apply` (AC-7.3's three cases, each path in
   `unapplied`, the content keeping the other overlays); `test_exclusion_removes_the_file`;
   `test_overlays_apply_in_lock_order_after_rewrite`. — Files: src/payload/test/test_framework_installer_overlays.py —
   Validates: AC-7.2, AC-7.3
-- [ ] 1.3 TEST: the entry formats (new): `test_union_holds_unowned_and_target_entries` (Hypothesis per format,
+- [x] 1.3 TEST: the entry formats (new): `test_union_holds_unowned_and_target_entries` (Hypothesis per format,
   Correctness Properties AC-4.1, AC-4.2), `test_missing_copy_holds_no_entry`, `test_union_keeps_project_text_in_place`,
   `test_project_hook_group_is_kept`, `test_customised_framework_entry_is_left_to_merge`,
   `test_formatting_alone_is_no_change`, `test_unparsable_copy_raises_entries_error`,
   `test_tailored_permissions_are_kept`, each with § Testing Strategy's literal files; and `test/test_framework_entries.py`
   (new) with `test_dispatcher_recognition_is_the_hooks_one` alone. — Files:
   src/payload/test/test_framework_installer_structured.py, test/test_framework_entries.py — Validates: AC-4.1, AC-4.2
-- [ ] 1.4 TEST: `test_merge_file_clean_and_conflict` (a clean merge of literal inputs gives the literal merged bytes; a
+- [x] 1.4 TEST: `test_merge_file_clean_and_conflict` (a clean merge of literal inputs gives the literal merged bytes; a
   conflict gives None; the argv starts with `ISOLATION_PREFIX`); `test_merge_file_error_raises` (a `subprocess.run`
   stand-in's status outside 0 to 127 raises `GitCallError`). — Files: src/payload/test/test_framework_installer_git.py
   — Validates: AC-3.2, AC-3.3, UB-8
-- [ ] 1.5 TEST: the gate (new, shipped: pytest and the standard library only, real temporary repositories):
+- [x] 1.5 TEST: the gate (new, shipped: pytest and the standard library only, real temporary repositories):
   `test_refuses_a_managed_path_off_an_update_branch`, `test_message_names_the_path_and_both_routes`,
   `test_allows_every_other_call`, `test_judges_by_the_containing_worktree`, `test_reftable_head_is_asked_of_git` and
   `test_judged_decision_blocks`, each parametrized as § Testing Strategy "The gate" states. — Files:
   src/hooks/tests/test_gate_framework_paths.py — Validates: AC-8.2, AC-8.3, AC-8.4, AC-8.5, UB-1, UB-2
-- [ ] 1.6 TEST: `test/test_gate_framework_paths_contract.py` (new, not shipped) with `test_unreadable_lock_is_allowed`
+- [x] 1.6 TEST: `test/test_gate_framework_paths_contract.py` (new, not shipped) with `test_unreadable_lock_is_allowed`
   (Hypothesis over the lock file's bytes, Correctness Properties AC-8.5), the gate loaded by path. — Files:
   test/test_gate_framework_paths_contract.py — Validates: AC-8.5
-- [ ] 1.7 TEST: the dispatcher pins: `test_framework_gates_are_discovered_in_order` gains `framework-paths` after
+- [x] 1.7 TEST: the dispatcher pins: `test_framework_gates_are_discovered_in_order` gains `framework-paths` after
   `archive-after-verdict`; `test_registration_matcher_is_the_union_of_the_gates_tools`'s exact framework set gains
   `Edit`, `MultiEdit`, `NotebookEdit`, `Write`, `fs_write` and `write`, and its project gate and union assertion name
   `WebFetch` in place of `Write` and `Edit`; nothing else is lost. — Files: src/hooks/tests/test_dispatcher.py —
   Validates: AC-8.1, UB-10
-- [ ] 1.8 TEST: `test_every_descriptor_runs_pre_tool_use_for_fs_write` (every descriptor's `hooks.preToolUse` holds an
+- [x] 1.8 TEST: `test_every_descriptor_runs_pre_tool_use_for_fs_write` (every descriptor's `hooks.preToolUse` holds an
   entry with matcher `fs_write` and the builder's command; every `execute_bash` entry stays). — Files:
   test/test_kiro_hook_commands.py — Validates: AC-8.1
-- [ ] 1.9 TEST (pins): `test/test_gate_toolchain_paths.py` runs unchanged against the unchanged
+- [x] 1.9 TEST (pins): `test/test_gate_toolchain_paths.py` runs unchanged against the unchanged
   `.claude/hooks/gate_toolchain_paths.py` (DL-001). — Files: none — Validates: UB-5, UB-10
-- [ ] 1.10 IMPL: `ownership.py` (new): `CLASS_MANAGED`, `CLASS_MERGED`, `CLASS_STRUCTURED`, `CLASS_SEEDED`,
+- [x] 1.10 IMPL: `ownership.py` (new): `CLASS_MANAGED`, `CLASS_MERGED`, `CLASS_STRUCTURED`, `CLASS_SEEDED`,
   `CLASS_PROJECT`, `CLASS_TOLERANT`, `CLASSES`, `ROW_CLASSES` (D1); `layout.py`: `FIELD_CLASS`, `FIELD_STRUCTURED`,
   `LayoutRow.file_class`, `StructuredRow`, `Layout.structured` and `parse_layout`'s collected problems (D2, D3 "The
   member"); the shipped `layout.json` is written in 3.6. — Files: src/payload/scripts/framework_installer/ownership.py,
   src/payload/scripts/framework_installer/layout.py — Green: 1.1 — Validates: AC-1.2, UB-3
-- [ ] 1.11 IMPL: `overlays.py` (new): `Overlay`, `KIND_*`, `FIELD_*`, `overlay_problems`, `overlaid` and
+- [x] 1.11 IMPL: `overlays.py` (new): `Overlay`, `KIND_*`, `FIELD_*`, `overlay_problems`, `overlaid` and
   `OverlaidFiles` (D7 Shape, Placeholder, Application). — Files: src/payload/scripts/framework_installer/overlays.py —
   Green: 1.2 — Validates: AC-7.2, AC-7.3
-- [ ] 1.12 IMPL: `structured.py` (new): `EntryFormat`, `SettingsEntriesFormat`, `SectionFormat`, `LineFormat`,
+- [x] 1.12 IMPL: `structured.py` (new): `EntryFormat`, `SettingsEntriesFormat`, `SectionFormat`, `LineFormat`,
   `FORMATS`, `FIELD_PERMISSIONS`, `FIELD_HOOKS`, `LAUNCHER`, `DISPATCHER_PATHS`, `union`, `StructuredOutcome` and
   `structured_outcomes` (D4); `errors.EntriesError`. — Files: src/payload/scripts/framework_installer/structured.py,
   src/payload/scripts/framework_installer/errors.py — Green: 1.3 — Validates: AC-4.1, AC-4.2
-- [ ] 1.13 IMPL: `ProjectGit.merge_file`, `STEP_MERGE_FILE`, `MERGE_FILE_ARGUMENTS` and `MERGE_CONFLICT_STATUSES` (D6
+- [x] 1.13 IMPL: `ProjectGit.merge_file`, `STEP_MERGE_FILE`, `MERGE_FILE_ARGUMENTS` and `MERGE_CONFLICT_STATUSES` (D6
   The call, No labels). — Files: src/payload/scripts/framework_installer/git.py — Green: 1.4 — Validates: AC-3.2,
   AC-3.3, UB-8
-- [ ] 1.14 IMPL: the gate (D12): `HOOK`, `EVENT`, `ORDER`, `TOOLS`, `run`, `judged_decision`, `containing_worktree`,
+- [x] 1.14 IMPL: the gate (D12): `HOOK`, `EVENT`, `ORDER`, `TOOLS`, `run`, `judged_decision`, `containing_worktree`,
   `branch_of`, `lock_class`, `MESSAGE` and its own `LOCK_RELATIVE`, `FIELD_FILES`, `FIELD_CLASSES`, `CLASS_MANAGED` and
   `UPDATE_BRANCH_PREFIX`; the `hooks.py` usage docstring names it in the PreToolUse list, and `REGISTRATION_MATCHERS`
   stays as it is (D13). — Files: src/hooks/gate_framework_paths.py, src/hooks/hooks.py — Green: 1.5, 1.6, 1.7 —
   Validates: AC-8.1, AC-8.2, AC-8.3, AC-8.4, AC-8.5, UB-1, UB-2
-- [ ] 1.15 IMPL: each descriptor's `hooks.preToolUse` (created where `hooks` holds none) gains the entry with command
+- [x] 1.15 IMPL: each descriptor's `hooks.preToolUse` (created where `hooks` holds none) gains the entry with command
   `kiro_command("preToolUse")` and matcher `fs_write`, beside any `execute_bash` entry (D13). — Files:
   clients/kiro/agents/*.json — Green: 1.8 — Validates: AC-8.1
 
@@ -150,6 +150,9 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 - [ ] 2.10 IMPL: the `kiro_hooks.py` docstring, and the descriptor block and the `preToolUse` bullet of
   `prompts/setup-kiro.txt` PART 8A.2, show the `fs_write` entry (D13). — Files: src/hooks/kiro_hooks.py,
   prompts/setup-kiro.txt — Green: 1.8 (the behaviour stated) — Validates: AC-8.1
+- [ ] 2.11 IMPL (refactor): `structured.py`'s `SETTINGS_PATH`, `CLAUDE_MD_PATH` and `GITIGNORE_PATH` give way to
+  `layout.STRUCTURED_SETTINGS`, `STRUCTURED_CLAUDE_MD` and `STRUCTURED_GITIGNORE` (DL-030); no behaviour changes. —
+  Files: src/payload/scripts/framework_installer/structured.py — Green: 1.3 — Validates: AC-4.1, AC-4.2
 
 ## Wave 3 — planning per class, the shipped layout, and `install`, `verify` and `own`
 

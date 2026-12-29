@@ -3,10 +3,13 @@
 Each release ships ``src/payload/scripts/framework_installer/layout.json`` (``LAYOUT_PATH``). The engine reads it from
 the target release in the bare cache, never from the running engine, because the update run's installed, older engine
 installs a newer release (D5). ``parse_layout`` reads the bytes of that blob into a ``Layout``: its ``rows``, one
-``LayoutRow`` per row of the file, and its ``rewrites``, each name's ``(old, new)`` pairs in the file's order.
+``LayoutRow`` per row of the file, its ``rewrites``, each name's ``(old, new)`` pairs in the file's order, and its
+``structured`` items (issue #170 D3), one ``StructuredRow`` per item of the optional top-level ``structured`` list, in
+the file's order and empty when the layout has none. A row's optional ``class`` member (issue #170 D2) is its
+``LayoutRow.file_class``, ``managed`` when the row has none, so a layout written before classes reads as it did (UB-3).
 
 ``parse_layout`` refuses, with one ``ReleaseError`` that lists every problem, a ``format`` other than ``LAYOUT_FORMAT``
-and a layout that breaks D5's rules:
+and a layout that breaks D5's rules or issue #170's:
 
 * the tree rule, on which AC-1.2 rests: a ``claude`` target lies under ``.claude/``, a ``kiro`` target under
   ``.kiro/``, and a ``shared`` target under neither, its first component compared without case and without trailing
@@ -16,7 +19,12 @@ and a layout that breaks D5's rules:
 * each row's shape: a ``source`` and a ``target`` that both end in ``/`` or neither does, neither holding an empty,
   ``.`` or ``..`` component; a ``tree`` of ``shared``, ``claude`` or ``kiro``; ``exclude`` only on a prefix row;
   ``rewrite`` a key of ``rewrites``; ``executable`` true or false; and each rewrite pair two strings, the first not
-  empty.
+  empty;
+* a row's ``class`` is one of ``ownership.ROW_CLASSES``: ``project`` (recorded by ``own`` alone), ``structured`` (the
+  ``structured`` member's) and every other value are refused (issue #170 D2);
+* the ``structured`` member is a list of objects, each with a non-empty ``target`` and ``source``; each ``target`` is
+  one of ``STRUCTURED_TARGETS`` and appears at most once, and no row maps a ``target`` the member names, compared
+  without case as exact rows are (issue #170 D3).
 
 The rules that need the release's tree (every exact ``source`` exists, every prefix maps a blob, no blob of two rows
 lands on one install path) and the path rule of ``paths.checked_path`` belong to reading the release (design § Data
@@ -34,6 +42,7 @@ from types import MappingProxyType
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
 from framework_installer.errors import ReleaseError
+from framework_installer.ownership import CLASS_MANAGED, ROW_CLASSES
 
 # --- The file (design D5) -------------------------------------------------------------------------------------------
 LAYOUT_PATH = "src/payload/scripts/framework_installer/layout.json"
@@ -52,6 +61,9 @@ FIELD_GROUP = "group"
 FIELD_EXCLUDE = "exclude"
 FIELD_REWRITE = "rewrite"
 FIELD_EXECUTABLE = "executable"
+#: A row's optional class (issue #170 D2) and the optional top-level list of structured files (issue #170 D3).
+FIELD_CLASS = "class"
+FIELD_STRUCTURED = "structured"
 
 # --- Trees and paths (design D5) ------------------------------------------------------------------------------------
 TREE_SHARED = "shared"
@@ -70,6 +82,13 @@ DROPPED_COMPONENT_END = " ."
 #: A rewrite pair's members: the text replaced and the text that replaces it.
 PAIR_SIZE = 2
 
+# --- The structured files (issue #170 D3) ---------------------------------------------------------------------------
+STRUCTURED_SETTINGS = ".claude/settings.json"
+STRUCTURED_CLAUDE_MD = "CLAUDE.md"
+STRUCTURED_GITIGNORE = ".gitignore"
+#: The install paths a `structured` item may name, in the order D3 names them.
+STRUCTURED_TARGETS: Tuple[str, ...] = (STRUCTURED_SETTINGS, STRUCTURED_CLAUDE_MD, STRUCTURED_GITIGNORE)
+
 
 # --- The rows -------------------------------------------------------------------------------------------------------
 
@@ -78,7 +97,8 @@ PAIR_SIZE = 2
 class LayoutRow:
     """One row of `layout.json`: the release path `source` (a prefix when it ends in `/`), the install path `target`,
     the `tree` (`shared`, `claude` or `kiro`) and the optional `group`, `exclude` (names relative to the prefix),
-    `rewrite` (a key of `Layout.rewrites`) and `executable`."""
+    `rewrite` (a key of `Layout.rewrites`), `executable` and `file_class` (the row's `class`, one of
+    `ownership.ROW_CLASSES`, issue #170 D2)."""
 
     source: str
     target: str
@@ -87,6 +107,7 @@ class LayoutRow:
     exclude: FrozenSet[str] = frozenset()
     rewrite: Optional[str] = None
     executable: bool = False
+    file_class: str = CLASS_MANAGED
 
     @property
     def is_prefix(self) -> bool:
@@ -107,11 +128,22 @@ class LayoutRow:
 
 
 @dataclass(frozen=True)
+class StructuredRow:
+    """One item of the layout's `structured` member (issue #170 D3): the structured file's install path `target`, one
+    of `STRUCTURED_TARGETS`, and the release path `source` of its framework entries."""
+
+    target: str
+    source: str
+
+
+@dataclass(frozen=True)
 class Layout:
-    """A parsed `layout.json`: its rows in the file's order, and each rewrite name's `(old, new)` pairs in order."""
+    """A parsed `layout.json`: its rows in the file's order, each rewrite name's `(old, new)` pairs in order, and its
+    `structured` items in the file's order, none when the layout has no `structured` member (issue #170 D3)."""
 
     rows: List[LayoutRow]
     rewrites: Dict[str, List[Tuple[str, str]]]
+    structured: Tuple[StructuredRow, ...] = ()
 
 
 # --- Reading the file -----------------------------------------------------------------------------------------------
@@ -223,6 +255,11 @@ def _flag(*, row: Mapping[str, Any], key: str, where: str) -> bool:
     return value
 
 
+def _file_class(*, row: Mapping[str, Any], where: str) -> str:
+    """The row's `class`, a non-empty string, `managed` when the row has none (issue #170 D2, UB-3)."""
+    return _text(row=row, key=FIELD_CLASS, where=where) if FIELD_CLASS in row else CLASS_MANAGED
+
+
 def _components(*, path: str) -> List[str]:
     """The components of a layout path, a prefix's trailing `/` dropped."""
     trimmed = path[: -len(PREFIX_MARK)] if path.endswith(PREFIX_MARK) else path
@@ -261,6 +298,8 @@ def _row_problems(*, row: LayoutRow, rewrites: Mapping[str, Any]) -> List[str]:
         problems.append(f"{FIELD_EXCLUDE} on a row whose {FIELD_SOURCE} is not a prefix")
     if row.rewrite is not None and row.rewrite not in rewrites:
         problems.append(f"{FIELD_REWRITE} {row.rewrite!r} is not a key of {FIELD_REWRITES}")
+    if row.file_class not in ROW_CLASSES:
+        problems.append(f"{FIELD_CLASS} {row.file_class!r} is none of {', '.join(sorted(ROW_CLASSES))}")
     return problems
 
 
@@ -277,6 +316,7 @@ def _row(*, index: int, value: Any, rewrites: Mapping[str, Any]) -> LayoutRow:
         exclude=_names(row=value, key=FIELD_EXCLUDE, where=where),
         rewrite=_optional_text(row=value, key=FIELD_REWRITE, where=where),
         executable=_flag(row=value, key=FIELD_EXECUTABLE, where=where),
+        file_class=_file_class(row=value, where=where),
     )
     problems = _row_problems(row=row, rewrites=rewrites)
     _raise_if_any(problems=[f"{where} ({row.source}): {problem}" for problem in problems])
@@ -311,18 +351,87 @@ def _shared_target_problems(*, rows: Sequence[LayoutRow]) -> List[str]:
     return problems
 
 
+# --- Reading the structured member (issue #170 D3) ------------------------------------------------------------------
+
+
+def _structured_item(*, index: int, value: Any) -> StructuredRow:
+    """Item `index` of the `structured` member: an object whose `target` is one of `STRUCTURED_TARGETS` and whose
+    `source` is a non-empty string; anything else raises."""
+    where = f"{LAYOUT_PATH}: {FIELD_STRUCTURED} item {index}"
+    if not isinstance(value, dict):
+        raise ReleaseError(message=f"{where} is not an object")
+    item = StructuredRow(
+        target=_text(row=value, key=FIELD_TARGET, where=where),
+        source=_text(row=value, key=FIELD_SOURCE, where=where),
+    )
+    if item.target not in STRUCTURED_TARGETS:
+        raise ReleaseError(message=f"{where}: {FIELD_TARGET} {item.target!r} is not a structured file")
+    return item
+
+
+def _structured(*, document: Mapping[str, Any], problems: List[str]) -> Tuple[StructuredRow, ...]:
+    """The `structured` member's items in the file's order, none when the layout has no such member; each problem is
+    added to `problems`."""
+    if FIELD_STRUCTURED not in document:
+        return ()
+    value = document[FIELD_STRUCTURED]
+    if not isinstance(value, list):
+        problems.append(f"{LAYOUT_PATH}: {FIELD_STRUCTURED} is not a list")
+        return ()
+    items: List[StructuredRow] = []
+    for index, item in enumerate(value):
+        try:
+            items.append(_structured_item(index=index, value=item))
+        except ReleaseError as error:
+            problems.extend(error.details)
+    return tuple(items)
+
+
+def _maps_target(*, row: LayoutRow, target: str) -> bool:
+    """`row` maps some release path to the install path `target`, compared without case as exact rows are (D5): an
+    exact row whose `target` it is, or a prefix row whose `target` holds it and whose `exclude` does not name it."""
+    folded = target.casefold()
+    if not row.is_prefix:
+        return row.target.casefold() == folded
+    directory = row.target.casefold()
+    if not folded.startswith(directory):
+        return False
+    relative = folded[len(directory) :]
+    return bool(relative) and relative not in {name.casefold() for name in row.exclude}
+
+
+def _structured_target_problems(*, structured: Sequence[StructuredRow], rows: Sequence[LayoutRow]) -> List[str]:
+    """Each `structured` target named twice, and each row that maps a target the member names (D3)."""
+    problems: List[str] = []
+    targets: List[str] = []
+    for item in structured:
+        if item.target in targets:
+            problems.append(f"{LAYOUT_PATH}: {FIELD_STRUCTURED} names {item.target} more than once")
+        else:
+            targets.append(item.target)
+    for row in rows:
+        problems.extend(
+            f"{LAYOUT_PATH}: the row of {row.source} maps {target}, a {FIELD_STRUCTURED} target"
+            for target in targets
+            if _maps_target(row=row, target=target)
+        )
+    return problems
+
+
 def parse_layout(*, content: bytes) -> Layout:
     """The `Layout` the bytes of a `layout.json` blob describe. A format other than `LAYOUT_FORMAT` raises
-    `ReleaseError` at once; every other problem of D5 is collected, and the layout raises one `ReleaseError` that
-    lists them all."""
+    `ReleaseError` at once; every other problem of D5 and of issue #170's D2 and D3 is collected, and the layout
+    raises one `ReleaseError` that lists them all."""
     document = _document(content=content)
     _check_format(document=document)
     problems: List[str] = []
     rewrites = _rewrites(document=document, problems=problems)
     rows = _rows(document=document, rewrites=rewrites, problems=problems)
     problems.extend(_shared_target_problems(rows=rows))
+    structured = _structured(document=document, problems=problems)
+    problems.extend(_structured_target_problems(structured=structured, rows=rows))
     _raise_if_any(problems=problems)
-    return Layout(rows=rows, rewrites=rewrites)
+    return Layout(rows=rows, rewrites=rewrites, structured=structured)
 
 
 # --- The rewrite (design D6) ----------------------------------------------------------------------------------------

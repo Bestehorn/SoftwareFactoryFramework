@@ -6,6 +6,10 @@ command with ``kiro_command(event, interpreter=hooks.SHARED_INTERPRETER)``: the 
 ``clients/kiro/agents/*.json`` equals the builder's string for its last whitespace-separated word, the event, so a
 descriptor and the code that names the shared interpreter cannot drift apart.
 
+Every descriptor also runs its ``preToolUse`` hook for Kiro's write tool (issue #170, AC-8.1, design D13): its
+``hooks.preToolUse`` list holds an entry with matcher ``fs_write`` and the command ``kiro_command("preToolUse")``, and
+the descriptors that ran ``preToolUse`` for ``execute_bash`` before keep that entry beside the new one.
+
 The module is loaded by path from ``src/hooks/`` with that directory first on ``sys.path`` (it imports ``hooks``,
 which imports ``hooklib``); the three module names are taken out of ``sys.modules`` for the test and put back after
 it, so an installed copy another test loaded is neither used here nor replaced. This test lives in ``test/`` because
@@ -53,6 +57,25 @@ EXPECTED_KIRO_LAUNCHER = (
 SHARED_INTERPRETER = "python"
 INTERPRETER_FLAGS = "-I -X utf8"
 WORD_SEPARATOR = " "
+
+# A `hooks.preToolUse` entry names the tool it runs for in `matcher` (design D13).
+KEY_PRE_TOOL_USE = "preToolUse"
+KEY_MATCHER = "matcher"
+# The Kiro event the `preToolUse` entries start, as `kiro_command` takes it (a key of `kiro_hooks.EVENTS`).
+EVENT_PRE_TOOL_USE = "preToolUse"
+MATCHER_FS_WRITE = "fs_write"
+MATCHER_EXECUTE_BASH = "execute_bash"
+# The descriptors whose `hooks.preToolUse` held an `execute_bash` entry before issue #170; each keeps it (design D13).
+DESCRIPTORS_WITH_EXECUTE_BASH = (
+    "dead-code-removal-agent.json",
+    "doc-reviewer-agent.json",
+    "issue-housekeeping-agent.json",
+    "issue-intake-agent.json",
+    "issue-work-orchestrator.json",
+    "product-management-agent.json",
+    "spec-conductor.json",
+    "spec-implementer.json",
+)
 
 
 @pytest.fixture
@@ -124,3 +147,57 @@ def test_the_default_kiro_command_starts_the_shared_interpreter_with_the_flags(k
             f"{event}: {command!r} does not carry {INTERPRETER_FLAGS} after the interpreter"
         )
         assert command.split()[-1] == event, f"{event}: {command!r} does not end with its event"
+
+
+def _pre_tool_use_by_descriptor() -> List[Tuple[str, object]]:
+    """Every Kiro agent descriptor's ``hooks.preToolUse`` value: (descriptor file name, the value, None when the
+    descriptor's ``hooks`` holds no ``preToolUse``)."""
+    found: List[Tuple[str, object]] = []
+    for path in sorted(KIRO_AGENTS_DIR.glob(DESCRIPTOR_GLOB)):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        hooks_by_event: Dict[str, object] = data.get(KEY_HOOKS) or {}
+        assert isinstance(hooks_by_event, dict), f"{path.name}: `{KEY_HOOKS}` is not an object"
+        found.append((path.name, hooks_by_event.get(KEY_PRE_TOOL_USE)))
+    return found
+
+
+def _commands_for_matcher(entries: object, matcher: str) -> List[object]:
+    """The commands of the entries of one ``hooks.preToolUse`` value whose ``matcher`` is ``matcher``; none when the
+    value is not a list."""
+    if not isinstance(entries, list):
+        return []
+    return [
+        entry.get(KEY_COMMAND) for entry in entries if isinstance(entry, dict) and entry.get(KEY_MATCHER) == matcher
+    ]
+
+
+def _matchers(entries: object) -> object:
+    """The matchers of one ``hooks.preToolUse`` value, for a failure message; the value itself when it is no list."""
+    if not isinstance(entries, list):
+        return entries
+    return [entry.get(KEY_MATCHER) if isinstance(entry, dict) else entry for entry in entries]
+
+
+def test_every_descriptor_runs_pre_tool_use_for_fs_write(kiro_hooks: ModuleType) -> None:
+    assert hasattr(kiro_hooks, ATTR_KIRO_COMMAND), f"kiro_hooks defines no {ATTR_KIRO_COMMAND}"
+    assert EVENT_PRE_TOOL_USE in kiro_hooks.EVENTS, f"kiro_hooks.EVENTS names no {EVENT_PRE_TOOL_USE}"
+    expected = kiro_hooks.kiro_command(event=EVENT_PRE_TOOL_USE)
+    descriptors = _pre_tool_use_by_descriptor()
+    assert descriptors, f"no descriptor found in {KIRO_AGENTS_DIR.relative_to(ROOT).as_posix()}/{DESCRIPTOR_GLOB}"
+    names = {name for name, _ in descriptors}
+    absent = [name for name in DESCRIPTORS_WITH_EXECUTE_BASH if name not in names]
+    assert not absent, f"descriptors that ran preToolUse for {MATCHER_EXECUTE_BASH} no longer exist: {absent}"
+    problems = []
+    for name, entries in descriptors:
+        execute_bash_commands = _commands_for_matcher(entries=entries, matcher=MATCHER_EXECUTE_BASH)
+        if name in DESCRIPTORS_WITH_EXECUTE_BASH and expected not in execute_bash_commands:
+            problems.append(f"{name}: lost its {MATCHER_EXECUTE_BASH} entry ({_matchers(entries=entries)!r})")
+        if expected not in _commands_for_matcher(entries=entries, matcher=MATCHER_FS_WRITE):
+            problems.append(
+                f"{name}: {KEY_HOOKS}.{KEY_PRE_TOOL_USE} holds no {MATCHER_FS_WRITE} entry with the builder's command"
+                f" ({_matchers(entries=entries)!r})"
+            )
+    assert not problems, (
+        f"descriptors whose {KEY_HOOKS}.{KEY_PRE_TOOL_USE} is not kiro_command({EVENT_PRE_TOOL_USE!r}) for"
+        f" {MATCHER_FS_WRITE} beside every {MATCHER_EXECUTE_BASH} entry:\n" + "\n".join(problems)
+    )

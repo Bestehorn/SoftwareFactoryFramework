@@ -534,6 +534,7 @@ def test_framework_gates_are_discovered_in_order() -> None:
             "merge-steward",
             "issue-filing-gate",
             "archive-after-verdict",
+            "framework-paths",
         ],
     )
     _present_in_order("stop", ["spec-stop-gate", "no-idle-wait", "issue-loop-gate", "session-verdict"])
@@ -542,7 +543,8 @@ def test_framework_gates_are_discovered_in_order() -> None:
 
 
 def test_registration_matcher_is_the_union_of_the_gates_tools(tmp_path: Path) -> None:
-    """A project gate on Write joins the PreToolUse matcher without a hand-edited block."""
+    """A project gate on WebFetch, a tool no framework gate names, joins the PreToolUse matcher without a
+    hand-edited block."""
     hooks_dir = _install(tmp_path)
     framework = hooks.tool_matcher("pre-tool-use", hooks_dir)
     assert framework is not None and set(framework.split("|")) == {
@@ -552,24 +554,33 @@ def test_registration_matcher_is_the_union_of_the_gates_tools(tmp_path: Path) ->
         "execute_cmd",
         "executeBash",
         "mcp__ccd_session_mgmt__archive_session",
-    }, "the shell tools of both hosts, which the same gates serve, and the desktop app's archive tool"
+        "Edit",
+        "MultiEdit",
+        "NotebookEdit",
+        "Write",
+        "fs_write",
+        "write",
+    }, (
+        "the shell tools of both hosts, which the same gates serve, the desktop app's archive tool, and the write "
+        "tools of both hosts, which the framework-paths gate judges"
+    )
     # Module names unique to this test: discover_gates imports by module name, and sys.modules keeps the first
     # module of a name for the whole pytest process, so two tests must not write different gates under one name.
-    (hooks_dir / "gate_union_write.py").write_text(
+    (hooks_dir / "gate_union_fetch.py").write_text(
         "import hooklib as lib\n"
-        "HOOK = 'union-write'\nEVENT = 'pre-tool-use'\nORDER = 150\nTOOLS = {'Write', 'Edit'}\n"
+        "HOOK = 'union-fetch'\nEVENT = 'pre-tool-use'\nORDER = 150\nTOOLS = {'WebFetch'}\n"
         "def run(ctx):\n    return lib.allow()\n",
         encoding="utf-8",
     )
     matcher = hooks.tool_matcher("pre-tool-use", hooks_dir)
-    assert matcher is not None and set(matcher.split("|")) >= {"Bash", "Write", "Edit"}
+    assert matcher is not None and set(matcher.split("|")) >= {"Bash", "WebFetch"}
     (hooks_dir / "gate_union_any.py").write_text(
         "import hooklib as lib\nHOOK = 'union-any'\nEVENT = 'pre-tool-use'\nORDER = 160\n"
         "def run(ctx):\n    return lib.allow()\n",
         encoding="utf-8",
     )
     assert hooks.tool_matcher("pre-tool-use", hooks_dir) is None, "a gate without TOOLS judges every tool"
-    assert hooks._is_project_gate(hooks_dir / "gate_union_write.py")
+    assert hooks._is_project_gate(hooks_dir / "gate_union_fetch.py")
     assert not hooks._is_project_gate(hooks_dir / "gate_tdd.py")
 
 

@@ -35,15 +35,34 @@ Rows:
   CR LF and non-UTF-8 bytes: ``apply_rewrite`` with the parsed ``kiro`` list equals that list's pairs applied as
   successive ``bytes.replace`` calls in its order, and turns the fixture's Kiro source into its literal installed bytes.
 
+Ownership classes and the structured member (issue #170, ``tasks.md`` task 1.1; AC-1.2, UB-3; design D1, D2, D3 "The
+member"). What these tests read besides the names above:
+
+* ``framework_installer.ownership`` (new): ``CLASS_MANAGED``, ``CLASS_MERGED``, ``CLASS_STRUCTURED``, ``CLASS_SEEDED``,
+  ``CLASS_PROJECT``, ``CLASS_TOLERANT``, ``CLASSES`` (the six) and ``ROW_CLASSES`` (the four a row may give).
+* ``layout.FIELD_CLASS`` (``class``), ``layout.FIELD_STRUCTURED`` (``structured``), ``LayoutRow.file_class`` (default
+  ``managed``), ``StructuredRow(target=..., source=...)`` and ``Layout.structured``, a tuple in the file's order.
+* ``errors.ReleaseError``: the one error ``parse_layout`` raises for a layout's collected problems (D2, D3).
+
+* ``test_row_class_is_read`` (AC-1.2, D1, D2): the class names are the design's literals; each row class, on a prefix
+  row and an exact row, is that row's ``file_class`` while every other row is ``managed``; ``project``, ``structured``
+  and an unknown value are each refused with a ``ReleaseError`` that names it, and all three at once in one.
+* ``test_structured_member_is_read`` (AC-1.2, D3): the three targets come back as literal ``StructuredRow`` objects; an
+  unknown target, a target twice, a row that maps a structured target and a member that is not a list are each refused
+  with a ``ReleaseError`` that names the breach, and the item breaches at once in one.
+* ``test_layout_without_new_members_reads_as_today`` (UB-3, D2, D3): the #168 fixture layout gives every row
+  ``managed``, no ``structured`` item and today's fields, and a ``LayoutRow`` built as today is ``managed``.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_layout.py`` (no git, no network).
 """
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import MappingProxyType, ModuleType
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set, Tuple, Type
 
 import hypothesis
@@ -162,6 +181,77 @@ REWRITE_CONTENTS = st.lists(
 ).map(pack=b"".join)
 #: Each pair more than once, in an order the rewrite's is not, with CR LF and a non-UTF-8 byte.
 ORDER_EXAMPLE = b".claude/c .claude/hooks/b.py .claude/rules/a.md .claude/rules/d.md\r\n.claude/hooks/\xff"
+
+# --- The ownership classes (issue #170, design D1, D2) --------------------------------------------------------------
+OWNERSHIP_MODULE = "ownership"
+NAME_CLASSES = "CLASSES"
+NAME_ROW_CLASSES = "ROW_CLASSES"
+NAME_FIELD_CLASS = "FIELD_CLASS"
+NAME_FIELD_STRUCTURED = "FIELD_STRUCTURED"
+NAME_STRUCTURED_ROW = "StructuredRow"
+NAME_RELEASE_ERROR = "ReleaseError"
+CLASS_MANAGED = "managed"
+CLASS_MERGED = "merged"
+CLASS_STRUCTURED = "structured"
+CLASS_SEEDED = "seeded"
+CLASS_PROJECT = "project"
+CLASS_TOLERANT = "tolerant"
+#: Each class name `ownership` defines and its literal value (D1).
+OWNERSHIP_CLASS_NAMES: Mapping[str, str] = MappingProxyType(
+    {
+        "CLASS_MANAGED": CLASS_MANAGED,
+        "CLASS_MERGED": CLASS_MERGED,
+        "CLASS_STRUCTURED": CLASS_STRUCTURED,
+        "CLASS_SEEDED": CLASS_SEEDED,
+        "CLASS_PROJECT": CLASS_PROJECT,
+        "CLASS_TOLERANT": CLASS_TOLERANT,
+    }
+)
+ALL_CLASSES: Tuple[str, ...] = tuple(OWNERSHIP_CLASS_NAMES.values())
+#: The classes a layout row may give (D2); a row without the member gives `managed`.
+ROW_CLASSES: Tuple[str, ...] = (CLASS_MANAGED, CLASS_MERGED, CLASS_SEEDED, CLASS_TOLERANT)
+#: A value that is no class at all.
+UNKNOWN_CLASS = "replaced"
+#: The values D2 refuses on a row: `project` (recorded by `own` alone), `structured` (D3's) and an unknown one.
+REFUSED_ROW_CLASSES: Tuple[str, ...] = (CLASS_PROJECT, CLASS_STRUCTURED, UNKNOWN_CLASS)
+#: The rows a class is given on: the Kiro agents prefix row (as D2 classes it) and an exact row.
+CLASSED_SOURCES: Tuple[str, ...] = (fx.AGENTS_PREFIX, fx.TOOL_SOURCE)
+#: The rows the collected refusal gives one refused class each, in `REFUSED_ROW_CLASSES`' order.
+REFUSED_CLASS_SOURCES: Tuple[str, ...] = (fx.AGENTS_PREFIX, fx.TOOL_SOURCE, fx.RULES_PREFIX)
+#: The layout members and the dataclass fields this change adds (D2, D3).
+FIELD_CLASS = "class"
+FIELD_STRUCTURED = "structured"
+ATTRIBUTE_FILE_CLASS = "file_class"
+ATTRIBUTE_STRUCTURED = "structured"
+
+# --- The structured member (issue #170, design D3 "The member") -----------------------------------------------------
+SETTINGS_TARGET = ".claude/settings.json"
+CLAUDE_MD_TARGET = "CLAUDE.md"
+#: Built from prefixes: task 2.7 writes `framework-entries/`, and `ROW_ONTO_SETTINGS`' source is invented row data.
+TEMPLATES_PREFIX = "templates/"
+CLAUDE_CLIENT_PREFIX = "clients/claude/"
+ENTRIES_PREFIX = f"{TEMPLATES_PREFIX}framework-entries/"
+SETTINGS_SOURCE = f"{ENTRIES_PREFIX}settings.json.template"
+CLAUDE_MD_SOURCE = f"{ENTRIES_PREFIX}CLAUDE.md.template"
+GITIGNORE_SOURCE = f"{ENTRIES_PREFIX}gitignore.template"
+#: D3's three `(target, source)` items, in the order D3 names the targets.
+STRUCTURED_PAIRS: Tuple[Tuple[str, str], ...] = (
+    (SETTINGS_TARGET, SETTINGS_SOURCE),
+    (CLAUDE_MD_TARGET, CLAUDE_MD_SOURCE),
+    (fx.GITIGNORE, GITIGNORE_SOURCE),
+)
+#: A target that is none of D3's three, from a source whose path does not hold the target's text.
+UNKNOWN_STRUCTURED_TARGET = ".claude/settings.local.json"
+UNKNOWN_STRUCTURED_PAIR: Tuple[str, str] = (UNKNOWN_STRUCTURED_TARGET, f"{ENTRIES_PREFIX}local.template")
+#: A second item for `.gitignore`, from a source whose path does not hold the target's text.
+SECOND_GITIGNORE_PAIR: Tuple[str, str] = (fx.GITIGNORE, f"{ENTRIES_PREFIX}second-ignore.template")
+#: An exact row onto the structured target `.claude/settings.json`, from a source that does not hold its text.
+ROW_ONTO_SETTINGS: Dict[str, Any] = {
+    fx.FIELD_SOURCE: f"{CLAUDE_CLIENT_PREFIX}settings.json",
+    fx.FIELD_TARGET: SETTINGS_TARGET,
+    fx.FIELD_TREE: fx.TREE_CLAUDE,
+}
+NOT_NAMED = "the message {message!r} does not name {name!r}"
 
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
@@ -297,6 +387,112 @@ def successive_replace(*, content: bytes) -> bytes:
     return result
 
 
+def field_names(*, cls: Any) -> FrozenSet[str]:
+    """The names of the dataclass `cls`'s fields."""
+    return frozenset(field.name for field in dataclasses.fields(class_or_instance=cls))
+
+
+def with_classes(*, classes: Mapping[str, Any]) -> Dict[str, Any]:
+    """The fixture layout with the row of each source in `classes` given that value as its `class` member."""
+    layout: Dict[str, Any] = fx.fixture_layout()
+    sources = {row[fx.FIELD_SOURCE] for row in layout[fx.FIELD_ROWS]}
+    assert set(classes) <= sources, f"the fixture layout has no rows of {sorted(set(classes) - sources)}"
+    for row in layout[fx.FIELD_ROWS]:
+        if row[fx.FIELD_SOURCE] in classes:
+            row[FIELD_CLASS] = classes[row[fx.FIELD_SOURCE]]
+    return layout
+
+
+def classes_by_source(*, rows: Sequence[Any]) -> Dict[str, str]:
+    """Each parsed row's source and its `file_class`."""
+    return {row.source: row.file_class for row in rows}
+
+
+def read_classes(*, layout_module: ModuleType, value: str) -> Dict[str, str]:
+    """Each row's `file_class` as `parse_layout` reads the fixture layout with `value` on `CLASSED_SOURCES`' rows."""
+    layout = with_classes(classes={source: value for source in CLASSED_SOURCES})
+    return classes_by_source(rows=layout_module.parse_layout(content=fx.layout_bytes(layout=layout)).rows)
+
+
+def expected_classes(*, value: str) -> Dict[str, str]:
+    """D2's oracle for `with_classes` over `CLASSED_SOURCES`: `value` on those rows, `managed` on every other."""
+    return {
+        row[fx.FIELD_SOURCE]: value if row[fx.FIELD_SOURCE] in CLASSED_SOURCES else CLASS_MANAGED
+        for row in fx.fixture_layout()[fx.FIELD_ROWS]
+    }
+
+
+def refused_class_layouts() -> Tuple[Tuple[str, Dict[str, Any], Tuple[str, ...]], ...]:
+    """Each layout whose row class D2 refuses, by case, with the values its one `ReleaseError` must name."""
+    alone = tuple(
+        (f"class-{value}", with_classes(classes={fx.AGENTS_PREFIX: value}), (value,)) for value in REFUSED_ROW_CLASSES
+    )
+    pairs = zip(REFUSED_CLASS_SOURCES, REFUSED_ROW_CLASSES)
+    together = with_classes(classes={source: value for source, value in pairs})
+    return (*alone, ("each-refused-class-on-its-own-row", together, REFUSED_ROW_CLASSES))
+
+
+def structured_items(*, pairs: Sequence[Tuple[str, str]]) -> List[Dict[str, str]]:
+    """The `structured` member's items for `(target, source)` pairs, in their order."""
+    return [{fx.FIELD_TARGET: target, fx.FIELD_SOURCE: source} for target, source in pairs]
+
+
+def with_structured(*, member: Any, rows: Sequence[Mapping[str, Any]] = ()) -> Dict[str, Any]:
+    """The fixture layout with `rows` added after its own and `member` as its `structured` member."""
+    layout = with_rows(rows=rows)
+    layout[FIELD_STRUCTURED] = member
+    return layout
+
+
+def refused_structured_layouts() -> Tuple[Tuple[str, Dict[str, Any], Tuple[str, ...]], ...]:
+    """Each layout whose `structured` member D3 refuses, by case, with what its one `ReleaseError` must name."""
+    return (
+        (
+            "unknown-target",
+            with_structured(member=structured_items(pairs=(*STRUCTURED_PAIRS, UNKNOWN_STRUCTURED_PAIR))),
+            (UNKNOWN_STRUCTURED_TARGET,),
+        ),
+        (
+            "target-twice",
+            with_structured(member=structured_items(pairs=(*STRUCTURED_PAIRS, SECOND_GITIGNORE_PAIR))),
+            (fx.GITIGNORE,),
+        ),
+        (
+            "row-maps-a-structured-target",
+            with_structured(member=structured_items(pairs=STRUCTURED_PAIRS), rows=(ROW_ONTO_SETTINGS,)),
+            (SETTINGS_TARGET,),
+        ),
+        (
+            "member-not-a-list",
+            with_structured(member={target: source for target, source in STRUCTURED_PAIRS}),
+            (FIELD_STRUCTURED,),
+        ),
+        (
+            "every-item-breach-at-once",
+            with_structured(
+                member=structured_items(pairs=(*STRUCTURED_PAIRS, UNKNOWN_STRUCTURED_PAIR, SECOND_GITIGNORE_PAIR)),
+                rows=(ROW_ONTO_SETTINGS,),
+            ),
+            (UNKNOWN_STRUCTURED_TARGET, fx.GITIGNORE, SETTINGS_TARGET),
+        ),
+    )
+
+
+def refusal_failures(
+    *, layout_module: ModuleType, refused: Type[BaseException], layout: Mapping[str, Any], names: Sequence[str]
+) -> List[str]:
+    """What is wrong with `parse_layout`'s answer to `layout`: nothing when it raises `refused` with a message that
+    names each of `names`."""
+    try:
+        layout_module.parse_layout(content=fx.layout_bytes(layout=layout))
+    except refused as error:
+        message = str(error)
+        return [NOT_NAMED.format(message=message, name=name) for name in names if name not in message]
+    except Exception as error:
+        return [RAISED.format(name=type(error).__name__, error=error)]
+    return [ACCEPTED]
+
+
 # --- D5: reading the layout -----------------------------------------------------------------------------------------
 
 
@@ -402,3 +598,112 @@ def test_rewrite_is_successive_replace() -> None:
         }
     expected_installed = {fx.GUIDE_OLDER: fx.GUIDE_OLDER_KIRO, fx.GUIDE_NEWER: fx.GUIDE_NEWER_KIRO}
     assert installed == expected_installed, f"apply_rewrite gave {installed}, not the fixture's {expected_installed}"
+
+
+# --- Issue #170 D2: a row's class -----------------------------------------------------------------------------------
+
+
+def test_row_class_is_read() -> None:
+    """AC-1.2, design D1, D2: the class names are the design's literals; each of `ROW_CLASSES` on a prefix row and an
+    exact row is that row's `file_class`, every other row's being `managed`; `project`, `structured` and an unknown
+    value are each refused with one `ReleaseError` that names it, and all three at once with one that names each."""
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        ownership = installer.module(
+            name=OWNERSHIP_MODULE, names=(*OWNERSHIP_CLASS_NAMES, NAME_CLASSES, NAME_ROW_CLASSES)
+        )
+        layout_module = installer.module(
+            name=LAYOUT_MODULE, names=(NAME_FIELD_CLASS, NAME_LAYOUT_ROW, NAME_PARSE_LAYOUT)
+        )
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_RELEASE_ERROR,))
+        row_fields = field_names(cls=layout_module.LayoutRow)
+        assert ATTRIBUTE_FILE_CLASS in row_fields, f"LayoutRow has no field {ATTRIBUTE_FILE_CLASS} (design D2)"
+        engine_names = {name: getattr(ownership, name) for name in OWNERSHIP_CLASS_NAMES}
+        engine_classes = sorted(ownership.CLASSES)
+        engine_row_classes = sorted(ownership.ROW_CLASSES)
+        field_class = layout_module.FIELD_CLASS
+        read = {value: read_classes(layout_module=layout_module, value=value) for value in ROW_CLASSES}
+        refusals = {
+            case: refusal_failures(
+                layout_module=layout_module, refused=errors.ReleaseError, layout=refused_layout, names=names
+            )
+            for case, refused_layout, names in refused_class_layouts()
+        }
+    assert engine_names == dict(OWNERSHIP_CLASS_NAMES), f"ownership names the classes {engine_names} (design D1)"
+    assert engine_classes == sorted(ALL_CLASSES), f"ownership.CLASSES is {engine_classes} (design D1)"
+    assert engine_row_classes == sorted(ROW_CLASSES), f"ownership.ROW_CLASSES is {engine_row_classes} (design D2)"
+    assert field_class == FIELD_CLASS, f"layout.FIELD_CLASS is {field_class!r}, not {FIELD_CLASS!r} (design D2)"
+    expected = {value: expected_classes(value=value) for value in ROW_CLASSES}
+    assert read == expected, f"parse_layout read the row classes {read}, not {expected} (design D2)"
+    failed = {case: failures for case, failures in refusals.items() if failures}
+    assert failed == {}, f"parse_layout did not refuse these row classes with a ReleaseError naming them: {failed}"
+
+
+# --- Issue #170 D3: the structured member ---------------------------------------------------------------------------
+
+
+def test_structured_member_is_read() -> None:
+    """AC-1.2, design D3 "The member": the three targets come back as literal `StructuredRow` objects in the file's
+    order; an unknown target, a target twice, a row that maps a structured target and a member that is not a list are
+    each refused with one `ReleaseError` that names the breach, and the three item breaches with one naming each."""
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        layout_module = installer.module(
+            name=LAYOUT_MODULE, names=(NAME_FIELD_STRUCTURED, NAME_STRUCTURED_ROW, NAME_LAYOUT, NAME_PARSE_LAYOUT)
+        )
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_RELEASE_ERROR,))
+        layout_fields = field_names(cls=layout_module.Layout)
+        assert ATTRIBUTE_STRUCTURED in layout_fields, f"Layout has no field {ATTRIBUTE_STRUCTURED} (design D3)"
+        field_structured = layout_module.FIELD_STRUCTURED
+        row_class = layout_module.StructuredRow
+        layout = layout_module.parse_layout(
+            content=fx.layout_bytes(layout=with_structured(member=structured_items(pairs=STRUCTURED_PAIRS)))
+        )
+        structured = tuple(layout.structured)
+        literal_rows = tuple(row_class(target=target, source=source) for target, source in STRUCTURED_PAIRS)
+        refusals = {
+            case: refusal_failures(
+                layout_module=layout_module, refused=errors.ReleaseError, layout=refused_layout, names=names
+            )
+            for case, refused_layout, names in refused_structured_layouts()
+        }
+    assert field_structured == FIELD_STRUCTURED, f"layout.FIELD_STRUCTURED is {field_structured!r} (design D3)"
+    strays = [type(row).__name__ for row in structured if not isinstance(row, row_class)]
+    assert strays == [], f"Layout.structured holds {strays}, not StructuredRow objects (design D3)"
+    pairs = tuple((row.target, row.source) for row in structured)
+    assert pairs == STRUCTURED_PAIRS, f"parse_layout read the structured items {pairs}, not {STRUCTURED_PAIRS}"
+    assert structured == literal_rows, f"Layout.structured is {structured}, not the literal rows {literal_rows}"
+    failed = {case: failures for case, failures in refusals.items() if failures}
+    assert failed == {}, f"these structured members were not refused with a ReleaseError naming the breach: {failed}"
+
+
+# --- Issue #170 UB-3: a layout written before classes ---------------------------------------------------------------
+
+
+def test_layout_without_new_members_reads_as_today() -> None:
+    """UB-3, design D2, D3: the #168 fixture layout, with no `class` and no `structured` member, gives every row the
+    class `managed`, no structured item and today's fields; a `LayoutRow` built as today's code builds one is
+    `managed`."""
+    fixture_rows = fx.fixture_layout()[fx.FIELD_ROWS]
+    strays = [row[fx.FIELD_SOURCE] for row in fixture_rows if FIELD_CLASS in row]
+    assert strays == [], f"the fixture layout's rows {strays} give a class: it is not #168's layout"
+    assert FIELD_STRUCTURED not in fx.fixture_layout(), "the fixture layout has a structured member: it is not #168's"
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        layout_module = installer.module(name=LAYOUT_MODULE, names=(NAME_LAYOUT, NAME_LAYOUT_ROW, NAME_PARSE_LAYOUT))
+        row_fields = field_names(cls=layout_module.LayoutRow)
+        layout_fields = field_names(cls=layout_module.Layout)
+        assert ATTRIBUTE_FILE_CLASS in row_fields, f"LayoutRow has no field {ATTRIBUTE_FILE_CLASS} (design D2)"
+        assert ATTRIBUTE_STRUCTURED in layout_fields, f"Layout has no field {ATTRIBUTE_STRUCTURED} (design D3)"
+        layout = layout_module.parse_layout(content=fx.FIXTURE_LAYOUT_BYTES)
+        classes = classes_by_source(rows=layout.rows)
+        structured = tuple(layout.structured)
+        parsed = sorted((parsed_fields(row=row) for row in layout.rows), key=repr)
+        built = layout_module.LayoutRow(source=fx.TOOL_SOURCE, target=fx.TOOL_TARGET, tree=fx.TREE_SHARED)
+        built_class = built.file_class
+    expected = {row[fx.FIELD_SOURCE]: CLASS_MANAGED for row in fixture_rows}
+    assert classes == expected, f"the #168 layout's rows read the classes {classes}, not {expected} (UB-3)"
+    assert structured == (), f"the #168 layout read the structured items {structured}, not none (design D3)"
+    expected_rows = sorted((expected_fields(row=row) for row in fixture_rows), key=repr)
+    assert parsed == expected_rows, f"the #168 layout read the rows {parsed}, not today's {expected_rows}"
+    assert built_class == CLASS_MANAGED, f"a LayoutRow built without file_class is {built_class!r} (design D2)"
