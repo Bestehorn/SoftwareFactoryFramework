@@ -1,30 +1,23 @@
 # Design review — latest (issue #187)
 
-Iteration: 02 (delta 65c1f93..d20f6dc)
-Verdict: NOT-CLEAN — 1 A, 4 B across three lanes; security and devops CLEAN at iteration 01
+Iteration: 03 (delta d20f6dc..db75907)
+Verdict: NOT-CLEAN — 0 A, 1 B (best-practice); every other lane CLEAN
 
-| Lane | Verdict | A | B | C | D |
+| Lane | Last iteration | Verdict | A | B | C |
 |---|---|---|---|---|---|
-| standards | CLEAN | 0 | 0 | 1 | 0 |
-| test-architect | NOT-CLEAN | 0 | 3 | 0 | 0 |
-| best-practice | NOT-CLEAN | 1 | 1 | 1 | 1 |
-
-Every iteration-01 finding is resolved in all three lanes.
+| security | 01 | CLEAN | 0 | 0 | 2 |
+| devops | 01 | CLEAN | 0 | 0 | 5 |
+| standards | 02 | CLEAN | 0 | 0 | 1 |
+| test-architect | 03 | CLEAN | 0 | 0 | 2 |
+| best-practice | 03 | NOT-CLEAN | 0 | 1 | 0 |
 
 ## Applied by the conductor
 
-- best-practice A3: GitHub does not require a quoted term's words adjacent (confirmed by the conductor:
-  `"forge intact"` and `"intact forge"` both return #187, which holds neither pair). D6 states how each forge reads
-  the term; end-to-end step 4's non-adjacent search runs in the GitLab module only; Requirement 1's user story says
-  the forge receives one quoted term (DL-015). Its residual is answered by the same D6 paragraph.
-- best-practice B2: D8 item 4 states Git Bash's path rewriting and its two spellings (`//`, `\x2F`); the text row's
-  present tokens gain `\x2F`.
-- best-practice C3 = standards C1: Operability names both argparse refusals.
-- best-practice D1: "only" deleted.
-- test-architect B7: the adapter rows gain the no-source and both-sources refusals (AC-2.4, AC-2.5).
-- test-architect B8: the absent rows read a Kiro descriptor's `prompt` from its JSON.
-- test-architect B9: the steward row pins `dequeue`'s default reason (UB-1).
+- best-practice B3: Git Bash keeps a doubled leading slash only when the phrase holds no other `/`, so D8 item 4 now
+  sends a phrase holding `/` through `--query-file`, enclosed in `"`, and drops the `//` spelling.
+- test-architect C1: the both-sources refusal row names an existing file that holds a searchable query.
+- test-architect C2 (a `//` present token) falls away with B3.
 
 ## Next
 
-Delta iteration 03 for test-architect and best-practice.
+Delta iteration 04 for best-practice, the last design iteration tier M allows.
