@@ -75,9 +75,10 @@ both `"root"`.
 **Usable.** Every reader tests the value's form before anything touches it, so a value of another form (a
 `//host/share` path) is never opened: an absolute path in the form `Path.as_posix()` gives on the platform — starting
 with `/` on POSIX, with a drive letter, `:` and `/` on Windows (`os.name == "nt"`; the git hooks: D10) — no
-`/`-separated part of which ends in a space or a period, a `.` or `..` part included (Windows path normalization trims
-both, learn.microsoft.com/dotnet/standard/io/file-path-formats "Trim characters", and Git Bash does not). Then it
-names an existing directory. Any other record, and a record path that is a directory, makes the root not usable.
+`/`-separated part of which ends in a space or a period, a `.` or `..` part included (Windows path normalization
+removes a part's final period, and the last part's trailing spaces and periods,
+learn.microsoft.com/dotnet/standard/io/file-path-formats "Trim characters"; Git Bash removes neither). Then it names
+an existing directory. Any other record, and a record path that is a directory, makes the root not usable.
 
 ## D2 — No writer command in this change
 

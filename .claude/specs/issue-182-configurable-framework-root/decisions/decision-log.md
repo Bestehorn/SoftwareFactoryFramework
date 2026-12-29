@@ -186,3 +186,12 @@
 **Driver:** review/review-latest.md Iteration 03; test-architect, security and best-practice iteration-03 READY, standards and devops READY at iteration 02.
 **Evidence:** review/test-architect/iteration-03.md, review/security/iteration-03.md, review/best-practice/iteration-03.md#P6
 **Artifacts touched:** review/review-latest.md
+
+## DL-022 — 2026-12-29T12:03:14Z — spec-author — phase:TASKS
+
+**Decision:** D1 "Usable" states Windows' trimming as the cited page gives it (a part's final period; the last part's trailing spaces and periods); the part rule itself is unchanged and stays stricter than Windows.
+**Driver:** best-practice P6 (D).
+**Alternatives considered:** none
+**Evidence:** review/best-practice/iteration-03.md#P6; learn.microsoft.com/dotnet/standard/io/file-path-formats "Trim characters" ("If a segment ends in a single period, that period is removed"; "If the path doesn't end in a separator, all trailing periods and spaces (U+0020) are removed")
+**Supersedes:** none
+**Artifacts touched:** design.md
