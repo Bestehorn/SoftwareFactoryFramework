@@ -94,7 +94,8 @@ session, one already working an issue included.
 **Known limits.** github.com's list of the issues carrying a label can leave a just-changed issue out for a while, so
 another machine's next update step can lag a `hold` or a `release`; `status` run there shows what its list reads.
 Under the merge steward the hold is read before the enqueue only: an update PR already queued is stopped with
-`dequeue-pr <P> --reason '<why>'` or the steward's hold label
+`dequeue-pr <P> --reason-file <path>`, the reason written with the Write tool to a file under `tmp/`
+(`.claude/docs/wrapper-text.md`), or the steward's hold label
 (`python scripts/framework_settings.py get delivery.steward.hold_label`).
 
 **Output** — the script's line verbatim and the sentence of what its status means; after a settings PR, also its

@@ -69,49 +69,49 @@ Green adds `src/payload/test/test_github_api_graphql_only.py` (it pins `refuse_b
 collect T11's cases with no credential, so the green capture's `# tasks:` line declares T5 to T17, T11 included, as
 issue #84's wave 3 declared its forge cases.
 
-- [ ] T5 TEST: the § Testing Strategy rows of `github_wrapper_fixtures.py` `CASES` and
+- [x] T5 TEST: the § Testing Strategy rows of `github_wrapper_fixtures.py` `CASES` and
   `test/test_github_wrapper_fork_parity.py`. — Files: `src/payload/test/github_wrapper_fixtures.py`,
   `test/test_github_wrapper_fork_parity.py` — Depends: wave 1 — Validates: AC-2.1, AC-2.4, AC-2.5, AC-3.1, UB-1, UB-2
-- [ ] T6 TEST: the § Testing Strategy row of both label suites. — Files:
+- [x] T6 TEST: the § Testing Strategy row of both label suites. — Files:
   `src/payload/test/test_{github,gitlab}_api_label.py` — Depends: wave 1 — Validates: AC-2.1, AC-2.4, AC-2.5
-- [ ] T7 TEST: the § Testing Strategy row of `test_gitlab_wrapper_compat.py` and `test_gitlab_api_mr.py`. — Files:
+- [x] T7 TEST: the § Testing Strategy row of `test_gitlab_wrapper_compat.py` and `test_gitlab_api_mr.py`. — Files:
   `src/payload/test/{test_gitlab_wrapper_compat,test_gitlab_api_mr}.py` — Depends: wave 1 — Validates: AC-2.1, AC-2.4,
   AC-2.5, AC-3.1, AC-3.2, UB-1
-- [ ] T8 TEST: the § Testing Strategy row of the four `call` suites; the pinned `refuse_both_bodies` text kept. —
+- [x] T8 TEST: the § Testing Strategy row of the four `call` suites; the pinned `refuse_both_bodies` text kept. —
   Files: `src/payload/test/test_{github,gitlab}_api_call.py`,
   `src/payload/test/test_{github,gitlab}_api_call_destructive.py` — Depends: wave 1 — Validates: AC-2.1, AC-2.3,
   AC-3.3, AC-3.4, UB-1
-- [ ] T9 TEST: the § Testing Strategy row of `test_wrapper_delivery.py`. — Files:
+- [x] T9 TEST: the § Testing Strategy row of `test_wrapper_delivery.py`. — Files:
   `src/payload/test/test_wrapper_delivery.py` — Depends: wave 1 — Validates: AC-2.1, AC-2.5
-- [ ] T10 TEST: the § Testing Strategy rows of `test_github_api_search_contract.py` (its `READINGS` row `every-option`
+- [x] T10 TEST: the § Testing Strategy rows of `test_github_api_search_contract.py` (its `READINGS` row `every-option`
   expects `--query-file` and `--phrase` at `DEFAULT_READING`'s values), both adapter suites and
   `test/test_github_api_issue_search_properties.py` (§ Correctness Properties AC-1.1, AC-1.2, AC-1.4; the driver
   property's document gains `query`, first). — Files:
   `src/payload/test/{test_github_api_search_contract,test_github_api_issue_search,test_gitlab_api_issue_search}.py`,
   `test/test_github_api_issue_search_properties.py` — Depends: wave 1 — Validates: AC-1.1 to AC-1.5, AC-2.1, AC-2.4,
   AC-2.5, AC-4.1 to AC-4.3, UB-3
-- [ ] T11 TEST (E2E): `test_quote_bearing_text_and_a_phrase_cross_no_argv` in each module, design § End-to-end check
+- [x] T11 TEST (E2E): `test_quote_bearing_text_and_a_phrase_cross_no_argv` in each module, design § End-to-end check
   steps 1 to 4, and step 5's `DOCUMENT_KEYS` and no-hit documents. No red capture and no test-only push (DL-016): the
   forge credentials are CI's only and CI sees the batch once, at T24; its red is the wave-2 rows red on its options
   today: T5's `create-issue --title-file`, T7's `issue create --title-file --description-file`, T10's `--phrase` and
   `query` rows. — Files: `test/forge/forge_issue_search.py`, `test/forge_gitlab/forge_issue_search.py` — Depends:
   wave 1 — Validates: AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1, AC-4.3, UB-3
-- [ ] T12 IMPL: § D2's `issues.py` and `pulls.py` — each pair through `add_text_pair` in its group, required as the
+- [x] T12 IMPL: § D2's `issues.py` and `pulls.py` — each pair through `add_text_pair` in its group, required as the
   inline option is today; `checklist`'s `action` group takes both pairs; `add_body_arguments` unchanged (UB-2). —
   Files: `src/payload/scripts/github_api/commands/{issues,pulls}.py` — Depends: T3; T5 (red captured) — Validates: as T5
-- [ ] T13 IMPL: § D2's and § D3's `label create` groups. — Files:
+- [x] T13 IMPL: § D2's and § D3's `label create` groups. — Files:
   `src/payload/scripts/{github_api,gitlab_api}/commands/label.py` — Depends: T3; T6 (red captured) — Validates: as T6
-- [ ] T14 IMPL: § D3's `issue create`, `issue comment` and `mr create` groups; handlers unchanged. — Files:
+- [x] T14 IMPL: § D3's `issue create`, `issue comment` and `mr create` groups; handlers unchanged. — Files:
   `src/payload/scripts/gitlab_api/commands/{issue,mr}.py` — Depends: T3; T7 (red captured) — Validates: as T7
-- [ ] T15 IMPL: § D4 in both copies — `OPTION_RAW_FIELD_FILE`, `OPTION_FIELD_FILE`, GitHub's `METAVAR_PATH`,
+- [x] T15 IMPL: § D4 in both copies — `OPTION_RAW_FIELD_FILE`, `OPTION_FIELD_FILE`, GitHub's `METAVAR_PATH`,
   `raw_file_member`, `json_file_member`, appending into `ARG_MEMBERS` / `ARG_FIELDS`; `refuse_both_bodies` keeps its
   text and appends the sentence naming both. — Files: `src/payload/scripts/{github_api,gitlab_api}/commands/call.py` —
   Depends: T3; T8 (red captured) — Validates: as T8
-- [ ] T16 IMPL: § D5's wrapper half — `dequeue-pr`'s required group, `STEWARD_REASON_FILE`, `_steward_arguments`;
+- [x] T16 IMPL: § D5's wrapper half — `dequeue-pr`'s required group, `STEWARD_REASON_FILE`, `_steward_arguments`;
   § D9's usage entries in both entry scripts' docstrings. — Files: `src/payload/scripts/github_wrapper.py`,
   `src/payload/scripts/gitlab_wrapper.py` — Depends: T4; T5, T6, T9, T10 (red captured) — Validates: as T9; T5's
   `dequeue-pr` deviation; the usage rows of T6 and T10
-- [ ] T17 IMPL: § D6 in both `_search_contract.py` copies, one text (the constants, `searchable_phrase`, `TextReader`,
+- [x] T17 IMPL: § D6 in both `_search_contract.py` copies, one text (the constants, `searchable_phrase`, `TextReader`,
   `add_search_arguments(*, parser, read_text)`, `search_text`, `SearchRequest.from_args`, `search_document`); § D7 in
   both `_issue_search.py`. — Files: `src/payload/scripts/{github_api,gitlab_api}/commands/_search_contract.py`,
   `src/payload/scripts/{github_api,gitlab_api}/commands/_issue_search.py` — Depends: T3; T10 (red captured) —
@@ -130,26 +130,26 @@ Green adds the existing guards of § Testing Strategy: `test/test_instruction_co
 the map: `test/test_github_wrapper_contract.py`, `test/test_github_graphql_contract.py`,
 `test/test_forge_suite_layout.py`, `test/test_forge_gitlab_layout.py`.
 
-- [ ] T18 TEST: the § Testing Strategy rows of `test/test_wrapper_verb_instructions.py` and
+- [x] T18 TEST: the § Testing Strategy rows of `test/test_wrapper_verb_instructions.py` and
   `test/test_remote_sync_texts.py`. — Files: `test/test_wrapper_verb_instructions.py`, `test/test_remote_sync_texts.py`
   — Depends: wave 2 — Validates: AC-1.5, AC-5.1, AC-5.2, AC-5.3
-- [ ] T19 DOC: `clients/common/docs/wrapper-text.md` (new), § D8 items 1 to 4; § D8's install lines in
+- [x] T19 DOC: `clients/common/docs/wrapper-text.md` (new), § D8 items 1 to 4; § D8's install lines in
   `prompts/setup-claude.txt` Part 12.1 and `prompts/setup-kiro.txt`'s loop; the D8 table's rows for Part 5.3, Part 6.2,
   Part 8 and Rung 2; the map's `issue search` line (`--query-file`, `--phrase`, the document's `query`), a
   `text_file.py` line beside the comment marker's, and `wrapper-text.md` beside `delivery.md` and `review-contract.md`,
   the map kept under its cap (`post-activity.md`). — Files: `clients/common/docs/wrapper-text.md`,
   `prompts/setup-claude.txt`, `prompts/setup-kiro.txt`, `docs/ci-capacity-ladder.md`, `docs/forLLMConsumption.md` —
   Depends: T18 (red captured) — Validates: AC-1.5, AC-5.1, AC-5.2, AC-5.3
-- [ ] T20 DOC: the D8 table's Claude-twin agent rows, each citing `.claude/docs/wrapper-text.md`. — Files:
+- [x] T20 DOC: the D8 table's Claude-twin agent rows, each citing `.claude/docs/wrapper-text.md`. — Files:
   `clients/claude/agents/{issue-intake-agent,product-management-agent,issue-work-orchestrator}.md` — Depends: T18
   (red captured) — Validates: AC-5.2
-- [ ] T21 DOC: the D8 table's Claude-twin command rows, each citing `.claude/docs/wrapper-text.md`. — Files:
+- [x] T21 DOC: the D8 table's Claude-twin command rows, each citing `.claude/docs/wrapper-text.md`. — Files:
   `clients/claude/commands/{work-issue,close-session,framework-update}.md` — Depends: T18 (red captured) — Validates:
   AC-5.2
-- [ ] T22 DOC: the D8 table's Kiro-twin agent rows, each citing `.kiro/docs/wrapper-text.md`; a descriptor's change
+- [x] T22 DOC: the D8 table's Kiro-twin agent rows, each citing `.kiro/docs/wrapper-text.md`; a descriptor's change
   lands in its JSON `prompt`. — Files: `clients/kiro/agents/{issue-intake-agent,product-management-agent}.json`,
   `clients/kiro/agents/issue-work-orchestrator.md` — Depends: T18 (red captured) — Validates: AC-5.2
-- [ ] T23 DOC: the D8 table's Kiro-twin prompt rows, each citing `.kiro/docs/wrapper-text.md`. — Files:
+- [x] T23 DOC: the D8 table's Kiro-twin prompt rows, each citing `.kiro/docs/wrapper-text.md`. — Files:
   `clients/kiro/prompts/{close-session,framework-update}.md` — Depends: T18 (red captured) — Validates: AC-5.2
 
 ## Close (the conductor)

@@ -291,9 +291,9 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      `_`, `-` and `/`, any other is counted (`and <n> more`). APPEND one plain line to `resume_state.md`:
      `SIBLING_MERGE: <iso> <branch>@<sha12> clean|conflict <files>|error; ...`, or `SIBLING_MERGE: <iso> none` when
      there is no sibling branch. A conflict with a sibling branch X has no note for yet → one note on issue X
-     (`<branch>@<sha12>`, the files) through `comment-issue <X> --body-file <file>`, the body written with the Write
-     tool to a file under the worktree's `tmp/` (GitLab `issue comment <iid> --body '<note>'`, single quotes, the
-     note holding no `'`). Never merge a sibling branch
+     (`<branch>@<sha12>`, the files) through `comment-issue <X> --body-file <file>` (GitLab
+     `issue comment <iid> --body-file <path>`), the body written with the Write tool to a file under the worktree's
+     `tmp/`, never put on the command line (`.claude/docs/wrapper-text.md`). Never merge a sibling branch
      into this one: its change reaches this branch only through `origin/<main>` once it has landed. Delegate ANY
      conflict of the integration to `code-merge-reviewer` — never resolve one yourself, never `-X ours/theirs`, never
      `checkout --ours/--theirs`. Re-run the AFFECTED tests after an integration; the whole-suite check is the CI run
@@ -353,9 +353,11 @@ of the work is fine), put no Claude/AI/bot into a branch or worktree name, and n
      CI-OUTAGE MODE is declared) and then the CI run that is the authoritative verdict.
    - Open the PR via `create-pr` (base `main`, head `<branch>`, body linking issue X with
      `Refs #X` — never a closing keyword when `verification` is `watcher` — and the evidence); GitLab `mr create`
-     takes no description, so write that body after it with
-     `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> -f description=<body>`. Title and body
-     describe the change only — strip any AI-attribution line the tool adds. Record `PR` (that field name).
+     takes no description, so write that body with the Write tool to a file under the worktree's `tmp/` and set it
+     after the create with
+     `call ai-coding#update-a-merge-request --path merge_request_iid=<iid> --raw-field-file description=<path>`
+     (`.claude/docs/wrapper-text.md`). Title and body describe the change only — strip any AI-attribution line the
+     tool adds. Record `PR` (that field name).
    - Wait for the PR's CI WITHOUT ending the turn: the issue note and the docs are already written, so run
      the wrapper's blocking wait in the FOREGROUND with a bounded timeout (`pipeline wait <id>
      --timeout-seconds 540` / `wait-run <id> --timeout-seconds 540`, Bash timeout 600000), re-issuing it while
