@@ -22,6 +22,13 @@ modules of T2 and T5 are not run locally against a forge; CI's `forge` and `forg
   changed.
 - `verifier-report.md` (verify-01): REFUTED F1 to F4, four surviving mutants and no code defect; 55 of 58 mutants
   killed, no dodged test, every red capture failed for the right reason. Rework 1 adds a row for each (DL-028).
+- Run 52568642797 on df5045c concluded `success`, all nine jobs: `forge` 57 passed (the four
+  `forge_framework_release.py` tests and the five `forge_framework_update.py` tests among them), `forge-gitlab`
+  50 passed (`forge_framework_update.py` among them), `verify (tests)` 8551 passed with nothing skipped
+  (`test_framework_release.py`, `test_release_workflow.py`, `test_framework_update_issue.py` among them),
+  `installer-e2e` on both runners, lint, types and security green.
+- `verifier-report-02.md` (verify-02, on df5045c): **VERIFIED**. 9 mutants (F1 to F4 and five variants) all killed;
+  the new rows are not vacuous, and the command-line row reaches no network and needs no credential.
 
 ## T10 verify
 

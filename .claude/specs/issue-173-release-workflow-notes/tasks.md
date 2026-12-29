@@ -135,7 +135,7 @@ readers: `test/test_{github,gitlab}_{wrapper,graphql}_contract.py`,
 
 ## Close (the conductor)
 
-- [ ] T10 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
+- [x] T10 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
   one pass; `git diff origin/main --stat` names only the files of T1 to T10 and this spec directory, no
   `src/payload/scripts/framework_update_check.py`, no `.github/workflows/ci.yml` and no `files` entry of
   `config/toolchain.json` (UB-1, UB-5, UB-6); any deviation between the docs and the implementation flagged, and

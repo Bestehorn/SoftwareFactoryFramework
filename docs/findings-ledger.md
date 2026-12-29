@@ -127,3 +127,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | framework_release.py publish | a tag moved or deleted between the re-read and the create call still gets a release | #173 requirements.md Residuals | no conditional create; tag protection closes it | open |
 | 2026-12-29 | release.yml | the create call under the job's GITHUB_TOKEN first runs at the first real release | #173 requirements.md Residuals | the E2E creates with a Workflows-write token | open |
 | 2026-12-29 | release.yml, ci.yml | actions/checkout@v4 and setup-python@v5 are Node 20 majors; Node 24 ones exist | #173 design.md D9, DL-018 | moving edits ci.yml (UB-5); both keep today's pins | open |
+| 2026-12-29 | framework_release.py publish | the already-released check reads repos/list-releases, which lagged a create by ~2 s | #173 verifier-report-02.md | one publish per tag at a time; no duplicate seen | open |
