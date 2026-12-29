@@ -1,0 +1,118 @@
+# Decision Log
+
+## DL-001 — 2026-12-29T10:10:49Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M: one design choice (where the root is read from) applied across the hook runtime, the scripts and the git hooks.
+**Driver:** Issue #182 body `Tier: M`; `proportionality.md` tier M row (several components, one design choice).
+**Alternatives considered:** L — rejected, the companion repository that uses the root is #174, not this ask.
+**Evidence:** issue #182 `## Ask`, `## Work items`; claim comment on #182
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-002 — 2026-12-29T10:10:49Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The configured root is read from a record of its own in the clone's git common directory, `framework-root.json`, beside #177's mode record; no record means today's paths.
+**Driver:** Issue #182 open question 1; AC-1 (judge git state in the target clone from every worktree); UB-1; the git hooks a person triggers outside Claude Code.
+**Alternatives considered:** `.claude/settings.local.json` — rejected, per worktree on Windows and invisible to git hooks run from a terminal; `git config --local` key — runner-up, rejected for one extra git process on every hook event; a pointer file hidden by `info/exclude` — rejected, absent from a new linked worktree; a launcher argument — rejected, the scripts would need a second source (AC-4); a member of `framework-install-mode.json` — rejected, `install_mode.record_mode` rewrites the whole record.
+**Evidence:** code.claude.com/docs/en/settings ("on Windows" the local file stays per worktree); git-scm.com/docs/git-worktree CONFIGURATION FILE; `src/hooks/hooklib.py` `_git_common_dir_noexec`, `_local_settings_root`; issue-177 `src/payload/scripts/install_mode.py` `record_mode`; issue-177 design D2 and DL-003
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-003 — 2026-12-29T10:10:49Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The dispatcher, the gates and the scripts are found under the configured root, not copied into the target; the target keeps only what Claude Code itself looks for.
+**Driver:** Issue #182 work item "`hooks.py` `LAUNCHER`: find the dispatcher under the root"; AC-1 (the settings accessor and the wrapper under the root); AC-5 (the target's `git status --porcelain` prints nothing).
+**Alternatives considered:** move only what they read and write — rejected, the issue names the dispatcher under the root and the target would keep framework code.
+**Evidence:** `src/hooks/hooks.py` `LAUNCHER`, `installed_project_dir`; `src/hooks/hooklib.py` `SETTINGS_SCRIPT`, `project_wrapper`; `src/payload/scripts/memory_compile.py` `ROOT`
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-004 — 2026-12-29T10:10:49Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Kiro (`hooklib.KIRO`, `kiro_hooks.KIRO_LAUNCHER`) stays out of this issue.
+**Driver:** Issue #182 open question 3; operator decision 4 on #166 (2026-12-28): "In scope, as its own child issues (Recommended)"; #193 (K4) carries the Kiro side.
+**Alternatives considered:** widen this child to Kiro — rejected by the operator's answer.
+**Evidence:** #166 comments 8162899893 and 8163236846
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-005 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** The record is the one-member object `{"root": "<absolute / path>"}` with no backslash anywhere, so its raw text is its value for every reader (design D1).
+**Driver:** AC-4.3 — the launcher reads it before any library loads and cannot catch an exception; the bash git hooks have no JSON parser.
+**Alternatives considered:** full JSON with escapes — rejected, bash cannot decode them and the readers would disagree; a plain-text path — rejected, DL-002 fixed a JSON record beside #177's.
+**Evidence:** `src/hooks/hooks.py` `LAUNCHER` ("Single quotes only"); `src/hooks/tests/test_dispatcher.py` `test_registration_block_is_the_launcher_in_exec_form`; `templates/githooks/pre-commit`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-006 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** No command writes the record in this change; tests write it with `json.dumps`.
+**Driver:** Issue #182 Ask (read the root from one configured location); #174 (N10) is the record's first writer.
+**Alternatives considered:** a `framework_settings.py` `root set`/`root get` pair — rejected, an interface no caller of this change needs.
+**Evidence:** issue #182 `## Ask`, `## Work items`; requirements.md § Out of scope
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-007 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** The scripts' resolver is `framework_settings.framework_roots`, in a file every install already ships, not a new module.
+**Driver:** AC-4.2; every listed script except `memory_compile.py` and `run_checks.py` already imports the accessor.
+**Alternatives considered:** a new `framework_root.py` — rejected, it needs a `layout.json` row, a `D6_SHARED` row, copy steps in both setup prompts, and breaks older installs on import; a copy per script — rejected by AC-4.
+**Evidence:** `templates/README.md` "Shipped Python"; `prompts/setup-claude.txt` Part 5.3; `src/payload/scripts/framework_installer/layout.json`; `test/test_framework_install_layout.py` `D6_SHARED`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-008 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** `LAUNCHER` gains the record lookup; `PREVIOUS_LAUNCHERS` keeps today's text recognised, and re-registration happens only through the steps `prompts/update.txt` already runs.
+**Driver:** Issue work item "`hooks.py` `LAUNCHER`: find the dispatcher under the root"; UB-3 (no existing install may break).
+**Alternatives considered:** a launcher that imports a helper — rejected, nothing of the framework is found yet; failing `selftest` on the shared block — rejected, `_registration_line` is WARN by design.
+**Evidence:** `src/hooks/hooks.py` `_is_launcher_hook`, `_launch_fields`, `local_registration`, `_registration_line`, `_hooks_start_line`; `prompts/update.txt` steps 6 and 8
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-009 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** The freshness check keeps its git calls in the target and takes the local marker from the root; the root's own trunk is #185's.
+**Driver:** AC-1 ("judge git state in the target clone", the release marker under the root).
+**Alternatives considered:** judge the root's clone — rejected, the follow command moves the checkout it judged and that is the update flow of #185; skip the check when configured — rejected, a behaviour the ask does not remove.
+**Evidence:** `src/hooks/hooklib.py` `framework_stale`, `framework_follow_verdict`, `framework_follow_lines`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-010 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** `framework_update_check.py` and `framework_update_issue.py` act wholly on the framework root's clone; `gate_reinject.update_record` follows.
+**Driver:** AC-2.3; the installed tag they judge is the root's marker (AC-1.4).
+**Alternatives considered:** settings under the root, git in the target — rejected, it compares the framework's release with the target's history and files the update issue on the target's tracker.
+**Evidence:** `src/payload/scripts/framework_update_check.py` `installed_tag`, `common_git_dir`; `framework_update_issue.py` `WrapperRunner`, `GitRunner`; `src/hooks/gate_reinject.py` `update_record`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-011 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** An unusable root reads as no record in the launcher and the hook runtime, and is a refusal in the scripts and the git hooks.
+**Driver:** AC-3 (scripts exit non-zero naming the path); UB-2 (gates fail open); `continuous-work.md` (a gate never wedges a session).
+**Alternatives considered:** a gate that blocks on an unusable root — rejected, every tool call of the session would block; scripts that fall back to today's paths — rejected by AC-3.
+**Evidence:** `src/hooks/gate_claim.py` module docstring ("Fail-open by design"); code.claude.com/docs/en/hooks (exit 2 blocks)
+**Supersedes:** none
+**Artifacts touched:** design.md, requirements.md
+
+## DL-012 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** Each listed script splits its paths: AC-2.1's files under the root, the target's own state (wrappers' `origin`, `run_checks.py`'s checked paths, the steward's git, `memory_compile.py`'s `CLAUDE.md` and rules) in the working directory; `ci_outage_mode.py` and `framework_installer` do not change.
+**Driver:** AC-2; DL-003 (the target keeps what Claude Code reads); UB-5.
+**Alternatives considered:** every path of a script under the root — rejected, lint and `memory_compile.py report` would judge files that are not the target's; moving the outage marker — rejected, the target's pre-push reads it in the target's common directory.
+**Evidence:** `src/payload/scripts/memory_compile.py` `CLAUDE_MD`, `LEDGER`; `run_checks.py` `LINT_PATHS`, `BANDIT_REPORT`; `merge_steward.py` `ROOT`; `ci_outage_mode.py`; `framework_installer/cli.py`
+**Supersedes:** none
+**Artifacts touched:** design.md, requirements.md
+
+## DL-013 — 2026-12-29T10:52:08Z — spec-author — phase:DESIGN
+
+**Decision:** One agreement test in `test/` judges the launcher, both resolvers and `pre-commit` on one layout table; the end-to-end check drives `claim-before-worktree` through the args `hooks.py registration` prints.
+**Driver:** AC-4.3; AC-5 (one gate, a clean target status).
+**Alternatives considered:** a table per suite — rejected, copies drift; a SessionStart gate in the check — rejected, `gate_scoped_temp` writes the target's local settings and `tmp/` (#174's residual).
+**Evidence:** `src/hooks/gate_claim.py` `_no_verdict`; `src/hooks/gate_scoped_temp.py`; `test/e2e_installer/pytest.ini`; `.github/workflows/ci.yml` job `installer-e2e`
+**Supersedes:** none
+**Artifacts touched:** design.md
