@@ -316,12 +316,12 @@ worktree.
 - **AC-1.1** — text: Rule 6 asks where `get` prints `not-installed`; its question block holds exactly two option
   lines, `committed (Recommended)` then `no-commit`; one sentence holds "until it is answered" and "write nothing";
   one sentence of Rule 7 holds `staging directory` and `outside` and names the target's working tree and its git
-  directory; Rule 6's discovery states that Rule 7's pin and export come first.
+  directory, `tempfile.mkdtemp` and `gettempdir`; Rule 6's discovery states that Rule 7's pin and export come first.
 - **AC-1.2** — text: one sentence of Rule 6 and one of Rule 7 each hold "one message" and name the other rule; the
   question block is at most five lines with the recommended option first.
-- **AC-2.1** — E2E: after the sequence on A, `git status --porcelain` prints nothing, every tracked file's bytes and
-  `git rev-parse HEAD` equal those before it. Unit: `marker` and `instructions` on a tracked path exit 1 and leave
-  it unchanged.
+- **AC-2.1** — E2E: after the sequence on A, `git status --porcelain --untracked-files=all` prints nothing, every
+  tracked file's bytes and `git rev-parse HEAD` equal those before it. Unit: `marker` and `instructions` on a tracked
+  path exit 1 and leave it unchanged.
 - **AC-2.2** — property (Hypothesis): for any prior exclude content (lines of printable text, each ended by a line
   feed or by a carriage return and a line feed, the last with or without its ending) and any valid entries, repeats
   included, the file afterwards equals the prior bytes, then — only where some entry is not already a whole line of

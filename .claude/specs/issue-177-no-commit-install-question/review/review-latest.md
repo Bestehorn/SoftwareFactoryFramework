@@ -64,3 +64,13 @@ These C and D findings are applied with it, because they are wording or tests of
 - **Best-practice D1:** Security Considerations says a file whose parent directory is excluded cannot be re-included.
 
 Next: the author applies this batch. Iteration 03 re-runs the test-architect lane only. Every other lane is CLEAN, and a lane that is CLEAN is not re-run unless the revision touches its subject.
+
+## Iteration 03 (delta a5e4ad0..a85338a), test-architect only
+
+Test-architect: 0 A, 0 B, 2 C, 0 D, TEST-READY. Every iteration-02 finding is RESOLVED, and all 14 criteria are COVERED.
+
+The conductor applied both C findings as the lane worded them:
+- **C1:** AC-2.1 uses `git status --porcelain --untracked-files=all`, both in its precondition and in its E2E oracle, in requirements.md and design.md.
+- **C2:** AC-1.1's Rule 7 text clause also names `tempfile.mkdtemp` and `gettempdir`.
+
+**Design APPROVED at iteration 03.** All five lanes are CLEAN: standards, security and best-practice at 02, devops at 01, test-architect at 03. Next: tasks.md.

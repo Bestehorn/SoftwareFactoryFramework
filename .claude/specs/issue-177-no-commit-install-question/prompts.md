@@ -84,3 +84,10 @@ Considerations limited to a `!` line outranking an entry for the same file. The 
 tokens, CRLF lines in the AC-2.2 property, the failed-exclude unit test, the left-out Part 3 lines, the
 trailing-character marker lines with the exclude file unchanged, the Part 8.1 merge wording, and `check-ignore -v -z`
 compared with `Path.samefile`.
+
+## 2026-12-29 — the orchestrator (design review, iteration 03; design approved)
+
+The test-architect lane reviewed the delta and found it test-ready: every iteration-02 finding resolved, 14 of 14
+criteria covered, two C findings. The orchestrator applied both as worded: AC-2.1's precondition and oracle use
+`git status --porcelain --untracked-files=all`, and AC-1.1's Rule 7 text clause names `tempfile.mkdtemp` and
+`gettempdir`. Every lane is clean; the design is approved and tasks.md comes next.

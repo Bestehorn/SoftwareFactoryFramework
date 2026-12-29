@@ -80,8 +80,9 @@ anything is written, so that a repository that accepts none of the framework's f
 As an operator of a repository that accepts none of the framework's files, I want the install to leave the tracked
 files and the status as they were, so that no framework file reaches a commit by accident.
 
-- **AC-2.1** WHEN the no-commit mode is chosen for a target whose `git status --porcelain` prints nothing, THE install
-  SHALL change no tracked file and create no commit, and `git status --porcelain` SHALL print nothing afterwards.
+- **AC-2.1** WHEN the no-commit mode is chosen for a target whose `git status --porcelain --untracked-files=all`
+  prints nothing, THE install SHALL change no tracked file and create no commit, and
+  `git status --porcelain --untracked-files=all` SHALL print nothing afterwards.
 - **AC-2.2** WHEN the no-commit install creates a path in the working tree, THE install SHALL write an entry matching
   that path to the clone's exclude file, keeping every line the file held.
 - **AC-2.3** WHILE in the no-commit mode, at each diverging step setup SHALL do exactly one of: write only untracked
