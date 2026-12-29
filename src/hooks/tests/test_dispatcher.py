@@ -1543,6 +1543,83 @@ def test_the_check_reports_a_registration_in_both_files(
     )
 
 
+def _check_both_files_without_an_interpreter(
+    project: Path, python: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-3.2: both files register while no hook interpreter resolves; the remedy names `<hook interpreter>`."""
+    shared_file = project / ".claude" / SHARED_SETTINGS
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    local = _local_file(project=project)
+    _write_json(path=local, data={FIELD_HOOKS: _full_block(name=python.name)})
+    error = lib.HookInterpreterNotFoundError(message=NOT_FOUND, details={SHARED_NAME: None, PER_HOST_NAME: None})
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _raising(error=error))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    where = "AC-3.2, both files, no interpreter"
+    remedy = f"`{UNKNOWN_INTERPRETER} .claude/hooks/hooks.py registration --local`"
+    assert code == 1, f"{where}: exit 1; exit {code}:\n{report}"
+    assert str(shared_file) in report and str(local) in report and DOUBLED_REMEDY in report, (
+        f"{where}: the report names both files and `{DOUBLED_REMEDY} ...`:\n{report}"
+    )
+    assert remedy in report and NOT_FOUND in report, f"{where}: the report names {remedy} and the error:\n{report}"
+
+
+def _check_a_committed_install_with_an_unreadable_local_file(
+    project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-1: a committed install whose local settings file is not readable JSON is judged as today: the per-host
+    half names the file, the both-files half adds nothing, and the self-test lines are today's."""
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    local = _local_file(project=project)
+    _place(path=local, content="{not json")
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=interpreter))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    where = f"UB-1, a committed install, unreadable {local.name} ({interpreter.name})"
+    assert code == 1 and str(local) in report, f"{where}: exit 1 naming {local}; exit {code}:\n{report}"
+    assert DOUBLED_REMEDY not in report, f"{where}: no both-files line:\n{report}"
+    _assert_today_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch, where=where)
+
+
+def _check_a_non_object_shared_entry(
+    project: Path, python: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-1: a settings.json event array holding a non-object entry beside the framework's entries is a committed
+    install, judged as today: the non-object entry is the project's own, never reported."""
+    block = json.loads(hooks.registration_block())
+    for entries in block[FIELD_HOOKS].values():
+        entries.insert(0, "a project's own non-object entry")
+    _settings(project=project, block=block)
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=python))
+    assert hooks._shared_file_registers(project_dir=project), "UB-1: the framework's entries still register"
+    code, report = _check_verdict(project=project, capsys=capsys)
+    assert code == 0, f"UB-1, a non-object entry in settings.json (python): exit 0; exit {code}:\n{report}"
+
+
+def test_the_check_survives_what_it_cannot_resolve_or_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-3.2, UB-1: a registration in both files with no hook interpreter, a committed install whose local file is
+    unreadable (both answers), and a settings.json holding a non-object hook entry each give a verdict, never a
+    traceback."""
+    _require_registration_verdict()
+    python3, python = _answers()
+    _check_both_files_without_an_interpreter(
+        project=_project(path=tmp_path / "unresolved"), python=python, monkeypatch=monkeypatch, capsys=capsys
+    )
+    for answer in (python3, python):
+        _check_a_committed_install_with_an_unreadable_local_file(
+            project=_project(path=tmp_path / f"unreadable-{answer.name}"),
+            interpreter=answer,
+            monkeypatch=monkeypatch,
+            capsys=capsys,
+        )
+    _check_a_non_object_shared_entry(
+        project=_project(path=tmp_path / "non-object"), python=python, monkeypatch=monkeypatch, capsys=capsys
+    )
+
+
 # --- the self-test lines (AC-2.2, AC-3.2, AC-4.2, UB-1) ---------------------------------------------------
 
 

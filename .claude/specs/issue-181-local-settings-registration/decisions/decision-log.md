@@ -104,3 +104,12 @@
 **Evidence:** `prompts/setup-claude.txt` Part 12.1 ("Zero failures across every module AND the self-test is the acceptance criterion for this Part"); design.md § D5
 **Supersedes:** DL-008 ("the one sentence")
 **Artifacts touched:** design.md
+
+## DL-013 — 2026-12-29T03:56:14Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Accept the verifier's refutation of AC-3.2 and UB-1 and add one test row driving the three untested branches (no interpreter with both files, an unreadable local file in a committed install, a non-object shared entry); no code change.
+**Driver:** evidence/verifier-report.md R1-R3: mutants m27, m28, m29 survived every suite.
+**Alternatives considered:** remove the guards as unreachable — rejected, each branch is reachable from the command line (the report's section 5).
+**Evidence:** evidence/mutants-r1-r3.txt (each mutant now fails the new row); evidence/green-verify-fix.txt (196 passed)
+**Supersedes:** none
+**Artifacts touched:** src/hooks/tests/test_dispatcher.py
