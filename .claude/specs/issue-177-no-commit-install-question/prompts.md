@@ -51,3 +51,19 @@ Ship `install_mode.py` in every install, like `framework_settings.py`: restate U
 `framework_installer/layout.json` and `D6_SHARED`, drop the residual. The spec author applied it (DL-013): Part 5.3
 copies the script in every install, because the setup prompt copies its files itself and never runs the installer
 engine; the layout row serves `framework_install.py` installs and updates.
+
+## 2026-12-29 — the orchestrator (design review, iteration 01)
+
+Five lanes reviewed the design: 1 A and 7 B findings across four lanes, six root causes, plus C and D wording
+findings; devops was clean. The consolidation `review/review-latest.md` had the author apply every item in one pass,
+scope frozen, devops C3 moved to Residuals; iteration 02 is a delta review by four lanes.
+
+## 2026-12-29 — the spec author (design revision 01)
+
+Revised `design.md`: a created file that the target's `.gitignore` re-includes is deleted by Part 11 item 16 and
+listed as a tracked path is (DL-014); only the `.gitignore` lines matching what setup and its tools write go to the
+exclude file (DL-015); `common_git_dir` and `RELEASE_TAG_RE` imported from `framework_update_check` (DL-016); the
+staging directory a new private `tempfile.mkdtemp` directory (DL-017); `marker` and `instructions` exclude before they
+write (DL-018); a failed `get` stops setup before any write (DL-019). The test oracles were corrected (the AC-2.2
+property, `check-ignore -v` one path per call with an empty `core.excludesFile`, Rule 7's placement sentence, Rule 8's
+exclude-before-write sentence and item 16), the C and D findings applied as wording, devops C3 moved to Residuals.

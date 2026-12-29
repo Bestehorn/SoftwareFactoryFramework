@@ -1,6 +1,6 @@
 # Design — issue #177: the install-mode question and a no-commit path in the Claude setup prompt
 
-Tier: M (DL-001). Requirements: `requirements.md` (AC-1.1 to AC-5.3, UB-1, UB-2). Decisions: DL-005 to DL-013.
+Tier: M (DL-001). Requirements: `requirements.md` (AC-1.1 to AC-5.3, UB-1, UB-2). Decisions: DL-005 to DL-019.
 
 ## User Prompts
 
@@ -49,24 +49,25 @@ The committed install keeps every write, edit and commit it makes today (UB-1): 
 
 ## Design
 
-### D1 — The mode script, where it runs from (DL-005)
+### D1 — The mode script, where it runs from (DL-005, DL-016)
 
 `src/payload/scripts/install_mode.py`, standard library only, Python 3.9+, laid out like its neighbours: a module
 docstring with USAGE, FILES and EXIT CODES (`src/payload/scripts/framework_settings.py`, `framework_update_check.py`),
-its own directory put on `sys.path` before `import framework_settings` (the `framework_update_check.py` idiom), and
-the working directory taken as the project root (`framework_settings.main` passes `Path.cwd()`).
+its own directory put on `sys.path` before it imports `framework_settings` and `framework_update_check` (the
+`framework_update_check.py` idiom), and the working directory taken as the project root (`framework_settings.main`
+passes `Path.cwd()`).
 
 Reuse, by import from `framework_settings`: `write_atomically` (every file the script writes), `isolated_git_env` and
-`GIT_TIMEOUT_SECONDS` (every git call). The git common directory is resolved as `framework_update_check.common_git_dir`
-does: `git rev-parse --git-common-dir` from the root, a relative answer joined to the root, never to `--show-toplevel`
-(`ci_outage_mode.git_common_dir`).
+`GIT_TIMEOUT_SECONDS` (every git call). By import from `framework_update_check`, which lies beside the script with
+`suite_semaphore.py` in the export and in `scripts/` (Parts 2.2, 5.3), as `framework_update_issue.py` imports it:
+`common_git_dir(root=...)` (its `UpdateCheckError` raised as `NotAGitRepositoryError`) and `RELEASE_TAG_RE`.
 
 How the prompt reaches it:
 
 - **At question time** (Rule 6), nothing of the framework exists in the target. Rule 7 has already exported the
   pinned release into `<staging>`, which this change places outside the target's working tree and git directory, so the
   prompt runs `python <staging>/src/payload/scripts/install_mode.py` with the target root as working directory. The
-  export holds `framework_settings.py` beside it, so the import resolves there. Every call setup makes, in either mode,
+  export holds the modules it imports beside it, so the imports resolve there. Every call setup makes, in either mode,
   uses the export's copy, so no Part's order matters.
 - **In every install** (DL-013), Part 5.3 copies it to `scripts/install_mode.py` in the sentence that copies
   `framework_settings.py`, beside which it runs. In the no-commit mode that copy, like `framework_settings.py`'s, is an
@@ -77,7 +78,9 @@ How the prompt reaches it:
   as the `framework_settings.py` row, so `framework_install.py install` and `apply` place it.
   `test/test_framework_install_layout.py` `D6_SHARED`, the only test that pins the shipped rows, gains the same
   tuple. The row does not replace Part 5.3's copy: `prompts/setup-claude.txt` copies its files itself and names no
-  `framework_install.py` (only `prompts/update.txt` runs the engine).
+  `framework_install.py` (only `prompts/update.txt` runs the engine). A `shared` row is read for every project the
+  engine installs, a Kiro-only one included (`framework_installer/release.py` `row_is_read`); nothing there calls the
+  script (D9).
 
 ### D2 — The mode record (DL-006)
 
@@ -95,32 +98,32 @@ committed, one file per clone, the same file from the main checkout and every li
 `mode` and ignores every other member (DL-003). A record that is not readable UTF-8 JSON, not an object, or whose
 `mode` is missing or another value is an error that names the file; `get` never falls back past a broken record.
 
-### D3 — The command line (DL-005, DL-012)
+### D3 — The command line (DL-005, DL-012, DL-018)
 
 | Command | Does | Standard output |
 |---|---|---|
 | `get` | the record's `mode`; with no record, `committed` where `.claude/FRAMEWORK_COMMIT` exists under the root, else `not-installed` | one line: `committed`, `no-commit` or `not-installed` |
 | `set --mode {committed,no-commit}` | writes the record (D2), replacing one that exists | `recorded <mode>` |
-| `exclude ENTRY...` | appends each ENTRY the clone's exclude file does not hold as a whole line; keeps every byte the file held, adding a line feed first where its last line has none; creates `info/` and the file where absent; writes nothing when every entry is present | `excluded <entry>`, one per appended entry |
-| `marker --line LINE` | writes LINE and a line feed to `.claude/FRAMEWORK_COMMIT`, then `exclude /.claude/FRAMEWORK_COMMIT` | `wrote .claude/FRAMEWORK_COMMIT` |
-| `instructions --from FILE` | writes `CLAUDE.local.md` at the root: the line `@AGENTS.md` and an empty line first where the root holds a file `AGENTS.md` and no line of FILE is exactly `@AGENTS.md`, then FILE's text with a final line feed; then `exclude /CLAUDE.local.md`; never touches `CLAUDE.md` | `wrote CLAUDE.local.md` |
+| `exclude ENTRY...` | appends, once each and in the order given, every ENTRY the clone's exclude file does not hold as a whole line (the bytes before a line feed, one carriage return before it dropped, as git reads the file: `dir.c` `add_patterns_from_buffer`); keeps every byte the file held, adding a line feed first where its last line has none; creates `info/` and the file where absent; writes nothing when every entry is present | `excluded <entry>`, one per appended entry |
+| `marker --line LINE` | `exclude /.claude/FRAMEWORK_COMMIT`, then writes LINE and a line feed to `.claude/FRAMEWORK_COMMIT` | `wrote .claude/FRAMEWORK_COMMIT` |
+| `instructions --from FILE` | `exclude /CLAUDE.local.md`, then writes `CLAUDE.local.md` at the root (replacing an untracked one, whose text Rule 8's Part 8.1 row has already merged into FILE): the line `@AGENTS.md` and an empty line first where the root holds a file `AGENTS.md` and no line of FILE is exactly `@AGENTS.md`, then FILE's text with a final line feed; never touches `CLAUDE.md` | `wrote CLAUDE.local.md` |
 
 The clone's exclude file is `<git common directory>/info/exclude`; git reads it for every worktree of the clone
 (gitrepository-layout: "`$GIT_COMMON_DIR/info` will be used instead") and treats its patterns as written at the root
 of the working tree, where a leading `/` anchors one (git-scm.com/docs/gitignore). Refusals, each before any write:
 
-- `exclude`: an empty entry, one with leading or trailing whitespace or a line break, one starting with `#` (a comment)
-  or `!` (a negation would un-exclude a path). All entries are judged first; one bad entry writes none.
-- `marker`: LINE that is not three space-separated fields — a full lowercase hexadecimal commit sha, a `YYYY-MM-DD`
-  date and a release tag of the pattern `framework_update_check.RELEASE_TAG_RE` reads (`RELEASE_TAG_RE` is a constant
-  of this module, equal to that one).
+- `exclude`: an empty entry, one with leading or trailing whitespace, a line break or a backslash, one starting with
+  `#` (a comment) or `!` (a negation would un-exclude a path). All entries are judged first; one bad entry writes none.
+- `marker`: LINE that is not exactly three fields separated by single spaces, each matched whole (`re.fullmatch`) — a
+  full lowercase hexadecimal commit sha, a `YYYY-MM-DD` date and a release tag `framework_update_check.RELEASE_TAG_RE`
+  fully matches.
 - `marker`, `instructions`: a target path that `git ls-files -z -- <path>` lists (a tracked file is never written,
   AC-2.1); `instructions`: FILE missing, unreadable or empty.
 
 Exit codes as `framework_settings.py`: 0 done, 1 an `InstallModeError` (each `details` line logged on standard error,
 no traceback), 2 usage (argparse's own exit; `--mode` has `choices`). The answer of `get` and the confirmations go to
-standard output through one `_emit` (`framework_settings._emit`); errors through `logging`, configured only under
-`__main__`.
+standard output through the module's own `_emit`, written as `framework_settings._emit` is; errors through `logging`,
+configured only under `__main__`.
 
 Errors (coding standards 5 and 6), each constructed `(message, details=None)` like `framework_settings.SettingsError`:
 
@@ -138,7 +141,7 @@ Structure: a frozen dataclass `Clone` (`root`, `common`) built by `Clone.at(root
 `exclude_path`; module functions `read_mode`, `record_mode`, `add_excludes`, `write_marker`,
 `write_local_instructions` (named parameters throughout) that the tests call and `main(argv=None)` dispatches to.
 
-### D4 — Which entries the no-commit path writes (DL-008)
+### D4 — Which entries the no-commit path writes (DL-008, DL-015)
 
 Every path is excluded before the Part that creates it writes it, by `exclude` with entries anchored by a leading `/`:
 
@@ -148,12 +151,16 @@ Every path is excluded before the Part that creates it writes it, by `exclude` w
   `/.mcp.json`), so a directory the target may use itself (`scripts/`, `test/`, `docs/`, `config/`, `src/`) is never
   hidden whole;
 - Part 1 creates no empty directory: a directory appears when a later Part writes a file into it;
-- Part 3's entries, the Kiro standard's entries it adds to, and Part 13.1's `.claude/worktrees/` go to the exclude
-  file as written, the `!` lines left out. They also cover what the tools generate, such as the
-  `scripts/__pycache__/` the script's own import writes.
+- of Part 3's entries and the Kiro standard's it adds to, only the lines that match what setup or a tool it installs
+  writes go to the exclude file as written (such as `__pycache__/`, `*.py[cod]`, `venv/`, the tool caches,
+  `/reports/`, the `.claude/` lines, `credentials/*`), with Part 13.1's `.claude/worktrees/`; the `!` lines and the
+  build-output and root-directory lines (`build/`, `dist/`, `/lib/`, `/var/`, the `cdk/` lines and their kind) are
+  left out. The kept lines also cover what the tools generate, such as the `scripts/__pycache__/` the script's own
+  import writes.
 
 Part 11's status check (D8) catches a path setup created without an entry, such as what an editable install writes:
-the agent excludes it with `exclude` and runs the check again.
+the agent excludes it with `exclude` and runs the check again. A created file its present entry cannot hide is
+deleted (D8).
 
 ### D5 — Settings and hooks in the local settings file (DL-007)
 
@@ -167,11 +174,12 @@ without the workspace-trust step (code.claude.com/docs/en/settings, "Keep person
 entry (`src/hooks/hooks.py` module docstring), and `_doubled_half` reports a `settings.json` that registers the
 framework beside the local registration.
 
-### D6 — Rules 6 and 7: the state, the question, one message (DL-005, DL-011)
+### D6 — Rules 6 and 7: the state, the question, one message (DL-005, DL-011, DL-017, DL-019)
 
-Rule 7 gains two sentences: the staging directory lies outside the target's working tree and git directory; when
-Rule 6 asks the install-mode question, both questions go in one message. Its `update.mode` question, the condition
-that skips it and the default it falls back to are unchanged.
+Rule 7 gains two sentences: the staging directory is a new directory created for this setup that only the operator
+can write (`tempfile.mkdtemp`, docs.python.org/3/library/tempfile.html), outside the target's working tree and git
+directory; when Rule 6 asks the install-mode question, both questions go in one message. Its `update.mode`
+question, the condition that skips it and the default it falls back to are unchanged.
 
 Rule 6: the discovery says Rule 7's pin and export come first, and its list changes in two lines:
 
@@ -188,7 +196,9 @@ and the paragraph after the list states the branch:
   7's question when that is asked too (AC-1.2); write nothing in the target's working tree or git directory until it
   is answered (AC-1.1); then run `install_mode.py set --mode <answer>` before any other write (AC-5.1). Rule 7's
   question stays open as today.
-- A target that is not a git repository takes the committed install, unasked, and no record is written (DL-011).
+- Where the first discovery line finds no git repository, `get` is not run: the committed install is taken, unasked,
+  and no record is written (DL-011). Any other non-zero exit of `get` stops setup before any write, its standard
+  error quoted in the report.
 
 The question, verbatim:
 
@@ -202,20 +212,21 @@ The Situation recorded at the top of the report names the install mode.
 
 ### D7 — Rule 8: the no-commit mode (DL-009)
 
-A new `### Rule 8: The no-commit mode`, after Rule 7, governs every Part the way Rule 1 does; no Part's own text
-changes for it. It opens with the three branches of AC-2.3 by name — **untracked only** (the file is written only where the
-target does not track its path, and excluded per D4), **shipped command**, **skipped: #N** (the step does not run and
-the report names it with the issue) — and D4's entry rule, then the table:
+A new `### Rule 8: The no-commit mode`, after Rule 7, whose first sentence limits it to the no-commit mode, governs
+every Part there the way Rule 1 does; no Part's own text changes for it. It opens with the three branches of AC-2.3 by
+name — **untracked only** (the file is written only where the target does not track its path, its entry written with
+`install_mode.py exclude` before the file, D4), **shipped command**, **skipped: #N** (the step does not run and the
+report names it with the issue) — and D4's entry rule, then the table:
 
 | Diverging step | No-commit branch |
 |---|---|
-| Rule 1: a merge into a file the target tracks | untracked only: a tracked path is not written; "Files preserved / merged" lists it |
+| Rule 1: a merge into a file the target tracks | untracked only: a tracked path, or one the target's `.gitignore` re-includes (D8), is not written; "Files preserved / merged" lists it |
 | Part 0.1: `.mcp.json` | untracked only |
 | Parts 0.2, 5.1: permissions in `.claude/settings.json` | untracked only: merged into `.claude/settings.local.json` (D5) |
 | Part 2.2 items 1, 2, 4, 5: `.pre-commit-config.yaml`, `.githooks/` with its index mode, line-ending rule and commit, `.secrets.baseline`, `scripts/setup-hooks.sh` | skipped: #179 |
 | Part 2.2 item 3: the check scripts | untracked only |
 | Part 2.3: `core.hooksPath` | skipped: #179 |
-| Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: written to the exclude file with `exclude` (D4) |
+| Parts 3, 12.4, 13.1: `.gitignore` lines | untracked only: the lines D4 keeps, written to the exclude file with `exclude` |
 | Part 4: `pyproject.toml` | skipped: #180 |
 | Part 5.3: the copies (`scripts/install_mode.py` and `scripts/framework_settings.py` among them), the credential stubs, `set update.mode`, `record-source` into `config/framework.json` | untracked only |
 | Part 5.3: `framework_update_issue.py labels` | skipped: #183 |
@@ -228,17 +239,21 @@ the report names it with the issue) — and D4's entry rule, then the table:
 | Part 9: the docs, the `.gitattributes` union lines, the compile's `--apply` steps | untracked only |
 | Part 10: `.vscode/settings.json` | untracked only |
 | Part 11: the marker | untracked only: `install_mode.py marker --line "<pinned framework sha> <YYYY-MM-DD> <release tag>"` |
-| Part 11 checklist items 3, 4, 5, 5b, 14 | skipped: #179 (3), #180 (4, 5), #172 (5b, 14) |
+| Part 11 checklist items 6, 7 | untracked only: `CLAUDE.local.md` and `.claude/settings.local.json` are checked in place of `CLAUDE.md` and `.claude/settings.json` |
+| Part 11 checklist items 3, 4, 5, 5b, 14 and item 5a's pre-push sentence | skipped: #179 (3, 5a), #180 (4, 5), #172 (5b, 14) |
 
 Rule 8 closes with the capabilities the mode lacks that are no step of this prompt, which the report also names as
 not yet available: the per-issue worktree's install (#178), the leak guard (#176), the update of this install
 (#183), and the work session's tracker writes and merge (#172).
 
-### D8 — Part 11: the marker, the check, the report (AC-2.4)
+### D8 — Part 11: the marker, the check, the report (AC-2.4, DL-014)
 
 - The marker paragraph adds: in the no-commit mode the marker is written with `install_mode.py marker` (Rule 8).
 - A checklist item "16. No-commit mode (Rule 8)": `git status --porcelain` prints nothing; a path it lists that setup
-  created is excluded with `install_mode.py exclude` and the check run again.
+  created and that has no entry is excluded with `install_mode.py exclude` and the check run again; a file setup
+  created that it still lists once its entry is present is re-included by a `!` line of the target's `.gitignore`,
+  which git reads before the exclude file (git-scm.com/docs/gitignore), so setup deletes that file and "Files
+  preserved / merged" lists its path, as Rule 8's Rule 1 row lists a tracked path.
 - The report's `## Situation` gains `- Install mode: [committed / no-commit] ([asked / recorded])` and
   `- Skipped in the no-commit mode: [each skipped step of Rule 8 and each capability it names, with its issue / none]`.
 
@@ -273,48 +288,59 @@ matched as tokens; Rule 8's table parsed row by row. Run: `python scripts/run_te
 `python_files = e2e_*.py`, and the `installer-e2e` job of `.github/workflows/ci.yml` runs
 `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` on `ubuntu-latest` and `windows-latest`, so
 the new module runs in CI on both with no workflow change (`.github/workflows/` is toolchain, `project-specific.md`);
-the default collection never takes it. Self-contained, no network, no token, no session, no human step; every
-command a child `sys.executable` with a bounded timeout and no inherited `GIT_` variable, as
-`test/e2e_installer/e2e_installer.py` runs its children. The world, under `tmp_path_factory`:
+the default collection never takes it. Self-contained, no network, no token, no session, no human step. Every child
+— the script under test as a `sys.executable` child, and git — runs through `run_bounded` of
+`src/payload/test/test_framework_update_check_e2e.py` (bounded, no inherited `GIT_` variable), and every git call takes
+`UpdateProject.identity`'s options and an empty `core.excludesFile`, as `test/e2e_installer/e2e_installer.py`
+`FixtureGit` (`EXCLUDES_SETTING`) does. The world is built under `tmp_path_factory` inside the test bodies, each test
+first asserting that `src/payload/scripts/install_mode.py` exists (`e2e_installer.py` `LazyScenario`,
+`assert_engine_present`):
 
 - repository A: tracked `.gitignore` (`__pycache__/`), `pyproject.toml` and `AGENTS.md`, one commit; `info/exclude`
   seeded with one extra line; a linked worktree from `git worktree add` outside A;
 - repository B: the same plus a tracked `.claude/FRAMEWORK_COMMIT`, and a linked worktree.
 
 The sequence on A: `get` from the checkout's `src/payload/scripts/install_mode.py` in A and in its worktree; `set
---mode no-commit`; `install_mode.py` and `framework_settings.py` placed in `A/scripts/` as Part 5.3 copies them in
-every install, and a file under a new `A/.claude/`, after
-`exclude /.claude /scripts/install_mode.py /scripts/framework_settings.py`; `marker --line` with a
-fixed line; `instructions --from` a fixture file outside A; then `get` from `A/scripts/install_mode.py` in A and,
-with the same file, in A's worktree. On B: `get` in B and in its worktree.
+--mode no-commit`; `install_mode.py`, `framework_settings.py`, `framework_update_check.py` and `suite_semaphore.py`
+placed in `A/scripts/` as Parts 2.2 and 5.3 copy them in every install, and a file under a new `A/.claude/`, after
+`exclude /.claude /scripts/install_mode.py /scripts/framework_settings.py /scripts/framework_update_check.py
+/scripts/suite_semaphore.py`; `marker --line` with a fixed line; `instructions --from` a fixture file outside A; then
+`get` from `A/scripts/install_mode.py` in A and, with the same file, in A's worktree. On B: `get` in B and in its
+worktree.
 
 ## Correctness Properties
 
 - **AC-1.1** — text: Rule 6 asks where `get` prints `not-installed`; its question block holds exactly two option
-  lines, `committed (Recommended)` then `no-commit`; one sentence holds "until it is answered" and "write nothing".
+  lines, `committed (Recommended)` then `no-commit`; one sentence holds "until it is answered" and "write nothing";
+  one sentence of Rule 7 holds `staging directory` and `outside` and names the target's working tree and its git
+  directory; Rule 6's discovery states that Rule 7's pin and export come first.
 - **AC-1.2** — text: one sentence of Rule 6 and one of Rule 7 each hold "one message" and name the other rule; the
   question block is at most five lines with the recommended option first.
 - **AC-2.1** — E2E: after the sequence on A, `git status --porcelain` prints nothing, every tracked file's bytes and
   `git rev-parse HEAD` equal those before it. Unit: `marker` and `instructions` on a tracked path exit 1 and leave
   it unchanged.
 - **AC-2.2** — property (Hypothesis): for any prior exclude content (lines of printable text, with or without a final
-  line feed) and any valid entries, the file afterwards starts with the prior bytes (plus one line feed where the last
-  line had none), holds each entry exactly once as a line, and a second identical call writes nothing. Unit: each
-  refused entry exits 1 and writes no entry. E2E: the seeded line survives, and `git check-ignore -q` exits 0 for
-  every path the sequence created.
+  line feed) and any valid entries, repeats included, the file afterwards equals the prior bytes, then — only where
+  some entry is not already a whole line of them (D3) — one line feed where they are non-empty and end without one,
+  then each such entry once, in first-given order, each ending in a line feed; a second identical call leaves the file
+  byte-identical. Unit: each refused entry, alone and after valid entries in one call, exits 1 and leaves the exclude
+  file byte-identical. E2E: the seeded line survives, and `git check-ignore -v -- <path>`, one call per path the
+  sequence wrote (the `.claude/` file, the four scripts, the marker, `CLAUDE.local.md`), names the clone's exclude
+  file as the matching source (git-scm.com/docs/git-check-ignore, `<source>`).
 - **AC-2.3** — text: every row of Rule 8's table has a branch cell that starts with exactly one of "untracked only",
   "shipped command:" or "skipped: #"; each skipped row names an issue of #172, #176, #178, #179, #180, #183; the table
-  holds a row for each diverging step D7 lists.
+  holds a row for each diverging step D7 lists; Rule 8's sentence defining **untracked only** holds `does not track`,
+  `install_mode.py exclude` and `before`.
 - **AC-2.4** — text: the Situation holds "Install mode" and "Skipped in the no-commit mode"; checklist item 16 holds
-  `git status --porcelain` and "prints nothing".
+  `git status --porcelain`, "prints nothing" and `install_mode.py exclude`.
 - **AC-3.1** — E2E: `CLAUDE.local.md` ends with the fixture file's text and `CLAUDE.md` is absent before and after.
   Unit: an existing tracked `CLAUDE.md` is byte-identical afterwards. Text: Rule 8's Part 8.1 row names
   `CLAUDE.local.md` and `instructions --from`.
 - **AC-3.2** — E2E: one line of `CLAUDE.local.md` is exactly `@AGENTS.md`. Unit: no import line without a root
   `AGENTS.md`; a FILE that already holds the line does not get a second.
 - **AC-4.1** — E2E: `.claude/FRAMEWORK_COMMIT` holds the fixed line, `git ls-files` does not list it and
-  `git check-ignore -q` matches it. Unit: a malformed line exits 1 and writes nothing; `RELEASE_TAG_RE.pattern`
-  equals `framework_update_check.RELEASE_TAG_RE.pattern`. Text: Rule 8's Part 11 row names `install_mode.py marker`.
+  `git check-ignore -v -- .claude/FRAMEWORK_COMMIT` names the clone's exclude file as the source. Unit: a malformed
+  line exits 1 and writes nothing. Text: Rule 8's Part 11 row names `install_mode.py marker`.
 - **AC-5.1** — unit: `set` writes the D2 object and `get` returns it. Text: Rule 6 names `set --mode` before any other
   write. E2E: `get` prints `no-commit` after `set`.
 - **AC-5.2** — text: Rule 6's install-state line names `install_mode.py get`, its branch asks nothing where a mode is
@@ -326,7 +352,7 @@ with the same file, in A's worktree. On B: `get` in B and in its worktree.
   pass unchanged; `test/test_framework_install_layout.py` passes with `D6_SHARED` holding the `install_mode.py` row
   and no other new row. Text: Part 5.3 names `src/payload/scripts/install_mode.py` and `scripts/install_mode.py` in
   the sentence that copies `framework_settings.py`; Part 8.1 still holds "Create or merge a root `CLAUDE.md`" and
-  Part 12.2 "Replace the `hooks` block of `.claude/settings.json`".
+  Part 12.2 "Replace the `hooks` block of `.claude/settings.json`"; Rule 8's first sentence holds `no-commit mode`.
 - **UB-2** — text: Rule 7's skip sentence (`config/framework.json`, "already sets `update.mode`") stays, pinned by
   `test_the_setup_prompts_ask_the_mode_once`; unit: `get` prints `committed` with a marker and no record.
 
@@ -334,9 +360,11 @@ with the same file, in A's worktree. On B: `get` in B and in its worktree.
 
 No credential, token, network call or IAM grant. Git runs with a fixed argv, no shell, the environment of
 `framework_settings.isolated_git_env` and a timeout (bandit `nosec B603` with the reason, as `framework_update_check`).
-`exclude` refuses `!` entries, so the script never makes an ignored path visible; the credential stubs of a no-commit
-install lie under the `/credentials` entry. A framework file can still reach a commit by `git add -f`; the guard is
-#176 and the report names it. `instructions` reads only the file it is given and writes only `CLAUDE.local.md`.
+`exclude` refuses `!` entries, so the script never makes an ignored path visible; a `!` line of the target's
+`.gitignore` outranks every exclude entry, and Part 11 item 16 deletes a created file such a line re-includes (D8). The
+credential stubs of a no-commit install lie under the `/credentials` entry, or Part 3's `credentials/*` where the
+target already has the directory. A framework file can still reach a commit by `git add -f`; the guard is #176 and
+the report names it. `instructions` reads only the file it is given and writes only `CLAUDE.local.md`.
 
 ## Operability
 
@@ -366,3 +394,6 @@ commit. The script logs only errors, on standard error.
 
 - A framework path the target already tracks (its own `.mcp.json`, `.vscode/settings.json`, a doc) gets no framework
   content in the no-commit mode (Rule 8's Rule 1 row); no sibling issue merges into a tracked file. Findings-ledger row.
+- Devops C3: at the first promotion, `scripts/toolchain_manifest.py` maps `src/payload/test/test_install_mode.py` into
+  `test/` and no `config/toolchain.json` entry names it; the manifest is toolchain, so the entry belongs to that
+  promotion's `framework-update-*` branch.

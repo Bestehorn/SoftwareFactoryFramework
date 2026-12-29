@@ -116,3 +116,57 @@
 **Evidence:** `src/payload/scripts/framework_installer/layout.json` (the `framework_settings.py` row: `shared`, no group); `test/test_framework_install_layout.py` `D6_SHARED`; `prompts/setup-claude.txt` names no `framework_install.py`, so Part 5.3's copy stays
 **Supersedes:** DL-005 (its "copied to `scripts/` in the no-commit mode only; the installer layout gains no row"); DL-009 (its list of changed sections, which now includes Part 5.3)
 **Artifacts touched:** requirements.md, design.md
+
+## DL-014 — 2026-12-29T07:25:35Z — spec-author — phase:DESIGN
+
+**Decision:** A file setup created that `git status --porcelain` still lists once its exclude entry is present is deleted by Part 11 item 16 and listed under "Files preserved / merged", as Rule 8's Rule 1 row lists a tracked path.
+**Driver:** review best-practice A1 and security B1 (one root cause, `review/review-latest.md` item 1); AC-2.1, AC-2.4.
+**Alternatives considered:** run `exclude` again — rejected, it writes nothing once the entry is present, so the check never converges; name it under "Skipped in the no-commit mode" (security B1's edit) — rejected, that line lists skipped steps with the issue that provides them, and no issue provides this.
+**Evidence:** git-scm.com/docs/gitignore (`.gitignore` files rank above `$GIT_COMMON_DIR/info/exclude`); review/security/iteration-01.md#B1 (scratch repository with `!.vscode/settings.json`); review/best-practice/iteration-01.md#A1
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-015 — 2026-12-29T07:25:35Z — spec-author — phase:DESIGN
+
+**Decision:** Of Part 3's and the Kiro standard's `.gitignore` lines, only those matching what setup or a tool it installs writes go to the exclude file; the `!` lines and the build-output and root-directory lines stay out.
+**Driver:** review/best-practice/iteration-01.md#B1; D4's rule that a directory the target may use itself is never hidden whole.
+**Alternatives considered:** every line as written, the `!` lines left out (DL-008) — rejected, `build/`, `/lib/` and the `cdk/` lines hide the target's own new files in this clone, and `git add` skips them silently.
+**Evidence:** `prompts/setup-kiro.txt` PART 3 block; `prompts/setup-claude.txt` PART 3 block; review/best-practice/iteration-01.md#B1 (git-scm.com/docs/git-add)
+**Supersedes:** DL-008 (its "Part 3's patterns go in as written without `!` lines")
+**Artifacts touched:** design.md
+
+## DL-016 — 2026-12-29T07:25:35Z — spec-author — phase:DESIGN
+
+**Decision:** The mode script imports `common_git_dir` and `RELEASE_TAG_RE` from `framework_update_check`; the pinning test is dropped and the end-to-end check places `framework_update_check.py` and `suite_semaphore.py` beside the script.
+**Driver:** review/standards/iteration-01.md#B1; `design-principles.md` 2 (reuse before adding).
+**Alternatives considered:** a local copy kept equal by a pinning test (the iteration-01 design) — rejected, a second rev-parse call and a second tag pattern.
+**Evidence:** `src/payload/scripts/framework_update_check.py` `common_git_dir`, `RELEASE_TAG_RE`, `UpdateCheckError`; `src/payload/scripts/framework_update_issue.py` `import framework_update_check`; `prompts/setup-claude.txt` Part 5.3, Part 2.2 item 3
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-017 — 2026-12-29T07:25:35Z — spec-author — phase:DESIGN
+
+**Decision:** Rule 7's staging directory is a new directory created for this setup that only the operator can write (`tempfile.mkdtemp`), outside the target's working tree and git directory.
+**Driver:** review/security/iteration-01.md#C3 (every `install_mode.py` call runs from the export); AC-1.1.
+**Alternatives considered:** any directory outside the target (the iteration-01 design) — rejected, a fixed name in a shared temporary root can be created first by another account.
+**Evidence:** docs.python.org/3/library/tempfile.html `mkdtemp` ("readable, writable, and searchable only by the creating user ID"; "no race conditions in the directory's creation")
+**Supersedes:** DL-005 (its placement "outside the target", narrowed)
+**Artifacts touched:** design.md
+
+## DL-018 — 2026-12-29T07:25:35Z — spec-author — phase:DESIGN
+
+**Decision:** `marker` and `instructions` write their exclude entry before their file, as D4 orders every write.
+**Driver:** design.md D4 ("Every path is excluded before the Part that creates it writes it"); review/test-architect/iteration-01.md#B4 (Rule 8's exclude-before-write sentence).
+**Alternatives considered:** write, then exclude (DL-012's order) — rejected, it contradicts D4.
+**Evidence:** design.md D3 `marker` and `instructions` rows; design.md D4
+**Supersedes:** DL-012 (its "then excludes it")
+**Artifacts touched:** design.md
+
+## DL-019 — 2026-12-29T07:25:35Z — spec-author — phase:DESIGN
+
+**Decision:** Outside a git repository Rule 6 does not run `get`; any other non-zero exit of `get` stops setup before any write, its standard error quoted in the report.
+**Driver:** review/devops/iteration-01.md#C2; design.md D2 (`get` never falls back past a broken record); AC-1.1.
+**Alternatives considered:** take a failed `get` as `not-installed` and ask — rejected, the answer's `set` would replace a broken record unread.
+**Evidence:** design.md D2; D3 (`ModeRecordError`, `NotAGitRepositoryError` exit 1)
+**Supersedes:** none
+**Artifacts touched:** design.md
