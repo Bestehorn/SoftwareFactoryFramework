@@ -34,9 +34,8 @@ Capture, red then green; the red run is valid when every failing row is a row T1
 python scripts/run_tests.py src/payload/test/test_framework_update_issue.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py
 ```
 
-Green adds `src/payload/test/test_framework_update_check.py` and `src/payload/test/test_framework_update_check_e2e.py`,
-unedited (UB-1), the readers of the script's text `test/test_framework_update_{issue,command}_texts.py`, and
-`test/test_mypy_baseline.py`.
+Green adds T1's two `framework_update_check` modules, the readers of the script's text
+`test/test_framework_update_{issue,command}_texts.py`, and `test/test_mypy_baseline.py`.
 
 - [ ] T1 TEST: § Testing Strategy "`src/payload/test/test_framework_update_issue.py`": the `previous_release_tag`
   property; the `contract_line` table; `FrameworkSource.contracts` (default empty); `assert_update_body` with
@@ -44,9 +43,10 @@ unedited (UB-1), the readers of the script's text `test/test_framework_update_{i
   `Contract: unchanged since v2026.01.06`; `CONTRACT_CASES`, the target whose message contradicts git and the
   `WorldSpec(host=<gitlab>)` row included, each recording the git commands that name the framework URL through a
   monkeypatched wrapper around `GitRunner.run` (UB-3); the paragraph in
-  `test_file_retargets_without_update_pr_and_waits_with_one`; every other row unedited (UB-2, UB-4). — Files:
-  `src/payload/test/test_framework_update_issue.py` — Depends: none — Validates: AC-3.2, AC-3.4, AC-4.1, AC-4.2,
-  UB-2, UB-3, UB-4
+  `test_file_retargets_without_update_pr_and_waits_with_one`; every other row unedited (UB-2, UB-4);
+  `src/payload/test/test_framework_update_check.py` and `src/payload/test/test_framework_update_check_e2e.py` not
+  edited, run in this wave's green (UB-1). — Files: `src/payload/test/test_framework_update_issue.py` — Depends:
+  none — Validates: AC-3.2, AC-3.4, AC-4.1, AC-4.2, UB-1, UB-2, UB-3, UB-4
 - [ ] T2 TEST (E2E, CI): `_assert_update_issue` of `test/forge/forge_framework_update.py` and the description check of
   `test_two_filers_leave_one_open_issue` of `test/forge_gitlab/forge_framework_update.py` assert § D10's contract
   paragraph for their target, its line `Contract: unchanged since <the release tag below the target in their source>`,
@@ -77,7 +77,10 @@ The green run follows `git add` of the wave's new files (`test/test_layout.py` r
   example (AC-1.2); off the trunk, its tip, an ancestor (AC-1.3); the trunk-CI table and the call's arguments
   (AC-1.4); the success path (AC-2.1); a published and a draft release (AC-2.2); the tag moved at the `list-releases`
   answer and before the fetch (AC-2.3); a lightweight tag (AC-3.1); the `check_notes` table, each `details` entry
-  naming its part, and the valid message (AC-3.2 to AC-3.6); the draft rows, `main notes` with `draft_notes`
+  naming its part, and the valid message (AC-3.2 to AC-3.6); the table's wrong-contract-value message, tagged on a
+  `main` commit whose `src/hooks/CONTRACT_VERSION` differs from the previous tag's and given to `publish_release`
+  with the fake forge answering as on the success path → `RefusedNotesError` naming `Contract:`, no
+  `repos/create-release` call (AC-3.6, § Correctness Properties); the draft rows, `main notes` with `draft_notes`
   monkeypatched under the `cp1252`, `\r\n` stream; the `token_file` rows and `main publish --token-stdin` with its
   two functions monkeypatched, every file under `tmp_path`; the import row. — Files: `test/test_framework_release.py`
   — Depends: wave 1 — Validates: AC-1.2, AC-1.3, AC-1.4, AC-2.1, AC-2.2, AC-2.3, AC-3.1 to AC-3.6
@@ -127,12 +130,13 @@ readers: `test/test_{github,gitlab}_{wrapper,graphql}_contract.py`,
 - [ ] T9 DOC: § D11 — `docs/releasing.md` (new): Git Bash, steps 1 to 9 in order, each refusal's remedy as
   § Operability gives it; the map's `## Layout` bullet for `docs/releasing.md`, the map kept under its cap
   (`post-activity.md`). — Files: `docs/releasing.md`, `docs/forLLMConsumption.md` — Depends: wave 2 — Validates: no
-  criterion of its own (§ D11); the wave's green map readers and `test/test_layout.py`
+  criterion (§ D11); kept by `post-activity.md` item 3 and the requirements' Scope, "the release procedure"; checked
+  by the wave's green map readers and `test/test_layout.py`
 
 ## Close (the conductor)
 
 - [ ] T10 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
-  one pass; `git diff origin/main --stat` names only the files of T1 to T9 and this spec directory, no
+  one pass; `git diff origin/main --stat` names only the files of T1 to T10 and this spec directory, no
   `src/payload/scripts/framework_update_check.py`, no `.github/workflows/ci.yml` and no `files` entry of
   `config/toolchain.json` (UB-1, UB-5, UB-6); any deviation between the docs and the implementation flagged, and
   `tmp/` emptied of what the task created (`post-activity.md` items 4 and 5); one findings-ledger row each for design
@@ -157,7 +161,7 @@ readers: `test/test_{github,gitlab}_{wrapper,graphql}_contract.py`,
 | AC-3.3, AC-3.5 | T4, T5, T6, T10 |
 | AC-4.1 | T1, T3 |
 | AC-4.2 | T1, T2, T3, T10 |
-| UB-1 | `test_framework_update_check.py`, `test_framework_update_check_e2e.py` unedited in wave 1's green; T3; T10 |
+| UB-1 | T1 (its two `framework_update_check` test modules unedited in wave 1's green); T3; T10 |
 | UB-2, UB-4 | T1 (its existing rows unedited), T3; the forge `_assert_question` twins unedited, in CI |
 | UB-3 | T1, T3 |
 | UB-5 | T7; the four tests unedited in wave 3's green; T10 |
