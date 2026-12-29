@@ -279,15 +279,15 @@ Ubuntu and Windows, so that every class rule and the gate are proven through the
 ## Residuals
 
 - The gate replaces `gate_toolchain_paths` here only once #169 adopts this repository, which has no
-  `config/framework-lock.json`; until then the gate allows every write here (DL-001).
+  `config/framework-lock.json`; until then the gate allows every write here (DL-001). Promoting this change here needs
+  a `not_installed` entry `templates/framework-entries/*` in `config/toolchain.json` (`ManifestUnmappedSourceError`).
 - The first update to a classed release runs the earlier engine, which writes no class: structured unions act from
   the update after it, and the classes of locked files from the one after that (UB-3).
-- The gate judges write tools only, not a shell command that writes a managed file.
+- The gate judges write tools on `managed` files only, not a shell command; a hand edit of a `tolerant` file outside
+  an update surfaces at the next update as `changed since install` (AC-6.2).
 - Kiro CLI V3 names further write tools (`str_replace`, `fs_append`, `delete_file`; kiro.dev migration guide). The
   shipped descriptors stay V2 until #131.
 - No verb records an overlay: a project records one in the lock by hand, in the record that the design defines.
-- The gate guards `managed` files only. A hand edit of a `tolerant` file outside an update surfaces at the next update
-  as `changed since install` (AC-6.2).
 
 ## User Prompts
 

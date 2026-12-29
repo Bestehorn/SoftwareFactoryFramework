@@ -6,12 +6,13 @@ design decisions state, and names in `Green:` the TEST tasks it turns green. Pat
 bare engine module name (`lock.py`) is the file under `src/payload/scripts/framework_installer/`. An engine test loads
 the engine with `fx.load_installer(monkeypatch=...)` in its own body, and a gate test loads the gate by path in its own
 body (a shipped test from its `HOOKS_DIR`, a `test/` module as `test/test_kiro_hook_commands.py` loads `kiro_hooks.py`),
-so a missing module or name fails on an assertion, never on collection. A row that passes a field or keyword this change
-adds first asserts that it exists (`dataclasses.fields(Lock)`, `inspect.signature(make_plan).parameters`). A row that
-pins unchanged behaviour, and a `(pins)` TEST task, which writes no row, are green in both runs. An IMPL task that writes
-only documentation or operator text names in `Green:` the TEST tasks of the behaviour it states, and the suites that
-read the text are in its wave's run. `src/payload/test/framework_installer_fixtures.py` gains releases beside its
-existing constants, which stay unchanged, and at most one TEST task of a wave writes it. A wave runs its commands red,
+and a test asserts `is_file()` before it reads a file this change adds, so a missing module, name or file fails on an
+assertion, never on collection. A row that passes a field or keyword this change adds first asserts that it exists
+(`dataclasses.fields(Lock)`, `inspect.signature(make_plan).parameters`). A row that pins unchanged behaviour, and a
+`(pins)` TEST task, which writes no row, are green in both runs. An IMPL task that writes only documentation or
+operator text names in `Green:` the TEST tasks of the behaviour it states, and the suites that read the edited sections
+are in its wave's run. `src/payload/test/framework_installer_fixtures.py` gains releases beside its existing constants,
+which stay unchanged, and at most one TEST task of a wave writes it. A wave runs its commands red,
 then its IMPL tasks, then the same commands green, each test command through `scripts/run_tests.py`.
 
 ## Wave 1 — class names, layout members, overlays, entry formats, `merge_file`, the gate and the descriptors
@@ -19,7 +20,7 @@ then its IMPL tasks, then the same commands green, each test command through `sc
 ```
 python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/test_framework_entries.py \
   test/test_gate_framework_paths_contract.py test/test_kiro_hook_commands.py test/test_layout.py \
-  test/test_gate_toolchain_paths.py
+  test/test_gate_toolchain_paths.py test/test_framework_install_layout.py
 python scripts/run_tests.py src/hooks/tests
 ```
 
@@ -95,7 +96,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   test/test_gate_framework_paths_contract.py test/test_release_install_instructions.py \
   test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py \
   test/test_framework_follow_texts.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py \
-  test/test_layout.py
+  test/test_layout.py test/test_framework_settings_texts.py
 ```
 
 - [ ] 2.1 TEST: `test_lock_round_trips_class_records` (Hypothesis, Correctness Properties AC-1.1, AC-7.1);
@@ -112,8 +113,8 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   src/payload/test/framework_installer_fixtures.py — Validates: AC-1.2, AC-4.1
 - [ ] 2.3 TEST: `test/test_framework_entries.py` gains `test_settings_hooks_are_the_registration` (oracle
   `hooks.registration_block()` of `src/hooks/`), `test_settings_permissions_are_the_untailored_baseline`,
-  `test_claude_md_sections_are_setup_sections` and `test_gitignore_lines_are_setup_lines`. — Files:
-  test/test_framework_entries.py — Validates: AC-4.1
+  `test_claude_md_sections_are_setup_sections` and `test_gitignore_lines_are_setup_lines`, each asserting its template
+  `is_file()` before reading it. — Files: test/test_framework_entries.py — Validates: AC-4.1
 - [ ] 2.4 TEST: `test/test_gate_framework_paths_contract.py` gains `test_gate_names_the_lock_fields_the_engine_writes`
   (the gate's `LOCK_RELATIVE`, `FIELD_FILES`, `FIELD_CLASSES` and `CLASS_MANAGED` equal the engine's `lock` and
   `ownership` values, and `UPDATE_BRANCH_PREFIX` equals `project.BRANCH_PREFIX`; the engine through
@@ -129,11 +130,15 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   src/payload/scripts/framework_installer/release.py — Green: 2.2 — Validates: AC-1.2, AC-4.1
 - [ ] 2.7 IMPL: `templates/framework-entries/settings.json.template` (D3 The shipped sources): `permissions` holds the
   `prompts/setup-claude.txt` Part 5.1 `Bash(...)` allow and `Read(...)` deny rules; `hooks` is the `hooks` member of
-  `registration_block()` of `src/hooks/`, 1.14's gate included. — Files:
-  templates/framework-entries/settings.json.template — Green: 2.3 — Validates: AC-4.1
+  `registration_block()` of `src/hooks/`, 1.14's gate included; it names neither `config/delivery.json` nor
+  `config/gitlab.json` (D3). — Files: templates/framework-entries/settings.json.template — Green: 2.3 — Validates:
+  AC-4.1
 - [ ] 2.8 IMPL: `templates/framework-entries/CLAUDE.md.template` (Part 8.1's `## Always` and
   `## Fleet conventions (all agents and the main session)` sections), `templates/framework-entries/gitignore.template`
-  (PART 3's entry lines), and a row for each of the three sources in `templates/README.md`. — Files:
+  (PART 3's entry lines except `config/gitlab.json`; a project's own `config/gitlab.json` line stays a project entry,
+  AC-4.1), and a row for each of the three sources in `templates/README.md`. None of these names `config/delivery.json`
+  or `config/gitlab.json`, which `test/test_framework_settings_texts.py::test_no_live_text_names_an_old_settings_file`
+  allows only in the migration text of `prompts/update.txt` and the setup prompts' PART 3 block (D3). — Files:
   templates/framework-entries/CLAUDE.md.template, templates/framework-entries/gitignore.template, templates/README.md —
   Green: 2.3 — Validates: AC-4.1
 - [ ] 2.9 IMPL: `prompts/setup-claude.txt` Part 12.1 names the gate in its list of shipped gates, and the PreToolUse
@@ -165,18 +170,19 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   `test_install_keeps_an_existing_seeded_file`; `test_verify_skips_merged_structured_seeded_project` (offline and
   online, with a source); `test_own_records_project_and_reason` (only `config/framework-lock.json` changes,
   `fx.snapshot`; exit 0; no process recorded); `test_own_refusals` (no lock, an unrecorded path, an empty and a blank
-  text: exit 22, snapshot unchanged); install's `lock_failures` gains the `classes` member; the fixtures gain a release
+  text: exit 22, snapshot unchanged); `test_plan_acts_by_locked_class`; `test_apply_skips_seeded_and_project_files`;
+  install's `lock_failures` and apply's `update_lock_failures` gain the `classes` member; the fixtures gain a release
   with a row of each of `ROW_CLASSES`. The existing `test_verify_offline_no_process_no_socket`,
   `test_status_prints_tag_and_paths` and `test_status_reads_only_lock` unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py, src/payload/test/framework_installer_fixtures.py — Validates:
-  AC-1.1, AC-1.2, AC-5.1, AC-5.3, AC-5.4, UB-4, UB-6, UB-9, UB-10
+  AC-1.1, AC-1.2, AC-1.3, AC-5.1, AC-5.2, AC-5.3, AC-5.4, UB-4, UB-6, UB-9, UB-10
 - [ ] 3.4 TEST: `test_read_lock_refuses_unknown_class_or_kind` gains `own`: each case exits 1 through `own`, the
   problem in the message. — Files: src/payload/test/test_framework_installer_lock.py — Validates: AC-1.5
 - [ ] 3.5 IMPL: `planning.py` (D5): `Category.MERGE` between `REMOVE` and `CHANGED_SINCE_INSTALL`; `ClassRule`,
   `ManagedRule`, `MergedRule(ManagedRule)`, `TolerantRule(ManagedRule)`, `SeededRule`, `ProjectRule` and `RULES`;
   `make_plan`'s `backups`, `unapplied` and `structured` with empty defaults; the precedence and the rules table. —
-  Files: src/payload/scripts/framework_installer/planning.py — Green: 3.1 — Validates: AC-1.3, AC-2.1, AC-2.2, AC-3.1,
-  AC-3.4, AC-5.1, AC-5.2, AC-6.1, AC-6.2, AC-7.3, UB-3
+  Files: src/payload/scripts/framework_installer/planning.py — Green: 3.1, 3.3 — Validates: AC-1.3, AC-2.1, AC-2.2,
+  AC-3.1, AC-3.4, AC-5.1, AC-5.2, AC-6.1, AC-6.2, AC-7.3, UB-3
 - [ ] 3.6 IMPL: `layout.json`: `"class": "tolerant"` on the row `clients/kiro/agents/` → `.kiro/agents/`, and the
   member `structured` naming the three targets with 2.7's and 2.8's sources (D2, D3). — Files:
   src/payload/scripts/framework_installer/layout.json — Green: 3.2 — Validates: AC-1.4
@@ -194,19 +200,20 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 ## Wave 4 — `plan` and `apply` by class, overlays and the Kiro backup; the ledger row
 
 ```
-python scripts/run_tests.py src/payload/test/test_framework_installer_*.py
+python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/test_instruction_corpus_budget.py
 python scripts/memory_compile.py search update paths gate
 ```
 
-- [ ] 4.1 TEST: `test_plan_acts_by_locked_class`; `test_apply_keeps_project_class_and_reason` with its owned `files`
-  path; `test_apply_skips_seeded_and_project_files`; `test_project_gates_and_hooks_config_survive`;
-  `test_apply_restores_a_kiro_rewrite` and `test_tolerant_without_matching_backup_is_managed` (the backup cases §
-  Testing Strategy lists); `test_apply_applies_overlays` (then `verify` with the source exits 0 and names no overlaid
-  path); `test_overlay_that_does_not_apply_leaves_the_path`; apply's `update_lock_failures` gains the `classes` member.
-  The existing update rows, whose locks record no class, `test_apply_follows_plan` and `test_apply_commits_nothing`
-  unchanged. — Files: src/payload/test/test_framework_installer_commands.py,
-  src/payload/test/framework_installer_fixtures.py — Validates: AC-1.1, AC-1.2, AC-1.3, AC-2.1, AC-2.2, AC-5.1,
-  AC-5.2, AC-6.1, AC-6.2, AC-7.2, AC-7.3, UB-2, UB-3, UB-7, UB-10
+The second line is AC-9.1's check (4.2), captured red and green.
+
+- [ ] 4.1 TEST: `test_apply_keeps_project_class_and_reason` with its owned `files` path;
+  `test_project_gates_and_hooks_config_survive`; `test_apply_restores_a_kiro_rewrite` and
+  `test_tolerant_without_matching_backup_is_managed` (the backup cases § Testing Strategy lists);
+  `test_apply_applies_overlays` (then `verify` with the source exits 0 and names no overlaid path);
+  `test_overlay_that_does_not_apply_leaves_the_path`. The existing update rows, whose locks record no class,
+  `test_apply_follows_plan` and `test_apply_commits_nothing` unchanged. — Files:
+  src/payload/test/test_framework_installer_commands.py, src/payload/test/framework_installer_fixtures.py — Validates:
+  AC-1.2, AC-2.1, AC-2.2, AC-6.1, AC-6.2, AC-7.2, AC-7.3, UB-2, UB-3, UB-7, UB-10
 - [ ] 4.2 TEST: `python scripts/memory_compile.py search update paths gate` prints no row whose subject is
   `update paths gate` and whose status is `promoted #170`; its captured output is the red run. — Files: none —
   Validates: AC-9.1
@@ -226,14 +233,21 @@ python scripts/memory_compile.py search update paths gate
 
 ```
 python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/test_framework_install_texts.py \
-  test/test_instruction_corpus_budget.py test/test_layout.py
+  test/test_instruction_corpus_budget.py test/test_layout.py test/test_framework_settings_texts.py \
+  test/test_framework_update_check_texts.py test/test_framework_update_command_texts.py \
+  test/test_framework_update_issue_texts.py test/test_framework_follow_texts.py \
+  test/test_release_install_instructions.py test/test_setup_prompts_hook_interpreter.py \
+  test/test_toolchain_manifest.py test/test_forge_suite_layout.py test/test_forge_gitlab_layout.py \
+  test/test_github_wrapper_contract.py test/test_github_graphql_contract.py test/test_gitlab_wrapper_contract.py \
+  test/test_gitlab_graphql_contract.py
 ```
 
 - [ ] 5.1 TEST: `test_apply_merges_a_merged_file` (with the merged file whose recorded digest includes a `replace`
   overlay); `test_apply_leaves_a_conflict`; `test_apply_conflict_when_base_is_not_recorded`;
   `test_apply_unions_structured_files`; `test_apply_leaves_a_customised_structured_file`;
   `test_apply_keeps_project_class_and_reason` gains the owned `CLAUDE.md`, also when the target's `structured` member
-  does not name it; `test_merge_git_calls_are_isolated`; the fixtures gain releases with a merged row and a
+  does not name it; `test_merge_git_calls_are_isolated` (at least one recorded call is `merge-file`); the fixtures gain
+  releases with a merged row and a
   `structured` member over the three targets. — Files: src/payload/test/test_framework_installer_commands.py,
   src/payload/test/framework_installer_fixtures.py — Validates: AC-1.2, AC-3.2, AC-3.3, AC-4.1, AC-4.2, AC-4.3, UB-8
 - [ ] 5.2 TEST: `STEP_4_TABLE_ROWS` gains `merge`; the new rows `STEP_5_MERGE_WRITTEN` and `STEP_5_CONFLICT_MERGED`;
@@ -272,9 +286,9 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 
 | Criterion | TEST and E2E tasks |
 |---|---|
-| AC-1.1 | 2.1, 3.3, 4.1, F.1 |
+| AC-1.1 | 2.1, 3.3, F.1 |
 | AC-1.2 | 1.1, 2.2, 3.3, 4.1, 5.1 |
-| AC-1.3 | 3.1, 4.1 |
+| AC-1.3 | 3.1, 3.3 |
 | AC-1.4 | 3.2 |
 | AC-1.5 | 2.1, 3.4 |
 | AC-2.1 | 3.1, 4.1, F.1 |
@@ -286,7 +300,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
 | AC-4.1 | 1.3, 2.2, 2.3, 5.1, F.1 |
 | AC-4.2 | 1.3, 5.1 |
 | AC-4.3 | 5.1 |
-| AC-5.1, AC-5.2 | 3.1, 4.1, F.1 (AC-5.1 also 3.3) |
+| AC-5.1, AC-5.2 | 3.1, 3.3, F.1 |
 | AC-5.3, AC-5.4 | 3.3 |
 | AC-6.1 | 3.1, 4.1, F.1 |
 | AC-6.2 | 3.1, 4.1 |

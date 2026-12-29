@@ -210,3 +210,11 @@
 **Alternatives considered:** Apply N-C1 (a mechanism change after the freeze, with no change to the fail-open result).
 **Evidence:** `review/review-latest.md` (iteration 03); `review/security-reviewer/iteration-02.md#N-C1`.
 **Artifacts touched:** `review/review-latest.md`
+
+## DL-027 — 2026-12-29T19:20:00Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** The PreToolUse `matcher` examples of `prompts/setup-claude.txt` Parts 6.2 and 12.2, which this change makes stale, are corrected inside task 2.9 rather than routed as a residual.
+**Driver:** `issue-filing-discipline.md` branch 2 (small and clear: a literal in a file task 2.9 already owns; no design choice).
+**Alternatives considered:** A findings-ledger row (leaves a shipped example wrong after this change lands).
+**Evidence:** `prompts/setup-claude.txt` (two `"matcher": "Bash|executeBash|execute_bash|execute_cmd|shell"` lines); design D13.
+**Artifacts touched:** `tasks.md` (task 2.9)

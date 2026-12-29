@@ -94,7 +94,11 @@ repository among them, sees no change from the gate.
       - `hooks` is `json.loads(hooks.registration_block())["hooks"]` of this release's `src/hooks/`.
     - `templates/framework-entries/CLAUDE.md.template`: the framework's level-2 sections of Part 8.1's template, the
       `## Always` and `## Fleet conventions (all agents and the main session)` sections.
-    - `templates/framework-entries/gitignore.template`: the entry lines of `prompts/setup-claude.txt` PART 3's block.
+    - `templates/framework-entries/gitignore.template`: the entry lines of `prompts/setup-claude.txt` PART 3's block
+      except `config/gitlab.json`; a project's own `config/gitlab.json` line stays a project entry (AC-4.1). No source
+      names `config/delivery.json` or `config/gitlab.json`, which
+      `test/test_framework_settings_texts.py::test_no_live_text_names_an_old_settings_file` allows only in the
+      migration text of `prompts/update.txt` and the setup prompts' PART 3 block.
     - The `.template` suffix follows `templates/README.md` "Conventions". It also keeps a file named `CLAUDE.md` out
       of `templates/`.
   - **Reading.** `release.read_target(cache=..., tag=..., trees=..., groups=...)` returns
