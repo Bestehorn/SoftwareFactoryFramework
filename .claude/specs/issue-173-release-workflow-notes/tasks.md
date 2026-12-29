@@ -118,16 +118,16 @@ readers: `test/test_{github,gitlab}_{wrapper,graphql}_contract.py`,
 `src/payload/test/test_{merge_steward,framework_settings}.py` and the map's cap,
 `test/test_instruction_corpus_budget.py` and `src/payload/test/test_instruction_corpus_budget.py`.
 
-- [ ] T7 TEST: `test/test_release_workflow.py` (new), § Testing Strategy "`test/test_release_workflow.py`":
+- [x] T7 TEST: `test/test_release_workflow.py` (new), § Testing Strategy "`test/test_release_workflow.py`":
   `WorkflowReader`, `ForgeModule` and `own_repository_problems` from `test/test_forge_suite_layout.py`; `on`,
   top-level `permissions` and no job-level ones, the concurrency group, the one job's checkout, Python setup and § D8's
   `run` command with its one `env` entry; no `pull_request`, `pull_request_target` or `secrets.`; the manifest's
   `files` naming neither new file; `own_repository_problems` empty for `test/forge/forge_framework_release.py`;
   `ci.yml`'s `permissions` and `concurrency` as today. — Files: `test/test_release_workflow.py` — Depends: wave 2 —
   Validates: AC-1.1, UB-5, UB-6
-- [ ] T8 IMPL: § D9's YAML as written there. — Files: `.github/workflows/release.yml` — Depends: T7 (red captured) —
+- [x] T8 IMPL: § D9's YAML as written there. — Files: `.github/workflows/release.yml` — Depends: T7 (red captured) —
   Validates: AC-1.1
-- [ ] T9 DOC: § D11 — `docs/releasing.md` (new): Git Bash, steps 1 to 9 in order, each refusal's remedy as
+- [x] T9 DOC: § D11 — `docs/releasing.md` (new): Git Bash, steps 1 to 9 in order, each refusal's remedy as
   § Operability gives it; the map's `## Layout` bullet for `docs/releasing.md`, the map kept under its cap
   (`post-activity.md`). — Files: `docs/releasing.md`, `docs/forLLMConsumption.md` — Depends: wave 2 — Validates: no
   criterion (§ D11); kept by `post-activity.md` item 3 and the requirements' Scope, "the release procedure"; checked
