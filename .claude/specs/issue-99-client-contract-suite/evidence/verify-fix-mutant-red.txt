@@ -1,0 +1,163 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py -k an_input_of_a_check_cannot_be_had
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+FFFFFFFFFF                                                               [100%]
+================================== FAILURES ===================================
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-version-exits-non-zero] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws --version'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws --version'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-7f2e71q6\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-cannot-start-for-its-version] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws --version'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws --version'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-t7kem2nv\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-version-outlives-its-bound] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws --version'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws --version'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-cajg7bim\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-cannot-start-for-the-identity] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-htl1q22a\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-identity-exits-non-zero] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-7e5w4svk\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-identity-outlives-its-bound] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-kmkh99lw\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-identity-is-no-json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-sihdpw_r\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-session-cannot-start] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'layout: the probe session could not start'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'layout: the probe session could not start'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-67lw60vl\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-session-outlives-its-bound] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'layout: the probe session was still running at its deadline and was killed'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'layout: the probe session was still running at its deadline and was killed'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-y991b88y\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[no-input-can-be-had] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1957: in test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no error holding 'aws --version'; its errors: []
+E     `main` logged no error holding 'aws sts get-caller-identity --output json'; its errors: []
+E     `main` logged no error holding 'layout: the probe session could not start'; its errors: []
+E   assert not ['`main` exited 0, not 1', "`main` logged no error holding 'aws --version'; its errors: []", "`main` logged no error h...t json'; its errors: []", "`main` logged no error holding 'layout: the probe session could not start'; its errors: []"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-wh65e73g\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-version-exits-non-zero]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-cannot-start-for-its-version]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-version-outlives-its-bound]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[aws-cannot-start-for-the-identity]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-identity-exits-non-zero]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-identity-outlives-its-bound]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-identity-is-no-json]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-session-cannot-start]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[the-session-outlives-its-bound]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had[no-input-can-be-had]
+============================= 10 failed in 8.63s ==============================
+except branches that record the problem: 3
+mutant run exit code: 1; probe restored byte-identical: True

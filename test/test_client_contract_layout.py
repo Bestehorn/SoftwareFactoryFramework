@@ -49,7 +49,9 @@ and no ``claude``:
   none only for a session of ``role_name(env="dev")`` in the dev account; ``session_problem`` gives one for an error or
   a missing ``result``, none for a last ``result`` that is no error; and ``main``, with its ``aws`` runs
   (``subprocess.run``), ``session_builder.start``, its two checks and ``os.geteuid`` replaced and every other process
-  start refused, runs both checks and exits 1 when one gives a problem, logging each, and 0 when neither does.
+  start refused, runs both checks and exits 1 when one gives a problem, logging each, and 0 when neither does; and it
+  exits 1, logging what failed, when ``aws`` cannot start, outlives its bound or exits non-zero, the identity is no
+  JSON, or the session cannot start or outlives its bound, still making the check whose input it has.
 - AC-1.1: ``test/client_contract/pytest.ini``, read with L's ``CaseKeepingParser``, is L's
   ``EXPECTED_FORGE_CONFIGURATION`` but ``python_files = contract_*.py``; no path of either tree is named ``test_*.py``
   or ``*_test.py``.
@@ -392,6 +394,24 @@ EXIT_FAILURE = 1
 #: The problems the replaced checks give.
 IDENTITY_PROBLEM = "layout: the caller identity is not a session of the dev runner role"
 SESSION_PROBLEM = "layout: the probe session's result is an error"
+#: How a replaced ``aws`` run fails (design "The probe": "A missing `aws` is a failure"), the ``subprocess.run``
+#: parameter its bound is given by, and what a run that exits non-zero gives.
+AWS_CANNOT_START = "cannot-start"
+AWS_OUTLIVES_BOUND = "outlives-its-bound"
+AWS_EXITS_NON_ZERO = "exits-non-zero"
+TIMEOUT_PARAMETER = "timeout"
+AWS_FAILED_EXIT = 255
+AWS_FAILED_STDERR = "layout: aws could not run the command"
+AWS_NOT_FOUND = "layout: no aws on the PATH"
+#: The two commands as a probe problem names them, and a caller identity that is no JSON.
+AWS_VERSION_SHOWN = " ".join(AWS_VERSION_ARGV)
+CALLER_IDENTITY_SHOWN = " ".join(CALLER_IDENTITY_ARGV)
+NO_JSON_IDENTITY = "layout: this is no JSON\n"
+#: How the replaced probe session fails, and the message of the ``ContractSessionError`` it raises.
+SESSION_CANNOT_START = "cannot-start"
+SESSION_OUTLIVES_BOUND = "outlives-its-bound"
+SESSION_START_ERROR = "layout: the probe session could not start"
+SESSION_WAIT_ERROR = "layout: the probe session was still running at its deadline and was killed"
 #: The settings file's hook block, which the probe's settings file does not hold (no capture hook).
 HOOKS_KEY = "hooks"
 #: The dev entry's account id field in ``config/aws_accounts.json``, read here with ``json``.
@@ -1585,11 +1605,15 @@ def test_the_session_check_gives_none_for_a_last_result_that_is_no_error(
 
 @dataclass(frozen=True)
 class RecordedSession:
-    """The replaced ``session_builder.start``'s answer: ``wait()`` gives the run it was made with."""
+    """The replaced ``session_builder.start``'s answer: ``wait()`` gives the run it was made with, or raises ``error``
+    when it was made with one."""
 
     run: Any
+    error: Optional[Exception] = None
 
     def wait(self) -> Any:
+        if self.error is not None:
+            raise self.error
         return self.run
 
 
@@ -1603,15 +1627,18 @@ def _settings_document(*, path: Any) -> Any:
 
 @dataclass
 class ProbeRecorder:
-    """The probe's effects, replaced (AC-8.6): ``run`` answers the two ``aws`` commands of design "The probe" and
-    fails the test on any other command; ``start`` records its parameters and the settings file it was given, and
-    hands back a session whose ``wait()`` gives a ``SessionRun`` that succeeded; each check records its parameters and
-    gives its answer."""
+    """The probe's effects, replaced (AC-8.6): ``run`` answers the two ``aws`` commands of design "The probe", failing
+    a command ``aws_failures`` names the way it names, and fails the test on any other command; ``start`` records its
+    parameters and the settings file it was given, and hands back a session whose ``wait()`` gives a ``SessionRun``
+    that succeeded, unless ``session_failure`` makes the start or the wait raise ``ContractSessionError``; each check
+    records its parameters and gives its answer."""
 
     builder: ModuleType
     identity_text: str
     identity_answer: Optional[str]
     session_answer: Optional[str]
+    aws_failures: Mapping[tuple[str, ...], str] = field(default_factory=dict)
+    session_failure: Optional[str] = None
     aws_runs: list[list[str]] = field(default_factory=list)
     starts: list[dict[str, Any]] = field(default_factory=list)
     settings_documents: list[Any] = field(default_factory=list)
@@ -1620,8 +1647,10 @@ class ProbeRecorder:
     session_calls: list[dict[str, Any]] = field(default_factory=list)
 
     def run(self, *positional: Any, **keywords: Any) -> subprocess.CompletedProcess[Any]:
-        """``subprocess.run`` for the probe's ``aws`` commands: exit 0 and the output ``aws`` prints, as text when
-        text is asked for, otherwise as bytes."""
+        """``subprocess.run`` for the probe's ``aws`` commands: the output ``aws`` prints, as text when text is asked
+        for, otherwise as bytes, with exit 0, or exit 255 for a command that ``aws_failures`` makes exit non-zero; a
+        command it makes unable to start raises ``FileNotFoundError``, one it makes outlive its bound
+        ``subprocess.TimeoutExpired``."""
         command = keywords.get(ARGS_PARAMETER, positional[0] if positional else None)
         if not isinstance(command, (list, tuple)):
             pytest.fail(reason=f"the probe ran {command!r}, not an argument list starting `{AWS_PROGRAM}`")
@@ -1631,21 +1660,34 @@ class ProbeRecorder:
         output = answers.get(tuple(argv))
         if output is None:
             pytest.fail(reason=f'the probe ran {argv!r}; design "The probe" runs only {[list(key) for key in answers]}')
+        failure = self.aws_failures.get(tuple(argv))
+        if failure == AWS_CANNOT_START:
+            raise FileNotFoundError(AWS_NOT_FOUND)
+        if failure == AWS_OUTLIVES_BOUND:
+            raise subprocess.TimeoutExpired(cmd=argv, timeout=keywords.get(TIMEOUT_PARAMETER))
+        failed = failure == AWS_EXITS_NON_ZERO
+        error_text = AWS_FAILED_STDERR if failed else EMPTY
         as_text = any(keywords.get(name) for name in TEXT_PARAMETERS)
         stdout: Any = output if as_text else output.encode(encoding=SOURCE_ENCODING)
-        stderr: Any = EMPTY if as_text else EMPTY.encode(encoding=SOURCE_ENCODING)
-        return subprocess.CompletedProcess(args=argv, returncode=EXIT_SUCCESS, stdout=stdout, stderr=stderr)
+        stderr: Any = error_text if as_text else error_text.encode(encoding=SOURCE_ENCODING)
+        returncode = AWS_FAILED_EXIT if failed else EXIT_SUCCESS
+        return subprocess.CompletedProcess(args=argv, returncode=returncode, stdout=stdout, stderr=stderr)
 
     def start(self, **keywords: Any) -> RecordedSession:
-        """``session_builder.start``: no process; a session whose stream holds an init and a successful result."""
+        """``session_builder.start``: no process; a session whose stream holds an init and a successful result, or a
+        ``ContractSessionError`` raised by the start or by the session's ``wait()`` as ``session_failure`` names."""
         self.starts.append(dict(keywords))
         self.settings_documents.append(_settings_document(path=keywords.get(SETTINGS_FILE_PARAMETER)))
+        if self.session_failure == SESSION_CANNOT_START:
+            raise self.builder.ContractSessionError(message=SESSION_START_ERROR)
         events = [_init_event(), _result(is_error=False, subtype=SUCCESS)]
         run = self.builder.SessionRun(
             plan=keywords.get(PLAN_PARAMETER), events=events, exit_code=EXIT_SUCCESS, stderr_text=EMPTY
         )
         self.handed_runs.append(run)
-        return RecordedSession(run=run)
+        outlived = self.session_failure == SESSION_OUTLIVES_BOUND
+        error = self.builder.ContractSessionError(message=SESSION_WAIT_ERROR) if outlived else None
+        return RecordedSession(run=run, error=error)
 
     def identity_problem(self, **keywords: Any) -> Optional[str]:
         self.identity_calls.append(dict(keywords))
@@ -1792,6 +1834,126 @@ def test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does(
     problems += _session_start_problems(recorder=recorder, plan=plan, env={**BEDROCK_PAIRS, REGION_NAME: _dev_region()})
     handed = recorder.handed_runs[0] if recorder.handed_runs else None
     problems += _check_call_problems(calls=recorder.session_calls, name=SESSION_CHECK, expected={RUN_PARAMETER: handed})
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+
+
+@dataclass(frozen=True)
+class ProbeInputFailure:
+    """An input of a probe check that cannot be had (AC-8.6, design "The probe"; DL-009): the ``aws`` runs that fail
+    and how, what ``aws sts get-caller-identity`` prints instead of the dev session's identity, how the probe session
+    fails, the texts the errors ``main`` logs must hold, and how many times each check is still made."""
+
+    aws_failures: Mapping[tuple[str, ...], str] = field(default_factory=dict)
+    identity_text: Optional[str] = None
+    session_failure: Optional[str] = None
+    logged: tuple[str, ...] = ()
+    identity_checks: int = 1
+    session_checks: int = 1
+
+
+#: Each input of a check the probe cannot have: ``aws`` that cannot start, outlives its bound or exits non-zero for
+#: either command, an identity that is no JSON, a session that cannot start or outlives its bound, and all at once.
+PROBE_INPUT_FAILURES = [
+    pytest.param(
+        ProbeInputFailure(aws_failures={AWS_VERSION_ARGV: AWS_CANNOT_START}, logged=(AWS_VERSION_SHOWN,)),
+        id="aws-cannot-start-for-its-version",
+    ),
+    pytest.param(
+        ProbeInputFailure(aws_failures={AWS_VERSION_ARGV: AWS_OUTLIVES_BOUND}, logged=(AWS_VERSION_SHOWN,)),
+        id="aws-version-outlives-its-bound",
+    ),
+    pytest.param(
+        ProbeInputFailure(aws_failures={AWS_VERSION_ARGV: AWS_EXITS_NON_ZERO}, logged=(AWS_VERSION_SHOWN,)),
+        id="aws-version-exits-non-zero",
+    ),
+    pytest.param(
+        ProbeInputFailure(
+            aws_failures={CALLER_IDENTITY_ARGV: AWS_CANNOT_START}, logged=(CALLER_IDENTITY_SHOWN,), identity_checks=0
+        ),
+        id="aws-cannot-start-for-the-identity",
+    ),
+    pytest.param(
+        ProbeInputFailure(
+            aws_failures={CALLER_IDENTITY_ARGV: AWS_OUTLIVES_BOUND}, logged=(CALLER_IDENTITY_SHOWN,), identity_checks=0
+        ),
+        id="the-identity-outlives-its-bound",
+    ),
+    pytest.param(
+        ProbeInputFailure(
+            aws_failures={CALLER_IDENTITY_ARGV: AWS_EXITS_NON_ZERO}, logged=(CALLER_IDENTITY_SHOWN,), identity_checks=0
+        ),
+        id="the-identity-exits-non-zero",
+    ),
+    pytest.param(
+        ProbeInputFailure(identity_text=NO_JSON_IDENTITY, logged=(CALLER_IDENTITY_SHOWN,), identity_checks=0),
+        id="the-identity-is-no-json",
+    ),
+    pytest.param(
+        ProbeInputFailure(session_failure=SESSION_CANNOT_START, logged=(SESSION_START_ERROR,), session_checks=0),
+        id="the-session-cannot-start",
+    ),
+    pytest.param(
+        ProbeInputFailure(session_failure=SESSION_OUTLIVES_BOUND, logged=(SESSION_WAIT_ERROR,), session_checks=0),
+        id="the-session-outlives-its-bound",
+    ),
+    pytest.param(
+        ProbeInputFailure(
+            aws_failures={AWS_VERSION_ARGV: AWS_CANNOT_START, CALLER_IDENTITY_ARGV: AWS_CANNOT_START},
+            session_failure=SESSION_CANNOT_START,
+            logged=(AWS_VERSION_SHOWN, CALLER_IDENTITY_SHOWN, SESSION_START_ERROR),
+            identity_checks=0,
+            session_checks=0,
+        ),
+        id="no-input-can-be-had",
+    ),
+]
+
+
+@pytest.mark.parametrize(argnames="failure", argvalues=PROBE_INPUT_FAILURES)
+def test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had(
+    failure: ProbeInputFailure, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-8.6, design "The probe" ("A missing `aws` is a failure"; DL-009): with both checks replaced by ones that give
+    no problem, ``main`` exits 1 and logs an error naming what failed when ``aws`` cannot start, outlives its bound or
+    exits non-zero, when the identity it prints is no JSON, and when the probe session cannot start or outlives its
+    bound. It still runs both ``aws`` commands and starts the one session: the check whose input it could not have is
+    not made, the other check is."""
+    probe = _probe(patch=monkeypatch)
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    entry = _symbol(module=probe, name=PROBE_ENTRY, description=PROBE_DESCRIPTION)
+    settings = _cdk_settings(patch=monkeypatch)
+    account_id = _dev_field(key=ACCOUNT_ID_FIELD)
+    identity = _identity(
+        account_id=account_id, arn=_session_arn(account_id=account_id, role=settings.role_name(env=DEV_ENV))
+    )
+    recorder = ProbeRecorder(
+        builder=builder,
+        identity_text=json.dumps(obj=identity) if failure.identity_text is None else failure.identity_text,
+        identity_answer=None,
+        session_answer=None,
+        aws_failures=failure.aws_failures,
+        session_failure=failure.session_failure,
+    )
+    _replace_probe_effects(patch=monkeypatch, probe=probe, builder=builder, recorder=recorder)
+    caplog.set_level(level=logging.DEBUG)
+    with _no_process_start(during=PROBE_RUN):
+        exit_code = _exit_of(entry=entry)
+    errors = [record.getMessage() for record in caplog.records if record.levelno >= logging.ERROR]
+    problems = _exit_problems(exit_code=exit_code, expected=EXIT_FAILURE)
+    problems += [
+        f"`{PROBE_ENTRY}` logged no error holding {text!r}; its errors: {errors!r}"
+        for text in failure.logged
+        if not any(text in message for message in errors)
+    ]
+    if recorder.aws_runs != PROBE_AWS_RUNS:
+        problems.append(f"the probe ran {recorder.aws_runs!r}, not {PROBE_AWS_RUNS!r}")
+    if len(recorder.starts) != 1:
+        problems.append(f"`session_builder.{START_FUNCTION}` was called {len(recorder.starts)} times, not once")
+    made = {IDENTITY_CHECK: len(recorder.identity_calls), SESSION_CHECK: len(recorder.session_calls)}
+    owed = {IDENTITY_CHECK: failure.identity_checks, SESSION_CHECK: failure.session_checks}
+    problems += [
+        f"`{name}` was called {made[name]} times, not {owed[name]}" for name in owed if made[name] != owed[name]
+    ]
     assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
 
 

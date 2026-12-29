@@ -131,3 +131,12 @@
 **Evidence:** run 52560094417's short test summary and its `CONTRACT-SHAPE unrecorded` lines; test/client_contract/schemas/stream_events.json.
 **Supersedes:** none
 **Artifacts touched:** test/client_contract/schemas/stream_events.json
+
+## DL-016 — 2026-12-29T17:07:26Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** the verifier's AC-8.6 refutation is accepted: `test_the_probe_exits_1_when_an_input_of_a_check_cannot_be_had` covers `aws` that cannot start, outlives its bound or exits non-zero, an identity that is no JSON and a session that cannot start or outlives its bound; `runner_probe.py` is unchanged.
+**Driver:** evidence/verify/refutation-report.md row AC-8.6 (mutant M3f survived `66 passed`); design "The probe" ("A missing `aws` is a failure"), DL-009.
+**Alternatives considered:** none — the probe's code already did what the design says; only its test was missing.
+**Evidence:** evidence/verify-fix-green.txt (86 passed); evidence/verify-fix-mutant-red.txt (M3f applied: 10 failed, probe restored byte-identical).
+**Supersedes:** none
+**Artifacts touched:** test/test_client_contract_layout.py

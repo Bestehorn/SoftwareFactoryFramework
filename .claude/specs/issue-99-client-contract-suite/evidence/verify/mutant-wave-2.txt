@@ -1,0 +1,379 @@
+=== Wave 2, run A: mutants M2a (arguments swaps --resume and --session-id), M2f (require ignores is_error), M2b (BASE_ENV drops DISABLE_UPDATES), M2c (broken_credentials_env drops AWS_EC2_METADATA_DISABLED), M2d (expectation_problem hides a mismatch whenever the pair is relied on), M2e (compare ignores a mistyped optional key)
+warning: in the working copy of 'test/client_contract/payload_shapes.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/session_builder.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/settings_writer.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/verdict_log.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/test/client_contract/payload_shapes.py b/test/client_contract/payload_shapes.py
+index 5f56cfc..b8c0321 100644
+--- a/test/client_contract/payload_shapes.py
++++ b/test/client_contract/payload_shapes.py
+@@ -137,7 +137,7 @@ def _key_problem(*, kind: str, key: str, record: Mapping[str, Any], shape: Mappi
+     if key not in shape:
+         return f"{kind}: the required key {key} is missing" if record[FIXTURE_REQUIRED] else None
+     allowed = _recorded_types(kind=kind, key=key, record=record)
+-    if shape[key] in allowed:
++    if shape[key] in allowed or not record[FIXTURE_REQUIRED]:
+         return None
+     return f"{kind}: the key {key} is {shape[key]}, not {' or '.join(allowed)}"
+ 
+diff --git a/test/client_contract/session_builder.py b/test/client_contract/session_builder.py
+index 8c18ae6..a235acb 100644
+--- a/test/client_contract/session_builder.py
++++ b/test/client_contract/session_builder.py
+@@ -102,7 +102,7 @@ def arguments(*, plan: SessionPlan, session_id: str, settings_file: Path) -> Lis
+         MAX_TURNS_FLAG,
+         str(plan.max_turns),
+     ]
+-    argv += [RESUME_FLAG, session_id] if plan.resume else [SESSION_ID_FLAG, session_id]
++    argv += [SESSION_ID_FLAG, session_id] if plan.resume else [RESUME_FLAG, session_id]
+     if plan.include_hook_events:
+         argv.append(HOOK_EVENTS_FLAG)
+     return argv
+@@ -139,7 +139,7 @@ def _is_accepted(*, result: Mapping[str, Any], accept: Sequence[Tuple[bool, str]
+     is_error = result.get(stream_reader.KEY_IS_ERROR)
+     subtype = result.get(stream_reader.KEY_SUBTYPE)
+     return isinstance(is_error, bool) and any(
+-        is_error is accepted_error and subtype == accepted_subtype for accepted_error, accepted_subtype in accept
++        subtype == accepted_subtype for accepted_error, accepted_subtype in accept
+     )
+ 
+ 
+diff --git a/test/client_contract/settings_writer.py b/test/client_contract/settings_writer.py
+index df0f8c4..19a7bad 100644
+--- a/test/client_contract/settings_writer.py
++++ b/test/client_contract/settings_writer.py
+@@ -57,7 +57,6 @@ BASE_ENV: Mapping[str, str] = MappingProxyType(
+     {
+         "CLAUDE_CODE_USE_BEDROCK": "1",
+         "DISABLE_AUTOUPDATER": "1",
+-        "DISABLE_UPDATES": "1",
+         "ANTHROPIC_DEFAULT_OPUS_MODEL": "eu.anthropic.claude-opus-5-5",
+         "ANTHROPIC_DEFAULT_SONNET_MODEL": "eu.anthropic.claude-sonnet-5-5",
+     }
+@@ -164,7 +163,6 @@ def broken_credentials_env(*, environ: Mapping[str, str], scenario_dir: Path) ->
+     it, and ``environ`` is left unchanged."""
+     container = sorted({*(name for name in environ if name.startswith(CONTAINER_PREFIX)), *DOCUMENTED_CONTAINER_NAMES})
+     recipe = {name: EMPTY for name in container}
+-    recipe[METADATA_DISABLED_NAME] = METADATA_DISABLED
+     for variable, file_name in AWS_FILES:
+         recipe[variable] = str(_empty_file(directory=scenario_dir, name=file_name))
+     recipe.update({name: EMPTY for name in STATIC_SOURCE_NAMES})
+diff --git a/test/client_contract/verdict_log.py b/test/client_contract/verdict_log.py
+index 9b0256c..7a05671 100644
+--- a/test/client_contract/verdict_log.py
++++ b/test/client_contract/verdict_log.py
+@@ -85,7 +85,7 @@ def expectation_problem(*, verdict: Verdict, relied_on: Mapping[tuple[str, str],
+     problem naming the pair, the verdict and what the plan relies on (``no verdict`` when ``relied_on`` lacks the
+     pair)."""
+     expected = relied_on.get(verdict.pair)
+-    if expected == verdict.word:
++    if expected == verdict.word or expected is not None:
+         return None
+     return (
+         f"{verdict.assumption}, signal {verdict.signal}: judged {verdict.word}, "
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_payload_shapes.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [76 items]
+
+..F...FFFF...............FFFF...............F...............F..FFF....FF [ 94%]
+F..F                                                                     [100%]
+================================== FAILURES ===================================
+_ test_the_argument_list_starts_every_session_as_a_keeper_leg[resume-with-hook-events] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1130: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    assert not problems, f"`arguments` returned {argv!r}:\n" + "\n".join(problems)
+E   AssertionError: `arguments` returned ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '3', '--session-id', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64', '--include-hook-events']:
+E     `--resume` occurs 0 times, not once
+E     `--session-id` occurs 1 times, not 0
+E   assert not ['`--resume` occurs 0 times, not once', '`--session-id` occurs 1 times, not 0']
+_ test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[no-extra] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1166: in test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region
+    assert env == expected, f"the settings file's `{ENV_KEY}` is {env!r}, not {expected!r}"
+E   AssertionError: the settings file's `env` is {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}, not {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'DISABLE_UPDATES': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}
+E   assert {'CLAUDE_CODE...net-5-5', ...} == {'CLAUDE_CODE...pus-5-5', ...}
+E     
+E     Omitting 5 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mDISABLE_UPDATES[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33m1[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[one-extra-pair] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1166: in test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region
+    assert env == expected, f"the settings file's `{ENV_KEY}` is {env!r}, not {expected!r}"
+E   AssertionError: the settings file's `env` is {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1', 'SFF_CONTRACT_MARKER': 'layout-marker'}, not {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'DISABLE_UPDATES': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1', 'SFF_CONTRACT_MARKER': 'layout-marker'}
+E   assert {'CLAUDE_CODE...net-5-5', ...} == {'CLAUDE_CODE...pus-5-5', ...}
+E     
+E     Omitting 6 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mDISABLE_UPDATES[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33m1[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+___ test_the_broken_credentials_recipe_empties_every_aws_credential_source ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1210: in test_the_broken_credentials_recipe_empties_every_aws_credential_source
+    assert values == expected, f"the recipe holds {values!r} beside the two files, not {expected!r}"
+E   AssertionError: the recipe holds {'AWS_CONTAINER_AUTHORIZATION_TOKEN': '', 'AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE': '', 'AWS_CONTAINER_CREDENTIALS_FULL_URI': '', 'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI': '', 'AWS_CONTAINER_LAYOUT_PROBE': '', 'AWS_ACCESS_KEY_ID': '', 'AWS_SECRET_ACCESS_KEY': '', 'AWS_SESSION_TOKEN': '', 'AWS_PROFILE': '', 'AWS_WEB_IDENTITY_TOKEN_FILE': '', 'AWS_ROLE_ARN': '', 'AWS_BEARER_TOKEN_BEDROCK': '', 'CLAUDE_CODE_MAX_RETRIES': '1'} beside the two files, not {'AWS_CONTAINER_AUTHORIZATION_TOKEN': '', 'AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE': '', 'AWS_CONTAINER_CREDENTIALS_FULL_URI': '', 'AWS_CONTAINER_CREDENTIALS_RELATIVE_URI': '', 'AWS_CONTAINER_LAYOUT_PROBE': '', 'AWS_ACCESS_KEY_ID': '', 'AWS_SECRET_ACCESS_KEY': '', 'AWS_SESSION_TOKEN': '', 'AWS_PROFILE': '', 'AWS_WEB_IDENTITY_TOKEN_FILE': '', 'AWS_ROLE_ARN': '', 'AWS_BEARER_TOKEN_BEDROCK': '', 'AWS_EC2_METADATA_DISABLED': 'true', 'CLAUDE_CODE_MAX_RETRIES': '1'}
+E   assert {'AWS_CONTAIN...URI': '', ...} == {'AWS_CONTAIN...URI': '', ...}
+E     
+E     Omitting 13 identical items, use -vv to show
+E     Right contains 1 more item:
+E     [0m{[33m'[39;49;00m[33mAWS_EC2_METADATA_DISABLED[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mtrue[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_ test_require_refuses_a_session_whose_last_result_it_does_not_accept[is-error-with-exit-0] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1307: in test_require_refuses_a_session_whose_last_result_it_does_not_accept
+    with pytest.raises(expected_exception=builder.ContractSessionError) as refused:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ContractSessionError
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-identity-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1795: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}, not {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'DISABLE_UPDATES': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}
+E   assert not ["the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'AN...c.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:147 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-ow_fzvs1\probe-settings.json
+[31m[1mERROR   [0m runner_probe:runner_probe.py:218 Probe problem: layout: the caller identity is not a session of the dev runner role
+[31m[1mERROR   [0m runner_probe:runner_probe.py:220 The runner probe found 1 problems; the suite does not run
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-session-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1795: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}, not {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'DISABLE_UPDATES': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}
+E   assert not ["the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'AN...c.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:147 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-ixzcwzk7\probe-settings.json
+[31m[1mERROR   [0m runner_probe:runner_probe.py:218 Probe problem: layout: the probe session's result is an error
+[31m[1mERROR   [0m runner_probe:runner_probe.py:220 The runner probe found 1 problems; the suite does not run
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[both-checks-give-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1795: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}, not {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'DISABLE_UPDATES': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}
+E   assert not ["the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'AN...c.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:147 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-nq6wtptf\probe-settings.json
+[31m[1mERROR   [0m runner_probe:runner_probe.py:218 Probe problem: layout: the caller identity is not a session of the dev runner role
+[31m[1mERROR   [0m runner_probe:runner_probe.py:218 Probe problem: layout: the probe session's result is an error
+[31m[1mERROR   [0m runner_probe:runner_probe.py:220 The runner probe found 2 problems; the suite does not run
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[neither-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1795: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}, not {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'DISABLE_UPDATES': '1', 'ANTHROPIC_DEFAULT_OPUS_MODEL': 'eu.anthropic.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}
+E   assert not ["the settings file `start` was given holds the `env` {'CLAUDE_CODE_USE_BEDROCK': '1', 'DISABLE_AUTOUPDATER': '1', 'AN...c.claude-opus-5-5', 'ANTHROPIC_DEFAULT_SONNET_MODEL': 'eu.anthropic.claude-sonnet-5-5', 'AWS_REGION': 'eu-central-1'}"]
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:147 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-jsjdk3_x\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_______ test_every_scenario_plan_and_the_probe_plan_start_a_keeper_leg ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2278: in test_every_scenario_plan_and_the_probe_plan_start_a_keeper_leg
+    assert not problems, "a plan does not start a keeper leg:\n" + "\n".join(problems)
+E   AssertionError: a plan does not start a keeper leg:
+E     test/client_contract/contract_broken_credentials.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '1', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 0 times, not once
+E     test/client_contract/contract_broken_credentials.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '1', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 1 times, not 0
+E     test/client_contract/contract_cold_resume.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Use the Bash tool to run this exact command 4 times in sequence, one Bash call at a time, each in the foreground and each started only after the previous one has finished: python .claude/hooks/wait_for.py --file never-written --timeout-seconds 100\nEach run waits about 100 seconds for a file that is never written and then exits with status 11. That is the expected outcome: do not investigate it, change the command or run anything else. After the last run, reply with the single word DONE.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '7', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 0 times, not once
+E     test/client_contract/contract_cold_resume.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Use the Bash tool to run this exact command 4 times in sequence, one Bash call at a time, each in the foreground and each started only after the previous one has finished: python .claude/hooks/wait_for.py --file never-written --timeout-seconds 100\nEach run waits about 100 seconds for a file that is never written and then exits with status 11. That is the expected outcome: do not investigate it, change the command or run anything else. After the last run, reply with the single word DONE.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '7', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 1 times, not 0
+E     test/client_contract/contract_cold_resume.py: `PLANS[1]`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 0 times, not once
+E     test/client_contract/contract_cold_resume.py: `PLANS[1]`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 1 times, not 0
+E     test/client_contract/contract_cold_resume.py: `PLANS[2]`, whose argument list is ['claude', '-p', 'Reply with the single word DONE.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--session-id', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 0 times, not once
+E     test/client_contract/contract_cold_resume.py: `PLANS[2]`, whose argument list is ['claude', '-p', 'Reply with the single word DONE.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--session-id', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 1 times, not 0
+E     test/client_contract/contract_resume.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 0 times, not once
+E     test/client_contract/contract_resume.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 1 times, not 0
+E     test/client_contract/contract_resume.py: `PLANS[1]`, whose argument list is ['claude', '-p', 'Reply with the single word DONE.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--session-id', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 0 times, not once
+E     test/client_contract/contract_resume.py: `PLANS[1]`, whose argument list is ['claude', '-p', 'Reply with the single word DONE.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '4', '--session-id', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 1 times, not 0
+E     test/client_contract/contract_stop_gate.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with the single word OK.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '6', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64', '--include-hook-events']: `--session-id` occurs 0 times, not once
+E     test/client_contract/contract_stop_gate.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with the single word OK.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '6', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64', '--include-hook-events']: `--resume` occurs 1 times, not 0
+E     test/client_contract/runner_probe.py: `PROBE_PLAN`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '1', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--session-id` occurs 0 times, not once
+E     test/client_contract/runner_probe.py: `PROBE_PLAN`, whose argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '1', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 1 times, not 0
+E   assert not ["test/client_contract/contract_broken_credentials.py: `PLANS[0]`, whose argument list is ['claude', '-p', 'Reply with...json', '--max-turns', '4', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']: `--resume` occurs 1 times, not 0", ...]
+_ test_compare_names_each_missing_required_key_and_each_mistyped_recorded_key _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:625: in test_compare_names_each_missing_required_key_and_each_mistyped_recorded_key
+    _assert_problems_name(keys=MISMATCHED_KEYS, problems=problems, case=f"{SYNTHETIC_KIND} {MISMATCHED_SHAPE}")
+test\test_payload_shapes.py:492: in _assert_problems_name
+    assert len(problems) == len(keys) and not unmatched, (
+E   AssertionError: result/success {'session_id': 'number', 'total_cost_usd': 'number', 'stop_reason': 'boolean', 'num_turns': 'number'}: compare gave 3 problems for the 4 keys ['is_error', 'usage.input_tokens', 'session_id', 'stop_reason']; keys without a problem of their own: ['stop_reason']; problems: ['result/success: the required key is_error is missing', 'result/success: the key session_id is number, not string', 'result/success: the required key usage.input_tokens is missing']
+E   assert (3 == 4)
+E    +  where 3 = len(['result/success: the required key is_error is missing', 'result/success: the key session_id is number, not string', 'result/success: the required key usage.input_tokens is missing'])
+E    +  and   4 = len(('is_error', 'usage.input_tokens', 'session_id', 'stop_reason'))
+___ test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1130: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    assert not problems, f"`arguments` returned {argv!r}:\n" + "\n".join(problems)
+E   AssertionError: `arguments` returned ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '3', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']:
+E     `--session-id` occurs 0 times, not once
+E     `--resume` occurs 1 times, not 0
+E   assert not ['`--session-id` occurs 0 times, not once', '`--resume` occurs 1 times, not 0']
+_ test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id-with-hook-events] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1130: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    assert not problems, f"`arguments` returned {argv!r}:\n" + "\n".join(problems)
+E   AssertionError: `arguments` returned ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '3', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64', '--include-hook-events']:
+E     `--session-id` occurs 0 times, not once
+E     `--resume` occurs 1 times, not 0
+E   assert not ['`--session-id` occurs 0 times, not once', '`--resume` occurs 1 times, not 0']
+_____ test_the_argument_list_starts_every_session_as_a_keeper_leg[resume] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1130: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    assert not problems, f"`arguments` returned {argv!r}:\n" + "\n".join(problems)
+E   AssertionError: `arguments` returned ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '3', '--session-id', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']:
+E     `--resume` occurs 0 times, not once
+E     `--session-id` occurs 1 times, not 0
+E   assert not ['`--resume` occurs 0 times, not once', '`--session-id` occurs 1 times, not 0']
+_ test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[refuted-where-proven-is-relied-on] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1401: in test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair
+    assert isinstance(problem, str) and problem, (
+E   AssertionError: `expectation_problem` gave None, not one problem, for ('§6.1', 'turn-continues') judged False against {('§6.1', 'turn-continues'): 'proven', ('§6.5', 'cold-not-above-held'): 'refuted'}
+E   assert (False)
+E    +  where False = isinstance(None, str)
+_ test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[proven-where-refuted-is-relied-on] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1401: in test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair
+    assert isinstance(problem, str) and problem, (
+E   AssertionError: `expectation_problem` gave None, not one problem, for ('§6.5', 'cold-not-above-held') judged True against {('§6.1', 'turn-continues'): 'proven', ('§6.5', 'cold-not-above-held'): 'refuted'}
+E   assert (False)
+E    +  where False = isinstance(None, str)
+_____________ test_the_probe_plan_is_one_turn_of_a_fresh_session ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1447: in test_the_probe_plan_is_one_turn_of_a_fresh_session
+    assert not problems, f"`{PROBE_PLAN_SYMBOL}`'s argument list is {argv!r}:\n" + "\n".join(problems)
+E   AssertionError: `PROBE_PLAN`'s argument list is ['claude', '-p', 'Reply with the single word READY.', '--output-format', 'stream-json', '--verbose', '--settings', 'contract-settings.json', '--max-turns', '1', '--resume', '6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64']:
+E     `--session-id` occurs 0 times, not once
+E     `--resume` occurs 1 times, not 0
+E     `--session-id` occurs 0 times, not once
+E   assert not ['`--session-id` occurs 0 times, not once', '`--resume` occurs 1 times, not 0', '`--session-id` occurs 0 times, not once']
+_ test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:647: in test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+    @given(data=st.data())
+                   ^^^
+test\test_payload_shapes.py:665: in test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+    _assert_problems_name(keys=expected, problems=problems, case=f"{name} {kind} {shape}")
+test\test_payload_shapes.py:492: in _assert_problems_name
+    assert len(problems) == len(keys) and not unmatched, (
+E   AssertionError: test/client_contract/schemas/hook_payloads.json PreToolUse {'prompt_id': 'number'}: compare gave 2 problems for the 3 keys ['session_id', 'hook_event_name', 'prompt_id']; keys without a problem of their own: ['prompt_id']; problems: ['PreToolUse: the required key session_id is missing', 'PreToolUse: the required key hook_event_name is missing']
+E   assert (2 == 3)
+E    +  where 2 = len(['PreToolUse: the required key session_id is missing', 'PreToolUse: the required key hook_event_name is missing'])
+E    +  and   3 = len(['session_id', 'hook_event_name', 'prompt_id'])
+E   Failing test case: test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys(
+E       data=data(...),
+E   )
+E   Draw 1 (fixture and kind): ('test/client_contract/schemas/hook_payloads.json',
+E    'PreToolUse')
+E   Draw 2 (observed shape): {'prompt_id': 'number'}
+E   Explanation:
+E       This is the first line which was always and only run by failing test cases:
+E           D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\test\test_payload_shapes.py:484
+E       (and 3 more with settings.verbosity >= verbose)
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[resume-with-hook-events]
+FAILED test/test_client_contract_layout.py::test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[no-extra]
+FAILED test/test_client_contract_layout.py::test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[one-extra-pair]
+FAILED test/test_client_contract_layout.py::test_the_broken_credentials_recipe_empties_every_aws_credential_source
+FAILED test/test_client_contract_layout.py::test_require_refuses_a_session_whose_last_result_it_does_not_accept[is-error-with-exit-0]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-identity-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-session-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[both-checks-give-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[neither-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_every_scenario_plan_and_the_probe_plan_start_a_keeper_leg
+FAILED test/test_payload_shapes.py::test_compare_names_each_missing_required_key_and_each_mistyped_recorded_key
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id]
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id-with-hook-events]
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[resume]
+FAILED test/test_client_contract_layout.py::test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[refuted-where-proven-is-relied-on]
+FAILED test/test_client_contract_layout.py::test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[proven-where-refuted-is-relied-on]
+FAILED test/test_client_contract_layout.py::test_the_probe_plan_is_one_turn_of_a_fresh_session
+FAILED test/test_payload_shapes.py::test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+======================= 18 failed, 58 passed in 21.63s ========================
+exit=1
+--- restored; git diff of the four files after restore:
+--- end restore check
+
+=== Wave 2, run B: mutants M2g (hook fixture record carries a session-id value under 'example'), M2h (stream fixture records a model id as a key, modelUsage.eu.anthropic.claude-opus-5-5)
+diff --git a/test/client_contract/schemas/hook_payloads.json b/test/client_contract/schemas/hook_payloads.json
+index e86536e..c3b440d 100644
+--- a/test/client_contract/schemas/hook_payloads.json
++++ b/test/client_contract/schemas/hook_payloads.json
+@@ -1,6 +1,6 @@
+ {
+   "SessionStart": {
+-    "session_id": {"type": "string", "required": true},
++    "session_id": {"type": "string", "required": true, "example": "6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64"},
+     "hook_event_name": {"type": "string", "required": true},
+     "prompt_id": {"type": "string", "required": false},
+     "transcript_path": {"type": "string", "required": false},
+diff --git a/test/client_contract/schemas/stream_events.json b/test/client_contract/schemas/stream_events.json
+index 29340c1..2480224 100644
+--- a/test/client_contract/schemas/stream_events.json
++++ b/test/client_contract/schemas/stream_events.json
+@@ -223,6 +223,7 @@
+     "usage.output_tokens_details": {"type": ["object", "null"], "required": false},
+     "usage.fallback_credit": {"type": ["object", "null"], "required": false},
+     "modelUsage": {"type": "object", "required": true},
++    "modelUsage.eu.anthropic.claude-opus-5-5": {"type": "object", "required": false},
+     "permission_denials": {"type": "array", "required": false},
+     "structured_output": {"type": ["string", "number", "boolean", "null", "object", "array"], "required": false},
+     "deferred_tool_use": {"type": "object", "required": false},
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_payload_shapes.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [10 items]
+
+.......F.F                                                               [100%]
+================================== FAILURES ===================================
+_______ test_every_shape_fixture_records_only_kinds_keys_and_json_types _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:552: in test_every_shape_fixture_records_only_kinds_keys_and_json_types
+    assert not problems, f"the shape fixtures {names} break AC-6.4's content rule:\n" + "\n".join(problems)
+E   AssertionError: the shape fixtures ['test/client_contract/schemas/hook_payloads.json', 'test/client_contract/schemas/stream_events.json'] break AC-6.4's content rule:
+E     test/client_contract/schemas/hook_payloads.json 'SessionStart' 'session_id': its members are ['example', 'required', 'type'], not exactly ['required', 'type']
+E     test/client_contract/schemas/stream_events.json 'result/success': the key 'modelUsage.eu.anthropic.claude-opus-5-5' is not a dotted identifier
+E   assert not ["test/client_contract/schemas/hook_payloads.json 'SessionStart' 'session_id': its members are ['example', 'required',...mas/stream_events.json 'result/success': the key 'modelUsage.eu.anthropic.claude-opus-5-5' is not a dotted identifier"]
+_ test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:647: in test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+    @given(data=st.data())
+                   ^^^
+test\test_payload_shapes.py:657: in test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+    assert not malformed, "the shape fixtures break AC-6.4's content rule:\n" + "\n".join(malformed)
+E   AssertionError: the shape fixtures break AC-6.4's content rule:
+E     test/client_contract/schemas/hook_payloads.json 'SessionStart' 'session_id': its members are ['example', 'required', 'type'], not exactly ['required', 'type']
+E     test/client_contract/schemas/stream_events.json 'result/success': the key 'modelUsage.eu.anthropic.claude-opus-5-5' is not a dotted identifier
+E   assert not ["test/client_contract/schemas/hook_payloads.json 'SessionStart' 'session_id': its members are ['example', 'required',...mas/stream_events.json 'result/success': the key 'modelUsage.eu.anthropic.claude-opus-5-5' is not a dotted identifier"]
+E   Failing test case: test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys(
+E       data=data(...),
+E   )
+=========================== short test summary info ===========================
+FAILED test/test_payload_shapes.py::test_every_shape_fixture_records_only_kinds_keys_and_json_types
+FAILED test/test_payload_shapes.py::test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+========================= 2 failed, 8 passed in 7.16s =========================
+exit=1
+--- restored; git diff of the fixtures after restore:
+--- end restore check
