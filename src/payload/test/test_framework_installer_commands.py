@@ -221,6 +221,37 @@ decides the engine's revert, reset and commit. Its update merge is ``apply`` of 
 * ``test_rollback_moves_no_tag`` (UB-3): ``rollback`` and ``apply --rollback`` each exit 0, and the tag refs of the
   project and of the cache list the same objects after them.
 
+Issue #171 ``tasks.md`` task 5.1 (AC-4.1 to AC-4.3, UB-6; design D7 and § Correctness Properties) adds ``verify``'s
+history read. The interface its rows fix for task 5.3:
+
+* ``verify`` without ``--offline`` prints, after the offline report and before the release report, one line
+  ``unheld rollback``, a TAB and the release tag the lock of ``HEAD^1`` records, when the working tree's lock records
+  a tag that orders before it and does not hold it; that line is drift (exit 20), and it is printed even when the
+  release half then fails (exit 1). ``commands.VerifyCommand.previous_release`` is the read; each row asserts it
+  defined once its fixtures are built and before its first ``verify``, so it fails on that assertion until the read
+  exists.
+* A ``HEAD`` with no parent, a ``HEAD^1`` with no lock and a ``HEAD^1`` whose lock records no release tag name
+  nothing (AC-4.2).
+* The read is one ``cat-file --batch`` with ``HEAD^1:config/framework-lock.json`` on its standard input, the isolation
+  prefix, the project root as its directory, no ``--git-dir=``, and neither the framework source nor the bare cache
+  named (AC-4.3). ``verify --offline`` makes no such read (UB-6).
+
+Each history row's update merge is built as the rollback rows build theirs; its hand revert is the fixture's own
+``git revert --no-edit -m 1`` of that merge, committed in a worktree on a hand-run branch.
+
+* ``test_verify_names_unheld_rollback`` (AC-4.1): ``verify`` on the hand revert exits 20 with that line alone; on the
+  rollback verb's commit of the same merge, which holds the newer tag, it exits 0 and prints nothing; on the hand
+  revert with ``--source`` naming a missing framework, through the entry script, it exits 1 and still prints the line.
+* ``test_verify_history_without_parent_or_lock`` (AC-4.2): on an untouched install whose ``HEAD`` is a root commit,
+  whose ``HEAD^1`` holds no lock, or whose ``HEAD^1``'s lock records ``v2026.13.01``, ``verify`` exits 0 and prints
+  nothing.
+* ``test_verify_history_is_isolated`` (AC-4.3): on the hand revert, exactly one recorded ``cat-file`` carries
+  ``HEAD^1:config/framework-lock.json`` on its standard input and is the read above; every git call of ``verify`` is
+  isolated as AC-1.7's row judges ``install``'s, none pushes, fetches or reaches a remote, and none names ``origin``.
+* ``test_verify_offline_reads_no_history`` (UB-6): on the hand revert, with every process start and socket refused
+  and ``VerifyCommand.previous_release`` replaced by a recorder, ``verify --offline`` exits 0, prints nothing, never
+  calls the read, and opens only the lock files and the recorded paths.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -3519,3 +3550,315 @@ def test_rollback_moves_no_tag(tmp_path: Path) -> None:
     statuses = {name: outcome.status for name, outcome in outcomes.items()}
     assert statuses == dict.fromkeys(outcomes, EXIT_SUCCESS), f"UB-3 needs both verbs to run to their end: {details}"
     assert after == before, f"a verb deleted or moved a tag (UB-3): before {before}, after {after}"
+
+
+# ====================================================================================================================
+# Issue #171 task 5.1: verify's history read (design D7; AC-4.1 to AC-4.3, UB-6)
+# ====================================================================================================================
+
+# --- The read and its line (D7) -------------------------------------------------------------------------------------
+NAME_VERIFY_COMMAND = "VerifyCommand"
+NAME_PREVIOUS_RELEASE = "previous_release"
+MISSING_HISTORY_READ = (
+    f"commands.{NAME_VERIFY_COMMAND} defines no {NAME_PREVIOUS_RELEASE}: verify's history read is not written yet "
+    "(issue #171, design D7, § Components)"
+)
+#: The word of the line `verify` prints for a release tag that moved back without a hold (AC-4.1).
+WORD_UNHELD_ROLLBACK = "unheld rollback"
+#: That line: the word, a TAB and the release tag the lock of the previous commit records.
+UNHELD_ROLLBACK_LINE = f"{WORD_UNHELD_ROLLBACK}{PLAN_SEPARATOR}{{tag}}"
+#: A commit's first parent (git-scm.com gitrevisions, `<rev>^<n>`): the previous commit of AC-4.1.
+FIRST_PARENT = "^1"
+#: The object the history read feeds `cat-file --batch` on its standard input (D7).
+HISTORY_OBJECT = f"{HEAD_REVISION}{FIRST_PARENT}{OBJECT_SEPARATOR}{LOCK_PATH}"
+#: The arguments of `cat-file` after its subcommand, for the history read (D7).
+BATCH_ARGUMENTS: Tuple[str, ...] = ("--batch",)
+
+# --- The cases of AC-4.1 --------------------------------------------------------------------------------------------
+BY_HAND = "a hand revert"
+BY_VERB = "the rollback verb's commit"
+BY_HAND_NO_SOURCE = "a hand revert, its framework source missing"
+
+# --- The histories with nothing to compare (AC-4.2) -----------------------------------------------------------------
+HISTORY_ROOT_COMMIT = "HEAD is a root commit"
+HISTORY_NO_LOCK = "HEAD^1 holds no lock"
+HISTORY_NO_RELEASE_TAG = "HEAD^1's lock records no release tag"
+ORPHAN_CHECKOUT: Tuple[str, ...] = ("checkout", "--quiet", "--orphan")
+ROOT_COMMIT_BRANCH = "install-as-root-commit"
+ROOT_COMMIT = "Hold the install in a root commit"
+NO_RELEASE_TAG_COMMIT = f"Record {NO_CALENDAR_DATE}, which is no release tag, as the lock's release"
+RESTORE_LOCK_COMMIT = "Restore the installed lock"
+
+
+# --- The history projects -------------------------------------------------------------------------------------------
+
+
+def assert_history_read(*, engine: Engine) -> Any:
+    """`commands.VerifyCommand.previous_release` defined (design D7, § Components): until task 5.3 builds the history
+    read, each history row fails on this assertion, which it makes once its fixtures are built. Returns the class."""
+    commands = engine.module(name=COMMANDS_MODULE, names=(NAME_VERIFY_COMMAND,))
+    verify_command = commands.VerifyCommand
+    assert callable(getattr(verify_command, NAME_PREVIOUS_RELEASE, None)), MISSING_HISTORY_READ
+    return verify_command
+
+
+@dataclass(frozen=True)
+class HandRevert:
+    """A project whose update merge `merge` from the older release to the newer was reverted by hand, committed, in
+    the worktree `worktree`."""
+
+    project: Any
+    merge: str
+    worktree: Path
+
+
+def hand_reverted(*, engine: Engine, tmp_path: Path, framework: Any) -> HandRevert:
+    """The older release installed and committed, the project's config set as the rollback rows set it, the update
+    merge of the newer release into `main`, and a worktree on a hand-run branch at that merge in which the fixture's
+    own `git revert --no-edit -m 1` committed its revert, as an operator who does not run the verb makes one: `HEAD^1`
+    is the merge, and the lock records the older release and holds nothing."""
+    project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+    configure_project_git(project=project)
+    merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name="hand-revert", branch=HAND_RUN_BRANCH)
+    project.git(args=[*REVERT_BY_HAND, merge], cwd=worktree)
+    parents = parents_of(project=project, revision=head_of(project=project, root=worktree))
+    assert parents == [merge], f"the hand revert's parents are {parents}, not the update merge {merge}"
+    document, problem = lock_document(data=(worktree / LOCK_PATH).read_bytes())
+    assert document is not None, problem
+    recorded = (document.get(FIELD_RELEASE_TAG), document.get(FIELD_HELD_RELEASES))
+    assert recorded == (fx.OLDER_TAG, None), f"the hand revert's lock records and holds {recorded}, not the older tag"
+    return HandRevert(project=project, merge=merge, worktree=worktree)
+
+
+def tree_paths(*, project: Any, revision: str) -> List[str]:
+    """Every path of the tree the commit `revision` names."""
+    records = project.git(args=[*LS_TREE_ALL, revision]).split(sep=RECORD_END)
+    return [record.partition(TREE_SEPARATOR)[2] for record in records if record]  # partition takes it positionally
+
+
+def commit_file(*, project: Any, worktree: Path, path: str, data: bytes, message: str) -> None:
+    """`data` written at `path` in the worktree `worktree` of `project`, and committed there."""
+    fx.write_bytes(path=worktree / path, data=data)
+    project.git(args=fx.ADD_ALL, cwd=worktree)
+    project.git(args=[*fx.COMMIT, message], cwd=worktree)
+
+
+def root_commit_worktree(*, project: Any, tmp_path: Path) -> Path:
+    """A worktree of `project` whose `HEAD` is a root commit holding the install: a new orphan branch, committed with
+    the index the checkout of `main`'s tip left."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name="root-commit", branch=None)
+    project.git(args=[*ORPHAN_CHECKOUT, ROOT_COMMIT_BRANCH], cwd=worktree)
+    project.git(args=[*fx.COMMIT, ROOT_COMMIT], cwd=worktree)
+    head = head_of(project=project, root=worktree)
+    assert parents_of(project=project, revision=head) == [], f"{head} has a parent, so it is no root commit"
+    return worktree
+
+
+def no_release_tag_worktree(*, project: Any, tmp_path: Path) -> Path:
+    """A worktree of `project` on a hand-run branch whose `HEAD` restores the installed lock over a commit whose lock
+    JSON records `NO_CALENDAR_DATE` as its release tag, a text the check's guarded reading refuses though it orders
+    after the installed tag as text: `HEAD`'s files are the install's, and `HEAD^1`'s lock records no release tag."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name="no-release-tag", branch=HAND_RUN_BRANCH)
+    installed = (worktree / LOCK_PATH).read_bytes()
+    document, problem = lock_document(data=installed)
+    assert document is not None, problem
+    document[FIELD_RELEASE_TAG] = NO_CALENDAR_DATE
+    text = json.dumps(obj=document, sort_keys=True, indent=fx.JSON_INDENT) + LINE_FEED
+    data = text.encode(encoding=TEXT_ENCODING)
+    commit_file(project=project, worktree=worktree, path=LOCK_PATH, data=data, message=NO_RELEASE_TAG_COMMIT)
+    commit_file(project=project, worktree=worktree, path=LOCK_PATH, data=installed, message=RESTORE_LOCK_COMMIT)
+    parent = f"{head_of(project=project, root=worktree)}{FIRST_PARENT}"
+    previous = committed_lock(project=project, revision=parent, path=LOCK_PATH).encode(encoding=TEXT_ENCODING)
+    recorded, problem = lock_document(data=previous)
+    assert recorded is not None, problem
+    tag = recorded.get(FIELD_RELEASE_TAG)
+    assert tag == NO_CALENDAR_DATE, f"the lock of {parent} records {tag!r}, not {NO_CALENDAR_DATE!r}"
+    return worktree
+
+
+# --- The history read and its stand-in ------------------------------------------------------------------------------
+
+
+def names_history_object(*, call: Any) -> bool:
+    """The recorded `call` carries `HISTORY_OBJECT` as one line of its standard input."""
+    given: bytes = call.stdin or b""
+    return HISTORY_OBJECT.encode(encoding=TEXT_ENCODING) in given.split(sep=LINE_FEED_BYTES)
+
+
+def history_read_failures(*, call: Any, root: Path, framework: Any) -> List[str]:
+    """Each way the recorded history read `call` departs from AC-4.3 (Correctness Properties): not `cat-file --batch`,
+    not started with the isolation prefix, run outside the project root `root`, given a `--git-dir=`, or naming a form
+    of the framework source or the bare cache's directory in its argv or on its standard input."""
+    failures: List[str] = []
+    git = call.git
+    if git is None or git.arguments != BATCH_ARGUMENTS:
+        failures.append(f"{call.argv} is not git {fx.CAT_FILE} {' '.join(BATCH_ARGUMENTS)}")
+    if tuple(call.argv[1 : 1 + len(fx.ISOLATION_PREFIX)]) != fx.ISOLATION_PREFIX:
+        failures.append(f"{call.argv} does not start with git {' '.join(fx.ISOLATION_PREFIX)}")
+    directory = call.kwargs.get(fx.KWARG_CWD)
+    if directory is None or Path(directory).resolve() != root.resolve():
+        failures.append(f"{call.argv} runs in {directory!r}, not in the project root {root}")
+    if git is not None and git.option_value(prefix=fx.GIT_DIR_OPTION) is not None:
+        failures.append(f"{call.argv} names {fx.GIT_DIR_OPTION}, so it does not read the project's own repository")
+    given: bytes = call.stdin or b""
+    texts = [*call.argv, given.decode(encoding=TEXT_ENCODING, errors=fx.DECODE_ERRORS)]
+    forbidden = (*source_forms(framework=framework), fx.CACHE_DIR_NAME)
+    named = sorted({form for form in forbidden if any(form in text for text in texts)})
+    if named:
+        failures.append(f"{call.argv} names the framework source or the bare cache: {named}")
+    return failures
+
+
+def recording_history_read(*, reads: List[str]) -> Callable[..., Optional[str]]:
+    """A stand-in for `VerifyCommand.previous_release` that records each call in `reads` and answers None, nothing to
+    compare (D7), so a history read under `--offline` shows in `reads` and not as a refused process."""
+
+    def previous_release(*args: Any, **kwargs: Any) -> Optional[str]:
+        reads.append(f"{NAME_PREVIOUS_RELEASE}(**{kwargs!r})")
+        return None
+
+    return previous_release
+
+
+# --- AC-4.1: verify names a release that moved back without a hold --------------------------------------------------
+
+
+def test_verify_names_unheld_rollback(tmp_path: Path) -> None:
+    """AC-4.1, D7: over an update merge from the older release to the newer, `verify` on the fixture's own hand
+    `git revert -m 1` commit of it exits 20 with one line, `unheld rollback`, a TAB and the newer tag; on the rollback
+    verb's commit of the same merge, whose lock holds the newer tag, it exits 0 and prints nothing; on the hand revert
+    with `--source` naming a missing framework, through the entry script, it exits 1 and its output still holds the
+    `unheld rollback` line, which prints before the release half fails."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    missing = (tmp_path / MISSING_SOURCE_NAME).as_uri()
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        reverted = hand_reverted(engine=engine, tmp_path=tmp_path, framework=framework)
+        by_verb = add_worktree(
+            project=reverted.project, tmp_path=tmp_path, name="verb-rollback", branch=SECOND_HAND_RUN_BRANCH
+        )
+        assert_rollback_verb(engine=engine)
+        rolled = engine.run(root=by_verb, arguments=rollback_verb(merge=reverted.merge))
+        assert rolled.status == EXIT_SUCCESS, f"rollback --merge {reverted.merge}: {rolled.described()}"
+        held = held_releases(after={LOCK_PATH: (by_verb / LOCK_PATH).read_bytes()})
+        assert held == [fx.NEWER_TAG], f"the rollback verb's lock holds {held!r}, not [{fx.NEWER_TAG!r}]"
+        assert_history_read(engine=engine)
+        online = verify_arguments(offline=False, source=framework.url)
+        outcomes = {
+            BY_HAND: engine.run(root=reverted.worktree, arguments=online),
+            BY_VERB: engine.run(root=by_verb, arguments=online),
+            BY_HAND_NO_SOURCE: engine.run(
+                root=reverted.worktree, arguments=verify_arguments(offline=False, source=missing), child=True
+            ),
+        }
+    line = UNHELD_ROLLBACK_LINE.format(tag=fx.NEWER_TAG)
+    details = {name: outcome.described() for name, outcome in outcomes.items()}
+    statuses = {name: outcome.status for name, outcome in outcomes.items()}
+    expected = {BY_HAND: EXIT_DRIFT, BY_VERB: EXIT_SUCCESS, BY_HAND_NO_SOURCE: EXIT_ERROR}
+    assert statuses == expected, f"verify's statuses over a rolled-back release (AC-4.1): {details}"
+    assert outcomes[BY_HAND].lines() == [line], f"verify on {BY_HAND} does not print [{line!r}]: {details[BY_HAND]}"
+    assert outcomes[BY_VERB].lines() == [], f"verify names a line on {BY_VERB} (AC-4.1): {details[BY_VERB]}"
+    no_source = outcomes[BY_HAND_NO_SOURCE]
+    assert line in no_source.lines(), f"verify on {BY_HAND_NO_SOURCE} does not print {line!r}: {no_source.described()}"
+
+
+# --- AC-4.2: nothing to compare -------------------------------------------------------------------------------------
+
+
+def test_verify_history_without_parent_or_lock(tmp_path: Path) -> None:
+    """AC-4.2, D7 "Nothing to compare": on an untouched install whose `HEAD` is a root commit (through the entry
+    script), whose `HEAD^1` holds no lock, or whose `HEAD^1`'s lock records `v2026.13.01`, which is no release tag,
+    `verify` exits 0 and prints nothing."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        parent = f"{project.commit_of(revision=HEAD_REVISION)}{FIRST_PARENT}"
+        assert LOCK_PATH not in tree_paths(project=project, revision=parent), f"{parent} holds {LOCK_PATH}"
+        roots = {
+            HISTORY_ROOT_COMMIT: root_commit_worktree(project=project, tmp_path=tmp_path),
+            HISTORY_NO_LOCK: project.root,
+            HISTORY_NO_RELEASE_TAG: no_release_tag_worktree(project=project, tmp_path=tmp_path),
+        }
+        assert_history_read(engine=engine)
+        online = verify_arguments(offline=False, source=framework.url)
+        outcomes = {
+            name: engine.run(root=root, arguments=online, child=name == HISTORY_ROOT_COMMIT)
+            for name, root in roots.items()
+        }
+    details = {name: outcome.described() for name, outcome in outcomes.items()}
+    reached = {name: (outcome.status, outcome.lines()) for name, outcome in outcomes.items()}
+    expected: Dict[str, Tuple[int, List[str]]] = {name: (EXIT_SUCCESS, []) for name in outcomes}
+    assert reached == expected, f"verify with nothing to compare exits otherwise or prints a line (AC-4.2): {details}"
+
+
+# --- AC-4.3: the read stays in the project's own repository ---------------------------------------------------------
+
+
+def test_verify_history_is_isolated(tmp_path: Path) -> None:
+    """AC-4.3, D7: on the hand revert of an update merge, `verify` exits 20 naming the unheld rollback, and exactly
+    one recorded `cat-file` carries `HEAD^1:config/framework-lock.json` on its standard input: `cat-file --batch`,
+    started with the isolation prefix, run in the project root, with no `--git-dir=`, naming neither the framework
+    source nor the bare cache. Every git call of `verify` is isolated as AC-1.7's row judges `install`'s, none pushes,
+    fetches or reaches a remote, and none names the project's `origin`."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        reverted = hand_reverted(engine=engine, tmp_path=tmp_path, framework=framework)
+        root = reverted.worktree
+        assert_history_read(engine=engine)
+        expected_env = check.listing_env()
+        with fx.recording_processes() as record:
+            outcome = engine.run(root=root, arguments=verify_arguments(offline=False, source=framework.url))
+        reads = [call for call in record.git_commands(command=fx.CAT_FILE) if names_history_object(call=call)]
+        read_failures = [
+            failure for call in reads for failure in history_read_failures(call=call, root=root, framework=framework)
+        ]
+        isolation = fx.isolation_failures(record=record, root=root, env=expected_env)
+        remote = [
+            call.argv
+            for call in record.git_processes()
+            if call.git is not None and call.git.command in PUSH_OR_REMOTE_COMMANDS
+        ]
+        origins = origin_uses(record=record, origin=reverted.project.origin)
+    line = UNHELD_ROLLBACK_LINE.format(tag=fx.NEWER_TAG)
+    assert outcome.status == EXIT_DRIFT, f"verify on {BY_HAND} (AC-4.1): {outcome.described()}"
+    assert outcome.lines() == [line], f"verify on {BY_HAND} does not print [{line!r}]: {outcome.described()}"
+    read_argvs = [call.argv for call in reads]
+    assert len(reads) == 1, f"{len(reads)} cat-file calls carry {HISTORY_OBJECT!r}, not one (AC-4.3): {read_argvs}"
+    assert read_failures == [], f"the history read departs from AC-4.3: {read_failures}"
+    assert isolation == [], f"git calls of verify that are not isolated (AC-4.3): {isolation}"
+    assert remote == [], f"verify pushed, fetched or reached a remote (AC-4.3): {remote}"
+    assert origins == [], f"git calls of verify that name the project's remote (AC-4.3): {origins}"
+
+
+# --- UB-6: verify --offline reads no history ------------------------------------------------------------------------
+
+
+def test_verify_offline_reads_no_history(tmp_path: Path) -> None:
+    """UB-6, D7 "Not under --offline": on the hand revert of an update merge, whose history moved the tag back, with
+    every process start and socket refused and `VerifyCommand.previous_release` replaced by a recorder, `verify
+    --offline` exits 0, prints nothing, never calls the history read, and opens only the lock files and the recorded
+    paths (#168 AC-6.2)."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    recorded = expected_files(tag=fx.OLDER_TAG, trees=DUAL, groups=GITHUB_GROUP)
+    reads: List[str] = []
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        reverted = hand_reverted(engine=engine, tmp_path=tmp_path, framework=framework)
+        root = reverted.worktree
+        allowed = resolved(root=root, paths=(*LOCK_FILES, *recorded))
+        verify_command = assert_history_read(engine=engine)
+        patch.setattr(target=verify_command, name=NAME_PREVIOUS_RELEASE, value=recording_history_read(reads=reads))
+        patch.chdir(path=root)
+        with fx.recording_opens() as opened, no_process_no_socket() as attempts:
+            outcome = engine.run(root=root, arguments=verify_arguments(offline=True))
+        seen = opened_paths(record=opened)
+    assert attempts == [], f"verify --offline started a process or opened a socket (UB-6): {attempts}"
+    assert reads == [], f"verify --offline called the history read (UB-6, D7): {reads}"
+    assert outcome.status == EXIT_SUCCESS, f"verify --offline over a moved-back history: {outcome.described()}"
+    assert outcome.lines() == [], f"verify --offline printed a line (UB-6): {outcome.described()}"
+    assert sorted(seen - allowed) == [], "verify --offline opened files other than the lock and the recorded paths"
+    assert (root / LOCK_PATH).resolve() in seen, "verify --offline did not read the lock"

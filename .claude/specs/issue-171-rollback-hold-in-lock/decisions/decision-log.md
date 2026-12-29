@@ -63,3 +63,11 @@
 **Alternatives considered:** point `_is_release_tag` at `is_release_tag` now (changes an existing reader no criterion covers).
 **Evidence:** `src/payload/scripts/framework_update_check.py` `read_record`, `_is_release_tag`; `docs/findings-ledger.md` row "update check read_record".
 **Artifacts touched:** `docs/findings-ledger.md`
+
+## DL-009 — 2026-12-29T15:40:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The leak of a missing `file:` source's path form into a fetch failure's reason (#168 code) is recorded as a findings-ledger row, not fixed here.
+**Driver:** `issue-filing-discipline.md` branch 4: seen only in a TEST 5.1 probe, outside every criterion of #171; which forms of a `file:` URI to scrub is a design choice of #168 D8.
+**Alternatives considered:** add the URI's path form to `FrameworkSource.forms` now (changes #168's source handling, no criterion here covers it).
+**Evidence:** `src/payload/scripts/framework_installer/git.py` `FrameworkSource.of` (a source that is not a directory keeps only `(source,)`); TEST 5.1 report quoting `fatal: '<path>/no-framework.git' does not appear to be a git repository`.
+**Artifacts touched:** `docs/findings-ledger.md`

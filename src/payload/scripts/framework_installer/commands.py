@@ -65,7 +65,7 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   a ``COMMIT`` that names no commit, has no second parent or is not contained in ``H`` (``is_ancestor``) is refused.
   One ``read_objects`` reads ``M``'s lock JSON and ``M^1``'s two lock files; ``M^1``'s is parsed by
   ``lock.lock_from_bytes`` (one it refuses, or that has no checksum file, is an error), and ``M``'s ``release_tag`` by
-  the check's guarded reading (``merged_release``). A missing lock, no release tag or one that does not order after
+  the check's guarded reading (``recorded_release``). A missing lock, no release tag or one that does not order after
   ``M^1``'s is refused as no update merge, and a tag other than the working tree's lock's is refused, naming both.
   Then ``checked_update_tree`` for ``M^1``'s release with ``rollback``'s reasons. Then ``revert --no-commit
   --no-rerere-autoupdate -m 1 M``; an unmerged path other than the two lock files is refused, naming each by
@@ -77,9 +77,17 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   too, the reasons name both failures and that command, ``H`` in full. It prints ``rolled back <tag> on <branch> at
   <commit>``, the new ``HEAD`` in full, and pushes, fetches and moves no tag (UB-3).
 * ``verify`` (§ Data flow ``verify --offline``, ``verify``): ``lock.read_lock``, then ``verifying.check_offline``'s
-  report; without ``--offline`` the release report of ``verifying.check_release`` against the lock's release for the
-  present trees and the lock's groups follows it, the two printed one after the other and never merged, since a path
-  can be in both. Either report's drift is the verb's.
+  report; without ``--offline`` two reports follow it: the history report of ``verifying.check_history`` against
+  ``VerifyCommand.previous_release`` (issue #171, design D7; AC-4.1), then the release report of
+  ``verifying.check_release`` against the lock's release for the present trees and the lock's groups. The reports
+  print one after the other and are never merged, since a path can be in two; the history line, ``unheld rollback``,
+  a TAB and the release tag of ``HEAD^1``'s lock, prints before the release half, so it shows when that half then
+  fails. Any report's drift is the verb's. ``previous_release`` is one ``git.IsolatedGit.read_objects`` of the
+  project's own git in the root, ``HEAD^1:config/framework-lock.json`` (``PREVIOUS_LOCK_OBJECT``) on the standard
+  input of ``cat-file --batch``, with no ``--git-dir=``: it fetches nothing and reads neither the bare cache nor the
+  framework source (AC-4.3). A ``HEAD`` with no first parent, a ``HEAD^1`` with no lock and a lock whose
+  ``release_tag`` the check's guarded reading refuses (``recorded_release``) give None, and the history report names
+  nothing (AC-4.2). ``verify --offline`` never calls it, so it still starts no process (UB-6).
 * ``status`` (§ Data flow ``status``, AC-7.2): reads ``config/framework-lock.json`` and no other file, through
   ``lock.read_lock_listing``, and prints the release tag, then each install path of ``files``, sorted. ``read_lock``
   itself is not called, because it opens the checksum file too.
@@ -147,7 +155,7 @@ from framework_installer.paths import target_on_disk
 from framework_installer.planning import Category, Plan, make_plan
 from framework_installer.project import BRANCH_PREFIX, BranchRule, FileWriter, Project
 from framework_installer.release import ReleaseFile, read_release
-from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_offline, check_release
+from framework_installer.verifying import LINE_SEPARATOR, VerifyReport, check_history, check_offline, check_release
 
 # --- The lines (design § Data flow; § Operability, "Logs") ----------------------------------------------------------
 LINE_END = "\n"
@@ -228,6 +236,10 @@ MESSAGE_RESTORE_FAILED = (
     "the working tree holds an unfinished revert, which {command} discards once the cause named above is removed"
 )
 REASON_SEPARATOR = "; "
+
+# --- verify's history read (issue #171, design D7; AC-4.2, AC-4.3) --------------------------------------------------
+#: The object `VerifyCommand.previous_release` feeds `cat-file --batch`: the lock JSON of `HEAD`'s first parent.
+PREVIOUS_LOCK_OBJECT = f"{HEAD_REVISION}{FIRST_PARENT}{OBJECT_SEPARATOR}{LOCK_PATH}"
 
 
 # --- Outcomes (design D10) ------------------------------------------------------------------------------------------
@@ -323,10 +335,11 @@ def release_commit(*, cache: CacheGit, tag: str) -> str:
     return required_commit(git=cache, revision=tag_commit(tag=tag))
 
 
-def merged_release(*, document: bytes) -> Optional[str]:
+def recorded_release(*, document: bytes) -> Optional[str]:
     """The `release_tag` of the lock JSON bytes `document` when the check's guarded reading accepts it
     (`framework_update_check.is_release_tag`), else None: bytes that do not decode or parse (a nesting `RecursionError`
-    included), a document that is no object, and a member that is no release tag hold none (#171 design D4 step 5)."""
+    included), a document that is no object, and a member that is no release tag hold none. It reads an update merge's
+    lock (#171 design D4 step 5) and the lock of `HEAD`'s first parent (D7)."""
     try:
         parsed: object = json.loads(s=document.decode(encoding=TEXT_ENCODING))
     except (ValueError, RecursionError):  # a decode error is a ValueError; nesting past the limit a RecursionError
@@ -831,7 +844,7 @@ class RollbackCommand(Command):
         if document is None:
             raise RefusedError(message=MESSAGE_PARENT_NO_LOCK.format(merge=merge, parent=commits.parent))
         parent_lock = self.parent_lock(commits=commits, document=document, checksums=checksums)
-        tag = merged_release(document=merged)
+        tag = recorded_release(document=merged)
         if tag is None:
             raise RefusedError(message=MESSAGE_MERGE_NO_RELEASE.format(merge=merge))
         merged_key = framework_update_check.release_tag_key(tag=tag)
@@ -892,7 +905,9 @@ class RollbackCommand(Command):
 
 
 class VerifyCommand(ReleaseCommand):
-    """`verify [--offline] [--source SOURCE]` (§ Data flow ``verify --offline``, ``verify``)."""
+    """`verify [--offline] [--source SOURCE]` (§ Data flow ``verify --offline``, ``verify``): the offline report, then
+    without `--offline` the history report (`check_history` of `previous_release`, #171 D7) and the release report,
+    each printed as it is made, so the history line shows when the release half then fails (AC-4.1)."""
 
     verb = "verify"
     summary = "check the framework files against the lock, and without --offline the lock against its release"
@@ -903,9 +918,22 @@ class VerifyCommand(ReleaseCommand):
         reports = [check_offline(lock=lock, project=project)]
         self.emit_lines(lines=reports[-1].lines())
         if not self.arguments.offline:
+            reports.append(check_history(lock=lock, previous=self.previous_release()))
+            self.emit_lines(lines=reports[-1].lines())
             reports.append(self.release_report(lock=lock, project=project))
             self.emit_lines(lines=reports[-1].lines())
         return Outcome.DRIFT if any(report.drift for report in reports) else Outcome.SUCCESS
+
+    def previous_release(self) -> Optional[str]:
+        """The release tag the lock of `HEAD`'s first parent records (#171 D7; AC-4.2, AC-4.3): one `cat-file --batch`
+        of the project's own git in the root, `PREVIOUS_LOCK_OBJECT` on its standard input, and that document's
+        `release_tag` by `recorded_release`. None, nothing to compare, when `HEAD` has no first parent (a root commit,
+        or a parent beyond a shallow boundary), when that commit holds no lock, or when its lock records no release tag
+        the check's guarded reading accepts. It fetches nothing and reads neither the bare cache nor the source."""
+        (document,) = ProjectGit(root=self.root).read_objects(names=[PREVIOUS_LOCK_OBJECT])
+        if document is None:
+            return None
+        return recorded_release(document=document)
 
     def release_report(self, *, lock: Lock, project: Project) -> VerifyReport:
         """The lock against its release, read from the cache for the present trees and the lock's groups (AC-6.4)."""

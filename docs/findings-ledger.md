@@ -130,3 +130,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | framework_release.py publish | the already-released check reads repos/list-releases, which lagged a create by ~2 s | #173 verifier-report-02.md | one publish per tag at a time; no duplicate seen | open |
 | 2026-12-29 | github wrapper search limit | recurred: reset reached by runner clock, 403 held, retries 0 s | trunk run 52575990501 forge_issue_search | reset wait floored 2/4/8 s | enforced src/payload/test/test_github_api_transport.py |
 | 2026-12-29 | update check read_record | _is_release_tag unguarded: over-long tag counter raises ValueError | #171 spec DL-007 | own result file; never observed | open |
+| 2026-12-29 | installer source scrub | missing file: source path form unscrubbed in fetch error | git.py FrameworkSource.of | outside #171; #171 DL-009 | open |

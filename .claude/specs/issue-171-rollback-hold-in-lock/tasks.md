@@ -134,25 +134,25 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_commands.p
   test/test_instruction_corpus_budget.py
 ```
 
-- [ ] 5.1 TEST: `test_verify_names_unheld_rollback` (a hand `git revert -m 1` commit; the rollback verb's commit; the
+- [x] 5.1 TEST: `test_verify_names_unheld_rollback` (a hand `git revert -m 1` commit; the rollback verb's commit; the
   hand revert with `--source` naming `(tmp_path / MISSING_SOURCE_NAME).as_uri()`);
   `test_verify_history_without_parent_or_lock` (each case exits 0 with no line on an untouched install);
   `test_verify_history_is_isolated`; `test_verify_offline_reads_no_history` (Correctness Properties AC-4.1 to AC-4.3,
   UB-6). The existing `test_verify_offline_no_process_no_socket` unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py — Validates: AC-4.1, AC-4.2, AC-4.3, UB-6
-- [ ] 5.2 TEST (pins): no text test pins the rollback paragraph (design § Residuals); the suites that read both
+- [x] 5.2 TEST (pins): no text test pins the rollback paragraph (design § Residuals); the suites that read both
   `framework-update` texts and the map run unchanged (`FRONTMATTER_LINES`, `SCRIPT_VERBS`, `KNOWN_LIMITS_CLAUDE`,
   `KNOWN_LIMITS_KIRO`, `FOR_LLM_CAP_BYTES`, the map rows, which the check and issue text suites also read). — Files:
   test/test_framework_update_command_texts.py, test/test_wrapper_verb_instructions.py,
   test/test_instruction_corpus_budget.py — Validates: UB-7
-- [ ] 5.3 IMPL: `VerifyCommand.previous_release`; `VerifyCommand.run` runs the offline report, then (without
+- [x] 5.3 IMPL: `VerifyCommand.previous_release`; `VerifyCommand.run` runs the offline report, then (without
   `--offline`) `previous_release` → `check_history`, then the release report (D7). — Files:
   src/payload/scripts/framework_installer/commands.py — Validates: AC-4.1, AC-4.2, AC-4.3, UB-6
-- [ ] 5.4 IMPL: **Rolling back an applied release.** in both texts, before **What this command never does.** (Kiro:
+- [x] 5.4 IMPL: **Rolling back an applied release.** in both texts, before **What this command never does.** (Kiro:
   **What this prompt never does.**), as D8 states it; frontmatter, subcommand list and usage line unchanged. — Files:
   clients/claude/commands/framework-update.md, clients/kiro/prompts/framework-update.md — Validates: AC-3.1, AC-3.2,
   AC-5.1, AC-5.2
-- [ ] 5.5 IMPL: the map's installer bullet names `rollback --merge <commit>`, `--rollback` and the hold, the map under
+- [x] 5.5 IMPL: the map's installer bullet names `rollback --merge <commit>`, `--rollback` and the hold, the map under
   its cap; the USAGE of `src/payload/scripts/framework_install.py` names `rollback --merge COMMIT` and `--rollback`
   on `plan` and `apply`, and its Exit status line names `rollback` under 22. — Files: docs/forLLMConsumption.md,
   src/payload/scripts/framework_install.py — Validates: AC-3.1, AC-3.2
