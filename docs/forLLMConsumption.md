@@ -30,6 +30,14 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
 - `src/payload/` — the project scripts and their tests, laid out like a project root (`scripts/`, `test/`, `src/`).
 - `src/payload/scripts/framework_settings.py` — the settings accessor (schema, `get`/`list`/`set`/`check`/`migrate`)
   over `config/framework.json` and the gitignored `config/framework.local.json`, read by the hooks, wrappers and steward.
+- The framework root (issue #182): `framework-root.json` in a clone's git common directory, holding
+  `{"root": "<absolute path>"}`, names the directory the framework's own files are read from (the dispatcher, agent
+  state, settings, credentials, the memory docs); git state and the harness files stay in the checkout, and with no
+  record the framework root is the checkout itself. Four readers apply one grammar, held to the same answers by
+  `test/test_framework_root_agreement.py`: `hooks.LAUNCHER`, before any library loads, and the git hooks
+  (`templates/githooks/`) exit 1 naming an unusable record; `framework_settings.framework_roots`, the scripts'
+  resolver, raises `FrameworkRootError` naming it; `hooklib.framework_root`, the hook runtime's, reads it as no record.
+  Nothing writes the record yet (#174). Design: `.claude/specs/issue-182-configurable-framework-root/design.md`.
 - `src/payload/scripts/framework_update_check.py` — the daily framework update check (issue #90): at most about once
   a day per clone it lists the framework's release tags with one credential-free `git ls-remote` and records the
   answer in the shared git directory (`git rev-parse --git-common-dir`): `framework-update-stamp`,

@@ -148,7 +148,7 @@ whose counting stand-in for `framework_settings.framework_roots` `main` calls on
 
 Capture, green once after T24: the readers the header names.
 
-- [ ] T24 DOC: § Documentation to update's map, §8 and setup-prompt bullets — the map's `## Layout` line, the map
+- [x] T24 DOC: § Documentation to update's map, §8 and setup-prompt bullets — the map's `## Layout` line, the map
   under its cap (`post-activity.md`); `src/hooks/MIGRATION.md` §8; the `prompts/setup-claude.txt` paragraph that
   opens "`<LAUNCHER>` is a fixed one-line Python program". — Files: `docs/forLLMConsumption.md`,
   `src/hooks/MIGRATION.md`, `prompts/setup-claude.txt` — Depends: wave 2 — Validates: no criterion (the docs); wave
