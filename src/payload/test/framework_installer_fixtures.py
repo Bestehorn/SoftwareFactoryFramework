@@ -650,7 +650,10 @@ class GitFixture:
         self.hooks = hooks
 
     def identity(self) -> List[str]:
-        """Hooks off, a fixed user, no signing of a commit or a tag, no newline conversion, `main`."""
+        """Hooks off, a fixed user, no signing of a commit or a tag, no newline conversion, `main`, and no automatic
+        maintenance: a detached one a commit starts holds `.git/objects/maintenance.lock` while a test snapshots the
+        repository, and removes it before the next snapshot (CI run 52413415178,
+        `test_redirecting_variables_ignored`)."""
         options = (
             f"core.hooksPath={self.hooks.as_posix()}",
             "user.name=test",
@@ -660,6 +663,8 @@ class GitFixture:
             "tag.forceSignAnnotated=false",
             "core.autocrlf=false",
             f"init.defaultBranch={TRUNK}",
+            "maintenance.auto=false",
+            "gc.auto=0",
         )
         return [part for option in options for part in (COMMAND_FLAG, option)]
 

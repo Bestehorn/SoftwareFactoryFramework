@@ -62,3 +62,21 @@
 **Evidence:** evidence/red-rework-2b.txt (2 failed, 197 passed); evidence/green-rework-2.txt (222 passed); a probe of `_skip_parameter` mutants: without the escape branch the escaped-`}` row exits 2, without the nesting count the nested-`${` row exits 2.
 **Supersedes:** none
 **Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`
+
+## DL-008 — 2026-12-29T00:18:25Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The two red CI runs after rework 2 are fixed in this change, outside the gate: the forge suite logs each update step's standard error, and the installer fixtures' git calls run with `maintenance.auto=false` and `gc.auto=0`; the forge filer's exit 1 stays an open ledger row.
+**Driver:** CI 52409690960 (forge: `file` exited 1 on both machines, stderr unlogged, the four later tests waiting on its issue); CI 52413415178 (verify (tests): `test_redirecting_variables_ignored`, the decoy's before-snapshot held `.git/objects/maintenance.lock`).
+**Alternatives considered:** set the lock aside in `whole_snapshot` — rejected, the detached maintenance would still run inside the repository while the test reads it; a re-run without the logging — rejected, a second exit 1 would again leave no cause.
+**Evidence:** evidence/ci-verdict.txt (both runs); git-config documentation, `maintenance.auto` ("Defaults to true") and `maintenance.autoDetach` ("the maintenance process will detach"); no file under test/forge, src/payload or the installer tests refers to src/hooks.
+**Supersedes:** none
+**Artifacts touched:** `test/forge/forge_framework_update.py`, `src/payload/test/framework_installer_fixtures.py`, `docs/findings-ledger.md`
+
+## DL-009 — 2026-12-29T00:34:27Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Verify 03 is the third reject cycle, so the merge waits on the operator (issue comment 8168967398); meanwhile V3-1 to V3-3 get their pin rows and V3-4 is fixed (a substitution, backtick or `${…}` inside `$((…))` is read), while V3-5 and V3-6 become residuals and V3-7 needs nothing.
+**Driver:** evidence/verify/verify-03.md V3-1 to V3-8; the orchestrator's PROOF_GATE cap of 3 reject cycles.
+**Alternatives considered:** treat `case` after `time` and a `case` pattern word (V3-5) here — rejected, it needs a pattern-position model for shapes the verifier graded C; quote-aware `${…}` defaults (V3-6) — rejected, the gate refuses, fails closed.
+**Evidence:** evidence/red-rework-3.txt (4 failed, all `not blocked`, 207 passed); evidence/green-rework-3.txt (232 passed); bash prints `[4]` for `echo "[$(( $(echo 3) + 1 ))]"`.
+**Supersedes:** none
+**Artifacts touched:** `src/hooks/gate_filing.py`, `src/hooks/tests/test_gate_filing.py`, `change.md`

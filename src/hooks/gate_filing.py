@@ -455,26 +455,41 @@ class ShellLexer:
             self._skip_parameter()
         else:
             arithmetic_end = (
-                self._end_of_arithmetic(index=self.index + len(ARITHMETIC_OPEN))
-                if self.text.startswith(ARITHMETIC_OPEN, self.index)
+                self._end_of_arithmetic(index=start + len(ARITHMETIC_OPEN))
+                if self.text.startswith(ARITHMETIC_OPEN, start)
                 else None
             )
-            self.index = arithmetic_end or self._end_of_substitution(index=self.index + 2)
+            self.index = arithmetic_end or self._end_of_substitution(index=start + 2)
         return self.text[start : self.index]
 
     def _end_of_arithmetic(self, *, index: int) -> Optional[int]:
-        """The index after the `))` that closes an arithmetic expansion whose expression starts at `index`; it runs no
-        command, so its `<<` is a shift and its parentheses only nest. None when a `)` closes the `$((`'s inner `(`
-        first: as bash reads it, that is a substitution whose command opens with a subshell."""
+        """The index after the `))` that closes an arithmetic expansion whose expression starts at `index`. The
+        expression runs no command of its own, so its `<<` is a shift and its parentheses only nest; a substitution,
+        backtick or `${...}` inside it is read as it is anywhere else. None when a `)` closes the `$((`'s inner `(`
+        first: as bash reads it, that is a substitution whose command opens with a subshell, and what the scan
+        recorded is dropped for the reading as one."""
+        recorded = len(self.substitutions)
         open_parentheses = 0
         while index < len(self.text) and open_parentheses >= 0:
             if not open_parentheses and self.text.startswith(ARITHMETIC_CLOSE, index):
                 return index + len(ARITHMETIC_CLOSE)
+            if self._expansion_inside_arithmetic(index=index):
+                self.index = index
+                self._skip_expansion()
+                index = self.index
+                continue
             open_parentheses += {OPEN_PAREN: 1, CLOSE_PAREN: -1}.get(self.text[index], 0)
             index += 1
         if open_parentheses < 0:
+            del self.substitutions[recorded:]
             return None
         raise UnsplittableCommandError("an unclosed $((")
+
+    def _expansion_inside_arithmetic(self, *, index: int) -> bool:
+        """Whether a backtick, `$(` or `${` starts at `index`; a nested `$((` only nests, its parentheses counted."""
+        if self.text.startswith(ARITHMETIC_OPEN, index):
+            return False
+        return self.text[index] == BACKTICK or self.text.startswith((DOLLAR + OPEN_PAREN, DOLLAR + OPEN_BRACE), index)
 
     def _skip_parameter(self) -> None:
         """A `${...}` up to its closing `}`: a nested `${` is counted, a double-quoted part read as one, and a

@@ -273,6 +273,11 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         # a nested `${...}` and an escaped `}` close no parameter: the default below is one word, and runs nothing
         "N=${X:-${Y} ; gh issue create -t t -b plain}",
         "N=${X:-\\} ; gh issue create -t t -b plain}",
+        # #188 verify 03: a `case` argument opens no case statement; `$((...))` inside a substitution ends at its `))`;
+        # four parameters in a row leave the parameter reader at depth zero
+        'N=$(grep -c case notes.md); git commit -m "create-issue fix"',
+        'for i in $(seq 1 $((n-1))); do echo "create-issue $i"; done',
+        'cp "${SRC}" "${DST}" && echo "${A}" "${B}" && git commit -m "create-issue fix"',
     ],
     ids=[
         "non-create-wrapper-call",
@@ -298,6 +303,9 @@ def test_a_provenance_complete_body_is_allowed_in_every_spelling(project: Path, 
         "commit-message-from-a-subshell-opening-a-substitution",
         "create-words-after-a-nested-parameter-inside-a-default",
         "create-words-after-an-escaped-brace-inside-a-default",
+        "commit-message-after-a-case-argument-in-a-substitution",
+        "create-words-echoed-after-arithmetic-in-a-substitution",
+        "commit-message-after-four-parameters",
     ],
 )
 def test_a_command_that_creates_nothing_is_allowed_without_a_note(project: Path, command: str) -> None:
@@ -545,6 +553,20 @@ BLOCK_TEMPLATES = (
     ("after-an-arithmetic-shift", "X=$((1<<2)); " + PLAIN_CREATE + " --body-file " + BAD),
     ("arithmetic-shift-in-the-title", GITHUB_WRAPPER + ' create-issue --title "item $((1<<n))" --body-file ' + BAD),
     ("inside-a-subshell-opening-a-substitution", "N=$((" + GH_PLAIN + "); true)"),
+    # #188 verify 03: the pins above in their blocking direction, and a substitution or backtick inside `$((...))` runs
+    ("after-a-case-argument-in-a-substitution", "N=$(grep -c case notes.md); " + GH_PLAIN),
+    ("after-arithmetic-inside-a-substitution", 'X="$(echo $((1<<2)); ' + GH_PLAIN + ')"'),
+    (
+        "four-parameters-in-the-title",
+        GITHUB_WRAPPER + ' create-issue --title "${{A}}${{B}}${{C}}${{D}}" --body-file ' + BAD,
+    ),
+    ("inside-a-substitution-inside-arithmetic", "N=$(( $(" + GH_PLAIN + " | wc -l) + 1 ))"),
+    ("inside-a-backtick-inside-arithmetic", "N=$(( `" + GH_PLAIN + "` + 1 ))"),
+    (
+        "wrapper-inside-a-substitution-inside-arithmetic",
+        "N=$(( $(" + PLAIN_CREATE + " --body-file " + BAD + ") + 1 ))",
+    ),
+    ("inside-a-parameter-inside-arithmetic", "N=$(( ${{X:-$(" + GH_PLAIN + ")}} + 1 ))"),
     # a substitution inside `${...}` runs; `render` formats every template, so its braces are doubled here
     ("inside-a-parameter-default", "N=${{X:-$(" + PLAIN_CREATE + " --body-file " + BAD + ")}}"),
     ("inside-a-double-quoted-parameter-default", 'N="${{X:-$(' + GH_PLAIN + ')}}"'),
