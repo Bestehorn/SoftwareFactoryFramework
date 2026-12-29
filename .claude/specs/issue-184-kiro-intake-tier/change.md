@@ -85,8 +85,8 @@ One wave. T-1 (TEST) writes `test/test_intake_tier_twins.py`; red is captured. T
 by decoding the JSON, replacing each named passage once and re-encoding only that member, so the other members' bytes
 stay as they are; green is captured with the UB-2 modules.
 
-- [ ] T-1 Twin tests (AC-4, covering AC-1 to AC-3) and the encoding test (UB-1)
-- [ ] T-2 Kiro `prompt`: tier section, Mission bullet, evidence exception, template line, checklist, Completion Block,
+- [x] T-1 Twin tests (AC-4, covering AC-1 to AC-3) and the encoding test (UB-1)
+- [x] T-2 Kiro `prompt`: tier section, Mission bullet, evidence exception, template line, checklist, Completion Block,
   principle (AC-1 to AC-3, UB-1, UB-2)
 
 ## Residuals
