@@ -468,3 +468,19 @@ def test_redirecting_variables_ignored(tmp_path: Path) -> None:
     cache = fx.cache_dir_for(common_dir=project.root / fx.GIT_DIR_NAME, source=framework.url)
     assert cache.is_dir(), f"{cache} is not a directory: the source's cache is not in the project's git common dir (D8)"
     assert whole_snapshot(root=decoy.root) == decoy_before, "install changed the decoy repository (AC-3.4)"
+
+
+#: What `git config --get` prints for the two settings with which a fixture's git starts no automatic maintenance.
+NO_AUTOMATIC_MAINTENANCE_VALUES = {"maintenance.auto": "false", "gc.auto": "0"}
+
+
+def test_a_fixture_repository_starts_no_automatic_maintenance(tmp_path: Path) -> None:
+    """Every git command of a fixture repository sees `maintenance.auto` false and `gc.auto` 0, so a fixture's `git
+    commit` starts no detached `git maintenance run --auto` that could still hold `.git/objects/maintenance.lock` when
+    a test snapshots the repository: CI run 52579297226 failed `test_redirecting_variables_ignored` so, its decoy
+    snapshot before the install holding the lock and the one after it not."""
+    decoy = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,), name=DECOY_NAME)
+    seen = {name: decoy.git(args=["config", "--get", name]).strip() for name in NO_AUTOMATIC_MAINTENANCE_VALUES}
+    assert seen == NO_AUTOMATIC_MAINTENANCE_VALUES, (
+        f"a fixture's git sees {seen}, not {NO_AUTOMATIC_MAINTENANCE_VALUES}"
+    )

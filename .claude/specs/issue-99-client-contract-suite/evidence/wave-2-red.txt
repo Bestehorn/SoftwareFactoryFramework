@@ -1,0 +1,440 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_payload_shapes.py test/test_installed_clone.py test/test_forge_suite_layout.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [253 items]
+
+..F.F..F....FFFFFFFFFFFFFFFFFFFFF..F..FFF............................... [ 28%]
+........................................................................ [ 56%]
+........................................................................ [ 85%]
+.....................................                                    [100%]
+================================== FAILURES ===================================
+_ test_compare_names_each_missing_required_key_and_each_mistyped_recorded_key _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:621: in test_compare_names_each_missing_required_key_and_each_mistyped_recorded_key
+    compare = _shapes_member(name=NAME_COMPARE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+____ test_compare_reports_an_unrecorded_kind_once_with_its_observed_shape _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:632: in test_compare_reports_an_unrecorded_kind_once_with_its_observed_shape
+    compare = _shapes_member(name=NAME_COMPARE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+_ test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:647: in test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+    @given(data=st.data())
+                   ^^^
+test\test_payload_shapes.py:654: in test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+    compare = _shapes_member(name=NAME_COMPARE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+E   Failing test case: test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys(
+E       data=data(...),
+E   )
+___ test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:872: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id-with-hook-events] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:872: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_____ test_the_argument_list_starts_every_session_as_a_keeper_leg[resume] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:872: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_the_argument_list_starts_every_session_as_a_keeper_leg[resume-with-hook-events] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:872: in test_the_argument_list_starts_every_session_as_a_keeper_leg
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[no-extra] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:900: in test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region
+    writer = _helper(name=SETTINGS_WRITER, patch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[one-extra-pair] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:900: in test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region
+    writer = _helper(name=SETTINGS_WRITER, patch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+___ test_the_broken_credentials_recipe_empties_every_aws_credential_source ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:944: in test_the_broken_credentials_recipe_empties_every_aws_credential_source
+    writer = _helper(name=SETTINGS_WRITER, patch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_require_refuses_a_session_whose_last_result_it_does_not_accept[is-error-with-exit-0] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1046: in test_require_refuses_a_session_whose_last_result_it_does_not_accept
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_require_refuses_a_session_whose_last_result_it_does_not_accept[no-result-event-with-exit-0] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1046: in test_require_refuses_a_session_whose_last_result_it_does_not_accept
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_require_refuses_a_session_whose_last_result_it_does_not_accept[the-last-of-two-results-is-an-error] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1046: in test_require_refuses_a_session_whose_last_result_it_does_not_accept
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code[success-with-a-non-zero-exit] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1065: in test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code[the-last-of-two-results-succeeds] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1065: in test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code[an-accepted-error-pair] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1065: in test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+______ test_a_verdict_is_logged_as_one_prefixed_json_info_record[proven] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1088: in test_a_verdict_is_logged_as_one_prefixed_json_info_record
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_____ test_a_verdict_is_logged_as_one_prefixed_json_info_record[refuted] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1088: in test_a_verdict_is_logged_as_one_prefixed_json_info_record
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+____ test_a_verdict_that_matches_what_the_plan_relies_on_gives_no_problem _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1118: in test_a_verdict_that_matches_what_the_plan_relies_on_gives_no_problem
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[refuted-where-proven-is-relied-on] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1139: in test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_ test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[proven-where-refuted-is-relied-on] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1139: in test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:800: in _helper
+    _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+test\test_client_contract_layout.py:314: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract helper test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+_______ test_every_shape_fixture_records_only_kinds_keys_and_json_types _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:544: in test_every_shape_fixture_records_only_kinds_keys_and_json_types
+    fixtures = _fixture_files()
+               ^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:409: in _fixture_files
+    assert not missing, f"the shape fixtures {missing} do not exist"
+E   AssertionError: the shape fixtures ['test/client_contract/schemas/stream_events.json', 'test/client_contract/schemas/hook_payloads.json'] do not exist
+E   assert not ['test/client_contract/schemas/stream_events.json', 'test/client_contract/schemas/hook_payloads.json']
+____ test_json_type_names_each_json_value_testing_booleans_before_numbers _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:559: in test_json_type_names_each_json_value_testing_booleans_before_numbers
+    json_type = _shapes_member(name=NAME_JSON_TYPE)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+_ test_shape_of_flattens_only_the_nested_keys_one_level[assistant-message-flattened] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:574: in test_shape_of_flattens_only_the_nested_keys_one_level
+    shape_of = _shapes_member(name=NAME_SHAPE_OF)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+_ test_shape_of_flattens_only_the_nested_keys_one_level[result-usage-flattened-model-usage-kept] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:574: in test_shape_of_flattens_only_the_nested_keys_one_level
+    shape_of = _shapes_member(name=NAME_SHAPE_OF)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+_ test_shape_of_flattens_only_the_nested_keys_one_level[hook-payload-nothing-flattened] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:574: in test_shape_of_flattens_only_the_nested_keys_one_level
+    shape_of = _shapes_member(name=NAME_SHAPE_OF)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+______________ test_kind_of_is_the_type_or_the_type_and_subtype _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:586: in test_kind_of_is_the_type_or_the_type_and_subtype
+    kind_of = _reader_member(name=NAME_KIND_OF)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:371: in _reader_member
+    module = _load_by_path(path=READER_PATH, name=READER_MODULE, description=READER_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the stream reader test/client_contract/stream_reader.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/stream_reader.py').is_file
+___ test_compare_accepts_a_conforming_shape_and_only_logs_an_unrecorded_key ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_payload_shapes.py:602: in test_compare_accepts_a_conforming_shape_and_only_logs_an_unrecorded_key
+    compare = _shapes_member(name=NAME_COMPARE)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:365: in _shapes_member
+    module = _load_by_path(path=SHAPES_PATH, name=SHAPES_MODULE, description=SHAPES_DESCRIPTION)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_payload_shapes.py:333: in _load_by_path
+    _require_file(path=path, description=description)
+test\test_payload_shapes.py:320: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the shape helper test/client_contract/payload_shapes.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/payload_shapes.py').is_file
+=========================== short test summary info ===========================
+FAILED test/test_payload_shapes.py::test_compare_names_each_missing_required_key_and_each_mistyped_recorded_key
+FAILED test/test_payload_shapes.py::test_compare_reports_an_unrecorded_kind_once_with_its_observed_shape
+FAILED test/test_payload_shapes.py::test_compare_problems_are_the_missing_required_and_the_mistyped_recorded_keys
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id]
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[session-id-with-hook-events]
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[resume]
+FAILED test/test_client_contract_layout.py::test_the_argument_list_starts_every_session_as_a_keeper_leg[resume-with-hook-events]
+FAILED test/test_client_contract_layout.py::test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[no-extra]
+FAILED test/test_client_contract_layout.py::test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region[one-extra-pair]
+FAILED test/test_client_contract_layout.py::test_the_broken_credentials_recipe_empties_every_aws_credential_source
+FAILED test/test_client_contract_layout.py::test_require_refuses_a_session_whose_last_result_it_does_not_accept[is-error-with-exit-0]
+FAILED test/test_client_contract_layout.py::test_require_refuses_a_session_whose_last_result_it_does_not_accept[no-result-event-with-exit-0]
+FAILED test/test_client_contract_layout.py::test_require_refuses_a_session_whose_last_result_it_does_not_accept[the-last-of-two-results-is-an-error]
+FAILED test/test_client_contract_layout.py::test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code[success-with-a-non-zero-exit]
+FAILED test/test_client_contract_layout.py::test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code[the-last-of-two-results-succeeds]
+FAILED test/test_client_contract_layout.py::test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code[an-accepted-error-pair]
+FAILED test/test_client_contract_layout.py::test_a_verdict_is_logged_as_one_prefixed_json_info_record[proven]
+FAILED test/test_client_contract_layout.py::test_a_verdict_is_logged_as_one_prefixed_json_info_record[refuted]
+FAILED test/test_client_contract_layout.py::test_a_verdict_that_matches_what_the_plan_relies_on_gives_no_problem
+FAILED test/test_client_contract_layout.py::test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[refuted-where-proven-is-relied-on]
+FAILED test/test_client_contract_layout.py::test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair[proven-where-refuted-is-relied-on]
+FAILED test/test_payload_shapes.py::test_every_shape_fixture_records_only_kinds_keys_and_json_types
+FAILED test/test_payload_shapes.py::test_json_type_names_each_json_value_testing_booleans_before_numbers
+FAILED test/test_payload_shapes.py::test_shape_of_flattens_only_the_nested_keys_one_level[assistant-message-flattened]
+FAILED test/test_payload_shapes.py::test_shape_of_flattens_only_the_nested_keys_one_level[result-usage-flattened-model-usage-kept]
+FAILED test/test_payload_shapes.py::test_shape_of_flattens_only_the_nested_keys_one_level[hook-payload-nothing-flattened]
+FAILED test/test_payload_shapes.py::test_kind_of_is_the_type_or_the_type_and_subtype
+FAILED test/test_payload_shapes.py::test_compare_accepts_a_conforming_shape_and_only_logs_an_unrecorded_key
+================== 28 failed, 225 passed in 62.88s (0:01:02) ==================
+exit=1
+--- T1.4 diff check (cdk, ci.yml, test/forge/pytest.ini vs origin/main):
+--- end

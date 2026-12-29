@@ -1,0 +1,110 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_installed_clone.py test/test_layout.py test/test_forge_suite_layout.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [281 items]
+
+.......................FFFF.......................FFFF.................. [ 25%]
+........................................................................ [ 51%]
+........................................................................ [ 76%]
+.................................................................        [100%]
+================================== FAILURES ===================================
+_______ test_the_conftest_imports_with_no_network_credential_or_process _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:558: in test_the_conftest_imports_with_no_network_credential_or_process
+    loaded = _load_conftest_offline(patch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:332: in _load_conftest_offline
+    conftest = _load_by_path(path=CONFTEST_PATH, name=CONFTEST_MODULE, description=CONFTEST_DESCRIPTION)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:147: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract suite's conftest test/client_contract/conftest.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/conftest.py').is_file
+_______________ test_nothing_keeps_a_contract_test_from_running _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:571: in test_nothing_keeps_a_contract_test_from_running
+    assert not missing, f"the scanned trees lack {missing}; they hold {[_relative(path=path) for path in modules]}"
+E   AssertionError: the scanned trees lack ['test/client_contract/conftest.py', 'test/fleet_support/installed_clone.py']; they hold []
+E   assert not ['test/client_contract/conftest.py', 'test/fleet_support/installed_clone.py']
+_________ test_the_conftest_fixture_gives_each_scenario_its_own_clone _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:588: in test_the_conftest_fixture_gives_each_scenario_its_own_clone
+    loaded = _load_conftest_offline(patch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:332: in _load_conftest_offline
+    conftest = _load_by_path(path=CONFTEST_PATH, name=CONFTEST_MODULE, description=CONFTEST_DESCRIPTION)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:147: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the client-contract suite's conftest test/client_contract/conftest.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/conftest.py').is_file
+_______________ test_the_installed_clone_enters_provision_once ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:601: in test_the_installed_clone_enters_provision_once
+    assert INSTALLED_CLONE_PATH.is_file(), f"{INSTALLED_CLONE_DESCRIPTION} {INSTALLED_CLONE_NAME} does not exist"
+E   AssertionError: the installed-clone fixture test/fleet_support/installed_clone.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/fleet_support/installed_clone.py').is_file
+______ test_install_framework_copies_the_mapped_hook_files_byte_for_byte ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:395: in test_install_framework_copies_the_mapped_hook_files_byte_for_byte
+    _require_file(path=SUBJECT_PATH, description=SUBJECT_DESCRIPTION)
+test\test_installed_clone.py:126: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the installed-clone helper test/fleet_support/installed_clone.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/fleet_support/installed_clone.py').is_file
+___ test_install_framework_registers_the_hooks_and_keeps_the_other_settings ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:414: in test_install_framework_registers_the_hooks_and_keeps_the_other_settings
+    _require_file(path=SUBJECT_PATH, description=SUBJECT_DESCRIPTION)
+test\test_installed_clone.py:126: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the installed-clone helper test/fleet_support/installed_clone.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/fleet_support/installed_clone.py').is_file
+_ test_install_framework_starts_only_git_ls_files_and_the_clone_registration __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:430: in test_install_framework_starts_only_git_ls_files_and_the_clone_registration
+    _require_file(path=SUBJECT_PATH, description=SUBJECT_DESCRIPTION)
+test\test_installed_clone.py:126: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the installed-clone helper test/fleet_support/installed_clone.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/fleet_support/installed_clone.py').is_file
+____ test_installed_clone_reaches_the_provision_exit_when_the_body_raises _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_installed_clone.py:446: in test_installed_clone_reaches_the_provision_exit_when_the_body_raises
+    _require_file(path=SUBJECT_PATH, description=SUBJECT_DESCRIPTION)
+test\test_installed_clone.py:126: in _require_file
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the installed-clone helper test/fleet_support/installed_clone.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/fleet_support/installed_clone.py').is_file
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_conftest_imports_with_no_network_credential_or_process
+FAILED test/test_client_contract_layout.py::test_nothing_keeps_a_contract_test_from_running
+FAILED test/test_client_contract_layout.py::test_the_conftest_fixture_gives_each_scenario_its_own_clone
+FAILED test/test_client_contract_layout.py::test_the_installed_clone_enters_provision_once
+FAILED test/test_installed_clone.py::test_install_framework_copies_the_mapped_hook_files_byte_for_byte
+FAILED test/test_installed_clone.py::test_install_framework_registers_the_hooks_and_keeps_the_other_settings
+FAILED test/test_installed_clone.py::test_install_framework_starts_only_git_ls_files_and_the_clone_registration
+FAILED test/test_installed_clone.py::test_installed_clone_reaches_the_provision_exit_when_the_body_raises
+======================= 8 failed, 273 passed in 39.68s ========================
+exit=1
+--- T1.4 diff check (cdk, ci.yml, test/forge/pytest.ini vs origin/main):
+--- end
+AC-10.1 record check: Toolchain cell names .github/workflows/: True | rule 1 clause present: True | verdict: FAIL

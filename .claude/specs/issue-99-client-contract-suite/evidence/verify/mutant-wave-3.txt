@@ -1,0 +1,191 @@
+=== Wave 3: mutants M3a (identity_problem accepts any assumed-role ARN), M3e (main drops the session check's problem), M3b (permissions contents: write), M3c (fork-skipping if: removed), M3d (suite step continue-on-error: true)
+warning: in the working copy of '.github/workflows/client-contract.yml', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/runner_probe.py', LF will be replaced by CRLF the next time Git touches it
+diff --git a/.github/workflows/client-contract.yml b/.github/workflows/client-contract.yml
+index 222b37d..c549826 100644
+--- a/.github/workflows/client-contract.yml
++++ b/.github/workflows/client-contract.yml
+@@ -5,10 +5,9 @@ on:
+   schedule:
+     - cron: '23 5 * * 1'
+ permissions:
+-  contents: read
++  contents: write
+ jobs:
+   client-contract:
+-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+     runs-on: codebuild-sff-github-actions-runner-dev-${{ github.run_id }}-${{ github.run_attempt }}
+     timeout-minutes: 105
+     concurrency: {group: client-contract, cancel-in-progress: false}
+@@ -28,3 +27,4 @@ jobs:
+           SFF_TEST_TOKEN: ${{ secrets.SFF_TEST_TOKEN }}
+         run: python test/forge/write_credential.py
+       - run: python scripts/run_tests.py --workers 1 test/client_contract
++        continue-on-error: true
+diff --git a/test/client_contract/runner_probe.py b/test/client_contract/runner_probe.py
+index a9829d4..0aaceb6 100644
+--- a/test/client_contract/runner_probe.py
++++ b/test/client_contract/runner_probe.py
+@@ -165,7 +165,7 @@ def identity_problem(*, identity: Any, account_id: str, role: str) -> Optional[s
+     if not isinstance(arn, str):
+         return f"The caller identity holds no `{KEY_ARN}` string, so it is no session of the runner role {role}"
+     prefix = ASSUMED_ROLE_PREFIX.format(account_id=account_id, role=role)
+-    if arn.startswith(prefix) and len(arn) > len(prefix):
++    if ASSUMED_ROLE_MARK in arn:
+         logger.info("The caller identity is a session of the runner role %s in the dev account", role)
+         return None
+     described = _caller_described(arn=arn, account_id=account_id)
+@@ -250,7 +250,7 @@ def main() -> int:
+         problems.append(str(exc))
+     else:
+         found = session_problem(run=run)
+-        problems += [found] if found is not None else []
++        problems += []
+     return _exit_code(problems=problems)
+ 
+ 
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [66 items]
+
+....................F..F.F..........FF...FF.....F.................       [100%]
+================================== FAILURES ===================================
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-another-role] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1522: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    assert isinstance(problem, str) and problem, (
+E   AssertionError: `identity_problem` gave None, not one problem, for a-session-of-another-role: {'UserId': 'LAYOUTROLEID:layout-probe-session', 'Account': '000121429557', 'Arn': 'arn:aws:sts::000121429557:assumed-role/sff-codebuild-runner-role-prod/layout-probe-session'}
+E   assert (False)
+E    +  where False = isinstance(None, str)
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-a-role-named-after-the-dev-role] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1522: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    assert isinstance(problem, str) and problem, (
+E   AssertionError: `identity_problem` gave None, not one problem, for a-session-of-a-role-named-after-the-dev-role: {'UserId': 'LAYOUTROLEID:layout-probe-session', 'Account': '000121429557', 'Arn': 'arn:aws:sts::000121429557:assumed-role/sff-codebuild-runner-role-dev-shadow/layout-probe-session'}
+E   assert (False)
+E    +  where False = isinstance(None, str)
+_ test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-the-dev-role-in-another-account] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1522: in test_the_identity_check_gives_one_problem_for_any_other_caller
+    assert isinstance(problem, str) and problem, (
+E   AssertionError: `identity_problem` gave None, not one problem, for a-session-of-the-dev-role-in-another-account: {'UserId': 'LAYOUTROLEID:layout-probe-session', 'Account': '000121429558', 'Arn': 'arn:aws:sts::000121429558:assumed-role/sff-codebuild-runner-role-dev/layout-probe-session'}
+E   assert (False)
+E    +  where False = isinstance(None, str)
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-session-check-gives-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1795: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` exited 0, not 1
+E     `main` logged no message holding the problem "layout: the probe session's result is an error"
+E   assert not ['`main` exited 0, not 1', '`main` logged no message holding the problem "layout: the probe session\'s result is an error"']
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-1cnq05g9\probe-settings.json
+[32mINFO    [0m runner_probe:runner_probe.py:222 The runner probe found no problem
+_ test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[both-checks-give-a-problem] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1795: in test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+E   AssertionError: the probe's `main`:
+E     `main` logged no message holding the problem "layout: the probe session's result is an error"
+E   assert not ['`main` logged no message holding the problem "layout: the probe session\'s result is an error"']
+------------------------------ Captured log call ------------------------------
+[32mINFO    [0m runner_probe:runner_probe.py:123 The job's environment holds the AWS_CONTAINER_ variables ['AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE', 'AWS_CONTAINER_CREDENTIALS_FULL_URI']
+[32mINFO    [0m runner_probe:runner_probe.py:124 The probe runs as effective user id 0
+[32mINFO    [0m runner_probe:runner_probe.py:130 aws --version: aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout
+[35mDEBUG   [0m settings_writer:settings_writer.py:148 Wrote the session settings file D:\Users\bestem\AppData\Local\Temp\sff-probe-drxati8r\probe-settings.json
+[31m[1mERROR   [0m runner_probe:runner_probe.py:218 Probe problem: layout: the caller identity is not a session of the dev runner role
+[31m[1mERROR   [0m runner_probe:runner_probe.py:220 The runner probe found 1 problems; the suite does not run
+_ test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1899: in test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks
+    assert condition == FORK_SKIP, f"the job's `{layout.KEY_IF}:` is {condition!r}, not {FORK_SKIP!r}"
+E   AssertionError: the job's `if:` is '', not "github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository"
+E   assert '' == 'github.event...ub.repository'
+E     
+E     [0m[91m- github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository[39;49;00m[90m[39;49;00m
+____________ test_the_workflow_may_read_contents_and_nothing_else _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:1908: in test_the_workflow_may_read_contents_and_nothing_else
+    assert permissions == expected, f"`{PERMISSIONS_KEY}:` is {permissions!r}, not exactly {expected!r}"
+E   AssertionError: `permissions:` is {'contents': 'write'}, not exactly {'contents': 'read'}
+E   assert {'contents': 'write'} == {'contents': 'read'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mcontents[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mwrite[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mcontents[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mread[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+__________ test_the_job_ends_with_the_suite_and_lets_no_failure_pass __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2028: in test_the_job_ends_with_the_suite_and_lets_no_failure_pass
+    assert not muted, f"`{layout.KEY_CONTINUE_ON_ERROR}:` lets a failure pass in {muted}"
+E   AssertionError: `continue-on-error:` lets a failure pass in ["{'run': 'python scripts/run_tests.py --workers 1 test/client_contract', 'continue-on-error': 'true'}"]
+E   assert not ["{'run': 'python scripts/run_tests.py --workers 1 test/client_contract', 'continue-on-error': 'true'}"]
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-another-role]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-a-role-named-after-the-dev-role]
+FAILED test/test_client_contract_layout.py::test_the_identity_check_gives_one_problem_for_any_other_caller[a-session-of-the-dev-role-in-another-account]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[the-session-check-gives-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does[both-checks-give-a-problem]
+FAILED test/test_client_contract_layout.py::test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks
+FAILED test/test_client_contract_layout.py::test_the_workflow_may_read_contents_and_nothing_else
+FAILED test/test_client_contract_layout.py::test_the_job_ends_with_the_suite_and_lets_no_failure_pass
+======================== 8 failed, 58 passed in 15.69s ========================
+exit=1
+--- restored; git diff of the two files after restore:
+--- end restore check
+
+=== Wave 3, run B (step 5 follow-up): mutant M3f (main swallows a missing or failing aws, an identity that is no JSON, and a probe session that cannot start or outlives its bound: each except branch passes instead of recording the problem). Expected if AC-8.6's failure paths were tested: a failure.
+diff --git a/test/client_contract/runner_probe.py b/test/client_contract/runner_probe.py
+index a9829d4..bfc73d7 100644
+--- a/test/client_contract/runner_probe.py
++++ b/test/client_contract/runner_probe.py
+@@ -231,12 +231,12 @@ def main() -> int:
+     problems: list[str] = []
+     try:
+         _log_aws_version()
+-    except session_builder.ContractSuiteError as exc:
+-        problems.append(str(exc))
++    except session_builder.ContractSuiteError:
++        pass
+     try:
+         identity = _caller_identity()
+-    except session_builder.ContractSuiteError as exc:
+-        problems.append(str(exc))
++    except session_builder.ContractSuiteError:
++        pass
+     else:
+         found = identity_problem(
+             identity=identity,
+@@ -246,8 +246,8 @@ def main() -> int:
+         problems += [found] if found is not None else []
+     try:
+         run = _probe_run()
+-    except session_builder.ContractSessionError as exc:
+-        problems.append(str(exc))
++    except session_builder.ContractSessionError:
++        pass
+     else:
+         found = session_problem(run=run)
+         problems += [found] if found is not None else []
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [66 items]
+
+..................................................................       [100%]
+============================= 66 passed in 15.43s =============================
+exit=0
+--- restored; git diff of the file after restore:
+--- end restore check
