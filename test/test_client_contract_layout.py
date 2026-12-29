@@ -1,6 +1,7 @@
-"""The client-contract suite's offline guards and helpers, read and loaded from the repository (issue #99, design.md
-"Collection", "The installed clone", "Sessions", "Verdict lines", "Scenario: `contract_broken_credentials.py`", Testing
-Strategy, Correctness Properties; AC-1.3, AC-2.1, AC-3.1, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-7.4, UB-1, UB-3).
+"""The client-contract suite's offline guards, helpers, probe and workflow, read and loaded from the repository (issue
+#99, design.md "Collection", "The installed clone", "Sessions", "Verdict lines", "Scenario:
+`contract_broken_credentials.py`", "The probe", "The workflow", Testing Strategy, Correctness Properties; AC-1.3,
+AC-2.1, AC-3.1, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-7.4, AC-8.1 to AC-8.8, UB-1, UB-3).
 
 ``test/client_contract/`` is a live tree with its own ``pytest.ini``: the default collection collects none of its
 scenarios but imports its ``conftest.py``. These tests run in the default collection with no network, no credential
@@ -36,14 +37,27 @@ and no ``claude``:
 - AC-4.1, AC-4.2: ``verdict_log.log_verdict`` emits one INFO record, ``CONTRACT-VERDICT `` and a sorted-key JSON object
   of the five fields; ``verdict_log.expectation_problem`` gives a problem naming the pair exactly when a verdict
   differs from what ``relied_on`` holds for it.
+- AC-8.1 to AC-8.5, AC-8.7, AC-8.8: ``.github/workflows/client-contract.yml``, read through L's ``WorkflowReader``
+  after asserting that it exists, with ``cdk.settings`` imported by name: the name the webhook's ``WORKFLOW_NAME``
+  filter matches and no ``run-name``; the suite's pull-request ``paths`` and one weekly ``cron``, nothing else; one job
+  on ``label_prefix(env="dev")`` plus the run's id and attempt, under ``BUILD_TIMEOUT_MINUTES``, skipping a fork's
+  pull request; ``contents: read`` only, no cache, no AWS credential step, ``secrets`` only as the test token in the
+  credential step's ``env``, no change of user; the documented installer with no version, then ``claude --version``
+  before the probe and the suite; the suite the last step, and nothing continuing on error.
+- AC-8.6: the probe step before the suite step; and ``runner_probe.py``, loaded by path after the four helpers with
+  every process start refused while it imports: ``PROBE_PLAN`` one turn of a fresh session; ``identity_problem`` gives
+  none only for a session of ``role_name(env="dev")`` in the dev account; ``session_problem`` gives one for an error or
+  a missing ``result``, none for a last ``result`` that is no error; and ``main``, with its ``aws`` runs
+  (``subprocess.run``), ``session_builder.start``, its two checks and ``os.geteuid`` replaced and every other process
+  start refused, runs both checks and exits 1 when one gives a problem, logging each, and 0 when neither does.
 
 Every subject, and L (``test/test_forge_suite_layout.py``, whose AST helpers these tests reuse), is loaded by path
 inside a test body (``_load_by_path``) after asserting that its file exists, so a missing subject fails its test on an
 assertion, never on an import or a collection error. The helpers ``stream_reader.py``, ``session_builder.py``,
 ``settings_writer.py`` and ``verdict_log.py`` load in that order (``_helper``), each under its own module name, the
 name the scenarios import it by, with the repository root first on ``sys.path`` for the test so that
-``settings_writer.py`` imports ``cdk.accounts``. Every helper test runs inside ``offline_guard()`` (fixture
-``offline``).
+``settings_writer.py`` imports ``cdk.accounts``. ``runner_probe.py`` loads after them under ``runner_probe``. Every
+helper, probe and workflow test runs inside ``offline_guard()`` (fixture ``offline``).
 
 Run: ``python scripts/run_tests.py test/test_client_contract_layout.py``.
 """
@@ -59,10 +73,12 @@ import json
 import logging
 import os
 import pathlib
+import re
 import socket
 import subprocess
 import sys
-from dataclasses import dataclass
+import uuid
+from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from types import ModuleType
 from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
@@ -296,6 +312,143 @@ RELIED_ON_SECOND = ("§6.5", "cold-not-above-held")
 RELIED_ON_SAMPLE = {RELIED_ON_FIRST: PROVEN, RELIED_ON_SECOND: REFUTED}
 JUDGED_OBSERVED = {"count": 1}
 
+# `cdk.settings`, imported by absolute name with the repository root first on `sys.path` (design "Collection"), for the
+# runner label, the build timeout, the webhook's filter group and the runner role's name.
+CDK_SETTINGS_MODULE = "cdk.settings"
+CDK_SETTINGS_PATH = ROOT / "cdk" / "settings.py"
+DEV_ENV = "dev"
+#: Another entry's name, whose role is a role the dev runner's identity check refuses.
+OTHER_ENV = "prod"
+
+# AC-8.6: the probe (design "The probe"), loaded by path after the four helpers under the name a scenario would import
+# it by, and the process starts refused while it is imported and while its `main` runs with its effects replaced.
+PROBE_PATH = SUITE_DIRECTORY / "runner_probe.py"
+PROBE_NAME = "test/client_contract/runner_probe.py"
+PROBE_MODULE = "runner_probe"
+PROBE_DESCRIPTION = "the runner probe"
+CONFTEST_IMPORT = f"{CONFTEST_NAME} was imported"
+PROBE_IMPORT = f"{PROBE_NAME} was imported"
+PROBE_RUN = f"{PROBE_NAME} `main` ran with its `aws` runs and its session start replaced"
+PROBE_PLAN_SYMBOL = "PROBE_PLAN"
+IDENTITY_CHECK = "identity_problem"
+SESSION_CHECK = "session_problem"
+PROBE_ENTRY = "main"
+#: AC-8.6: the probe session's turn limit.
+PROBE_MAX_TURNS = 1
+#: The session start the probe calls through ``session_builder``, the ``subprocess`` function its ``aws`` runs go
+#: through (``subprocess.check_output`` and ``getoutput`` call it too), and the ``os`` function it logs the user by.
+START_FUNCTION = "start"
+SUBPROCESS_RUN = "run"
+GETEUID = "geteuid"
+#: The build's user, root (DL-003), as the replaced ``os.geteuid`` gives it.
+ROOT_UID = 0
+#: ``session_builder.start``'s parameters the probe's session is judged by (design "Sessions").
+PLAN_PARAMETER = "plan"
+SESSION_ID_PARAMETER = "session_id"
+SETTINGS_FILE_PARAMETER = "settings_file"
+#: The two checks' parameters (design "The probe").
+IDENTITY_PARAMETER = "identity"
+ACCOUNT_ID_PARAMETER = "account_id"
+ROLE_PARAMETER = "role"
+RUN_PARAMETER = "run"
+#: ``subprocess.run``'s parameter that names the command, and those that ask for text rather than bytes.
+ARGS_PARAMETER = "args"
+TEXT_PARAMETERS = ("text", "universal_newlines", "encoding", "errors")
+#: The two ``aws`` commands the probe runs, in its order, and what the replaced runs print for them.
+AWS_PROGRAM = "aws"
+AWS_VERSION_ARGV = (AWS_PROGRAM, "--version")
+CALLER_IDENTITY_ARGV = (AWS_PROGRAM, "sts", "get-caller-identity", "--output", "json")
+PROBE_AWS_RUNS = [list(AWS_VERSION_ARGV), list(CALLER_IDENTITY_ARGV)]
+AWS_VERSION_TEXT = "aws-cli/2.0.0 Python/3.10.0 Linux/layout exe/x86_64.layout\n"
+EXIT_SUCCESS = 0
+EXIT_FAILURE = 1
+#: The problems the replaced checks give.
+IDENTITY_PROBLEM = "layout: the caller identity is not a session of the dev runner role"
+SESSION_PROBLEM = "layout: the probe session's result is an error"
+#: The settings file's hook block, which the probe's settings file does not hold (no capture hook).
+HOOKS_KEY = "hooks"
+#: The dev entry's account id field in ``config/aws_accounts.json``, read here with ``json``.
+ACCOUNT_ID_FIELD = "account_id"
+
+# AC-8.6: a caller identity as `aws sts get-caller-identity --output json` prints it, and the ARNs the check is given.
+ARN_KEY = "Arn"
+IDENTITY_ACCOUNT_KEY = "Account"  # pragma: allowlist secret
+USER_ID_KEY = "UserId"
+ROLE_SESSION_NAME = "layout-probe-session"
+USER_ID_TEMPLATE = "LAYOUTROLEID:{session}"
+ASSUMED_ROLE_ARN = "arn:aws:sts::{account_id}:assumed-role/{role}/{session}"
+ROLE_ARN = "arn:aws:iam::{account_id}:role/{role}"
+USER_ARN = "arn:aws:iam::{account_id}:user/{user}"
+#: Appended to the dev role's name: a role whose name starts with the dev role's, which a prefix match would accept.
+ROLE_SUFFIX = "-shadow"
+#: The identities the check refuses (design Correctness Properties AC-8.6), by case.
+REFUSED_ANOTHER_ROLE = "a-session-of-another-role"
+REFUSED_LONGER_ROLE = "a-session-of-a-role-named-after-the-dev-role"
+REFUSED_ANOTHER_ACCOUNT = "a-session-of-the-dev-role-in-another-account"
+REFUSED_USER = "an-iam-user"
+REFUSED_ROLE_ITSELF = "the-role-not-a-session-of-it"
+REFUSED_NO_ARN = "no-arn"
+REFUSED_IDENTITIES = (
+    REFUSED_ANOTHER_ROLE,
+    REFUSED_LONGER_ROLE,
+    REFUSED_ANOTHER_ACCOUNT,
+    REFUSED_USER,
+    REFUSED_ROLE_ITSELF,
+    REFUSED_NO_ARN,
+)
+
+# AC-8.1 to AC-8.7: the workflow (design "The workflow"), read through L's `WorkflowReader`; L's key constants reused.
+WORKFLOW_PATH = ROOT / ".github" / "workflows" / "client-contract.yml"
+WORKFLOW_FILE_NAME = ".github/workflows/client-contract.yml"
+WORKFLOW_DESCRIPTION = "the client-contract workflow"
+#: AC-8.1: the workflow's name, which the webhook's `WORKFLOW_NAME` filter matches; design: the one job's id.
+CLIENT_CONTRACT_WORKFLOW = "client-contract"
+CLIENT_CONTRACT_JOB = "client-contract"
+WORKFLOW_NAME_FILTER = "WORKFLOW_NAME"
+NAME_KEY = "name"
+RUN_NAME_KEY = "run-name"
+PATHS_KEY = "paths"
+SCHEDULE_KEY = "schedule"
+CRON_KEY = "cron"
+RUNS_ON_KEY = "runs-on"
+TIMEOUT_KEY = "timeout-minutes"
+PERMISSIONS_KEY = "permissions"
+CONTENTS_SCOPE = "contents"
+READ_ACCESS = "read"
+CACHE_KEY = "cache"
+CONTAINER_KEY = "container"
+#: AC-8.2: the paths a pull request must touch.
+SUITE_PATHS = ("test/client_contract/**", "test/fleet_support/**", WORKFLOW_FILE_NAME)
+#: AC-8.2: a weekly cron, its five fields single-spaced: one minute, one hour, every day of the month, every month, one
+#: day of the week.
+WEEKLY_CRON = re.compile(
+    pattern=r"(?:[0-9]|[1-5][0-9]) (?:[0-9]|1[0-9]|2[0-3]) \* \* (?:[0-6]|sun|mon|tue|wed|thu|fri|sat)",
+    flags=re.IGNORECASE,
+)
+#: AC-8.3: what follows `label_prefix(env="dev")` in `runs-on`, and the `if:` that skips a fork's pull request.
+RUNNER_LABEL_SUFFIX = "-${{ github.run_id }}-${{ github.run_attempt }}"
+FORK_SKIP = "github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository"
+#: AC-8.4: what no step may use or run, and the one place the word `secrets` may occur.
+CACHE_ACTION = "actions/cache"
+AWS_CREDENTIALS_ACTION = "configure-aws-credentials"
+AWS_CONFIGURE = re.compile(pattern=r"\baws\s+configure\b")
+SECRETS_WORD = re.compile(pattern=r"\bsecrets\b")  # pragma: allowlist secret
+SECRET_PROPERTY = re.compile(pattern=r"\bsecrets\.SFF_TEST_TOKEN\b")  # pragma: allowlist secret
+#: AC-8.4: what would run a step as another user than the one the credential file is written by.
+USER_CHANGES = (
+    ("sudo", re.compile(pattern=r"\bsudo\b")),
+    ("su ", re.compile(pattern=r"\bsu\s")),
+    ("runuser", re.compile(pattern=r"\brunuser\b")),
+    ("setpriv", re.compile(pattern=r"\bsetpriv\b")),
+)
+#: AC-8.5: the documented installer (code.claude.com/docs/en/setup); ``arguments`` is what follows ``bash`` on its line.
+INSTALLER = re.compile(pattern=r"\bcurl\b[^\n|]*\shttps://claude\.ai/install\.sh\s*\|\s*bash\b(?P<arguments>[^\n&;|]*)")
+INSTALLER_ARGUMENTS = "arguments"
+VERSION_COMMAND = "claude --version"
+#: AC-8.6, AC-8.7: the probe step's and the suite step's commands.
+PROBE_COMMAND = f"python {PROBE_NAME}"
+SUITE_COMMAND = "python scripts/run_tests.py --workers 1 test/client_contract"
+
 
 def _is_loaded_from(*, module: ModuleType, path: Path) -> bool:
     """``module``'s ``__file__`` resolves to ``path``."""
@@ -445,24 +598,26 @@ def offline() -> Iterator[None]:
         yield
 
 
-def _refusing_any_start(*, starter: str) -> Callable[..., None]:
-    """A process start that fails the test, naming ``starter`` and the command it was given."""
+def _refusing_any_start(*, starter: str, during: str) -> Callable[..., None]:
+    """A process start that fails the test, naming ``starter``, what was running (``during``) and the command it was
+    given."""
 
     def refuse(*positional: Any, **keywords: Any) -> None:
         command = [value for value in positional if isinstance(value, (str, bytes, os.PathLike, list, tuple))]
-        pytest.fail(reason=f"`{starter}` started a process while {CONFTEST_NAME} was imported: {command!r}")
+        pytest.fail(reason=f"`{starter}` started a process while {during}: {command!r}")
 
     return refuse
 
 
 @contextlib.contextmanager
-def _no_process_start() -> Iterator[None]:
-    """AC-1.3: inside, ``subprocess.Popen.__init__`` and every ``os`` process start fail the test before any process
-    exists."""
+def _no_process_start(*, during: str = CONFTEST_IMPORT) -> Iterator[None]:
+    """AC-1.3, AC-8.6: inside, ``subprocess.Popen.__init__`` and every ``os`` process start fail the test before any
+    process exists, the refusal naming what was running (``during``)."""
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(target=subprocess.Popen, name=POPEN_INIT, value=_refusing_any_start(starter=POPEN_STARTER))
+        popen = _refusing_any_start(starter=POPEN_STARTER, during=during)
+        patch.setattr(target=subprocess.Popen, name=POPEN_INIT, value=popen)
         for name in _os_process_starts():
-            patch.setattr(target=os, name=name, value=_refusing_any_start(starter=f"os.{name}"))
+            patch.setattr(target=os, name=name, value=_refusing_any_start(starter=f"os.{name}", during=during))
         yield
 
 
@@ -876,16 +1031,21 @@ def test_the_argument_list_starts_every_session_as_a_keeper_leg(
     assert not problems, f"`arguments` returned {argv!r}:\n" + "\n".join(problems)
 
 
-def _dev_region() -> str:
-    """``accounts.dev.region`` of ``config/aws_accounts.json``, read here with ``json``, never through ``cdk``."""
+def _dev_field(*, key: str) -> str:
+    """``accounts.dev.<key>`` of ``config/aws_accounts.json``, read here with ``json``, never through ``cdk``."""
     document = json.loads(s=ACCOUNTS_PATH.read_text(encoding=SOURCE_ENCODING))
     accounts = document.get(ACCOUNTS_KEY) if isinstance(document, dict) else None
     entry = accounts.get(DEV_ENTRY) if isinstance(accounts, dict) else None
-    region = entry.get(REGION_KEY) if isinstance(entry, dict) else None
-    assert isinstance(region, str) and region, (
-        f"{ACCOUNTS_NAME} holds no `{ACCOUNTS_KEY}.{DEV_ENTRY}.{REGION_KEY}` string: {document!r}"
+    value = entry.get(key) if isinstance(entry, dict) else None
+    assert isinstance(value, str) and value, (
+        f"{ACCOUNTS_NAME} holds no `{ACCOUNTS_KEY}.{DEV_ENTRY}.{key}` string: {document!r}"
     )
-    return region
+    return value
+
+
+def _dev_region() -> str:
+    """``accounts.dev.region`` of ``config/aws_accounts.json``, read here with ``json``, never through ``cdk``."""
+    return _dev_field(key=REGION_KEY)
 
 
 @pytest.mark.parametrize(
@@ -1145,3 +1305,625 @@ def test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_n
     )
     unnamed = [part for part in pair if part not in problem]
     assert not unnamed, f"the problem does not name {unnamed}: {problem!r}"
+
+
+def _cdk_settings(*, patch: pytest.MonkeyPatch) -> ModuleType:
+    """``cdk.settings``, imported by absolute name with the repository root first on ``sys.path`` (through ``patch``,
+    undone after the test; design "Collection"), and asserted to be this checkout's ``cdk/settings.py``."""
+    patch.syspath_prepend(path=str(ROOT))
+    settings = importlib.import_module(name=CDK_SETTINGS_MODULE)
+    assert _is_loaded_from(module=settings, path=CDK_SETTINGS_PATH), (
+        f"`{CDK_SETTINGS_MODULE}` was imported from {getattr(settings, '__file__', None)}, not {CDK_SETTINGS_PATH}"
+    )
+    return settings
+
+
+def _symbol(*, module: ModuleType, name: str, description: str) -> Any:
+    """``module``'s ``name``, asserted to exist, so a missing symbol fails the test on an assertion."""
+    assert hasattr(module, name), f"{description} defines no `{name}`"
+    return getattr(module, name)
+
+
+def _probe(*, patch: pytest.MonkeyPatch) -> ModuleType:
+    """The probe, ``test/client_contract/runner_probe.py``, loaded by path under ``runner_probe`` (``_load_by_path``)
+    after the four helpers (``_helper``), so its by-name imports of ``session_builder`` and ``settings_writer`` resolve
+    to them; every process start is refused while it is imported (``_no_process_start``), since importing the script
+    runs no check. A missing probe fails the test on ``_load_by_path``'s assertion."""
+    _helper(name=HELPERS[-1], patch=patch)
+    with _no_process_start(during=PROBE_IMPORT):
+        return _load_by_path(path=PROBE_PATH, name=PROBE_MODULE, description=PROBE_DESCRIPTION)
+
+
+def test_the_probe_plan_is_one_turn_of_a_fresh_session(monkeypatch: pytest.MonkeyPatch, offline: None) -> None:
+    """AC-8.6: ``PROBE_PLAN`` is a ``SessionPlan`` whose argument list holds ``--max-turns 1`` and a fresh
+    ``--session-id S`` (design "The probe"), and is a keeper leg's (``_argument_problems``)."""
+    probe = _probe(patch=monkeypatch)
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    plan = _symbol(module=probe, name=PROBE_PLAN_SYMBOL, description=PROBE_DESCRIPTION)
+    assert isinstance(plan, builder.SessionPlan), f"`{PROBE_PLAN_SYMBOL}` is {plan!r}, not a `SessionPlan`"
+    argv = builder.arguments(plan=plan, session_id=SESSION_ID, settings_file=SETTINGS_FILE)
+    problems = _argument_problems(argv=argv, plan=plan, session_id=SESSION_ID, settings_file=SETTINGS_FILE)
+    problems += _flag_value_problems(argv=argv, flag=MAX_TURNS_FLAG, value=str(PROBE_MAX_TURNS))
+    problems += _flag_value_problems(argv=argv, flag=SESSION_ID_FLAG, value=SESSION_ID)
+    assert not problems, f"`{PROBE_PLAN_SYMBOL}`'s argument list is {argv!r}:\n" + "\n".join(problems)
+
+
+def _identity(*, account_id: str, arn: Optional[str]) -> dict[str, str]:
+    """A caller identity in the account ``account_id`` as ``aws sts get-caller-identity --output json`` prints it,
+    with the ``Arn`` ``arn``, or none when ``arn`` is ``None``."""
+    identity = {USER_ID_KEY: USER_ID_TEMPLATE.format(session=ROLE_SESSION_NAME), IDENTITY_ACCOUNT_KEY: account_id}
+    if arn is not None:
+        identity[ARN_KEY] = arn
+    return identity
+
+
+def _session_arn(*, account_id: str, role: str) -> str:
+    """The ARN of a session of ``role`` in ``account_id``, ``arn:aws:sts::<account_id>:assumed-role/<role>/<name>``."""
+    return ASSUMED_ROLE_ARN.format(account_id=account_id, role=role, session=ROLE_SESSION_NAME)
+
+
+def _other_account(*, account_id: str) -> str:
+    """An account id as long as ``account_id`` that differs from it."""
+    width = len(account_id)
+    return str((int(account_id) + 1) % 10**width).zfill(width)
+
+
+def _refused_identities(*, account_id: str, role: str, other_role: str) -> dict[str, dict[str, str]]:
+    """Each ``REFUSED_IDENTITIES`` case: a session of ``other_role``, or of a role whose name starts with ``role``'s,
+    in ``account_id``; a session of ``role`` in another account; an IAM user and the role ``role`` itself, not a
+    session of it; and an identity with no ``Arn``."""
+    other_account = _other_account(account_id=account_id)
+    return {
+        REFUSED_ANOTHER_ROLE: _identity(
+            account_id=account_id, arn=_session_arn(account_id=account_id, role=other_role)
+        ),
+        REFUSED_LONGER_ROLE: _identity(
+            account_id=account_id, arn=_session_arn(account_id=account_id, role=role + ROLE_SUFFIX)
+        ),
+        REFUSED_ANOTHER_ACCOUNT: _identity(
+            account_id=other_account, arn=_session_arn(account_id=other_account, role=role)
+        ),
+        REFUSED_USER: _identity(account_id=account_id, arn=USER_ARN.format(account_id=account_id, user=role)),
+        REFUSED_ROLE_ITSELF: _identity(account_id=account_id, arn=ROLE_ARN.format(account_id=account_id, role=role)),
+        REFUSED_NO_ARN: _identity(account_id=account_id, arn=None),
+    }
+
+
+def test_the_identity_check_accepts_a_session_of_the_dev_runner_role(
+    monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-8.6: ``identity_problem`` gives none for an identity whose ``Arn`` is
+    ``arn:aws:sts::<dev account>:assumed-role/<role_name(env="dev")>/<session>``, the dev account read here from
+    ``config/aws_accounts.json`` and the role from ``cdk.settings``."""
+    probe = _probe(patch=monkeypatch)
+    check = _symbol(module=probe, name=IDENTITY_CHECK, description=PROBE_DESCRIPTION)
+    settings = _cdk_settings(patch=monkeypatch)
+    account_id = _dev_field(key=ACCOUNT_ID_FIELD)
+    role = settings.role_name(env=DEV_ENV)
+    identity = _identity(account_id=account_id, arn=_session_arn(account_id=account_id, role=role))
+    problem = check(identity=identity, account_id=account_id, role=role)
+    assert not problem, f"`{IDENTITY_CHECK}` gave {problem!r} for a session of the dev runner role: {identity!r}"
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=REFUSED_IDENTITIES)
+def test_the_identity_check_gives_one_problem_for_any_other_caller(
+    case: str, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-8.6: ``identity_problem``, given the dev account and ``role_name(env="dev")``, gives one problem for a
+    session of another role or in another account, a ``:user/`` ARN, the role's own ARN and an identity with no
+    ``Arn``."""
+    probe = _probe(patch=monkeypatch)
+    check = _symbol(module=probe, name=IDENTITY_CHECK, description=PROBE_DESCRIPTION)
+    settings = _cdk_settings(patch=monkeypatch)
+    account_id = _dev_field(key=ACCOUNT_ID_FIELD)
+    role = settings.role_name(env=DEV_ENV)
+    refused = _refused_identities(account_id=account_id, role=role, other_role=settings.role_name(env=OTHER_ENV))
+    identity = refused[case]
+    problem = check(identity=identity, account_id=account_id, role=role)
+    assert isinstance(problem, str) and problem, (
+        f"`{IDENTITY_CHECK}` gave {problem!r}, not one problem, for {case}: {identity!r}"
+    )
+
+
+def _session_problem_of(*, check: Callable[..., Any], builder: ModuleType, run: Any) -> Any:
+    """What ``session_problem`` gives for ``run``; a ``ContractSuiteError`` it raises instead fails the test."""
+    try:
+        return check(run=run)
+    except builder.ContractSuiteError as error:
+        pytest.fail(reason=f"`{SESSION_CHECK}` raised instead of giving a problem: {error!r}")
+
+
+#: Probe sessions ``session_problem`` gives one problem for: an error result whatever the exit code, no result, and an
+#: error result after one that succeeded.
+REFUSED_PROBE_RUNS = [
+    pytest.param([_init_event(), _result(is_error=True, subtype=DURING_EXECUTION)], ERROR_EXIT, id="is-error"),
+    pytest.param([_init_event(), _result(is_error=True, subtype=SUCCESS)], 0, id="is-error-with-exit-0"),
+    pytest.param([_init_event(), _assistant_event()], 0, id="no-result-event"),
+    pytest.param(
+        [_init_event(), _result(is_error=False, subtype=SUCCESS), _result(is_error=True, subtype=DURING_EXECUTION)],
+        0,
+        id="the-last-of-two-results-is-an-error",
+    ),
+]
+#: Probe sessions ``session_problem`` gives none for: a last result with ``is_error`` false, whatever the exit code.
+ACCEPTED_PROBE_RUNS = [
+    pytest.param([_init_event(), _result(is_error=False, subtype=SUCCESS)], 0, id="success"),
+    pytest.param(
+        [_init_event(), _result(is_error=True, subtype=DURING_EXECUTION), _result(is_error=False, subtype=SUCCESS)],
+        ERROR_EXIT,
+        id="the-last-of-two-results-is-no-error",
+    ),
+]
+
+
+@pytest.mark.parametrize(argnames=("events", "exit_code"), argvalues=REFUSED_PROBE_RUNS)
+def test_the_session_check_gives_one_problem_for_an_error_or_a_missing_result(
+    events: list[dict[str, Any]], exit_code: int, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-8.6: ``session_problem`` gives one problem for a ``SessionRun`` whose last ``result`` has ``is_error`` true,
+    whatever its exit code, and for one whose stream holds no ``result`` event (``SessionRun.result`` raises)."""
+    probe = _probe(patch=monkeypatch)
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    check = _symbol(module=probe, name=SESSION_CHECK, description=PROBE_DESCRIPTION)
+    run = _run(builder=builder, events=events, exit_code=exit_code)
+    problem = _session_problem_of(check=check, builder=builder, run=run)
+    assert isinstance(problem, str) and problem, f"`{SESSION_CHECK}` gave {problem!r}, not one problem, for {run!r}"
+
+
+@pytest.mark.parametrize(argnames=("events", "exit_code"), argvalues=ACCEPTED_PROBE_RUNS)
+def test_the_session_check_gives_none_for_a_last_result_that_is_no_error(
+    events: list[dict[str, Any]], exit_code: int, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-8.6: ``session_problem`` gives none for a ``SessionRun`` whose last ``result`` has ``is_error`` false, though
+    the run exited non-zero or an earlier ``result`` was an error."""
+    probe = _probe(patch=monkeypatch)
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    check = _symbol(module=probe, name=SESSION_CHECK, description=PROBE_DESCRIPTION)
+    run = _run(builder=builder, events=events, exit_code=exit_code)
+    problem = _session_problem_of(check=check, builder=builder, run=run)
+    assert not problem, f"`{SESSION_CHECK}` gave {problem!r} for a run whose last result is no error: {run!r}"
+
+
+@dataclass(frozen=True)
+class RecordedSession:
+    """The replaced ``session_builder.start``'s answer: ``wait()`` gives the run it was made with."""
+
+    run: Any
+
+    def wait(self) -> Any:
+        return self.run
+
+
+def _settings_document(*, path: Any) -> Any:
+    """The JSON document of the file ``path`` names, read when the probe starts its session; ``None`` when ``path``
+    names no file."""
+    if not isinstance(path, (str, os.PathLike)) or not Path(path).is_file():
+        return None
+    return json.loads(s=Path(path).read_text(encoding=SOURCE_ENCODING))
+
+
+@dataclass
+class ProbeRecorder:
+    """The probe's effects, replaced (AC-8.6): ``run`` answers the two ``aws`` commands of design "The probe" and
+    fails the test on any other command; ``start`` records its parameters and the settings file it was given, and
+    hands back a session whose ``wait()`` gives a ``SessionRun`` that succeeded; each check records its parameters and
+    gives its answer."""
+
+    builder: ModuleType
+    identity_text: str
+    identity_answer: Optional[str]
+    session_answer: Optional[str]
+    aws_runs: list[list[str]] = field(default_factory=list)
+    starts: list[dict[str, Any]] = field(default_factory=list)
+    settings_documents: list[Any] = field(default_factory=list)
+    handed_runs: list[Any] = field(default_factory=list)
+    identity_calls: list[dict[str, Any]] = field(default_factory=list)
+    session_calls: list[dict[str, Any]] = field(default_factory=list)
+
+    def run(self, *positional: Any, **keywords: Any) -> subprocess.CompletedProcess[Any]:
+        """``subprocess.run`` for the probe's ``aws`` commands: exit 0 and the output ``aws`` prints, as text when
+        text is asked for, otherwise as bytes."""
+        command = keywords.get(ARGS_PARAMETER, positional[0] if positional else None)
+        if not isinstance(command, (list, tuple)):
+            pytest.fail(reason=f"the probe ran {command!r}, not an argument list starting `{AWS_PROGRAM}`")
+        argv = [str(part) for part in command]
+        self.aws_runs.append(argv)
+        answers = {AWS_VERSION_ARGV: AWS_VERSION_TEXT, CALLER_IDENTITY_ARGV: self.identity_text}
+        output = answers.get(tuple(argv))
+        if output is None:
+            pytest.fail(reason=f'the probe ran {argv!r}; design "The probe" runs only {[list(key) for key in answers]}')
+        as_text = any(keywords.get(name) for name in TEXT_PARAMETERS)
+        stdout: Any = output if as_text else output.encode(encoding=SOURCE_ENCODING)
+        stderr: Any = EMPTY if as_text else EMPTY.encode(encoding=SOURCE_ENCODING)
+        return subprocess.CompletedProcess(args=argv, returncode=EXIT_SUCCESS, stdout=stdout, stderr=stderr)
+
+    def start(self, **keywords: Any) -> RecordedSession:
+        """``session_builder.start``: no process; a session whose stream holds an init and a successful result."""
+        self.starts.append(dict(keywords))
+        self.settings_documents.append(_settings_document(path=keywords.get(SETTINGS_FILE_PARAMETER)))
+        events = [_init_event(), _result(is_error=False, subtype=SUCCESS)]
+        run = self.builder.SessionRun(
+            plan=keywords.get(PLAN_PARAMETER), events=events, exit_code=EXIT_SUCCESS, stderr_text=EMPTY
+        )
+        self.handed_runs.append(run)
+        return RecordedSession(run=run)
+
+    def identity_problem(self, **keywords: Any) -> Optional[str]:
+        self.identity_calls.append(dict(keywords))
+        return self.identity_answer
+
+    def session_problem(self, **keywords: Any) -> Optional[str]:
+        self.session_calls.append(dict(keywords))
+        return self.session_answer
+
+
+def _root_uid() -> int:
+    """The replaced ``os.geteuid``."""
+    return ROOT_UID
+
+
+def _replace_probe_effects(
+    *, patch: pytest.MonkeyPatch, probe: ModuleType, builder: ModuleType, recorder: ProbeRecorder
+) -> None:
+    """Through ``patch``: the probe's two checks, ``session_builder.start`` and ``subprocess.run`` replaced by
+    ``recorder``'s, and ``os.geteuid``, which Windows lacks, set with ``raising=False``."""
+    for name in (IDENTITY_CHECK, SESSION_CHECK):
+        _symbol(module=probe, name=name, description=PROBE_DESCRIPTION)
+    patch.setattr(target=probe, name=IDENTITY_CHECK, value=recorder.identity_problem)
+    patch.setattr(target=probe, name=SESSION_CHECK, value=recorder.session_problem)
+    patch.setattr(target=builder, name=START_FUNCTION, value=recorder.start)
+    patch.setattr(target=subprocess, name=SUBPROCESS_RUN, value=recorder.run)
+    patch.setattr(target=os, name=GETEUID, value=_root_uid, raising=False)
+
+
+def _exit_of(*, entry: Callable[[], Any]) -> Any:
+    """What ``main`` exits with: the code of the ``SystemExit`` it raises, otherwise what it returns."""
+    try:
+        return entry()
+    except SystemExit as exited:
+        return exited.code
+
+
+def _exit_problems(*, exit_code: Any, expected: int) -> list[str]:
+    """``main`` exited with the integer ``expected``."""
+    if isinstance(exit_code, int) and not isinstance(exit_code, bool) and exit_code == expected:
+        return []
+    return [f"`{PROBE_ENTRY}` exited {exit_code!r}, not {expected}"]
+
+
+def _check_call_problems(*, calls: Sequence[Mapping[str, Any]], name: str, expected: Mapping[str, Any]) -> list[str]:
+    """The replaced ``name`` was called once, each parameter of ``expected`` given its value."""
+    if len(calls) != 1:
+        return [f"`{name}` was called {len(calls)} times, not once"]
+    given = {parameter: calls[0].get(parameter) for parameter in expected}
+    return [] if given == dict(expected) else [f"`{name}` was given {given!r}, not {dict(expected)!r}"]
+
+
+def _is_uuid(*, value: Any) -> bool:
+    if not isinstance(value, str):
+        return False
+    try:
+        uuid.UUID(hex=value)
+    except ValueError:
+        return False
+    return True
+
+
+def _session_start_problems(*, recorder: ProbeRecorder, plan: Any, env: Mapping[str, str]) -> list[str]:
+    """The probe started one session through ``session_builder.start``: of ``PROBE_PLAN``, with a UUID session id, and
+    with a settings file whose ``env`` is ``env`` and which registers no hook (design "The probe")."""
+    if len(recorder.starts) != 1:
+        return [f"`session_builder.{START_FUNCTION}` was called {len(recorder.starts)} times, not once"]
+    start = recorder.starts[0]
+    problems = []
+    if start.get(PLAN_PARAMETER) != plan:
+        problems.append(f"`{START_FUNCTION}` was given the plan {start.get(PLAN_PARAMETER)!r}, not {plan!r}")
+    if not _is_uuid(value=start.get(SESSION_ID_PARAMETER)):
+        problems.append(f"`{START_FUNCTION}` was given the session id {start.get(SESSION_ID_PARAMETER)!r}, not a UUID")
+    document = recorder.settings_documents[0]
+    found = document.get(ENV_KEY) if isinstance(document, dict) else None
+    if found != dict(env):
+        problems.append(f"the settings file `{START_FUNCTION}` was given holds the `{ENV_KEY}` {found!r}, not {env!r}")
+    if isinstance(document, dict) and HOOKS_KEY in document:
+        problems.append(f"the settings file `{START_FUNCTION}` was given registers `{HOOKS_KEY}`; the probe's has none")
+    return problems
+
+
+def _unlogged(*, problems: Sequence[str], messages: Sequence[str]) -> list[str]:
+    """Each of ``problems`` that no log message holds."""
+    return [
+        f"`{PROBE_ENTRY}` logged no message holding the problem {problem!r}"
+        for problem in problems
+        if not any(problem in message for message in messages)
+    ]
+
+
+#: The two checks' answers and the exit ``main`` owes for them.
+PROBE_EXITS = [
+    pytest.param(IDENTITY_PROBLEM, None, EXIT_FAILURE, id="the-identity-check-gives-a-problem"),
+    pytest.param(None, SESSION_PROBLEM, EXIT_FAILURE, id="the-session-check-gives-a-problem"),
+    pytest.param(IDENTITY_PROBLEM, SESSION_PROBLEM, EXIT_FAILURE, id="both-checks-give-a-problem"),
+    pytest.param(None, None, EXIT_SUCCESS, id="neither-check-gives-a-problem"),
+]
+
+
+@pytest.mark.parametrize(argnames=("identity_answer", "session_answer", "expected_exit"), argvalues=PROBE_EXITS)
+def test_the_probe_exits_1_when_a_check_gives_a_problem_and_0_when_neither_does(
+    identity_answer: Optional[str],
+    session_answer: Optional[str],
+    expected_exit: int,
+    caplog: pytest.LogCaptureFixture,
+    monkeypatch: pytest.MonkeyPatch,
+    offline: None,
+) -> None:
+    """AC-8.6: with ``identity_problem`` and ``session_problem`` replaced by checks that give these answers, its
+    ``aws`` runs (``subprocess.run``) and ``session_builder.start`` by recorders, ``os.geteuid`` set, and every other
+    process start refused, ``main`` exits 1 when a check gives a problem, having logged each, and 0 when neither does.
+    In every case it runs ``aws --version`` and then ``aws sts get-caller-identity --output json``; hands the identity
+    that printed, the dev account and ``role_name(env="dev")`` to ``identity_problem``; starts one ``PROBE_PLAN``
+    session with a UUID session id and a settings file of AC-3.3's ``env`` with no hook; and hands that session's run
+    to ``session_problem``."""
+    probe = _probe(patch=monkeypatch)
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    entry = _symbol(module=probe, name=PROBE_ENTRY, description=PROBE_DESCRIPTION)
+    plan = _symbol(module=probe, name=PROBE_PLAN_SYMBOL, description=PROBE_DESCRIPTION)
+    settings = _cdk_settings(patch=monkeypatch)
+    account_id = _dev_field(key=ACCOUNT_ID_FIELD)
+    role = settings.role_name(env=DEV_ENV)
+    identity = _identity(account_id=account_id, arn=_session_arn(account_id=account_id, role=role))
+    recorder = ProbeRecorder(
+        builder=builder,
+        identity_text=json.dumps(obj=identity),
+        identity_answer=identity_answer,
+        session_answer=session_answer,
+    )
+    _replace_probe_effects(patch=monkeypatch, probe=probe, builder=builder, recorder=recorder)
+    caplog.set_level(level=logging.DEBUG)
+    with _no_process_start(during=PROBE_RUN):
+        exit_code = _exit_of(entry=entry)
+    messages = [record.getMessage() for record in caplog.records]
+    problems = _exit_problems(exit_code=exit_code, expected=expected_exit)
+    problems += _unlogged(
+        problems=[answer for answer in (identity_answer, session_answer) if answer], messages=messages
+    )
+    if recorder.aws_runs != PROBE_AWS_RUNS:
+        problems.append(f"the probe ran {recorder.aws_runs!r}, not {PROBE_AWS_RUNS!r}")
+    expected_identity = {IDENTITY_PARAMETER: identity, ACCOUNT_ID_PARAMETER: account_id, ROLE_PARAMETER: role}
+    problems += _check_call_problems(calls=recorder.identity_calls, name=IDENTITY_CHECK, expected=expected_identity)
+    problems += _session_start_problems(recorder=recorder, plan=plan, env={**BEDROCK_PAIRS, REGION_NAME: _dev_region()})
+    handed = recorder.handed_runs[0] if recorder.handed_runs else None
+    problems += _check_call_problems(calls=recorder.session_calls, name=SESSION_CHECK, expected={RUN_PARAMETER: handed})
+    assert not problems, f"the probe's `{PROBE_ENTRY}`:\n" + "\n".join(problems)
+
+
+def _client_contract_workflow(*, layout: ModuleType) -> dict[str, Any]:
+    """``.github/workflows/client-contract.yml``, read through L's ``WorkflowReader`` after asserting that it exists,
+    so a missing workflow fails the test on that assertion."""
+    assert WORKFLOW_PATH.is_file(), f"{WORKFLOW_DESCRIPTION} {WORKFLOW_FILE_NAME} does not exist"
+    document: dict[str, Any] = layout.WorkflowReader(text=WORKFLOW_PATH.read_text(encoding=SOURCE_ENCODING)).read()
+    return document
+
+
+def _the_job(*, layout: ModuleType, workflow: dict[str, Any]) -> dict[str, Any]:
+    """AC-8.3: the workflow's one job, ``client-contract`` (design "The workflow")."""
+    jobs = workflow.get(layout.KEY_JOBS)
+    names = sorted(jobs) if isinstance(jobs, dict) else jobs
+    assert names == [CLIENT_CONTRACT_JOB], (
+        f"{WORKFLOW_FILE_NAME} holds the jobs {names!r}, not the one job `{CLIENT_CONTRACT_JOB}`"
+    )
+    job: dict[str, Any] = layout.job_named(workflow=workflow, name=CLIENT_CONTRACT_JOB)
+    return job
+
+
+def _step_commands(*, layout: ModuleType, job: dict[str, Any]) -> list[Optional[str]]:
+    """The command each step of ``job`` runs, in order; ``None`` for a step that runs none."""
+    return [layout.run_of(step=step) for step in layout.steps_of(job=job, name=CLIENT_CONTRACT_JOB)]
+
+
+def _positions(*, commands: Sequence[Optional[str]], command: str) -> list[int]:
+    """The positions of the steps that run exactly ``command``."""
+    return [index for index, found in enumerate(commands) if found == command]
+
+
+def _keys_of(*, node: Any) -> list[str]:
+    """Every mapping key under ``node``, depth first."""
+    if isinstance(node, dict):
+        return [text for key, value in node.items() for text in [str(key), *_keys_of(node=value)]]
+    if isinstance(node, list):
+        return [text for item in node for text in _keys_of(node=item)]
+    return []
+
+
+def test_the_workflow_is_named_for_the_runner_webhook_filter(monkeypatch: pytest.MonkeyPatch, offline: None) -> None:
+    """AC-8.1: the workflow's ``name`` is ``client-contract``, which the ``WORKFLOW_NAME`` pattern of ``cdk.settings``
+    ``FILTER_GROUP`` matches in full, and it has no ``run-name``."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    settings = _cdk_settings(patch=monkeypatch)
+    name = workflow.get(NAME_KEY)
+    assert name == CLIENT_CONTRACT_WORKFLOW, f"{WORKFLOW_FILE_NAME} is named {name!r}, not {CLIENT_CONTRACT_WORKFLOW!r}"
+    assert RUN_NAME_KEY not in workflow, f"{WORKFLOW_FILE_NAME} has `{RUN_NAME_KEY}: {workflow.get(RUN_NAME_KEY)}`"
+    pattern = dict(settings.FILTER_GROUP).get(WORKFLOW_NAME_FILTER)
+    assert isinstance(pattern, str) and re.fullmatch(pattern=pattern, string=name), (
+        f"the webhook's `{WORKFLOW_NAME_FILTER}` filter {pattern!r} does not match the name {name!r}"
+    )
+
+
+def test_the_workflow_runs_on_suite_pull_requests_and_weekly_only(offline: None) -> None:
+    """AC-8.2: ``on`` holds exactly ``pull_request``, restricted by ``paths`` alone to the suite, the shared fixture and
+    the workflow file, and ``schedule``, one entry holding one weekly ``cron``."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    triggers = workflow.get(layout.KEY_ON)
+    events = sorted(triggers) if isinstance(triggers, dict) else triggers
+    expected_events = sorted([layout.TRIGGER_PULL_REQUEST, SCHEDULE_KEY])
+    assert isinstance(triggers, dict) and events == expected_events, (
+        f"`{layout.KEY_ON}:` holds {events!r}, not exactly {expected_events!r}"
+    )
+    pull_request = triggers[layout.TRIGGER_PULL_REQUEST]
+    assert isinstance(pull_request, dict) and list(pull_request) == [PATHS_KEY], (
+        f"`{layout.TRIGGER_PULL_REQUEST}:` is {pull_request!r}, not restricted by `{PATHS_KEY}` alone"
+    )
+    paths = pull_request[PATHS_KEY]
+    assert isinstance(paths, list) and sorted(paths) == sorted(SUITE_PATHS), (
+        f"`{layout.TRIGGER_PULL_REQUEST}.{PATHS_KEY}` is {paths!r}, not exactly {list(SUITE_PATHS)!r}"
+    )
+    schedule = triggers[SCHEDULE_KEY]
+    entries = [entry for entry in schedule if isinstance(entry, dict)] if isinstance(schedule, list) else []
+    assert len(entries) == 1 and schedule == entries and list(entries[0]) == [CRON_KEY], (
+        f"`{SCHEDULE_KEY}:` is {schedule!r}, not one entry holding one `{CRON_KEY}`"
+    )
+    cron = entries[0][CRON_KEY]
+    assert isinstance(cron, str) and WEEKLY_CRON.fullmatch(string=" ".join(cron.split())), (
+        f"the `{CRON_KEY}` {cron!r} is not weekly: one minute, one hour, `* *`, one day of the week"
+    )
+
+
+def test_the_one_job_runs_on_the_dev_runner_within_its_build_timeout_and_skips_forks(
+    monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-8.3: the workflow holds one job; its ``runs-on`` is ``cdk.settings`` ``label_prefix(env="dev")`` followed by
+    ``-${{ github.run_id }}-${{ github.run_attempt }}``, its ``timeout-minutes`` a whole number below
+    ``BUILD_TIMEOUT_MINUTES``, and its ``if:`` the expression that skips a pull request from another repository."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    job = _the_job(layout=layout, workflow=workflow)
+    settings = _cdk_settings(patch=monkeypatch)
+    label = settings.label_prefix(env=DEV_ENV) + RUNNER_LABEL_SUFFIX
+    assert job.get(RUNS_ON_KEY) == label, f"the job `{RUNS_ON_KEY}: {job.get(RUNS_ON_KEY)!r}`, not {label!r}"
+    timeout = str(job.get(TIMEOUT_KEY, EMPTY)).strip()
+    limit = settings.BUILD_TIMEOUT_MINUTES
+    assert timeout.isdigit() and 0 < int(timeout) < limit, (
+        f"the job's `{TIMEOUT_KEY}: {timeout!r}` is not a whole number of minutes below `BUILD_TIMEOUT_MINUTES` {limit}"
+    )
+    condition = " ".join(layout.condition_of(job=job).split())
+    assert condition == FORK_SKIP, f"the job's `{layout.KEY_IF}:` is {condition!r}, not {FORK_SKIP!r}"
+
+
+def test_the_workflow_may_read_contents_and_nothing_else(offline: None) -> None:
+    """AC-8.4: the top-level ``permissions`` is exactly ``contents: read``, and the job declares none of its own."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    permissions = workflow.get(PERMISSIONS_KEY)
+    expected = {CONTENTS_SCOPE: READ_ACCESS}
+    assert permissions == expected, f"`{PERMISSIONS_KEY}:` is {permissions!r}, not exactly {expected!r}"
+    job = _the_job(layout=layout, workflow=workflow)
+    assert PERMISSIONS_KEY not in job, f"the job declares `{PERMISSIONS_KEY}: {job.get(PERMISSIONS_KEY)!r}`"
+
+
+def test_no_step_restores_a_cache_or_configures_aws_credentials(offline: None) -> None:
+    """AC-8.4: no key or value of the workflow names ``actions/cache`` or ``configure-aws-credentials`` or runs
+    ``aws configure``, and no mapping holds a ``cache`` key (a ``cache:`` input)."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    found = [
+        text
+        for text in layout.scalars_of(node=workflow)
+        if CACHE_ACTION in text or AWS_CREDENTIALS_ACTION in text or AWS_CONFIGURE.search(string=text)
+    ]
+    found += [f"the key `{key}`" for key in _keys_of(node=workflow) if key == CACHE_KEY]
+    assert not found, f"{WORKFLOW_FILE_NAME} restores a cache or configures AWS credentials: {found!r}"
+
+
+def test_the_test_token_secret_reaches_only_the_credential_step(offline: None) -> None:
+    """AC-8.4: the word ``secrets`` occurs in the workflow file only as ``secrets.SFF_TEST_TOKEN``, and only in the
+    ``env`` of the one step that runs ``python test/forge/write_credential.py``, which hands it to ``SFF_TEST_TOKEN``
+    as the ``forge`` job of ``ci.yml`` does."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    text = WORKFLOW_PATH.read_text(encoding=SOURCE_ENCODING)
+    words = [match.start() for match in SECRETS_WORD.finditer(string=text)]
+    references = [match.start() for match in SECRET_PROPERTY.finditer(string=text)]
+    assert words and words == references, (
+        f"the word `secrets` occurs {len(words)} times in {WORKFLOW_FILE_NAME}, {len(references)} of them as "
+        f"`secrets.{layout.SECRET_NAME}`"
+    )
+    steps = layout.steps_of(job=_the_job(layout=layout, workflow=workflow), name=CLIENT_CONTRACT_JOB)
+    credential_steps = [step for step in steps if layout.run_of(step=step) == layout.CREDENTIAL_COMMAND]
+    assert len(credential_steps) == 1, f"{len(credential_steps)} steps run `{layout.CREDENTIAL_COMMAND}`, not one"
+    environment = credential_steps[0].get(layout.KEY_ENV)
+    assert isinstance(environment, dict), f"the credential step has no `{layout.KEY_ENV}:` mapping: {credential_steps}"
+    secret = environment.get(layout.SECRET_NAME)
+    assert isinstance(secret, str) and layout.SECRET_EXPRESSION.match(string=secret), (
+        f"the credential step's `{layout.KEY_ENV}:` does not hand {layout.SECRET_NAME} the secret: {environment!r}"
+    )
+    everywhere = sum(len(SECRETS_WORD.findall(string=value)) for value in layout.scalars_of(node=workflow))
+    in_step = sum(len(SECRETS_WORD.findall(string=value)) for value in layout.scalars_of(node=environment))
+    assert everywhere == in_step, (
+        f"`secrets` occurs {everywhere} times in the workflow's keys and values, {in_step} of them in the credential "
+        f"step's `{layout.KEY_ENV}:`"
+    )
+
+
+def test_no_step_runs_as_another_user_than_the_credential_file_writer(offline: None) -> None:
+    """AC-8.4: the file the credential step writes is readable by the suite's user: the workflow holds no
+    ``container`` key and no ``sudo``, ``su ``, ``runuser`` or ``setpriv``, so every step runs as one user."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    changes = [
+        f"{label!r} in {text!r}"
+        for text in layout.scalars_of(node=workflow)
+        for label, pattern in USER_CHANGES
+        if pattern.search(string=text)
+    ]
+    changes += [f"the key `{key}`" for key in _keys_of(node=workflow) if key == CONTAINER_KEY]
+    assert not changes, f"{WORKFLOW_FILE_NAME} runs a step as another user or in a container: {changes!r}"
+
+
+def _installer_arguments(*, command: Optional[str]) -> Optional[str]:
+    """What follows ``bash`` in ``command``'s run of the documented installer, stripped; ``None`` when it runs none."""
+    found = INSTALLER.search(string=command) if command is not None else None
+    return found.group(INSTALLER_ARGUMENTS).strip() if found else None
+
+
+def test_the_job_installs_the_current_claude_code_and_logs_its_version_before_the_probe_and_the_suite(
+    offline: None,
+) -> None:
+    """AC-8.5: one step runs the documented installer, ``curl -fsSL https://claude.ai/install.sh | bash``, with no
+    argument after ``bash`` (no version), and a later step runs ``claude --version`` before the probe step and the
+    suite step."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    commands = _step_commands(layout=layout, job=_the_job(layout=layout, workflow=workflow))
+    arguments = [_installer_arguments(command=command) for command in commands]
+    installs = [index for index, found in enumerate(arguments) if found is not None]
+    assert len(installs) == 1, f"{len(installs)} steps run the documented installer, not one: {commands!r}"
+    assert arguments[installs[0]] == EMPTY, (
+        f"the installer step names {arguments[installs[0]]!r} after `bash`; AC-8.5 names no version: "
+        f"{commands[installs[0]]!r}"
+    )
+    checks = _positions(commands=commands, command=PROBE_COMMAND) + _positions(commands=commands, command=SUITE_COMMAND)
+    assert checks, f"the job runs neither `{PROBE_COMMAND}` nor `{SUITE_COMMAND}`: {commands!r}"
+    logged = [index for index in _positions(commands=commands, command=VERSION_COMMAND) if installs[0] < index]
+    assert logged and logged[0] < min(checks), (
+        f"no step runs `{VERSION_COMMAND}` after the installer (step {installs[0]}) and before the probe and the suite "
+        f"(steps {sorted(checks)}): {commands!r}"
+    )
+
+
+def test_the_probe_step_runs_before_the_suite_step(offline: None) -> None:
+    """AC-8.6: one step runs ``python test/client_contract/runner_probe.py`` and comes before the one step that runs the
+    suite, so a failed probe fails the job before the suite runs."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    commands = _step_commands(layout=layout, job=_the_job(layout=layout, workflow=workflow))
+    probes = _positions(commands=commands, command=PROBE_COMMAND)
+    suites = _positions(commands=commands, command=SUITE_COMMAND)
+    assert len(probes) == 1 and len(suites) == 1, (
+        f"the job runs `{PROBE_COMMAND}` at steps {probes} and `{SUITE_COMMAND}` at steps {suites}, not once each"
+    )
+    assert probes[0] < suites[0], f"the probe (step {probes[0]}) runs after the suite (step {suites[0]}): {commands!r}"
+
+
+def test_the_job_ends_with_the_suite_and_lets_no_failure_pass(offline: None) -> None:
+    """AC-8.7: the job's last step runs ``python scripts/run_tests.py --workers 1 test/client_contract``, and neither
+    the job nor any step carries ``continue-on-error``."""
+    layout = _layout()
+    workflow = _client_contract_workflow(layout=layout)
+    job = _the_job(layout=layout, workflow=workflow)
+    steps = layout.steps_of(job=job, name=CLIENT_CONTRACT_JOB)
+    last = layout.run_of(step=steps[-1])
+    assert last == SUITE_COMMAND, f"the job's last step runs {last!r}, not `{SUITE_COMMAND}`: {steps[-1]!r}"
+    muted = [CLIENT_CONTRACT_JOB] if layout.KEY_CONTINUE_ON_ERROR in job else []
+    muted += [repr(step) for step in steps if layout.KEY_CONTINUE_ON_ERROR in step]
+    assert not muted, f"`{layout.KEY_CONTINUE_ON_ERROR}:` lets a failure pass in {muted}"

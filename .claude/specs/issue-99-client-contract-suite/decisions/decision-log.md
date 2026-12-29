@@ -104,3 +104,12 @@
 **Alternatives considered:** a third tasks round — not allowed by the cap; the fix is the lanes' own exact restatement.
 **Evidence:** review/spec-review/tasks-iteration-02.md#B1; review/test-architect/tasks-iteration-02.md#B1; review/review-latest.md (tasks iteration 02).
 **Artifacts touched:** tasks.md, review/review-latest.md
+
+## DL-013 — 2026-12-29T15:15:51Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** each `contract_*.py` test ends with `assert not problems, <the plan and every problem, one per line>`; T4.1's AST rule checks the assert's test and accepts the message.
+**Driver:** design "Correctness Properties" AC-4.1 (`assert not problems` last) against "A failing scenario's assertion lists every problem at once"; pytest's default repr cuts a bare assert's list at 240 characters (T4.5 report).
+**Alternatives considered:** a bare `assert not problems` (truncates the list); raising through `pytest.fail` (departs from the AST rule's assert).
+**Evidence:** design.md "Correctness Properties" AC-4.1 and "Recording verdicts"; `_pytest/assertion/rewrite.py` `_get_maxsize_for_saferepr`.
+**Supersedes:** none
+**Artifacts touched:** test/client_contract/contract_*.py (T4.2 to T4.5), test/test_client_contract_layout.py (T4.1)

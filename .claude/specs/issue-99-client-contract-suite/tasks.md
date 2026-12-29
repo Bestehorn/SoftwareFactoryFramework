@@ -83,16 +83,16 @@ Run set: `test/test_client_contract_layout.py`, `test/test_payload_shapes.py`, a
 
 Run set: `test/test_client_contract_layout.py` and T1.4's.
 
-- [ ] T3.1 TEST — `test/test_client_contract_layout.py`, extended: `runner_probe.py` loaded by path after wave 2's
+- [x] T3.1 TEST — `test/test_client_contract_layout.py`, extended: `runner_probe.py` loaded by path after wave 2's
   helpers; `.github/workflows/client-contract.yml` read through `forge_suite_layout.WorkflowReader`, first asserting
   that the file exists, with `cdk.settings` imported; the oracles of AC-8.1 to AC-8.5, AC-8.7 and AC-8.8; AC-8.6's step
   order, `PROBE_PLAN`'s `--max-turns 1`, its `identity_problem` and `session_problem` cases, and `main`'s exit (1 when
   either, replaced, gives a problem, 0 when neither does; the `aws` runs and `session_builder.start` replaced by
   recorders, `os.geteuid` set with `raising=False`); all under the UB-3 guard. Files:
   `test/test_client_contract_layout.py`. Validates: AC-8.1 to AC-8.8, UB-3. Done-when: red on assertions.
-- [ ] T3.2 IMPL — design "The probe": `PROBE_PLAN`, `identity_problem`, `session_problem`, `main`. Files:
+- [x] T3.2 IMPL — design "The probe": `PROBE_PLAN`, `identity_problem`, `session_problem`, `main`. Files:
   `test/client_contract/runner_probe.py`. Validates: AC-8.6. Paired: T3.1. Done-when: T3.1's probe tests green.
-- [ ] T3.3 IMPL — design "The workflow", the file as written there. Files: `.github/workflows/client-contract.yml`.
+- [x] T3.3 IMPL — design "The workflow", the file as written there. Files: `.github/workflows/client-contract.yml`.
   Validates: AC-8.1 to AC-8.5, AC-8.7. Paired: T3.1. Done-when: T3.1's workflow tests green.
 
 ## Wave 4 — the scenarios and the suite's configuration
