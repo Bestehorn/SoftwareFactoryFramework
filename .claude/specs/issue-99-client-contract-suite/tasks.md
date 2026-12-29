@@ -5,15 +5,14 @@ the symbols Components gives its files; FINAL is the conductor's work after CI.
 
 - **Runs.** From the worktree root: `venv/Scripts/python.exe scripts/run_tests.py <the wave's run set>`. Per wave: the
   TEST tasks together, the run red on assertions (never an import or collection error), the IMPL tasks together, the
-  run green, one commit through the hooks. A line the secret scan flags carries `# pragma: allowlist secret`, as
-  `test/test_forge_suite_layout.py` `SECRET_NAME` does.
+  run green, one commit through the hooks.
 - **Red without stubs.** A default test loads each subject by path inside its body (design "Collection") after
   asserting that the file exists; each AST rule over `contract_*.py` first asserts that the scanned set is Components'
   scenario modules. A missing subject is an assertion failure, so no TEST task writes a stub.
-- **Live tests** (T4.2 to T4.5) run only in the CI `client-contract` job on the dev CodeBuild runner, collected by the
-  suite path; F.1 reads their verdicts.
-- **Bounds.** No task touches `CLAUDE.md`, `cdk/`, `test/forge/`, `.github/workflows/ci.yml`,
-  `test/test_forge_suite_layout.py` or a path `config/toolchain.json` lists.
+- **Live tests** (T4.2 to T4.5) run only in the CI `client-contract` job, collected by the suite path; F.1 reads
+  their verdicts.
+- **Bounds.** No task touches `CLAUDE.md`, `cdk/`, `test/forge/`, `.github/workflows/ci.yml` or a path
+  `config/toolchain.json` lists.
 
 ## Wave 1 — the installed clone, the conftest, the rule row
 
@@ -21,14 +20,15 @@ Run set: `test/test_client_contract_layout.py`, `test/test_installed_clone.py`, 
 T1.7's rule edit), and T1.4's.
 
 - [ ] T1.1 TEST — `test/test_client_contract_layout.py`, created: the by-path loader (a `sys.modules` entry reused only
-  for the same `__file__`); the UB-3 guard, a context manager with a fixture over it; AC-1.3's guarded conftest load,
-  and `skipping_outcomes` and `collection_hooks` (`test/test_forge_suite_layout.py` loaded by path as
-  `forge_suite_layout`) over both trees; AC-2.1's conftest and `installed_clone.py` rules; UB-1's scan (a guard, green
-  when written). Files: `test/test_client_contract_layout.py`. Validates: AC-1.3, AC-2.1, UB-1, UB-3. Done-when: red
-  on assertions.
+  for the same `__file__`); the UB-3 guard, context manager `offline_guard()` with fixture `offline` over it;
+  AC-1.3's guarded conftest load, and `skipping_outcomes` and `collection_hooks` (`test/test_forge_suite_layout.py`
+  loaded by path as `forge_suite_layout`) over both trees; AC-2.1's conftest and `installed_clone.py` rules; UB-1's
+  scan (a guard, green when written). Files: `test/test_client_contract_layout.py`. Validates: AC-1.3, AC-2.1, UB-1,
+  UB-3. Done-when: red on assertions.
 - [ ] T1.2 TEST — `test/test_installed_clone.py`: AC-2.2 and AC-2.4 (`install_framework` into `tmp_path` over a seeded
   `settings.json` with one extra key, the expected set derived without `hook_files`); AC-2.3 (a stub `provision` that
-  records its exit); all under the UB-3 guard, loaded by path from T1.1's file. Files: `test/test_installed_clone.py`.
+  records its exit); each subject inside T1.1's `offline_guard()`, loaded by path in the body. Files:
+  `test/test_installed_clone.py`.
   Validates: AC-2.2, AC-2.3, AC-2.4, UB-3. Done-when: red on assertions.
 - [ ] T1.3 TEST — record check, no file written: AC-10.1's Grep oracle on `.claude/rules/project-specific.md`. Files:
   none. Validates: AC-10.1. Done-when: fails before T1.7 and holds after it.
@@ -59,14 +59,14 @@ Run set: `test/test_client_contract_layout.py`, `test/test_payload_shapes.py`, a
 - [ ] T2.2 TEST — `test/test_payload_shapes.py`: `payload_shapes.py` and `stream_reader.py` loaded by path; AC-6.4's
   content rule over every `schemas/*.json`, first asserting that both fixture files exist; example tests of
   `json_type`, `shape_of`, `kind_of` and `compare` (an unrecorded kind; an unrecorded key logged as `CONTRACT-SHAPE`
-  only); AC-6.3's Hypothesis property, applying the guard as a context manager inside its body, never a
-  function-scoped fixture; all under the UB-3 guard, loaded by path from T1.1's file. Files:
+  only); AC-6.3's Hypothesis property under `@settings(deadline=None)` with `offline_guard()` in its body,
+  never a fixture; every test inside T1.1's `offline_guard()`, loaded by path in the body. Files:
   `test/test_payload_shapes.py`. Validates: AC-6.2, AC-6.3, AC-6.4, UB-3. Done-when: red on assertions.
-- [ ] T2.3 IMPL — design "Sessions": `stream_reader.py` with the stream and result key constants, and
-  `session_builder.py` with `SESSION_TIMEOUT_SECONDS` and `MAX_TURNS_REPLY`, which `contract_resume.py` and
-  `contract_cold_resume.py` share. Files: `test/client_contract/stream_reader.py`,
-  `test/client_contract/session_builder.py`. Validates: AC-3.1, AC-3.4. Paired: T2.1, T2.2. Done-when: T2.1's and
-  T2.2's tests of these modules green.
+- [ ] T2.3 IMPL — design "Sessions" and the `kind_of` bullet of "The capture hook and the shapes":
+  `stream_reader.py` with the stream and result key constants, and `session_builder.py` with `SESSION_TIMEOUT_SECONDS`
+  and the shared `MAX_TURNS_REPLY`; its one process start is in `start`, argv the call `arguments(...)` itself.
+  Files: `test/client_contract/stream_reader.py`, `test/client_contract/session_builder.py`. Validates: AC-3.1,
+  AC-3.4. Paired: T2.1, T2.2. Done-when: T2.1's and T2.2's tests of these modules green.
 - [ ] T2.4 IMPL — design "Sessions" and "Scenario: `contract_broken_credentials.py`" (`broken_credentials_env`).
   Files: `test/client_contract/settings_writer.py`. Validates: AC-3.3, AC-7.4. Paired: T2.1. Done-when: T2.1's tests
   of this module green.
@@ -129,7 +129,7 @@ T1.4's.
   `test/client_contract/capture_hook.py`. Validates: AC-5.2, AC-5.4, AC-6.3. Paired: T4.1, T4.2, T4.3. Done-when:
   T4.1's module rules pass over it in the wave's green run, and T4.2 and T4.3 judge its behaviour in F.1.
 
-## Final — the end-to-end run and the records (conductor)
+## Final (conductor, after CI)
 
 Before the push: `venv/Scripts/python.exe scripts/run_checks.py --group lint --group types --group security`, every
 failure fixed in one pass. F.3, F.5 and F.4's issue revisions and `call` operations follow F.1's green run; F.4's
@@ -140,9 +140,10 @@ decision-log entry and `RELIED_ON` rewrite belong to F.1. F.2 is checked before 
   suite on the same SHA. Wait with the wrapper's bounded `wait-run`; read `get-run`, `get-pr-checks`, and `ci grep`
   for `CONTRACT-VERDICT` and `CONTRACT-SHAPE`. A red run is read whole, its failures grouped by cause and all fixed
   before one more push; a failure caused by a `refuted` verdict against `RELIED_ON` is fixed by F.4's decision-log
-  entry and `RELIED_ON` rewrite, never by changing the verdict computation (AC-4.2), so the green run still logs
-  `refuted`. Files: none. Validates: the live criteria of T4.2 to T4.5, and AC-8.6 through the probe step.
-  Done-when: both runs are `success` on the head SHA, with their run ids recorded.
+  entry and AC-9.1 rewrite (`RELIED_ON` and what the amended plan relies on), never by changing the verdict
+  computation or judging a signal without its precondition (AC-4.2), so the green run still logs `refuted`.
+  Files: none. Validates: the live criteria of T4.2 to T4.5, and AC-8.6 through the probe step. Done-when: both runs
+  are `success` on the head SHA, with their run ids recorded.
 - [ ] F.2 TEST — record check, no file written: the AC-9.1 to AC-9.4 oracles, against F.1's `ci grep` hits, the design
   note and wrapper reads. Files: none. Validates: AC-9.1 to AC-9.4. Done-when: fails before F.3 (no dated §6 line)
   and holds after F.5.

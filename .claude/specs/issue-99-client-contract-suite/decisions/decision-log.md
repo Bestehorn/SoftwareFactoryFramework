@@ -96,3 +96,11 @@
 **Alternatives considered:** a fourth round for the C/D items — rejected: C/D do not gate the loop and each is a restatement.
 **Evidence:** review/review-latest.md (iteration 03); review/test-architect/iteration-03.md verdict line.
 **Artifacts touched:** review/review-latest.md
+
+## DL-012 — 2026-12-29T13:55:59Z — issue-work-orchestrator — phase:TASKS_REVIEW
+
+**Decision:** tasks.md is approved as reviewed at the tasks-loop cap, with the one B both lanes raised applied verbatim by the conductor.
+**Driver:** tasks iteration 02: spec-review B1 = test-architect B1 (unnamed same-wave guard); `proportionality.md` tier M caps the tasks loop at 2 iterations.
+**Alternatives considered:** a third tasks round — not allowed by the cap; the fix is the lanes' own exact restatement.
+**Evidence:** review/spec-review/tasks-iteration-02.md#B1; review/test-architect/tasks-iteration-02.md#B1; review/review-latest.md (tasks iteration 02).
+**Artifacts touched:** tasks.md, review/review-latest.md
