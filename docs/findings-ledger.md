@@ -128,3 +128,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | no-commit install | a framework path the target already tracks gets no framework content in no-commit mode | #177 design Residuals; Rule 8 refusal | no sibling issue covers it | open |
 | 2026-12-29 | toolchain promotion | first promotion maps src/payload/test/test_install_mode.py into test/ with no not_installed entry | #177 devops review C3 | manifest is toolchain: fix on the framework-update branch | open |
 | 2026-12-29 | no-commit install | AGENTS.md below the root or in .claude/ stays hidden once CLAUDE.local.md exists | #177 requirements Residuals | the setting that lifts it is ignored in project settings | open |
+| 2026-12-29 | setup-claude.txt install question | a section outside Rules 6/7 writing before the answer passes the pins | #177 verifier-report-03.md X2 | no criterion bars it; only a session applying the prompt tests it | open |

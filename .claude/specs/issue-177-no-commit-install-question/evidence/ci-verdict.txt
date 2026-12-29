@@ -35,3 +35,20 @@ installer-e2e (windows-latest): ============================= 14 passed in 32.91
 installer-e2e (ubuntu-latest): test/e2e_installer/e2e_install_mode.py ......                            [ 42%]
 installer-e2e (ubuntu-latest): ============================== 14 passed in 7.48s ==============================
 get-logs 52508638985 searched for 'passed|failed|skipped|xfail': every CHECK SUMMARY "0 failed, 0 skipped", no pytest skip or xfail; the forge "skipped" lines are test data
+
+# CI run 52516028523 on PR 203 head 25d9f53 (rework 2), read through scripts/github_wrapper.py
+wait-run 52516028523: {"run_id": 52516028523, "status": "completed", "conclusion": "success"}
+get-jobs 52516028523: 9 jobs, every one completed success (forge-gitlab, forge, verify lint/types/tests/security, installer-e2e ubuntu-latest and windows-latest, report)
+verify (tests): ======================= 8588 passed in 268.81s (0:04:28) =======================
+verify (tests): src/payload/test/test_install_mode.py                                         498      4    99%   384, 404, 504-505
+verify (tests): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types): CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security), verify (lint): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped (each)
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+forge: ======================== 53 passed in 536.14s (0:08:56) ========================
+forge-gitlab: ======================== 50 passed in 282.32s (0:04:42) ========================
+installer-e2e (windows-latest): test\e2e_installer\e2e_install_mode.py ......                            [ 42%]
+installer-e2e (windows-latest): ============================= 14 passed in 34.47s =============================
+installer-e2e (ubuntu-latest): test/e2e_installer/e2e_install_mode.py ......                            [ 42%]
+installer-e2e (ubuntu-latest): ============================== 14 passed in 9.03s ==============================
+get-logs 52516028523 searched for 'skipped|xfail': every CHECK SUMMARY "0 skipped"; the other hits are bandit's "#nosec" counters and the forge test-data lines

@@ -206,3 +206,12 @@
 **Evidence:** evidence/verifier-report-02.md §1 W1-W4; evidence/verify/mutant-rework-1.txt
 **Supersedes:** DL-022 (its rework approach for V1 and V2)
 **Artifacts touched:** test/test_install_mode_texts.py, src/payload/test/test_install_mode.py
+
+## DL-024 — 2026-12-29T12:21:24Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** verify-03 REFUTED X1 (fence lines hidden by the pin's backtick-free form); fix it as small and clear (pin on the whitespace-folded text, backticks kept), record X2 as a ledger row, and ask the operator because the third reject cycle reaches the PROOF_GATE cap.
+**Driver:** evidence/verifier-report-03.md X1, X2; issue-work-orchestrator PROOF_GATE 'Cap 3 reject cycles, then the five-line question'.
+**Alternatives considered:** a fourth verifier pass without asking (exceeds the cap); leaving X1 unfixed (a known, mechanical gap).
+**Evidence:** evidence/verifier-report-03.md#X1, evidence/verify/mutant-rework-2.txt N-01 N-02
+**Supersedes:** none
+**Artifacts touched:** test/test_install_mode_texts.py, docs/findings-ledger.md

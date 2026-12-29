@@ -20,10 +20,11 @@ Correctness Properties and the rows of its D9; every section is of ``prompts/set
   runs ``<staging>/src/payload/scripts/install_mode.py get`` from the target root and names its three answers; one
   sentence asks nothing and applies the mode where ``committed`` or ``no-commit`` is printed; "partial prior setup"
   is gone.
-- ``test_rules_6_and_7_keep_their_reviewed_text`` (AC-1.1, AC-1.2, AC-5.1, AC-5.2): the plain form of Rule 6 and of
-  Rule 7, the whole section with its fenced blocks, is ``RULE_6_TEXT`` and ``RULE_7_TEXT``, the text reviewed against
-  design D6, since a rewording that reverses an obligation can pass every phrase and negation check above; a mismatch
-  names the first sentence where each side differs.
+- ``test_rules_6_and_7_keep_their_reviewed_text`` (AC-1.1, AC-1.2, AC-5.1, AC-5.2): the folded form of Rule 6 and of
+  Rule 7, the whole section with its fenced blocks, whitespace folded and backticks kept so every fence line and code
+  span stays in place, is ``RULE_6_TEXT`` and ``RULE_7_TEXT``, the text reviewed against design D6, since a rewording
+  that reverses an obligation, or a fence line moved across a sentence, can pass every phrase and negation check
+  above; a mismatch names the first sentence, in folded form, where each side differs.
 - ``test_rule_8_is_the_no_commit_mode_only`` (UB-1): the first sentence after the ``### Rule 8:`` heading names the
   ``no-commit mode``.
 - ``test_rule_8_defines_the_branches_and_the_entries`` (AC-2.3): one sentence of Rule 8 defines **untracked only**
@@ -554,44 +555,45 @@ def test_rule_6_takes_the_state_from_the_script() -> None:
     assert not gaps, _gap_report(criterion=AC_5_2, section=RULE_6_SECTION, gaps=gaps)
 
 
-# The plain form of Rules 6 and 7 as reviewed against design D6, each the whole section with its fenced blocks. The
-# checks above sample phrases; these pin the text, so a rewording that reverses AC-1.1 or AC-1.2 cannot pass.
+# The folded form of Rules 6 and 7 as reviewed against design D6, each the whole section with its fenced blocks and
+# its backticks. The checks above sample phrases; these pin the text, so a rewording that reverses AC-1.1 or AC-1.2,
+# or a fence line that moves a sentence into or out of a question block, cannot pass.
 RULE_6_TEXT = (
     "### Rule 6: Detect the situation first, then act Before doing anything, run a short discovery and STATE which "
     "situation applies. Only Rule 7's pin and export come first: the install-state line runs the mode script from that "
-    "export, which lies outside the target. - Is this a git repo? (git rev-parse --is-inside-work-tree) - Does .kiro/ "
-    "exist? (Kiro project → coexistence mode, Rule 0) - Does .claude/ already exist? (Rule 1 merge) - Install state? "
-    "(python <staging>/src/payload/scripts/install_mode.py get, run from the target root: committed, no-commit or "
-    "not-installed) - Is there a pyproject.toml / requirements*.txt / setup.py / Pipfile? - Does src/ , test/ , cdk/ "
-    "exist? - What is the git host? (.git/config remote origin → GitHub / GitLab / none) - Host OS? (affects venv "
-    "activation path and templates) The install state decides the install mode: - committed or no-commit: ask nothing "
-    "and apply that mode. - not-installed: ask the question below, in the five-line shape of continuous-work.md, in "
-    "one message with Rule 7's question when that is asked too; write nothing in the target's working tree or git "
-    "directory until it is answered; then run python <staging>/src/payload/scripts/install_mode.py set --mode <answer> "
-    "from the target root before any other write. Rule 7's question stays open as today. - Where the first discovery "
-    "line finds no git repository, get is not run: the committed install is taken, unasked, and no record is written. "
-    "Any other non-zero exit of get stops setup before any write, its standard error quoted in the report. How should "
-    "the framework be installed in this repository? - committed (Recommended): its files are committed here and shared "
-    "with everyone who clones the repository. - no-commit: its files stay in this clone only, hidden by the clone's "
-    'exclude file; nothing is committed. Record this as "Situation" at the top of the final report; it names the '
-    "install mode."
+    "export, which lies outside the target. ``` - Is this a git repo? (git rev-parse --is-inside-work-tree) - Does "
+    ".kiro/ exist? (Kiro project → coexistence mode, Rule 0) - Does .claude/ already exist? (Rule 1 merge) - Install "
+    "state? (python <staging>/src/payload/scripts/install_mode.py get, run from the target root: committed, no-commit "
+    "or not-installed) - Is there a pyproject.toml / requirements*.txt / setup.py / Pipfile? - Does src/ , test/ , "
+    "cdk/ exist? - What is the git host? (.git/config remote origin → GitHub / GitLab / none) - Host OS? (affects venv "
+    "activation path and templates) ``` The install state decides the install mode: - `committed` or `no-commit`: ask "
+    "nothing and apply that mode. - `not-installed`: ask the question below, in the five-line shape of "
+    "`continuous-work.md`, in one message with Rule 7's question when that is asked too; write nothing in the target's "
+    "working tree or git directory until it is answered; then run `python "
+    "<staging>/src/payload/scripts/install_mode.py set --mode <answer>` from the target root before any other write. "
+    "Rule 7's question stays open as today. - Where the first discovery line finds no git repository, `get` is not "
+    "run: the committed install is taken, unasked, and no record is written. Any other non-zero exit of `get` stops "
+    "setup before any write, its standard error quoted in the report. ``` How should the framework be installed in "
+    "this repository? - committed (Recommended): its files are committed here and shared with everyone who clones the "
+    "repository. - no-commit: its files stay in this clone only, hidden by the clone's exclude file; nothing is "
+    'committed. ``` Record this as "Situation" at the top of the final report; it names the install mode.'
 )
 RULE_7_TEXT = (
-    "### Rule 7: Install from the newest release Pin the framework as prompts/update.txt step 1 does: its newest "
-    "release, the highest vYYYY.MM.DD[.N] tag the framework's origin lists, exported once into a staging directory (in "
-    "an update, the release step 1 pinned). The staging directory, <staging> below, is a new directory created for "
-    "this setup that only the operator can write, outside the target's working tree and git directory: "
-    "tempfile.mkdtemp, given a dir outside the target where tempfile.gettempdir() lies inside it, as it does under an "
-    "installed target's scoped temp (docs.python.org/3/library/tempfile.html). Read this prompt and every framework "
-    "file it installs from that export, never from the framework's working tree. Part 11 records the release in the "
-    "marker. How the project takes later releases is the setting update.mode. Ask the operator once, at the start, in "
-    "the five-line shape of continuous-work.md, and go on with the setup while the question is open: How should this "
-    "project take framework updates? - ask (Recommended): a daily check; each new release waits for your approval on "
-    "its update issue. - auto: a daily check; the next free worker installs each new release through a reviewed PR. - "
-    "off: no check; you run prompts/update.txt by hand when you want an update. The question is not asked when "
-    "config/framework.json already sets update.mode. When it is still unanswered by Part 5.3, which records the "
-    "answer, the default ask stands and the report says so. When Rule 6 asks the install-mode question, both questions "
-    "go in one message."
+    "### Rule 7: Install from the newest release Pin the framework as `prompts/update.txt` step 1 does: its newest "
+    "release, the highest `vYYYY.MM.DD[.N]` tag the framework's `origin` lists, exported once into a staging directory "
+    "(in an update, the release step 1 pinned). The staging directory, `<staging>` below, is a new directory created "
+    "for this setup that only the operator can write, outside the target's working tree and git directory: "
+    "`tempfile.mkdtemp`, given a `dir` outside the target where `tempfile.gettempdir()` lies inside it, as it does "
+    "under an installed target's scoped temp (docs.python.org/3/library/tempfile.html). Read this prompt and every "
+    "framework file it installs from that export, never from the framework's working tree. Part 11 records the release "
+    "in the marker. How the project takes later releases is the setting `update.mode`. Ask the operator once, at the "
+    "start, in the five-line shape of `continuous-work.md`, and go on with the setup while the question is open: ``` "
+    "How should this project take framework updates? - ask (Recommended): a daily check; each new release waits for "
+    "your approval on its update issue. - auto: a daily check; the next free worker installs each new release through "
+    "a reviewed PR. - off: no check; you run prompts/update.txt by hand when you want an update. ``` The question is "
+    "not asked when `config/framework.json` already sets `update.mode`. When it is still unanswered by Part 5.3, which "
+    "records the answer, the default `ask` stands and the report says so. When Rule 6 asks the install-mode question, "
+    "both questions go in one message."
 )
 # Each rule's section, its reviewed text, and the name of the constant that holds that text.
 REVIEWED_RULES = (
@@ -601,9 +603,9 @@ REVIEWED_RULES = (
 
 
 def _first_differing_sentences(*, reviewed: str, found: str) -> tuple[str, str]:
-    """The first sentence of each plain text where the two part, ``NO_SENTENCE`` for a side that holds none there."""
-    reviewed_sentences = _sentences(text=reviewed)
-    found_sentences = _sentences(text=found)
+    """The first sentence of each folded text where the two part, ``NO_SENTENCE`` for a side that holds none there."""
+    reviewed_sentences = SENTENCE_END_RE.split(string=reviewed)
+    found_sentences = SENTENCE_END_RE.split(string=found)
     matcher = difflib.SequenceMatcher(isjunk=None, a=reviewed_sentences, b=found_sentences, autojunk=False)
     for opcode, reviewed_first, reviewed_last, found_first, found_last in matcher.get_opcodes():
         if opcode != EQUAL_OPCODE:
@@ -633,7 +635,7 @@ def _reviewed_text_report(*, section: Section, constant: str, reviewed: str, fou
     ids=[section.label for section, _reviewed, _constant in REVIEWED_RULES],
 )
 def test_rules_6_and_7_keep_their_reviewed_text(section: Section, reviewed: str, constant: str) -> None:
-    found = _plain(text=section.found())
+    found = _folded(text=section.found())
     assert found == reviewed, _reviewed_text_report(section=section, constant=constant, reviewed=reviewed, found=found)
 
 
