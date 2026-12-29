@@ -1,7 +1,7 @@
 """Tests for scripts/framework_update_check.py, the daily framework update check (issue #90, design D2 to D6; AC-1.3 to
 AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3), the public helpers issue #93's
 update steps reuse (its design D3, UB-3), and the hold issue #171 reads from the installer lock (its design D2 and D3;
-AC-1.1, AC-5.1, UB-4).
+AC-1.1 to AC-1.3, AC-5.1, UB-4).
 
 Loading: every row loads ``src/payload/scripts/framework_update_check.py`` by path, afresh under a name of its own and
 without a ``sys.modules`` entry (``load_check``), as ``test_framework_settings.load_accessor`` loads the accessor. It
@@ -18,7 +18,8 @@ call. It answers a scripted ``ls-remote`` or ``get-url`` itself: it writes the s
 call names for a stream and returns no output for it, or returns them where the call captures the stream. It delegates
 every other call to the real one, so ``git rev-parse --git-common-dir`` and an unscripted ``remote get-url`` run real
 git. An unscripted ``ls-remote`` fails the row, so no row reaches the network, and so does any ``fetch``, ``pull``,
-``push`` or ``update-ref`` (AC-3.2). ``recording_opens`` records every path opened, ``replacing`` every ``os.replace``.
+``push`` or ``update-ref`` (AC-3.2). ``recording_opens`` records every path opened, ``replacing`` every ``os.replace``,
+and ``refusing_connections`` records and refuses every socket connection (#171 AC-1.3).
 ``now``, ``host_name`` and ``today`` are passed in. The rows that judge an error run ``main(argv=...)`` in-process,
 which logs the error and returns 1 (design D2), with the real clock and a stamp far in the past.
 
@@ -2884,3 +2885,272 @@ def test_the_rolled_back_line_and_exit_status(source: str) -> None:
     assert decision.outcome(check=check, holds=(NEWER_TAG,)) == (OUTCOME_DECIDED, ROLLED_BACK_NEWER)
     assert check._line(record=ROLLED_BACK_NEWER, source=source) == LINE_ROLLED_BACK_NEWER.format(source=source)
     assert check.exit_status(record=ROLLED_BACK_NEWER) == EXIT_HELD
+
+
+# --- #171 design D2, AC-1.1 to AC-1.3, UB-4: `run_check` beside the working tree's lock -------------------------------
+NAME_WORKING_TREE_HOLDS = "working_tree_holds"
+ATTRIBUTE_CONNECT = "connect"
+ATTRIBUTE_CONNECT_EX = "connect_ex"
+#: A minimum age under which `NEWER_TAG` is still in its cooldown on `TODAY`, and the `until` its date plus that age
+#: gives: without a hold, the check answers `held` `cooldown` for `NEWER_TAG` under it.
+LONG_MINIMUM_AGE_DAYS = 365
+LONG_COOLDOWN_UNTIL = "2027-01-06"
+#: The listing every row of this section answers with: its newest tag is `NEWER_TAG`.
+NEWEST_HELD_LISTING: Mapping[str, Answer] = MappingProxyType({LS_REMOTE: listing_answer(tags=(OLDER_TAG, NEWER_TAG))})
+#: #171 AC-1.1, AC-1.2: valid records for `NEWER_TAG` beside a working-tree lock that holds it: (the record, the
+#: marker's tag or None for no marker, the minimum age, its id). Without the hold, each answers otherwise: `available`,
+#: `held` `cooldown`, or a record of the update steps the check keeps.
+HELD_RECORDS: Tuple[Tuple[Dict[str, object], Optional[str], int, str], ...] = (
+    (VALID_RECORD, INSTALLED_TAG, MINIMUM_AGE_DAYS, "available"),
+    (
+        available_record(tag=NEWER_TAG, installed=NO_INSTALLED),
+        None,
+        MINIMUM_AGE_DAYS,
+        "available-with-no-installed-tag",
+    ),
+    (
+        cooldown_record(tag=NEWER_TAG, installed=INSTALLED_TAG, until=LONG_COOLDOWN_UNTIL),
+        INSTALLED_TAG,
+        LONG_MINIMUM_AGE_DAYS,
+        "held-cooldown-in-force",
+    ),
+    (held_record(tag=NEWER_TAG, reason=REASON_SKIPPED), INSTALLED_TAG, MINIMUM_AGE_DAYS, "update-steps-skipped"),
+    (held_record(tag=NEWER_TAG, reason=REASON_HOLD), INSTALLED_TAG, MINIMUM_AGE_DAYS, "update-steps-hold"),
+    (
+        in_progress_record(tag=NEWER_TAG, waiting=True),
+        INSTALLED_TAG,
+        MINIMUM_AGE_DAYS,
+        "update-steps-waiting-for-approval",
+    ),
+    (in_progress_record(tag=NEWER_TAG, waiting=False), INSTALLED_TAG, MINIMUM_AGE_DAYS, "update-steps-in-progress"),
+    (ROLLED_BACK_NEWER, INSTALLED_TAG, MINIMUM_AGE_DAYS, "held-rolled-back"),
+)
+HELD_RECORD_CASES = tuple(
+    pytest.param(record, marker_tag, minimum_age_days, id=ident)
+    for record, marker_tag, minimum_age_days, ident in HELD_RECORDS
+)
+#: #171 AC-1.2: (what the result file holds before the listing, None for no file; the marker's tag or None; the
+#: minimum age).
+HELD_LISTING_CASES = (
+    pytest.param(None, INSTALLED_TAG, MINIMUM_AGE_DAYS, id="no-result-file"),
+    pytest.param(None, INSTALLED_TAG, LONG_MINIMUM_AGE_DAYS, id="no-result-file-cooldown-in-force"),
+    pytest.param(None, None, MINIMUM_AGE_DAYS, id="no-result-file-no-installed-tag"),
+    pytest.param(
+        held_record(tag=OLDER_TAG, reason=REASON_SKIPPED),
+        INSTALLED_TAG,
+        MINIMUM_AGE_DAYS,
+        id="update-steps-skipped-for-an-older-tag",
+    ),
+    *HELD_RECORD_CASES,
+)
+#: The two paths of `run_check`: answered from the record under a fresh stamp, and after a listing.
+CHECK_PATHS = (
+    pytest.param(False, id="throttled"),
+    pytest.param(True, id="listed"),
+)
+NO_LOCK_ID = "no-lock"
+HELD_ID = "a-lock-holding-the-newest-tag"
+#: #171 AC-1.3, AC-5.1, UB-4: (the working tree's lock bytes or None for no lock, what `working_tree_holds` returns
+#: for it, its id). Only `HELD_ID` holds the newest tag; each other answers as `NO_LOCK_ID` does.
+LOCK_VARIANTS: Tuple[Tuple[Optional[bytes], Tuple[str, ...], str], ...] = (
+    (None, (), NO_LOCK_ID),
+    (installer_lock_bytes(members=NO_MEMBERS), (), "a-lock-with-no-held-releases"),
+    (lock_holding(member=[]), (), "a-lock-with-an-empty-hold-list"),
+    (lock_holding(member=[OLDER_TAG, INSTALLED_TAG]), (OLDER_TAG, INSTALLED_TAG), "a-lock-holding-older-tags"),
+    (NOT_JSON_BYTES, (), "a-lock-that-does-not-parse"),
+    (lock_holding(member=[OLDER_TAG, NEWER_TAG]), (OLDER_TAG, NEWER_TAG), HELD_ID),
+)
+
+
+@contextlib.contextmanager
+def refusing_connections() -> Iterator[List[str]]:
+    """`socket.socket.connect` and `connect_ex` replaced for one block, as `gitlab_wrapper_fixtures`'s
+    `install_socket_guard` replaces them, by a stand-in that records the address in the list yielded and raises: a
+    forge call fails the row (#171 AC-1.3)."""
+    attempts: List[str] = []
+
+    def refuse(sock: socket.socket, address: Any) -> None:
+        attempts.append(repr(address))
+        raise AssertionError(f"a socket connected to {address!r}: the check makes no forge call (#171 AC-1.3)")
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(target=socket.socket, name=ATTRIBUTE_CONNECT, value=refuse)
+        patch.setattr(target=socket.socket, name=ATTRIBUTE_CONNECT_EX, value=refuse)
+        yield attempts
+
+
+def held_project(*, repos: Repositories, marker_tag: Optional[str], minimum_age_days: int) -> Path:
+    """A project whose working tree's lock holds `NEWER_TAG`, with `minimum_age_days` as its minimum release age and a
+    marker naming `marker_tag` (none when None)."""
+    project = repos.project(
+        settings=update_settings(overrides={MEMBER_MINIMUM_AGE: minimum_age_days}), claude_tag=marker_tag
+    )
+    write_bytes(path=project / LOCK_RELATIVE, data=lock_holding(member=[NEWER_TAG]))
+    return project
+
+
+def assert_rev_parse_and_listings(*, record: ProcessRecord, listings: int) -> None:
+    """The call started `listings` `ls-remote` calls and no process but them and `git rev-parse --git-common-dir`."""
+    others = [
+        argv
+        for argv in record.started()
+        if not (is_git(argv=argv) and (LS_REMOTE in argv or (REV_PARSE in argv and GIT_COMMON_DIR_OPTION in argv)))
+    ]
+    assert others == [], f"the call started {others} besides rev-parse and the listing (#171 AC-1.3)"
+    assert len(record.listings()) == listings, record.started()
+
+
+class CheckOutcome:
+    """What one `run_check` call answered: its exit status, its standard output, every process it started, and the
+    result file's bytes after it."""
+
+    def __init__(self, *, code: object, out: str, processes: ProcessRecord, result: bytes) -> None:
+        self.code = code
+        self.out = out
+        self.processes = processes
+        self.result = result
+
+    def answer(self) -> Tuple[object, str, bytes]:
+        """The exit status, the line and the result file: what UB-4 keeps as it is without a lock."""
+        return self.code, self.out, self.result
+
+
+def call_beside_lock(
+    *,
+    check: ModuleType,
+    repos: Repositories,
+    lock: Optional[bytes],
+    expected: Tuple[str, ...],
+    ident: str,
+    listed: bool,
+    capsys: pytest.CaptureFixture[str],
+) -> CheckOutcome:
+    """A project whose working tree holds `lock` (none when None), a stamp at the threshold (`listed`) or fresh, and
+    `VALID_RECORD`: `working_tree_holds` read alone with every process and open recorded and every socket refused,
+    then one `run_check` with every process recorded and every socket refused."""
+    project = repos.project(name=f"{PROJECT_DIR_NAME}-{ident}")
+    lock_path = (project / LOCK_RELATIVE).resolve()
+    if lock is not None:
+        write_bytes(path=lock_path, data=lock)
+    common = repos.common(project=project)
+    write_stamp(common=common, text=PAST_STAMP if listed else FRESH_STAMP)
+    write_record(common=common, record=VALID_RECORD)
+    with recording_opens() as opens, recording_processes() as reading, refusing_connections() as connections:
+        holds = check.working_tree_holds(root=project)
+    assert holds == expected, f"{ident}: working_tree_holds returned {holds!r}, not {expected!r} (#171 design D2)"
+    assert reading.started() == [], f"{ident}: the hold read started {reading.started()} (#171 AC-1.3)"
+    assert connections == [], f"{ident}: the hold read connected to {connections} (#171 AC-1.3)"
+    opened = {path.resolve() for path in opens.paths}
+    assert opened <= {lock_path}, f"{ident}: the hold read opened {sorted(opened)} besides {lock_path} (#171 AC-1.3)"
+    assert lock is None or opened == {lock_path}, f"{ident}: the hold read did not read {lock_path} (#171 AC-1.3)"
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes, refusing_connections() as refused:
+        code = call_check(check=check, root=project)
+    out = capsys.readouterr().out
+    assert refused == [], f"{ident}: run_check connected to {refused} (#171 AC-1.3)"
+    return CheckOutcome(code=code, out=out, processes=processes, result=(common / RESULT_FILENAME).read_bytes())
+
+
+@pytest.mark.parametrize(argnames="listed", argvalues=CHECK_PATHS)
+@pytest.mark.parametrize(argnames=("record", "marker_tag", "minimum_age_days"), argvalues=HELD_RECORD_CASES)
+def test_check_answers_held_from_the_working_tree_lock(
+    record: Dict[str, object],
+    marker_tag: Optional[str],
+    minimum_age_days: int,
+    listed: bool,
+    repos: Repositories,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """#171 AC-1.1: beside a working-tree lock holding the newest tag, newer than the installed tag or with none
+    installed, a call answered from the record under a fresh stamp and a call after a listing each print
+    `held <tag>: rolled-back (<source>)` and exit 11, whatever the result file records for the tag (`available`,
+    `held` `cooldown`, `skipped`, `hold`, `rolled-back`, `in-progress`) and whatever the tag's cooldown; the throttled
+    call starts no process but `git rev-parse --git-common-dir` and writes nothing, as
+    `test_a_fresh_stamp_and_a_valid_record_answer_without_listing` asserts."""
+    check = load_check(names=(NAME_RUN_CHECK, NAME_STAMP_IS_FRESH, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+    project = held_project(repos=repos, marker_tag=marker_tag, minimum_age_days=minimum_age_days)
+    common = repos.common(project=project)
+    stamp = PAST_STAMP if listed else FRESH_STAMP
+    write_stamp(common=common, text=stamp)
+    write_record(common=common, record=record)
+    assert check.stamp_is_fresh(stamp=stamp, now=NOW, threshold_seconds=THRESHOLD_SECONDS) is not listed
+    assert check.read_record(path=common / RESULT_FILENAME) == record
+    base = repos.base.resolve()
+    before = snapshot(root=base)
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes:
+        code = call_check(check=check, root=project)
+    assert code == EXIT_HELD
+    if listed:
+        assert len(processes.listings()) == 1, processes.started()
+        assert_one_line(out=capsys.readouterr().out, line=LINE_ROLLED_BACK_NEWER.format(source=SOURCE_LISTED))
+        return
+    assert_one_line(
+        out=capsys.readouterr().out, line=LINE_ROLLED_BACK_NEWER.format(source=recorded_source(stamp=FRESH_STAMP))
+    )
+    assert processes.listings() == []
+    assert_only_rev_parse(record=processes)
+    assert changed_paths(before=before, after=snapshot(root=base)) == []
+
+
+@pytest.mark.parametrize(argnames=("kept", "marker_tag", "minimum_age_days"), argvalues=HELD_LISTING_CASES)
+def test_listing_records_rolled_back(
+    kept: Optional[Dict[str, object]],
+    marker_tag: Optional[str],
+    minimum_age_days: int,
+    repos: Repositories,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """#171 AC-1.2: after a listing whose newest tag the working tree's lock holds, the result file's bytes are
+    `record_bytes` of `{"state": "held", "tag": <tag>, "reason": "rolled-back"}`, read back as that record, whatever
+    the file held before (no file, a record of the check, a record of the update steps the check keeps today, one for
+    an older tag) and whatever the tag's cooldown; the stamp holds `now`, and the call prints its `listed` line and
+    exits 11."""
+    check = load_check(names=(NAME_RUN_CHECK, NAME_RECORD_BYTES, NAME_READ_RECORD, NAME_WORKING_TREE_HOLDS))
+    project = held_project(repos=repos, marker_tag=marker_tag, minimum_age_days=minimum_age_days)
+    common = repos.common(project=project)
+    result = common / RESULT_FILENAME
+    if kept is not None:
+        write_record(common=common, record=kept)
+        assert check.read_record(path=result) == kept
+    capsys.readouterr()
+    with recording_processes(answers=NEWEST_HELD_LISTING) as processes:
+        code = call_check(check=check, root=project)
+    assert code == EXIT_HELD
+    assert_one_line(out=capsys.readouterr().out, line=LINE_ROLLED_BACK_NEWER.format(source=SOURCE_LISTED))
+    assert len(processes.listings()) == 1, processes.started()
+    expected = json_bytes(document=ROLLED_BACK_NEWER)
+    assert check.record_bytes(record=ROLLED_BACK_NEWER) == expected
+    assert result.read_bytes() == expected, result.read_bytes()
+    assert check.read_record(path=result) == ROLLED_BACK_NEWER
+    assert stamp_lines(common=common) == [NOW_STAMP]
+
+
+@pytest.mark.parametrize(argnames="listed", argvalues=CHECK_PATHS)
+def test_hold_read_starts_no_process(listed: bool, repos: Repositories, capsys: pytest.CaptureFixture[str]) -> None:
+    """#171 AC-1.3 (Correctness Properties), AC-5.1, UB-4: `working_tree_holds(root)` reads the working tree's lock
+    alone, starting no process and connecting no socket, and a missing lock is `()`; a throttled and a listed
+    `run_check` beside each lock start exactly the processes the same call without a lock starts (`git rev-parse
+    --git-common-dir`, and one `ls-remote` when listed) and connect no socket; a lock with no hold, an empty one, one
+    holding only older tags or one that does not parse answers, prints and records exactly as no lock does, and a lock
+    holding the newest tag answers `held` `rolled-back`."""
+    check = load_check(names=(NAME_RUN_CHECK, NAME_WORKING_TREE_HOLDS))
+    outcomes = {
+        ident: call_beside_lock(
+            check=check, repos=repos, lock=lock, expected=expected, ident=ident, listed=listed, capsys=capsys
+        )
+        for lock, expected, ident in LOCK_VARIANTS
+    }
+    baseline = outcomes[NO_LOCK_ID]
+    source = SOURCE_LISTED if listed else recorded_source(stamp=FRESH_STAMP)
+    assert baseline.code == EXIT_AVAILABLE, baseline.out
+    assert_rev_parse_and_listings(record=baseline.processes, listings=1 if listed else 0)
+    for ident, outcome in outcomes.items():
+        assert outcome.processes.started() == baseline.processes.started(), (
+            f"{ident}: started {outcome.processes.started()}; without a lock {baseline.processes.started()}"
+        )
+        if ident != HELD_ID:
+            assert outcome.answer() == baseline.answer(), f"{ident} answers otherwise than no lock (UB-4, AC-5.1)"
+    held = outcomes[HELD_ID]
+    assert held.code == EXIT_HELD, held.out
+    assert_one_line(out=held.out, line=LINE_ROLLED_BACK_NEWER.format(source=source))

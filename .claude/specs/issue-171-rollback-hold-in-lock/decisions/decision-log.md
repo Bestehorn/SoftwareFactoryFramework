@@ -55,3 +55,11 @@
 **Alternatives considered:** a private name (`lock.py` and `commands.py` import it, so it must be public); raising `MESSAGE_NOT_COMMIT` on exit 1 (changes the `install` error text).
 **Evidence:** `src/payload/scripts/framework_update_check.py` `is_release_tag`; `src/payload/scripts/framework_installer/commands.py` `release_commit`.
 **Artifacts touched:** `src/payload/scripts/framework_update_check.py`, `src/payload/scripts/framework_installer/commands.py`
+
+## DL-008 — 2026-12-29T11:35:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** `read_record`'s unguarded `_is_release_tag` (a result-file tag whose counter passes the integer digit limit raises `ValueError`) is left as is and recorded as a findings-ledger row, not fixed in this change.
+**Driver:** `issue-filing-discipline.md` branch 4: no observed failure (the result file is the check's own output), and UB-4 keeps `read_record`'s behaviour; the IMPL 1.3 report named it.
+**Alternatives considered:** point `_is_release_tag` at `is_release_tag` now (changes an existing reader no criterion covers).
+**Evidence:** `src/payload/scripts/framework_update_check.py` `read_record`, `_is_release_tag`; `docs/findings-ledger.md` row "update check read_record".
+**Artifacts touched:** `docs/findings-ledger.md`

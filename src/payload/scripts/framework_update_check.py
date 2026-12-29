@@ -521,6 +521,20 @@ def lock_holds(*, data: bytes) -> Tuple[str, ...]:
     return tuple(entry for entry in member if is_release_tag(value=entry))
 
 
+def working_tree_holds(*, root: Path) -> Tuple[str, ...]:
+    """The release tags the working tree's installer lock `root/LOCK_RELATIVE` holds (#171 design D2), read as
+    `_marker_tag` reads a marker: `lock_holds` of its bytes, `()` when the file does not exist. A file that exists but
+    cannot be read raises naming it. A file read alone: no process, no socket (AC-1.3)."""
+    path = root / LOCK_RELATIVE
+    if not path.is_file():
+        return ()
+    try:
+        data = path.read_bytes()
+    except OSError as error:
+        raise UpdateCheckError(message=f"{LOCK_RELATIVE}: cannot be read: {_reason(error=error)}") from None
+    return lock_holds(data=data)
+
+
 # --- The decision (design D6) ---------------------------------------------------------------------------------------
 
 
@@ -728,7 +742,8 @@ def _answer_from_record(
     *, clone: _Clone, now: datetime, threshold_seconds: int, minimum_age_days: int
 ) -> Optional[_Answer]:
     """The throttle (design D4): a fresh stamp beside a valid record answers from the record, judged against this
-    working tree's installed tag, and writes nothing; None sends the call on to the listing."""
+    working tree's installed tag and the release tags its lock holds (#171 design D2), and writes nothing; None sends
+    the call on to the listing."""
     stamp = _read_stamp(path=clone.stamp)
     moment = None if stamp is None else _stamp_moment(stamp=stamp)
     if moment is None or not _within(moment=moment, now=now, threshold_seconds=threshold_seconds):
@@ -742,13 +757,14 @@ def _answer_from_record(
         record=record,
         minimum_age_days=minimum_age_days,
         today=_utc_date(now=now),
+        holds=working_tree_holds(root=clone.root),
     )
     return _shown(decided=decided, record=record), SOURCE_RECORDED.format(stamp=_stamp_text(moment=moment))
 
 
 def _listed_answer(*, clone: _Clone, url: str, now: datetime, minimum_age_days: int) -> _Answer:
-    """The listing (design D5), the decision (D6), then the result file (unless kept) and the stamp, each replaced
-    atomically, in that order (D3)."""
+    """The listing (design D5), the decision (D6) with the release tags the working tree's lock holds (#171 design
+    D2), then the result file (unless kept) and the stamp, each replaced atomically, in that order (D3)."""
     newest = newest_tag(listing=_listing(clone=clone, url=url))
     record = read_record(path=clone.result)
     decided = decide(
@@ -757,6 +773,7 @@ def _listed_answer(*, clone: _Clone, url: str, now: datetime, minimum_age_days: 
         record=record,
         minimum_age_days=minimum_age_days,
         today=_utc_date(now=now),
+        holds=working_tree_holds(root=clone.root),
     )
     if decided is not None:
         framework_settings.write_atomically(path=clone.result, data=record_bytes(record=decided), name=RESULT_FILENAME)

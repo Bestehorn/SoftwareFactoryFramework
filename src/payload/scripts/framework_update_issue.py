@@ -43,7 +43,8 @@ EXIT STATUS
   1   EXIT_ERROR           a wrapper call, a git command, the settings or the record write failed; the details on
                            standard error, nothing on standard output
   2   EXIT_USAGE           usage (argparse's own exit)
-  11  EXIT_HELD            file: the tag is skipped; take, hold-check: an open issue carries framework-update-hold
+  11  EXIT_HELD            file: the tag is skipped, or the trunk's installer lock holds it (rolled back); take,
+                           hold-check: an open issue carries framework-update-hold
   12  EXIT_BUSY            file, take, approve, skip: another update step of this clone holds the lock file; nothing
                            done
   13  EXIT_OFF             file, take, hold-check: update.mode at the trunk is off: no forge call, no record
@@ -60,7 +61,7 @@ EXIT STATUS
 OUTPUT: one line on standard output; an error and a usage error print nothing there, their details go to standard
 error.
   file        nothing to file | in-progress <tag>: issue #<N> (found|created|reconciled|retargeted|waiting for its PR)
-              | held <tag>: skipped | landed <tag> on the trunk
+              | held <tag>: skipped | held <tag>: rolled-back | landed <tag> on the trunk
   take        taken #<N>: framework-update-<tag> at <sha> | taken over #<N>: framework-update-<tag> at <sha>
               | not taken #<N>: <reason> | waiting #<N>: framework-update-awaiting-approval
               | waiting #<N>: framework-update-needs-operator | held <tag>: hold
@@ -88,10 +89,13 @@ error.
 THE STEPS
   The trunk is refs/remotes/<delivery.remote>/<delivery.trunk> after the step's own git fetch; update.mode and
   update.source_url are read there (framework_settings --trunk), delivery.* from the working tree. The trunk's
-  installed tag is the greater release tag of its .claude/FRAMEWORK_COMMIT and .kiro/FRAMEWORK_COMMIT. An update
-  issue is an issue labelled framework-update whose title is exactly "Framework update to <tag>", <tag> a release tag.
+  installed tag is the greater release tag of its .claude/FRAMEWORK_COMMIT and .kiro/FRAMEWORK_COMMIT. The trunk's
+  holds are the release tags in the held_releases list of its installer lock, config/framework-lock.json (#171); a
+  lock absent at the trunk, or one without that list, holds none. An update issue is an issue labelled
+  framework-update whose title is exactly "Framework update to <tag>", <tag> a release tag.
   file: unless the result file holds an available record, nothing to file. Landed when the trunk's installed tag is
-  the record's tag or newer. Else the lowest-numbered open update issue of the tag or newer is recorded (found); else
+  the record's tag or newer. Else, when the trunk's holds hold the record's tag, held rolled-back, with no forge call
+  and no wrapper resolved. Else the lowest-numbered open update issue of the tag or newer is recorded (found); else
   the lowest-numbered open update issue of an older tag is recorded with its own tag while an update PR of its
   branch is open (waiting for its PR), and otherwise retitled to the tag with a new body (retargeted; in ask mode
   framework-update-awaiting-approval is added first); else a closed update issue of the tag records held skipped;
@@ -158,6 +162,8 @@ take, approve and skip take in one non-blocking attempt for their whole run:
                     after approve)
   skipped by file, skip
                     {"state": "held", "tag", "reason": "skipped"}
+  rolled back by file
+                    {"state": "held", "tag", "reason": "rolled-back"}; the trunk's installer lock holds the tag
   hold at take      {"state": "held", "tag", "reason": "hold"}
   landed, off, busy, not taken, waiting at take, no update issue, an error, and every run of status, hold, release,
   mode and fail: no write
@@ -314,7 +320,12 @@ STATE_HELD = framework_update_check.STATE_HELD
 STATE_IN_PROGRESS = framework_update_check.STATE_IN_PROGRESS
 REASON_SKIPPED = framework_update_check.REASON_SKIPPED
 REASON_HOLD = framework_update_check.REASON_HOLD
+#: Issue #171 design D3: the reason of a release the trunk's installer lock holds, the check's own constant.
+REASON_ROLLED_BACK = framework_update_check.REASON_ROLLED_BACK
 MARKER_PATHS = framework_update_check.MARKER_PATHS
+#: Issue #171 design D2: the installer lock, relative to the root, whose `held_releases` the trunk's holds are read
+#: from (`framework_update_check.lock_holds`).
+INSTALLER_LOCK_RELATIVE = framework_update_check.LOCK_RELATIVE
 NO_RELEASE_TAG = framework_update_check.NO_RELEASE_TAG
 
 # --- The lines (design D2) ------------------------------------------------------------------------------------------
@@ -570,7 +581,8 @@ NOTES_DIRECTORY_PREFIX = "framework-update-notes-"
 STEP_FETCH_TRUNK = "git fetch of the trunk"
 STEP_TRUNK_TIP = "git rev-parse of the trunk"
 STEP_TRUNK_MARKERS = "git ls-tree of the trunk's markers"
-STEP_SHOW_MARKER = "git show of {path} at the trunk"
+STEP_TRUNK_LOCK = "git ls-tree of the trunk's installer lock"
+STEP_SHOW_TRUNK_FILE = "git show of {path} at the trunk"
 STEP_LISTING = framework_update_check.LISTING_COMMAND
 STEP_NOTES_INIT = "git init of the release notes' repository"
 STEP_NOTES_FETCH = f"git fetch of the release notes from {framework_settings.KEY_UPDATE_SOURCE_URL}"
@@ -1475,26 +1487,40 @@ def read_trunk(*, project: Project) -> Trunk:
     )
 
 
+def trunk_files(*, project: Project, trunk: Trunk, paths: Sequence[str], step: str) -> Dict[str, bytes]:
+    """The bytes at the trunk of each of `paths` (POSIX, relative to the root) that `git ls-tree -z --name-only` lists
+    there, by path, in the order of `paths`: one listing named `step`, then one `git show` of each listed path. A path
+    absent at the trunk is left out (design D4 step 3; #171 design D2)."""
+    ref = trunk.delivery.trunk_ref
+    listed = project.git.check(arguments=[LS_TREE, NUL_TERMINATED, NAME_ONLY, ref, END_OF_OPTIONS, *paths], step=step)
+    present = set(listed.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL))
+    files: Dict[str, bytes] = {}
+    for path in paths:
+        if path in present:
+            files[path] = project.git.check(
+                arguments=[SHOW, BLOB_NAME.format(ref=ref, path=path)], step=STEP_SHOW_TRUNK_FILE.format(path=path)
+            )
+    return files
+
+
 def trunk_installed_tag(*, project: Project, trunk: Trunk) -> str:
     """The greater release tag of the trunk's markers (`marker_text_tag` of each), "" when neither holds one; a
     marker absent at the trunk counts as none (design D4 step 3)."""
-    ref = trunk.delivery.trunk_ref
     paths = [relative.as_posix() for relative in MARKER_PATHS]
-    listed = project.git.check(
-        arguments=[LS_TREE, NUL_TERMINATED, NAME_ONLY, ref, END_OF_OPTIONS, *paths], step=STEP_TRUNK_MARKERS
-    )
-    present = set(listed.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL))
     tags: List[str] = []
-    for path in paths:
-        if path not in present:
-            continue
-        data = project.git.check(
-            arguments=[SHOW, BLOB_NAME.format(ref=ref, path=path)], step=STEP_SHOW_MARKER.format(path=path)
-        )
+    for data in trunk_files(project=project, trunk=trunk, paths=paths, step=STEP_TRUNK_MARKERS).values():
         tag = framework_update_check.marker_text_tag(text=data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS))
         if tag:
             tags.append(tag)
     return max(tags, key=lambda tag: _required_key(tag=tag)) if tags else ""
+
+
+def trunk_holds(*, project: Project, trunk: Trunk) -> Tuple[str, ...]:
+    """Issue #171 design D2: the release tags the trunk's installer lock holds (`framework_update_check.lock_holds` of
+    its bytes), read as `trunk_installed_tag` reads the trunk's markers; a lock absent at the trunk holds none."""
+    files = trunk_files(project=project, trunk=trunk, paths=(INSTALLER_LOCK_RELATIVE,), step=STEP_TRUNK_LOCK)
+    data = files.get(INSTALLER_LOCK_RELATIVE)
+    return () if data is None else framework_update_check.lock_holds(data=data)
 
 
 def trunk_tip(*, project: Project, trunk: Trunk) -> str:
@@ -1882,7 +1908,9 @@ class Filing:
 
 
 def file_step(*, project: Project, files: ResultFiles) -> Outcome:
-    """Design D4 steps 1 to 3, then `Filing`; run under the lock."""
+    """Design D4 steps 1 to 3, then (#171 design D3) the trunk's hold, then `Filing`; run under the lock. A tag the
+    trunk's installer lock holds records held `rolled-back` before `make_forge`, so no wrapper is resolved and no forge
+    call is made."""
     record = framework_update_check.read_record(path=files.result)
     if record is None or record.get(FIELD_STATE) != STATE_AVAILABLE:
         return Outcome(status=EXIT_DONE, line=LINE_NOTHING)
@@ -1893,6 +1921,9 @@ def file_step(*, project: Project, files: ResultFiles) -> Outcome:
     installed = trunk_installed_tag(project=project, trunk=trunk)
     if installed and _required_key(tag=installed) >= _required_key(tag=tag):
         return Outcome(status=EXIT_LANDED, line=LINE_LANDED.format(tag=tag))
+    if tag in trunk_holds(project=project, trunk=trunk):
+        write_record(files=files, record=held_record(tag=tag, reason=REASON_ROLLED_BACK))
+        return Outcome(status=EXIT_HELD, line=LINE_HELD.format(tag=tag, reason=REASON_ROLLED_BACK))
     forge = make_forge(root=project.root, host=trunk.delivery.host)
     return Filing(project=project, files=files, trunk=trunk, tag=tag, installed=installed, forge=forge).run()
 

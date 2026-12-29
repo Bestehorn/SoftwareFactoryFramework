@@ -49,27 +49,27 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_lock.py \
   test/test_framework_update_check_texts.py test/test_framework_update_issue_texts.py
 ```
 
-- [ ] 2.1 TEST: `render_lock` and `read_lock` with holds as D1 states them (sorted, each once, absent when empty; a
+- [x] 2.1 TEST: `render_lock` and `read_lock` with holds as D1 states them (sorted, each once, absent when empty; a
   member that is not a list of release tags refused in `read_lock`'s one `InstallerError`; a hold the guarded reading
   refuses refused by `render_lock`); `test_held_after`; `test_lock_with_holds_keeps_format_and_checksums`. The
   existing `test_lock_holds_no_url_or_hex` and `test_render_is_byte_stable` unchanged. — Files:
   src/payload/test/test_framework_installer_lock.py — Validates: AC-5.2, UB-5
-- [ ] 2.2 TEST: integration rows: `test_check_answers_held_from_the_working_tree_lock` (listed and throttled,
+- [x] 2.2 TEST: integration rows: `test_check_answers_held_from_the_working_tree_lock` (listed and throttled,
   `run_check` run as `test_a_fresh_stamp_and_a_valid_record_answer_without_listing` runs it);
   `test_listing_records_rolled_back`; `test_hold_read_starts_no_process` (Correctness Properties AC-1.3). The existing
   `run_check` rows, with no lock, unchanged. — Files: src/payload/test/test_framework_update_check.py — Validates:
   AC-1.1, AC-1.2, AC-1.3, UB-4
-- [ ] 2.3 TEST: `WorldSpec` gains a trunk lock and a working-tree lock, set apart as its markers are;
+- [x] 2.3 TEST: `WorldSpec` gains a trunk lock and a working-tree lock, set apart as its markers are;
   `test_file_records_rolled_back_for_trunk_hold`, parametrized as `test_file_exits_landed_when_trunk_carries_tag`
   over § Testing Strategy's four worlds. The existing `test_file_records_skipped_for_closed_issue_of_tag` and the
   `take`, `hold-check`, `hold` and `release` rows unchanged. — Files: src/payload/test/test_framework_update_issue.py
   — Validates: AC-2.1, UB-1, UB-2, UB-4
-- [ ] 2.4 IMPL: `LOCK_PATH` and `FIELD_HELD_RELEASES` from the check; `Lock.holds`; `render_lock`, `read_lock` and
+- [x] 2.4 IMPL: `LOCK_PATH` and `FIELD_HELD_RELEASES` from the check; `Lock.holds`; `render_lock`, `read_lock` and
   `_lock_problems` with the guarded reading; `lock_from_bytes` factored out of `read_lock`; `held_after` (D1, D2, D4
   step 5, D6). — Files: src/payload/scripts/framework_installer/lock.py — Validates: AC-5.2, UB-5
-- [ ] 2.5 IMPL: `working_tree_holds(root)`, passed to `decide` by `_answer_from_record` and `_listed_answer` (D2). —
+- [x] 2.5 IMPL: `working_tree_holds(root)`, passed to `decide` by `_answer_from_record` and `_listed_answer` (D2). —
   Files: src/payload/scripts/framework_update_check.py — Validates: AC-1.1, AC-1.2, AC-1.3, UB-4
-- [ ] 2.6 IMPL: `REASON_ROLLED_BACK`; `trunk_holds` and the listed-file helper factored out of `trunk_installed_tag`;
+- [x] 2.6 IMPL: `REASON_ROLLED_BACK`; `trunk_holds` and the listed-file helper factored out of `trunk_installed_tag`;
   `file_step`'s held branch before `make_forge` (D2, D3); the docstring's THE STEPS `file`, EXIT STATUS 11, OUTPUT and
   RECORDS. — Files: src/payload/scripts/framework_update_issue.py — Validates: AC-2.1, UB-1, UB-4
 
