@@ -225,3 +225,12 @@
 **Alternatives considered:** plain imports with `# type: ignore` — hides real type errors.
 **Evidence:** scripts/framework_release.py (module imports); test/test_framework_release.py `test_the_tool_imports_the_product_update_scripts`
 **Artifacts touched:** none
+
+## DL-027 — 2026-12-29T16:00:36Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** The forge release module's fixture re-reads `repos/list-releases`, bounded, until it lists the first publish's release; no assertion changes.
+**Driver:** CI run 52553548777: 3 failures in `forge_framework_release.py` (0 releases listed after the create call answered its URL; the release listed about two seconds later).
+**Alternatives considered:** a re-read in each test (three copies of one wait); retrying the create in the tool (the create had succeeded).
+**Evidence:** test/forge/forge_framework_release.py `_set_up`, `LISTING_DEADLINE_SECONDS`; CI run 52553548777 job `forge`
+**Supersedes:** none
+**Artifacts touched:** test/forge/forge_framework_release.py

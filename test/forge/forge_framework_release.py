@@ -203,6 +203,10 @@ ARGUMENT_SEPARATOR = " "
 # those of `forge_merge_steward.py`'s trains.
 RUN_PAUSE_SECONDS = 15.0
 RUN_DEADLINE_SECONDS = 1500.0
+# The bounded re-read of the releases after the first publish: `repos/list-releases` listed no release two seconds
+# after the create call had answered its URL (CI run 52553548777), so every test starts once the listing shows it.
+LISTING_PAUSE_SECONDS = 2.0
+LISTING_DEADLINE_SECONDS = 120.0
 
 
 class CountingForge:
@@ -529,6 +533,13 @@ def _set_up(*, repository: Any, tool: ModuleType) -> ReleaseCheck:
     published = _publish(tool=tool, repository=repository, git_options=git_options, tag=CHECKED_TAG, forge=forge)
     assert isinstance(published, str), f"publish_release of {CHECKED_TAG} answered {published!r}, not a URL"
     logger.info("Published %s: %s, after the calls %s", CHECKED_TAG, published, forge.calls)
+    _await(
+        read=lambda: _release_records(repository=repository),
+        settled=lambda value: any(record[1] == CHECKED_TAG for record in value),
+        awaited=f"the releases listing the release of {CHECKED_TAG}",
+        deadline_seconds=LISTING_DEADLINE_SECONDS,
+        pause_seconds=LISTING_PAUSE_SECONDS,
+    )
     return ReleaseCheck(
         repository=repository,
         tool=tool,
