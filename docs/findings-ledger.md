@@ -124,3 +124,4 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | Kiro wrapper text | executePwsh gating unchanged (F17); intake text files go to its state dir | issue 187 design.md Residuals; kiro.dev built-in-tools | Kiro out of 187's scope | open |
 | 2026-12-29 | gitlab_wrapper call | an undocumented name from --raw-field-file/--field-file is reported as given with -f/-F | issue 187 T15 report; DESTINATION_OPTIONS | wording only; the refusal holds | open |
 | 2026-12-29 | test/forge/forge_merge_steward.py | a dispatched train run stayed pending 1500 s | CI run 52477451147, forge job | cause unreadable: ephemeral repo deleted at teardown; one occurrence | open |
+| 2026-12-29 | forge steward | a train run stayed pending 1500 s on trunk eca28d7; same tree green twice | run 52468419483 forge job | undiagnosable: repo deleted at teardown; ci_state folds queued+in_progress | open |
