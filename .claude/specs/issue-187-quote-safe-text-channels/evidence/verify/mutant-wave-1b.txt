@@ -1,0 +1,110 @@
+# mutant W1-b: merge_steward.py REASON_FILE_ENCODING = "utf-8" (a leading BOM kept in the reason)
+ src/payload/scripts/merge_steward.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_text_file.py test/test_github_api_text_file_properties.py src/payload/test/test_merge_steward.py::test_dequeue_posts_the_text_of_a_reason_file_as_the_reason
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [88 items]
+
+.................F.......F........F.......F..............F.............. [ 81%]
+..............FF                                                         [100%]
+================================== FAILURES ===================================
+____ test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-merge_steward] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_reason_file of a file holding b'\xef\xbb\xbfFix the quoting\r\n' is '\ufeffFix the quoting'
+E   assert '\ufeffFix the quoting' == 'Fix the quoting'
+E     
+E     [0m[91m- Fix the quoting[39;49;00m[90m[39;49;00m
+E     \x1b[92m+ \ufeffFix the quoting\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+E     ? +[90m[39;49;00m
+__ test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-merge_steward] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_reason_file of a file holding b'\xef\xbb\xbfSay "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r\n' is '\ufeffSay "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".'
+E   assert '\ufeffSay "i...d \\"stop\\".' == 'Say "it\'s d...d \\"stop\\".'
+E     
+E     [0m[91m- Say "it's done" in `echo $HOME` from C:\temp\ and \"stop\".[39;49;00m[90m[39;49;00m
+E     \x1b[92m+ \ufeffSay "it's done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+E     ? +[90m[39;49;00m
+_______ test_a_file_reads_as_its_text[a-second-bom-kept-merge_steward] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_reason_file of a file holding b'\xef\xbb\xbf\xef\xbb\xbfFix the quoting' is '\ufeff\ufeffFix the quoting'
+E   assert '\ufeff\ufeffFix the quoting' == '\ufeffFix the quoting'
+E     
+E     \x1b[0m\x1b[91m- \ufeffFix the quoting\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+E     \x1b[92m+ \ufeff\ufeffFix the quoting\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+E     ? +[90m[39;49;00m
+__________ test_a_file_reads_as_its_text[a-bom-alone-merge_steward] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_reason_file of a file holding b'\xef\xbb\xbf' is '\ufeff'
+E   assert '\ufeff' == ''
+E     
+E     \x1b[0m\x1b[92m+ \ufeff\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+____________ test_a_dash_names_the_file_called_dash[merge_steward] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:369: in test_a_dash_names_the_file_called_dash
+    assert text == QUOTING_TEXT, f"{reader.function}({DASH_NAME!r}) is {text!r}, not the text of the file {DASH_NAME}"
+E   AssertionError: read_reason_file('-') is '\ufeffSay "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".', not the text of the file -
+E   assert '\ufeffSay "i...d \\"stop\\".' == 'Say "it\'s d...d \\"stop\\".'
+E     
+E     [0m[91m- Say "it's done" in `echo $HOME` from C:\temp\ and \"stop\".[39;49;00m[90m[39;49;00m
+E     \x1b[92m+ \ufeffSay "it's done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+E     ? +[90m[39;49;00m
+______________ test_a_file_reads_back_as_its_text[merge_steward] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_text_file_properties.py:162: in test_a_file_reads_back_as_its_text
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_text_file_properties.py:181: in test_a_file_reads_back_as_its_text
+    assert read_back == text, f"{reader.function} of the file {(bom + text + end)!r} is {read_back!r}, not {text!r}"
+E   AssertionError: read_reason_file of the file '\ufeff\r\n' is '\ufeff', not ''
+E   assert '\ufeff' == ''
+E     
+E     \x1b[0m\x1b[92m+ \ufeff\x1b[39;49;00m\x1b[90m\x1b[39;49;00m
+E   (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_file_reads_back_as_its_text(
+E       reader=Reader(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/merge_steward.py'),
+E        module='merge_steward_text_file_properties',
+E        description='the merge steward',
+E        function='read_reason_file'),
+E       tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-960/popen-gw0'),
+E        _trace=<pluggy._tracing.TagTracerSub object at 0x000001A56CC988A0>,
+E        _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-960/popen-gw0'),
+E        _retention_count=3,
+E        _retention_policy='all'),
+E       text='',
+E       bom='\ufeff',
+E       end='\r\n',
+E   )
+_________ test_dequeue_posts_the_text_of_a_reason_file_as_the_reason __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3936: in test_dequeue_posts_the_text_of_a_reason_file_as_the_reason
+    assert comments == [line, line], f"the reason file's comment is not its inline twin's {line!r}: {comments}"
+E   AssertionError: the reason file's comment is not its inline twin's 'merge-steward: dequeued — the author\'s "second" try: `make check` costs $5 in C:\\work\\ci': ['merge-steward: dequeued — \ufeffthe author\'s "second" try: `make check` costs $5 in C:\\work\\ci', 'merge-steward: dequeued — the author\'s "second" try: `make check` costs $5 in C:\\work\\ci']
+E   assert ['merge-stewa...C:\\work\\ci'] == ['merge-stewa...C:\\work\\ci']
+E     
+E     At index 0 diff: [0m[33m'[39;49;00m[33mmerge-steward: dequeued — [39;49;00m[33m\ufeff[39;49;00m[33mthe author[39;49;00m[33m\'[39;49;00m[33ms [39;49;00m[33m"[39;49;00m[33msecond[39;49;00m[33m"[39;49;00m[33m try: `make check` costs $5 in C:[39;49;00m[33m\\[39;49;00m[33mwork[39;49;00m[33m\\[39;49;00m[33mci[39;49;00m[33m'[39;49;00m[90m[39;49;00m != [0m[33m'[39;49;00m[33mmerge-steward: dequeued — the author[39;49;00m[33m\'[39;49;00m[33ms [39;49;00m[33m"[39;49;00m[33msecond[39;49;00m[33m"[39;49;00m[33m try: `make check` costs $...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-second-bom-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-bom-alone-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_dash_names_the_file_called_dash[merge_steward]
+FAILED test/test_github_api_text_file_properties.py::test_a_file_reads_back_as_its_text[merge_steward]
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_posts_the_text_of_a_reason_file_as_the_reason
+======================== 7 failed, 81 passed in 10.46s ========================
+exit=1

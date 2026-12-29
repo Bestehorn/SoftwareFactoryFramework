@@ -1,0 +1,16 @@
+# tasks: T24
+# CI run 52462812269 on PR 201 head d4df2b6, read through scripts/github_wrapper.py
+wait-run 52462812269: {"run_id": 52462812269, "status": "completed", "conclusion": "success"}
+verify (tests): ======================= 8485 passed in 228.84s (0:03:48) =======================
+verify (tests): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types): CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (lint): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+forge: test/forge/forge_issue_search.py::test_quote_bearing_text_and_a_phrase_cross_no_argv PASSED [ 86%]
+forge: ======================== 53 passed in 532.65s (0:08:52) ========================
+forge-gitlab: test/forge_gitlab/forge_issue_search.py::test_quote_bearing_text_and_a_phrase_cross_no_argv PASSED [ 80%]
+forge-gitlab: ======================== 50 passed in 283.11s (0:04:43) ========================
+installer-e2e (windows-latest): ============================= 8 passed in 31.21s ==============================
+installer-e2e (ubuntu-latest): ============================== 8 passed in 5.08s ===============================
+ci grep 'SKIPPED|xfail| [0-9]+ skipped' 52462812269: only the CHECK SUMMARY lines above, each "0 skipped"

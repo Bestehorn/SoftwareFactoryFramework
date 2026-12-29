@@ -1,0 +1,45 @@
+# mutant W3-b: clients/kiro/agents/issue-work-orchestrator.md Remote Sync 3b e shows GitLab issue comment <iid> --body '<note>' again
+ clients/kiro/agents/issue-work-orchestrator.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_wrapper_verb_instructions.py test/test_remote_sync_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [404 items]
+
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+..................F..................................................... [ 71%]
+...........F............................................................ [ 89%]
+...............F............................                             [100%]
+================================== FAILURES ===================================
+_ test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: issue comment <iid> --body-file <path>] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/kiro/agents/issue-work-orchestrator.md (Remote Sync) does not name 'issue comment <iid> --body-file <path>'
+E   assert None is not None
+_ test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md Remote Sync] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_remote_sync_texts.py:703: in test_a_remote_sync_text_test_merges_the_siblings
+    assert not gaps, (
+E   AssertionError: AC-1.6, AC-3.1 to AC-3.4, AC-3.7, AC-3.8: clients/kiro/agents/issue-work-orchestrator.md Remote Sync does not integrate and test-merge as D3 states:
+E     does not say 'issue comment <iid> --body-file'
+E   assert not ["does not say 'issue comment <iid> --body-file'"]
+__________ test_no_client_text_shows_an_inline_body[--body '<note>'] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:932: in test_no_client_text_shows_an_inline_body
+    assert not showing, f"AC-5.2: {len(showing)} texts show the inline body {phrase!r}:\n" + "\n".join(showing)
+E   AssertionError: AC-5.2: 1 texts show the inline body "--body '<note>'":
+E     clients/kiro/agents/issue-work-orchestrator.md (whole file): ...-issue <X> --body-file <file>`, GitLab `issue comment <iid> --body '<note>'`; f. never merge a sibling branch into this one: a sibling'...
+E   assert not ["clients/kiro/agents/issue-work-orchestrator.md (whole file): ...-issue <X> --body-file <file>`, GitLab `issue comment <iid> --body '<note>'`; f. never merge a sibling branch into this one: a sibling'..."]
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/kiro/agents/issue-work-orchestrator.md Remote Sync: issue comment <iid> --body-file <path>]
+FAILED test/test_remote_sync_texts.py::test_a_remote_sync_text_test_merges_the_siblings[clients/kiro/agents/issue-work-orchestrator.md Remote Sync]
+FAILED test/test_wrapper_verb_instructions.py::test_no_client_text_shows_an_inline_body[--body '<note>']
+======================== 3 failed, 401 passed in 4.29s ========================
+exit=1

@@ -1,0 +1,241 @@
+# mutant W1-a: text_file.py LINE_ENDS = ("\n", "\r\n") in both copies (CR LF end loses only its LF)
+ src/payload/scripts/github_api/text_file.py | 2 +-
+ src/payload/scripts/gitlab_api/text_file.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_text_file.py test/test_github_api_text_file_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [87 items]
+
+....FF......F....F....FFF...F.....................F..F.F........F....... [ 82%]
+..........FFFF.                                                          [100%]
+================================== FAILURES ===================================
+_____ test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-github_api] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'\xef\xbb\xbfFix the quoting\r\n' is 'Fix the quoting\r'
+E   assert 'Fix the quoting\r' == 'Fix the quoting'
+E     
+E     [0m[91m- Fix the quoting[39;49;00m[90m[39;49;00m
+E     [92m+ Fix the quoting[39;49;00m[90m[39;49;00m
+E     ?                +[90m[39;49;00m
+_____ test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-gitlab_api] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'\xef\xbb\xbfFix the quoting\r\n' is 'Fix the quoting\r'
+E   assert 'Fix the quoting\r' == 'Fix the quoting'
+E     
+E     [0m[91m- Fix the quoting[39;49;00m[90m[39;49;00m
+E     [92m+ Fix the quoting[39;49;00m[90m[39;49;00m
+E     ?                +[90m[39;49;00m
+______ test_a_file_reads_as_its_text[two-crlf-ends-keep-one-github_api] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'Fix the quoting\r\n\r\n' is 'Fix the quoting\r\n\r'
+E   assert 'Fix the quoting\r\n\r' == 'Fix the quoting\r\n'
+E     
+E     [0m[90m [39;49;00m Fix the quoting[90m[39;49;00m
+E     [92m+ [39;49;00m[90m[39;49;00m
+______ test_a_file_reads_as_its_text[two-crlf-ends-keep-one-gitlab_api] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'Fix the quoting\r\n\r\n' is 'Fix the quoting\r\n\r'
+E   assert 'Fix the quoting\r\n\r' == 'Fix the quoting\r\n'
+E     
+E     [0m[90m [39;49;00m Fix the quoting[90m[39;49;00m
+E     [92m+ [39;49;00m[90m[39;49;00m
+__________ test_a_file_reads_as_its_text[inner-crlf-kept-github_api] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'First line\r\nSecond line\r\nThird line\r\n' is 'First line\r\nSecond line\r\nThird line\r'
+E   assert 'First line\r...nThird line\r' == 'First line\r...r\nThird line'
+E     
+E     [0m[90m [39;49;00m First line[90m[39;49;00m
+E     [90m [39;49;00m Second line[90m[39;49;00m
+E     [91m- Third line[39;49;00m[90m[39;49;00m
+E     [92m+ Third line[39;49;00m[90m[39;49;00m
+E     ?           +[90m[39;49;00m
+___ test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-github_api] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'\xef\xbb\xbfSay "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r\n' is 'Say "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r'
+E   assert 'Say "it\'s d...\\"stop\\".\r' == 'Say "it\'s d...d \\"stop\\".'
+E     
+E     Skipping 48 identical leading characters in diff, use -v to show
+E     [0m[91m- d \"stop\".[39;49;00m[90m[39;49;00m
+E     [92m+ d \"stop\".[39;49;00m[90m[39;49;00m
+E     ?            +[90m[39;49;00m
+__________ test_a_file_reads_as_its_text[inner-crlf-kept-gitlab_api] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'First line\r\nSecond line\r\nThird line\r\n' is 'First line\r\nSecond line\r\nThird line\r'
+E   assert 'First line\r...nThird line\r' == 'First line\r...r\nThird line'
+E     
+E     [0m[90m [39;49;00m First line[90m[39;49;00m
+E     [90m [39;49;00m Second line[90m[39;49;00m
+E     [91m- Third line[39;49;00m[90m[39;49;00m
+E     [92m+ Third line[39;49;00m[90m[39;49;00m
+E     ?           +[90m[39;49;00m
+___ test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-gitlab_api] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'\xef\xbb\xbfSay "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r\n' is 'Say "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r'
+E   assert 'Say "it\'s d...\\"stop\\".\r' == 'Say "it\'s d...d \\"stop\\".'
+E     
+E     Skipping 48 identical leading characters in diff, use -v to show
+E     [0m[91m- d \"stop\".[39;49;00m[90m[39;49;00m
+E     [92m+ d \"stop\".[39;49;00m[90m[39;49;00m
+E     ?            +[90m[39;49;00m
+___________ test_a_file_reads_as_its_text[a-crlf-alone-github_api] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'\r\n' is '\r'
+E   assert '\r' == ''
+E     
+E     Strings contain only whitespace, escaping them using repr()
+E     [0m[91m- ''[39;49;00m[90m[39;49;00m
+E     [92m+ '\r'[39;49;00m[90m[39;49;00m
+___________ test_a_file_reads_as_its_text[a-crlf-alone-gitlab_api] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:334: in test_a_file_reads_as_its_text
+    assert text == example.text, f"{reader.function} of a file holding {example.data!r} is {text!r}"
+E   AssertionError: read_text_file of a file holding b'\r\n' is '\r'
+E   assert '\r' == ''
+E     
+E     Strings contain only whitespace, escaping them using repr()
+E     [0m[91m- ''[39;49;00m[90m[39;49;00m
+E     [92m+ '\r'[39;49;00m[90m[39;49;00m
+_____________ test_a_dash_names_the_file_called_dash[github_api] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:369: in test_a_dash_names_the_file_called_dash
+    assert text == QUOTING_TEXT, f"{reader.function}({DASH_NAME!r}) is {text!r}, not the text of the file {DASH_NAME}"
+E   AssertionError: read_text_file('-') is 'Say "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r', not the text of the file -
+E   assert 'Say "it\'s d...\\"stop\\".\r' == 'Say "it\'s d...d \\"stop\\".'
+E     
+E     Skipping 48 identical leading characters in diff, use -v to show
+E     [0m[91m- d \"stop\".[39;49;00m[90m[39;49;00m
+E     [92m+ d \"stop\".[39;49;00m[90m[39;49;00m
+E     ?            +[90m[39;49;00m
+_____________ test_a_dash_names_the_file_called_dash[gitlab_api] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:369: in test_a_dash_names_the_file_called_dash
+    assert text == QUOTING_TEXT, f"{reader.function}({DASH_NAME!r}) is {text!r}, not the text of the file {DASH_NAME}"
+E   AssertionError: read_text_file('-') is 'Say "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r', not the text of the file -
+E   assert 'Say "it\'s d...\\"stop\\".\r' == 'Say "it\'s d...d \\"stop\\".'
+E     
+E     Skipping 48 identical leading characters in diff, use -v to show
+E     [0m[91m- d \"stop\".[39;49;00m[90m[39;49;00m
+E     [92m+ d \"stop\".[39;49;00m[90m[39;49;00m
+E     ?            +[90m[39;49;00m
+_ test_the_inline_option_and_its_file_option_store_one_destination[github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:471: in test_the_inline_option_and_its_file_option_store_one_destination
+    assert from_file == {DEST_TITLE: QUOTING_TEXT}, f"{OPTION_TITLE_FILE} gives the namespace {from_file!r}"
+E   AssertionError: --title-file gives the namespace {'title': 'Say "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r'}
+E   assert {'title': 'Sa...\"stop\\".\r'} == {'title': 'Sa... \\"stop\\".'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mtitle[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mSay [39;49;00m[33m"[39;49;00m[33mit[39;49;00m[33m\'[39;49;00m[33ms done[39;49;00m[33m"[39;49;00m[33m in `echo $HOME` from C:[39;49;00m[33m\\[39;49;00m[33mtemp[39;49;00m[33m\\[39;49;00m[33m and [39;49;00m[33m\\[39;49;00m[33m"[39;49;00m[33mstop[39;49;00m[33m\\[39;49;00m[33m"[39;49;00m[33m.[39;49;00m[33m\r[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mtitle[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mSay ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_the_inline_option_and_its_file_option_store_one_destination[gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:471: in test_the_inline_option_and_its_file_option_store_one_destination
+    assert from_file == {DEST_TITLE: QUOTING_TEXT}, f"{OPTION_TITLE_FILE} gives the namespace {from_file!r}"
+E   AssertionError: --title-file gives the namespace {'title': 'Say "it\'s done" in `echo $HOME` from C:\\temp\\ and \\"stop\\".\r'}
+E   assert {'title': 'Sa...\"stop\\".\r'} == {'title': 'Sa... \\"stop\\".'}
+E     
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mtitle[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mSay [39;49;00m[33m"[39;49;00m[33mit[39;49;00m[33m\'[39;49;00m[33ms done[39;49;00m[33m"[39;49;00m[33m in `echo $HOME` from C:[39;49;00m[33m\\[39;49;00m[33mtemp[39;49;00m[33m\\[39;49;00m[33m and [39;49;00m[33m\\[39;49;00m[33m"[39;49;00m[33mstop[39;49;00m[33m\\[39;49;00m[33m"[39;49;00m[33m.[39;49;00m[33m\r[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mtitle[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mSay ...
+E     
+E     ...Full output truncated, use '-vv' to show
+_______________ test_a_file_reads_back_as_its_text[github_api] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_text_file_properties.py:162: in test_a_file_reads_back_as_its_text
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_text_file_properties.py:181: in test_a_file_reads_back_as_its_text
+    assert read_back == text, f"{reader.function} of the file {(bom + text + end)!r} is {read_back!r}, not {text!r}"
+E   AssertionError: read_text_file of the file '\ufeff\r\n' is '\r', not ''
+E   assert '\r' == ''
+E     
+E     Strings contain only whitespace, escaping them using repr()
+E     [0m[91m- ''[39;49;00m[90m[39;49;00m
+E     [92m+ '\r'[39;49;00m[90m[39;49;00m
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_file_reads_back_as_its_text(
+E       reader=Reader(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py'),
+E        module='github_text_file_properties',
+E        description='the text file copy',
+E        function='read_text_file'),
+E       tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-959/popen-gw0'),
+E        _trace=<pluggy._tracing.TagTracerSub object at 0x000001F08AB688A0>,
+E        _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-959/popen-gw0'),
+E        _retention_count=3,
+E        _retention_policy='all'),
+E       text='',
+E       bom='\ufeff',
+E       end='\r\n',
+E   )
+_______________ test_a_file_reads_back_as_its_text[gitlab_api] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_text_file_properties.py:162: in test_a_file_reads_back_as_its_text
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_text_file_properties.py:181: in test_a_file_reads_back_as_its_text
+    assert read_back == text, f"{reader.function} of the file {(bom + text + end)!r} is {read_back!r}, not {text!r}"
+E   AssertionError: read_text_file of the file '\ufeff\r\n' is '\r', not ''
+E   assert '\r' == ''
+E     
+E     Strings contain only whitespace, escaping them using repr()
+E     [0m[91m- ''[39;49;00m[90m[39;49;00m
+E     [92m+ '\r'[39;49;00m[90m[39;49;00m
+E   (note: 2 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_file_reads_back_as_its_text(
+E       reader=Reader(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py'),
+E        module='gitlab_text_file_properties',
+E        description='the text file copy',
+E        function='read_text_file'),
+E       tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-959/popen-gw0'),
+E        _trace=<pluggy._tracing.TagTracerSub object at 0x000001F08AB688A0>,
+E        _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-959/popen-gw0'),
+E        _retention_count=3,
+E        _retention_policy='all'),
+E       text='',
+E       bom='\ufeff',
+E       end='\r\n',
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-crlf-ends-keep-one-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-crlf-ends-keep-one-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-crlf-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-crlf-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-crlf-alone-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-crlf-alone-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_dash_names_the_file_called_dash[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_dash_names_the_file_called_dash[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_the_inline_option_and_its_file_option_store_one_destination[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_the_inline_option_and_its_file_option_store_one_destination[gitlab_api]
+FAILED test/test_github_api_text_file_properties.py::test_a_file_reads_back_as_its_text[github_api]
+FAILED test/test_github_api_text_file_properties.py::test_a_file_reads_back_as_its_text[gitlab_api]
+======================= 16 failed, 71 passed in 35.18s ========================
+exit=1

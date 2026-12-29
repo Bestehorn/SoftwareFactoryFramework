@@ -1,0 +1,37 @@
+# mutant W1-d: text_file.read_text_file raises its not-UTF-8 refusal without 'from None' (both copies, one text kept): the decode error naming a byte rides with it
+ src/payload/scripts/github_api/text_file.py | 2 +-
+ src/payload/scripts/gitlab_api/text_file.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_text_file.py test/test_github_api_text_file_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [87 items]
+
+........................................................................ [ 82%]
+.........FF....                                                          [100%]
+================================== FAILURES ===================================
+___ test_a_file_that_is_not_utf8_is_refused_without_its_content[github_api] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:424: in test_a_file_that_is_not_utf8_is_refused_without_its_content
+    assert refusal.__cause__ is None and refusal.__suppress_context__, (
+E   AssertionError: the refusal is not raised from None; it carries UnicodeDecodeError('utf-8', b'PRIVATE-NOTE-7Q \xff\xfe Fix the quoting', 16, 17, 'invalid start byte')
+E   assert (None is None and False)
+E    +  where None = ArgumentTypeError('"latin.txt" is not UTF-8').__cause__
+E    +  and   False = ArgumentTypeError('"latin.txt" is not UTF-8').__suppress_context__
+___ test_a_file_that_is_not_utf8_is_refused_without_its_content[gitlab_api] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_text_file.py:424: in test_a_file_that_is_not_utf8_is_refused_without_its_content
+    assert refusal.__cause__ is None and refusal.__suppress_context__, (
+E   AssertionError: the refusal is not raised from None; it carries UnicodeDecodeError('utf-8', b'PRIVATE-NOTE-7Q \xff\xfe Fix the quoting', 16, 17, 'invalid start byte')
+E   assert (None is None and False)
+E    +  where None = ArgumentTypeError('"latin.txt" is not UTF-8').__cause__
+E    +  and   False = ArgumentTypeError('"latin.txt" is not UTF-8').__suppress_context__
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_that_is_not_utf8_is_refused_without_its_content[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_that_is_not_utf8_is_refused_without_its_content[gitlab_api]
+======================== 2 failed, 85 passed in 3.85s =========================
+exit=1

@@ -1,0 +1,64 @@
+# mutant W2-h: github _issue_search.cmd_issue_search calls SearchRequest.from_args outside the try that turns a refusal into exit 2
+ src/payload/scripts/github_api/commands/_issue_search.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_issue_search.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [118 items]
+
+................................................F..F.................... [ 61%]
+..............................................                           [100%]
+================================== FAILURES ===================================
+_ test_a_malformed_argument_sends_nothing_and_exits_2[AC-2.5/exit-2/no-query-query-file-or-phrase] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_issue_search.py:2249: in test_a_malformed_argument_sends_nothing_and_exits_2
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_issue_search.py:2157: in judge
+    ran = run_case(case=case, root=root, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_issue_search.py:2119: in run_case
+    exit_code = wrapper.main(argv=list(case.argv))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_wrapper.py:509: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_wrapper.py:475: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_api\commands\_issue_search.py:612: in cmd_issue_search
+    request = SearchRequest.from_args(args=args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_api\commands\_search_contract.py:493: in from_args
+    raise ValueError(
+E   ValueError: nothing to search for: give QUERY, --query-file or --phrase; nothing was sent
+_ test_a_malformed_argument_sends_nothing_and_exits_2[AC-2.5/exit-2/a-query-and-a-query-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_issue_search.py:2249: in test_a_malformed_argument_sends_nothing_and_exits_2
+    judge(case=case, root=tmp_path, monkeypatch=monkeypatch, capsys=capsys)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_issue_search.py:2157: in judge
+    ran = run_case(case=case, root=root, monkeypatch=monkeypatch, capsys=capsys)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_issue_search.py:2119: in run_case
+    exit_code = wrapper.main(argv=list(case.argv))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_wrapper.py:509: in main
+    return _run_command(args=args, token=token, owner=owner, repo=repo)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_wrapper.py:475: in _run_command
+    result = args.handler(transport=transport, owner=owner, repo=repo, args=args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_api\commands\_issue_search.py:612: in cmd_issue_search
+    request = SearchRequest.from_args(args=args)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\github_api\commands\_search_contract.py:488: in from_args
+    raise ValueError(
+E   ValueError: QUERY and --query-file are both given; the free query is given once; nothing was sent
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_malformed_argument_sends_nothing_and_exits_2[AC-2.5/exit-2/no-query-query-file-or-phrase]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_malformed_argument_sends_nothing_and_exits_2[AC-2.5/exit-2/a-query-and-a-query-file]
+======================= 2 failed, 116 passed in 10.29s ========================
+exit=1

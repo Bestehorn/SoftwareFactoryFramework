@@ -1,0 +1,122 @@
+# CI verdict for d4df2b6a0d0ffd1d4f75c772324fc1383899e3b3 (worktree HEAD: d4df2b6a0d0ffd1d4f75c772324fc1383899e3b3)  # pragma: allowlist secret
+## wait-run 52462812269
+{"run_id": 52462812269, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52462812269"}
+exit=0
+## get-run 52462812269 (head_sha, status, conclusion)
+  "head_branch": "issue-187-quote-safe-text-channels",
+  "head_sha": "d4df2b6a0d0ffd1d4f75c772324fc1383899e3b3",  # pragma: allowlist secret
+  "event": "pull_request",
+  "status": "completed",
+  "conclusion": "success",
+## pytest summaries of every job
+{
+  "hits": [
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548347,
+      "job": "installer-e2e (windows-latest)",
+      "step": "Run python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=",
+      "line": 477,
+      "text": "============================= 8 passed in 31.21s ==============================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548507,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 695,
+      "text": "======================== 53 passed in 532.65s (0:08:52) ========================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548585,
+      "job": "installer-e2e (ubuntu-latest)",
+      "step": "Run python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=",
+      "line": 464,
+      "text": "============================== 8 passed in 5.08s ===============================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548608,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 906,
+      "text": "======================= 8485 passed in 228.84s (0:03:48) =======================",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548608,
+      "job": "verify (tests)",
+      "step": "Run python scripts/run_checks.py --group tests",
+      "line": 927,
+      "text": "1273 passed in 17.18s",
+      "before": [],
+      "after": []
+    },
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548912,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 555,
+      "text": "======================== 50 passed in 283.11s (0:04:43) ========================",
+      "before": [],
+      "after": []
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0
+## the E2E case in forge and forge-gitlab
+{
+  "hits": [
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548507,
+      "job": "forge",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge",
+      "line": 632,
+      "text": "test/forge/forge_issue_search.py::test_quote_bearing_text_and_a_phrase_cross_no_argv ",
+      "before": [
+        "test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--created-from] PASSED [ 81%]",
+        "test/forge/forge_issue_search.py::test_each_filter_keeps_the_comment_hit[--created-to] PASSED [ 83%]",
+        "test/forge/forge_issue_search.py::test_the_commit_kind_finds_the_seed_commit PASSED [ 84%]"
+      ],
+      "after": [
+        "-------------------------------- live log call ---------------------------------",
+        "INFO     forge_issue_search:forge_issue_search.py:530 `issue search --phrase ocelot manatee` exited 10 with no hit holding {'kind': 'issue', 'number': 19, 'matched': 'title_or_body'} yet; searching again",
+        "PASSED                                                                   [ 86%]"
+      ]
+    },
+    {
+      "run_id": 52462812269,
+      "job_id": 162295548912,
+      "job": "forge-gitlab",
+      "step": "Run python scripts/run_tests.py --workers 1 test/forge_gitlab",
+      "line": 526,
+      "text": "test/forge_gitlab/forge_issue_search.py::test_quote_bearing_text_and_a_phrase_cross_no_argv PASSED [ 80%]",
+      "before": [
+        "test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--created-from] PASSED [ 74%]",
+        "test/forge_gitlab/forge_issue_search.py::test_each_filter_alone_keeps_the_comment_hit[--created-to] PASSED [ 76%]",
+        "test/forge_gitlab/forge_issue_search.py::test_the_commit_kind_prints_the_seed_commit_hit PASSED [ 78%]"
+      ],
+      "after": [
+        "test/forge_gitlab/forge_issue_search.py::test_a_query_nothing_matches_exits_10_with_an_empty_document PASSED [ 82%]",
+        "test/forge_gitlab/forge_records.py::test_the_repository_records_read_the_seed PASSED [ 84%]",
+        "test/forge_gitlab/forge_records.py::test_the_issue_and_note_records PASSED [ 86%]"
+      ]
+    }
+  ],
+  "unretrievable": [],
+  "cut": []
+}
+exit=0
