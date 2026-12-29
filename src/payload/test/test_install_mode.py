@@ -1,0 +1,867 @@
+"""Tests for scripts/install_mode.py, the mode script of the no-commit install (issue #177, design D2 to D4): the unit
+clauses of design § Correctness Properties for AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2.
+
+Loading: every row loads ``src/payload/scripts/install_mode.py`` by path inside the test function, after asserting that
+the file is one (``load_script``), under a name of its own that ``sys.modules`` holds until the test ends (``Clone`` is
+a dataclass, and ``dataclasses`` reads a class's module from there), as ``test_framework_update_issue.load_by_path``
+does, and reads each name only after an ``assert hasattr`` naming it. The AC-2.2 property loads it the same way inside
+its ``@given`` body, through ``pytest.MonkeyPatch.context()``. A missing script fails each row on that assertion, never
+at collection.
+
+Seams: ``main(argv=...)`` runs one command in-process from the working directory, the project root (design D1); its
+standard output is captured with ``contextlib.redirect_stdout``, since ``_emit`` writes to ``sys.stdout`` as
+``framework_settings._emit`` does, and its errors are logged and read through ``caplog`` (design D3). The AC-2.2
+write-failure rows replace the module attribute ``add_excludes`` with a function that raises ``LocalWriteError``.
+
+Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` with the identity options of
+``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children run bounded, their
+environment without any ``GIT_`` variable. AC-5.3's directory outside git is a ``tmp_path`` directory with
+``GIT_CEILING_DIRECTORIES`` set to its parent by ``monkeypatch.setenv``, a variable ``framework_settings.
+isolated_git_env`` passes on to the script's git, so no repository around the temporary directory is found.
+
+The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.2 property only: its
+``@given`` signature takes the module-scoped ``property_clone`` and no function-scoped fixture, and no entry it draws
+starts with ``-``, which ``argparse`` reads as an option. Every instruction text given as FILE ends without a line
+feed, so design D3's "FILE's text with a final line feed" names one string.
+
+Run: ``python scripts/run_tests.py src/payload/test/test_install_mode.py`` (needs git on PATH; no network).
+"""
+
+from __future__ import annotations
+
+import contextlib
+import importlib.util
+import io
+import itertools
+import json
+import os
+import shutil
+import subprocess
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+from types import ModuleType
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+
+import hypothesis
+import pytest
+from hypothesis import strategies as st
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS_DIR = ROOT / "scripts"
+SCRIPT = SCRIPTS_DIR / "install_mode.py"
+MISSING_SCRIPT = f"{SCRIPT} is not a file: the mode script install_mode.py is not written yet"
+LOADED_NAME_PREFIX = "install_mode_under_test_"
+_LOAD_COUNT = itertools.count()
+
+# --- Bounds, encodings and the children -----------------------------------------------------------------------------
+CHILD_TIMEOUT_SECONDS = 120
+TEXT_ENCODING = "utf-8"
+DECODE_ERRORS = "replace"
+LINE_FEED = "\n"
+CARRIAGE_RETURN = "\r"
+CRLF = f"{CARRIAGE_RETURN}{LINE_FEED}"
+LINE_FEED_BYTE = LINE_FEED.encode(encoding=TEXT_ENCODING)
+CARRIAGE_RETURN_BYTE = CARRIAGE_RETURN.encode(encoding=TEXT_ENCODING)
+NO_OUTPUT = ""
+NO_BYTES = b""
+NOT_UTF8_BYTE = b"\xff"
+NOT_JSON_BYTES = b"{not json"
+JSON_INDENT = 2
+SPACE = " "
+BACKSLASH = "\\"
+COMMAND_FLAG = "-c"
+GIT_VARIABLE_PREFIX = "GIT_"
+CEILING_VARIABLE = "GIT_CEILING_DIRECTORIES"
+
+# --- The property's sizes -------------------------------------------------------------------------------------------
+#: Each example runs the script's git twice; the suite's other git-backed properties draw 20 examples.
+PROPERTY_EXAMPLES = 25
+POOL_MAX_SIZE = 4
+LINES_MAX_SIZE = 6
+ENTRIES_MAX_SIZE = 6
+TEXT_MAX_SIZE = 12
+
+# --- The script's exit statuses (design D3) -------------------------------------------------------------------------
+EXIT_OK = 0
+EXIT_ERROR = 1
+
+# --- The names this module reads, each only after an `assert hasattr` -----------------------------------------------
+NAME_MAIN = "main"
+NAME_ADD_EXCLUDES = "add_excludes"
+NAME_BASE_ERROR = "InstallModeError"
+NAME_LOCAL_WRITE_ERROR = "LocalWriteError"
+
+# --- The command line (design D3) -----------------------------------------------------------------------------------
+CMD_GET = "get"
+CMD_SET = "set"
+CMD_EXCLUDE = "exclude"
+CMD_MARKER = "marker"
+CMD_INSTRUCTIONS = "instructions"
+OPTION_MODE = "--mode"
+OPTION_LINE = "--line"
+OPTION_FROM = "--from"
+MODE_COMMITTED = "committed"
+MODE_NO_COMMIT = "no-commit"
+STATE_NOT_INSTALLED = "not-installed"
+MODES = (MODE_COMMITTED, MODE_NO_COMMIT)
+MODE_CHANGES: Tuple[Tuple[str, str], ...] = ((MODE_COMMITTED, MODE_NO_COMMIT), (MODE_NO_COMMIT, MODE_COMMITTED))
+MODE_CHANGE_IDS = ("committed-to-no-commit", "no-commit-to-committed")
+WORD_RECORDED = "recorded"
+WORD_EXCLUDED = "excluded"
+WORD_WROTE = "wrote"
+WRITING_COMMANDS = (CMD_MARKER, CMD_INSTRUCTIONS)
+
+# --- The files (design D2 to D4) ------------------------------------------------------------------------------------
+RECORD_FILENAME = "framework-install-mode.json"
+FIELD_MODE = "mode"
+FIELD_EXTRA = "note"
+EXTRA_VALUE = "a member every reader ignores"
+OTHER_MODE = "elsewhere"
+NUMBER_MODE = 1
+INFO_DIR_NAME = "info"
+EXCLUDE_FILENAME = "exclude"
+MARKER_RELATIVE = ".claude/FRAMEWORK_COMMIT"
+LOCAL_INSTRUCTIONS = "CLAUDE.local.md"
+ROOT_INSTRUCTIONS = "CLAUDE.md"
+AGENTS_FILE = "AGENTS.md"
+IMPORT_LINE = "@AGENTS.md"
+ENTRY_ANCHOR = "/"
+MARKER_ENTRY = f"{ENTRY_ANCHOR}{MARKER_RELATIVE}"
+INSTRUCTIONS_ENTRY = f"{ENTRY_ANCHOR}{LOCAL_INSTRUCTIONS}"
+#: The path each writing command writes, and so the path its tracked-path refusal and its write failure judge.
+TARGET_OF: Mapping[str, str] = {CMD_MARKER: MARKER_RELATIVE, CMD_INSTRUCTIONS: LOCAL_INSTRUCTIONS}
+PROJECT_DIR_NAME = "project"
+OUTSIDE_DIR_NAME = "outside-git"
+STAGING_DIR_NAME = "staging"
+SOURCE_FILENAME = "root-instructions.md"
+HOOKS_DIR_NAME = "no-hooks"
+PROPERTY_BASE_NAME = "exclude-property"
+
+# --- Fixed contents -------------------------------------------------------------------------------------------------
+SEEDED_EXCLUDE = b"# the clone's own lines\n/kept-by-the-operator\n"
+TRACKED_BYTES = b"tracked by the target\n"
+OLD_LOCAL_BYTES = b"# an untracked CLAUDE.local.md from before\n"
+ROOT_INSTRUCTIONS_BYTES = b"# The target's own CLAUDE.md\n"
+AGENTS_BYTES = b"# The target's own AGENTS.md\n"
+SOURCE_HEADING = "# Framework root instructions"
+SOURCE_BODY = "Follow the rules in .claude/rules/."
+SOURCE_TEXT = f"{SOURCE_HEADING}{LINE_FEED}{LINE_FEED}{SOURCE_BODY}"
+SOURCE_TEXT_WITH_IMPORT = f"{SOURCE_HEADING}{LINE_FEED}{IMPORT_LINE}{LINE_FEED}{SOURCE_BODY}"
+WRITE_FAILURE_DETAIL = "simulated: the clone's exclude file cannot be written"
+
+# --- The marker (requirements Glossary "Marker", design D3) ---------------------------------------------------------
+#: A commit name of one repeated digit: forty hexadecimal digits of high entropy read as a secret to the scan.
+MARKER_SHA = "2" * 40
+MARKER_DATE = "2026-01-05"
+MARKER_TAG = "v2026.01.05"
+FIELD_SEPARATOR = " "
+VALID_MARKER_LINE = FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, MARKER_TAG))
+TRAILING_CHARACTER = "x"
+FOURTH_FIELD = "extra"
+#: AC-4.1: the sha, the date and the tag each with one trailing character, two spaces between fields, a fourth field.
+MALFORMED_MARKER_LINES: Tuple[Tuple[str, str], ...] = (
+    (FIELD_SEPARATOR.join((f"{MARKER_SHA}{TRAILING_CHARACTER}", MARKER_DATE, MARKER_TAG)), "sha-trailing-character"),
+    (FIELD_SEPARATOR.join((MARKER_SHA, f"{MARKER_DATE}{TRAILING_CHARACTER}", MARKER_TAG)), "date-trailing-character"),
+    (FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, f"{MARKER_TAG}{TRAILING_CHARACTER}")), "tag-trailing-character"),
+    (f"{MARKER_SHA}{FIELD_SEPARATOR}{FIELD_SEPARATOR}{MARKER_DATE}{FIELD_SEPARATOR}{MARKER_TAG}", "two-spaces"),
+    (FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, MARKER_TAG, FOURTH_FIELD)), "fourth-field"),
+)
+
+# --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
+VALID_ENTRIES = ("/valid-first", "/valid-second")
+REFUSED_ENTRIES: Tuple[Tuple[str, str], ...] = (
+    ("", "empty"),
+    (" /leading-space", "leading-space"),
+    ("\t/leading-tab", "leading-tab"),
+    ("/trailing-space ", "trailing-space"),
+    ("/line\nfeed", "line-feed"),
+    ("/carriage\rreturn", "carriage-return"),
+    ("/back\\slash", "backslash"),
+    ("#comment", "comment"),
+    ("!/negation", "negation"),
+)
+REFUSED_PREFIXES: Tuple[Tuple[str, ...], ...] = ((), VALID_ENTRIES)
+REFUSED_PREFIX_IDS = ("alone", "after-valid-entries")
+#: What no drawn entry starts with: a comment, a negation (design D3), and an option to `argparse`.
+UNDRAWN_STARTS = ("#", "!", "-")
+
+# --- Git ------------------------------------------------------------------------------------------------------------
+GIT_PROGRAM = "git"
+GIT_MISSING = "git is not on PATH: this module's fixtures and the script need it"
+GIT_SUCCESS = 0
+TRUNK_BRANCH = "main"
+GIT_INIT = ("init", "-b", TRUNK_BRANCH)
+GIT_ADD = ("add", "--")
+GIT_COMMIT = ("commit", "-q", "-m", "the target's own files")
+REV_PARSE = "rev-parse"
+GIT_COMMON_DIR_OPTION = "--git-common-dir"
+
+
+# --- Values the test computes itself --------------------------------------------------------------------------------
+
+
+def encoded(*, text: str) -> bytes:
+    return text.encode(encoding=TEXT_ENCODING)
+
+
+def one_line(*, text: str) -> str:
+    return f"{text}{LINE_FEED}"
+
+
+def json_bytes(*, document: object) -> bytes:
+    """`document` as JSON, indent 2, and a line feed."""
+    return encoded(text=one_line(text=json.dumps(obj=document, indent=JSON_INDENT)))
+
+
+def record_bytes(*, mode: str) -> bytes:
+    """Design D2's record: one JSON object holding `mode`, indent 2, LF."""
+    return json_bytes(document={FIELD_MODE: mode})
+
+
+def whole_lines(*, data: bytes) -> List[bytes]:
+    """The whole lines of an exclude file as design D3 reads them: split at each line feed, a last line with no line
+    feed included, one carriage return at a line's end dropped."""
+    pieces = data.split(sep=LINE_FEED_BYTE)
+    if pieces[-1] == NO_BYTES:
+        pieces.pop()
+    return [piece[: -len(CARRIAGE_RETURN_BYTE)] if piece.endswith(CARRIAGE_RETURN_BYTE) else piece for piece in pieces]
+
+
+def expected_exclude(*, prior: bytes, entries: Sequence[str]) -> Tuple[bytes, List[str]]:
+    """Design D3's exclude file after `exclude` of `entries` over `prior`, and the entries it appends: `prior`, then,
+    only where some entry is not a whole line of it, a line feed where it is non-empty and ends without one, then each
+    such entry once, in first-given order, each ending in a line feed."""
+    present = set(whole_lines(data=prior))
+    appended: List[str] = []
+    for entry in entries:
+        if encoded(text=entry) not in present and entry not in appended:
+            appended.append(entry)
+    if not appended:
+        return prior, appended
+    separator = LINE_FEED_BYTE if prior and not prior.endswith(LINE_FEED_BYTE) else NO_BYTES
+    return prior + separator + NO_BYTES.join(encoded(text=one_line(text=entry)) for entry in appended), appended
+
+
+def excluded_output(*, entries: Sequence[str]) -> str:
+    """Design D3: `exclude` prints `excluded <entry>` for each appended entry."""
+    return NO_OUTPUT.join(one_line(text=f"{WORD_EXCLUDED} {entry}") for entry in entries)
+
+
+#: AC-5.3, design D2: records that are not readable UTF-8 JSON, not an object, or whose `mode` is missing or another
+#: value.
+MALFORMED_RECORDS: Tuple[Tuple[bytes, str], ...] = (
+    (NO_BYTES, "empty"),
+    (record_bytes(mode=MODE_NO_COMMIT) + NOT_UTF8_BYTE, "not-utf-8"),
+    (NOT_JSON_BYTES, "not-json"),
+    (json_bytes(document=[MODE_NO_COMMIT]), "an-array"),
+    (json_bytes(document=MODE_NO_COMMIT), "a-string"),
+    (json_bytes(document={FIELD_EXTRA: EXTRA_VALUE}), "no-mode"),
+    (json_bytes(document={FIELD_MODE: OTHER_MODE}), "another-mode"),
+    (json_bytes(document={FIELD_MODE: NUMBER_MODE}), "a-number-mode"),
+    (json_bytes(document={FIELD_MODE: None}), "a-null-mode"),
+)
+#: AC-3.2: whether the root holds `AGENTS.md`, FILE's text, `CLAUDE.local.md` afterwards, and its `@AGENTS.md` lines.
+INSTRUCTIONS_CASES: Tuple[Tuple[bool, str, str, int], ...] = (
+    (True, SOURCE_TEXT, f"{IMPORT_LINE}{LINE_FEED}{LINE_FEED}{SOURCE_TEXT}{LINE_FEED}", 1),
+    (False, SOURCE_TEXT, f"{SOURCE_TEXT}{LINE_FEED}", 0),
+    (True, SOURCE_TEXT_WITH_IMPORT, f"{SOURCE_TEXT_WITH_IMPORT}{LINE_FEED}", 1),
+)
+INSTRUCTIONS_CASE_IDS = ("agents-md-imported-first", "no-agents-md-no-import", "import-already-in-file")
+
+
+# --- Files ----------------------------------------------------------------------------------------------------------
+
+
+def write_bytes(*, path: Path, data: bytes) -> None:
+    """Write `data` exactly (no newline translation), creating the parent directories."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(data=data)
+
+
+def read_or_absent(*, path: Path) -> Optional[bytes]:
+    return path.read_bytes() if path.is_file() else None
+
+
+def exclude_path(*, common: Path) -> Path:
+    """The clone's exclude file: `info/exclude` in the git common directory (design D3)."""
+    return common / INFO_DIR_NAME / EXCLUDE_FILENAME
+
+
+def record_path(*, common: Path) -> Path:
+    """The mode record: `framework-install-mode.json` in the git common directory (design D2)."""
+    return common / RECORD_FILENAME
+
+
+def write_source(*, base: Path, text: str) -> Path:
+    """FILE of `instructions --from`: `text` in a staging directory outside the target."""
+    source = base / STAGING_DIR_NAME / SOURCE_FILENAME
+    write_bytes(path=source, data=encoded(text=text))
+    return source
+
+
+def writing_argv(*, command: str, source: Path) -> List[str]:
+    """`marker --line` with a well-formed line, or `instructions --from` the staged FILE."""
+    if command == CMD_MARKER:
+        return [CMD_MARKER, OPTION_LINE, VALID_MARKER_LINE]
+    return [CMD_INSTRUCTIONS, OPTION_FROM, str(source)]
+
+
+# --- Git fixtures and children ----------------------------------------------------------------------------------------
+
+
+def environment_without_git_variables() -> Dict[str, str]:
+    """This process's environment without any `GIT_` variable (a `GIT_DIR` set by a hook that runs the suite would
+    otherwise point a fixture's git at that hook's repository)."""
+    return {name: value for name, value in os.environ.items() if not name.upper().startswith(GIT_VARIABLE_PREFIX)}
+
+
+def identity_options(*, hooks: Path) -> List[str]:
+    """The options of `test_framework_settings_e2e.py`: hooks off, a fixed user, no signing, `main`."""
+    return [
+        COMMAND_FLAG,
+        f"core.hooksPath={hooks.as_posix()}",
+        COMMAND_FLAG,
+        "user.name=test",
+        COMMAND_FLAG,
+        "user.email=test@example.invalid",
+        COMMAND_FLAG,
+        "commit.gpgsign=false",
+        COMMAND_FLAG,
+        "init.defaultBranch=main",
+    ]
+
+
+def run_bounded(*, argv: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
+    """`argv` from `cwd`: bounded, no input, both streams captured as text, the environment without any `GIT_`
+    variable."""
+    return subprocess.run(
+        args=list(argv),
+        cwd=str(cwd),
+        env=environment_without_git_variables(),
+        capture_output=True,
+        encoding=TEXT_ENCODING,
+        errors=DECODE_ERRORS,
+        stdin=subprocess.DEVNULL,
+        timeout=CHILD_TIMEOUT_SECONDS,
+        check=False,
+    )
+
+
+def describe(*, completed: subprocess.CompletedProcess[str]) -> str:
+    return (
+        f"{completed.args}: exit {completed.returncode}\n--- stdout\n{completed.stdout}\n--- stderr\n{completed.stderr}"
+    )
+
+
+class Repositories:
+    """The git repositories of one row, under its base directory, each made with real git."""
+
+    def __init__(self, *, base: Path) -> None:
+        assert shutil.which(cmd=GIT_PROGRAM) is not None, GIT_MISSING
+        self.base = base
+        self.hooks = base / HOOKS_DIR_NAME
+        self.hooks.mkdir(parents=True, exist_ok=True)
+
+    def git(self, *, cwd: Path, args: Sequence[str]) -> str:
+        """One git command of the fixture; a failure is an assertion that names it."""
+        completed = run_bounded(argv=[GIT_PROGRAM, *identity_options(hooks=self.hooks), *args], cwd=cwd)
+        if completed.returncode != GIT_SUCCESS:
+            raise AssertionError(f"git {' '.join(args)} failed in {cwd}: {describe(completed=completed)}")
+        return completed.stdout.strip()
+
+    def repository(self, *, name: str = PROJECT_DIR_NAME) -> Path:
+        """A new `git init -b main` repository."""
+        path = self.base / name
+        path.mkdir(parents=True)
+        self.git(cwd=path, args=GIT_INIT)
+        return path
+
+    def track(self, *, project: Path, files: Mapping[str, bytes]) -> None:
+        """Each of `files` written under `project`, added and committed: files the target tracks."""
+        for relative, data in files.items():
+            write_bytes(path=project / relative, data=data)
+        self.git(cwd=project, args=[*GIT_ADD, *files])
+        self.git(cwd=project, args=GIT_COMMIT)
+
+    def common(self, *, project: Path) -> Path:
+        """What `git rev-parse --git-common-dir` names for `project`, resolved (a relative answer is relative to it)."""
+        answer = self.git(cwd=project, args=[REV_PARSE, GIT_COMMON_DIR_OPTION])
+        return (project / answer).resolve()
+
+
+@pytest.fixture
+def repos(tmp_path: Path) -> Repositories:
+    return Repositories(base=tmp_path)
+
+
+@dataclass(frozen=True)
+class PropertyClone:
+    """The one repository the AC-2.2 property rewrites the exclude file of before each example."""
+
+    root: Path
+    exclude: Path
+
+
+@pytest.fixture(scope="module")
+def property_clone(tmp_path_factory: pytest.TempPathFactory) -> PropertyClone:
+    """Module-scoped, so the property's `@given` signature holds no function-scoped fixture."""
+    repositories = Repositories(base=tmp_path_factory.mktemp(basename=PROPERTY_BASE_NAME))
+    root = repositories.repository()
+    return PropertyClone(root=root, exclude=exclude_path(common=repositories.common(project=root)))
+
+
+# --- Loading and running --------------------------------------------------------------------------------------------
+
+
+def require(*, module: ModuleType, names: Sequence[str]) -> None:
+    for name in names:
+        assert hasattr(module, name), f"{module.__name__} defines no {name} (design D3)"
+
+
+def load_by_path(*, location: Path, names: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+    """The module at `location`, loaded afresh under a name of its own that `sys.modules` holds until `monkeypatch`
+    is undone (`dataclasses._is_type`, Python 3.14, reads a class's module from there), with each of `names`
+    asserted."""
+    name = f"{LOADED_NAME_PREFIX}{next(_LOAD_COUNT)}"
+    spec = importlib.util.spec_from_file_location(name=name, location=location)
+    assert spec is not None and spec.loader is not None, f"{location} cannot be loaded"
+    module = importlib.util.module_from_spec(spec=spec)
+    monkeypatch.setitem(dic=sys.modules, name=name, value=module)
+    spec.loader.exec_module(module=module)
+    require(module=module, names=names)
+    return module
+
+
+def load_script(*, monkeypatch: pytest.MonkeyPatch, names: Sequence[str] = (NAME_MAIN,)) -> ModuleType:
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+    return load_by_path(location=SCRIPT, names=names, monkeypatch=monkeypatch)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """One in-process run of `main`: its exit code and its standard output."""
+
+    code: object
+    out: str
+
+
+def run_main(*, module: ModuleType, root: Path, argv: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> Outcome:
+    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or the code of the
+    `SystemExit` it raises, and what it wrote to standard output."""
+    monkeypatch.chdir(path=root)
+    captured = io.StringIO()
+    with contextlib.redirect_stdout(new_target=captured):
+        try:
+            code = module.main(argv=list(argv))
+        except SystemExit as exit_request:
+            code = exit_request.code
+    return Outcome(code=code, out=captured.getvalue())
+
+
+# --- AC-5.1: set writes the record, get returns it ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="mode", argvalues=MODES)
+def test_set_writes_the_record_and_get_returns_it(
+    mode: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.1: `set --mode <mode>` prints `recorded <mode>` and writes design D2's object, indent 2 and LF, to
+    `framework-install-mode.json` in the git common directory; `get` then prints the mode."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    common = repos.common(project=project)
+
+    recorded = run_main(module=module, root=project, argv=[CMD_SET, OPTION_MODE, mode], monkeypatch=monkeypatch)
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert recorded == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_RECORDED} {mode}"))
+    assert read_or_absent(path=record_path(common=common)) == record_bytes(mode=mode)
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=mode))
+
+
+@pytest.mark.parametrize(argnames=("first", "second"), argvalues=MODE_CHANGES, ids=MODE_CHANGE_IDS)
+def test_set_replaces_a_record_that_exists(
+    first: str, second: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.1, design D3: a second `set` replaces the record the first wrote, and `get` prints the second mode."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    common = repos.common(project=project)
+
+    run_main(module=module, root=project, argv=[CMD_SET, OPTION_MODE, first], monkeypatch=monkeypatch)
+    replaced = run_main(module=module, root=project, argv=[CMD_SET, OPTION_MODE, second], monkeypatch=monkeypatch)
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert replaced == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_RECORDED} {second}"))
+    assert read_or_absent(path=record_path(common=common)) == record_bytes(mode=second)
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=second))
+
+
+# --- AC-5.3 and UB-2: what get prints ---------------------------------------------------------------------------------
+
+
+def test_get_prints_not_installed_without_a_record_or_a_marker(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-5.3: with no mode record and no `.claude/FRAMEWORK_COMMIT`, `get` prints `not-installed`."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=STATE_NOT_INSTALLED))
+
+
+def test_get_prints_committed_for_a_marker_and_no_record(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-2, AC-5.3: a target with the marker and no mode record is a committed install: `get` prints `committed`."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={MARKER_RELATIVE: encoded(text=one_line(text=VALID_MARKER_LINE))})
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert not record_path(common=repos.common(project=project)).exists()
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=MODE_COMMITTED))
+
+
+def test_a_record_wins_over_the_marker(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-5.3: where the marker exists and the record says `no-commit`, `get` prints the record's mode."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={MARKER_RELATIVE: encoded(text=one_line(text=VALID_MARKER_LINE))})
+    write_bytes(path=record_path(common=repos.common(project=project)), data=record_bytes(mode=MODE_NO_COMMIT))
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=MODE_NO_COMMIT))
+
+
+def test_a_record_with_another_member_reads_its_mode(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-5.3, design D2: a reader takes `mode` and ignores every other member."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    record = json_bytes(document={FIELD_MODE: MODE_NO_COMMIT, FIELD_EXTRA: EXTRA_VALUE})
+    write_bytes(path=record_path(common=repos.common(project=project)), data=record)
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_OK, out=one_line(text=MODE_NO_COMMIT))
+
+
+@pytest.mark.parametrize(
+    argnames="data", argvalues=[data for data, _ in MALFORMED_RECORDS], ids=[label for _, label in MALFORMED_RECORDS]
+)
+def test_a_malformed_record_exits_1_naming_the_file(
+    data: bytes, repos: Repositories, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """AC-5.3, design D2: a record that is not readable UTF-8 JSON, not an object, or whose `mode` is missing or
+    another value makes `get` exit 1, print nothing and log an error naming `framework-install-mode.json`, though the
+    marker exists: `get` never falls back past a broken record."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={MARKER_RELATIVE: encoded(text=one_line(text=VALID_MARKER_LINE))})
+    write_bytes(path=record_path(common=repos.common(project=project)), data=data)
+
+    answered = run_main(module=module, root=project, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert RECORD_FILENAME in caplog.text, f"the error does not name {RECORD_FILENAME}: {caplog.text!r}"
+
+
+def test_get_outside_git_exits_1(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-5.3, design D3: from a directory outside any git repository, `get` exits 1 and prints nothing
+    (`NotAGitRepositoryError`). `GIT_CEILING_DIRECTORIES` names the directory's parent, so git finds no repository
+    around the temporary directory either."""
+    module = load_script(monkeypatch=monkeypatch)
+    outside = tmp_path / OUTSIDE_DIR_NAME
+    outside.mkdir()
+    monkeypatch.setenv(name=CEILING_VARIABLE, value=str(tmp_path))
+
+    answered = run_main(module=module, root=outside, argv=[CMD_GET], monkeypatch=monkeypatch)
+
+    assert answered == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+
+
+# --- AC-2.2: the exclude file ---------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ExcludeCase:
+    """The exclude file's bytes before the call, and the entries the call gives."""
+
+    prior: bytes
+    entries: Tuple[str, ...]
+
+
+def is_drawable_entry(text: str) -> bool:
+    """A valid entry (design D3) that `argparse` reads as an argument: non-empty, no leading or trailing whitespace, no
+    backslash, starting with none of `#`, `!` and `-` (the alphabet holds no line break)."""
+    return bool(text) and text == text.strip() and BACKSLASH not in text and not text.startswith(UNDRAWN_STARTS)
+
+
+#: Printable text as `str.isprintable` defines it: no category C or Z character but the ASCII space.
+PRINTABLE = st.characters(codec=TEXT_ENCODING, exclude_categories=("C", "Z"), include_characters=SPACE)
+LINE_TEXTS = st.text(alphabet=PRINTABLE, max_size=TEXT_MAX_SIZE)
+ENTRY_TEXTS = st.text(alphabet=PRINTABLE, min_size=1, max_size=TEXT_MAX_SIZE).filter(condition=is_drawable_entry)
+LINE_ENDINGS = st.sampled_from(elements=(LINE_FEED, CRLF))
+
+
+@st.composite
+def exclude_cases(draw: st.DrawFn) -> ExcludeCase:
+    """AC-2.2: prior content of printable lines, each ended by a line feed or a carriage return and a line feed, the
+    last with or without its ending, many of them the very entries the call gives; the entries drawn from that pool,
+    repeats included."""
+    pool = draw(strategy=st.lists(elements=ENTRY_TEXTS, min_size=1, max_size=POOL_MAX_SIZE, unique=True))
+    line = st.one_of(st.sampled_from(elements=pool), LINE_TEXTS)
+    lines = draw(strategy=st.lists(elements=st.tuples(line, LINE_ENDINGS), max_size=LINES_MAX_SIZE))
+    texts = [f"{text}{ending}" for text, ending in lines]
+    if texts and not draw(strategy=st.booleans()):
+        texts[-1] = lines[-1][0]
+    entries = draw(strategy=st.lists(elements=st.sampled_from(elements=pool), min_size=1, max_size=ENTRIES_MAX_SIZE))
+    return ExcludeCase(prior=encoded(text=NO_OUTPUT.join(texts)), entries=tuple(entries))
+
+
+#: A CRLF line is a whole line once its carriage return is dropped: nothing is appended.
+CASE_CRLF_LINE_PRESENT = ExcludeCase(prior=b"/present\r\n", entries=("/present",))
+#: A last line with no line feed is a whole line: nothing is appended, not even a line feed.
+CASE_LAST_LINE_PRESENT = ExcludeCase(prior=b"# lines\n/present", entries=("/present",))
+#: A line feed first, then the entry once.
+CASE_NO_FINAL_LINE_FEED = ExcludeCase(prior=b"# lines", entries=("/new", "/new"))
+#: An empty file gains each entry once, in first-given order.
+CASE_EMPTY_FILE = ExcludeCase(prior=NO_BYTES, entries=("/new", "/other", "/new"))
+#: Only the missing entry is appended, after a line feed; the CRLF line is kept as it was.
+CASE_MIXED = ExcludeCase(prior=b"/present\r\n/last", entries=("/new", "/present", "/last"))
+
+
+@hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+@hypothesis.given(case=exclude_cases())
+@hypothesis.example(case=CASE_CRLF_LINE_PRESENT)
+@hypothesis.example(case=CASE_LAST_LINE_PRESENT)
+@hypothesis.example(case=CASE_NO_FINAL_LINE_FEED)
+@hypothesis.example(case=CASE_EMPTY_FILE)
+@hypothesis.example(case=CASE_MIXED)
+def test_exclude_appends_each_missing_entry_once_and_keeps_every_byte(
+    property_clone: PropertyClone, case: ExcludeCase
+) -> None:
+    """AC-2.2: for any prior exclude content and any valid entries, `exclude` leaves the file equal to the prior bytes,
+    then, only where some entry is not already a whole line of them, one line feed where they are non-empty and end
+    without one, then each such entry once, in first-given order, each ending in a line feed; it prints `excluded
+    <entry>` for each appended entry. A second identical call prints nothing and leaves the file byte-identical."""
+    write_bytes(path=property_clone.exclude, data=case.prior)
+    expected, appended = expected_exclude(prior=case.prior, entries=case.entries)
+    argv = [CMD_EXCLUDE, *case.entries]
+
+    with pytest.MonkeyPatch.context() as patch:
+        module = load_script(monkeypatch=patch)
+        first = run_main(module=module, root=property_clone.root, argv=argv, monkeypatch=patch)
+        after_first = read_or_absent(path=property_clone.exclude)
+        second = run_main(module=module, root=property_clone.root, argv=argv, monkeypatch=patch)
+        after_second = read_or_absent(path=property_clone.exclude)
+
+    assert first == Outcome(code=EXIT_OK, out=excluded_output(entries=appended)), case
+    assert after_first == expected, f"{case}: the file holds {after_first!r}, expected {expected!r}"
+    assert second == Outcome(code=EXIT_OK, out=NO_OUTPUT), case
+    assert after_second == expected, f"{case}: the second call left {after_second!r}, expected {expected!r}"
+
+
+def test_exclude_creates_the_exclude_file_where_absent(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.2, design D3: with no `info/` in the git common directory, `exclude` creates it and the file, holding each
+    entry once, in first-given order."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    common = repos.common(project=project)
+    if (common / INFO_DIR_NAME).exists():
+        shutil.rmtree(path=common / INFO_DIR_NAME)
+    entries = (*VALID_ENTRIES, VALID_ENTRIES[0])
+
+    outcome = run_main(module=module, root=project, argv=[CMD_EXCLUDE, *entries], monkeypatch=monkeypatch)
+
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=VALID_ENTRIES))
+    expected = NO_BYTES.join(encoded(text=one_line(text=entry)) for entry in VALID_ENTRIES)
+    assert read_or_absent(path=exclude_path(common=common)) == expected
+
+
+@pytest.mark.parametrize(argnames="before", argvalues=REFUSED_PREFIXES, ids=REFUSED_PREFIX_IDS)
+@pytest.mark.parametrize(
+    argnames="entry", argvalues=[entry for entry, _ in REFUSED_ENTRIES], ids=[label for _, label in REFUSED_ENTRIES]
+)
+def test_a_refused_entry_writes_no_entry(
+    entry: str, before: Tuple[str, ...], repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.2, design D3: an empty entry, one with leading or trailing whitespace, a line break or a backslash, or one
+    starting with `#` or `!` makes `exclude` exit 1 and print nothing, alone and after valid entries in one call, and
+    the exclude file stays byte-identical: all entries are judged first, and one bad entry writes none."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(module=module, root=project, argv=[CMD_EXCLUDE, *before, entry], monkeypatch=monkeypatch)
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert exclude.read_bytes() == SEEDED_EXCLUDE
+
+
+@pytest.mark.parametrize(argnames="command", argvalues=WRITING_COMMANDS)
+def test_a_failed_exclude_leaves_the_written_file_absent(
+    command: str,
+    repos: Repositories,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """AC-2.2: with `add_excludes` replaced by a function that raises `LocalWriteError`, `marker` (`write_marker`) and
+    `instructions` (`write_local_instructions`) call it, the error reaches `main`, which logs its detail and exits 1,
+    and `.claude/FRAMEWORK_COMMIT` and `CLAUDE.local.md` stay absent: the entry is written before the file."""
+    names = (NAME_MAIN, NAME_ADD_EXCLUDES, NAME_BASE_ERROR, NAME_LOCAL_WRITE_ERROR)
+    module = load_script(monkeypatch=monkeypatch, names=names)
+    assert issubclass(module.LocalWriteError, module.InstallModeError), "LocalWriteError is no InstallModeError"
+    calls: List[Dict[str, Any]] = []
+
+    def failing_add_excludes(*args: Any, **kwargs: Any) -> None:
+        calls.append(kwargs)
+        raise module.LocalWriteError(message=WRITE_FAILURE_DETAIL, details=[WRITE_FAILURE_DETAIL])
+
+    monkeypatch.setattr(target=module, name=NAME_ADD_EXCLUDES, value=failing_add_excludes)
+    project = repos.repository()
+    source = write_source(base=tmp_path, text=SOURCE_TEXT)
+
+    outcome = run_main(
+        module=module, root=project, argv=writing_argv(command=command, source=source), monkeypatch=monkeypatch
+    )
+
+    assert calls, f"{command} never called add_excludes"
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert WRITE_FAILURE_DETAIL in caplog.text, f"the raised error's detail was not logged: {caplog.text!r}"
+    assert not (project / TARGET_OF[command]).exists()
+
+
+# --- AC-2.1: a tracked path is never written --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(argnames="command", argvalues=WRITING_COMMANDS)
+def test_a_tracked_target_path_is_refused_before_any_write(
+    command: str, repos: Repositories, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.1: `marker` where the target tracks `.claude/FRAMEWORK_COMMIT`, and `instructions` where it tracks
+    `CLAUDE.local.md`, exit 1 and print nothing; the tracked file and the clone's exclude file stay byte-identical
+    (design D3: the refusal comes before any write)."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    target = TARGET_OF[command]
+    repos.track(project=project, files={target: TRACKED_BYTES})
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    source = write_source(base=tmp_path, text=SOURCE_TEXT)
+
+    outcome = run_main(
+        module=module, root=project, argv=writing_argv(command=command, source=source), monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert (project / target).read_bytes() == TRACKED_BYTES
+    assert exclude.read_bytes() == SEEDED_EXCLUDE
+
+
+# --- AC-4.1: the marker ---------------------------------------------------------------------------------------------
+
+
+def test_marker_writes_its_line_after_its_entry(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-4.1, design D3: `marker --line LINE` with a well-formed line prints `wrote .claude/FRAMEWORK_COMMIT`, writes
+    LINE and a line feed to the untracked marker, and appends `/.claude/FRAMEWORK_COMMIT` to the clone's exclude file
+    after every line it held."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(
+        module=module, root=project, argv=[CMD_MARKER, OPTION_LINE, VALID_MARKER_LINE], monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_WROTE} {MARKER_RELATIVE}"))
+    assert read_or_absent(path=project / MARKER_RELATIVE) == encoded(text=one_line(text=VALID_MARKER_LINE))
+    assert exclude.read_bytes() == SEEDED_EXCLUDE + encoded(text=one_line(text=MARKER_ENTRY))
+
+
+@pytest.mark.parametrize(
+    argnames="line",
+    argvalues=[line for line, _ in MALFORMED_MARKER_LINES],
+    ids=[label for _, label in MALFORMED_MARKER_LINES],
+)
+def test_a_malformed_marker_line_writes_nothing(
+    line: str, repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-4.1, design D3: a LINE that is not exactly a full lowercase hexadecimal sha, a date and a release tag, each
+    matched whole and separated by single spaces, makes `marker` exit 1 and print nothing; the marker stays absent and
+    the exclude file byte-identical."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(module=module, root=project, argv=[CMD_MARKER, OPTION_LINE, line], monkeypatch=monkeypatch)
+
+    assert outcome == Outcome(code=EXIT_ERROR, out=NO_OUTPUT)
+    assert not (project / MARKER_RELATIVE).exists()
+    assert exclude.read_bytes() == SEEDED_EXCLUDE
+
+
+# --- AC-3.1, AC-3.2: CLAUDE.local.md ----------------------------------------------------------------------------------
+
+
+def test_instructions_leave_a_tracked_claude_md_as_it_was(
+    repos: Repositories, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.1, design D3: `instructions --from FILE` in a target that tracks `CLAUDE.md` prints `wrote
+    CLAUDE.local.md`, leaves `CLAUDE.md` byte-identical, replaces an untracked `CLAUDE.local.md` with FILE's text and
+    a final line feed, and appends `/CLAUDE.local.md` to the clone's exclude file after every line it held."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={ROOT_INSTRUCTIONS: ROOT_INSTRUCTIONS_BYTES})
+    write_bytes(path=project / LOCAL_INSTRUCTIONS, data=OLD_LOCAL_BYTES)
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    source = write_source(base=tmp_path, text=SOURCE_TEXT)
+
+    outcome = run_main(
+        module=module, root=project, argv=[CMD_INSTRUCTIONS, OPTION_FROM, str(source)], monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_WROTE} {LOCAL_INSTRUCTIONS}"))
+    assert (project / ROOT_INSTRUCTIONS).read_bytes() == ROOT_INSTRUCTIONS_BYTES
+    assert read_or_absent(path=project / LOCAL_INSTRUCTIONS) == encoded(text=one_line(text=SOURCE_TEXT))
+    assert exclude.read_bytes() == SEEDED_EXCLUDE + encoded(text=one_line(text=INSTRUCTIONS_ENTRY))
+
+
+@pytest.mark.parametrize(
+    argnames=("agents", "text", "expected", "imports"), argvalues=INSTRUCTIONS_CASES, ids=INSTRUCTIONS_CASE_IDS
+)
+def test_instructions_import_a_root_agents_md_once(
+    agents: bool,
+    text: str,
+    expected: str,
+    imports: int,
+    repos: Repositories,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """AC-3.2, design D3: where the root holds a file `AGENTS.md` and no line of FILE is exactly `@AGENTS.md`,
+    `CLAUDE.local.md` is that line, an empty line, then FILE's text and a final line feed; without a root `AGENTS.md`
+    it holds no import line; a FILE that already holds the line does not get a second."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    if agents:
+        repos.track(project=project, files={AGENTS_FILE: AGENTS_BYTES})
+    source = write_source(base=tmp_path, text=text)
+
+    outcome = run_main(
+        module=module, root=project, argv=[CMD_INSTRUCTIONS, OPTION_FROM, str(source)], monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_WROTE} {LOCAL_INSTRUCTIONS}"))
+    written = read_or_absent(path=project / LOCAL_INSTRUCTIONS)
+    assert written is not None, f"{LOCAL_INSTRUCTIONS} was not written"
+    assert written == encoded(text=expected)
+    assert written.decode(encoding=TEXT_ENCODING).split(sep=LINE_FEED).count(IMPORT_LINE) == imports

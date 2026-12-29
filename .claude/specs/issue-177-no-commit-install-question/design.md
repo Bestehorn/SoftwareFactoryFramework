@@ -330,9 +330,10 @@ worktree.
   alone and after valid entries in one call, exits 1 and leaves the exclude file byte-identical. With `add_excludes`
   patched to raise `LocalWriteError`, `write_marker` and `write_local_instructions` raise it and leave
   `.claude/FRAMEWORK_COMMIT` and `CLAUDE.local.md` absent. E2E: the seeded line survives, and
-  `git check-ignore -v -z -- <path>`, one call per path the sequence wrote (the `.claude/` file, the four scripts, the
-  marker, `CLAUDE.local.md`), prints a first NUL-separated field that, joined to the repository root, is the same file
-  as the clone's exclude file (`Path.samefile`; git-scm.com/docs/git-check-ignore, `<source>`).
+  `git check-ignore -v -z --stdin`, given one NUL-terminated path per call (git refuses `-z` without `--stdin`), for
+  each path the sequence wrote (the `.claude/` file, the four scripts, the marker, `CLAUDE.local.md`), prints a first
+  NUL-separated field that, joined to the repository root, is the same file as the clone's exclude file
+  (`Path.samefile`; git-scm.com/docs/git-check-ignore, `<source>`).
 - **AC-2.3** — text: every row of Rule 8's table has a branch cell that starts with exactly one of "untracked only",
   "shipped command:" or "skipped: #"; each skipped row names an issue of #172, #176, #178, #179, #180, #183; the table
   holds a row for each diverging step D7 lists; Rule 8's sentence defining **untracked only** holds `does not track`,
