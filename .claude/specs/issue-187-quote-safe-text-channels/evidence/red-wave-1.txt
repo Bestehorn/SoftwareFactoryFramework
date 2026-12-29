@@ -1,0 +1,1496 @@
+# tasks: T1, T2
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_text_file.py test/test_github_api_text_file_properties.py src/payload/test/test_merge_steward.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [338 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF [ 21%]
+FFFFFFFFFFFFFFF......................................................... [ 42%]
+........................................................................ [ 63%]
+........................................................................ [ 85%]
+............................FFFF..................                       [100%]
+================================== FAILURES ===================================
+_________________ test_the_two_text_file_copies_are_one_text __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:304: in test_the_two_text_file_copies_are_one_text
+    assert text_file_copy.path.is_file(), f"{COPY_DESCRIPTION} {_relative(path=text_file_copy.path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+E    +      where WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py') = TextFileCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py'), module='github_text_file_under_test').path
+____________ test_a_file_reads_as_its_text[empty-file-github_api] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_____ test_a_text_file_copy_imports_only_the_standard_library[github_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:314: in test_a_text_file_copy_imports_only_the_standard_library
+    assert text_file_copy.path.is_file(), f"{COPY_DESCRIPTION} {_relative(path=text_file_copy.path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+E    +      where WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py') = TextFileCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py'), module='github_text_file_under_test').path
+____________ test_a_file_reads_as_its_text[empty-file-gitlab_api] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_____ test_a_text_file_copy_imports_only_the_standard_library[gitlab_api] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:314: in test_a_text_file_copy_imports_only_the_standard_library
+    assert text_file_copy.path.is_file(), f"{COPY_DESCRIPTION} {_relative(path=text_file_copy.path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+E    +      where WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py') = TextFileCopy(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py'), module='gitlab_text_file_under_test').path
+_____ test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-github_api] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_____ test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-gitlab_api] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+___________ test_a_file_reads_as_its_text[empty-file-merge_steward] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+____________ test_a_file_reads_as_its_text[a-bom-alone-github_api] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+____________ test_a_file_reads_as_its_text[a-bom-alone-gitlab_api] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+____ test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-merge_steward] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+__________ test_a_file_reads_as_its_text[a-bom-alone-merge_steward] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+____________ test_a_file_reads_as_its_text[an-lf-alone-github_api] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[lf-end-dropped-github_api] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[lf-end-dropped-gitlab_api] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+____________ test_a_file_reads_as_its_text[an-lf-alone-gitlab_api] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[an-lf-alone-merge_steward] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_________ test_a_file_reads_as_its_text[lf-end-dropped-merge_steward] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+___________ test_a_file_reads_as_its_text[a-crlf-alone-github_api] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[no-final-line-end-github_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[no-final-line-end-gitlab_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+___________ test_a_file_reads_as_its_text[a-crlf-alone-gitlab_api] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[no-final-line-end-merge_steward] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+__________ test_a_file_reads_as_its_text[a-crlf-alone-merge_steward] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_____ test_a_relative_path_is_read_from_the_working_directory[github_api] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:346: in test_a_relative_path_is_read_from_the_working_directory
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[two-lf-ends-keep-one-github_api] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_____ test_a_relative_path_is_read_from_the_working_directory[gitlab_api] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:346: in test_a_relative_path_is_read_from_the_working_directory
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[two-lf-ends-keep-one-gitlab_api] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+___ test_a_relative_path_is_read_from_the_working_directory[merge_steward] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:346: in test_a_relative_path_is_read_from_the_working_directory
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+______ test_a_file_reads_as_its_text[two-lf-ends-keep-one-merge_steward] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_____________ test_a_dash_names_the_file_called_dash[github_api] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:360: in test_a_dash_names_the_file_called_dash
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+______ test_a_file_reads_as_its_text[two-crlf-ends-keep-one-github_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_____________ test_a_dash_names_the_file_called_dash[gitlab_api] ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:360: in test_a_dash_names_the_file_called_dash
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+______ test_a_file_reads_as_its_text[two-crlf-ends-keep-one-gitlab_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+____________ test_a_dash_names_the_file_called_dash[merge_steward] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:360: in test_a_dash_names_the_file_called_dash
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_____ test_a_file_reads_as_its_text[two-crlf-ends-keep-one-merge_steward] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_________ test_a_missing_path_is_refused_naming_the_path[github_api] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:381: in test_a_missing_path_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[a-final-cr-alone-kept-github_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_________ test_a_missing_path_is_refused_naming_the_path[gitlab_api] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:381: in test_a_missing_path_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[a-final-cr-alone-kept-gitlab_api] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+________ test_a_missing_path_is_refused_naming_the_path[merge_steward] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:381: in test_a_missing_path_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_____ test_a_file_reads_as_its_text[a-final-cr-alone-kept-merge_steward] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_____ test_a_missing_absolute_path_is_refused_naming_the_path[github_api] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:391: in test_a_missing_absolute_path_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[inner-crlf-kept-github_api] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_____ test_a_missing_absolute_path_is_refused_naming_the_path[gitlab_api] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:391: in test_a_missing_absolute_path_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[inner-crlf-kept-gitlab_api] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+___ test_a_missing_absolute_path_is_refused_naming_the_path[merge_steward] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:391: in test_a_missing_absolute_path_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+________ test_a_file_reads_as_its_text[inner-crlf-kept-merge_steward] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+___________ test_a_directory_is_refused_naming_the_path[github_api] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:403: in test_a_directory_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+___________ test_a_file_reads_as_its_text[inner-lf-kept-github_api] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+___________ test_a_directory_is_refused_naming_the_path[gitlab_api] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:403: in test_a_directory_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+___________ test_a_file_reads_as_its_text[inner-lf-kept-gitlab_api] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_________ test_a_directory_is_refused_naming_the_path[merge_steward] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:403: in test_a_directory_is_refused_naming_the_path
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_________ test_a_file_reads_as_its_text[inner-lf-kept-merge_steward] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+___ test_a_file_that_is_not_utf8_is_refused_without_its_content[github_api] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:417: in test_a_file_that_is_not_utf8_is_refused_without_its_content
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+___ test_a_file_that_is_not_utf8_is_refused_without_its_content[gitlab_api] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:417: in test_a_file_that_is_not_utf8_is_refused_without_its_content
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_ test_a_file_reads_as_its_text[quotes-backtick-dollar-backslash-kept-github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_ test_a_file_that_is_not_utf8_is_refused_without_its_content[merge_steward] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:417: in test_a_file_that_is_not_utf8_is_refused_without_its_content
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_ test_a_file_reads_as_its_text[quotes-backtick-dollar-backslash-kept-gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_ test_a_missing_file_option_path_exits_2_naming_the_option_and_the_path[github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:437: in test_a_missing_file_option_path_exits_2_naming_the_option_and_the_path
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_ test_a_file_reads_as_its_text[quotes-backtick-dollar-backslash-kept-merge_steward] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+___ test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-github_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_ test_a_missing_file_option_path_exits_2_naming_the_option_and_the_path[gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:437: in test_a_missing_file_option_path_exits_2_naming_the_option_and_the_path
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+___ test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-gitlab_api] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_ test_a_non_utf8_file_option_file_exits_2_naming_the_option_and_the_path[github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:450: in test_a_non_utf8_file_option_file_exits_2_naming_the_option_and_the_path
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_ test_a_non_utf8_file_option_file_exits_2_naming_the_option_and_the_path[gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:450: in test_a_non_utf8_file_option_file_exits_2_naming_the_option_and_the_path
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+__ test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-merge_steward] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_ test_the_inline_option_and_its_file_option_store_one_destination[github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:465: in test_the_inline_option_and_its_file_option_store_one_destination
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[a-second-bom-kept-github_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[a-second-bom-kept-gitlab_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_ test_the_inline_option_and_its_file_option_store_one_destination[gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:465: in test_the_inline_option_and_its_file_option_store_one_destination
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[a-second-bom-kept-merge_steward] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_ test_both_options_of_a_pair_exit_2_not_allowed_with[inline-first-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:490: in test_both_options_of_a_pair_exit_2_not_allowed_with
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_ test_both_options_of_a_pair_exit_2_not_allowed_with[inline-first-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:490: in test_both_options_of_a_pair_exit_2_not_allowed_with
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[an-inner-bom-kept-github_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_ test_both_options_of_a_pair_exit_2_not_allowed_with[file-first-github_api] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:490: in test_both_options_of_a_pair_exit_2_not_allowed_with
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[an-inner-bom-kept-gitlab_api] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_ test_both_options_of_a_pair_exit_2_not_allowed_with[file-first-gitlab_api] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:490: in test_both_options_of_a_pair_exit_2_not_allowed_with
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_______ test_a_file_reads_as_its_text[an-inner-bom-kept-merge_steward] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_____ test_a_required_pair_given_neither_exits_2_naming_both[github_api] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:505: in test_a_required_pair_given_neither_exits_2_naming_both
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[non-ascii-kept-github_api] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+_____ test_a_required_pair_given_neither_exits_2_naming_both[gitlab_api] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:505: in test_a_required_pair_given_neither_exits_2_naming_both
+    parser = _pair_parser(text_file_copy=text_file_copy, required=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:278: in _pair_parser
+    add_text_pair = _function(module=_text_file_module(text_file_copy=text_file_copy), name=ADD_TEXT_PAIR)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:239: in _text_file_module
+    return _load_by_path(path=text_file_copy.path, name=text_file_copy.module, description=COPY_DESCRIPTION)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+__________ test_a_file_reads_as_its_text[non-ascii-kept-gitlab_api] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:244: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:211: in _load_by_path
+    assert path.is_file(), f"{description} {_relative(path=path)} does not exist"
+E   AssertionError: the text file copy scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+_________ test_a_file_reads_as_its_text[non-ascii-kept-merge_steward] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_text_file.py:330: in test_a_file_reads_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:245: in _read_function
+    return _function(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:232: in _function
+    member = _named(module=module, name=name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_github_api_text_file.py:226: in _named
+    assert hasattr(module, name), f"{_relative(path=Path(str(module.__file__)))} defines no {name}"
+E   AssertionError: scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_under_test' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+_______________ test_a_file_reads_back_as_its_text[github_api] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_text_file_properties.py:162: in test_a_file_reads_back_as_its_text
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_text_file_properties.py:177: in test_a_file_reads_back_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_github_api_text_file_properties.py:154: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_github_api_text_file_properties.py:133: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the text file copy src/payload/scripts/github_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py').is_file
+E   (note: 5 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_file_reads_back_as_its_text(
+E       reader=Reader(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/github_api/text_file.py'),
+E        module='github_text_file_properties',
+E        description='the text file copy',
+E        function='read_text_file'),
+E       tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw0'),
+E        _trace=<pluggy._tracing.TagTracerSub object at 0x000001F85E6288A0>,
+E        _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw0'),
+E        _retention_count=3,
+E        _retention_policy='all'),
+E       text='',
+E       bom='\ufeff',
+E       end='\r\n',
+E   )
+_______________ test_a_file_reads_back_as_its_text[gitlab_api] ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_text_file_properties.py:162: in test_a_file_reads_back_as_its_text
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_text_file_properties.py:177: in test_a_file_reads_back_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_github_api_text_file_properties.py:154: in _read_function
+    module = _load_by_path(path=reader.path, name=reader.module, description=reader.description)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_github_api_text_file_properties.py:133: in _load_by_path
+    assert path.is_file(), f"{description} {path.relative_to(ROOT).as_posix()} does not exist"
+E   AssertionError: the text file copy src/payload/scripts/gitlab_api/text_file.py does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py').is_file
+E   (note: 5 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_file_reads_back_as_its_text(
+E       reader=Reader(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/gitlab_api/text_file.py'),
+E        module='gitlab_text_file_properties',
+E        description='the text file copy',
+E        function='read_text_file'),
+E       tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw0'),
+E        _trace=<pluggy._tracing.TagTracerSub object at 0x000001F85E6288A0>,
+E        _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw0'),
+E        _retention_count=3,
+E        _retention_policy='all'),
+E       text='',
+E       bom='\ufeff',
+E       end='\r\n',
+E   )
+______________ test_a_file_reads_back_as_its_text[merge_steward] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_text_file_properties.py:162: in test_a_file_reads_back_as_its_text
+    ???
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_text_file_properties.py:177: in test_a_file_reads_back_as_its_text
+    read = _read_function(reader=reader)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_github_api_text_file_properties.py:155: in _read_function
+    return _named(module=module, name=reader.function)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_github_api_text_file_properties.py:148: in _named
+    assert hasattr(module, name), f"{Path(str(module.__file__)).relative_to(ROOT).as_posix()} defines no {name}"
+E   AssertionError: src/payload/scripts/merge_steward.py defines no read_reason_file
+E   assert False
+E    +  where False = hasattr(<module 'merge_steward_text_file_properties' from 'D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-187\\src\\payload\\scripts\\merge_steward.py'>, 'read_reason_file')
+E   (note: 5 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_a_file_reads_back_as_its_text(
+E       reader=Reader(path=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-187/src/payload/scripts/merge_steward.py'),
+E        module='merge_steward_text_file_properties',
+E        description='the merge steward',
+E        function='read_reason_file'),
+E       tmp_path_factory=TempPathFactory(_given_basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw0'),
+E        _trace=<pluggy._tracing.TagTracerSub object at 0x000001F85E6288A0>,
+E        _basetemp=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw0'),
+E        _retention_count=3,
+E        _retention_policy='all'),
+E       text='',
+E       bom='\ufeff',
+E       end='\r\n',
+E   )
+_________ test_dequeue_posts_the_text_of_a_reason_file_as_the_reason __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3926: in test_dequeue_posts_the_text_of_a_reason_file_as_the_reason
+    assert from_file.code == ms.EXIT_OK, f"dequeue {OPTION_REASON_FILE} exited {from_file.code}: {from_file.stderr}"
+E   AssertionError: dequeue --reason-file exited 2: usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |
+E                             --token-file TOKEN_FILE]
+E                             {tick,verdict,enqueue,check-pr,dequeue,record-landing,status,wait-landed,check-handoff,check-landed,deploy-guard} ...
+E     merge_steward.py: error: unrecognized arguments: --reason-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-899\popen-gw1\test_dequeue_posts_the_text_of0\reason.txt
+E     
+E   assert 2 == 0
+E    +  where 2 = StewardRun(code=2, stderr='usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --...\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_posts_the_text_of0\\reason.txt\n').code
+E    +  and   0 = ms.EXIT_OK
+_ test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[reason-then-file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3957: in test_dequeue_given_both_reason_options_exits_2_and_sends_nothing
+    assert refusal in run.stderr, f"standard error does not say {refusal!r}: {run.stderr}"
+E   AssertionError: standard error does not say 'argument --reason-file: not allowed with argument --reason': usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |
+E                             --token-file TOKEN_FILE]
+E                             {tick,verdict,enqueue,check-pr,dequeue,record-landing,status,wait-landed,check-handoff,check-landed,deploy-guard} ...
+E     merge_steward.py: error: unrecognized arguments: --reason-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-899\popen-gw1\test_dequeue_given_both_reason0\reason.txt
+E     
+E   assert 'argument --reason-file: not allowed with argument --reason' in 'usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --token-file TOKEN_FILE]\n  ...\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_given_both_reason0\\reason.txt\n'
+E    +  where 'usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --token-file TOKEN_FILE]\n  ...\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_given_both_reason0\\reason.txt\n' = StewardRun(code=2, stderr='usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --...\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_given_both_reason0\\reason.txt\n').stderr
+_ test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[file-then-reason] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3957: in test_dequeue_given_both_reason_options_exits_2_and_sends_nothing
+    assert refusal in run.stderr, f"standard error does not say {refusal!r}: {run.stderr}"
+E   AssertionError: standard error does not say 'argument --reason: not allowed with argument --reason-file': usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |
+E                             --token-file TOKEN_FILE]
+E                             {tick,verdict,enqueue,check-pr,dequeue,record-landing,status,wait-landed,check-handoff,check-landed,deploy-guard} ...
+E     merge_steward.py: error: unrecognized arguments: --reason-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-899\popen-gw1\test_dequeue_given_both_reason1\reason.txt
+E     
+E   assert 'argument --reason: not allowed with argument --reason-file' in 'usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --token-file TOKEN_FILE]\n  ...\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_given_both_reason1\\reason.txt\n'
+E    +  where 'usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --token-file TOKEN_FILE]\n  ...\\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_given_both_reason1\\reason.txt\n' = StewardRun(code=2, stderr='usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --...\bestem\\AppData\\Local\\Temp\\pytest-of-bestem\\pytest-899\\popen-gw1\\test_dequeue_given_both_reason1\\reason.txt\n').stderr
+_ test_dequeue_given_a_missing_reason_file_exits_2_naming_the_option_and_the_path _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3978: in test_dequeue_given_a_missing_reason_file_exits_2_naming_the_option_and_the_path
+    assert prefix in run.stderr, f"standard error does not hold {prefix!r}: {run.stderr}"
+E   AssertionError: standard error does not hold 'argument --reason-file:': usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |
+E                             --token-file TOKEN_FILE]
+E                             {tick,verdict,enqueue,check-pr,dequeue,record-landing,status,wait-landed,check-handoff,check-landed,deploy-guard} ...
+E     merge_steward.py: error: unrecognized arguments: --reason-file D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw1/test_dequeue_given_a_missing_r0/absent-reason.txt
+E     
+E   assert 'argument --reason-file:' in 'usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --token-file TOKEN_FILE]\n  ...rs/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw1/test_dequeue_given_a_missing_r0/absent-reason.txt\n'
+E    +  where 'usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --token-file TOKEN_FILE]\n  ...rs/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw1/test_dequeue_given_a_missing_r0/absent-reason.txt\n' = StewardRun(code=2, stderr='usage: merge_steward.py [-h] [--config CONFIG] [--token-stdin |\n                        --...s/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-899/popen-gw1/test_dequeue_given_a_missing_r0/absent-reason.txt\n').stderr
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_text_file.py::test_the_two_text_file_copies_are_one_text
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[empty-file-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_text_file_copy_imports_only_the_standard_library[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[empty-file-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_text_file_copy_imports_only_the_standard_library[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[empty-file-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-bom-alone-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-bom-alone-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-and-crlf-end-dropped-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-bom-alone-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[an-lf-alone-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[lf-end-dropped-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[lf-end-dropped-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[an-lf-alone-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[an-lf-alone-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[lf-end-dropped-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-crlf-alone-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[no-final-line-end-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[no-final-line-end-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-crlf-alone-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[no-final-line-end-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-crlf-alone-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_relative_path_is_read_from_the_working_directory[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-lf-ends-keep-one-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_relative_path_is_read_from_the_working_directory[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-lf-ends-keep-one-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_relative_path_is_read_from_the_working_directory[merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-lf-ends-keep-one-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_dash_names_the_file_called_dash[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-crlf-ends-keep-one-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_dash_names_the_file_called_dash[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-crlf-ends-keep-one-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_dash_names_the_file_called_dash[merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[two-crlf-ends-keep-one-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_path_is_refused_naming_the_path[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-final-cr-alone-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_path_is_refused_naming_the_path[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-final-cr-alone-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_path_is_refused_naming_the_path[merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-final-cr-alone-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_absolute_path_is_refused_naming_the_path[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-crlf-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_absolute_path_is_refused_naming_the_path[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-crlf-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_absolute_path_is_refused_naming_the_path[merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-crlf-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_directory_is_refused_naming_the_path[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-lf-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_directory_is_refused_naming_the_path[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-lf-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_directory_is_refused_naming_the_path[merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[inner-lf-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_that_is_not_utf8_is_refused_without_its_content[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_that_is_not_utf8_is_refused_without_its_content[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[quotes-backtick-dollar-backslash-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_that_is_not_utf8_is_refused_without_its_content[merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[quotes-backtick-dollar-backslash-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_file_option_path_exits_2_naming_the_option_and_the_path[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[quotes-backtick-dollar-backslash-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_missing_file_option_path_exits_2_naming_the_option_and_the_path[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_non_utf8_file_option_file_exits_2_naming_the_option_and_the_path[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_non_utf8_file_option_file_exits_2_naming_the_option_and_the_path[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[bom-then-quotes-and-crlf-end-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_the_inline_option_and_its_file_option_store_one_destination[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-second-bom-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-second-bom-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_the_inline_option_and_its_file_option_store_one_destination[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[a-second-bom-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_both_options_of_a_pair_exit_2_not_allowed_with[inline-first-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_both_options_of_a_pair_exit_2_not_allowed_with[inline-first-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[an-inner-bom-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_both_options_of_a_pair_exit_2_not_allowed_with[file-first-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[an-inner-bom-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_both_options_of_a_pair_exit_2_not_allowed_with[file-first-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[an-inner-bom-kept-merge_steward]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_required_pair_given_neither_exits_2_naming_both[github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[non-ascii-kept-github_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_required_pair_given_neither_exits_2_naming_both[gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[non-ascii-kept-gitlab_api]
+FAILED src/payload/test/test_github_api_text_file.py::test_a_file_reads_as_its_text[non-ascii-kept-merge_steward]
+FAILED test/test_github_api_text_file_properties.py::test_a_file_reads_back_as_its_text[github_api]
+FAILED test/test_github_api_text_file_properties.py::test_a_file_reads_back_as_its_text[gitlab_api]
+FAILED test/test_github_api_text_file_properties.py::test_a_file_reads_back_as_its_text[merge_steward]
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_posts_the_text_of_a_reason_file_as_the_reason
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[reason-then-file]
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[file-then-reason]
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_given_a_missing_reason_file_exits_2_naming_the_option_and_the_path
+================= 91 failed, 247 passed in 1128.93s (0:18:48) =================
+exit=1

@@ -31,17 +31,17 @@ python scripts/run_tests.py src/payload/test/test_github_api_text_file.py \
   test/test_github_api_text_file_properties.py src/payload/test/test_merge_steward.py
 ```
 
-- [ ] T1 TEST: `test_github_api_text_file.py` (new), its § Testing Strategy row, a path relative to the working
+- [x] T1 TEST: `test_github_api_text_file.py` (new), its § Testing Strategy row, a path relative to the working
   directory among `read_text_file`'s examples (AC-2.6); `test_github_api_text_file_properties.py` (new): § Correctness
   Properties AC-2.2 over the three readers. — Files: `src/payload/test/test_github_api_text_file.py`,
   `test/test_github_api_text_file_properties.py` — Depends: none — Validates: AC-2.2, AC-2.4, AC-2.5, AC-2.6, AC-3.1,
   AC-3.2, AC-3.4
-- [ ] T2 TEST: `test_merge_steward.py`, its § Testing Strategy row. — Files: `src/payload/test/test_merge_steward.py`
+- [x] T2 TEST: `test_merge_steward.py`, its § Testing Strategy row. — Files: `src/payload/test/test_merge_steward.py`
   — Depends: none — Validates: AC-2.1, AC-2.4, AC-3.1, UB-1
-- [ ] T3 IMPL: § D1 — `TEXT_FILE_ENCODING`, `FILE_OPTION_SUFFIX`, `METAVAR_PATH`, `LINE_ENDS`, `read_text_file`,
+- [x] T3 IMPL: § D1 — `TEXT_FILE_ENCODING`, `FILE_OPTION_SUFFIX`, `METAVAR_PATH`, `LINE_ENDS`, `read_text_file`,
   `without_final_line_end`, `add_text_pair`; the two files one text, standard library only. — Files:
   `src/payload/scripts/{github_api,gitlab_api}/text_file.py` — Depends: T1 (red captured) — Validates: as T1
-- [ ] T4 IMPL: § D5's steward half — `read_reason_file`; `parse_args`' `dequeue` group of `--reason` (default
+- [x] T4 IMPL: § D5's steward half — `read_reason_file`; `parse_args`' `dequeue` group of `--reason` (default
   unchanged) and `--reason-file` (dest `reason`, `default=argparse.SUPPRESS`); § D9's module-docstring entry. — Files:
   `src/payload/scripts/merge_steward.py` — Depends: T1, T2 (red captured) — Validates: as T2; T1's `read_reason_file`
   rows
