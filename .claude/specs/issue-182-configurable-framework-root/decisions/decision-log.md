@@ -236,3 +236,11 @@
 **Evidence:** evidence/verifier-report.md section 2 rows F1-F4; section 5.
 **Supersedes:** none
 **Artifacts touched:** src/hooks/tests/test_framework_root.py, a src/payload/test framework_roots module, docs/findings-ledger.md
+
+## DL-028 — 2026-12-29T20:06:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Accept verify-02 REFUTED F8 F9 (mutants round 1 did not run) as test gaps over unchanged behaviour; rework 2 adds hook tests only: framework_follow_verdict with framework_root, and the five wrapper_text sites at gate level.
+**Driver:** evidence/verifier-report-02.md F8 (M6) and F9 (M9) survived 601 hook tests; F1-F4 resolved; CI run 52599067638 green on 88ef5c4. Proof cycle 2 of 3.
+**Evidence:** evidence/verifier-report-02.md sections 2 and 5.
+**Supersedes:** none
+**Artifacts touched:** src/hooks/tests/test_framework_root.py

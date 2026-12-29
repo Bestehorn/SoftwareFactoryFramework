@@ -20,12 +20,18 @@ release marker, the loop gate's hand-off check and freshness check under a confi
 read. Their stand-ins replace `hooklib.framework_stale` (no git starts; it reads the marker of the directory it is
 given), `hooklib.framework_follow_verdict`, the `subprocess` module inside `gate_issue_loop` (each process is recorded,
 none starts) and `Path.read_bytes` for the record alone.
+
+The rows of the final section answer the verifier's findings F8 and F9: the follow verdict looks for the live runs
+under the root, and every message of the loop gate and the reinject gate that names the wrapper names the root's. They
+run the real `framework_follow_verdict` and replace only `hooklib._git_bytes`, the one way it runs git (no process
+starts), and, at session start, `hooklib._git`, which the reinject gate's working-tree status runs through.
 """
 
 from __future__ import annotations
 
 import inspect
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -562,6 +568,8 @@ FOLLOW_VERDICT_NAME = "framework_follow_verdict"
 #: What the stand-in freshness check answers: a trunk on a release newer than every marker of this module.
 TRUNK_REF = "origin/main"
 TRUNK_TAG = "v2026.12.31"
+#: The trunk's contract when the stand-in answers a contract change.
+TRUNK_CONTRACT = "the-trunk-s-contract"
 LOCAL_VERSION = "the-checkout-s-contract"
 #: The release each directory's marker moves to between two cached reads.
 MOVED_TAGS = {TARGET: "v2026.03.01", ROOT: "v2026.03.02"}
@@ -602,11 +610,12 @@ class StartedProcess(NamedTuple):
 
 class ProcessRecorder:
     """Takes the place of the `subprocess` module inside `gate_issue_loop`: each `run` is recorded as a StartedProcess
-    and answered with CHECK_PASSED and no output, no process started; every other name is the module's own, so the
-    gate's `except subprocess.SubprocessError` still matches."""
+    and answered with `returncode` (CHECK_PASSED unless given) and no output, no process started; every other name is
+    the module's own, so the gate's `except subprocess.SubprocessError` still matches."""
 
-    def __init__(self) -> None:
+    def __init__(self, returncode: int = CHECK_PASSED) -> None:
         self.started: List[StartedProcess] = []
+        self.returncode = returncode
 
     def run(self, args: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
         interpreter, script, *arguments = [str(word) for word in args]
@@ -618,22 +627,23 @@ class ProcessRecorder:
                 cwd=Path(str(kwargs[CWD_KEYWORD])).resolve(),
             )
         )
-        return subprocess.CompletedProcess(args=list(args), returncode=CHECK_PASSED, stdout="", stderr="")
+        return subprocess.CompletedProcess(args=list(args), returncode=self.returncode, stdout="", stderr="")
 
     def __getattr__(self, name: str) -> Any:
         return getattr(subprocess, name)
 
 
-def record_processes(*, monkeypatch: pytest.MonkeyPatch) -> ProcessRecorder:
-    recorder = ProcessRecorder()
+def record_processes(*, monkeypatch: pytest.MonkeyPatch, returncode: int = CHECK_PASSED) -> ProcessRecorder:
+    recorder = ProcessRecorder(returncode=returncode)
     monkeypatch.setattr(target=gate_issue_loop, name=SUBPROCESS_NAME, value=recorder)
     return recorder
 
 
-def stand_in_framework_stale(*, monkeypatch: pytest.MonkeyPatch) -> List[str]:
+def stand_in_framework_stale(*, monkeypatch: pytest.MonkeyPatch, contract_change: bool = False) -> List[str]:
     """Replace `hooklib.framework_stale` with a stand-in that starts no git: it reads the release marker of the
     `marker_dir` it is given (None means `project_dir`, as the real check reads it) and answers a trunk on TRUNK_TAG,
-    with that marker's tag as the checkout's. -> the tag each call read, in order."""
+    with that marker's tag as the checkout's; with `contract_change`, a trunk whose contract is TRUNK_CONTRACT, a
+    contract change. -> the tag each call read, in order."""
     read: List[str] = []
 
     def stand_in(
@@ -643,11 +653,11 @@ def stand_in_framework_stale(*, monkeypatch: pytest.MonkeyPatch) -> List[str]:
         read.append(tag)
         return lib.FrameworkStale(
             ref=TRUNK_REF,
-            trunk_contract="",
+            trunk_contract=TRUNK_CONTRACT if contract_change else "",
             local_contract=local_version,
             trunk_tag=TRUNK_TAG,
             local_tag=tag,
-            contract_change=False,
+            contract_change=contract_change,
         )
 
     monkeypatch.setattr(target=lib, name=FRAMEWORK_STALE_NAME, value=stand_in)
@@ -795,4 +805,287 @@ def test_an_unreadable_record_reads_as_no_record(world: World, monkeypatch: pyte
     assert refused, f"framework_root never read {record}, so no read was refused"
     assert same_path(found=found, expected=world.target), (
         f"framework_root of a target whose record cannot be read gives {found!r}, not {world.target}"
+    )
+
+
+# =====================================================================================================================
+# AC-1.2, AC-1.3 — the follow verdict's live runs and the wrapper the gates' messages name (verifier F8, F9)
+# =====================================================================================================================
+
+SESSION_START = "SessionStart"
+PAYLOAD_SOURCE = "source"
+STARTUP = "startup"
+#: The wrapper's "not yet" exit for check-handoff and check-landed.
+CHECK_REFUSED = 4
+#: The git call whose exit decides DIVERGED, what `git merge-base --is-ancestor` exits with, and every other call's.
+MERGE_BASE = "merge-base"
+IS_ANCESTOR = 0
+NOT_ANCESTOR = 1
+GIT_SUCCESS = 0
+GIT_BYTES_NAME = "_git_bytes"
+GIT_TEXT_NAME = "_git"
+PHASE_QUEUED = "QUEUED"
+PR_NUMBER = "77"
+#: Appended to the session's single-issue run: its PR, or the fields that make it a loop run with one queued PR.
+PR_FIELD = "PR: #{pr}\n"
+LOOP_FIELDS = "MODE: ISSUE_LOOP\nQUEUED_PRS: #{pr}\n"
+#: What session start prints for HOLD, and for FOLLOW under a contract change.
+HOLD_TEXT = "and runs `{runs}` of this clone are live and not parked."
+FOLLOW_TEXT = "and no other registered run of this clone is live and not parked. Run:"
+#: The two wrapper commands the messages print, and the pattern that reads the wrapper a command names.
+WAIT_LANDED = "wait-landed"
+ISSUE_SEARCH = "issue search"
+NAMED_WRAPPER = "python (.+?) {verb} "
+#: How a message names the target's own wrapper: relative to the target, today's text.
+TARGET_WRAPPER_TEXT = WRAPPER_FILE.as_posix()
+#: A phrase of each message, which shows the gate printed that message.
+FRESHNESS_HEAD = "carries FRAMEWORK REVISION"
+HANDOFF_HEAD = "may not be handed off yet"
+LANDED_HEAD = "this loop's queued PRs have not all landed"
+BRAKE_HEAD = "(the ISSUE-LOOP brake)"
+STALE_HEAD = "FRAMEWORK STALE:"
+
+
+def stand_in_verdict_git(*, monkeypatch: pytest.MonkeyPatch, ancestor: int) -> List[Path]:
+    """Replace `hooklib._git_bytes`, through which `framework_follow_verdict` runs each of its git calls, with a
+    stand-in that starts no process: `merge-base --is-ancestor` exits `ancestor`, and the diff and the status of the
+    touched paths exit 0 with no output, so no touched path is changed. -> the directory of each call, in order."""
+    directories: List[Path] = []
+
+    def stand_in(
+        args: List[str], cwd: Path, stdin: Optional[bytes] = None, timeout: float = lib.GIT_TIMEOUT_SECONDS
+    ) -> Tuple[int, bytes]:
+        directories.append(Path(cwd))
+        return (ancestor if args[0] == MERGE_BASE else GIT_SUCCESS), b""
+
+    monkeypatch.setattr(target=lib, name=GIT_BYTES_NAME, value=stand_in)
+    return directories
+
+
+def keep_the_live_run_only_in(*, world: World, label: str) -> None:
+    """Remove the run registry under the Claude Code agent state of the target or of the root, whichever `label` does
+    not name, so LIVE_SID's live run stays registered only in the one `label` names."""
+    for directory, own_label in ((world.target, TARGET), (world.root, ROOT)):
+        if own_label != label:
+            (directory / STATE_BASES[lib.CLAUDE.name] / ORCHESTRATOR_DIR / REGISTRY_FILE).unlink()
+
+
+def a_contract_change() -> lib.FrameworkStale:
+    """A trunk on TRUNK_TAG whose contract differs from the root's: a contract change."""
+    return lib.FrameworkStale(
+        ref=TRUNK_REF,
+        trunk_contract=TRUNK_CONTRACT,
+        local_contract=contract_of(label=ROOT, host=lib.CLAUDE),
+        trunk_tag=TRUNK_TAG,
+        local_tag=MARKER_TAGS[ROOT],
+        contract_change=True,
+    )
+
+
+def session_start(*, world: World, monkeypatch: pytest.MonkeyPatch) -> str:
+    """What the reinject gate prints at a session start in the target. Its own git call, the working tree's status,
+    is answered clean by a stand-in for `hooklib._git`, so no process starts."""
+
+    def clean_tree(
+        args: List[str], cwd: Path, stdin: Optional[str] = None, timeout: float = lib.GIT_TIMEOUT_SECONDS
+    ) -> Optional[str]:
+        return ""
+
+    monkeypatch.setattr(target=lib, name=GIT_TEXT_NAME, value=clean_tree)
+    payload = {
+        PAYLOAD_SESSION_ID: SID,
+        PAYLOAD_CWD: world.target.as_posix(),
+        PAYLOAD_EVENT: SESSION_START,
+        PAYLOAD_SOURCE: STARTUP,
+    }
+    ctx = lib.Context(
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        host=lib.CLAUDE,
+        environ={},
+        hooks_dir=HOOKS_DIR,
+        cwd=world.target,
+    )
+    decision = gate_reinject.run(ctx=ctx)
+    assert decision.exit_code == EXIT_ALLOW, f"the reinject gate exits {decision.exit_code}: {decision.stderr!r}"
+    return decision.stdout
+
+
+class LiveRunCase(NamedTuple):
+    name: str
+    holder: str  # the label of the one directory, target or root, whose Claude Code agent state keeps LIVE_SID's run
+    verdict: lib.FollowVerdict
+    printed: str  # what session start prints for that verdict
+
+
+LIVE_RUN_CASES = (
+    LiveRunCase(
+        name="a-live-run-under-the-root-holds",
+        holder=ROOT,
+        verdict=lib.FollowVerdict(verdict=lib.HOLD, paths=(), more=0, runs=(run_id_of(label=ROOT),)),
+        printed=HOLD_TEXT.format(runs=run_id_of(label=ROOT)),
+    ),
+    LiveRunCase(
+        name="a-live-run-only-in-the-target-holds-nothing",
+        holder=TARGET,
+        verdict=lib.FollowVerdict(verdict=lib.FOLLOW, paths=(), more=0, runs=()),
+        printed=FOLLOW_TEXT,
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=LIVE_RUN_CASES, ids=[case.name for case in LIVE_RUN_CASES])
+def test_the_follow_verdict_looks_for_the_live_runs_under_the_root(
+    case: LiveRunCase, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.2, AC-1.5 (design D5, verifier F8): called as the gates call it, with the session's `framework_root`, the
+    follow verdict of a configured target behind a contract change is HOLD, naming the run, when a live, unparked run
+    is registered under the root's agent state, and FOLLOW when one is registered only under the target's; its git
+    calls run in the target."""
+    assert_configured(world=world)
+    keep_the_live_run_only_in(world=world, label=case.holder)
+    git_directories = stand_in_verdict_git(monkeypatch=monkeypatch, ancestor=IS_ANCESTOR)
+    ctx = stop_context(project=world.target)
+    verdict = lib.framework_follow_verdict(
+        project_dir=ctx.project_dir,
+        stale=a_contract_change(),
+        session=ctx.session_id,
+        framework_root=framework_root_of(ctx=ctx),
+    )
+    assert verdict == case.verdict, f"{case.name}: the follow verdict is {verdict}, not {case.verdict}"
+    assert git_directories and all(
+        same_path(found=directory, expected=world.target) for directory in git_directories
+    ), f"the follow verdict ran git in {git_directories}, not only in the target {world.target}"
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=LIVE_RUN_CASES, ids=[case.name for case in LIVE_RUN_CASES])
+def test_session_start_holds_for_the_live_runs_under_the_root(
+    case: LiveRunCase, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.2 (design D5, verifier F8): at a session start in a configured target behind a contract change, the
+    reinject gate's follow lines say HOLD, naming the run, when a live, unparked run is registered under the root's
+    agent state, and offer the move when one is registered only under the target's."""
+    assert_configured(world=world)
+    keep_the_live_run_only_in(world=world, label=case.holder)
+    stand_in_framework_stale(monkeypatch=monkeypatch, contract_change=True)
+    stand_in_verdict_git(monkeypatch=monkeypatch, ancestor=IS_ANCESTOR)
+    printed = session_start(world=world, monkeypatch=monkeypatch)
+    assert case.printed in printed, f"{case.name}: session start does not print {case.printed!r}: {printed!r}"
+
+
+class SiteDriver(Protocol):
+    def __call__(self, *, world: World, monkeypatch: pytest.MonkeyPatch) -> str: ...
+
+
+def append_state(*, run_dir: Path, text: str) -> None:
+    """`text` appended to the run's resume_state.md: the hooks read the last occurrence of each field."""
+    state = run_dir / RESUME_FILE
+    write(path=state, text=state.read_text(encoding=ENCODING) + text)
+
+
+def loop_gate_refusal(*, world: World) -> str:
+    """The loop gate's refusal at a Stop of the session in the target."""
+    decision = gate_issue_loop.run(ctx=stop_context(project=world.target))
+    assert decision.exit_code == EXIT_BLOCK, (
+        f"the loop gate exits {decision.exit_code}, not a refusal: {decision.stderr!r}"
+    )
+    return decision.stderr
+
+
+def freshness_refusal(*, world: World, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The loop gate's freshness refusal: the session's working run is in a checkout that holds commits the trunk on
+    a newer release does not (DIVERGED), so the refusal adds the search for the update issue."""
+    seed_single_issue_run(world=world, phase=PHASE_IMPLEMENT)
+    stand_in_framework_stale(monkeypatch=monkeypatch)
+    stand_in_verdict_git(monkeypatch=monkeypatch, ancestor=NOT_ANCESTOR)
+    return loop_gate_refusal(world=world)
+
+
+def handoff_refusal(*, world: World, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The loop gate's hand-off refusal: the root's settings name the steward, the session's single-issue run records
+    DONE with its PR, and check-handoff answers 'not yet'."""
+    write_delivery(directory=world.root, label=ROOT, merge=MERGE_STEWARD)
+    run_dir = seed_single_issue_run(world=world, phase=PHASE_DONE)
+    append_state(run_dir=run_dir, text=PR_FIELD.format(pr=PR_NUMBER))
+    record_processes(monkeypatch=monkeypatch, returncode=CHECK_REFUSED)
+    return loop_gate_refusal(world=world)
+
+
+def landed_refusal(*, world: World, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The loop gate's landing refusal: the session's loop run records DONE with one queued PR, and check-landed
+    answers 'not yet'."""
+    run_dir = seed_single_issue_run(world=world, phase=PHASE_DONE)
+    append_state(run_dir=run_dir, text=LOOP_FIELDS.format(pr=PR_NUMBER))
+    record_processes(monkeypatch=monkeypatch, returncode=CHECK_REFUSED)
+    return loop_gate_refusal(world=world)
+
+
+def brake_refusal(*, world: World, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The loop gate's brake: the session's single-issue run waits at Phase QUEUED for its PR to land and has
+    acknowledged the trunk's newer release. The follow verdict's git is stood in, so no process starts even if the
+    acknowledgement were not read."""
+    run_dir = seed_single_issue_run(world=world, phase=PHASE_QUEUED)
+    append_state(run_dir=run_dir, text=PR_FIELD.format(pr=PR_NUMBER))
+    stand_in_framework_stale(monkeypatch=monkeypatch)
+    stand_in_verdict_git(monkeypatch=monkeypatch, ancestor=IS_ANCESTOR)
+    write(path=lib.framework_ack_file(run_dir=run_dir, version=TRUNK_TAG), text=ACK_TEXT)
+    return loop_gate_refusal(world=world)
+
+
+def session_start_follow_lines(*, world: World, monkeypatch: pytest.MonkeyPatch) -> str:
+    """The reinject gate's follow lines: the target holds commits the trunk on a newer release does not (DIVERGED), so
+    they add the search for the update issue."""
+    stand_in_framework_stale(monkeypatch=monkeypatch)
+    stand_in_verdict_git(monkeypatch=monkeypatch, ancestor=NOT_ANCESTOR)
+    return session_start(world=world, monkeypatch=monkeypatch)
+
+
+class WrapperSite(NamedTuple):
+    name: str
+    drive: SiteDriver  # -> what the gate printed
+    head: str  # a phrase of the message, which shows the gate printed it
+    verb: str  # the wrapper command in which the message names the wrapper
+
+
+WRAPPER_SITES = (
+    WrapperSite(name="loop-gate-freshness", drive=freshness_refusal, head=FRESHNESS_HEAD, verb=ISSUE_SEARCH),
+    WrapperSite(name="loop-gate-hand-off", drive=handoff_refusal, head=HANDOFF_HEAD, verb=WAIT_LANDED),
+    WrapperSite(name="loop-gate-landed", drive=landed_refusal, head=LANDED_HEAD, verb=WAIT_LANDED),
+    WrapperSite(name="loop-gate-brake", drive=brake_refusal, head=BRAKE_HEAD, verb=WAIT_LANDED),
+    WrapperSite(name="reinject-follow-lines", drive=session_start_follow_lines, head=STALE_HEAD, verb=ISSUE_SEARCH),
+)
+
+
+class TargetWrapper(NamedTuple):
+    name: str
+    has_its_own: bool  # True: the target keeps the wrapper `furnish` gave it; False: it has none
+
+
+TARGET_WRAPPERS = (
+    TargetWrapper(name="the-target-has-no-wrapper", has_its_own=False),
+    TargetWrapper(name="the-target-has-its-own-wrapper", has_its_own=True),
+)
+
+
+@pytest.mark.parametrize(
+    argnames="target", argvalues=TARGET_WRAPPERS, ids=[wrapper.name for wrapper in TARGET_WRAPPERS]
+)
+@pytest.mark.parametrize(argnames="site", argvalues=WRAPPER_SITES, ids=[site.name for site in WRAPPER_SITES])
+def test_every_gate_message_names_the_root_s_wrapper(
+    site: WrapperSite, target: TargetWrapper, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.3 (design D5, verifier F9): the loop gate's freshness, hand-off, landed and brake refusals and the reinject
+    gate's follow lines in a configured target name, in the wrapper command each prints, the root's wrapper
+    `<root>/scripts/github_wrapper.py` by its absolute `/` path, the root lying beside the target; neither the target's
+    own `scripts/github_wrapper.py` nor the placeholder `scripts/<wrapper>.py`, whether the target has a wrapper or
+    not."""
+    assert_configured(world=world)
+    if not target.has_its_own:
+        (world.target / WRAPPER_FILE).unlink()
+    printed = site.drive(world=world, monkeypatch=monkeypatch)
+    assert site.head in printed, f"{site.name}: the gate did not print its message: {printed!r}"
+    named = re.findall(pattern=NAMED_WRAPPER.format(verb=re.escape(site.verb)), string=printed)
+    expected = (world.root / WRAPPER_FILE).as_posix()
+    assert named == [expected], (
+        f"{site.name}, {target.name}: `python <wrapper> {site.verb}` names {named}, not the root's wrapper {expected} "
+        f"(the target's would read {TARGET_WRAPPER_TEXT!r}, none {lib.WRAPPER_PLACEHOLDER!r}): {printed!r}"
     )
