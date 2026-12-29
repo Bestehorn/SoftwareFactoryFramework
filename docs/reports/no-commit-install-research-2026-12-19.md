@@ -1,8 +1,9 @@
 # Using the framework in repositories that accept none of its files (2026-12-19)
 
-**Scope.** Research report; nothing was changed. The question: some projects, open-source ones in particular, do
-not allow development assets such as this framework's files to be committed. Can the framework be used there, and do
-other software-factory frameworks or similar assets address the case? Four research lanes ran in parallel (the
+**Scope.** Research report; nothing was changed. The decisions taken on it are recorded in §8 (2026-12-28). The
+question: some projects, open-source ones in particular, do not allow development assets such as this framework's
+files to be committed. Can the framework be used there, and do other software-factory frameworks or similar assets
+address the case? Four research lanes ran in parallel (the
 framework's own footprint, Claude Code and Kiro configuration, git techniques, prior art and open-source policy).
 The Claude Code claims were re-read against the vendor pages afterwards; three prior-art claims were spot-checked.
 
@@ -36,6 +37,10 @@ Three further findings change the shape of the work:
 3. **Hiding the files does not settle the policy question.** Some projects ban AI-assisted contributions outright;
    others require a disclosure that this framework's `no-ai-attribution.md` rule forbids writing. A no-commit mode
    needs a per-target disclosure setting, and must not be offered as a way around a ban (§2).
+
+**Decided on 2026-12-27 and 2026-12-28** (§8): the companion repository, reached through the hidden-in-tree stage,
+for both kinds of target, for Claude Code and Kiro, for a team from the first stage; the framework writes no
+disclosure. The work is issue #166 with 18 child issues (§8.1). The text below is the recommendation as it stood.
 
 **Recommended direction** (Inference, for your decision in §8): a *companion repository* that owns everything the
 framework normally commits (specs, ledger, lessons, map, delivery settings, CI), combined with tooling that reaches
@@ -346,22 +351,57 @@ Product files a no-commit mode touches, whichever option is chosen:
 14. **Updates.** `.claude/FRAMEWORK_COMMIT` stays local; `prompts/update.txt` delivers by re-install or into the
     companion instead of a pull request to the target.
 
-## 8. Decisions for you
+## 8. Decisions
+
+All seven were answered by the operator: 2, 3 and the install question on 2026-12-27, the other five on 2026-12-28.
+The questions and the verbatim answers are comments on issue #166; the work is its 18 child issues (§8.1).
 
 1. **Which targets.** Only repositories that accept AI-assisted work but not tool files (recommended), or also those
    with disclosure conditions, which adds items 10 and 11 of §7. Repositories that ban such work stay out.
+   **Decided:** both kinds are in scope ("we do not shorten the implementation of this. All of these repo types are
+   in scope.").
 2. **Where the work products live.** A companion repository (recommended: CI, sharing, review), or a local store
    only (simpler, one person, no CI).
+   **Decided:** the companion repository is the target shape.
 3. **First carrier for the tooling.** Hidden in the tree (recommended first step), or a plugin from the start.
+   **Decided:** hidden in the tree first; the plugin (option B) is not part of #166. When setup is applied to a
+   repository where the framework is not installed, the operator is asked for the install mode.
 4. **CI stand-in.** The companion's CI (recommended), a fork branch (public, commits reachable from upstream's
    network), or local runs only.
+   **Decided:** the companion's CI; until the companion exists (stage 1), the full checks run locally at push time,
+   disclosed as local runs. The fork branch is out.
 5. **Disclosure.** Whether a target's disclosure rule may override `no-ai-attribution.md` for that target.
+   **Decided:** no. The framework never writes a disclosure and the rule stays without exception; for a target that
+   requires one, the work stops before the pull request and the operator discloses by hand. This replaces the
+   override of §7 item 11 and the per-target disclosure setting of §1 finding 3: the install only records that the
+   target requires a disclosure.
 6. **Kiro.** In the first version (only the hidden-in-tree carrier works for it), or Claude Code first.
+   **Decided:** in scope of #166, as its own child issues beside the Claude Code ones.
 7. **Solo or team.** One contributor per upstream, or several sharing a backlog; the second requires the companion.
+   **Decided:** a team from stage 1. Stage 1 therefore needs a shared place for claims before a companion exists,
+   which this report did not foresee (#191); where it lives is that issue's design choice.
+
+### 8.1 The issues
+
+Parent: #166. The children were filed through issue intake on 2026-12-27 and 2026-12-28. Where the code had moved
+past this report (the delivery settings in `config/framework.json`, `hooks.py registration --local`, the claim
+label, the update check and update issue), the issues follow the code.
+
+| Stage | Claude Code and shared code | Kiro |
+|---|---|---|
+| 1, hidden in the tree | #177 install question and path, #181 hook registration, #180 checks, #179 git hooks, #176 leak guard, #178 worktrees, #172 working an issue, #183 update, #191 team coordination | #194 install question and path, #196 working an issue, #195 update |
+| 2, companion repository | #182 configurable roots, #174 work products, #175 companion CI, #186 tracker and claims, #185 updates | #193 companion |
+
+Two risks the Kiro check of 2026-12-28 added to §9: Kiro's `glob` and `grep` respect `.gitignore`
+(kiro.dev/docs/reference/built-in-tools/), and it is not verified whether that covers `.git/info/exclude` or whether
+an excluded `.kiro/` still loads (#194 settles it with a probe); and no headless Kiro is confirmed, so the Kiro
+end-to-end checks stop at the hook boundary.
 
 ## 9. Not verified
 
-- Kiro: loading agent descriptors and their hooks from the home directory; a global specs location.
+- Kiro: loading agent descriptors and their hooks from the home directory; a global specs location; whether
+  `.git/info/exclude` counts as `.gitignore` for Kiro's search tools, and whether an excluded `.kiro/` still loads;
+  whether a headless Kiro session exists for an automated check.
 - Claude Code: whether an untracked `.worktreeinclude` is honoured; whether
   `CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD` takes effect from the `env` block of `settings.local.json`; the
   Windows worktree inference of §4.4 was read from the documentation, not run.
