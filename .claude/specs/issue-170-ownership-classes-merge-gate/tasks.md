@@ -210,7 +210,7 @@ The second line is AC-9.1's check (4.2), captured red and green.
   `test_project_gates_and_hooks_config_survive`; `test_apply_restores_a_kiro_rewrite` and
   `test_tolerant_without_matching_backup_is_managed` (the backup cases § Testing Strategy lists);
   `test_apply_applies_overlays` (then `verify` with the source exits 0 and names no overlaid path);
-  `test_overlay_that_does_not_apply_leaves_the_path`. The existing update rows, whose locks record no class,
+  `test_overlay_that_does_not_apply_leaves_the_path`. The existing update rows,
   `test_apply_follows_plan` and `test_apply_commits_nothing` unchanged. — Files:
   src/payload/test/test_framework_installer_commands.py, src/payload/test/framework_installer_fixtures.py — Validates:
   AC-1.2, AC-2.1, AC-2.2, AC-6.1, AC-6.2, AC-7.2, AC-7.3, UB-2, UB-3, UB-7, UB-10
