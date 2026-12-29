@@ -212,10 +212,13 @@ HEAD_TREE = "HEAD^{tree}"
 SEED_REVISION_COUNT = 2
 GITLAB_CI_FILE = ".gitlab-ci.yml"
 # D9 step 7, ``fetch_seed``: GitLab creates a new project's repository asynchronously, so a fetch run just after the
-# creation can fail with ``HTTP 404`` in git's standard error; such a fetch is run again, the fetches
+# creation can fail with one of ``REPOSITORY_NOT_CREATED_ANSWERS`` in git's standard error (``HTTP 404`` in trunk run
+# 47447680931; GitLab's project-not-found answer in run 52579297226); such a fetch is run again, the fetches
 # ``SEED_FETCH_PAUSE_SECONDS`` apart, until ``SEED_FETCH_DEADLINE_SECONDS`` after the first fetch began, measured with
 # ``time.monotonic`` from before the first fetch.
 REPOSITORY_NOT_CREATED_ANSWER = "HTTP 404"
+PROJECT_NOT_FOUND_ANSWER = "The project you were looking for could not be found"
+REPOSITORY_NOT_CREATED_ANSWERS = (REPOSITORY_NOT_CREATED_ANSWER, PROJECT_NOT_FOUND_ANSWER)
 SEED_FETCH_PAUSE_SECONDS = 2.0
 SEED_FETCH_DEADLINE_SECONDS = 60.0
 
@@ -866,10 +869,11 @@ def _fetch_origin(*, git: GitRunner) -> None:
     """D9 step 7: an authenticated ``git fetch origin``, run until it exits 0.
 
     GitLab creates a new project's repository asynchronously, so a fetch run just after the creation can fail with
-    ``REPOSITORY_NOT_CREATED_ANSWER`` (``HTTP 404``) in git's standard error: the fetch is then run again,
-    ``SEED_FETCH_PAUSE_SECONDS`` later (``time.sleep``), and a fetch still failing so ``SEED_FETCH_DEADLINE_SECONDS``
-    after the first fetch began (``time.monotonic``) raises ``ForgeCommandError`` naming the deadline and git's
-    standard error. A fetch failing otherwise raises ``ForgeCommandError`` at once, as ``_run_git`` does.
+    one of ``REPOSITORY_NOT_CREATED_ANSWERS`` (``HTTP 404``, or GitLab's project-not-found answer) in git's standard
+    error: the fetch is then run again, ``SEED_FETCH_PAUSE_SECONDS`` later (``time.sleep``), and a fetch still failing
+    so ``SEED_FETCH_DEADLINE_SECONDS`` after the first fetch began (``time.monotonic``) raises ``ForgeCommandError``
+    naming the deadline and git's standard error. A fetch failing otherwise raises ``ForgeCommandError`` at once, as
+    ``_run_git`` does.
     """
     arguments = [GIT_FETCH, ORIGIN_REMOTE]
     deadline = time.monotonic() + SEED_FETCH_DEADLINE_SECONDS
@@ -877,13 +881,14 @@ def _fetch_origin(*, git: GitRunner) -> None:
         invocation = git.run(arguments=arguments, authenticated=True)
         if invocation.returncode == GIT_EXIT_OK:
             return
-        if REPOSITORY_NOT_CREATED_ANSWER not in invocation.stderr:
+        answers = [answer for answer in REPOSITORY_NOT_CREATED_ANSWERS if answer in invocation.stderr]
+        if not answers:
             raise _git_failure(arguments=arguments, invocation=invocation)
         if time.monotonic() >= deadline:
             raise ForgeCommandError(
                 message=(
                     f"`{GIT} {' '.join(arguments)}` still exited {invocation.returncode} with "
-                    f"{REPOSITORY_NOT_CREATED_ANSWER} {SEED_FETCH_DEADLINE_SECONDS:g} seconds after the first fetch: "
+                    f"{answers[0]} {SEED_FETCH_DEADLINE_SECONDS:g} seconds after the first fetch: "
                     f"GitLab has not created the repository of this run's project: {invocation.stderr.strip()}"
                 )
             )
@@ -891,7 +896,7 @@ def _fetch_origin(*, git: GitRunner) -> None:
             "`%s %s` answered %s: the project's repository is not created yet; fetching again",
             GIT,
             " ".join(arguments),
-            REPOSITORY_NOT_CREATED_ANSWER,
+            answers[0],
         )
         time.sleep(SEED_FETCH_PAUSE_SECONDS)
 
@@ -901,11 +906,11 @@ def fetch_seed(*, git: GitRunner, default_branch: str) -> Tuple[str, str]:
     <default branch> --track origin/<default branch>``, then the seed's commit and tree (``git rev-parse HEAD
     HEAD^{tree}``), answered in that order.
 
-    GitLab creates a new project's repository asynchronously, so the first fetch can answer ``HTTP 404``: the fetch is
-    run again, ``SEED_FETCH_PAUSE_SECONDS`` apart, until it exits 0 or ``SEED_FETCH_DEADLINE_SECONDS`` have passed. A
-    seed whose root, ``git ls-tree --name-only HEAD``, holds ``.gitlab-ci.yml`` raises ``ForgeSetupError``; a git
-    failure, a fetch still answering ``HTTP 404`` at its deadline, or a ``rev-parse`` answering other than two
-    revisions, raises ``ForgeCommandError``.
+    GitLab creates a new project's repository asynchronously, so the first fetch can answer one of
+    ``REPOSITORY_NOT_CREATED_ANSWERS``: the fetch is run again, ``SEED_FETCH_PAUSE_SECONDS`` apart, until it exits 0 or
+    ``SEED_FETCH_DEADLINE_SECONDS`` have passed. A seed whose root, ``git ls-tree --name-only HEAD``, holds
+    ``.gitlab-ci.yml`` raises ``ForgeSetupError``; a git failure, a fetch still answering so at its deadline, or a
+    ``rev-parse`` answering other than two revisions, raises ``ForgeCommandError``.
     """
     tracked = ORIGIN_REMOTE + REMOTE_BRANCH_SEPARATOR + default_branch
     _fetch_origin(git=git)

@@ -149,3 +149,12 @@
 **Evidence:** each body's X1 sentence (wrapper `get-issue`, 2026-12-29); `ci grep CONTRACT-VERDICT 52563430475`; #108 `update-issue` at 2026-12-29T17:27:54Z.
 **Supersedes:** none
 **Artifacts touched:** #108 body
+
+## DL-018 — 2026-12-29T18:11:02Z — issue-work-orchestrator — phase:CI
+
+**Decision:** run 52579297226's 51 failures across 2 jobs have 2 root causes, both fixed in this change: GitLab's project-not-found answer now counts as a repository not created yet, and the installer fixtures' git starts no automatic maintenance.
+**Driver:** forge-gitlab: 50 setup errors, `git fetch origin` exited 128 with "The project you were looking for could not be found" right after creation; verify (tests): `test_redirecting_variables_ignored`, decoy snapshot before the install held `.git/objects/maintenance.lock`.
+**Alternatives considered:** rerun the jobs (forbidden: the failures are deterministic in kind); exclude `maintenance.lock` from the snapshot (hides a real decoy change).
+**Evidence:** evidence/ci-fix-red.txt (2 failed on the pre-fix sources); evidence/ci-fix-green.txt (55 passed); `test_forge_gitlab_support.py` `NOT_READY_FETCHES`; `framework_installer_fixtures.py` `NO_AUTOMATIC_MAINTENANCE`.
+**Supersedes:** none
+**Artifacts touched:** test/forge_gitlab/ephemeral.py, test/test_forge_gitlab_support.py, src/payload/test/framework_installer_fixtures.py, src/payload/test/test_framework_installer_git.py
