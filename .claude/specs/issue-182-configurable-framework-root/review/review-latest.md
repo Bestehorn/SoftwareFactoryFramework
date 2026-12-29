@@ -1,5 +1,22 @@
 # Review — issue #182 design, latest
 
+## Iteration 03 (2026-12-29) — READY: A=0, B=0 — design approved
+
+| Lane | Verdict | A | B | C | D | File |
+|---|---|---|---|---|---|---|
+| test-architect | READY | 0 | 0 | 0 | 0 | test-architect/iteration-03.md |
+| security | READY | 0 | 0 | 0 | 0 | security/iteration-03.md |
+| best-practice | READY | 0 | 0 | 0 | 1 | best-practice/iteration-03.md |
+
+The standards and devops lanes were READY at iteration 02, and the delta only restates their C and D findings.
+T13 is resolved:
+- no part of the value may end in a space or a period;
+- both the launcher and D10 were measured;
+- the agreement rows can fail on Linux.
+
+P6 (D, wording of D1's reason) is applied with the tasks. Security's `::$INDEX_ALLOCATION` observation fails open
+nowhere and predates this change, so it goes to the findings ledger with the implementation.
+
 ## Iteration 02 (2026-12-29) — NOT-READY: A=0, B=1
 
 | Lane | Verdict | A | B | C | D | File |

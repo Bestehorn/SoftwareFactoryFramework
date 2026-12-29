@@ -179,3 +179,10 @@
 **Evidence:** review/standards/iteration-02.md#S12, #S13; review/best-practice/iteration-02.md#P5; requirements.md § Residuals
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-021 — 2026-12-29T11:55:16Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Approve the design at iteration 03 (A=0 B=0 across every lane) and move to TASKS; P6 (D) is applied in the same author pass, and the ::$INDEX_ALLOCATION observation becomes a findings-ledger row with the implementation.
+**Driver:** review/review-latest.md Iteration 03; test-architect, security and best-practice iteration-03 READY, standards and devops READY at iteration 02.
+**Evidence:** review/test-architect/iteration-03.md, review/security/iteration-03.md, review/best-practice/iteration-03.md#P6
+**Artifacts touched:** review/review-latest.md
