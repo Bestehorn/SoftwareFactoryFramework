@@ -88,7 +88,7 @@ files and the status as they were, so that no framework file reaches a commit by
   files, each excluded per AC-2.2; run a shipped command that performs the step without a commit; or skip the step
   and name it, with the issue that will provide it, in the final report.
 - **AC-2.4** WHILE in the no-commit mode, the final report's "Situation" SHALL name the install mode, and Part 11's
-  checklist SHALL verify that `git status --porcelain` prints nothing.
+  checklist SHALL verify that `git status --porcelain --untracked-files=all` prints nothing.
 
 ### Requirement 3 — the root instructions in `CLAUDE.local.md` (issue AC-3, restated: DL-002)
 

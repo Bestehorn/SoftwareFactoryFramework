@@ -67,3 +67,20 @@ staging directory a new private `tempfile.mkdtemp` directory (DL-017); `marker` 
 write (DL-018); a failed `get` stops setup before any write (DL-019). The test oracles were corrected (the AC-2.2
 property, `check-ignore -v` one path per call with an empty `core.excludesFile`, Rule 7's placement sentence, Rule 8's
 exclude-before-write sentence and item 16), the C and D findings applied as wording, devops C3 moved to Residuals.
+
+## 2026-12-29 — the orchestrator (design review, iteration 02)
+
+Four lanes reviewed the delta: every iteration-01 finding resolved; one B finding (test-architect B1, no text test
+reads item 16's delete branch) plus C and D wording and test findings; standards, best-practice and security clean.
+The consolidation had the author apply all of them in one pass; iteration 03 re-runs the test-architect lane only.
+
+## 2026-12-29 — the spec author (design revision 02)
+
+Revised `design.md`: item 16 and AC-2.4 (in `requirements.md` too) check `git status --porcelain
+--untracked-files=all` (DL-020); Rule 7's `mkdtemp` takes a `dir` outside the target where the session's temp
+directory lies inside it (DL-021); the marker's date matched by the imported `CALENDAR_DATE_RE`; D3's whole line read
+as git reads it, a last line without a line feed included; Rule 8's Rule 1 row restated to match item 16; Security
+Considerations limited to a `!` line outranking an entry for the same file. The oracles gained item 16's delete-branch
+tokens, CRLF lines in the AC-2.2 property, the failed-exclude unit test, the left-out Part 3 lines, the
+trailing-character marker lines with the exclude file unchanged, the Part 8.1 merge wording, and `check-ignore -v -z`
+compared with `Path.samefile`.

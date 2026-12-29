@@ -38,3 +38,29 @@ Material findings: 1 A + 7 B across 4 lanes, which come down to 6 root causes.
 Moved to Residuals: devops C3. The first promotion maps `src/payload/test/test_install_mode.py` into `test/`, and the manifest is toolchain, so this belongs to the `framework-update-*` branch.
 
 Next: the author applies all of the above in one pass. Iteration 02 is a delta review by the standards, test-architect, best-practice and security lanes. Devops is CLEAN and is not re-run.
+
+## Iteration 02 (delta c37e723..a5e4ad0)
+
+| Lane | A | B | C | D | Verdict |
+|---|---|---|---|---|---|
+| standards | 0 | 0 | 2 | 0 | CLEAN |
+| test-architect | 0 | 1 | 6 | 0 | NOT-READY |
+| best-practice | 0 | 0 | 3 | 1 | CLEAN |
+| security | 0 | 0 | 1 | 0 | CLEAN |
+
+Every iteration-01 finding is RESOLVED in every lane. There is 1 material finding, test-architect B1: no text test reads item 16's delete branch (DL-014). The fix is that AC-2.4's text test also requires item 16 to hold `.gitignore`, `re-included`, `deletes` and "Files preserved / merged".
+
+These C and D findings are applied with it, because they are wording or tests of criteria the spec already has:
+- **Item 16 and the AC-2.4 text** use `git status --porcelain --untracked-files=all`. Three lanes raised this: security C1, best-practice C4 and test-architect B1's context.
+- **The staging directory.** `tempfile.mkdtemp` takes a `dir` outside the target's working tree, because `TMPDIR` may point inside an installed target. Standards C5 and best-practice C6 raised it.
+- **The marker's date field** is the one `framework_update_check.CALENDAR_DATE_RE` fully matches (standards C4).
+- **Test-architect C1:** Rule 8's Rule 1 row is restated to match item 16, which writes the file and then deletes it.
+- **Test-architect C2:** D3's whole-line definition follows git (a final line without a line feed counts), and the AC-2.2 property's inputs include CRLF lines.
+- **Test-architect C3:** a unit test makes the exclude write fail and checks that neither the marker nor `CLAUDE.local.md` is left behind.
+- **Test-architect C4:** a test checks that the left-out Part 3 lines are absent.
+- **Test-architect C5:** a trailing-character field is refused, and a refused line leaves the exclude file untouched.
+- **Test-architect C6:** a text test reads the Part 8.1 merge wording.
+- **Best-practice C5:** the end-to-end source check uses `check-ignore -v -z`, joins the source to the repository root, and compares with `Path.samefile`.
+- **Best-practice D1:** Security Considerations says a file whose parent directory is excluded cannot be re-included.
+
+Next: the author applies this batch. Iteration 03 re-runs the test-architect lane only. Every other lane is CLEAN, and a lane that is CLEAN is not re-run unless the revision touches its subject.

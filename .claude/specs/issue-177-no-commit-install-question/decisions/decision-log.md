@@ -170,3 +170,21 @@
 **Evidence:** design.md D2; D3 (`ModeRecordError`, `NotAGitRepositoryError` exit 1)
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-020 — 2026-12-29T07:43:47Z — spec-author — phase:DESIGN
+
+**Decision:** Part 11 item 16 and AC-2.4 check `git status --porcelain --untracked-files=all`, not plain `git status --porcelain`.
+**Driver:** review/security/iteration-02.md#C1, review/best-practice/iteration-02.md#C4 (plain status collapses a new directory into one line and obeys `status.showUntrackedFiles`); DL-014's delete branch.
+**Alternatives considered:** plain `git status --porcelain` (the iteration-02 design) — rejected, the delete branch never sees a re-included file inside a new directory, and `status.showUntrackedFiles=no` blinds the check.
+**Evidence:** git-scm.com/docs/git-status (`-u` modes "normal: Show untracked files and directories", "all: Also show individual files in untracked directories"; "The default can be changed using the `status.showUntrackedFiles` configuration variable")
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
+
+## DL-021 — 2026-12-29T07:43:47Z — spec-author — phase:DESIGN
+
+**Decision:** Rule 7's `tempfile.mkdtemp` is given a `dir` outside the target where `tempfile.gettempdir()` lies inside it.
+**Driver:** review/standards/iteration-02.md#C5, review/best-practice/iteration-02.md#C6; AC-1.1 (staging outside the target's working tree).
+**Alternatives considered:** `mkdtemp` with its default directory (DL-017) — rejected, under an installed target's scoped temp it creates the staging inside that target.
+**Evidence:** docs.python.org/3/library/tempfile.html (`gettempdir` tries `TMPDIR`, `TEMP`, `TMP` first); `src/hooks/gate_scoped_temp.py` (points TMPDIR/TEMP/TMP at `<project>/tmp/os-temp`)
+**Supersedes:** DL-017 (its default `mkdtemp` directory)
+**Artifacts touched:** design.md
