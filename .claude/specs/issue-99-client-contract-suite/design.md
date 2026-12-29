@@ -55,13 +55,13 @@ asserts. `.github/workflows/client-contract.yml` runs a probe and then the suite
 | `test/test_installed_clone.py` | default tests | see Testing Strategy |
 | `test/test_payload_shapes.py` | default tests | see Testing Strategy |
 
-Helpers use only the standard library and the repository's `cdk` package. Scenario and default-test modules also use
-pytest, and one default test uses Hypothesis (already in the dev extra). Every JSON key a helper reads or writes
-(stream and result keys, the settings keys `env`, `hooks`, `permissions` and `allow`, the capture record keys, the
-fixture keys `type` and `required`) is a named constant defined once and imported by the modules that share it. Every
-helper takes keyword-only parameters and every call names its arguments. `ContractSessionError` subclasses
-`ContractSuiteError`, the suite's base error, which takes `details=None` as `test/forge/ephemeral.py` `ForgeSuiteError`
-does.
+Helpers use only the standard library, the repository's `cdk` package and, in `installed_clone.py`, `forge_ephemeral`
+and `framework_installer`. Scenario and default-test modules also use pytest, and one default test uses Hypothesis
+(already in the dev extra). Every JSON key a helper reads or writes (stream and result keys, the settings keys `env`,
+`hooks`, `permissions` and `allow`, the capture record keys, the fixture keys `type` and `required`) is a named
+constant defined once and imported by the modules that share it. Every helper takes keyword-only parameters and every
+call names its arguments. `ContractSessionError` subclasses `ContractSuiteError`, the suite's base error, which takes
+`details=None` as `test/forge/ephemeral.py` `ForgeSuiteError` does.
 
 ### Collection (AC-1.1 to AC-1.3)
 
@@ -462,13 +462,15 @@ wrapper's `ci grep` on that run for `CONTRACT-VERDICT`.
   `sys.modules` (#10 DL-005).
 - The probe fails when `aws` is missing; plan §11 "The job" says to install a pinned AWS CLI. The CodeBuild standard
   image installs AWS CLI v2.
-- The job installs `pytest` and `pytest-xdist` by name, not `-e ".[dev]"` as every `ci.yml` job does: every package it
-  installs runs with the role (plan §11 "The job", the reason for no cache). Both are in the dev extra.
+- The job installs `pytest` and `pytest-xdist` by name, not `-e ".[dev]"` as `ci.yml`'s test jobs (`verify`, `forge`,
+  `forge-gitlab`, `installer-e2e`) do: every package it installs runs with the role (plan §11 "The job", the reason for
+  no cache). Both are in the dev extra.
 
 ## Testing Strategy
 
-The default-collection tests are offline. They are written first and are red before their components exist: each AST
-rule over `contract_*.py` first asserts that the scanned set is the four scenario modules of Components.
+The default-collection tests are offline. The tests of new components are written first and are red before those
+components exist, and each AST rule over `contract_*.py` first asserts that the scanned set is the four scenario
+modules of Components. The unchanged-behaviour guards of UB-1, UB-2, UB-4 and UB-6 pass before and after.
 
 - `test/test_client_contract_layout.py`:
   - AC-1.1: the configuration keys, and file names under the two trees.
@@ -509,9 +511,9 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
   `test/test_forge_support.py` `OPEN_TARGETS` set) and `pathlib.Path.open` each refusing any path under
   `credentials/`. `skipping_outcomes` and `collection_hooks` return nothing for any suite module.
 - **AC-2.1**: example, default. Oracle (AST): the conftest `installed_clone` is a `pytest.fixture` with no `scope`,
-  calls `refuse_distributed_run` before its one `with` block, whose item is
-  `fleet_installed_clone.installed_clone(...)`, and yields once inside it; `installed_clone.py` enters `provision` once,
-  as a `with` item; no `contract_*.py` calls `provision`.
+  calls `refuse_distributed_run` before its one `with` block, whose item calls `installed_clone` on the module the
+  conftest loaded under `fleet_installed_clone`, whatever name binds it, and yields once inside it;
+  `installed_clone.py` enters `provision` once, as a `with` item; no `contract_*.py` calls `provision`.
 - **AC-2.2**: example, default (AC-2.4) and live. Oracle: the files under `.claude/hooks/` outside `__pycache__/`
   directories equal the set the test derives from `git ls-files -z -- src/hooks/` and `layout.json`'s `.claude/hooks/`
   row, not from `hook_files`; that set holds `hooks.py` and `tests/conftest.py` and lacks `ruff.toml`; bytes are equal.
@@ -535,8 +537,9 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
 - **AC-4.1**: example, default. Oracle: under caplog, `log_verdict` emits one INFO record: the prefix plus JSON holding
   the five fields, with the version taken from the given `init`. AST: no module under `test/client_contract/` holds an
   `assert` except as the last statement of each `contract_*.py` test function, `assert not problems`; every
-  `log_verdict` call precedes it; in `contract_resume.py` the `settings-again` `log_verdict` precedes the `session-id`
-  precondition's raise.
+  `log_verdict` call precedes it; in `contract_resume.py`'s test function, the `log_verdict` call for the `Verdict`
+  whose `signal` is `settings-again` precedes the statement raising the `session-id` precondition's
+  `ContractSessionError`, both statements of that function.
 - **AC-4.2**: example, default. Oracle: with `relied_on` = {p1: `proven`, p2: `refuted`}, a `proven` verdict for p1
   and a `refuted` one for p2 give none, and a `refuted` verdict for p1 and a `proven` one for p2 each give one problem
   naming its pair. AST: `RELIED_ON` is read only as `expectation_problem`'s `relied_on=`, and no `Verdict(...)`
@@ -580,7 +583,8 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
 - **AC-8.6**: example, default, and live (the probe step's exit code). Oracle: the probe step precedes the suite step;
   `PROBE_PLAN` has `--max-turns 1`; `identity_problem` gives none for the dev
   `assumed-role/<role_name(env="dev")>/…` ARN, and one each for another role or account, a `:user/` ARN and no `Arn`;
-  `session_problem` gives one each for `is_error` true and a stream with no `result` event.
+  `session_problem` gives one each for `is_error` true and a stream with no `result` event, and none for a run whose
+  last `result` has `is_error` false.
 - **AC-8.7**: example, default. Oracle: the last step is `python scripts/run_tests.py --workers 1 test/client_contract`,
   and neither the job nor any step carries `continue-on-error`. `run_tests.py` exits non-zero on a failing test.
 - **AC-8.8**: example, default. Oracle: AC-8.1 to AC-8.5's oracles, in one module.
