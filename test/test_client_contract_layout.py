@@ -1,5 +1,6 @@
-"""The client-contract suite's offline guards, read and loaded from the repository (issue #99, design.md "Collection",
-"The installed clone", Testing Strategy, Correctness Properties; AC-1.3, AC-2.1, UB-1, UB-3).
+"""The client-contract suite's offline guards and helpers, read and loaded from the repository (issue #99, design.md
+"Collection", "The installed clone", "Sessions", "Verdict lines", "Scenario: `contract_broken_credentials.py`", Testing
+Strategy, Correctness Properties; AC-1.3, AC-2.1, AC-3.1, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-7.4, UB-1, UB-3).
 
 ``test/client_contract/`` is a live tree with its own ``pytest.ini``: the default collection collects none of its
 scenarios but imports its ``conftest.py``. These tests run in the default collection with no network, no credential
@@ -20,10 +21,29 @@ and no ``claude``:
   ``installed_clone.py`` enters ``provision`` once, as a ``with`` item.
 - UB-1 (AST): no module of ``src/hooks/`` or ``src/payload/`` imports a module of the ``test`` package, or imports, or
   names in a string other than a docstring, ``fleet_support``, ``client_contract`` or ``forge_ephemeral``.
+- AC-3.1: ``session_builder.arguments`` of a synthetic ``SessionPlan``, for each value of ``resume`` and of
+  ``include_hook_events``, starts ``[claude, -p]``, holds the leg's flag pairs and ``--verbose``, ``--resume S`` or
+  ``--session-id S`` and never both, ``--include-hook-events`` only when the plan asks for hook events, and none of
+  ``--bare``, ``--permission-mode`` or ``--dangerously-skip-permissions`` (``_argument_problems``, which wave 4's
+  test applies to every ``PLANS`` entry and ``PROBE_PLAN``).
+- AC-3.3: the ``env`` that ``settings_writer.write_settings`` writes holds AC-3.3's pairs exactly, ``AWS_REGION`` read
+  here from ``config/aws_accounts.json`` with ``json``, never through ``cdk``.
+- AC-7.4: ``settings_writer.broken_credentials_env`` of a synthetic environment and ``tmp_path`` empties every
+  ``AWS_CONTAINER_`` name it holds and the four documented ones, disables the metadata service, and names two empty
+  files it created in ``tmp_path`` for the AWS config and shared-credentials files.
+- AC-3.4: ``session_builder.require`` judges a synthetic ``SessionRun`` by its last ``result`` event, never by its exit
+  code.
+- AC-4.1, AC-4.2: ``verdict_log.log_verdict`` emits one INFO record, ``CONTRACT-VERDICT `` and a sorted-key JSON object
+  of the five fields; ``verdict_log.expectation_problem`` gives a problem naming the pair exactly when a verdict
+  differs from what ``relied_on`` holds for it.
 
 Every subject, and L (``test/test_forge_suite_layout.py``, whose AST helpers these tests reuse), is loaded by path
 inside a test body (``_load_by_path``) after asserting that its file exists, so a missing subject fails its test on an
-assertion, never on an import or a collection error.
+assertion, never on an import or a collection error. The helpers ``stream_reader.py``, ``session_builder.py``,
+``settings_writer.py`` and ``verdict_log.py`` load in that order (``_helper``), each under its own module name, the
+name the scenarios import it by, with the repository root first on ``sys.path`` for the test so that
+``settings_writer.py`` imports ``cdk.accounts``. Every helper test runs inside ``offline_guard()`` (fixture
+``offline``).
 
 Run: ``python scripts/run_tests.py test/test_client_contract_layout.py``.
 """
@@ -35,6 +55,8 @@ import builtins
 import contextlib
 import importlib.util
 import io
+import json
+import logging
 import os
 import pathlib
 import socket
@@ -43,7 +65,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path, PurePath
 from types import ModuleType
-from typing import Any, Callable, Iterator, Optional, Sequence
+from typing import Any, Callable, Iterator, Mapping, Optional, Sequence
 
 import pytest
 
@@ -128,6 +150,151 @@ GUARD_PROBE_NAME = "offline-guard-probe.txt"
 GUARD_NOTE_NAME = "credentialsfile.txt"
 GUARD_NOTE = "offline"
 LOOPBACK = ("127.0.0.1", 9)
+
+# design "Collection": the helpers, loaded by path in this order, each under the module name the scenarios import it by.
+STREAM_READER = "stream_reader"
+SESSION_BUILDER = "session_builder"
+SETTINGS_WRITER = "settings_writer"
+VERDICT_LOG = "verdict_log"
+HELPERS = (STREAM_READER, SESSION_BUILDER, SETTINGS_WRITER, VERDICT_LOG)
+HELPER_DESCRIPTION = "the client-contract helper"
+PYTHON_SUFFIX = ".py"
+
+# AC-3.1: a keeper leg's argument list (design "Sessions"; design note §2, row "Leg"; DL-002).
+PRINT_FLAG = "-p"
+OUTPUT_FORMAT_FLAG = "--output-format"
+STREAM_JSON = "stream-json"
+VERBOSE_FLAG = "--verbose"
+SETTINGS_FLAG = "--settings"
+MAX_TURNS_FLAG = "--max-turns"
+SESSION_ID_FLAG = "--session-id"
+RESUME_FLAG = "--resume"
+HOOK_EVENTS_FLAG = "--include-hook-events"
+#: The flags no leg passes.
+FORBIDDEN_FLAGS = ("--bare", "--permission-mode", "--dangerously-skip-permissions")
+#: Every flag a leg may pass ("No other flag exists in the module").
+LEG_FLAGS = frozenset(
+    {
+        PRINT_FLAG,
+        OUTPUT_FORMAT_FLAG,
+        VERBOSE_FLAG,
+        SETTINGS_FLAG,
+        MAX_TURNS_FLAG,
+        SESSION_ID_FLAG,
+        RESUME_FLAG,
+        HOOK_EVENTS_FLAG,
+    }
+)
+FLAG_MARK = "-"
+#: The synthetic plans' fields and the session id and settings file their argument lists are built for.
+PLAN_NAME = "layout-plan"
+PLAN_PROMPT = "Reply with the single word READY."
+PLAN_MAX_TURNS = 3
+SESSION_ID = "6f1c0d2a-4b7e-4c39-9a85-2e0f3b1d7c64"
+SETTINGS_FILE = Path("contract-settings.json")
+
+# AC-3.3: the settings file's `env` block (requirements AC-3.3), and the accounts file its region comes from.
+SETTINGS_NAME = "settings.json"
+ENV_KEY = "env"
+ACCOUNTS_NAME = "config/aws_accounts.json"
+ACCOUNTS_PATH = ROOT / ACCOUNTS_NAME
+ACCOUNTS_KEY = "accounts"
+DEV_ENTRY = "dev"
+REGION_KEY = "region"
+REGION_NAME = "AWS_REGION"
+#: AC-3.3's pairs beside ``AWS_REGION``, as requirements AC-3.3 spells them.
+BEDROCK_PAIRS = {
+    "CLAUDE_CODE_USE_BEDROCK": "1",
+    "DISABLE_AUTOUPDATER": "1",
+    "DISABLE_UPDATES": "1",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "eu.anthropic.claude-opus-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "eu.anthropic.claude-sonnet-5-5",
+}
+#: An ``env_extra`` pair, as ``contract_resume.py``'s second settings file adds one.
+MARKER_NAME = "SFF_CONTRACT_MARKER"
+MARKER_VALUE = "layout-marker"
+
+# AC-7.4: the broken-credentials recipe (design "Scenario: `contract_broken_credentials.py`").
+CONTAINER_PREFIX = "AWS_CONTAINER_"
+#: The four documented container names, emptied whether or not the environment holds them.
+DOCUMENTED_CONTAINER_NAMES = (
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI",
+    "AWS_CONTAINER_CREDENTIALS_FULL_URI",
+    "AWS_CONTAINER_AUTHORIZATION_TOKEN",
+    "AWS_CONTAINER_AUTHORIZATION_TOKEN_FILE",
+)
+METADATA_DISABLED_NAME = "AWS_EC2_METADATA_DISABLED"
+METADATA_DISABLED = "true"
+#: The two file variables, each naming an empty file the recipe creates in the scenario's directory.
+AWS_FILE_NAMES = ("AWS_CONFIG_FILE", "AWS_SHARED_CREDENTIALS_FILE")
+#: The static credential and profile names the recipe empties.
+STATIC_SOURCE_NAMES = (
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+    "AWS_PROFILE",
+    "AWS_WEB_IDENTITY_TOKEN_FILE",
+    "AWS_ROLE_ARN",
+    "AWS_BEARER_TOKEN_BEDROCK",
+)
+MAX_RETRIES_NAME = "CLAUDE_CODE_MAX_RETRIES"
+MAX_RETRIES = "1"
+EMPTY = ""
+#: A job environment: one documented container name, one undocumented one, a look-alike that does not start with the
+#: prefix, and two names the recipe leaves alone.
+SYNTHETIC_ENVIRON = {
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI": "/v2/credentials/layout-probe",
+    "AWS_CONTAINER_LAYOUT_PROBE": "probe",
+    "AWS_CONTAINERISH": "not-a-container-name",
+    "AWS_REGION": "eu-central-1",
+    "PATH": "/usr/local/bin:/usr/bin",
+}
+
+# AC-3.4: the stream events a synthetic run holds (design "Sessions"), and what `require` accepts.
+TYPE_KEY = "type"
+SUBTYPE_KEY = "subtype"
+IS_ERROR_KEY = "is_error"
+TERMINAL_REASON_KEY = "terminal_reason"
+SESSION_ID_KEY = "session_id"
+VERSION_KEY = "claude_code_version"
+MODEL_KEY = "model"
+MESSAGE_KEY = "message"
+MESSAGE_ID_KEY = "id"
+SYSTEM_TYPE = "system"
+INIT_SUBTYPE = "init"
+ASSISTANT_TYPE = "assistant"
+RESULT_TYPE = "result"
+SUCCESS = "success"
+DURING_EXECUTION = "error_during_execution"
+MAX_TURNS_SUBTYPE = "error_max_turns"
+TERMINAL_REASON = "layout-terminal-reason"
+CLIENT_VERSION = "0.0.0-layout"
+MODEL = "layout-model"
+MESSAGE_ID = "layout-message"
+STDERR_TEXT = "layout stderr: the session ended"
+#: A session that must complete accepts only ``(False, "success")``; the Stop-gate session also accepts its turn limit.
+ACCEPT_SUCCESS = ((False, SUCCESS),)
+ACCEPT_SUCCESS_OR_MAX_TURNS = ((False, SUCCESS), (True, MAX_TURNS_SUBTYPE))
+ERROR_EXIT = 1
+
+# AC-4.1, AC-4.2: the verdict line (design "Verdict lines").
+VERDICT_PREFIX = "CONTRACT-VERDICT "
+ASSUMPTION_KEY = "assumption"
+SIGNAL_KEY = "signal"
+VERDICT_KEY = "verdict"
+OBSERVED_KEY = "observed"
+PROVEN = "proven"
+REFUTED = "refuted"
+LINE_BREAK = "\n"
+LOGGED_ASSUMPTION = "§6.2"
+LOGGED_SIGNAL = "session-id"
+#: Observed values in an order that is not sorted, so the line's sorted keys are the writer's.
+LOGGED_OBSERVED = {"records": 4, "every_session_id_matches": True}
+#: Two (assumption, signal) pairs and the verdict the plan relies on for each.
+RELIED_ON_FIRST = ("§6.1", "turn-continues")
+RELIED_ON_SECOND = ("§6.5", "cold-not-above-held")
+RELIED_ON_SAMPLE = {RELIED_ON_FIRST: PROVEN, RELIED_ON_SECOND: REFUTED}
+JUDGED_OBSERVED = {"count": 1}
 
 
 def _is_loaded_from(*, module: ModuleType, path: Path) -> bool:
@@ -619,3 +786,362 @@ def test_shipped_code_imports_nothing_from_the_test_tree(offline: None) -> None:
     assert modules, "src/hooks/ and src/payload/ hold no .py file to scan"
     problems = [problem for path in modules for problem in _test_tree_problems(path=path, layout=layout)]
     assert not problems, "shipped code reaches the test tree (UB-1):\n" + "\n".join(problems)
+
+
+def _helper(*, name: str, patch: pytest.MonkeyPatch) -> ModuleType:
+    """The helper ``name`` of ``HELPERS``, loaded by path (``_load_by_path``) under its module name after each helper
+    before it in ``HELPERS``, so a by-name import of an earlier helper resolves from ``sys.modules`` (design
+    "Collection"). Through ``patch`` (undone after the test) the repository root is first on ``sys.path``, so
+    ``settings_writer.py`` imports ``cdk.accounts`` by absolute name. A missing helper fails the test on
+    ``_load_by_path``'s assertion."""
+    patch.syspath_prepend(path=str(ROOT))
+    names = HELPERS[: HELPERS.index(name) + 1]
+    loaded = [
+        _load_by_path(path=SUITE_DIRECTORY / f"{helper}{PYTHON_SUFFIX}", name=helper, description=HELPER_DESCRIPTION)
+        for helper in names
+    ]
+    return loaded[-1]
+
+
+def _plan(*, builder: ModuleType, resume: bool, include_hook_events: bool) -> Any:
+    """A synthetic ``SessionPlan`` of ``builder``, every field named."""
+    return builder.SessionPlan(
+        name=PLAN_NAME,
+        prompt=PLAN_PROMPT,
+        max_turns=PLAN_MAX_TURNS,
+        resume=resume,
+        include_hook_events=include_hook_events,
+    )
+
+
+def _flag_value_problems(*, argv: list[str], flag: str, value: str) -> list[str]:
+    """``flag`` occurs once in ``argv`` and the next element is ``value``."""
+    count = argv.count(flag)
+    if count != 1:
+        return [f"`{flag}` occurs {count} times, not once"]
+    position = argv.index(flag)
+    following = argv[position + 1] if position + 1 < len(argv) else None
+    return [] if following == value else [f"`{flag}` is followed by {following!r}, not {value!r}"]
+
+
+def _argument_problems(*, argv: Any, plan: Any, session_id: str, settings_file: Path) -> list[str]:
+    """AC-3.1 for one argument list (design Correctness Properties AC-3.1, "Sessions"): a list of strings that starts
+    ``[claude, -p]``; ``-p`` followed by the plan's prompt, and ``--output-format stream-json``, ``--settings
+    <settings_file>`` and ``--max-turns <max_turns>``, each once; ``--verbose`` once; ``--resume <session_id>`` when the
+    plan resumes, otherwise ``--session-id <session_id>``, and never the other; ``--include-hook-events`` once exactly
+    when the plan asks for hook events; none of ``FORBIDDEN_FLAGS``, and no flag outside ``LEG_FLAGS``."""
+    if not isinstance(argv, list) or not all(isinstance(part, str) for part in argv):
+        return [f"`arguments` returned {argv!r}, not a list of strings"]
+    problems = []
+    start = [CLAUDE_PROGRAM, PRINT_FLAG]
+    if argv[: len(start)] != start:
+        problems.append(f"it starts {argv[: len(start)]!r}, not {start!r}")
+    session_flag, other_flag = (RESUME_FLAG, SESSION_ID_FLAG) if plan.resume else (SESSION_ID_FLAG, RESUME_FLAG)
+    pairs = (
+        (PRINT_FLAG, plan.prompt),
+        (OUTPUT_FORMAT_FLAG, STREAM_JSON),
+        (SETTINGS_FLAG, str(settings_file)),
+        (MAX_TURNS_FLAG, str(plan.max_turns)),
+        (session_flag, session_id),
+    )
+    for flag, value in pairs:
+        problems += _flag_value_problems(argv=argv, flag=flag, value=value)
+    counts = {VERBOSE_FLAG: 1, other_flag: 0, HOOK_EVENTS_FLAG: 1 if plan.include_hook_events else 0}
+    for flag, expected in counts.items():
+        found = argv.count(flag)
+        problems += [f"`{flag}` occurs {found} times, not {expected}"] if found != expected else []
+    forbidden = [flag for flag in FORBIDDEN_FLAGS if flag in argv]
+    problems += [f"it passes {forbidden}, which no leg passes"] if forbidden else []
+    flags = [part for part in argv if part.startswith(FLAG_MARK)]
+    unknown = [flag for flag in flags if flag not in LEG_FLAGS and flag not in FORBIDDEN_FLAGS]
+    return problems + ([f"it passes {unknown}, flags outside a leg's {sorted(LEG_FLAGS)}"] if unknown else [])
+
+
+@pytest.mark.parametrize(
+    argnames=("resume", "include_hook_events"),
+    argvalues=[(False, False), (False, True), (True, False), (True, True)],
+    ids=["session-id", "session-id-with-hook-events", "resume", "resume-with-hook-events"],
+)
+def test_the_argument_list_starts_every_session_as_a_keeper_leg(
+    resume: bool, include_hook_events: bool, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-3.1: ``arguments`` of a ``SessionPlan`` with this ``resume`` and ``include_hook_events`` starts
+    ``[claude, -p]``, holds the leg's flag pairs, ``--resume S`` when the plan resumes and ``--session-id S`` otherwise
+    (``S`` the given id), ``--include-hook-events`` only when the plan asks for hook events, and none of ``--bare``,
+    ``--permission-mode`` or ``--dangerously-skip-permissions`` (``_argument_problems``)."""
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    plan = _plan(builder=builder, resume=resume, include_hook_events=include_hook_events)
+    argv = builder.arguments(plan=plan, session_id=SESSION_ID, settings_file=SETTINGS_FILE)
+    problems = _argument_problems(argv=argv, plan=plan, session_id=SESSION_ID, settings_file=SETTINGS_FILE)
+    assert not problems, f"`arguments` returned {argv!r}:\n" + "\n".join(problems)
+
+
+def _dev_region() -> str:
+    """``accounts.dev.region`` of ``config/aws_accounts.json``, read here with ``json``, never through ``cdk``."""
+    document = json.loads(s=ACCOUNTS_PATH.read_text(encoding=SOURCE_ENCODING))
+    accounts = document.get(ACCOUNTS_KEY) if isinstance(document, dict) else None
+    entry = accounts.get(DEV_ENTRY) if isinstance(accounts, dict) else None
+    region = entry.get(REGION_KEY) if isinstance(entry, dict) else None
+    assert isinstance(region, str) and region, (
+        f"{ACCOUNTS_NAME} holds no `{ACCOUNTS_KEY}.{DEV_ENTRY}.{REGION_KEY}` string: {document!r}"
+    )
+    return region
+
+
+@pytest.mark.parametrize(
+    argnames="env_extra", argvalues=[None, {MARKER_NAME: MARKER_VALUE}], ids=["no-extra", "one-extra-pair"]
+)
+def test_the_settings_env_holds_the_bedrock_pairs_and_the_dev_region(
+    env_extra: Optional[dict[str, str]], tmp_path: Path, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-3.3: the ``env`` that ``write_settings`` writes holds exactly ``CLAUDE_CODE_USE_BEDROCK=1``, ``AWS_REGION``
+    equal to ``config/aws_accounts.json`` ``accounts.dev.region`` (read here), ``DISABLE_AUTOUPDATER=1``,
+    ``DISABLE_UPDATES=1`` and the two pinned model names, plus the ``env_extra`` pairs when they are given."""
+    writer = _helper(name=SETTINGS_WRITER, patch=monkeypatch)
+    expected = {**BEDROCK_PAIRS, REGION_NAME: _dev_region(), **(env_extra or {})}
+    settings = tmp_path / SETTINGS_NAME
+    writer.write_settings(path=settings, env_extra=env_extra)
+    assert settings.is_file(), f"`write_settings` wrote no file at {settings}"
+    document = json.loads(s=settings.read_text(encoding=SOURCE_ENCODING))
+    env = document.get(ENV_KEY) if isinstance(document, dict) else None
+    assert env == expected, f"the settings file's `{ENV_KEY}` is {env!r}, not {expected!r}"
+
+
+def _expected_recipe(*, environ: Mapping[str, str]) -> dict[str, str]:
+    """The AC-7.4 recipe for ``environ`` but for the two file variables (design "Scenario:
+    `contract_broken_credentials.py`"): each ``AWS_CONTAINER_`` name of ``environ`` and the four documented container
+    names empty, ``AWS_EC2_METADATA_DISABLED=true``, the static credential and profile names empty and
+    ``CLAUDE_CODE_MAX_RETRIES=1``; no other name of ``environ``."""
+    container = {*(name for name in environ if name.startswith(CONTAINER_PREFIX)), *DOCUMENTED_CONTAINER_NAMES}
+    expected = {name: EMPTY for name in sorted(container)}
+    expected.update({name: EMPTY for name in STATIC_SOURCE_NAMES})
+    expected[METADATA_DISABLED_NAME] = METADATA_DISABLED
+    expected[MAX_RETRIES_NAME] = MAX_RETRIES
+    return expected
+
+
+def _empty_file_problems(*, name: str, value: Any, directory: Path) -> list[str]:
+    """``value``, the recipe's ``name``, is the path of an empty file directly in ``directory``."""
+    if not isinstance(value, str) or not value:
+        return [f"`{name}` is {value!r}, not a path"]
+    path = Path(value)
+    if path.parent.resolve() != directory.resolve():
+        return [f"`{name}` names {value}, which is not a file in {directory}"]
+    if not path.is_file():
+        return [f"`{name}` names {value}, which is not a file"]
+    size = path.stat().st_size
+    return [] if size == 0 else [f"`{name}` names {value}, which holds {size} bytes, not none"]
+
+
+def test_the_broken_credentials_recipe_empties_every_aws_credential_source(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-7.4 (the recipe): ``broken_credentials_env`` of a synthetic environment and ``tmp_path`` holds every
+    ``AWS_CONTAINER_`` name of the environment and the four documented ones, empty; ``AWS_EC2_METADATA_DISABLED`` is
+    ``true``; ``AWS_CONFIG_FILE`` and ``AWS_SHARED_CREDENTIALS_FILE`` name two empty files it created in ``tmp_path``;
+    the rest is design "Scenario: `contract_broken_credentials.py`"'s list, and the environment it was given is
+    unchanged."""
+    writer = _helper(name=SETTINGS_WRITER, patch=monkeypatch)
+    environ = dict(SYNTHETIC_ENVIRON)
+    recipe = writer.broken_credentials_env(environ=environ, scenario_dir=tmp_path)
+    assert environ == SYNTHETIC_ENVIRON, f"`broken_credentials_env` changed the environment it was given: {environ!r}"
+    assert isinstance(recipe, Mapping), f"`broken_credentials_env` returned {recipe!r}, not a mapping"
+    values = {name: value for name, value in recipe.items() if name not in AWS_FILE_NAMES}
+    expected = _expected_recipe(environ=SYNTHETIC_ENVIRON)
+    assert values == expected, f"the recipe holds {values!r} beside the two files, not {expected!r}"
+    files = [recipe.get(name) for name in AWS_FILE_NAMES]
+    problems = [
+        problem
+        for name, value in zip(AWS_FILE_NAMES, files)
+        for problem in _empty_file_problems(name=name, value=value, directory=tmp_path)
+    ]
+    assert not problems, "the recipe's AWS files:\n" + "\n".join(problems)
+    assert len(set(files)) == len(AWS_FILE_NAMES), f"{AWS_FILE_NAMES} name one file, not two: {files!r}"
+
+
+def _init_event() -> dict[str, Any]:
+    """A synthetic ``system/init`` event."""
+    return {
+        TYPE_KEY: SYSTEM_TYPE,
+        SUBTYPE_KEY: INIT_SUBTYPE,
+        SESSION_ID_KEY: SESSION_ID,
+        VERSION_KEY: CLIENT_VERSION,
+        MODEL_KEY: MODEL,
+    }
+
+
+def _assistant_event() -> dict[str, Any]:
+    """A synthetic ``assistant`` event."""
+    return {TYPE_KEY: ASSISTANT_TYPE, MESSAGE_KEY: {MESSAGE_ID_KEY: MESSAGE_ID}, SESSION_ID_KEY: SESSION_ID}
+
+
+def _result(*, is_error: bool, subtype: str) -> dict[str, Any]:
+    """A synthetic ``result`` event of this ``is_error`` and ``subtype``."""
+    return {
+        TYPE_KEY: RESULT_TYPE,
+        SUBTYPE_KEY: subtype,
+        IS_ERROR_KEY: is_error,
+        TERMINAL_REASON_KEY: TERMINAL_REASON,
+        SESSION_ID_KEY: SESSION_ID,
+    }
+
+
+def _run(*, builder: ModuleType, events: Sequence[dict[str, Any]], exit_code: int) -> Any:
+    """A synthetic ``SessionRun`` of ``builder``: a fresh copy of ``events``, ``exit_code`` and ``STDERR_TEXT``."""
+    plan = _plan(builder=builder, resume=False, include_hook_events=False)
+    copied = [dict(event) for event in events]
+    return builder.SessionRun(plan=plan, events=copied, exit_code=exit_code, stderr_text=STDERR_TEXT)
+
+
+#: Runs ``require`` refuses with ``ACCEPT_SUCCESS``, each with the texts its refusal names beside the plan's name.
+REFUSED_RUNS = [
+    pytest.param(
+        [_init_event(), _result(is_error=True, subtype=SUCCESS)],
+        0,
+        (SUCCESS, STDERR_TEXT),
+        id="is-error-with-exit-0",
+    ),
+    pytest.param([_init_event(), _assistant_event()], 0, (), id="no-result-event-with-exit-0"),
+    pytest.param(
+        [_init_event(), _result(is_error=False, subtype=SUCCESS), _result(is_error=True, subtype=DURING_EXECUTION)],
+        0,
+        (DURING_EXECUTION, STDERR_TEXT),
+        id="the-last-of-two-results-is-an-error",
+    ),
+]
+#: Runs ``require`` accepts with the given pairs, whatever their exit code.
+ACCEPTED_RUNS = [
+    pytest.param(
+        [_init_event(), _result(is_error=False, subtype=SUCCESS)],
+        ERROR_EXIT,
+        ACCEPT_SUCCESS,
+        id="success-with-a-non-zero-exit",
+    ),
+    pytest.param(
+        [_init_event(), _result(is_error=True, subtype=DURING_EXECUTION), _result(is_error=False, subtype=SUCCESS)],
+        ERROR_EXIT,
+        ACCEPT_SUCCESS,
+        id="the-last-of-two-results-succeeds",
+    ),
+    pytest.param(
+        [_init_event(), _result(is_error=True, subtype=MAX_TURNS_SUBTYPE)],
+        ERROR_EXIT,
+        ACCEPT_SUCCESS_OR_MAX_TURNS,
+        id="an-accepted-error-pair",
+    ),
+]
+
+
+@pytest.mark.parametrize(argnames=("events", "exit_code", "named"), argvalues=REFUSED_RUNS)
+def test_require_refuses_a_session_whose_last_result_it_does_not_accept(
+    events: list[dict[str, Any]],
+    exit_code: int,
+    named: Sequence[str],
+    monkeypatch: pytest.MonkeyPatch,
+    offline: None,
+) -> None:
+    """AC-3.4: ``require`` accepting only ``(False, "success")`` raises ``ContractSessionError`` naming the plan for a
+    run whose last ``result`` event has ``is_error`` true, or that has no ``result`` event, though it exited 0; a
+    refusal of a result also names its ``subtype`` and the stderr text."""
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    run = _run(builder=builder, events=events, exit_code=exit_code)
+    with pytest.raises(expected_exception=builder.ContractSessionError) as refused:
+        builder.require(run=run, accept=ACCEPT_SUCCESS)
+    message = str(refused.value)
+    missing = [text for text in (PLAN_NAME, *named) if text not in message]
+    assert not missing, f"`require`'s refusal does not name {missing}: {message!r}"
+
+
+@pytest.mark.parametrize(argnames=("events", "exit_code", "accept"), argvalues=ACCEPTED_RUNS)
+def test_require_accepts_a_session_by_its_last_result_whatever_its_exit_code(
+    events: list[dict[str, Any]],
+    exit_code: int,
+    accept: Sequence[tuple[bool, str]],
+    monkeypatch: pytest.MonkeyPatch,
+    offline: None,
+) -> None:
+    """AC-3.4: ``require`` raises nothing for a run whose last ``result`` event matches an accepted (``is_error``,
+    ``subtype``) pair, though the run exited non-zero and an earlier ``result`` did not match."""
+    builder = _helper(name=SESSION_BUILDER, patch=monkeypatch)
+    run = _run(builder=builder, events=events, exit_code=exit_code)
+    try:
+        builder.require(run=run, accept=accept)
+    except builder.ContractSessionError as error:
+        pytest.fail(reason=f"`require` refused a run whose last result it accepts ({accept!r}): {error}")
+
+
+def _verdict(*, verdicts: ModuleType, pair: tuple[str, str], proven: bool, observed: Mapping[str, Any]) -> Any:
+    """A ``Verdict`` of ``verdicts`` for the (assumption, signal) ``pair``, every field named."""
+    assumption, signal = pair
+    return verdicts.Verdict(assumption=assumption, signal=signal, proven=proven, observed=dict(observed))
+
+
+@pytest.mark.parametrize(
+    argnames=("proven", "word"), argvalues=[(True, PROVEN), (False, REFUTED)], ids=[PROVEN, REFUTED]
+)
+def test_a_verdict_is_logged_as_one_prefixed_json_info_record(
+    proven: bool, word: str, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-4.1: ``log_verdict`` emits one INFO record, ``CONTRACT-VERDICT `` followed by one line of sorted-key JSON
+    holding exactly ``assumption``, ``signal``, ``verdict`` (``proven`` or ``refuted``), ``observed`` and
+    ``claude_code_version``, the version taken from the given ``init``."""
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+    pair = (LOGGED_ASSUMPTION, LOGGED_SIGNAL)
+    verdict = _verdict(verdicts=verdicts, pair=pair, proven=proven, observed=LOGGED_OBSERVED)
+    caplog.set_level(level=logging.INFO)
+    caplog.clear()
+    verdicts.log_verdict(verdict=verdict, init=_init_event())
+    records = list(caplog.records)
+    assert len(records) == 1, f"`log_verdict` emitted {len(records)} records, not one: {records!r}"
+    record = records[0]
+    message = record.getMessage()
+    assert record.levelno == logging.INFO, f"`log_verdict` logged at {record.levelname}, not INFO: {message!r}"
+    assert message.startswith(VERDICT_PREFIX), f"the verdict line does not start {VERDICT_PREFIX!r}: {message!r}"
+    assert LINE_BREAK not in message, f"the verdict line spans more than one line: {message!r}"
+    payload = json.loads(s=message[len(VERDICT_PREFIX) :])
+    expected = {
+        ASSUMPTION_KEY: LOGGED_ASSUMPTION,
+        SIGNAL_KEY: LOGGED_SIGNAL,
+        VERDICT_KEY: word,
+        OBSERVED_KEY: LOGGED_OBSERVED,
+        VERSION_KEY: CLIENT_VERSION,
+    }
+    assert payload == expected, f"the verdict line holds {payload!r}, not {expected!r}"
+    assert list(payload) == sorted(payload), f"the verdict line's keys are not sorted: {list(payload)}"
+
+
+def test_a_verdict_that_matches_what_the_plan_relies_on_gives_no_problem(
+    monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-4.2: with ``relied_on`` = {p1: ``proven``, p2: ``refuted``}, a ``proven`` verdict for p1 and a ``refuted``
+    one for p2 each give no problem."""
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+    agreeing = {RELIED_ON_FIRST: True, RELIED_ON_SECOND: False}
+    given: dict[tuple[str, str], Any] = {}
+    for pair, proven in agreeing.items():
+        verdict = _verdict(verdicts=verdicts, pair=pair, proven=proven, observed=JUDGED_OBSERVED)
+        problem = verdicts.expectation_problem(verdict=verdict, relied_on=RELIED_ON_SAMPLE)
+        if problem:
+            given[pair] = problem
+    assert not given, f"`expectation_problem` gave problems for verdicts that match {RELIED_ON_SAMPLE!r}: {given!r}"
+
+
+@pytest.mark.parametrize(
+    argnames=("pair", "proven"),
+    argvalues=[(RELIED_ON_FIRST, False), (RELIED_ON_SECOND, True)],
+    ids=["refuted-where-proven-is-relied-on", "proven-where-refuted-is-relied-on"],
+)
+def test_a_verdict_that_differs_from_what_the_plan_relies_on_gives_one_problem_naming_its_pair(
+    pair: tuple[str, str], proven: bool, monkeypatch: pytest.MonkeyPatch, offline: None
+) -> None:
+    """AC-4.2: with ``relied_on`` = {p1: ``proven``, p2: ``refuted``}, a ``refuted`` verdict for p1 and a ``proven``
+    one for p2 each give one problem, a string naming the verdict's assumption and signal."""
+    verdicts = _helper(name=VERDICT_LOG, patch=monkeypatch)
+    verdict = _verdict(verdicts=verdicts, pair=pair, proven=proven, observed=JUDGED_OBSERVED)
+    problem = verdicts.expectation_problem(verdict=verdict, relied_on=RELIED_ON_SAMPLE)
+    assert isinstance(problem, str) and problem, (
+        f"`expectation_problem` gave {problem!r}, not one problem, for {pair} judged {proven} against "
+        f"{RELIED_ON_SAMPLE!r}"
+    )
+    unnamed = [part for part in pair if part not in problem]
+    assert not unnamed, f"the problem does not name {unnamed}: {problem!r}"

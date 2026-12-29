@@ -48,7 +48,7 @@ T1.7's rule edit), and T1.4's.
 
 Run set: `test/test_client_contract_layout.py`, `test/test_payload_shapes.py`, and T1.4's.
 
-- [ ] T2.1 TEST — `test/test_client_contract_layout.py`, extended: `stream_reader.py`, `session_builder.py`,
+- [x] T2.1 TEST — `test/test_client_contract_layout.py`, extended: `stream_reader.py`, `session_builder.py`,
   `settings_writer.py` and `verdict_log.py` loaded by path in that order; AC-3.1's oracle on synthetic `SessionPlan`s
   covering both values of `resume` (true gives `--resume S`, false `--session-id S`, S the given id) and of
   `include_hook_events` (`--include-hook-events` present only when it is true); AC-3.3, the region read from
@@ -56,23 +56,23 @@ Run set: `test/test_client_contract_layout.py`, `test/test_payload_shapes.py`, a
   record; AC-4.2's agreeing and mismatched verdicts; all under the UB-3 guard. Files:
   `test/test_client_contract_layout.py`. Validates: AC-3.1, AC-3.3, AC-3.4, AC-4.1, AC-4.2, AC-7.4, UB-3. Done-when:
   red on assertions.
-- [ ] T2.2 TEST — `test/test_payload_shapes.py`: `payload_shapes.py` and `stream_reader.py` loaded by path; AC-6.4's
+- [x] T2.2 TEST — `test/test_payload_shapes.py`: `payload_shapes.py` and `stream_reader.py` loaded by path; AC-6.4's
   content rule over every `schemas/*.json`, first asserting that both fixture files exist; example tests of
   `json_type`, `shape_of`, `kind_of` and `compare` (an unrecorded kind; an unrecorded key logged as `CONTRACT-SHAPE`
   only); AC-6.3's Hypothesis property under `@settings(deadline=None)` with `offline_guard()` in its body,
   never a fixture; every test inside T1.1's `offline_guard()`, loaded by path in the body. Files:
   `test/test_payload_shapes.py`. Validates: AC-6.2, AC-6.3, AC-6.4, UB-3. Done-when: red on assertions.
-- [ ] T2.3 IMPL — design "Sessions" and the `kind_of` bullet of "The capture hook and the shapes":
+- [x] T2.3 IMPL — design "Sessions" and the `kind_of` bullet of "The capture hook and the shapes":
   `stream_reader.py` with the stream and result key constants, and `session_builder.py` with `SESSION_TIMEOUT_SECONDS`
   and the shared `MAX_TURNS_REPLY`; its one process start is in `start`, argv the call `arguments(...)` itself.
   Files: `test/client_contract/stream_reader.py`, `test/client_contract/session_builder.py`. Validates: AC-3.1,
   AC-3.4. Paired: T2.1, T2.2. Done-when: T2.1's and T2.2's tests of these modules green.
-- [ ] T2.4 IMPL — design "Sessions" and "Scenario: `contract_broken_credentials.py`" (`broken_credentials_env`).
+- [x] T2.4 IMPL — design "Sessions" and "Scenario: `contract_broken_credentials.py`" (`broken_credentials_env`).
   Files: `test/client_contract/settings_writer.py`. Validates: AC-3.3, AC-7.4. Paired: T2.1. Done-when: T2.1's tests
   of this module green.
-- [ ] T2.5 IMPL — design "Verdict lines". Files: `test/client_contract/verdict_log.py`. Validates: AC-4.1, AC-4.2.
+- [x] T2.5 IMPL — design "Verdict lines". Files: `test/client_contract/verdict_log.py`. Validates: AC-4.1, AC-4.2.
   Paired: T2.1. Done-when: T2.1's tests of this module green.
-- [ ] T2.6 IMPL — design "The capture hook and the shapes": `payload_shapes.py`, defining the capture-record keys and
+- [x] T2.6 IMPL — design "The capture hook and the shapes": `payload_shapes.py`, defining the capture-record keys and
   the name `SFF_CONTRACT_MARKER` for `capture_hook.py` and the scenarios to import (no scenario imports
   `capture_hook`); the seed fixtures from the documented fields it cites, `required` true only for the keys it
   lists. Files: `test/client_contract/payload_shapes.py`, `test/client_contract/schemas/stream_events.json`,
