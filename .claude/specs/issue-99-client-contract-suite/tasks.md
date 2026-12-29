@@ -19,29 +19,29 @@ the symbols Components gives its files; FINAL is the conductor's work after CI.
 Run set: `test/test_client_contract_layout.py`, `test/test_installed_clone.py`, `test/test_layout.py` (it scans
 T1.7's rule edit), and T1.4's.
 
-- [ ] T1.1 TEST — `test/test_client_contract_layout.py`, created: the by-path loader (a `sys.modules` entry reused only
+- [x] T1.1 TEST — `test/test_client_contract_layout.py`, created: the by-path loader (a `sys.modules` entry reused only
   for the same `__file__`); the UB-3 guard, context manager `offline_guard()` with fixture `offline` over it;
   AC-1.3's guarded conftest load, and `skipping_outcomes` and `collection_hooks` (`test/test_forge_suite_layout.py`
   loaded by path as `forge_suite_layout`) over both trees; AC-2.1's conftest and `installed_clone.py` rules; UB-1's
   scan (a guard, green when written). Files: `test/test_client_contract_layout.py`. Validates: AC-1.3, AC-2.1, UB-1,
   UB-3. Done-when: red on assertions.
-- [ ] T1.2 TEST — `test/test_installed_clone.py`: AC-2.2 and AC-2.4 (`install_framework` into `tmp_path` over a seeded
+- [x] T1.2 TEST — `test/test_installed_clone.py`: AC-2.2 and AC-2.4 (`install_framework` into `tmp_path` over a seeded
   `settings.json` with one extra key, the expected set derived without `hook_files`); AC-2.3 (a stub `provision` that
   records its exit); each subject inside T1.1's `offline_guard()`, loaded by path in the body. Files:
   `test/test_installed_clone.py`.
   Validates: AC-2.2, AC-2.3, AC-2.4, UB-3. Done-when: red on assertions.
-- [ ] T1.3 TEST — record check, no file written: AC-10.1's Grep oracle on `.claude/rules/project-specific.md`. Files:
+- [x] T1.3 TEST — record check, no file written: AC-10.1's Grep oracle on `.claude/rules/project-specific.md`. Files:
   none. Validates: AC-10.1. Done-when: fails before T1.7 and holds after it.
-- [ ] T1.4 TEST — the unchanged-behaviour guards, unedited and green: `test/test_forge_suite_layout.py` and
+- [x] T1.4 TEST — the unchanged-behaviour guards, unedited and green: `test/test_forge_suite_layout.py` and
   `test/cdk/test_boundaries.py` (UB-2, UB-6), `test/test_toolchain_integrity.py` (UB-4); `git diff --name-only
   origin/main -- cdk .github/workflows/ci.yml test/forge/pytest.ini` prints nothing (UB-2, UB-5, UB-6), and
   `git diff --name-only origin/main` names no path `config/toolchain.json` lists (UB-4). Files: none. Validates: UB-2,
   UB-4, UB-5, UB-6. Done-when: green in every wave's red and green run.
-- [ ] T1.5 IMPL — design "Collection" and the conftest fixture of "The installed clone". Files:
+- [x] T1.5 IMPL — design "Collection" and the conftest fixture of "The installed clone". Files:
   `test/client_contract/conftest.py`. Validates: AC-1.3, AC-2.1. Paired: T1.1. Done-when: T1.1's tests green.
-- [ ] T1.6 IMPL — design "The installed clone". Files: `test/fleet_support/installed_clone.py`. Validates: AC-2.1 to
+- [x] T1.6 IMPL — design "The installed clone". Files: `test/fleet_support/installed_clone.py`. Validates: AC-2.1 to
   AC-2.4. Paired: T1.1, T1.2. Done-when: T1.1's and T1.2's tests green.
-- [ ] T1.7 IMPL — design "Recording verdicts", the first-wave bullet: the table's Toolchain cell and rule 1's clause.
+- [x] T1.7 IMPL — design "Recording verdicts", the first-wave bullet: the table's Toolchain cell and rule 1's clause.
   Files: `.claude/rules/project-specific.md`. Validates: AC-10.1. Paired: T1.3. Done-when: T1.3 holds.
 
 ## Wave 2 — the helpers and the shape fixtures
