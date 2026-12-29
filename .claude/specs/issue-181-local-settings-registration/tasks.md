@@ -94,7 +94,7 @@ python scripts/run_tests.py test/test_setup_prompts_hook_interpreter.py test/tes
 
 ## Close (the conductor)
 
-- [ ] T4 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
+- [x] T4 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
   one pass; push once; the CI run on the pushed head green in every job, its `verify (tests)` job reporting every T1
   row passed and none skipped, `test_a_no_commit_install_runs_its_gates_from_the_local_file` among them (design
   § End-to-end check) — Files: none — Depends: T1–T3 — Validates: AC-1.1, AC-1.2, AC-2.1, AC-2.2, AC-3.1, AC-4.1,
