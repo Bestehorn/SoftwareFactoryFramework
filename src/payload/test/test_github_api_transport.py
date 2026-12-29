@@ -1017,6 +1017,62 @@ def test_spent_retries_raise_naming_the_limit(case: SpentCase, fake: Any, sleep:
     assert sleep.calls == [case.first.waited] + [case.then.waited] * (retries - 1)
 
 
+# Trunk run 52575990501: a search 403 whose x-ratelimit-reset the runner's clock had already reached asked for a wait of
+# 0 seconds, so the three retries were spent within the same second the limit still held. A wait until the reset lasts
+# at least 2, 4 and 8 seconds before the first, second and third retry; a reset later than that is still waited to.
+RESET_FLOOR_WAITS = (2, 4, 8)
+
+
+@dataclass
+class ReachedCase:
+    """A ``403`` with ``x-ratelimit-remaining: 0`` whose reset is ``reset`` seconds from ``CLOCK``, answered before
+    every retry, and the waits the transport sleeps before them."""
+
+    name: str
+    reset: int
+    waits: Tuple[float, ...]
+
+    def reply(self) -> Any:
+        headers = {HEADER_REMAINING: "0", HEADER_RESET: _reset_in(seconds=self.reset), HEADER_RESOURCE: RESOURCE_SEARCH}
+        return fx.Reply(status=403, body=RATE_LIMITED, headers=headers)
+
+
+REACHED_CASES = (
+    ReachedCase(name="reset-at-the-clock", reset=0, waits=RESET_FLOOR_WAITS),
+    ReachedCase(name="reset-before-the-clock", reset=-5, waits=RESET_FLOOR_WAITS),
+    ReachedCase(name="reset-between-the-floors", reset=3, waits=(3, 4, 8)),
+)
+
+
+@pytest.mark.parametrize("case", REACHED_CASES, ids=lambda case: case.name)
+def test_a_reached_reset_is_waited_a_growing_floor_before_each_retry(
+    case: ReachedCase, fake: Any, sleep: RecordingSleep
+) -> None:
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    retries = api.transport.RATE_LIMIT_MAX_RETRIES
+    success = fx.Reply(body={FIELD_NUMBER: 1})
+    fake.route(method=METHOD_GET, url=LIMITED_PATH, replies=[case.reply()] * retries + [success])
+
+    response = transport.request(method=METHOD_GET, path=LIMITED_PATH)
+    assert response.json() == {FIELD_NUMBER: 1}, "the success after every rate-limited answer"
+    assert sleep.calls == list(case.waits), "never 0 seconds: at least 2, 4 and 8, or the reset when later"
+    assert fake.urls() == [f"{API}{LIMITED_PATH}"] * (retries + 1)
+
+
+def test_a_reached_reset_that_still_holds_raises_after_the_floors(fake: Any, sleep: RecordingSleep) -> None:
+    api = load_api()
+    transport = make_transport(api=api, sleep=sleep)
+    retries = api.transport.RATE_LIMIT_MAX_RETRIES
+    fake.route(method=METHOD_GET, url=LIMITED_PATH, replies=[REACHED_CASES[0].reply()])
+
+    with pytest.raises(api.errors.GitHubRateLimitError) as raised:
+        transport.request(method=METHOD_GET, path=LIMITED_PATH)
+    assert json.dumps(RESOURCE_SEARCH) in str(raised.value), "the message names the bucket"
+    assert len(fake.requests) == retries + 1, "the request, then RATE_LIMIT_MAX_RETRIES retries"
+    assert sleep.calls == list(RESET_FLOOR_WAITS), "2, 4 and 8 seconds before the three retries, none after the last"
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 # AC-3.4 — any other error status raises with the documented body
 # ---------------------------------------------------------------------------------------------------------------------
