@@ -209,3 +209,19 @@
 **Driver:** review/tasks/standards-iteration-02.md and review/tasks/test-architect-iteration-02.md READY.
 **Evidence:** review/tasks/test-architect-iteration-02.md#TK1, review/tasks/standards-iteration-02.md#B1
 **Artifacts touched:** decisions/decision-log.md
+
+## DL-025 — 2026-12-29T13:50:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** T6 reads `actions/list-workflow-runs` through `call` as the flat JSON array of runs the product wrapper prints for a paged operation, not as an object with a `workflow_runs` member as § D6/§ D7 word it.
+**Driver:** T4 implementer's report; the wrapper's real output shape.
+**Alternatives considered:** read `workflow_runs` — every real call would then find no run and refuse.
+**Evidence:** src/payload/scripts/github_api/commands/call.py `cmd_call` (`print_json(value=items)`); src/payload/scripts/github_api/families/actions.py `item_key="workflow_runs"`
+**Artifacts touched:** none (T6's brief)
+
+## DL-026 — 2026-12-29T14:30:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Accept T6 loading `framework_update_check` and `framework_update_issue` with `importlib.import_module` after putting `src/payload/scripts` first on `sys.path`, typed through local Protocols, instead of plain `import` statements.
+**Driver:** T6 implementer's report: with plain imports `mypy scripts/framework_release.py` resolves the installed `scripts/` copy, which lacks § D3's names (five `attr-defined` errors); run-time behaviour is the same either way.
+**Alternatives considered:** plain imports with `# type: ignore` — hides real type errors.
+**Evidence:** scripts/framework_release.py (module imports); test/test_framework_release.py `test_the_tool_imports_the_product_update_scripts`
+**Artifacts touched:** none

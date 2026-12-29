@@ -71,7 +71,7 @@ python scripts/run_tests.py test/test_framework_release.py test/test_forge_suite
 The green run follows `git add` of the wave's new files (`test/test_layout.py` reads `git ls-files`) and adds
 `src/payload/test/test_framework_update_issue.py` and `test/test_layout.py`.
 
-- [ ] T4 TEST: `test/test_framework_release.py` (new), § Testing Strategy "`test/test_framework_release.py`": a bare
+- [x] T4 TEST: `test/test_framework_release.py` (new), § Testing Strategy "`test/test_framework_release.py`": a bare
   `origin` and a clone under `tmp_path`, a fake forge answering `list-workflow-runs`, `list-releases` and
   `create-release` from canned JSON and recording each call; the `check_tag_name` property and the misnamed-tag
   example (AC-1.2); off the trunk, its tip, an ancestor (AC-1.3); the trunk-CI table and the call's arguments
@@ -84,7 +84,7 @@ The green run follows `git add` of the wave's new files (`test/test_layout.py` r
   monkeypatched under the `cp1252`, `\r\n` stream; the `token_file` rows and `main publish --token-stdin` with its
   two functions monkeypatched, every file under `tmp_path`; the import row. — Files: `test/test_framework_release.py`
   — Depends: wave 1 — Validates: AC-1.2, AC-1.3, AC-1.4, AC-2.1, AC-2.2, AC-2.3, AC-3.1 to AC-3.6
-- [ ] T5 TEST (E2E): `test/forge/forge_framework_release.py` (new), § D12: the module fixture
+- [x] T5 TEST (E2E): `test/forge/forge_framework_release.py` (new), § D12: the module fixture
   (`refuse_distributed_run`, a `tempfile.mkdtemp` workspace, one `provision` with `SubprocessWrapperRunner` and
   `SubprocessGitRunner`, as `forge_merge_steward.py`'s fixtures); the tool loaded there by path under a fixed
   `sys.modules` key with `sys.path` restored, as `_load_steward`; the counting adapter around `repository.wrapper`;
@@ -95,7 +95,7 @@ The green run follows `git add` of the wave's new files (`test/test_layout.py` r
   `ephemeral_repository`; no `main`, no `subprocess`, no `release.yml` pushed. — Files:
   `test/forge/forge_framework_release.py` — Depends: wave 1 — Validates: AC-1.2, AC-1.3, AC-1.4, AC-2.1, AC-2.2,
   AC-3.2 to AC-3.5
-- [ ] T6 IMPL: § D1 `check_notes` and its constants; § D4's imports (`src/payload/scripts` first on `sys.path`),
+- [x] T6 IMPL: § D1 `check_notes` and its constants; § D4's imports (`src/payload/scripts` first on `sys.path`),
   command line, exit codes, functions and error tree; § D5's draft, `notes` writing `TEXT_ENCODING` bytes to
   `sys.stdout.buffer`; § D6's ten steps in order and its `FIELD_` constants; § D7's three `call` operations through
   `src/payload/scripts/github_wrapper.py`; § D8's `--token-stdin` and `token_file`. Standard library only,

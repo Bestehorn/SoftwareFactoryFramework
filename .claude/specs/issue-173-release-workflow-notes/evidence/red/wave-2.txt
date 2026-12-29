@@ -1,0 +1,487 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_framework_release.py test/test_forge_suite_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [52 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF..F...........                     [100%]
+================================== FAILURES ===================================
+_______ test_publish_requires_a_successful_trunk_ci_run[only-a-failure] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:984: in test_publish_requires_a_successful_trunk_ci_run
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+______ test_publish_requires_a_successful_trunk_ci_run[only-in-progress] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:984: in test_publish_requires_a_successful_trunk_ci_run
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_ test_publish_requires_a_successful_trunk_ci_run[a-success-beside-a-failure] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:984: in test_publish_requires_a_successful_trunk_ci_run
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+____________ test_publish_creates_one_release_of_the_existing_tag _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1014: in test_publish_creates_one_release_of_the_existing_tag
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+______ test_check_tag_name_refuses_exactly_what_release_tag_key_refuses _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:862: in test_check_tag_name_refuses_exactly_what_release_tag_key_refuses
+    @given(name=TAG_NAMES)
+                   ^^^
+test\test_framework_release.py:867: in test_check_tag_name_refuses_exactly_what_release_tag_key_refuses
+    tool = load_tool(monkeypatch=patch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+E   Failing test case: test_check_tag_name_refuses_exactly_what_release_tag_key_refuses(
+E       name='',
+E   )
+_____ test_publish_refuses_a_tag_that_has_a_release[a-published-release] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1032: in test_publish_refuses_a_tag_that_has_a_release
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+________ test_publish_of_a_misnamed_tag_runs_no_git_and_no_forge_call _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:880: in test_publish_of_a_misnamed_tag_runs_no_git_and_no_forge_call
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_______ test_publish_refuses_a_tag_that_has_a_release[a-draft-release] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1032: in test_publish_refuses_a_tag_that_has_a_release
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_____ test_publish_requires_the_tagged_commit_on_the_trunk[off-the-trunk] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:921: in test_publish_requires_the_tagged_commit_on_the_trunk
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+___________ test_publish_refuses_a_tag_moved_before_the_create_call ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1054: in test_publish_refuses_a_tag_moved_before_the_create_call
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_____ test_publish_requires_the_tagged_commit_on_the_trunk[the-trunk-tip] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:921: in test_publish_requires_the_tagged_commit_on_the_trunk
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+______________ test_publish_refuses_a_tag_moved_before_its_fetch ______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1071: in test_publish_refuses_a_tag_moved_before_its_fetch
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_ test_publish_requires_the_tagged_commit_on_the_trunk[an-ancestor-of-the-tip] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:921: in test_publish_requires_the_tagged_commit_on_the_trunk
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+___________________ test_publish_refuses_a_lightweight_tag ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1091: in test_publish_refuses_a_lightweight_tag
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+___________ test_publish_requires_a_successful_trunk_ci_run[no-run] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:984: in test_publish_requires_a_successful_trunk_ci_run
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+__________ test_check_notes_names_each_broken_part[no-changes-line] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+__________ test_check_notes_names_each_broken_part[no-operator-line] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_______ test_check_notes_names_each_broken_part[the-wrong-previous-tag] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_________ test_check_notes_names_each_broken_part[two-operator-lines] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_________ test_check_notes_names_each_broken_part[two-changes-lines] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+__________ test_check_notes_names_each_broken_part[no-contract-line] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_______ test_check_notes_names_each_broken_part[the-parts-out-of-order] _______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+______ test_check_notes_names_each_broken_part[the-wrong-contract-value] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_ test_check_notes_names_each_broken_part[the-changes-line-not-followed-by-a-list-item] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_________ test_check_notes_names_each_broken_part[two-contract-lines] _________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_ test_check_notes_names_each_broken_part[the-operator-line-not-followed-by-a-list-item] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1220: in test_check_notes_names_each_broken_part
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+________ test_draft_names_merges_by_title_and_other_commits_by_subject ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1262: in test_draft_names_merges_by_title_and_other_commits_by_subject
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+____________ test_check_notes_accepts_free_lines_around_the_parts _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1231: in test_check_notes_accepts_free_lines_around_the_parts
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+________________ test_draft_of_an_empty_range_names_no_change _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1271: in test_draft_of_an_empty_range_names_no_change
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+____________ test_publish_refuses_a_contract_line_git_contradicts _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1239: in test_publish_refuses_a_contract_line_git_contradicts
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_________ test_token_file_writes_the_token_owner_only_and_removes_it __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1335: in test_token_file_writes_the_token_owner_only_and_removes_it
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+___________________ test_a_draft_tagged_unedited_publishes ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1280: in test_a_draft_tagged_unedited_publishes
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+____________ test_token_file_removes_the_file_when_its_body_raises ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1355: in test_token_file_removes_the_file_when_its_body_raises
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_______________ test_main_notes_writes_the_draft_as_utf8_bytes ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1293: in test_main_notes_writes_the_draft_as_utf8_bytes
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+______ test_main_publish_refuses_an_empty_standard_input[an-empty-line] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1446: in test_main_publish_refuses_an_empty_standard_input
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+__________________ test_token_file_refuses_an_existing_file ___________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1374: in test_token_file_refuses_an_existing_file
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+__________ test_main_publish_runs_the_release_inside_the_token_file ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1461: in test_main_publish_runs_the_release_inside_the_token_file
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+_________ test_main_publish_refuses_an_empty_standard_input[no-input] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1446: in test_main_publish_refuses_an_empty_standard_input
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+______________ test_the_tool_imports_the_product_update_scripts _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_release.py:1486: in test_the_tool_imports_the_product_update_scripts
+    tool = load_tool(monkeypatch=monkeypatch)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_framework_release.py:615: in load_tool
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173\scripts\framework_release.py is not a file: the release tool scripts/framework_release.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/scripts/framework_release.py').is_file
+=========================== short test summary info ===========================
+FAILED test/test_framework_release.py::test_publish_requires_a_successful_trunk_ci_run[only-a-failure]
+FAILED test/test_framework_release.py::test_publish_requires_a_successful_trunk_ci_run[only-in-progress]
+FAILED test/test_framework_release.py::test_publish_requires_a_successful_trunk_ci_run[a-success-beside-a-failure]
+FAILED test/test_framework_release.py::test_publish_creates_one_release_of_the_existing_tag
+FAILED test/test_framework_release.py::test_check_tag_name_refuses_exactly_what_release_tag_key_refuses
+FAILED test/test_framework_release.py::test_publish_refuses_a_tag_that_has_a_release[a-published-release]
+FAILED test/test_framework_release.py::test_publish_of_a_misnamed_tag_runs_no_git_and_no_forge_call
+FAILED test/test_framework_release.py::test_publish_refuses_a_tag_that_has_a_release[a-draft-release]
+FAILED test/test_framework_release.py::test_publish_requires_the_tagged_commit_on_the_trunk[off-the-trunk]
+FAILED test/test_framework_release.py::test_publish_refuses_a_tag_moved_before_the_create_call
+FAILED test/test_framework_release.py::test_publish_requires_the_tagged_commit_on_the_trunk[the-trunk-tip]
+FAILED test/test_framework_release.py::test_publish_refuses_a_tag_moved_before_its_fetch
+FAILED test/test_framework_release.py::test_publish_requires_the_tagged_commit_on_the_trunk[an-ancestor-of-the-tip]
+FAILED test/test_framework_release.py::test_publish_refuses_a_lightweight_tag
+FAILED test/test_framework_release.py::test_publish_requires_a_successful_trunk_ci_run[no-run]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[no-changes-line]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[no-operator-line]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[the-wrong-previous-tag]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[two-operator-lines]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[two-changes-lines]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[no-contract-line]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[the-parts-out-of-order]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[the-wrong-contract-value]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[the-changes-line-not-followed-by-a-list-item]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[two-contract-lines]
+FAILED test/test_framework_release.py::test_check_notes_names_each_broken_part[the-operator-line-not-followed-by-a-list-item]
+FAILED test/test_framework_release.py::test_draft_names_merges_by_title_and_other_commits_by_subject
+FAILED test/test_framework_release.py::test_check_notes_accepts_free_lines_around_the_parts
+FAILED test/test_framework_release.py::test_draft_of_an_empty_range_names_no_change
+FAILED test/test_framework_release.py::test_publish_refuses_a_contract_line_git_contradicts
+FAILED test/test_framework_release.py::test_token_file_writes_the_token_owner_only_and_removes_it
+FAILED test/test_framework_release.py::test_a_draft_tagged_unedited_publishes
+FAILED test/test_framework_release.py::test_token_file_removes_the_file_when_its_body_raises
+FAILED test/test_framework_release.py::test_main_notes_writes_the_draft_as_utf8_bytes
+FAILED test/test_framework_release.py::test_main_publish_refuses_an_empty_standard_input[an-empty-line]
+FAILED test/test_framework_release.py::test_token_file_refuses_an_existing_file
+FAILED test/test_framework_release.py::test_main_publish_runs_the_release_inside_the_token_file
+FAILED test/test_framework_release.py::test_main_publish_refuses_an_empty_standard_input[no-input]
+FAILED test/test_framework_release.py::test_the_tool_imports_the_product_update_scripts
+======================= 39 failed, 13 passed in 12.96s ========================
