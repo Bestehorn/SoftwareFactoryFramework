@@ -202,3 +202,10 @@
 **Evidence:** design.md D4 (`root` is `Path(__file__).resolve().parents[1]`), § Testing Strategy `test/test_framework_release.py` "The draft"; review/test-architect/iteration-03.md#T12
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-024 — 2026-12-29T12:18:19Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** Approve tasks.md at tasks iteration 02 (A=0 B=0 in both lanes) and start wave 1.
+**Driver:** review/tasks/standards-iteration-02.md and review/tasks/test-architect-iteration-02.md READY.
+**Evidence:** review/tasks/test-architect-iteration-02.md#TK1, review/tasks/standards-iteration-02.md#B1
+**Artifacts touched:** decisions/decision-log.md
