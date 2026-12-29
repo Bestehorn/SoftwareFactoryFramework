@@ -23,7 +23,8 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   prints ``write`` or ``overwrite`` (a file is there), a TAB and the path, for each framework file, each marker and
   both lock files in write order, and writes nothing. Otherwise it writes each framework file through
   ``project.FileWriter``, then the marker of each present tree (``<commit> <UTC date YYYY-MM-DD> <tag>`` and LF, the
-  marker ``framework_update_check.installed_tag`` reads, UB-2), then ``lock.render_lock``'s files, the checksum file
+  marker ``framework_update_check.installed_tag`` reads, UB-2; ``<commit>`` is ``release_commit``'s, the tag's commit
+  that ``git.IsolatedGit.resolve_commit`` reads in the cache), then ``lock.render_lock``'s files, the checksum file
   first and the lock JSON last. It prints nothing more.
 * ``plan`` (§ Data flow ``plan``; AC-4.1 to AC-4.8): ``UpdateCommand``'s steps in D8's "Order": a tag that is not a
   release tag is refused, naming it, before any git process; then ``lock.read_lock`` (no lock is refused, AC-4.4);
@@ -60,7 +61,6 @@ import abc
 import argparse
 import contextlib
 import enum
-import re
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -81,6 +81,7 @@ from framework_installer.errors import (
 )
 from framework_installer.git import (
     MESSAGE_NOT_RELEASE_TAG,
+    REV_PARSE_NO_COMMIT,
     REV_PARSE_VERIFY,
     CacheGit,
     FrameworkSource,
@@ -104,10 +105,6 @@ WORD_OVERWRITE = "overwrite"
 # --- The markers (requirements Glossary "Marker"; UB-2; `prompts/update.txt` `## Task` step 7) -----------------------
 MARKER_LINE = "{commit} {date} {tag}" + LINE_END
 TEXT_ENCODING = "utf-8"
-ASCII_ENCODING = "ascii"
-DECODE_ERRORS = "replace"
-#: A commit id as `rev-parse` prints it, SHA-1 or SHA-256.
-COMMIT_ID_RE = re.compile(pattern=r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 
 # --- The refusals and errors (they name the tag, the path or the step, never the source) ----------------------------
 MESSAGE_LOCK_EXISTS = f"the project holds a lock: {LOCK_PATH} exists; a project with a lock updates with plan and apply"
@@ -115,7 +112,9 @@ MESSAGE_NO_TREE = "no client tree is present: neither {trees} exists at the proj
 MESSAGE_EMPTY_GROUP = "a --group name is empty"
 MESSAGE_NOT_TOP_LEVEL = "the current directory is not the project's top level {top_level}: run the engine from there"
 MESSAGE_SOURCE_NOT_TEXT = f"{framework_settings.KEY_UPDATE_SOURCE_URL}: must be a string"
-MESSAGE_NOT_COMMIT = "{step} printed {answer!r}, not a commit id"
+#: A release tag `rev-parse --verify --quiet` resolves to no commit: the text `git.failure_message` gives that exit,
+#: which prints no standard error.
+MESSAGE_NO_COMMIT = "{step} exited {status}"
 MESSAGE_WRITTEN_TWICE = "release {tag}: {path!r} is mapped by the layout onto a file the engine writes itself"
 MESSAGE_WRITTEN_BEFORE = "{reason}; the paths written before it follow"
 MESSAGE_LOCK_TAG = f"the lock {LOCK_PATH}: its release tag {{tag!r}} is not a release tag"
@@ -210,14 +209,14 @@ def marker_paths(*, trees: Collection[str]) -> List[str]:
 
 
 def release_commit(*, cache: CacheGit, tag: str) -> str:
-    """The commit the release tag `tag` names in `cache`: `rev-parse --verify --quiet refs/tags/<tag>^{commit}`."""
-    arguments = (*REV_PARSE_VERIFY, tag_commit(tag=tag))
-    step = step_name(arguments=arguments)
-    output = cache.check(step=step, arguments=arguments)
-    answer = output.decode(encoding=ASCII_ENCODING, errors=DECODE_ERRORS).strip()
-    if COMMIT_ID_RE.fullmatch(string=answer) is None:
-        raise GitCallError(message=MESSAGE_NOT_COMMIT.format(step=step, answer=answer))
-    return answer
+    """The commit the release tag `tag` names in `cache`: `IsolatedGit.resolve_commit` of `refs/tags/<tag>^{commit}`,
+    `rev-parse --verify --quiet`. A tag that resolves to no commit raises `GitCallError` too (`MESSAGE_NO_COMMIT`)."""
+    revision = tag_commit(tag=tag)
+    commit = cache.resolve_commit(revision=revision)
+    if commit is None:
+        step = step_name(arguments=(*REV_PARSE_VERIFY, revision))
+        raise GitCallError(message=MESSAGE_NO_COMMIT.format(step=step, status=REV_PARSE_NO_COMMIT))
+    return commit
 
 
 def utc_date() -> str:

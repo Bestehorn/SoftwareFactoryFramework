@@ -85,7 +85,7 @@ import sys
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from typing import IO, Dict, FrozenSet, List, Literal, Optional, Sequence, Tuple
+from typing import IO, Collection, Dict, FrozenSet, List, Literal, Optional, Sequence, Tuple
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/framework_update_check.py`, the interpreter already put this directory first; loaded by
@@ -133,6 +133,13 @@ MARKER_FILENAME = "FRAMEWORK_COMMIT"
 MARKER_PATHS: Tuple[Path, ...] = (Path(".claude") / MARKER_FILENAME, Path(".kiro") / MARKER_FILENAME)
 MARKER_TAG_FIELD = 2
 
+# --- The installer lock's hold (#171 design D2) -----------------------------------------------------------------------
+#: The installer lock in the working tree, relative to the project root: a `str`, which `framework_installer.lock`
+#: takes as its `LOCK_PATH`, so the check, `file` and the engine name one file.
+LOCK_RELATIVE = "config/framework-lock.json"
+#: The lock's member that lists the release tags it holds.
+FIELD_HELD_RELEASES = "held_releases"
+
 # --- The throttle (design D4) ---------------------------------------------------------------------------------------
 SECONDS_PER_HOUR = 60 * 60
 OFFSET_SPAN_SECONDS = SECONDS_PER_HOUR  # the offset lies in [0, OFFSET_SPAN_SECONDS)
@@ -159,8 +166,13 @@ STATE_IN_PROGRESS = "in-progress"
 REASON_COOLDOWN = "cooldown"
 REASON_SKIPPED = "skipped"
 REASON_HOLD = "hold"
-#: The reasons of a `held` record the update steps write (#93); the check writes `cooldown` only.
+#: The release the working tree's lock holds (#171 design D3): written by the check and by `file`, never kept.
+REASON_ROLLED_BACK = "rolled-back"
+#: The reasons of a `held` record the update steps write (#93), which the check keeps; it writes `cooldown` and
+#: `rolled-back` itself.
 UPDATE_STEPS_REASONS: Tuple[str, ...] = (REASON_SKIPPED, REASON_HOLD)
+#: The reasons of a valid `held` record of the update steps' members: theirs and `rolled-back` (#171 design D3).
+UPDATE_STEPS_SHAPE_REASONS: Tuple[str, ...] = (*UPDATE_STEPS_REASONS, REASON_ROLLED_BACK)
 #: The members of each row of design D3's table.
 CHECK_MEMBERS: FrozenSet[str] = frozenset({FIELD_STATE, FIELD_TAG, FIELD_INSTALLED})
 COOLDOWN_MEMBERS: FrozenSet[str] = CHECK_MEMBERS | {FIELD_REASON, FIELD_UNTIL}
@@ -403,6 +415,18 @@ def _is_release_tag(*, value: object) -> bool:
     return isinstance(value, str) and release_tag_key(tag=value) is not None
 
 
+def is_release_tag(*, value: object) -> bool:
+    """The guarded reading of a tag read from a document (#171 design D2): whether `value` is a string that
+    `release_tag_key` accepts. A value that is no string, that `release_tag_key` refuses, or on which it raises
+    `ValueError` (a counter past the interpreter's limit on the digits of an integer string) is no release tag."""
+    if not isinstance(value, str):
+        return False
+    try:
+        return release_tag_key(tag=value) is not None
+    except ValueError:
+        return False
+
+
 def _is_installed(*, value: object) -> bool:
     """The `installed` member: a release tag, or "" when no marker holds one."""
     return isinstance(value, str) and (not value or release_tag_key(tag=value) is not None)
@@ -430,7 +454,7 @@ def _held_is_valid(*, record: Dict[str, object], members: FrozenSet[str]) -> boo
             and _is_installed(value=record[FIELD_INSTALLED])
             and _is_until(value=record[FIELD_UNTIL])
         )
-    return members == UPDATE_STEPS_HELD_MEMBERS and record.get(FIELD_REASON) in UPDATE_STEPS_REASONS
+    return members == UPDATE_STEPS_HELD_MEMBERS and record.get(FIELD_REASON) in UPDATE_STEPS_SHAPE_REASONS
 
 
 def _members_are_valid(*, record: Dict[str, object]) -> bool:
@@ -477,6 +501,26 @@ def record_bytes(*, record: Dict[str, object]) -> bytes:
     return (json.dumps(obj=record, indent=JSON_INDENT) + LINE_END).encode(encoding=TEXT_ENCODING)
 
 
+# --- The installer lock's hold (#171 design D2) -----------------------------------------------------------------------
+
+
+def lock_holds(*, data: bytes) -> Tuple[str, ...]:
+    """The release tags an installer lock's bytes hold: the entries of the `held_releases` list of a UTF-8 JSON object
+    that `is_release_tag` accepts, in the list's order. No member, a member that is no list, a document that is no
+    object, and bytes that do not decode or parse (a nesting `RecursionError` included) hold none, as `read_record`
+    reads a result file that does not parse."""
+    try:
+        document = json.loads(s=data.decode(encoding=TEXT_ENCODING))
+    except (ValueError, RecursionError):  # a decode error is a ValueError; nesting past the limit a RecursionError
+        return ()
+    if not isinstance(document, dict):
+        return ()
+    member = document.get(FIELD_HELD_RELEASES)
+    if not isinstance(member, list):
+        return ()
+    return tuple(entry for entry in member if is_release_tag(value=entry))
+
+
 # --- The decision (design D6) ---------------------------------------------------------------------------------------
 
 
@@ -485,7 +529,8 @@ def _check_record(*, state: str, tag: str, installed: str) -> Dict[str, object]:
 
 
 def _is_kept(*, record: Dict[str, object], newest: str) -> bool:
-    """A record of the update steps for `newest`: `in-progress`, or `held` `skipped` or `hold` (DL-003)."""
+    """A record of the update steps for `newest`: `in-progress`, or `held` `skipped` or `hold` (DL-003); never `held`
+    `rolled-back`, so every call reads the lock again (#171 design D3)."""
     if record.get(FIELD_TAG) != newest:
         return False
     state = record.get(FIELD_STATE)
@@ -506,16 +551,25 @@ def _cooldown_end(*, tag: str, minimum_age_days: int) -> date:
 
 
 def decide(
-    *, newest: str, installed: str, record: Optional[Dict[str, object]], minimum_age_days: int, today: date
+    *,
+    newest: str,
+    installed: str,
+    record: Optional[Dict[str, object]],
+    minimum_age_days: int,
+    today: date,
+    holds: Collection[str] = (),
 ) -> Optional[Dict[str, object]]:
-    """The record the result file must hold, or None to keep the file as it is (design D6): `current` when `newest` is
-    not newer than `installed` (an absent installed tag is older than any tag); None for a record of the update steps
-    for `newest`; `held` `cooldown` while `today` is before the tag's date plus `minimum_age_days`; else
-    `available`."""
+    """The record the result file must hold, or None to keep the file as it is (design D6, #171 design D3): `current`
+    when `newest` is not newer than `installed` (an absent installed tag is older than any tag); `held` `rolled-back`
+    when `newest` is in `holds`, the release tags the working tree's lock holds, whatever `record` and the cooldown;
+    None for a record of the update steps for `newest`; `held` `cooldown` while `today` is before the tag's date plus
+    `minimum_age_days`; else `available`."""
     newest_key = _required_key(tag=newest)
     installed_key = release_tag_key(tag=installed)
     if installed_key is not None and newest_key <= installed_key:
         return _check_record(state=STATE_CURRENT, tag=newest, installed=installed)
+    if newest in holds:
+        return {FIELD_STATE: STATE_HELD, FIELD_TAG: newest, FIELD_REASON: REASON_ROLLED_BACK}
     if record is not None and _is_kept(record=record, newest=newest):
         return None
     until = _cooldown_end(tag=newest, minimum_age_days=minimum_age_days)

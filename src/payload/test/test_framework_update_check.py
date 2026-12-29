@@ -1,14 +1,17 @@
 """Tests for scripts/framework_update_check.py, the daily framework update check (issue #90, design D2 to D6; AC-1.3 to
-AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3), and the public helpers issue #93's
-update steps reuse (its design D3, UB-3).
+AC-1.5, AC-2.1 to AC-2.5, AC-3.1 to AC-3.5, AC-4.1 to AC-4.5, AC-7.2 and AC-7.3), the public helpers issue #93's
+update steps reuse (its design D3, UB-3), and the hold issue #171 reads from the installer lock (its design D2 and D3;
+AC-1.1, AC-5.1, UB-4).
 
 Loading: every row loads ``src/payload/scripts/framework_update_check.py`` by path, afresh under a name of its own and
 without a ``sys.modules`` entry (``load_check``), as ``test_framework_settings.load_accessor`` loads the accessor. It
 does so inside the test function, after asserting that the file is one, and reads each name the change adds only after
-an ``assert hasattr`` that names it, so a missing script fails each row on that assertion and never at collection. The
-check imports ``framework_settings`` and ``suite_semaphore`` from its own directory; a row reaches them through the
-check's attributes of those names. The AC-3.3 agreement row loads ``src/hooks/hooklib.py`` by path, registered in
-``sys.modules`` under a name of its own until the test ends (``dataclasses`` reads a class's module from there).
+an ``assert hasattr`` that names it, so a missing script fails each row on that assertion and never at collection. A
+row that passes a keyword a change adds (#171's ``holds``) first asserts it in ``decide``'s signature, so it fails on
+that assertion and never on a ``TypeError``. The check imports ``framework_settings`` and ``suite_semaphore`` from its
+own directory; a row reaches them through the check's attributes of those names. The AC-3.3 agreement row loads
+``src/hooks/hooklib.py`` by path, registered in ``sys.modules`` under a name of its own until the test ends
+(``dataclasses`` reads a class's module from there).
 
 Seams: ``recording_processes`` replaces ``subprocess.run`` and ``subprocess.Popen`` for one block and records every
 call. It answers a scripted ``ls-remote`` or ``get-url`` itself: it writes the scripted bytes into the file object the
@@ -23,8 +26,8 @@ Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` 
 ``test_framework_settings_e2e.py``), git asserted on PATH. Every child is ``sys.executable``, bounded by
 ``CHILD_TIMEOUT_SECONDS``, its environment without any ``GIT_`` variable. Every credential is a fake.
 
-The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.1 and AC-3.3 rows only;
-this module is not shipped (design § Testing Strategy).
+The expected values are this module's literals. Hypothesis (a dev dependency) drives the AC-2.1 and AC-3.3 rows and
+#171's AC-1.1 and AC-5.1 rows only; this module is not shipped (design § Testing Strategy).
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_update_check.py`` (needs git on PATH; no network).
 """
@@ -36,6 +39,7 @@ import contextlib
 import copy
 import hashlib
 import importlib.util
+import inspect
 import io
 import itertools
 import json
@@ -471,7 +475,7 @@ def cooldown_record(*, tag: str, installed: str, until: str) -> Dict[str, object
 
 
 def held_record(*, tag: str, reason: str) -> Dict[str, object]:
-    """A `held` record of the update steps (#93): `skipped` or `hold`."""
+    """A `held` record of the update steps' shape: `skipped` or `hold` (#93), or `rolled-back` (#171)."""
     return {FIELD_STATE: STATE_HELD, FIELD_TAG: tag, FIELD_REASON: reason}
 
 
@@ -2475,3 +2479,408 @@ def test_the_public_helpers_answer_as_their_private_forms(tmp_path: Path) -> Non
     assert_url_refusals_answer(check=check)
     assert_release_tags_answer(check=check)
     assert_marker_text_tag_answers(check=check, base=tmp_path)
+
+
+# --- #171 design D2, D3: the hold the installer lock records ----------------------------------------------------------
+NAME_LOCK_HOLDS = "lock_holds"
+NAME_LOCK_RELATIVE = "LOCK_RELATIVE"
+NAME_FIELD_HELD_RELEASES = "FIELD_HELD_RELEASES"
+NAME_REASON_ROLLED_BACK = "REASON_ROLLED_BACK"
+NAME_IS_KEPT = "_is_kept"
+NAME_LINE = "_line"
+#: The keyword `decide` gains (#171 design D3); `assert_decide_takes_holds` asserts it before a row passes it.
+KWARG_HOLDS = "holds"
+LOCK_RELATIVE = "config/framework-lock.json"
+FIELD_HELD_RELEASES = "held_releases"
+REASON_ROLLED_BACK = "rolled-back"
+#: The reasons of a `held` record of the update steps' shape: #93's two and #171's.
+HELD_REASONS: Tuple[str, ...] = (REASON_SKIPPED, REASON_HOLD, REASON_ROLLED_BACK)
+#: The installer lock's five members (#168 § Lock and checksum file), beside which `held_releases` stands.
+LOCK_FIELD_FORMAT = "format"
+LOCK_FIELD_RELEASE_TAG = "release_tag"
+LOCK_FIELD_GROUPS = "groups"
+LOCK_FIELD_FILES = "files"
+LOCK_FIELD_LEFT_TO_MERGE = "left_to_merge"
+LOCK_FORMAT = 1
+NO_MEMBERS: Mapping[str, object] = MappingProxyType({})
+#: Older than the newest tag of every `DECISION_CASES` row.
+ANCIENT_TAG = "v2000.01.01"
+#: A release tag after a space: `release_tag_key` matches the whole text, so it refuses it.
+SPACED_TAG = f" {NEWER_TAG}"
+#: Digits `int` refuses with `ValueError`, past the interpreter's limit on the digits of an integer string, so
+#: `release_tag_key` raises on the tag whose counter they are; the guarded reading refuses that tag (design D2).
+COUNTER_PAST_THE_DIGIT_LIMIT = "1" * (sys.get_int_max_str_digits() + 1)
+TAG_PAST_THE_DIGIT_LIMIT = f"{NEWER_TAG}.{COUNTER_PAST_THE_DIGIT_LIMIT}"
+OPEN_OBJECT = b"{"
+CLOSE_OBJECT = b"}"
+MEMBER_SEPARATOR = b": "
+LINE_ROLLED_BACK_NEWER = f"held {NEWER_TAG}: {REASON_ROLLED_BACK} ({{source}})"
+ROLLED_BACK_NEWER = held_record(tag=NEWER_TAG, reason=REASON_ROLLED_BACK)
+#: What `Decision.outcome` names: a record (or None) decided, or an `UpdateCheckError` raised.
+OUTCOME_DECIDED = "decided"
+OUTCOME_REFUSED = "refused"
+TWO_YEARS_DAYS = 2 * 366
+
+#: A release tag's parts, its calendar date and its counter (None: no counter). `tag_of` and `tuple_of` give the tag
+#: and its key from them, so every order these rows compare is the test's own.
+TagParts = Tuple[date, Optional[int]]
+RELEASE_COUNTERS = st.none() | st.integers(min_value=0, max_value=COUNTER_LIMIT)
+RELEASE_PARTS = st.tuples(st.dates(), RELEASE_COUNTERS)
+#: Minimum ages up to two years, and up to `timedelta`'s largest, past which a tag's date plus the age overflows.
+MINIMUM_AGES = st.integers(min_value=0, max_value=TWO_YEARS_DAYS) | st.integers(
+    min_value=0, max_value=timedelta.max.days
+)
+
+
+def installer_lock_bytes(*, members: Mapping[str, object]) -> bytes:
+    """An installer lock of `INSTALLED_TAG` that installs no file, with `members` beside its five."""
+    document: Dict[str, object] = {
+        LOCK_FIELD_FORMAT: LOCK_FORMAT,
+        LOCK_FIELD_RELEASE_TAG: INSTALLED_TAG,
+        LOCK_FIELD_GROUPS: [],
+        LOCK_FIELD_FILES: {},
+        LOCK_FIELD_LEFT_TO_MERGE: [],
+        **members,
+    }
+    return json_bytes(document=document)
+
+
+def lock_holding(*, member: object) -> bytes:
+    """An installer lock whose `held_releases` member is `member`."""
+    return installer_lock_bytes(members={FIELD_HELD_RELEASES: member})
+
+
+def parts_tag(*, parts: TagParts) -> str:
+    day, counter = parts
+    return tag_of(components=(day.year, day.month, day.day, counter))
+
+
+def parts_key(*, parts: TagParts) -> Tuple[int, int, int, int]:
+    day, counter = parts
+    return tuple_of(components=(day.year, day.month, day.day, counter))
+
+
+def drawn_record(*, data: st.DataObject, tags: Sequence[str], installed: str) -> Optional[Dict[str, object]]:
+    """No record, or a valid record of one row of design D3 (#171's `rolled-back` included) for one of `tags`."""
+    tag = data.draw(strategy=st.sampled_from(elements=tags))
+    until = data.draw(strategy=st.dates()).isoformat()
+    waiting = data.draw(strategy=st.booleans())
+    choices: Tuple[Optional[Dict[str, object]], ...] = (
+        None,
+        current_record(tag=tag, installed=installed),
+        available_record(tag=tag, installed=installed),
+        cooldown_record(tag=tag, installed=installed, until=until),
+        *(held_record(tag=tag, reason=reason) for reason in HELD_REASONS),
+        in_progress_record(tag=tag, waiting=waiting),
+    )
+    return data.draw(strategy=st.sampled_from(elements=choices))
+
+
+def assert_decide_takes_holds(*, check: ModuleType) -> None:
+    """`decide` names the keyword #171 adds, so a row that passes it fails here, on an assertion, before the change."""
+    parameters = inspect.signature(obj=check.decide).parameters
+    assert KWARG_HOLDS in parameters, f"decide takes no {KWARG_HOLDS} (#171 design D3); it takes {list(parameters)}"
+
+
+class Decision:
+    """The arguments of one `decide` call but its holds, each passed by name."""
+
+    def __init__(
+        self,
+        *,
+        newest: str,
+        installed: str,
+        record: Optional[Dict[str, object]],
+        minimum_age_days: int,
+        today: date,
+    ) -> None:
+        self.newest = newest
+        self.installed = installed
+        self.record = record
+        self.minimum_age_days = minimum_age_days
+        self.today = today
+
+    def outcome(self, *, check: ModuleType, holds: Optional[Tuple[str, ...]]) -> Tuple[str, object]:
+        """What `decide` gives for these arguments and `holds`, or with no `holds` passed when it is None:
+        (`OUTCOME_DECIDED`, the record or None) or (`OUTCOME_REFUSED`, the error's text). The record it is given is
+        a copy, asserted unchanged."""
+        given = copy.deepcopy(x=self.record)
+        try:
+            if holds is None:
+                decided = check.decide(
+                    newest=self.newest,
+                    installed=self.installed,
+                    record=given,
+                    minimum_age_days=self.minimum_age_days,
+                    today=self.today,
+                )
+            else:
+                decided = check.decide(
+                    newest=self.newest,
+                    installed=self.installed,
+                    record=given,
+                    minimum_age_days=self.minimum_age_days,
+                    today=self.today,
+                    holds=holds,
+                )
+        except check.UpdateCheckError as error:
+            return OUTCOME_REFUSED, error_text(error=error)
+        assert given == self.record, "decide changed the record it was given"
+        return OUTCOME_DECIDED, decided
+
+
+def no_precondition(*, data: bytes) -> None:
+    """A case whose bytes need no premise checked."""
+
+
+def parsing_recurses_too_deep(*, data: bytes) -> None:
+    """The premise of a nesting case: `json.loads` raises `RecursionError` on the bytes, not a decode error."""
+    with pytest.raises(expected_exception=RecursionError):
+        json.loads(s=data.decode(encoding=TEXT_ENCODING))
+
+
+def the_counter_is_past_the_digit_limit(*, data: bytes) -> None:
+    """The premise of the digit-limit case: the bytes hold the tag, and `int` raises `ValueError` on its counter."""
+    assert TAG_PAST_THE_DIGIT_LIMIT.encode(encoding=TEXT_ENCODING) in data
+    with pytest.raises(expected_exception=ValueError):
+        int(COUNTER_PAST_THE_DIGIT_LIMIT)
+
+
+#: #171 design D2: entries of a `held_releases` list the guarded reading of a tag refuses: (the entry, its id, the
+#: premise its bytes need).
+REFUSED_HOLD_ENTRIES: Tuple[Tuple[object, str, Callable[..., None]], ...] = (
+    (ISSUE_NUMBER, "a-number", no_precondition),
+    (None, "null", no_precondition),
+    (True, "true", no_precondition),
+    ([NEWER_TAG], "a-list-of-the-tag", no_precondition),
+    ({FIELD_TAG: NEWER_TAG}, "an-object", no_precondition),
+    (LATEST_TAG_NAME, "latest", no_precondition),
+    (UNPADDED_TAG, "unpadded", no_precondition),
+    (INVALID_DATE_TAG, "no-calendar-date", no_precondition),
+    (SPACED_TAG, "after-a-space", no_precondition),
+    (TAG_PAST_THE_DIGIT_LIMIT, "a-counter-past-the-digit-limit", the_counter_is_past_the_digit_limit),
+)
+#: #171 design D2: `held_releases` members that are no list: (the member, its id).
+NOT_A_LIST_MEMBERS: Tuple[Tuple[object, str], ...] = (
+    (NEWER_TAG, "the-tag-as-a-string"),
+    ({NEWER_TAG: NEWER_TAG}, "an-object-keyed-by-the-tag"),
+    (ISSUE_NUMBER, "a-number"),
+    (None, "null"),
+    (True, "true"),
+)
+NOT_UTF8_LOCK_BYTES = lock_holding(member=[NEWER_TAG]).replace(
+    NEWER_TAG.encode(encoding=TEXT_ENCODING), NEWER_TAG.encode(encoding=TEXT_ENCODING) + NOT_UTF8_BYTE
+)
+DEEP_HOLDS_BYTES = b"".join(
+    (
+        OPEN_OBJECT,
+        json.dumps(obj=FIELD_HELD_RELEASES).encode(encoding=TEXT_ENCODING),
+        MEMBER_SEPARATOR,
+        DEEP_NESTING_BYTES,
+        CLOSE_OBJECT,
+    )
+)
+#: #171 design D2: (the bytes, what `lock_holds` returns for them, the premise the bytes need).
+LOCK_HOLDS_CASES = (
+    pytest.param(installer_lock_bytes(members=NO_MEMBERS), (), no_precondition, id="no-member"),
+    pytest.param(lock_holding(member=[]), (), no_precondition, id="an-empty-list"),
+    pytest.param(lock_holding(member=[NEWER_TAG]), (NEWER_TAG,), no_precondition, id="one-hold"),
+    pytest.param(
+        lock_holding(member=[NEWER_TAG, COUNTER_TEN_TAG]), (NEWER_TAG, COUNTER_TEN_TAG), no_precondition, id="two-holds"
+    ),
+    pytest.param(
+        json_bytes(document={FIELD_HELD_RELEASES: [NEWER_TAG]}), (NEWER_TAG,), no_precondition, id="the-member-alone"
+    ),
+    *(
+        pytest.param(lock_holding(member=[entry, NEWER_TAG]), (NEWER_TAG,), premise, id=f"refused-entry-{ident}")
+        for entry, ident, premise in REFUSED_HOLD_ENTRIES
+    ),
+    *(
+        pytest.param(lock_holding(member=member), (), no_precondition, id=f"member-{ident}")
+        for member, ident in NOT_A_LIST_MEMBERS
+    ),
+    pytest.param(json_bytes(document=[NEWER_TAG]), (), no_precondition, id="document-a-list"),
+    pytest.param(json_bytes(document=FIELD_HELD_RELEASES), (), no_precondition, id="document-a-string"),
+    pytest.param(json_bytes(document=None), (), no_precondition, id="document-null"),
+    pytest.param(NOT_UTF8_LOCK_BYTES, (), no_precondition, id="not-utf-8"),
+    pytest.param(NOT_JSON_BYTES, (), no_precondition, id="not-json"),
+    pytest.param(NO_OUTPUT_BYTES, (), no_precondition, id="empty"),
+    pytest.param(DEEP_NESTING_BYTES, (), parsing_recurses_too_deep, id="deeply-nested-array"),
+    pytest.param(DEEP_HOLDS_BYTES, (), parsing_recurses_too_deep, id="deeply-nested-member"),
+)
+#: #171 design D3: `rolled-back` records of another shape, each no record: (the document, its id).
+INVALID_ROLLED_BACK_RECORDS: Tuple[Tuple[Dict[str, object], str], ...] = (
+    ({**ROLLED_BACK_NEWER, FIELD_INSTALLED: INSTALLED_TAG}, "with-installed"),
+    ({**ROLLED_BACK_NEWER, FIELD_INSTALLED: INSTALLED_TAG, FIELD_UNTIL: COOLDOWN_UNTIL}, "with-installed-and-until"),
+    ({**ROLLED_BACK_NEWER, FIELD_TAG: LATEST_TAG_NAME}, "tag-latest"),
+    ({**ROLLED_BACK_NEWER, FIELD_STATE: STATE_AVAILABLE}, "state-available"),
+)
+#: #171 AC-5.1, UB-4: holds that match no `DECISION_CASES` row's newest tag.
+UNMATCHED_HOLDS = (
+    pytest.param((), id="no-hold"),
+    pytest.param((ANCIENT_TAG,), id="a-hold-older-than-the-newest-tag"),
+)
+#: #171 AC-1.1: the `<source>` after a listing and from the record.
+ROLLED_BACK_SOURCES = (
+    pytest.param(SOURCE_LISTED, id="listed"),
+    pytest.param(recorded_source(stamp=FRESH_STAMP), id="recorded"),
+)
+
+
+def test_the_hold_names_the_lock_its_member_and_the_reason() -> None:
+    """#171 design D2, D3: the check names the working tree's lock `config/framework-lock.json` as a `str` (the
+    engine's `LOCK_PATH` takes it), the lock's member `held_releases` and the reason `rolled-back`."""
+    check = load_check(names=(NAME_LOCK_RELATIVE, NAME_FIELD_HELD_RELEASES, NAME_REASON_ROLLED_BACK))
+    assert check.LOCK_RELATIVE == LOCK_RELATIVE, repr(check.LOCK_RELATIVE)
+    assert check.FIELD_HELD_RELEASES == FIELD_HELD_RELEASES, repr(check.FIELD_HELD_RELEASES)
+    assert check.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(check.REASON_ROLLED_BACK)
+
+
+@pytest.mark.parametrize(argnames=("data", "expected", "premise"), argvalues=LOCK_HOLDS_CASES)
+def test_lock_holds_reads_every_document_shape(
+    data: bytes, expected: Tuple[str, ...], premise: Callable[..., None]
+) -> None:
+    """#171 design D2: `lock_holds(data)` is the entries of a UTF-8 JSON object's `held_releases` list that the
+    guarded reading of a tag accepts, as a tuple; an entry that is no string, no release tag, or one `release_tag_key`
+    raises `ValueError` on is left out. No member, an empty list, a member that is no list, a document that is no
+    object, and bytes that do not decode or parse, a nesting `RecursionError` included, are `()`."""
+    check = load_check(names=(NAME_LOCK_HOLDS,))
+    premise(data=data)
+    assert check.lock_holds(data=data) == expected
+
+
+def test_decide_holds_the_locked_tag() -> None:
+    """#171 AC-1.1 (Correctness Properties): for every newest tag newer than the installed tag (or with no installed
+    tag) and in `holds`, every record (none, or one of any row of design D3, for that tag or another), every minimum
+    age and every day, `decide` returns the `held` `rolled-back` record of that tag and leaves its record as it was."""
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+    assert_decide_takes_holds(check=check)
+
+    @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(data=st.data())
+    def the_hold_property(data: st.DataObject) -> None:
+        first = data.draw(strategy=RELEASE_PARTS)
+        second = data.draw(strategy=RELEASE_PARTS)
+        older, newer = sorted((first, second), key=lambda parts: parts_key(parts=parts))
+        hypothesis.assume(condition=parts_key(parts=older) < parts_key(parts=newer))
+        newest = parts_tag(parts=newer)
+        installed = data.draw(strategy=st.sampled_from(elements=(NO_INSTALLED, parts_tag(parts=older))))
+        drawn = data.draw(strategy=st.lists(elements=RELEASE_PARTS, max_size=TAG_LIST_MAX_SIZE))
+        others = [parts_tag(parts=parts) for parts in drawn]
+        position = data.draw(strategy=st.integers(min_value=0, max_value=len(others)))
+        holds = (*others[:position], newest, *others[position:])
+        decision = Decision(
+            newest=newest,
+            installed=installed,
+            record=drawn_record(data=data, tags=(newest, parts_tag(parts=older), *others), installed=installed),
+            minimum_age_days=data.draw(strategy=MINIMUM_AGES),
+            today=data.draw(strategy=st.dates()),
+        )
+        expected = held_record(tag=newest, reason=REASON_ROLLED_BACK)
+        assert decision.outcome(check=check, holds=holds) == (OUTCOME_DECIDED, expected)
+
+    the_hold_property()
+
+
+def test_decide_without_a_matching_hold_is_unchanged() -> None:
+    """#171 AC-5.1 (Correctness Properties), UB-4: for every holds `S` and every newest tag newer than each tag in `S`,
+    with any installed tag, record, minimum age and day, `decide(holds=S)` decides, or refuses, exactly as
+    `decide(holds=())` does, and `decide` with no `holds` as well."""
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+    assert_decide_takes_holds(check=check)
+
+    @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+    @hypothesis.given(data=st.data())
+    def the_unmatched_property(data: st.DataObject) -> None:
+        newer = data.draw(strategy=RELEASE_PARTS)
+        newest = parts_tag(parts=newer)
+        earlier = st.tuples(st.dates(max_value=newer[0]), RELEASE_COUNTERS)
+        drawn = data.draw(strategy=st.lists(elements=earlier, max_size=TAG_LIST_MAX_SIZE))
+        holds = tuple(parts_tag(parts=parts) for parts in drawn if parts_key(parts=parts) < parts_key(parts=newer))
+        other = parts_tag(parts=data.draw(strategy=RELEASE_PARTS))
+        installed = data.draw(strategy=st.sampled_from(elements=(NO_INSTALLED, newest, other)))
+        decision = Decision(
+            newest=newest,
+            installed=installed,
+            record=drawn_record(data=data, tags=(newest, other, *holds), installed=installed),
+            minimum_age_days=data.draw(strategy=MINIMUM_AGES),
+            today=data.draw(strategy=st.dates()),
+        )
+        unheld = decision.outcome(check=check, holds=())
+        assert decision.outcome(check=check, holds=holds) == unheld, holds
+        assert decision.outcome(check=check, holds=None) == unheld, "decide with no holds differs from holds=()"
+
+    the_unmatched_property()
+
+
+@pytest.mark.parametrize(argnames="holds", argvalues=UNMATCHED_HOLDS)
+@pytest.mark.parametrize(
+    argnames=("newest", "installed", "record", "minimum_age_days", "today", "expected"),
+    argvalues=DECISION_CASES,
+)
+def test_the_decision_is_unchanged_by_a_hold_it_does_not_match(
+    newest: str,
+    installed: str,
+    record: Optional[Dict[str, object]],
+    minimum_age_days: int,
+    today: date,
+    expected: object,
+    holds: Tuple[str, ...],
+) -> None:
+    """#171 AC-5.1, UB-4: each row of `test_the_decision` decides the same with `holds=()` and with a hold older than
+    its newest tag, a refused row refused naming the tag and the key."""
+    check = load_check(names=(NAME_DECIDE, NAME_ERROR))
+    assert_decide_takes_holds(check=check)
+    decision = Decision(
+        newest=newest, installed=installed, record=record, minimum_age_days=minimum_age_days, today=today
+    )
+    kind, answer = decision.outcome(check=check, holds=holds)
+    if expected == DECISION_REFUSED:
+        assert kind == OUTCOME_REFUSED, answer
+        assert isinstance(answer, str) and newest in answer and KEY_MINIMUM_AGE in answer, answer
+        return
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+
+
+def test_a_rolled_back_record_is_read_and_never_kept(tmp_path: Path) -> None:
+    """#171 design D3: `read_record` reads `{"state": "held", "tag": <tag>, "reason": "rolled-back"}` back as written
+    and refuses it with another state, tag or members; `_is_kept` keeps no such record, while it keeps `skipped`,
+    `hold` and `in-progress` for the newest tag, so `decide` with no hold replaces it with `available`."""
+    check = load_check(names=(NAME_READ_RECORD, NAME_IS_KEPT, NAME_DECIDE, NAME_REASON_ROLLED_BACK))
+    assert check.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(check.REASON_ROLLED_BACK)
+    path = tmp_path / RESULT_FILENAME
+    write_bytes(path=path, data=json_bytes(document=ROLLED_BACK_NEWER))
+    assert check.read_record(path=path) == ROLLED_BACK_NEWER
+    for document, ident in INVALID_ROLLED_BACK_RECORDS:
+        write_bytes(path=path, data=json_bytes(document=document))
+        assert check.read_record(path=path) is None, ident
+    assert not check._is_kept(record=ROLLED_BACK_NEWER, newest=NEWER_TAG), "a rolled-back record is kept"
+    for kept in (
+        held_record(tag=NEWER_TAG, reason=REASON_SKIPPED),
+        held_record(tag=NEWER_TAG, reason=REASON_HOLD),
+        in_progress_record(tag=NEWER_TAG, waiting=True),
+    ):
+        assert check._is_kept(record=kept, newest=NEWER_TAG), kept
+    decision = Decision(
+        newest=NEWER_TAG,
+        installed=INSTALLED_TAG,
+        record=ROLLED_BACK_NEWER,
+        minimum_age_days=MINIMUM_AGE_DAYS,
+        today=TODAY,
+    )
+    assert decision.outcome(check=check, holds=None) == (OUTCOME_DECIDED, VALID_RECORD)
+
+
+@pytest.mark.parametrize(argnames="source", argvalues=ROLLED_BACK_SOURCES)
+def test_the_rolled_back_line_and_exit_status(source: str) -> None:
+    """#171 AC-1.1, design D3: the record `decide` gives for a held newest tag prints `held <tag>: rolled-back
+    (<source>)` through `LINE_HELD`, with no `until`, after a listing and from the record alike, and exits 11."""
+    check = load_check(names=(NAME_DECIDE, NAME_LINE, NAME_EXIT_STATUS, NAME_REASON_ROLLED_BACK, NAME_ERROR))
+    assert check.REASON_ROLLED_BACK == REASON_ROLLED_BACK, repr(check.REASON_ROLLED_BACK)
+    assert_decide_takes_holds(check=check)
+    decision = Decision(
+        newest=NEWER_TAG, installed=INSTALLED_TAG, record=None, minimum_age_days=MINIMUM_AGE_DAYS, today=TODAY
+    )
+    assert decision.outcome(check=check, holds=(NEWER_TAG,)) == (OUTCOME_DECIDED, ROLLED_BACK_NEWER)
+    assert check._line(record=ROLLED_BACK_NEWER, source=source) == LINE_ROLLED_BACK_NEWER.format(source=source)
+    assert check.exit_status(record=ROLLED_BACK_NEWER) == EXIT_HELD

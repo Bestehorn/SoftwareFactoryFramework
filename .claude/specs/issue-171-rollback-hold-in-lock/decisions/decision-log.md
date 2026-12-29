@@ -47,3 +47,11 @@
 **Alternatives considered:** one more full round (nothing but a line count to re-check); recording B1 as a residual (it would itself overflow the Residuals cap).
 **Evidence:** review/review-latest.md (iteration-04 aggregate); review/<lane>/iteration-04.md verdicts.
 **Artifacts touched:** `requirements.md`, `design.md`, `review/review-latest.md`
+
+## DL-007 — 2026-12-29T11:20:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** The check's guarded tag reading is the public `framework_update_check.is_release_tag(*, value)`, which every later caller in D2's list uses; `commands.MESSAGE_NO_COMMIT` keeps `release_commit`'s exit-1 message unchanged after it moves onto `resolve_commit`.
+**Driver:** design D2 names the reading but not its symbol (IMPL 1.3 report); UB-7 pins `release_commit`'s behaviour (IMPL 1.4 report).
+**Alternatives considered:** a private name (`lock.py` and `commands.py` import it, so it must be public); raising `MESSAGE_NOT_COMMIT` on exit 1 (changes the `install` error text).
+**Evidence:** `src/payload/scripts/framework_update_check.py` `is_release_tag`; `src/payload/scripts/framework_installer/commands.py` `release_commit`.
+**Artifacts touched:** `src/payload/scripts/framework_update_check.py`, `src/payload/scripts/framework_installer/commands.py`
