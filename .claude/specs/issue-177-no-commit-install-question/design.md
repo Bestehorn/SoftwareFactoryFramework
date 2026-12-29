@@ -257,7 +257,8 @@ not yet available: the per-issue worktree's install (#178), the leak guard (#176
   a file setup created that it still lists once its entry is present is re-included by a `!` line of the target's
   `.gitignore`, which git reads before the exclude file (git-scm.com/docs/gitignore), so setup deletes that file and
   "Files preserved / merged" lists its path, as Rule 8's Rule 1 row lists a tracked path.
-- The report's `## Situation` gains `- Install mode: [committed / no-commit] ([asked / recorded])` and
+- The report's `## Situation` gains `- Install mode: [committed / no-commit] ([asked / recorded / not a git
+  repository])` (the last for DL-011's unasked committed install) and
   `- Skipped in the no-commit mode: [each skipped step of Rule 8 and each capability it names, with its issue / none]`.
 
 The committed install's checklist and report read as today apart from these two Situation lines.

@@ -33,7 +33,7 @@ The green run follows `git add` of the wave's new files: point 5 of `test_layout
 row against `git ls-files`, so an untracked `install_mode.py` fails it. Green adds `test/test_mypy_baseline.py` and
 `test/test_layout.py` and `test/cdk/test_boundaries.py`.
 
-- [ ] T1 TEST: `test_install_mode.py` (new), § Testing Strategy "Unit": real git under `tmp_path` (`git init -b main`,
+- [x] T1 TEST: `test_install_mode.py` (new), § Testing Strategy "Unit": real git under `tmp_path` (`git init -b main`,
   the identity options of `test_framework_settings_e2e.py`), each command run as `main(argv=[...])` in-process, its
   standard output and exit code as § D3 gives them; the unit clauses of § Correctness Properties AC-2.1, AC-2.2 (the
   Hypothesis property, `@settings(deadline=None)` and no function-scoped fixture in the `@given` signature, as in
@@ -42,7 +42,7 @@ row against `git ls-files`, so an untracked `install_mode.py` fails it. Green ad
   `GIT_CEILING_DIRECTORIES` set to its parent by `monkeypatch.setenv`, a variable `isolated_git_env` passes on) and
   UB-2. — Files: `src/payload/test/test_install_mode.py` — Depends: none —
   Validates: AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3, UB-2
-- [ ] T2 TEST (E2E): `e2e_install_mode.py` (new), § Testing Strategy "End to end": repositories A and B, each with a
+- [x] T2 TEST (E2E): `e2e_install_mode.py` (new), § Testing Strategy "End to end": repositories A and B, each with a
   linked worktree, every child through `run_bounded`, every git call with `UpdateProject.identity`'s options and an
   empty `core.excludesFile` (`FixtureGit`, `EXCLUDES_SETTING`), the sequence on A and on B; the E2E clauses of
   § Correctness Properties AC-2.1, AC-2.2 (the seeded line; `git check-ignore -v -z`, one path per call, its source
@@ -50,9 +50,9 @@ row against `git ls-files`, so an untracked `install_mode.py` fails it. Green ad
   repeated digit, as `test_framework_update_check_e2e.py` `MARKER_SHA`, so the secret scan passes it. — Files:
   `test/e2e_installer/e2e_install_mode.py` — Depends: none — Validates: AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1,
   AC-5.1, AC-5.3
-- [ ] T3 TEST: `D6_SHARED` gains `("src/payload/scripts/install_mode.py", "scripts/install_mode.py", None, False)` and
+- [x] T3 TEST: `D6_SHARED` gains `("src/payload/scripts/install_mode.py", "scripts/install_mode.py", None, False)` and
   no other row (§ D1). — Files: `test/test_framework_install_layout.py` — Depends: none — Validates: UB-1
-- [ ] T4 IMPL: § D1 to § D3 — the module docstring (USAGE, FILES, EXIT CODES); its own directory on `sys.path` before
+- [x] T4 IMPL: § D1 to § D3 — the module docstring (USAGE, FILES, EXIT CODES); its own directory on `sys.path` before
   it imports `framework_settings` (`write_atomically`, `isolated_git_env`, `GIT_TIMEOUT_SECONDS`) and
   `framework_update_check` (`common_git_dir`, `RELEASE_TAG_RE`, `CALENDAR_DATE_RE`); the working directory as the
   root; the record (`FIELD_MODE`, `MODE_COMMITTED`, `MODE_NO_COMMIT`); `get`, `set --mode`, `exclude`, `marker --line`
@@ -61,7 +61,7 @@ row against `git ls-files`, so an untracked `install_mode.py` fails it. Green ad
   `main(argv=None)`; every git call with a fixed argv, no shell and its `nosec B603` reason (§ Security
   Considerations). Standard library only, Python 3.9. — Files: `src/payload/scripts/install_mode.py` — Depends: T1,
   T2 (red captured) — Validates: as T1, T2
-- [ ] T5 IMPL: the `shared` row `src/payload/scripts/install_mode.py` → `scripts/install_mode.py`, no `group`, not
+- [x] T5 IMPL: the `shared` row `src/payload/scripts/install_mode.py` → `scripts/install_mode.py`, no `group`, not
   executable, beside the `framework_settings.py` row (§ D1). — Files:
   `src/payload/scripts/framework_installer/layout.json` — Depends: T3 (red captured) — Validates: UB-1
 
@@ -84,21 +84,21 @@ both unchanged (UB-1, UB-2); `test/test_framework_{update_issue,update_command,s
 `test/test_toolchain_manifest.py`, `src/payload/test/test_{merge_steward,framework_settings}.py`, and the map's cap,
 `test/test_instruction_corpus_budget.py` and `src/payload/test/test_instruction_corpus_budget.py`.
 
-- [ ] T6 TEST: `test_install_mode_texts.py` (new), § Testing Strategy "Text": the sections it lists, with the
+- [x] T6 TEST: `test_install_mode_texts.py` (new), § Testing Strategy "Text": the sections it lists, with the
   `### Part 5.3 —`, `### Part 8.1 —` and `### Part 12.2 —` sections that UB-1's clause reads; Rule 8's table parsed
   row by row; the text clauses of § Correctness Properties AC-1.1, AC-1.2, AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1,
   AC-5.2 and UB-1; § D9's rows: `### Shipped Python` names `scripts/install_mode.py`, and one bullet of the map's
   `## Layout` names `src/payload/scripts/install_mode.py`, `framework-install-mode.json`, Rule 8 and
   `e2e_install_mode.py`. — Files: `test/test_install_mode_texts.py` — Depends: wave 1 — Validates: AC-1.1, AC-1.2,
   AC-2.3, AC-2.4, AC-3.1, AC-4.1, AC-5.1, AC-5.2, UB-1
-- [ ] T7 IMPL: § D6 — Rule 6's sentence putting Rule 7's pin and export first, its two discovery lines, the branch
+- [x] T7 IMPL: § D6 — Rule 6's sentence putting Rule 7's pin and export first, its two discovery lines, the branch
   paragraph, the question verbatim, the no-repository and failed-`get` sentences; Rule 7's two sentences. § D7 — Rule 8
   after Rule 7: its first sentence, the three branches, § D4's entry rule with its left-out lines, the table row for
   row, the closing capabilities. § D1's Part 5.3 sentence; § D8's marker paragraph, checklist item 16 and the two
   Situation lines; § D9's Shipped Python entry. No other Part's text changes (UB-1). — Files:
   `prompts/setup-claude.txt` — Depends: wave 1; T6 (red captured) — Validates: AC-1.1, AC-1.2, AC-2.3, AC-2.4,
   AC-3.1, AC-4.1, AC-5.1, AC-5.2, UB-1, UB-2
-- [ ] T8 DOC: § D9 — the map's `## Layout` bullet for `src/payload/scripts/install_mode.py`, the map kept under its cap
+- [x] T8 DOC: § D9 — the map's `## Layout` bullet for `src/payload/scripts/install_mode.py`, the map kept under its cap
   (`post-activity.md`); the `scripts/install_mode.py` row of `templates/README.md`'s "Shipped Python" table, "Always".
   — Files: `docs/forLLMConsumption.md`, `templates/README.md` — Depends: wave 1; T6 (red captured) — Validates: UB-1
 

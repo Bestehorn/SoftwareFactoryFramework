@@ -125,3 +125,6 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | gitlab_wrapper call | an undocumented name from --raw-field-file/--field-file is reported as given with -f/-F | issue 187 T15 report; DESTINATION_OPTIONS | wording only; the refusal holds | open |
 | 2026-12-29 | test/forge/forge_merge_steward.py | a dispatched train run stayed pending 1500 s | CI run 52477451147, forge job | cause unreadable: ephemeral repo deleted at teardown; one occurrence | open |
 | 2026-12-29 | forge steward | a train run stayed pending 1500 s on trunk eca28d7; same tree green twice | run 52468419483 forge job | undiagnosable: repo deleted at teardown; ci_state folds queued+in_progress | open |
+| 2026-12-29 | no-commit install | a framework path the target already tracks gets no framework content in no-commit mode | #177 design Residuals; Rule 8 refusal | no sibling issue covers it | open |
+| 2026-12-29 | toolchain promotion | first promotion maps src/payload/test/test_install_mode.py into test/ with no not_installed entry | #177 devops review C3 | manifest is toolchain: fix on the framework-update branch | open |
+| 2026-12-29 | no-commit install | AGENTS.md below the root or in .claude/ stays hidden once CLAUDE.local.md exists | #177 requirements Residuals | the setting that lifts it is ignored in project settings | open |
