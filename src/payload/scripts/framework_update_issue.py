@@ -101,12 +101,18 @@ THE STEPS
   number is recorded, and this run's own issue, when it is not the lowest, is commented "Duplicate of #<lowest>" and
   closed. No other issue is ever closed by file.
   The body opens with the lines Origin: framework-release, Subject: process and Filing-rationale: HUMAN-REQUEST, then
-  holds "## Question" when the issue carries the waiting label after the write, else "## Ask", then the tag message
-  of every release crossed since the trunk's installed tag, each in a fenced code block longer than its longest run
-  of backticks, fetched credential-free from update.source_url. The question names the tag, its branch, the first
-  line of the tag's message in an inline code span longer than that line's longest run of backticks ("(no notes)"
-  for none) and the trunk's installed tag, then the three answers approve, skip and mode auto; no line of it opens
-  with "/".
+  holds "## Question" when the issue carries the waiting label after the write, else "## Ask", then the heading
+  "## Releases crossed". Under it stands first the paragraph "The contract line of <tag>, computed from git: " and
+  the target's contract line in an inline code span: "Contract: unchanged since <previous>" when the text of
+  src/hooks/CONTRACT_VERSION, outer whitespace removed and an absent file read as empty, is the same at the target's
+  tag and at <previous>, the greatest release tag the listing holds below the target, else "Contract: changed since
+  <previous>" ("Contract: changed since no release tag" with none below), whatever the target's message says; then
+  the tag message of every release crossed since the trunk's installed tag, each in a fenced code block longer than
+  its longest run of backticks. Both are read from update.source_url over credential-free git alone: one listing,
+  then one depth-one fetch of the crossed tags and <previous> into a temporary bare repository, removed afterwards.
+  The question names the tag, its branch, the first line of the tag's message in an inline code span longer than
+  that line's longest run of backticks ("(no notes)" for none) and the trunk's installed tag, then the three answers
+  approve, skip and mode auto; no line of it opens with "/".
   take: N must be an open update issue without the waiting label, then without framework-update-needs-operator, and
   with no lower-numbered open update issue of its tag, with no live claim (claim-check exit 3). The branch
   framework-update-<tag> is read with git ls-remote; the open issues labelled framework-update-hold are listed
@@ -187,7 +193,20 @@ import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO, Callable, ClassVar, ContextManager, Dict, FrozenSet, Iterator, List, Optional, Sequence, Tuple
+from typing import (
+    IO,
+    Callable,
+    ClassVar,
+    ContextManager,
+    Dict,
+    FrozenSet,
+    Iterable,
+    Iterator,
+    List,
+    Optional,
+    Sequence,
+    Tuple,
+)
 
 if str(Path(__file__).resolve().parent) not in sys.path:
     # Run as `python scripts/framework_update_issue.py`, the interpreter already put this directory first; loaded by
@@ -457,6 +476,8 @@ BODY_ASK_HEADING = "## Ask"
 BODY_ASK = "Apply framework release {tag} to this project, on the branch {branch}. The trunk has {installed}."
 BODY_RELEASES_HEADING = "## Releases crossed"
 BODY_RELEASE_HEADING = "### {tag}"
+#: Issue #173 design D10: the paragraph under `## Releases crossed`, the target's contract line in a code span.
+BODY_CONTRACT = "The contract line of {tag}, computed from git: {span}"
 FENCE_CHARACTER = "`"
 MINIMUM_FENCE = 3
 BACKTICK_RUN_RE = re.compile(pattern=r"`+")
@@ -554,6 +575,15 @@ STEP_LISTING = framework_update_check.LISTING_COMMAND
 STEP_NOTES_INIT = "git init of the release notes' repository"
 STEP_NOTES_FETCH = f"git fetch of the release notes from {framework_settings.KEY_UPDATE_SOURCE_URL}"
 STEP_NOTES_READ = "git for-each-ref of the release notes"
+# Issue #173 design D2, D3: the contract line of a release tag or a commit against its previous release tag.
+#: A path in a git tree, `/`-separated: the framework repository's own file, which every release tag's tree holds.
+CONTRACT_PATH = "src/hooks/CONTRACT_VERSION"
+CONTRACT_PREFIX = "Contract:"
+CONTRACT_LINE = f"{CONTRACT_PREFIX} {{state}} since {{previous}}"
+CONTRACT_CHANGED = "changed"
+CONTRACT_UNCHANGED = "unchanged"
+STEP_CONTRACT_LIST = "git ls-tree of {path} at {ref}"
+STEP_CONTRACT_SHOW = "git show of {path} at {ref}"
 STEP_READ_BRANCH = "git ls-remote of {branch}"
 STEP_FETCH_BRANCH = "git fetch of {branch}"
 STEP_ANCESTRY = "git merge-base --is-ancestor"
@@ -1496,6 +1526,58 @@ def remote_branch_tip(*, project: Project, remote: str, branch: str) -> Optional
     return _object_name(text=tips[0], step=step)
 
 
+# --- The previous release tag and the contract line (#173 design D2, D3) --------------------------------------------
+
+
+def previous_release_tag(*, names: Iterable[str], tag: str) -> Optional[str]:
+    """#173 design D2: among `names`, the greatest release tag below the release tag `tag` by `release_tag_key`; None
+    when none is below. A name that is no release tag is ignored; neither `tag` nor a name that orders as equal to it
+    is its previous."""
+    ceiling = _required_key(tag=tag)
+    keyed = ((framework_update_check.release_tag_key(tag=name), name) for name in names)
+    below = [(key, name) for key, name in keyed if key is not None and key < ceiling]
+    if not below:
+        return None
+    return max(below, key=lambda pair: pair[0])[1]
+
+
+def contract_text(*, git: GitRunner, location: Sequence[str], ref: str, env: Optional[Dict[str, str]] = None) -> str:
+    """#173 design D2: `CONTRACT_PATH` at `ref`, decoded, its outer whitespace removed; "" when the tree of `ref` holds
+    no such file. `location` stands before each subcommand: the `--git-dir=<path>` of the update steps' temporary
+    repository, or nothing in a clone."""
+    listed = git.check(
+        arguments=[*location, LS_TREE, NUL_TERMINATED, NAME_ONLY, ref, END_OF_OPTIONS, CONTRACT_PATH],
+        step=STEP_CONTRACT_LIST.format(path=CONTRACT_PATH, ref=ref),
+        env=env,
+    )
+    if CONTRACT_PATH not in listed.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).split(sep=NUL):
+        return ""
+    data = git.check(
+        arguments=[*location, SHOW, BLOB_NAME.format(ref=ref, path=CONTRACT_PATH)],
+        step=STEP_CONTRACT_SHOW.format(path=CONTRACT_PATH, ref=ref),
+        env=env,
+    )
+    return data.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS).strip()
+
+
+def contract_line(
+    *,
+    git: GitRunner,
+    location: Sequence[str],
+    ref: str,
+    previous: Optional[str],
+    env: Optional[Dict[str, str]] = None,
+) -> str:
+    """#173 design D2 (AC-3.4): `Contract: changed since no release tag` with no previous release tag; else `changed`
+    when `contract_text` of `ref` differs from that of `refs/tags/<previous>`, `unchanged` when the two are equal."""
+    if previous is None:
+        return CONTRACT_LINE.format(state=CONTRACT_CHANGED, previous=NO_RELEASE_TAG)
+    target = contract_text(git=git, location=location, ref=ref, env=env)
+    before = contract_text(git=git, location=location, ref=f"{TAGS_PREFIX}{previous}", env=env)
+    state = CONTRACT_UNCHANGED if target == before else CONTRACT_CHANGED
+    return CONTRACT_LINE.format(state=state, previous=previous)
+
+
 # --- The records (design D3) ----------------------------------------------------------------------------------------
 
 
@@ -1571,40 +1653,67 @@ def _question_lines(*, tag: str, installed: str, message: str) -> List[str]:
     return [BODY_QUESTION_HEADING, "", question, *BODY_ANSWERS]
 
 
-def render_body(*, mode: str, tag: str, installed: str, notes: Sequence[Tuple[str, str]], question: bool) -> str:
+def render_body(
+    *, mode: str, tag: str, installed: str, notes: Sequence[Tuple[str, str]], contract: str, question: bool
+) -> str:
     """The update issue's body: the provenance lines, the ask (with `question`, #95's question in its place), then
-    each release crossed, in the order given, its tag message in a fence longer than its longest backtick run and at
-    least `MINIMUM_FENCE` long."""
+    under `## Releases crossed` the paragraph naming the target's contract line `contract` in a code span (#173 design
+    D10), then each release crossed, in the order given, its tag message in a fence longer than its longest backtick
+    run and at least `MINIMUM_FENCE` long."""
     shown = installed or NO_RELEASE_TAG
     if question:
         asked = _question_lines(tag=tag, installed=shown, message=dict(notes).get(tag, ""))
     else:
         asked = _ask_lines(tag=tag, installed=shown)
     lines = [BODY_ORIGIN, BODY_SUBJECT, BODY_RATIONALE.format(mode=mode), "", *asked, "", BODY_RELEASES_HEADING]
+    lines.extend(("", BODY_CONTRACT.format(tag=tag, span=code_span(text=contract))))
     for name, message in notes:
         fence = _fence_of(text=message)
         lines.extend(("", BODY_RELEASE_HEADING.format(tag=name), "", fence, message, fence))
     return LINE_END.join(lines) + LINE_END
 
 
-def crossed_tags(*, project: Project, url: str, installed: str, tag: str) -> List[str]:
+@dataclass(frozen=True)
+class Crossed:
+    """#173 design D10: the release tags a body crosses, in tag order, and the target's previous release tag among
+    every release tag the listing holds, None when none is below the target."""
+
+    tags: List[str]
+    previous: Optional[str]
+
+
+@dataclass(frozen=True)
+class CrossedNotes:
+    """#173 design D10: the tag message of each release crossed, by tag name, and the target's contract line computed
+    from git."""
+
+    notes: Dict[str, str]
+    contract: str
+
+
+def crossed_tags(*, project: Project, url: str, installed: str, tag: str) -> Crossed:
     """The release tags of the check's listing of `url` newer than `installed` (any, when it is "") and not newer
-    than `tag`, in tag order; a listing without `tag` raises."""
+    than `tag`, in tag order, and (#173 design D10) the previous release tag of `tag` among every release tag of the
+    same listing; a listing without `tag` raises."""
     listing = project.git.check(
         arguments=[*LISTING_ARGUMENTS, url, framework_update_check.LISTING_PATTERN],
         step=STEP_LISTING,
         env=framework_update_check.listing_env(),
     )
+    listed = framework_update_check.release_tags(listing=listing)
     floor = framework_update_check.release_tag_key(tag=installed) if installed else None
     ceiling = _required_key(tag=tag)
     names = {
         name
-        for name in framework_update_check.release_tags(listing=listing)
+        for name in listed
         if (floor is None or _required_key(tag=name) > floor) and _required_key(tag=name) <= ceiling
     }
     if tag not in names:
         raise GitStepError(message=f"{STEP_LISTING} lists no {tag}")
-    return sorted(names, key=lambda name: _required_key(tag=name))
+    return Crossed(
+        tags=sorted(names, key=lambda name: _required_key(tag=name)),
+        previous=previous_release_tag(names=listed, tag=tag),
+    )
 
 
 def _notes_of(*, output: bytes) -> Dict[str, str]:
@@ -1618,15 +1727,20 @@ def _notes_of(*, output: bytes) -> Dict[str, str]:
     return notes
 
 
-def release_notes(*, project: Project, url: str, tags: Sequence[str]) -> Dict[str, str]:
+def release_notes(
+    *, project: Project, url: str, tags: Sequence[str], tag: str, previous: Optional[str]
+) -> CrossedNotes:
     """Design D5: in a temporary bare repository, one credential-free depth-one fetch of the `tags` from `url` under
-    `listing_env()`, then their messages; the directory is removed. A tag without its message raises."""
+    `listing_env()`, then their messages; #173 design D10: the same fetch takes `previous` too when it is not among
+    them, and the contract line of `tag` against `previous` is read in that repository before it is removed. A tag
+    of `tags` without its message raises; the previous tag's message is never answered."""
     env = framework_update_check.listing_env()
+    fetched = list(tags) if previous is None or previous in tags else [*tags, previous]
     try:
         with tempfile.TemporaryDirectory(prefix=NOTES_DIRECTORY_PREFIX) as directory:
             git_dir = GIT_DIR_OPTION.format(path=directory)
             project.git.check(arguments=[INIT, QUIET, BARE, directory], step=STEP_NOTES_INIT, env=env)
-            refspecs = [TAG_REFSPEC.format(tag=tag) for tag in tags]
+            refspecs = [TAG_REFSPEC.format(tag=name) for name in fetched]
             project.git.check(
                 arguments=[*CREDENTIAL_FREE_OPTIONS, git_dir, FETCH, NO_AUTO_GC, DEPTH_ONE, NO_TAGS, url, *refspecs],
                 step=STEP_NOTES_FETCH,
@@ -1635,13 +1749,16 @@ def release_notes(*, project: Project, url: str, tags: Sequence[str]) -> Dict[st
             output = project.git.check(
                 arguments=[git_dir, FOR_EACH_REF, NOTES_FORMAT, TAGS_REFS], step=STEP_NOTES_READ, env=env
             )
+            contract = contract_line(
+                git=project.git, location=(git_dir,), ref=f"{TAGS_PREFIX}{tag}", previous=previous, env=env
+            )
     except OSError as error:
         raise GitStepError(message=f"{STEP_NOTES_FETCH}: its directory failed: {error.strerror or error}") from None
     notes = _notes_of(output=output)
-    missing = [tag for tag in tags if tag not in notes]
+    missing = [name for name in tags if name not in notes]
     if missing:
         raise GitStepError(message=f"{STEP_NOTES_READ} holds no message of {', '.join(missing)}")
-    return notes
+    return CrossedNotes(notes={name: notes[name] for name in tags}, contract=contract)
 
 
 # --- file (design D4) -----------------------------------------------------------------------------------------------
@@ -1740,21 +1857,22 @@ class Filing:
         return self._recorded(issue=lowest, tag=self.tag, waiting=lowest.waiting, how=HOW_RECONCILED)
 
     def _body(self, *, question: bool) -> str:
-        """D5's body for the target, asking with `question` (#95 design D3); `update.source_url` empty raises
-        `NotConfiguredError`, refused raises."""
+        """D5's body for the target, asking with `question` (#95 design D3), with the target's contract line computed
+        from git (#173 design D10); `update.source_url` empty raises `NotConfiguredError`, refused raises."""
         url = self.trunk.source_url
         if not url:
             raise NotConfiguredError(message=MISSING_SOURCE_URL)
         problems = framework_update_check.url_refusals(url=url)
         if problems:
             raise UpdateIssueError(message="; ".join(problems), details=problems)
-        tags = crossed_tags(project=self.project, url=url, installed=self.installed, tag=self.tag)
-        notes = release_notes(project=self.project, url=url, tags=tags)
+        crossed = crossed_tags(project=self.project, url=url, installed=self.installed, tag=self.tag)
+        read = release_notes(project=self.project, url=url, tags=crossed.tags, tag=self.tag, previous=crossed.previous)
         return render_body(
             mode=self.trunk.mode,
             tag=self.tag,
             installed=self.installed,
-            notes=[(tag, notes[tag]) for tag in tags],
+            notes=[(name, read.notes[name]) for name in crossed.tags],
+            contract=read.contract,
             question=question,
         )
 
