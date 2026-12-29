@@ -1,0 +1,41 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_intake_tier_twins.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-184
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [8 items]
+
+..FF.F.F                                                                 [100%]
+================================== FAILURES ===================================
+___________________ test_one_tier_suggestion_section[kiro] ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_intake_tier_twins.py:199: in test_one_tier_suggestion_section
+    assert occurrences == 1, f"{twin.where()}: the line {TIER_HEADING!r} occurs {occurrences} times, not once"
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line '# Tier Suggestion' occurs 0 times, not once
+E   assert 0 == 1
+________________________ test_no_scope_indicator[kiro] ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_intake_tier_twins.py:224: in test_no_scope_indicator
+    assert not gaps, f"{twin.where()}: {len(gaps)} gaps: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): 22 gaps: 'SCOPE_[A-Z]' at ...only indicates the plausible magnitude. Indicator values: - SCOPE_QUICK_FIX — Evidence gathered during analysis points to a loc... | 'SCOPE_[A-Z]' at ...missive with this label only when the evidence is strong. - SCOPE_SPEC_REQUIRED — Evidence points to architectural implications... | 'SCOPE_[A-Z]' at ...r than a few files. Default to this label when uncertain. - SCOPE_UNCLEAR — The investigation did not produce enough evidence t... | 'SCOPE_[A-Z]' at ...) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:*... | 'SCOPE_[A-Z]' at ...> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based ... | 'SCOPE_[A-Z]' at ...cope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based rationale for the indi... | 'SCOPE_[A-Z]' at ...| Gate | FILE — observed defect; DESIGN-OPTIONS | | Scope | SCOPE_SPEC_REQUIRED | | Provenance | Origin: spawned-discovery · Su... | 'SCOPE_[A-Z]' at ...rity. - CONSERVATIVE SCOPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPE... | 'SCOPE_[A-Z]' at ...OPE LABELING: When uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer... | 'SCOPE_[A-Z]' at ...uncertain, prefer SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX. - WRAPPER SCRIPTS FIRST: Prefer project-specific w... | 'Suggested Scope' at ...stions remain open, so a later session can resolve them - A suggested scope indicator (quick-fix vs. spec-required) without prescribing... | 'Suggested Scope' at ...code genuinely makes optional. - In an "Open Questions" or "Suggested Scope" section that explicitly frames statements as open question... | 'Suggested Scope' at ...cope Indicator Classification The drafted issue includes a "Suggested Scope" indicator that serves as a hint to whoever picks the issue... | 'Suggested Scope' at ...> - [<source>](<url-or-mcp-ref>) — <short summary> - ... ## Suggested Scope **Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOP... | 'Suggested Scope' at ...lded no useful source and this is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are p... | 'scope indicator' at ...ain open, so a later session can resolve them - A suggested scope indicator (quick-fix vs. spec-required) without prescribing the fix T... | 'scope indicator' at ...jacent finding lives durably without buying a work cycle. # Scope Indicator Classification The drafted issue includes a "Suggested Scop... | 'scope indicator' at ...eful source and this is noted in the issue. - The Suggested Scope indicator is present with rationale. - Open Questions are phrased as ... | 'scope indicator' at ...FILED is the discipline working, never an apology Scope the scope indicator as filed Provenance Origin / Subject / Spawned-from as file... | the '# Mission Statement' section names no tier | the '# Evidence Requirements' section names no tier | the '# Operating Principles' section names no tier
+E   assert not ["'SCOPE_[A-Z]' at ...only indicates the plausible magnitude. Indicator values: - SCOPE_QUICK_FIX — Evidence gathered ...* SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR **Rationale:** <evidence-based rationale for the indi...", ...]
+___________________ test_tier_line_follows_filing_rationale ___________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_intake_tier_twins.py:247: in test_tier_line_follows_filing_rationale
+    assert not gaps, f"{where}: " + " | ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '... | the template still holds '## Suggested Scope' | no bullet line of the validation checklist names 'Tier:'
+E   assert not ["the line after 'Filing-rationale:' is '', not 'Tier: S | M | L — '...", "the template still holds '## Suggested Scope'", "no bullet line of the validation checklist names 'Tier:'"]
+______________________ test_completion_block_rows[kiro] _______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_intake_tier_twins.py:271: in test_completion_block_rows
+    assert not gaps, f"{twin.where()}: expected the rows {EXPECTED_ROWS}, but " + " and ".join(gaps)
+E   AssertionError: clients/kiro/agents/issue-intake-agent.json (kiro): expected the rows ('Outcome', 'Issue', 'Gate', 'Tier', 'Provenance', 'Evidence', 'Ledger', 'State'), but the specimen table lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State') and the legend lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')
+E   assert not ["the specimen table lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')", "the legend lists ('Outcome', 'Issue', 'Gate', 'Scope', 'Provenance', 'Evidence', 'Ledger', 'State')"]
+=========================== short test summary info ===========================
+FAILED test/test_intake_tier_twins.py::test_one_tier_suggestion_section[kiro]
+FAILED test/test_intake_tier_twins.py::test_no_scope_indicator[kiro] - Assert...
+FAILED test/test_intake_tier_twins.py::test_tier_line_follows_filing_rationale
+FAILED test/test_intake_tier_twins.py::test_completion_block_rows[kiro] - Ass...
+========================= 4 failed, 4 passed in 3.63s =========================

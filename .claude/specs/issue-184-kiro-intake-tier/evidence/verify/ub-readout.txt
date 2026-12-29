@@ -1,0 +1,124 @@
+=== UB-1/UB-2/UB-3 read-out at HEAD e2b1a61 vs origin/main 4617e9e ===
+--- git ls-files --eol
+i/lf    w/crlf  attr/                 	clients/kiro/agents/issue-intake-agent.json
+--- git diff origin/main --numstat -- clients/
+1	1	clients/kiro/agents/issue-intake-agent.json
+--- git diff origin/main --stat (UB-3: no clients/claude path)
+ .claude/specs/issue-184-kiro-intake-tier/change.md |  96 +++++++
+ .../decisions/decision-log.md                      |  55 ++++
+ .../issue-184-kiro-intake-tier/evidence/checks.txt | 176 +++++++++++++
+ .../evidence/green-t2.txt                          |  14 +
+ .../issue-184-kiro-intake-tier/evidence/red-t1.txt |  41 +++
+ .../specs/issue-184-kiro-intake-tier/prompts.md    |  14 +
+ .../review/iteration-01.md                         |  54 ++++
+ .../review/iteration-02.md                         |  56 ++++
+ clients/kiro/agents/issue-intake-agent.json        |   2 +-
+ test/test_intake_tier_twins.py                     | 283 +++++++++++++++++++++
+ 10 files changed, 790 insertions(+), 1 deletion(-)
+--- decoded descriptor comparison (tmp/verify-184/ub_readout.py)
+working-tree bytes: CRLF=51 bare-LF=0
+index blob bytes: CRLF=0 LF=51
+origin/main blob bytes: CRLF=0 LF=51
+working == index after CRLF->LF: True
+backslash-u in working file: 0; in origin/main: 0
+non-ASCII chars working: 85; origin/main: 82
+line counts index=52 origin/main=52
+differing raw lines (0-based): [3]
+  line 3 starts with '    "prompt":  "# Ro'
+member order equal: True (['name', 'description', 'prompt', 'welcomeMessage', 'tools', 'toolAliases', 'toolsSettings', 'hooks', 'mcpServers', 'useLegacyMcpJson', 'resources', 'allowedTools', 'model'])
+member name equal: True
+member description equal: True
+member welcomeMessage equal: True
+member tools equal: True
+member toolAliases equal: True
+member toolsSettings equal: True
+member hooks equal: True
+member mcpServers equal: True
+member useLegacyMcpJson equal: True
+member resources equal: True
+member allowedTools equal: True
+member model equal: True
+section '# The Filing Gate' identical: True
+section '# Issue Mechanism Detection' identical: True
+section '# Discovery Phase' identical: True
+section '# Analysis Phase' identical: True
+head provenance lines: ["Origin: human-request | spawned-discovery | spawned-residual | agent-sweep   (framework-release is the update steps' own value, never drafted)", 'Subject: product | process', 'Spawned-from: #<N>', 'Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <one line from gate G.3>']
+head provenance bullets: ['- Original input captured: `.kiro/agent-state/issue-intake-agent/input_capture.md`', '  - The four provenance lines are present and consistent with the gate:']
+main provenance lines: ["Origin: human-request | spawned-discovery | spawned-residual | agent-sweep   (framework-release is the update steps' own value, never drafted)", 'Subject: product | process', 'Spawned-from: #<N>', 'Filing-rationale: RESEARCH | DESIGN-OPTIONS | OUT-OF-SCOPE | HUMAN-REQUEST — <one line from gate G.3>']
+main provenance bullets: ['- Original input captured: `.kiro/agent-state/issue-intake-agent/input_capture.md`', '  - The four provenance lines are present and consistent with the gate:']
+decoded-prompt diff: 9 hunks
+--- origin/main prompt
++++ HEAD prompt
+@@ -63,2 +63,2 @@
+-  - A suggested scope indicator (quick-fix vs. spec-required) without
+-    prescribing the fix
++  - A suggested tier (S / M / L per `.kiro/steering/proportionality.md`,
++    one line of reason) without prescribing the fix
+@@ -112 +112 @@
+-  - In an "Open Questions" or "Suggested Scope" section that explicitly
++  - In an "Open Questions" section or the `Tier:` reason that explicitly
+@@ -198,21 +198,17 @@
+-# Scope Indicator Classification
+-
+-The drafted issue includes a "Suggested Scope" indicator that serves as
+-a hint to whoever picks the issue up next. The agent does NOT decide
+-how the issue is resolved — it only indicates the plausible magnitude.
+-
+-Indicator values:
+-
+-  - SCOPE_QUICK_FIX — Evidence gathered during analysis points to a
+-    localized change: a single file or a small cluster, no architectural
+-    change, no new dependency, no change to public APIs. The agent is
+-    permissive with this label only when the evidence is strong.
+-
+-  - SCOPE_SPEC_REQUIRED — Evidence points to architectural implications,
+-    cross-cutting change, new dependencies, security-sensitive areas,
+-    new feature work, ambiguity in the root cause, or a footprint wider
+-    than a few files. Default to this label when uncertain.
+-
+-  - SCOPE_UNCLEAR — The investigation did not produce enough evidence
+-    to pick between the two. The issue documents what was investigated
+-    and what remains open.
++# Tier Suggestion
++
++The drafted issue carries a `Tier:` line — S, M or L per
++`.kiro/steering/proportionality.md` — judged from the ASK, never from how
++many files the exploration touched:
++
++  - S — a value, default, config, message or doc change, or a bounded local
++    fix in one component with no new interface. This is the default for a
++    reported symptom with a locatable cause; several touched files, a
++    snapshot to regenerate or an infrastructure constant do NOT raise it.
++  - M — a feature or fix across several components with a design choice.
++  - L — a new subsystem or a cross-cutting change. Larger than L: say so and
++    recommend the split.
++
++When uncertain, suggest the SMALLER tier and say what would raise it. The
++agent that works the issue may re-tier with a recorded reason; intake does
++not decide how the issue is resolved.
+@@ -551,0 +548 @@
++Tier: S | M | L — <one line: why this size, judged from the ASK>
+@@ -587,6 +583,0 @@
+-
+-## Suggested Scope
+-
+-**Indicator:** SCOPE_QUICK_FIX | SCOPE_SPEC_REQUIRED | SCOPE_UNCLEAR
+-
+-**Rationale:** <evidence-based rationale for the indicator>
+@@ -653 +644,2 @@
+-  - The Suggested Scope indicator is present with rationale.
++  - The `Tier:` line names S, M or L with its one-line reason, judged
++    from the ASK.
+@@ -749 +741 @@
+-| Scope | SCOPE_SPEC_REQUIRED |
++| Tier | S — one constant and the tests that pin it |
+@@ -773 +765 @@
+-      Scope       the scope indicator as filed
++      Tier        the tier as filed, with its one-line reason
+@@ -830,2 +822,2 @@
+-- CONSERVATIVE SCOPE LABELING: When uncertain, prefer
+-  SCOPE_SPEC_REQUIRED or SCOPE_UNCLEAR over SCOPE_QUICK_FIX.
++- THE SMALLER TIER WHEN UNCERTAIN: the ask decides the tier, not the
++  size of the investigation; a bigger tier is the working agent's call.
+--- tier section vs the Claude twin's
+tier sections equal after folding whitespace and mapping the path: True
