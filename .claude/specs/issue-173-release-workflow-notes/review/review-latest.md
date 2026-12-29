@@ -1,5 +1,34 @@
 # Review — issue #173 design, latest
 
+## Iteration 02 (2026-12-29) — NOT-READY: A=0, B=2
+
+| Lane | Verdict | A | B | C | D | File |
+|---|---|---|---|---|---|---|
+| standards | READY | 0 | 0 | 1 | 2 | standards/iteration-02.md |
+| test-architect | READY | 0 | 0 | 1 | 0 | test-architect/iteration-02.md |
+| best-practice | NOT-READY | 0 | 1 | 0 | 1 | best-practice/iteration-02.md |
+| security | READY | 0 | 0 | 1 | 0 | security/iteration-02.md |
+| devops | NOT-READY | 0 | 1 | 0 | 1 | devops/iteration-02.md |
+
+All iteration-01 findings are resolved. Two B findings share one root cause:
+
+1. The draft is not UTF-8 (best-practice P5, devops O8, both measured). Python 3.14 on Windows writes a redirected
+   standard output in cp1252. So a `—` in a subject reaches the tag as byte `0x97`, and the release body and the
+   update issue show U+FFFD in its place. A character outside cp1252 makes `notes` raise instead. Fix by restating
+   D4: `notes` writes the draft's UTF-8 bytes to `sys.stdout.buffer` with `\n` line ends, as
+   `framework_update_issue._body_file` does. Add one Testing Strategy line that pins this with `capsysbinary`. This
+   is P5's preferred form, and it needs nothing from the operator.
+
+The C and D findings are fixed by restatement in the same pass:
+- S9: create the token file through pathlib, as `test/forge/ephemeral.py` `_write_clone_credential` does.
+- S10: name the `release_tags` arguments.
+- S11: give `token_file` a return type.
+- X5 and P6 (one cause): which workflow file a dispatch runs.
+- T11: one unit test of `main`'s `publish --token-stdin` path, both functions monkeypatched.
+- O9: say "not yet `completed`".
+
+The scope is frozen.
+
 ## Iteration 01 (2026-12-29) — NOT-READY: A=0, B=9
 
 | Lane | Verdict | A | B | C | D | File |

@@ -1,7 +1,7 @@
 # Design — issue #173: release the framework through a workflow that writes release notes
 
 Tier: M (DL-001). Requirements: `requirements.md` (AC-1.1 to AC-4.2, UB-1 to UB-6). Decisions: DL-002, DL-003 (settled
-at classification), DL-004 to DL-019.
+at classification), DL-004 to DL-021.
 
 ## User Prompts
 
@@ -111,7 +111,7 @@ the step names `STEP_CONTRACT_LIST` and `STEP_CONTRACT_SHOW`, and D2's three fun
 (D10), so they ship; the release tool imports them, so AC-3.4 has one definition that the step checking a tag and the
 issue showing it cannot read differently.
 
-### D4 — The release tool `scripts/framework_release.py` (DL-007)
+### D4 — The release tool `scripts/framework_release.py` (DL-007, DL-020)
 
 A repository tool, like `scripts/toolchain_manifest.py`, whose docstring reads "A repository tool, like
 scripts/api_reference/: it is never listed under `files`": never shipped, never in `config/toolchain.json`, so the
@@ -132,8 +132,10 @@ python scripts/framework_release.py notes   --tag=<T> [--commit=<C>]            
 python scripts/framework_release.py publish --tag=<T> [--trunk=main] [--token-stdin] # "published <T>: <html_url>"
 ```
 
-Exit 0: done. Exit 1: refused or failed; every reason on standard error, one per line, and this run published
-nothing. Exit 2: usage (argparse). `--commit` defaults to `HEAD`, `--trunk` to `main`.
+`notes` writes the draft's `TEXT_ENCODING` bytes to `sys.stdout.buffer`, as `framework_update_issue._body_file`
+writes a body's to its file, so the file a Git Bash redirect creates (D11) holds UTF-8 with `\n` line ends whatever
+the interpreter's locale. Exit 0: done. Exit 1: refused or failed; every reason on standard error, one per line, and
+this run published nothing. Exit 2: usage (argparse). `--commit` defaults to `HEAD`, `--trunk` to `main`.
 
 **Functions** (the command line is a thin layer over them; the tests call them):
 
@@ -142,7 +144,7 @@ nothing. Exit 2: usage (argparse). `--commit` defaults to `HEAD`, `--trunk` to `
 - `draft_notes(*, root: Path, tag: str, commit: str, git_options: Sequence[str]) -> str` — D5.
 - `publish_release(*, root: Path, tag: str, trunk: str, forge: ForgeRunner, git_options: Sequence[str]) -> str` —
   D6; answers the release's `html_url`.
-- `token_file(*, root: Path, token: str)` — a context manager, D8.
+- `token_file(*, root: Path, token: str) -> Iterator[None]` — a `contextlib.contextmanager`, D8.
 
 `ForgeRunner` is any object with `run(*, arguments: Sequence[str])` answering `returncode`, `stdout`, `stderr`:
 `framework_update_issue.WrapperRunner` on the command line, the forge suite's `SubprocessWrapperRunner` in the
@@ -174,8 +176,8 @@ arrive as `framework_update_issue.UpdateIssueError`; the command line reports th
 ### D5 — The draft: `notes` (DL-008)
 
 1. `check_tag_name(tag=tag)`.
-2. `git <options> ls-remote --tags origin`; `previous = previous_release_tag(names=release_tags(listing), tag=tag)`
-   (`framework_update_check.release_tags`, which skips peeled `^{}` lines).
+2. `git <options> ls-remote --tags origin`; `previous = previous_release_tag(names=release_tags(listing=listing),
+   tag=tag)` (`framework_update_check.release_tags`, which skips peeled `^{}` lines).
 3. With a previous: `git <options> fetch --no-tags --no-auto-gc origin +refs/tags/<P>:refs/tags/<P>`, so the
    clone's `P` is the remote's.
 4. `git log --first-parent --reverse --format=%x00%s%x00%b refs/tags/<P>..<C>` (no previous: `<C>`), each record
@@ -196,8 +198,9 @@ Every step only reads until step 10, the one forge write. A refusal raises befor
 
 1. **Name** — `check_tag_name(tag=tag)`; no git, no forge (AC-1.2).
 2. **Listing** — `git <options> ls-remote --tags origin`, once: `O`, the object of `refs/tags/<T>`; `C`, the object
-   of `refs/tags/<T>^{}`; `P = previous_release_tag(names=release_tags(listing), tag=T)`. No `refs/tags/<T>` →
-   `RefusedTagMissingError`. No `^{}` line → a lightweight tag → `RefusedNotesError` "not an annotated tag" (AC-3.1).
+   of `refs/tags/<T>^{}`; `P = previous_release_tag(names=release_tags(listing=listing), tag=T)`. No
+   `refs/tags/<T>` → `RefusedTagMissingError`. No `^{}` line → a lightweight tag → `RefusedNotesError` "not an
+   annotated tag" (AC-3.1).
 3. **Fetch** — `git <options> fetch --no-tags --no-auto-gc origin +refs/tags/<T>:refs/tags/<T>
    [+refs/tags/<P>:refs/tags/<P>] +refs/heads/<trunk>:refs/remotes/origin/<trunk>`. Forced, because a checkout can
    hold its own copy of the tag (actions/checkout issue 290: an annotated tag checked out as a lightweight one).
@@ -253,9 +256,10 @@ printf '%s\n' '${{ github.token }}' | python scripts/framework_release.py publis
 
 With `--token-stdin` the tool reads one line from standard input (an empty one → `ReleaseStepError`) and runs D6
 inside `token_file(root=root, token=token)`. That context manager creates `root/credentials/github-pat.txt`
-exclusively and owner-only (`os.open` with `O_CREAT | O_EXCL | O_WRONLY`, mode `0o600`; the directory created when
-absent), yields, and in its `finally` removes only the file it created. An existing file raises `ReleaseStepError`
-before any write and is left as it was. `main` passes its `root`; the tests pass `tmp_path`. The wrapper reads only
+exclusively and owner-only (`Path.touch(mode=0o600, exist_ok=False)`, then `write_bytes`, as
+`test/forge/ephemeral.py` `_write_clone_credential` writes the clone's copy; the directory created when absent),
+yields, and in its `finally` removes only the file it created. An existing file raises `ReleaseStepError` before any
+write and is left as it was. `main` passes its `root`; the tests pass `tmp_path`. The wrapper reads only
 that file (`use-git-wrapper-scripts.md` "Credentials"); no environment variable carries the token and none is set.
 The token never reaches an argv, a log line or a message. The checkout already keeps the same token in `.git/config`
 (actions/checkout README, `persist-credentials`: "Whether to configure the token or SSH key with the local git
@@ -325,9 +329,10 @@ jobs:
 - **Checkout** of the default branch with full history (actions/checkout README: `ref` "The branch, tag or SHA to
   checkout"; `fetch-depth` "0 indicates all history for all branches and tags"): the tool, its product imports and
   the wrapper are the default branch's. The workflow file that runs is the tagged commit's for a tag push and the
-  default branch's for a dispatch ("Each workflow run will use the version of the workflow that is present in the
-  associated commit SHA or Git ref of the event", docs.github.com "Workflows"); for a tag on a `main` commit it is a
-  reviewed `release.yml`.
+  dispatched ref's for a dispatch, `main`'s for D11 step 7's `-f ref=main` ("Each workflow run will use the version
+  of the workflow that is present in the associated commit SHA or Git ref of the event", docs.github.com "Workflows";
+  a dispatch's ref is the "Branch or tag that received dispatch", "Events that trigger workflows"); for a tag on a
+  `main` commit it is a reviewed `release.yml`.
 - **Python** and the two actions as `ci.yml` pins them (`actions/checkout@v4`, `actions/setup-python@v5`), so both
   workflows keep one set of pins; no install step (standard library only).
 - **A project file.** `config/toolchain.json` lists no `.github/workflows/` file, and its `not_installed` entry
@@ -381,7 +386,7 @@ order": learn.microsoft.com "about_Redirection", "Out-File"), in this order:
 7. Dispatch the tag (`python scripts/github_wrapper.py call actions/create-workflow-dispatch --path
    workflow_id=release.yml -f ref=main -F 'inputs={"tag":"<T>"}'`) when no run started (more than three tags pushed
    at once, or a commit without `release.yml`); dispatch it again, keeping it, once the cause has passed when its only
-   refusal was a trunk run still running or its run failed on a git or forge error. Delete any other refused tag
+   refusal was a trunk run not yet `completed` or its run failed on a git or forge error. Delete any other refused tag
    (`git push origin :refs/tags/<T>`, `git tag -d <T>`), fix the cause and tag the next `.N`.
 8. The precondition: tag protection (a ruleset) and immutable releases are switched on by hand in the repository's
    settings; until then a tag can move and a release can be edited, and the workflow assumes neither. Once the
@@ -462,10 +467,15 @@ wrapper against github.com — and the YAML that runs it here is pinned by `test
   `details` entry holds `CHANGES_PREFIX`, `OPERATOR_LINE`, `CONTRACT_PREFIX` or the word `order`); a valid message
   with a free first line and extra prose passes.
 - The draft: merge commits → `<title> (#<n>)`, a direct commit → its subject, an empty range → `- none`; the draft
-  tagged unedited publishes.
-- The token, every case under `tmp_path`, never the tool's own root: `token_file` creates the file owner-only
-  (permission bits asserted where the platform has them) and removes it when its body returns and when it raises; an
-  existing file is refused with `ReleaseStepError` and its bytes are unchanged; the token appears in no output or log.
+  tagged unedited publishes; `main` with `notes`, its `sys.stdout` a `cp1252` text stream with `\r\n` line ends over
+  a byte buffer (the stream Windows Python gives a redirect), leaves in that buffer exactly the draft's UTF-8 bytes, a
+  subject holding `—` included.
+- The token, every file written under `tmp_path`, never under the tool's own root: `token_file` creates the file
+  owner-only (permission bits asserted where the platform has them) and removes it when its body returns and when it
+  raises; an existing file is refused with `ReleaseStepError` and its bytes are unchanged; the token appears in no
+  output or log; `main` with `publish --token-stdin`, `publish_release` and `token_file` monkeypatched and recording
+  (so no file is written): an empty standard input exits 1 and calls neither, a token runs `publish_release` inside
+  `token_file` given `main`'s `root` and that token.
 - The import: the loaded tool's `framework_update_issue.__file__` is the product file.
 
 **`src/payload/test/test_framework_update_issue.py`.**
@@ -558,8 +568,8 @@ src/payload/test/test_framework_update_issue.py`; the forge modules run in CI's 
 - **Failure**: exit 1 with every reason on standard error, one per line, in the release run's log; nothing published.
   `docs/releasing.md` maps each refusal to its remedy (D11 step 7): a misnamed, unannotated or ill-shaped tag is
   deleted and a `.N` tag pushed; a commit off `main` or without a successful trunk run is re-tagged on a releasable
-  commit; a tag refused only because its trunk run was still running, a run that failed on a git or forge error, and
-  a run that never started are dispatched again, the tag kept.
+  commit; a tag refused only because its trunk run was not yet `completed`, a run that failed on a git or forge
+  error, and a run that never started are dispatched again, the tag kept.
 - **A failed create call** names the call; the operator reads `call repos/list-releases` before dispatching again,
   and a second run fails on an existing release rather than publishing twice (AC-2.2).
 - **Rollback**: `call` refuses `repos/delete-release` (`DESTRUCTIVE_OPERATIONS`; no subcommand sends it), so the

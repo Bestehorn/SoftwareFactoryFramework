@@ -169,3 +169,20 @@
 **Evidence:** review/security/iteration-01.md#X4; review/devops/iteration-01.md#O2, #O4; review/test-architect/iteration-01.md#T4; `src/payload/scripts/framework_update_issue.py` `read_trunk` (`STEP_FETCH_TRUNK`), `remote_branch_tip`
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-020 — 2026-12-29T11:44:47Z — spec-author — phase:DESIGN
+
+**Decision:** `notes` writes the draft's `TEXT_ENCODING` bytes to `sys.stdout.buffer`, so a Git Bash redirect stores UTF-8 with `\n` line ends whatever the interpreter's locale.
+**Driver:** Design review iteration 02 P5 (B) and O8 (B): Windows Python before UTF-8 Mode encodes a redirected standard output in the ANSI code page, so a `—` reaches the tag as a cp1252 byte.
+**Alternatives considered:** `python -X utf8` in D11 step 4 — rejected, it relies on the operator and keeps the text layer's `\r\n` in a verbatim tag; reconfiguring `sys.stdout` as `github_wrapper._force_utf8_output` does — rejected, the text layer still translates line ends on Windows.
+**Evidence:** review/best-practice/iteration-02.md#P5; review/devops/iteration-02.md#O8; docs.python.org `sys.stdout` ("Non-character devices such as disk files and pipes use the system locale encoding (i.e. the ANSI codepage)"); `src/payload/scripts/framework_update_issue.py` `_body_file` (`write_bytes` of `body.encode(encoding=TEXT_ENCODING)`)
+**Supersedes:** DL-017 (the draft's encoding: Git Bash alone does not make the draft UTF-8; running the procedure from Git Bash stands)
+**Artifacts touched:** design.md
+
+## DL-021 — 2026-12-29T11:44:47Z — spec-author — phase:DESIGN
+
+**Decision:** Three iteration-02 edits were applied in corrected form: P5's test replaces `sys.stdout` with a `cp1252`, `\r\n` text stream over a byte buffer instead of using `capsysbinary`; T11's empty-input case asserts that neither monkeypatched function is called; X5 and P6 become one clause.
+**Driver:** pytest's `capsysbinary` captures through a UTF-8, `newline=""` text layer, so a text write would pass the proposed test; with `publish_release` monkeypatched, "before any git call" is not observable; X5 and P6 name one defect.
+**Evidence:** `venv/Lib/site-packages/_pytest/capture.py` `CaptureIO` (`encoding="UTF-8", newline=""`), `SysCaptureBinary.snap`; review/test-architect/iteration-02.md#T11; review/security/iteration-02.md#X5; review/best-practice/iteration-02.md#P6
+**Supersedes:** none
+**Artifacts touched:** design.md
