@@ -134,3 +134,12 @@
 **Evidence:** `github_wrapper.py issue search --kind issue '"forge intact"'` and `'"intact forge"'` both return #187 (exit 0), whose title and body hold neither pair; review/best-practice/iteration-02.md#A3
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-016 — 2026-12-29T03:56:48Z — issue-work-orchestrator — phase:TASKS
+
+**Decision:** The forge case T11 has no red capture of its own: its rows run only in CI's forge jobs, which see the batch once, after the implementation; its red is the wave-2 parser rows that refuse the same options today.
+**Driver:** tasks.md T11 and the push-once rule (ci-owns-the-test-suite.md); the forge credentials exist only in CI.
+**Alternatives considered:** an extra push of a test-only commit to capture the forge red — rejected, a push to see a result is the probe the rule forbids.
+**Evidence:** issue #84's tasks ("No red capture") as precedent; tasks.md § Red for the right reason
+**Supersedes:** none
+**Artifacts touched:** tasks.md
