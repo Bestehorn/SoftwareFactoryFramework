@@ -1,0 +1,49 @@
+# Decision Log
+
+## DL-001 — 2026-12-29T08:30:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M, kind FEATURE; the issue's three open questions are settled as design choices, not operator questions.
+**Driver:** the ask keeps AC-3 (rollback verb) and AC-4 (backwards-tag integrity check) beside AC-1/AC-2, so the issue's own "S if only AC-1 and AC-2" does not apply; each open question is reversible and the issue body proposes an answer (option (a); UB-1 keeps the skip).
+**Alternatives considered:** tier S with AC-1/AC-2 only (drops two work items the issue lists); asking the operator (reversible choices are never asked, `continuous-work.md`).
+**Evidence:** issue #171 body "Tier: M — … S if only AC-1 and AC-2 are kept", "Work items", "Open questions"; #168 closed (`get-issue 168` state closed).
+**Artifacts touched:** `prompt.md`, `qa_log.md`
+
+## DL-002 — 2026-12-29T09:45:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The hold is an optional `held_releases` member of the installer lock `config/framework-lock.json`, `LOCK_FORMAT` stays 1; a project without a lock reads no hold.
+**Driver:** prompt open question "where the hold lives"; the ask names the lock; an older engine reads only the members it names (`framework_installer/lock.py` `read_lock`, `_check_format`), so a format bump would make a rolled-back engine refuse the lock.
+**Alternatives considered:** a separate `config/framework-hold.json` (a second record kept in step); a member of `config/toolchain.json` (this repository's promotion manifest, absent in projects); a format bump.
+**Evidence:** `design.md` D1; `framework_installer/lock.py` `_check_format`, `_text`, `_names`, `_files`.
+**Artifacts touched:** `requirements.md`, `design.md`
+
+## DL-003 — 2026-12-29T09:45:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The check reads the working tree's lock with a lenient standard-library reader in `framework_update_check` (`lock_holds`); `file` reads the trunk's lock with `git show <trunk ref>:config/framework-lock.json` after its own fetch; a `rolled-back` record is never kept.
+**Driver:** AC-1.3 (no forge call, no process) and AC-2.1 (a working tree lagging the trunk); `framework_update_check.py` and `framework_update_issue.py` are installed where the engine package is not.
+**Alternatives considered:** `file` reading the working tree's lock (misses AC-2.1's case); keeping the record as `skipped` is kept (outlives a deleted hold).
+**Evidence:** `design.md` D2, D3; precedents `installed_tag`/`_marker_tag` and `trunk_installed_tag`.
+**Artifacts touched:** `design.md`
+
+## DL-004 — 2026-12-29T09:45:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** The rollback verb is the engine's `framework_install.py rollback --merge <commit>` (revert `-m 1` plus the hold in one commit, never pushes); `plan --rollback` names the hold and `apply --rollback` writes it; `verify` checks the backwards tag against `HEAD^1` only without `--offline`; a hold ends by a newer release or a PR deleting it.
+**Driver:** prompt open question 3 and the issue's work items; `plan` writes nothing (#168 AC-4.7); `verify --offline` starts no process (#168 AC-6.2, pinned by `test_verify_offline_no_process_no_socket`).
+**Alternatives considered:** a verb in `framework_update_issue.py` (cannot import the engine); a `release-hold` verb (outside the ask); the history check under `--offline` (breaks UB-6).
+**Evidence:** `design.md` D4–D7 and its flagged deviations.
+**Artifacts touched:** `design.md`
+
+## DL-005 — 2026-12-29T09:36:20Z — spec-author — phase:DESIGN
+
+**Decision:** AC-3.3's outlasting post-commit case is provoked by the `subprocess.run` stand-in running the real `commit` and then raising `subprocess.TimeoutExpired`; `COMMIT_TIMEOUT_SECONDS` is not lowered.
+**Driver:** review iteration 03 test-architect C11, spec-review C1, devops C1 (the case named no seam for the hooked commit's bound).
+**Alternatives considered:** a real hook with `git.COMMIT_TIMEOUT_SECONDS` lowered by `monkeypatch` (devops C1): the commit can time out before it moves `HEAD`, so a restore to `HEAD` would pass the case (test-architect C11).
+**Evidence:** `framework_installer/git.py` `IsolatedGit.run` (`except subprocess.TimeoutExpired` raises `GitCallError`), `IsolatedGit._spawned` (calls `subprocess.run`); review/test-architect/iteration-03.md#C11.
+**Artifacts touched:** `design.md`
+
+## DL-006 — 2026-12-29T10:05:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** At the tier-M cap (iteration 04, A+B = 1) the design is approved as reviewed; the one open B (standards B1, requirements Residuals one line over the ten-line cap) is applied by its own proposed edit and checked by a line count, not by a fifth round.
+**Driver:** `spec-phase-review.md` § Cap, recommended option 1; review/standards-reviewer/iteration-04.md#B1 (a mechanical restatement adding nothing); test-architect iteration 04 TEST-READY, 20 COVERED, 0 GAP.
+**Alternatives considered:** one more full round (nothing but a line count to re-check); recording B1 as a residual (it would itself overflow the Residuals cap).
+**Evidence:** review/review-latest.md (iteration-04 aggregate); review/<lane>/iteration-04.md verdicts.
+**Artifacts touched:** `requirements.md`, `design.md`, `review/review-latest.md`
