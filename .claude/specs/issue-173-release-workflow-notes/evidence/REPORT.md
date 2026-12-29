@@ -1,0 +1,32 @@
+# Evidence report — issue #173: the release workflow, its notes, and the contract line in the update issue
+
+Tier M.
+
+## Captures
+
+| Wave | Tasks | Red | Green |
+|---|---|---|---|
+| 1 — the contract line and the crossed releases' notes in the update issue | T1–T3 | `red/wave-1.txt`: 20 failed, 233 passed, every failure an `AssertionError` | `green/wave-1.txt`: 458 passed |
+| 2 — `scripts/framework_release.py` and its forge module | T4–T6 | `red/wave-2.txt`: 39 failed on assertions, 13 passed | `green/wave-2.txt`: 529 passed |
+| 3 — `.github/workflows/release.yml`, its pins, `docs/releasing.md` | T7–T9 | `red/wave-3.txt`: 5 failed (`the release workflow .github/workflows/release.yml does not exist`), 3 passed | `green/wave-3.txt`: 848 passed |
+
+The rows that hold on today's code passed in every red capture (UB-2, UB-4 in wave 1; UB-5, UB-6 in wave 3). The forge
+modules of T2 and T5 are not run locally against a forge; CI's `forge` and `forge-gitlab` jobs run them.
+
+## T10 verify
+
+- `run_checks.py --group lint --group types --group security`: `CHECK SUMMARY - 5 passed, 0 failed, 0 skipped`.
+- `git diff origin/main --stat` names the files of T1 to T9, this spec directory, `docs/findings-ledger.md`, and one
+  file outside the plan: `test/test_forge_suite_layout.py`. Its `WorkflowReader` named `.github/workflows/ci.yml` in
+  every parse error, also when T7's test reads `release.yml` with it; it now takes the file's name (default
+  `ci.yml`, so its own tests are unchanged) and `test_release_workflow.py` passes `release.yml`. A fix of two lines,
+  made here rather than filed (`issue-filing-discipline.md` branch 2). The four modules that use the reader:
+  33 passed.
+- No `src/payload/scripts/framework_update_check.py`, no `.github/workflows/ci.yml`, no `files` entry of
+  `config/toolchain.json` in the diff (UB-1, UB-5, UB-6).
+- Findings-ledger rows, open: the window between the re-read and the create call; the job token's create call first
+  running at the first real release; the Node 20 majors of `actions/checkout` and `actions/setup-python`.
+- Docs against the implementation: the commands and options `docs/releasing.md` names (`notes --tag --commit`,
+  `publish --tag --token-stdin`, the wrapper's `list-runs --workflow`) are the ones `framework_release.py` `_parser`
+  and `github_api/commands/ci.py` define; the workflow's triggers, permissions and step are pinned by
+  `test_release_workflow.py` (wave 3 green).

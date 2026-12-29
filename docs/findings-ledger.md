@@ -124,3 +124,6 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | Kiro wrapper text | executePwsh gating unchanged (F17); intake text files go to its state dir | issue 187 design.md Residuals; kiro.dev built-in-tools | Kiro out of 187's scope | open |
 | 2026-12-29 | gitlab_wrapper call | an undocumented name from --raw-field-file/--field-file is reported as given with -f/-F | issue 187 T15 report; DESTINATION_OPTIONS | wording only; the refusal holds | open |
 | 2026-12-29 | test/forge/forge_merge_steward.py | a dispatched train run stayed pending 1500 s | CI run 52477451147, forge job | cause unreadable: ephemeral repo deleted at teardown; one occurrence | open |
+| 2026-12-29 | framework_release.py publish | a tag moved or deleted between the re-read and the create call still gets a release | #173 requirements.md Residuals | no conditional create; tag protection closes it | open |
+| 2026-12-29 | release.yml | the create call under the job's GITHUB_TOKEN first runs at the first real release | #173 requirements.md Residuals | the E2E creates with a Workflows-write token | open |
+| 2026-12-29 | release.yml, ci.yml | actions/checkout@v4 and setup-python@v5 are Node 20 majors; Node 24 ones exist | #173 design.md D9, DL-018 | moving edits ci.yml (UB-5); both keep today's pins | open |

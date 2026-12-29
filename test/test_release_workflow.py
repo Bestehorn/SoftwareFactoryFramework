@@ -129,7 +129,7 @@ def release_workflow_text() -> str:
 
 def read_release_workflow(*, layout: ModuleType) -> dict[str, Any]:
     """``release.yml``, read by L's ``WorkflowReader``."""
-    workflow = layout.WorkflowReader(text=release_workflow_text()).read()
+    workflow = layout.WorkflowReader(text=release_workflow_text(), name=RELEASE_WORKFLOW_NAME).read()
     assert isinstance(workflow, dict), f"{RELEASE_WORKFLOW_NAME} is not a mapping: {workflow}"
     return workflow
 
