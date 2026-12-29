@@ -218,3 +218,12 @@
 **Alternatives considered:** treat it as not configured, as `hooklib.framework_root` does — the scripts would then run against the wrong root where the launcher refuses.
 **Evidence:** src/payload/scripts/framework_settings.py `framework_roots`; src/hooks/hooks.py `LAUNCHER`
 **Artifacts touched:** none
+
+## DL-026 — 2026-12-29T17:40:01Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Rebase onto origin/main 77e2fec (issue 173) keeping both intents; in test_framework_update_issue.py the trunk's issue-173 end-of-module tests stand first, then this branch's, each with its own signature lines.
+**Driver:** one conflicted file in commit 4a68ca2: git aligned the shared signature tails of two different test functions.
+**Alternatives considered:** this branch's tests first — rejected, the trunk's rows already stand there.
+**Evidence:** the resolved file removes no trunk line and adds exactly 4a68ca2's lines (diff exit 0); 610 affected tests passed, mypy and ruff clean (code-merge-reviewer report).
+**Supersedes:** none
+**Artifacts touched:** src/payload/test/test_framework_update_issue.py
