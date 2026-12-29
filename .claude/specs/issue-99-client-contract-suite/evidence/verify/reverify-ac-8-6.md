@@ -32,9 +32,11 @@ run, an identity that is no JSON, or a session that cannot start or outlives its
 problem below ERROR, or logs a problem that does not name the failure.
 
 Tree restored: after each of the 12 mutants, `git status --porcelain -- test/` printed nothing (`restored: []` in
-reverify-mutants.txt). The tmp/ applier is deleted. `git -C <worktree> status --porcelain` lists only the four files
-this verification wrote under `evidence/verify/`: this report, reverify-baseline.txt, reverify-mutants.txt and
-reverify-ci.txt. No tracked file is modified. Every line of reverify-ci.txt that quotes a 40-hex SHA in double quotes
-carries the allowlist pragma (10 of 10).
+reverify-mutants.txt). The tmp/ applier is deleted. `git status --porcelain` was empty at a238b6c when I started. While
+this ran, another writer committed 4d81378 on top of a238b6c. That commit holds DL-017, `evidence/ci-verdict.txt`,
+`tasks.md` and this verification's four files, including a first version of this report, which wrongly said no tracked
+file was modified. 4d81378 changes no code: `git diff --name-only a238b6c HEAD -- test/ cdk/ scripts/ src/ .github/`
+prints nothing. The only working-tree change left is this paragraph, corrected after that commit. Every line of
+reverify-ci.txt that quotes a 40-hex SHA in double quotes carries the allowlist pragma (10 of 10).
 
 VERIFIED AC-8.6
