@@ -111,3 +111,7 @@ deleted from git; what changes is what a session loads.
 | 2026-12-28 | installer cache | cache init takes git's default object format; sha256 default would fail a sha1 fetch | #168 best-practice verify-01 BPV-1 | no host observed with it | open |
 | 2026-12-28 | ci.yml | actions @v4/@v5 run on Node 20; jobs use Python 3.10, past EOL | #168 best-practice verify-01 BPV-2 | file-wide, not this change | open |
 | 2026-12-28 | toolchain promotion | promoting #168 must mark the new installer test suites not_installed in config/toolchain.json | #168 standards verify-01 C3 | manifest regenerates at promotion | open |
+| 2026-12-29 | hooks scoped temp | gate_scoped_temp writes settings.local.json beside the project, not via local_settings_file (POSIX worktree split) | issue 181 design Residuals | a design choice | open |
+| 2026-12-29 | hooks local settings | local_settings_file misses the home-root and ownership exceptions Claude Code documents | issue 181 review best-practice P1 | not the ask; no failure seen | open |
+| 2026-12-29 | hooks registration check | registration --check and selftest do not judge disableAllHooks, which turns every registered hook off | #181 design.md Residuals | no observed incident; out of #181's ask | open |
+| 2026-12-29 | hooks CI coverage | verify (tests) runs on Ubuntu only: the Windows python.exe launch and #181 E2E step 4's Windows branch run only on Windows hosts | #181 design.md Residuals | CI changes only by promotion | open |

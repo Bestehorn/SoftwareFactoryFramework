@@ -180,6 +180,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `python3 .claude/hooks/hooks.py registration --local` in `.claude/settings.local.json` (on macOS and Linux in a
   linked worktree, the main checkout's), and `selftest` and `registration --check` judge that record;
   `hooks.py interpreter` prints the hook interpreter this host resolves (`python`, else `python3`) and its path.
+  A no-commit install records the whole registration with `registration --local --no-commit`, and the checks judge
+  it where `.claude/settings.json` holds no framework entry.
 - `python scripts/github_wrapper.py <subcommand>` — every remote operation (needs `credentials/github-pat.txt`).
 - `python -m cdk.deploy deploy` — deploys the CodeBuild runner of every `config/aws_accounts.json` entry (`--env <name>`
   for one; `synth`, `diff`, `verify` beside `deploy`), in the venv from merged main. Guide: `docs/aws-runner.md`.

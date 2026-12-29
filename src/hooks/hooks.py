@@ -10,8 +10,9 @@ Usage:
     python .claude/hooks/hooks.py stop-failure      # StopFailure: record a turn an API error ended (resume request)
     python .claude/hooks/hooks.py selftest          # prove the registered launch form executes and blocks
     python .claude/hooks/hooks.py registration      # print the settings.json hooks block to install
-    python .claude/hooks/hooks.py registration --check  # compare settings.json and the per-host record with it
+    python .claude/hooks/hooks.py registration --check  # judge the file that registers (settings.json or local file)
     python .claude/hooks/hooks.py registration --local  # record this host's per-host entries (settings.local.json)
+    python .claude/hooks/hooks.py registration --local --no-commit  # record every entry (settings.local.json)
     python .claude/hooks/hooks.py interpreter       # print the hook interpreter of this host: `<name> <path>`
 
 HOW IT IS REGISTERED (exec form, `python`, through the LAUNCHER):
@@ -35,7 +36,10 @@ an executable exec form can start, else `python3`. The shared block above, in th
 `python`. A host whose answer is `python3` records the same entries, naming `python3` and ending with
 PER_HOST_MARKER, in the local settings file Claude Code reads for the project (`registration --local`); the
 harness runs the entries of both files. A per-host hook steps aside — it exits 0 with no output — on a host whose
-answer is `python`, where the shared entry starts the same event, so no gate runs twice.
+answer is `python`, where the shared entry starts the same event, so no gate runs twice. A checkout that commits no
+settings.json records every entry in that local file instead (`registration --local --no-commit`), each naming the
+host's answer and ending with NO_COMMIT_MARKER; such a hook never steps aside, and `registration --check` and the
+self-test judge that file wherever settings.json holds no framework entry.
 
 Why one dispatcher per event: the harness spawns one process per registered hook, and a Windows python start
 costs the better part of a second — four PreToolUse gates as four processes cost four starts on EVERY shell
@@ -135,6 +139,14 @@ SHARED_INTERPRETER = "python"
 #: The last argument of a per-host hook: the entry a host whose hook interpreter is not the shared one records in its
 #: local settings file. The dispatcher strips it, and steps aside where the shared entry starts the same event.
 PER_HOST_MARKER = "--per-host"
+#: The last argument of a no-commit hook, and the option's name: `registration --local --no-commit` records every
+#: entry in the local settings file, naming the hook interpreter. The dispatcher strips it; such a hook never steps
+#: aside.
+NO_COMMIT_MARKER = "--no-commit"
+#: The dispatcher's path in an older command form: a `.claude/settings.json` entry naming it is a framework entry.
+DISPATCHER_PATHS = (".claude/hooks/hooks.py", ".claude\\hooks\\hooks.py")
+#: The interpreter a remedy names when no hook interpreter resolves.
+UNKNOWN_INTERPRETER = "<hook interpreter>"
 #: The settings fields the registration writes and reads.
 FIELD_HOOKS = "hooks"
 FIELD_TYPE = "type"
@@ -144,9 +156,18 @@ FIELD_TIMEOUT = "timeout"
 FIELD_MATCHER = "matcher"
 #: The fields of a framework entry that `--check` and the per-host check compare, in report order.
 COMPARED_FIELDS = ("matcher", "timeout", "command", "event", "launch")
-#: What a command line names besides an event (the usage and the unknown-event message).
-SUBCOMMANDS = ("selftest", "registration", "registration --check", "registration --local", "interpreter", "version")
 LOCAL_REGISTRATION = "registration --local"
+NO_COMMIT_REGISTRATION = f"{LOCAL_REGISTRATION} {NO_COMMIT_MARKER}"
+#: What a command line names besides an event (the usage and the unknown-event message).
+SUBCOMMANDS = (
+    "selftest",
+    "registration",
+    "registration --check",
+    "registration --local",
+    "interpreter",
+    "version",
+    NO_COMMIT_REGISTRATION,
+)
 # A timed-out hook renders NO decision and the action proceeds, so a tight timeout is a fail-open. PreToolUse
 # is 60 s because `claim-before-worktree` asks the tracker (its own 25 s limit) after a cold Windows start.
 REGISTRATION_TIMEOUTS = {"session-start": 30, "pre-tool-use": 60, "post-tool-use": 30, "stop": 60, "stop-failure": 30}
@@ -431,17 +452,22 @@ def tool_matcher(event: str, hooks_dir: Path) -> Optional[str]:
 
 
 def registration_block(
-    project_dir_placeholder: str = "${CLAUDE_PROJECT_DIR}", interpreter: Optional[str] = None
+    project_dir_placeholder: str = "${CLAUDE_PROJECT_DIR}", interpreter: Optional[str] = None, no_commit: bool = False
 ) -> str:
     """The exact `hooks` block for settings.json. The launcher reads CLAUDE_PROJECT_DIR from the environment, so
     the block carries no path; the placeholder is accepted only for callers that want to show one. Re-run it
     after adding a gate on another tool: the matcher of a tool event is derived from the gates present.
     With no interpreter, or the shared one, it is the shared block; with another name it is the per-host block
     `registration --local` records: the same events, matchers and timeouts, `command` that name and the args
-    ending with PER_HOST_MARKER."""
+    ending with PER_HOST_MARKER. With `no_commit` it is the full local registration `registration --local
+    --no-commit` records: `command` the interpreter (the shared one when none is given) and the args ending with
+    NO_COMMIT_MARKER, whatever the interpreter."""
     del project_dir_placeholder
     command = interpreter or SHARED_INTERPRETER
-    marker = [] if command == SHARED_INTERPRETER else [PER_HOST_MARKER]
+    if no_commit:
+        marker = [NO_COMMIT_MARKER]
+    else:
+        marker = [] if command == SHARED_INTERPRETER else [PER_HOST_MARKER]
     block: Dict[str, Any] = {FIELD_HOOKS: {}}
     for event in EVENTS:
         if event in ("post-tool-use", "stop-failure") and not (lib is not None and discover_gates(event, HERE)):
@@ -473,27 +499,78 @@ def installed_project_dir() -> Optional[Path]:
     return HERE.parent.parent if HERE.parent.name == ".claude" else None
 
 
-def _is_framework_entry(entry: Any) -> bool:
-    """A settings.json hook entry that launches THIS dispatcher (the launcher, or an older `hooks.py` form)."""
+def _hook_launches(entry: Any) -> List[Tuple[List[Any], str]]:
+    """(args, the command and args joined) of every hook object of a settings hook entry; none for an entry that is
+    not an object or whose `hooks` is not an array."""
     if not isinstance(entry, dict):
-        return False
+        return []
+    launches: List[Tuple[List[Any], str]] = []
     for hook in entry.get(FIELD_HOOKS, []) if isinstance(entry.get(FIELD_HOOKS), list) else []:
         if not isinstance(hook, dict):
             continue
         raw_args = hook.get(FIELD_ARGS)
         args = raw_args if isinstance(raw_args, list) else []
-        text = " ".join([str(hook.get(FIELD_COMMAND, "")), *[str(a) for a in args]])
-        if LAUNCHER in args or "hooks.py" in text:
-            return True
-    return False
+        launches.append((args, " ".join([str(hook.get(FIELD_COMMAND, "")), *[str(a) for a in args]])))
+    return launches
+
+
+def _is_framework_entry(entry: Any) -> bool:
+    """A settings.json hook entry that launches THIS dispatcher (the launcher, or an older `hooks.py` form)."""
+    return any(LAUNCHER in args or "hooks.py" in text for args, text in _hook_launches(entry=entry))
+
+
+def _is_dispatcher_entry(entry: Any) -> bool:
+    """A framework entry in the narrow sense that decides which file registers: the launcher in `args`, or the
+    dispatcher's path `.claude/hooks/hooks.py` (either separator) in the command and args."""
+    return any(
+        LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(entry=entry)
+    )
+
+
+def _is_launcher_hook(hook: Any) -> bool:
+    """A settings hook whose args hold the launcher: the shared, the per-host or the no-commit form."""
+    return isinstance(hook, dict) and isinstance(hook.get(FIELD_ARGS), list) and LAUNCHER in hook[FIELD_ARGS]
 
 
 def _is_per_host_hook(hook: Any) -> bool:
-    """A settings hook `registration --local` writes: its args hold the launcher and end with PER_HOST_MARKER."""
-    if not isinstance(hook, dict):
+    """A settings hook `registration --local` writes: a launcher hook whose args end with PER_HOST_MARKER."""
+    return _is_launcher_hook(hook=hook) and hook[FIELD_ARGS][-1:] == [PER_HOST_MARKER]
+
+
+def _is_no_commit_hook(hook: Any) -> bool:
+    """A settings hook `registration --local --no-commit` writes: a launcher hook whose args end with
+    NO_COMMIT_MARKER."""
+    return _is_launcher_hook(hook=hook) and hook[FIELD_ARGS][-1:] == [NO_COMMIT_MARKER]
+
+
+def _is_marked_hook(hook: Any) -> bool:
+    """A launcher hook either form of `registration --local` writes, and therefore removes."""
+    return _is_per_host_hook(hook=hook) or _is_no_commit_hook(hook=hook)
+
+
+def _shared_settings_file(project_dir: Path) -> Path:
+    return project_dir / ".claude" / "settings.json"
+
+
+def _shared_file_registers(project_dir: Path) -> bool:
+    """`<project>/.claude/settings.json` registers the framework's hooks: an event array of its `hooks` object holds
+    an entry `_is_dispatcher_entry` matches. A file that is not readable JSON, or not an object, counts as
+    registering, so `registration_check` reports it. Needs no library and raises nothing."""
+    path = _shared_settings_file(project_dir=project_dir)
+    if not path.is_file():
         return False
-    args = hook.get(FIELD_ARGS)
-    return isinstance(args, list) and LAUNCHER in args and args[-1:] == [PER_HOST_MARKER]
+    try:
+        data = json.loads(s=path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return True
+    if not isinstance(data, dict):
+        return True
+    raw_hooks = data.get(FIELD_HOOKS)
+    hooks_object = raw_hooks if isinstance(raw_hooks, dict) else {}
+    return any(
+        isinstance(entries, list) and any(_is_dispatcher_entry(entry=entry) for entry in entries)
+        for entries in hooks_object.values()
+    )
 
 
 def _launch_event(args: List[Any]) -> Any:
@@ -599,6 +676,12 @@ def _remedy(interpreter: lib.HookInterpreter) -> str:
     return f"{interpreter.name} .claude/hooks/hooks.py {LOCAL_REGISTRATION}"
 
 
+def _no_commit_remedy(name: str) -> str:
+    """The `registration --local --no-commit` command for the hook interpreter `name` (UNKNOWN_INTERPRETER when
+    none resolves)."""
+    return f"{name} .claude/hooks/hooks.py {NO_COMMIT_REGISTRATION}"
+
+
 def _resolve_hook_interpreter() -> lib.HookInterpreter:
     """The hook interpreter of this host. InterpreterUnavailableError names the library error, or carries the
     resolver's message and its details."""
@@ -631,9 +714,10 @@ def _read_local_settings(path: Path) -> Dict[str, Any]:
     return data
 
 
-def _without_per_host_hooks(entries: List[Any]) -> Tuple[List[Any], int]:
-    """An event array without its per-host hooks: an entry the removal empties is dropped; an entry that is not an
-    object, or whose `hooks` is not an array, stays as it is. -> (the entries, how many hooks were removed)."""
+def _without_marked_hooks(entries: List[Any]) -> Tuple[List[Any], int]:
+    """An event array without its marked hooks (per-host and no-commit): an entry the removal empties is dropped;
+    an entry that is not an object, or whose `hooks` is not an array, stays as it is. -> (the entries, how many hooks
+    were removed)."""
     kept: List[Any] = []
     removed = 0
     for entry in entries:
@@ -641,22 +725,22 @@ def _without_per_host_hooks(entries: List[Any]) -> Tuple[List[Any], int]:
         if not isinstance(raw_hooks, list):
             kept.append(entry)
             continue
-        hooks_kept = [hook for hook in raw_hooks if not _is_per_host_hook(hook=hook)]
+        hooks_kept = [hook for hook in raw_hooks if not _is_marked_hook(hook=hook)]
         removed += len(raw_hooks) - len(hooks_kept)
         if hooks_kept or len(hooks_kept) == len(raw_hooks):
             kept.append({**entry, FIELD_HOOKS: hooks_kept})
     return kept, removed
 
 
-def _remove_per_host_hooks(settings: Dict[str, Any]) -> int:
-    """Remove every per-host hook from `settings` in place, then every entry, event array and `hooks` object the
-    removal empties. -> how many hooks were removed."""
+def _remove_marked_hooks(settings: Dict[str, Any]) -> int:
+    """Remove every marked hook (per-host and no-commit) from `settings` in place, then every entry, event array and
+    `hooks` object the removal empties. -> how many hooks were removed."""
     hooks_object = settings.get(FIELD_HOOKS)
     if not isinstance(hooks_object, dict):
         return 0
     removed = 0
     for key in list(hooks_object):
-        entries, count = _without_per_host_hooks(entries=hooks_object[key])
+        entries, count = _without_marked_hooks(entries=hooks_object[key])
         removed += count
         if count and not entries:
             del hooks_object[key]
@@ -667,49 +751,63 @@ def _remove_per_host_hooks(settings: Dict[str, Any]) -> int:
     return removed
 
 
-def _add_per_host_entries(settings: Dict[str, Any], name: str) -> List[str]:
-    """Append the per-host block's entry to each of its events when `name` is not the shared interpreter.
+def _add_entries(settings: Dict[str, Any], block: Dict[str, List[Any]]) -> List[str]:
+    """Append each event's entries of `block` (a `hooks` object) to `settings`; nothing for an empty block.
     -> the events an entry was appended to."""
-    if name == SHARED_INTERPRETER:
+    if not block:
         return []
-    block = json.loads(s=registration_block(interpreter=name))[FIELD_HOOKS]
     hooks_object = settings.setdefault(FIELD_HOOKS, {})
     for key, entries in block.items():
         hooks_object.setdefault(key, []).extend(entries)
     return list(block)
 
 
+def _recorded_block(name: str, full: bool) -> Dict[str, List[Any]]:
+    """The `hooks` object a form of `registration --local` records for the hook interpreter `name`: the full local
+    registration with `full`, else the per-host block, which is empty for the shared interpreter."""
+    if full:
+        return json.loads(s=registration_block(interpreter=name, no_commit=True))[FIELD_HOOKS]
+    if name == SHARED_INTERPRETER:
+        return {}
+    return json.loads(s=registration_block(interpreter=name))[FIELD_HOOKS]
+
+
 def _canonical(data: Any) -> str:
     return json.dumps(obj=data, sort_keys=True)
 
 
-def local_registration(project_dir: Path, interpreter: lib.HookInterpreter) -> Tuple[int, str]:
-    """`registration --local` for the hook interpreter `interpreter`: remove every per-host hook from the local
-    settings file, then, when the interpreter is not the shared one, append the per-host block's entry to each of
-    its events. Every other key and hook stays as it was; the file is written only when its content changed, and
+def local_registration(project_dir: Path, interpreter: lib.HookInterpreter, full: bool = False) -> Tuple[int, str]:
+    """`registration --local` for the hook interpreter `interpreter`: remove every marked hook (per-host and
+    no-commit) from the local settings file, then append the recorded block's entry to each of its events — with
+    `full` (`--no-commit`) the full local registration, else the per-host block when the interpreter is not the
+    shared one. Every other key and hook stays as it was; the file is written only when its content changed, and
     an absent file is created only when entries are added. -> (0 written or already current | 2 the file is
     unreadable, of the wrong type, or the write failed — the file untouched, message)."""
+    command = NO_COMMIT_REGISTRATION if full else LOCAL_REGISTRATION
     if lib is None:
-        return 2, f"hooks.py {LOCAL_REGISTRATION}: the hook library cannot be loaded ({LIB_ERROR}); nothing written\n"
+        return 2, f"hooks.py {command}: the hook library cannot be loaded ({LIB_ERROR}); nothing written\n"
+    remedy = _no_commit_remedy(name=interpreter.name) if full else _remedy(interpreter=interpreter)
+    form = "the full local registration" if full else "the per-host record"
     path = lib.local_settings_file(project_dir=project_dir)
     try:
         original = _read_local_settings(path=path)
     except LocalSettingsError as exc:
-        return 2, f"{exc} — left untouched; correct or remove it, then run `{_remedy(interpreter=interpreter)}`\n"
+        return 2, f"{exc} — left untouched; correct or remove it, then run `{remedy}`\n"
     updated = copy.deepcopy(x=original)
-    removed = _remove_per_host_hooks(settings=updated)
-    added = _add_per_host_entries(settings=updated, name=interpreter.name)
+    removed = _remove_marked_hooks(settings=updated)
+    added = _add_entries(settings=updated, block=_recorded_block(name=interpreter.name, full=full))
     if _canonical(data=updated) == _canonical(data=original):
-        return 0, f"{path}: already current for the hook interpreter `{interpreter.name}`; nothing changed\n"
+        return 0, f"{path}: {form} is already current for the hook interpreter `{interpreter.name}`; nothing changed\n"
     if not lib.write_json_atomic(path=path, data=updated, sort_keys=False):
         return 2, f"{path}: the write failed; the file is as it was\n"
-    changes = [f"removed {removed} per-host hook(s)"] if removed else []
-    changes += [f"added a per-host entry to {', '.join(added)}"] if added else []
-    return 0, f"{path}: recorded for the hook interpreter `{interpreter.name}`: {'; '.join(changes)}\n"
+    changes = [f"removed {removed} per-host or no-commit hook(s)"] if removed else []
+    changes += [f"added an entry to {', '.join(added)}"] if added else []
+    return 0, f"{path}: recorded {form} for the hook interpreter `{interpreter.name}`: {'; '.join(changes)}\n"
 
 
-def _per_host_entries(settings: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
-    """event key -> one entry per per-host hook of the local settings, as `{matcher, hooks: [that hook]}`."""
+def _launcher_views(settings: Dict[str, Any], hook_test: Callable[[Any], bool]) -> Dict[str, List[Dict[str, Any]]]:
+    """event key -> one entry per hook of the local settings that `hook_test` selects, as `{matcher, hooks: [that
+    hook]}`."""
     found: Dict[str, List[Dict[str, Any]]] = {}
     for key, entries in settings.get(FIELD_HOOKS, {}).items():
         for entry in entries:
@@ -717,19 +815,22 @@ def _per_host_entries(settings: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]
             if not isinstance(raw_hooks, list):
                 continue
             view = {FIELD_MATCHER: entry[FIELD_MATCHER]} if FIELD_MATCHER in entry else {}
-            per_host = [hook for hook in raw_hooks if _is_per_host_hook(hook=hook)]
-            found.setdefault(key, []).extend({**view, FIELD_HOOKS: [hook]} for hook in per_host)
+            chosen = [hook for hook in raw_hooks if hook_test(hook)]
+            found.setdefault(key, []).extend({**view, FIELD_HOOKS: [hook]} for hook in chosen)
     return {key: views for key, views in found.items() if views}
 
 
-def _per_host_drift(key: str, have: List[Dict[str, Any]], want: Optional[Dict[str, Any]]) -> List[str]:
-    writes = f"`{LOCAL_REGISTRATION}` writes"
+def _per_host_drift(
+    key: str, have: List[Dict[str, Any]], want: Optional[Dict[str, Any]], writes: str, kind: str
+) -> List[str]:
+    """The lines on one event: `have`, the views of its `kind` hooks, against `want`, the entry the command `writes`
+    names records (None when it records none for the event)."""
     if want is None:
-        return [f"  {key}: {len(have)} per-host hook(s); {writes} none for this event on this host"] if have else []
+        return [f"  {key}: {len(have)} {kind} hook(s); {writes} none for this event on this host"] if have else []
     if not have:
-        return [f"  {key}: no per-host entry"]
+        return [f"  {key}: no {kind} entry"]
     if len(have) > 1:
-        return [f"  {key}: {len(have)} per-host hooks; {writes} exactly one"]
+        return [f"  {key}: {len(have)} {kind} hooks; {writes} exactly one"]
     if have[0] == want:
         return []
     got, expected = _launch_fields(entry=have[0]), _launch_fields(entry=want)
@@ -738,7 +839,7 @@ def _per_host_drift(key: str, have: List[Dict[str, Any]], want: Optional[Dict[st
         for field in COMPARED_FIELDS
         if got[field] != expected[field]
     ]
-    return lines or [f"  {key}: the per-host hook differs from what {writes} (its type or launch arguments)"]
+    return lines or [f"  {key}: the {kind} hook differs from what {writes} (its type or launch arguments)"]
 
 
 def per_host_check(project_dir: Path, interpreter: lib.HookInterpreter) -> Tuple[bool, str]:
@@ -755,11 +856,12 @@ def per_host_check(project_dir: Path, interpreter: lib.HookInterpreter) -> Tuple
         return False, f"{exc} — correct it, then run `{remedy}`\n"
     shared = interpreter.name == SHARED_INTERPRETER
     expected = {} if shared else json.loads(s=registration_block(interpreter=interpreter.name))[FIELD_HOOKS]
-    actual = _per_host_entries(settings=settings)
+    actual = _launcher_views(settings=settings, hook_test=_is_per_host_hook)
+    writes = f"`{LOCAL_REGISTRATION}` writes"
     differences: List[str] = []
     for key in sorted(set(expected) | set(actual)):
         want = expected[key][0] if key in expected else None
-        differences += _per_host_drift(key=key, have=actual.get(key, []), want=want)
+        differences += _per_host_drift(key=key, have=actual.get(key, []), want=want, writes=writes, kind="per-host")
     if differences:
         return False, (
             f"{path}: the per-host hook entries differ from what this host needs (its hook interpreter is "
@@ -782,26 +884,129 @@ def _per_host_half(project_dir: Path) -> Tuple[bool, str]:
     return not holds, report
 
 
-def _check_command() -> int:
-    """`registration --check`: the shared file as `registration_check` judges it, then the per-host record."""
-    project = installed_project_dir() or Path.cwd()
-    code, report = registration_check(project_dir=project)
-    fails, per_host_report = _per_host_half(project_dir=project)
-    if fails and code == 0:
-        code = 1
-    (sys.stdout if code == 0 else sys.stderr).write(report + per_host_report)
-    return code
+def _hook_interpreter_name() -> str:
+    """The name a remedy gives the hook interpreter: the resolver's answer, UNKNOWN_INTERPRETER when it has none."""
+    try:
+        return _resolve_hook_interpreter().name
+    except InterpreterUnavailableError:
+        return UNKNOWN_INTERPRETER
 
 
-def _local_command() -> int:
-    """`registration --local`: resolve the hook interpreter, then record its per-host entries for the project."""
+def _doubled_half(project_dir: Path) -> Tuple[bool, str]:
+    """The both-files half of `registration --check` in a committed install: every event of the local settings file
+    that holds a no-commit hook starts its gates from both files. Nothing without the library or on a local file
+    `_read_local_settings` refuses (`_per_host_half` reports both). -> (it turns an exit 0 into 1, report)."""
+    if lib is None:
+        return False, ""
+    path = lib.local_settings_file(project_dir=project_dir)
+    try:
+        settings = _read_local_settings(path=path)
+    except LocalSettingsError:
+        return False, ""
+    doubled = sorted(_launcher_views(settings=settings, hook_test=_is_no_commit_hook))
+    if not doubled:
+        return False, ""
+    shared = _shared_settings_file(project_dir=project_dir)
+    name = _hook_interpreter_name()
+    return True, (
+        f"{path}: holds the no-commit registration for {', '.join(doubled)}, and {shared} registers the framework's "
+        f"hooks too, so those events start their gates from both files — run `{name} .claude/hooks/hooks.py "
+        f"{LOCAL_REGISTRATION}` to keep the committed install, or remove the framework entries from {shared} to keep "
+        "the local one\n"
+    )
+
+
+def _local_without_the_library() -> str:
+    """The local judgement without the library: `hooklib` locates the local settings file, so none is named."""
+    return f"the local registration: not judged — the hook library cannot be loaded ({LIB_ERROR})\n"
+
+
+def local_registration_check(project_dir: Path, interpreter: lib.HookInterpreter) -> Tuple[int, str]:
+    """The local settings file of a checkout whose `.claude/settings.json` holds no framework entry: its launcher
+    hooks must equal the full local registration `registration --local --no-commit` writes for `interpreter`, one
+    per event. -> (0 equal | 1 they differ: an event without a no-commit hook, a per-host, unmarked or duplicate
+    hook, a stale event, a differing field | 2 no launcher hook at all, or the file is unreadable or of the wrong
+    type, report naming the file and the `--no-commit` command)."""
+    remedy = _no_commit_remedy(name=interpreter.name)
+    if lib is None:
+        return 2, _local_without_the_library()
+    path = lib.local_settings_file(project_dir=project_dir)
+    try:
+        settings = _read_local_settings(path=path)
+    except LocalSettingsError as exc:
+        return 2, f"{exc} — correct it, then run `{remedy}`\n"
+    actual = _launcher_views(settings=settings, hook_test=_is_launcher_hook)
+    if not actual:
+        shared = _shared_settings_file(project_dir=project_dir)
+        return 2, (
+            f"{path}: holds no launcher hook, and {shared} no framework entry, so no framework hook starts — run "
+            f"`{remedy}`, or paste the block `{SHARED_INTERPRETER} .claude/hooks/hooks.py registration` prints into "
+            f"{shared}\n"
+        )
+    expected = json.loads(s=registration_block(interpreter=interpreter.name, no_commit=True))[FIELD_HOOKS]
+    writes = f"`{NO_COMMIT_REGISTRATION}` writes"
+    differences: List[str] = []
+    for key in sorted(set(expected) | set(actual)):
+        have = actual.get(key, [])
+        want = expected[key][0] if key in expected else None
+        differences += _per_host_drift(key=key, have=have, want=want, writes=writes, kind="launcher")
+        pasted = [view for view in have if not _is_marked_hook(hook=view[FIELD_HOOKS][0])]
+        if pasted:
+            differences.append(
+                f"  {key}: {len(pasted)} launcher hook(s) without a marker (a pasted copy), which `{remedy}` keeps — "
+                f"remove each from {path} by hand"
+            )
+    if differences:
+        return 1, (
+            f"{path}: the launcher hooks differ from the full local registration for the hook interpreter "
+            f"`{interpreter.name}` — run `{remedy}`:\n" + "\n".join(differences) + "\n"
+        )
+    return 0, f"{path}: the launcher hooks equal the full local registration `{remedy}` writes\n"
+
+
+def registration_verdict(project_dir: Path) -> Tuple[int, str]:
+    """The whole of `registration --check`. A `.claude/settings.json` that registers (`_shared_file_registers`) is a
+    committed install: `registration_check`, then the per-host and the both-files halves, either raising 0 to 1.
+    Otherwise the local settings file must hold the full local registration (`local_registration_check`); without
+    the library, or with no hook interpreter, exit 2. -> (exit code, report)."""
+    if _shared_file_registers(project_dir=project_dir):
+        code, report = registration_check(project_dir=project_dir)
+        per_host_fails, per_host_report = _per_host_half(project_dir=project_dir)
+        doubled, doubled_report = _doubled_half(project_dir=project_dir)
+        if (per_host_fails or doubled) and code == 0:
+            code = 1
+        return code, report + per_host_report + doubled_report
+    if lib is None:
+        return 2, _local_without_the_library()
     try:
         interpreter = _resolve_hook_interpreter()
     except InterpreterUnavailableError as exc:
-        sys.stderr.write(f"hooks.py {LOCAL_REGISTRATION}: {exc}; nothing written\n")
+        path = lib.local_settings_file(project_dir=project_dir)
+        return 2, (
+            f"{path}: not judged — {exc}; once a hook interpreter resolves, run "
+            f"`{_no_commit_remedy(name=UNKNOWN_INTERPRETER)}`\n"
+        )
+    return local_registration_check(project_dir=project_dir, interpreter=interpreter)
+
+
+def _check_command() -> int:
+    """`registration --check`: print `registration_verdict`'s report, on stdout for exit 0, else on stderr."""
+    project = installed_project_dir() or Path.cwd()
+    code, report = registration_verdict(project_dir=project)
+    (sys.stdout if code == 0 else sys.stderr).write(report)
+    return code
+
+
+def _local_command(full: bool = False) -> int:
+    """`registration --local`: resolve the hook interpreter, then record its per-host entries for the project — with
+    `full` (`--no-commit`), the full local registration."""
+    try:
+        interpreter = _resolve_hook_interpreter()
+    except InterpreterUnavailableError as exc:
+        sys.stderr.write(f"hooks.py {NO_COMMIT_REGISTRATION if full else LOCAL_REGISTRATION}: {exc}; nothing written\n")
         return 2
     project = installed_project_dir() or Path.cwd()
-    code, message = local_registration(project_dir=project, interpreter=interpreter)
+    code, message = local_registration(project_dir=project, interpreter=interpreter, full=full)
     (sys.stdout if code == 0 else sys.stderr).write(message)
     return code
 
@@ -821,7 +1026,7 @@ def _registration_command(options: List[str]) -> int:
     if "--check" in options:
         return _check_command()
     if "--local" in options:
-        return _local_command()
+        return _local_command(full=NO_COMMIT_MARKER in options)
     sys.stdout.write(registration_block())
     return 0
 
@@ -866,6 +1071,11 @@ def main(argv: List[str]) -> int:  # noqa: C901 — one subcommand dispatch, in 
         return _registration_command(options=argv[2:])
     if event == "interpreter":
         return _interpreter_command()
+    # A no-commit hook names its event before the marker. Stripped only here, so `registration --local --no-commit`
+    # reached `_registration_command` whole; such a hook never steps aside (only PER_HOST_MARKER does).
+    if len(argv) > 2 and argv[-1] == NO_COMMIT_MARKER:
+        argv = argv[:-1]
+    event = argv[1]
     if per_host and _steps_aside():
         # The shared entry starts this event on this host. The harness writes the payload whatever the hook does.
         if not sys.stdin.isatty():
@@ -959,7 +1169,9 @@ def selftest() -> int:
     foreground sleep poll but allows it in the background, reads a quoted command and leaves a non-shell tool
     alone; Stop refuses a registered run that records unfinished work; in an installed project, the registered
     hooks start on this host (the per-host record equals what `registration --local` writes where the hook
-    interpreter is not `python`). Exit 1 on any FAIL — including a failure of the
+    interpreter is not `python`; where `.claude/settings.json` holds no framework entry, the local judgement:
+    the local settings file holds the full registration `registration --local --no-commit` writes, on a `python`
+    host too). Exit 1 on any FAIL — including a failure of the
     self-test's own machinery: an exception here becomes a FAIL line, never a traceback, because a traceback
     discards the PASS lines that locate the break (measured: a run-dir write raised before the Stop check)."""
     results: List[Tuple[str, Optional[bool], str]] = []
@@ -1193,12 +1405,17 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
 
 
 def _hooks_start_line(results: List[Tuple[str, bool, str]], interpreter: lib.HookInterpreter) -> None:
-    """ONE line on the installed project: the registered hooks start on this host. PASS on a host whose hook
-    interpreter is the shared one (the shared entries start), else when the per-host record equals what
-    `registration --local` writes; FAIL with the per-host report otherwise. Nothing for a copy that is not
-    installed in a project, as `_registration_line`."""
+    """ONE line on the installed project: the registered hooks start on this host. Where `.claude/settings.json`
+    holds no framework entry, PASS when `local_registration_check` holds, else FAIL with its report, whatever the
+    interpreter. In a committed install, PASS on a host whose hook interpreter is the shared one (the shared entries
+    start), else when the per-host record equals what `registration --local` writes; FAIL with the per-host report
+    otherwise. Nothing for a copy that is not installed in a project, as `_registration_line`."""
     project = installed_project_dir()
     if project is None:
+        return
+    if not _shared_file_registers(project_dir=project):
+        code, report = local_registration_check(project_dir=project, interpreter=interpreter)
+        results.append((LABEL_HOOKS_START, code == 0, report.strip().replace("\n", "\n        ")))
         return
     if interpreter.name == SHARED_INTERPRETER:
         detail = f"the shared entries name `{SHARED_INTERPRETER}`, which resolves to {interpreter.path}"
@@ -1245,14 +1462,18 @@ def _selftest_session_verdict(results: List[Tuple[str, bool, str]], project: Pat
 
 def _registration_line(results: List[Tuple[str, Optional[bool], str]]) -> None:
     """ONE line on the installed project's settings.json: PASS when its hooks block equals `registration`, WARN
-    (never FAIL: the launch checks above are what decide) when it differs or is missing. Nothing for a copy that
-    is not installed in a project — the framework's own tree has no settings.json to compare."""
+    (never FAIL: the launch checks above are what decide) when it differs or is unreadable, or when the local
+    settings file holds the no-commit registration too (`_doubled_half`). Nothing for a copy that is not installed
+    in a project — the framework's own tree has no settings.json to compare — nor where settings.json holds no
+    framework entry: the local judgement of `_hooks_start_line` decides there."""
     project = installed_project_dir()
-    if project is None:
+    if project is None or not _shared_file_registers(project_dir=project):
         return
-    code, report = registration_check(project)
+    code, report = registration_check(project_dir=project)
+    doubled, doubled_report = _doubled_half(project_dir=project)
     label = "settings.json registers exactly what `hooks.py registration` prints"
-    results.append((label, True if code == 0 else None, report.strip().replace("\n", "\n        ")))
+    ok = True if code == 0 and not doubled else None
+    results.append((label, ok, (report + doubled_report).strip().replace("\n", "\n        ")))
 
 
 def _report(results: List[Tuple[str, Optional[bool], str]]) -> int:

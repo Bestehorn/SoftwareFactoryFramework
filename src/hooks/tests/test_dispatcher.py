@@ -7,7 +7,13 @@ The per-host registration (issue #96): the shared block names `python`; a host w
 `python` records its own entries, naming `python3` and ending with the per-host marker, in the local settings file,
 and a per-host entry steps aside on a host that has `python`. The subprocess cases start an entry as the harness
 starts an exec-form entry — its `command` resolved on a restricted PATH that holds exactly the interpreter names the
-case needs, spawned with its `args` and the payload on stdin."""
+case needs, spawned with its `args` and the payload on stdin.
+
+The no-commit registration (issue #181): `registration --local --no-commit` records every entry in the local settings
+file, each naming the hook interpreter and ending with the no-commit marker, and `registration --check` and the
+self-test judge that file wherever `.claude/settings.json` holds no framework entry. A name the issue adds to hooks.py
+is read only after an `assert hasattr(...)` naming it, and a new keyword only after an assertion on the signature, so
+before the implementation lands each new case fails on an assertion, never on an import or attribute error."""
 
 from __future__ import annotations
 
@@ -22,7 +28,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 import pytest
 
@@ -54,6 +60,7 @@ FIELD_TIMEOUT = "timeout"
 FIELD_ENV = "env"
 FIELD_PERMISSIONS = "permissions"
 PRE_TOOL_USE = "PreToolUse"
+POST_TOOL_USE = "PostToolUse"
 
 BYPASS_PAYLOAD = json.dumps({"tool_name": "Bash", "tool_input": {"command": "git commit --no-verify -m x"}})
 REMEDY = "{name} .claude/hooks/hooks.py registration --local"
@@ -76,6 +83,28 @@ ABSENT = "ABSENT"
 SELFTEST_LINE_RE = re.compile(r"^  (PASS|FAIL|WARN)  (.*)$")
 SELFTEST_SUMMARY = "hooks selftest ("
 
+#: The no-commit marker as the design fixes it (issue #181, D1); the record test asserts `hooks.NO_COMMIT_MARKER`
+#: equals it. The helpers the unchanged rows share use this literal, never the attribute.
+NO_COMMIT = "--no-commit"
+NO_COMMIT_REGISTRATION = "registration --local --no-commit"
+NO_COMMIT_ARGV = ("hooks.py", "registration", "--local", NO_COMMIT)
+NO_COMMIT_USAGE = (
+    "python .claude/hooks/hooks.py registration --local --no-commit  # record every entry (settings.local.json)"
+)
+#: The command every local report names (AC-4.1); with no interpreter known it names the placeholder (design D3).
+NO_COMMIT_REMEDY = "{name} .claude/hooks/hooks.py registration --local --no-commit"
+UNKNOWN_INTERPRETER = "<hook interpreter>"
+#: `_doubled_half`'s own remedy (AC-3.2): the words of the both-files report before the path of settings.json.
+DOUBLED_REMEDY = "remove the framework entries from"
+#: The line on a launcher hook pasted beside the full form names removing it from the local file by hand (AC-3.1).
+BY_HAND = "by hand"
+OLDER_FORM = "an older command form"
+SHARED_SETTINGS = "settings.json"
+LABEL_REGISTRATION = "settings.json registers exactly what `hooks.py registration` prints"
+#: The scratch repository's git, as `test_hook_interpreter` runs it: a fixed identity, no signing.
+GIT_OPTIONS = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
+GIT_STATUS = ("status", "--porcelain", "--untracked-files=no")
+
 TEMP_ENV_BLOCK = {name: "/scratch/tmp/os-temp" for name in TEMP_VARIABLES}
 PROJECT_HOOK = {
     FIELD_TYPE: "command",
@@ -89,6 +118,42 @@ REJECTED_LOCAL_SETTINGS = {
     "a hooks array": '{\n  "hooks": []\n}\n',
     "an event object": '{\n  "hooks": {\n    "PreToolUse": {}\n  }\n}\n',
     "unreadable JSON": '{"hooks": {\n',
+}
+#: What a file the tests place holds: None leaves it absent, a str is written as it is, anything else as JSON.
+FileContent = Union[None, str, Dict[str, Any]]
+#: A `.claude/settings.json` that holds no framework entry (design D3): absent, a project's own hook, and a hook
+#: whose script name ends with `hooks.py` but is not the dispatcher.
+SHARED_FILES_WITHOUT_FRAMEWORK: Dict[str, FileContent] = {
+    "absent": None,
+    "project-guard": {
+        FIELD_HOOKS: {
+            PRE_TOOL_USE: [
+                {FIELD_MATCHER: "Write|Edit", FIELD_HOOKS: [{**PROJECT_HOOK, FIELD_ARGS: ["scripts/project_guard.py"]}]}
+            ]
+        }
+    },
+    "format-hooks": {
+        FIELD_HOOKS: {
+            POST_TOOL_USE: [
+                {
+                    FIELD_MATCHER: "Edit",
+                    FIELD_HOOKS: [{FIELD_TYPE: "command", FIELD_COMMAND: "python .claude/hooks/format_hooks.py"}],
+                }
+            ]
+        }
+    },
+}
+#: A `.claude/settings.json` that does not parse as an object: judged as today (UB-1).
+BROKEN_SHARED_FILES = {"unreadable": "{not json", "a-list": "[]"}
+#: An older dispatcher-path PreToolUse hook, in both spellings of UB-1: the path in `command`, and in `args` with `\`.
+OLDER_DISPATCHER_HOOKS = {
+    "command": {FIELD_TYPE: "command", FIELD_COMMAND: "python .claude/hooks/hooks.py pre-tool-use", FIELD_TIMEOUT: 60},
+    "args": {
+        FIELD_TYPE: "command",
+        FIELD_COMMAND: SHARED_NAME,
+        FIELD_ARGS: [".claude\\hooks\\hooks.py", "pre-tool-use"],
+        FIELD_TIMEOUT: 60,
+    },
 }
 
 
@@ -351,6 +416,15 @@ def _as_per_host(entry: Dict[str, Any], interpreter: str) -> Dict[str, Any]:
     for hook in expected[FIELD_HOOKS]:
         hook[FIELD_COMMAND] = interpreter
         hook[FIELD_ARGS] = [*hook[FIELD_ARGS], MARKER]
+    return expected
+
+
+def _as_no_commit(entry: Dict[str, Any], interpreter: str) -> Dict[str, Any]:
+    """A shared entry as the no-commit block must print it: `command` the interpreter, `--no-commit` appended."""
+    expected = copy.deepcopy(entry)
+    for hook in expected[FIELD_HOOKS]:
+        hook[FIELD_COMMAND] = interpreter
+        hook[FIELD_ARGS] = [*hook[FIELD_ARGS], NO_COMMIT]
     return expected
 
 
@@ -708,9 +782,10 @@ def test_the_per_host_block_differs_only_by_command_and_marker() -> None:
 
 def _local_settings_before(shared: Dict[str, Any]) -> Dict[str, Any]:
     """A local settings file a project already has: the `env` block `scoped-temp-init` writes, permissions, a
-    project entry whose args name a `*hooks.py` script, a project hook whose args end with the marker but hold no
-    launcher, an entry that is not an object, an entry whose `hooks` is not an array, and a pasted copy of the
-    shared entry. None of them is a per-host hook, so `registration --local` keeps every one (AC-1.5)."""
+    project entry whose args name a `*hooks.py` script, a project hook whose args end with the per-host marker and
+    one whose args end with `--no-commit`, neither holding the launcher, an entry that is not an object, an entry
+    whose `hooks` is not an array, and a pasted copy of the shared entry. None of them is a per-host or a no-commit
+    hook, so either form of `registration --local` keeps every one (AC-1.5, issue #181 UB-2)."""
     return {
         FIELD_ENV: dict(TEMP_ENV_BLOCK),
         FIELD_PERMISSIONS: {"allow": ["Bash(git status)"]},
@@ -718,6 +793,10 @@ def _local_settings_before(shared: Dict[str, Any]) -> Dict[str, Any]:
             PRE_TOOL_USE: [
                 {FIELD_MATCHER: "Write|Edit", FIELD_HOOKS: [dict(PROJECT_HOOK)]},
                 {FIELD_MATCHER: "Bash", FIELD_HOOKS: [{**PROJECT_HOOK, FIELD_ARGS: ["scripts/own_gate.py", MARKER]}]},
+                {
+                    FIELD_MATCHER: "Bash",
+                    FIELD_HOOKS: [{**PROJECT_HOOK, FIELD_ARGS: ["scripts/own_check.py", "--no-commit"]}],
+                },
                 "an entry that is not an object",
                 {FIELD_MATCHER: "Read", FIELD_HOOKS: "not an array"},
                 copy.deepcopy(shared[PRE_TOOL_USE][0]),
@@ -726,14 +805,22 @@ def _local_settings_before(shared: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+def _record(project: Path, interpreter: Any, full: bool) -> Tuple[int, str]:
+    """`registration --local`, or with `full` its `--no-commit` form. The new keyword is passed only when asked for,
+    so the rows of issue #96 call today's signature."""
+    if full:
+        return hooks.local_registration(project_dir=project, interpreter=interpreter, full=True)
+    return hooks.local_registration(project_dir=project, interpreter=interpreter)
+
+
 def _assert_a_second_run_changes_nothing(
-    project: Path, interpreter: Any, local: Path, monkeypatch: pytest.MonkeyPatch
+    project: Path, interpreter: Any, local: Path, monkeypatch: pytest.MonkeyPatch, full: bool = False
 ) -> None:
     content = local.read_bytes()
     spy = _WriteSpy(real=lib.write_json_atomic)
     with monkeypatch.context() as patch:
         patch.setattr(lib, "write_json_atomic", spy)
-        code, message = hooks.local_registration(project_dir=project, interpreter=interpreter)
+        code, message = _record(project=project, interpreter=interpreter, full=full)
     assert code == 0, message
     assert spy.calls == 0, f"a second run with the answer `{interpreter.name}` wrote the file again"
     assert local.read_bytes() == content, f"a second run with the answer `{interpreter.name}` changed the file"
@@ -772,14 +859,14 @@ def _check_writes_then_removes(project: Path, python3: Any, python: Any, monkeyp
     _assert_a_second_run_changes_nothing(project=project, interpreter=python, local=local, monkeypatch=monkeypatch)
 
 
-def _check_rejections(project: Path, answers: Tuple[Any, ...]) -> None:
+def _check_rejections(project: Path, answers: Tuple[Any, ...], full: bool = False) -> None:
     local = _local_file(project=project)
     local.parent.mkdir(parents=True, exist_ok=True)
     for kind, text in REJECTED_LOCAL_SETTINGS.items():
         content = text.encode("utf-8")
         local.write_bytes(content)
         for answer in answers:
-            code, message = hooks.local_registration(project_dir=project, interpreter=answer)
+            code, message = _record(project=project, interpreter=answer, full=full)
             assert code == 2 and LOCAL_SETTINGS in message, f"{kind} ({answer.name}): exit {code}: {message}"
             assert local.read_bytes() == content, f"{kind} ({answer.name}): the rejected file was changed"
 
@@ -975,6 +1062,698 @@ def test_without_the_library_the_per_host_commands_refuse(
 
 
 # ---------------------------------------------------------------------------------------------------------
+# The no-commit registration (issue #181), in process: the full local form, its judgement, the self-test lines.
+# ---------------------------------------------------------------------------------------------------------
+
+
+def _require_no_commit_names() -> None:
+    assert hasattr(hooks, "NO_COMMIT_MARKER"), "hooks.NO_COMMIT_MARKER is not defined yet"
+    assert hasattr(hooks, "NO_COMMIT_REGISTRATION"), "hooks.NO_COMMIT_REGISTRATION is not defined yet"
+
+
+def _require_no_commit_keyword() -> None:
+    parameters = inspect.signature(hooks.registration_block).parameters
+    assert "no_commit" in parameters, f"registration_block takes no `no_commit` keyword yet: {list(parameters)}"
+
+
+def _require_full_keyword() -> None:
+    parameters = inspect.signature(hooks.local_registration).parameters
+    assert "full" in parameters, f"local_registration takes no `full` keyword yet: {list(parameters)}"
+
+
+def _require_registration_verdict() -> None:
+    assert hasattr(hooks, "registration_verdict"), "hooks.registration_verdict is not defined yet"
+
+
+def _require_local_registration_check() -> None:
+    assert hasattr(hooks, "local_registration_check"), "hooks.local_registration_check is not defined yet"
+
+
+def _answers() -> Tuple[Any, Any]:
+    """The two fixed resolver answers, `python3` and `python`."""
+    return (
+        lib.HookInterpreter(name=PER_HOST_NAME, path=PYTHON3_PATH),
+        lib.HookInterpreter(name=SHARED_NAME, path=PYTHON_PATH),
+    )
+
+
+def _shared_hooks() -> Dict[str, List[Dict[str, Any]]]:
+    return json.loads(hooks.registration_block())[FIELD_HOOKS]
+
+
+def _full_block(name: str) -> Dict[str, List[Dict[str, Any]]]:
+    """The `hooks` object of the full local registration for the hook interpreter `name`, derived from the shared
+    block: one entry per event, `command` that name and `--no-commit` appended to `args`."""
+    return {key: [_as_no_commit(entry=entries[0], interpreter=name)] for key, entries in _shared_hooks().items()}
+
+
+def _appended(settings: Dict[str, Any], block: Dict[str, List[Any]]) -> Dict[str, Any]:
+    """`settings` with each event's entries of `block` appended, everything else as it was."""
+    result = copy.deepcopy(settings)
+    if not block:
+        return result
+    hooks_object = result.setdefault(FIELD_HOOKS, {})
+    for key, entries in block.items():
+        hooks_object.setdefault(key, []).extend(copy.deepcopy(entries))
+    return result
+
+
+def _own_local_settings() -> Dict[str, Any]:
+    """`_local_settings_before` without its pasted copy of the shared entry: the project's own items, no launcher."""
+    shared = _shared_hooks()
+    own = _local_settings_before(shared=shared)
+    pasted = shared[PRE_TOOL_USE][0]
+    own[FIELD_HOOKS][PRE_TOOL_USE] = [entry for entry in own[FIELD_HOOKS][PRE_TOOL_USE] if entry != pasted]
+    return own
+
+
+def _place(path: Path, content: FileContent) -> None:
+    """Leave `path` absent (None), holding `content` as it is (a str), or holding it as indented JSON."""
+    if content is None:
+        path.unlink(missing_ok=True)
+    elif isinstance(content, str):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(data=content, encoding="utf-8")
+    else:
+        _write_json(path=path, data=content)
+
+
+def _older_entry_settings(hook: Dict[str, Any]) -> Dict[str, Any]:
+    return {FIELD_HOOKS: {PRE_TOOL_USE: [{FIELD_MATCHER: "Bash", FIELD_HOOKS: [dict(hook)]}]}}
+
+
+def _check_verdict(project: Path, capsys: pytest.CaptureFixture) -> Tuple[int, str]:
+    """`registration --check` through `main`, which prints exactly what `registration_verdict` returns: the report
+    on stdout for exit 0, on stderr otherwise. -> (exit, everything printed)."""
+    code, out, err = _main(argv=CHECK_ARGV, capsys=capsys)
+    verdict = hooks.registration_verdict(project_dir=project)
+    printed = out if code == 0 else err
+    assert (code, printed) == verdict, f"--check prints its verdict {verdict}; exit {code}: {out}{err}"
+    return code, out + err
+
+
+# --- recording: `registration --local --no-commit` (AC-1.1, UB-2) ----------------------------------------
+
+
+def _check_the_no_commit_names() -> None:
+    assert hooks.NO_COMMIT_MARKER == NO_COMMIT, hooks.NO_COMMIT_MARKER
+    assert hooks.NO_COMMIT_REGISTRATION == NO_COMMIT_REGISTRATION, hooks.NO_COMMIT_REGISTRATION
+    assert NO_COMMIT_REGISTRATION in hooks.SUBCOMMANDS, f"SUBCOMMANDS names the new form: {hooks.SUBCOMMANDS}"
+    usage = [" ".join(line.split()) for line in (hooks.__doc__ or "").splitlines()]
+    assert " ".join(NO_COMMIT_USAGE.split()) in usage, f"the module docstring has the usage line `{NO_COMMIT_USAGE}`"
+
+
+def _check_the_no_commit_block() -> None:
+    """For each answer, the no-commit block is the shared block with `command` the answer and the marker appended to
+    `args`, asserted as the per-host block is."""
+    shared = _shared_hooks()
+    for name in (PER_HOST_NAME, SHARED_NAME):
+        full = json.loads(hooks.registration_block(interpreter=name, no_commit=True))[FIELD_HOOKS]
+        assert list(full) == list(shared), f"{name}: the same events"
+        for event in hooks.EVENTS:
+            key = hooks.EVENT_KEYS[event]
+            if key not in shared:
+                continue
+            _assert_shared_entry(event=event, entries=shared[key])
+            assert full[key] == [_as_no_commit(entry=shared[key][0], interpreter=name)], f"{name}: {key}"
+
+
+def _check_full_from_absent(project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    local = _local_file(project=project)
+    code, message = _record(project=project, interpreter=interpreter, full=True)
+    assert code == 0, message
+    assert interpreter.name in message and LOCAL_SETTINGS in message, message
+    written = json.loads(local.read_text(encoding="utf-8"))
+    assert written == {FIELD_HOOKS: _full_block(name=interpreter.name)}, (
+        f"AC-1.1 ({interpreter.name}): from an absent file, exactly the full local registration: {written}"
+    )
+    _assert_a_second_run_changes_nothing(
+        project=project, interpreter=interpreter, local=local, monkeypatch=monkeypatch, full=True
+    )
+
+
+def _check_full_over_per_host(project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    local = _local_file(project=project)
+    per_host = json.loads(hooks.registration_block(interpreter=PER_HOST_NAME))[FIELD_HOOKS]
+    before = _local_settings_before(shared=_shared_hooks())
+    _write_json(path=local, data=_appended(settings=before, block=per_host))
+    code, message = _record(project=project, interpreter=interpreter, full=True)
+    assert code == 0, message
+    written = json.loads(local.read_text(encoding="utf-8"))
+    expected = _appended(settings=before, block=_full_block(name=interpreter.name))
+    assert written == expected, (
+        f"AC-1.1, UB-2 ({interpreter.name}): the per-host record removed, one no-commit entry appended to each "
+        "event, everything else as it was"
+    )
+    assert list(written) == list(before), "the other keys keep their place"
+    _assert_a_second_run_changes_nothing(
+        project=project, interpreter=interpreter, local=local, monkeypatch=monkeypatch, full=True
+    )
+
+
+def _check_plain_over_full(project: Path, answers: Tuple[Any, ...]) -> None:
+    """UB-2: plain `registration --local` over the full form leaves what the host needs and every other item."""
+    local = _local_file(project=project)
+    before = _local_settings_before(shared=_shared_hooks())
+    for answer in answers:
+        _write_json(path=local, data=_appended(settings=before, block=_full_block(name=answer.name)))
+        code, message = _record(project=project, interpreter=answer, full=False)
+        assert code == 0, message
+        needed = {} if answer.name == SHARED_NAME else json.loads(hooks.registration_block(interpreter=answer.name))
+        expected = _appended(settings=before, block=needed.get(FIELD_HOOKS, {}))
+        assert json.loads(local.read_text(encoding="utf-8")) == expected, (
+            f"UB-2 ({answer.name}): plain `registration --local` removes the no-commit hooks and keeps every item"
+        )
+
+
+def _check_project_hook_beside_marked_hooks(project: Path, python3: Any, python: Any) -> None:
+    """UB-2: a project hook added beside a per-host hook survives `--no-commit`, which removes the per-host hook, and
+    then plain `registration --local`, which removes the no-commit hooks."""
+    local = _local_file(project=project)
+    before = _local_settings_before(shared=_shared_hooks())
+    per_host = json.loads(hooks.registration_block(interpreter=PER_HOST_NAME))[FIELD_HOOKS]
+    added = {**PROJECT_HOOK, FIELD_ARGS: ["scripts/after_the_gate.py"]}
+    start = _appended(settings=before, block=per_host)
+    assert _is_per_host_hook(hook=start[FIELD_HOOKS][PRE_TOOL_USE][-1][FIELD_HOOKS][0]), start
+    start[FIELD_HOOKS][PRE_TOOL_USE][-1][FIELD_HOOKS].append(added)
+    _write_json(path=local, data=start)
+    kept = copy.deepcopy(before)
+    kept[FIELD_HOOKS][PRE_TOOL_USE].append({**per_host[PRE_TOOL_USE][0], FIELD_HOOKS: [added]})
+    code, message = _record(project=project, interpreter=python3, full=True)
+    assert code == 0, message
+    assert json.loads(local.read_text(encoding="utf-8")) == _appended(
+        settings=kept, block=_full_block(name=PER_HOST_NAME)
+    ), "UB-2: `--no-commit` removes the per-host hook and keeps the project hook beside it"
+    code, message = _record(project=project, interpreter=python, full=False)
+    assert code == 0, message
+    assert json.loads(local.read_text(encoding="utf-8")) == kept, (
+        "UB-2: plain `registration --local` removes the no-commit hooks and keeps the project hook"
+    )
+
+
+def _check_refused_full_write(project: Path, answers: Tuple[Any, ...], monkeypatch: pytest.MonkeyPatch) -> None:
+    local = _local_file(project=project)
+    _write_json(path=local, data={FIELD_ENV: dict(TEMP_ENV_BLOCK)})
+    content = local.read_bytes()
+    for answer in answers:
+        with monkeypatch.context() as patch:
+            patch.setattr(lib, "write_json_atomic", _refuse_write)
+            code, message = _record(project=project, interpreter=answer, full=True)
+        assert code == 2 and LOCAL_SETTINGS in message, f"a refused write ({answer.name}): exit {code}: {message}"
+        assert local.read_bytes() == content, f"a refused write ({answer.name}) leaves the file as it was"
+
+
+def _check_pasted_shared_block_passes(
+    project: Path, python: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-2: the shared block pasted into settings.json, `_local_settings_before` as the local file: `--check` for
+    the answer `python` exits 0, as today."""
+    block = json.loads(hooks.registration_block())
+    _settings(project=project, block=block)
+    _write_json(path=_local_file(project=project), data=_local_settings_before(shared=block[FIELD_HOOKS]))
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=python))
+    code, out, err = _main(argv=CHECK_ARGV, capsys=capsys)
+    assert code == 0, f"UB-2: a committed install beside the project's own local settings: exit {code}: {out}{err}"
+
+
+def _check_no_commit_resolver_error(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    error = lib.HookInterpreterNotFoundError(message=NOT_FOUND, details={SHARED_NAME: None, PER_HOST_NAME: None})
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _raising(error=error))
+    code, out, err = _main(argv=NO_COMMIT_ARGV, capsys=capsys)
+    assert code == 2 and NOT_FOUND in out + err, (
+        f"`{NO_COMMIT_REGISTRATION}`, a resolver error: exit {code}: {out}{err}"
+    )
+    assert list(project.iterdir()) == [], "a resolver error writes nothing"
+
+
+def test_the_no_commit_registration_records_the_full_form(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-1.1, UB-2: `registration --local --no-commit` with a fixed answer records one no-commit entry per event,
+    and each form of `registration --local` keeps every item of the local settings file it did not write."""
+    _require_no_commit_names()
+    _require_interpreter_keyword()
+    _require_no_commit_keyword()
+    _require_full_keyword()
+    _check_the_no_commit_names()
+    _check_the_no_commit_block()
+    python3, python = _answers()
+    for answer in (python3, python):
+        _check_full_from_absent(
+            project=_project(path=tmp_path / f"absent-{answer.name}"), interpreter=answer, monkeypatch=monkeypatch
+        )
+        _check_full_over_per_host(
+            project=_project(path=tmp_path / f"before-{answer.name}"), interpreter=answer, monkeypatch=monkeypatch
+        )
+    _check_plain_over_full(project=_project(path=tmp_path / "plain"), answers=(python3, python))
+    _check_project_hook_beside_marked_hooks(project=_project(path=tmp_path / "beside"), python3=python3, python=python)
+    _check_rejections(project=_project(path=tmp_path / "rejected"), answers=(python3, python), full=True)
+    _check_refused_full_write(
+        project=_project(path=tmp_path / "unwritable"), answers=(python3, python), monkeypatch=monkeypatch
+    )
+    _check_pasted_shared_block_passes(
+        project=_project(path=tmp_path / "pasted"), python=python, monkeypatch=monkeypatch, capsys=capsys
+    )
+    _check_no_commit_resolver_error(
+        project=_project(path=tmp_path / "unresolved"), monkeypatch=monkeypatch, capsys=capsys
+    )
+
+
+# --- judging: `registration --check` where settings.json holds no framework entry (AC-2.1, AC-3.1, AC-4.1) --
+
+
+def _local_cases(name: str) -> Dict[str, Tuple[FileContent, int]]:
+    """The local settings file of each Local row of design D3, for the hook interpreter `name` -> (content, exit)."""
+    full = _full_block(name=name)
+    other = PER_HOST_NAME if name == SHARED_NAME else SHARED_NAME
+    own = _own_local_settings()
+    cases: Dict[str, Tuple[FileContent, int]] = {
+        "the full local registration": ({FIELD_HOOKS: full}, 0),
+        "the full local registration beside the project's own items": (_appended(settings=own, block=full), 0),
+        "an event removed": ({FIELD_HOOKS: {key: value for key, value in full.items() if key != PRE_TOOL_USE}}, 1),
+        "a per-host record alone": (json.loads(hooks.registration_block(interpreter=PER_HOST_NAME)), 1),
+        f"the form recorded for `{other}`": ({FIELD_HOOKS: _full_block(name=other)}, 1),
+        "no local settings file": (None, 2),
+        "a local settings file without hooks": ({FIELD_ENV: dict(TEMP_ENV_BLOCK)}, 2),
+        "only the project's own hooks": (own, 2),
+    }
+    cases.update({kind: (text, 2) for kind, text in REJECTED_LOCAL_SETTINGS.items()})
+    return cases
+
+
+def _check_local_rows(project: Path, interpreter: Any, label: str, capsys: pytest.CaptureFixture) -> None:
+    local = _local_file(project=project)
+    remedy = NO_COMMIT_REMEDY.format(name=interpreter.name)
+    for case, (content, expected) in _local_cases(name=interpreter.name).items():
+        _place(path=local, content=content)
+        code, report = _check_verdict(project=project, capsys=capsys)
+        where = f"settings.json {label}, {case} ({interpreter.name})"
+        assert code == expected, f"{where}: exit {code}; design D3 says {expected}:\n{report}"
+        assert str(local) in report, f"{where}: the report names {local}:\n{report}"
+        assert expected == 0 or remedy in report, f"{where}: the report names `{remedy}`:\n{report}"
+
+
+def _check_a_pasted_copy_is_drift(
+    project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-3.1: an unmarked copy of the shared entry beside the full form is a second launcher hook for its event."""
+    local = _local_file(project=project)
+    pasted = {PRE_TOOL_USE: [_shared_hooks()[PRE_TOOL_USE][0]]}
+    _write_json(path=local, data=_appended(settings={FIELD_HOOKS: _full_block(name=interpreter.name)}, block=pasted))
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    remedy = NO_COMMIT_REMEDY.format(name=interpreter.name)
+    where = f"AC-3.1, a pasted copy beside the full form ({interpreter.name})"
+    assert code == 1 and str(local) in report and remedy in report, f"{where}: exit {code}:\n{report}"
+    assert BY_HAND in report, f"{where}: the report names removing that hook from {local} {BY_HAND}:\n{report}"
+
+
+def _check_a_moved_local_file(
+    root: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-4.1: the check reads the file `hooklib.local_settings_file` names, here outside `<project>/.claude/` (the
+    main checkout's file of a linked worktree on macOS and Linux), and its reports name that path."""
+    project = _project(path=root / "project")
+    _write_json(path=_local_file(project=project), data={FIELD_HOOKS: _full_block(name=interpreter.name)})
+    elsewhere = root / "main-checkout" / ".claude" / LOCAL_SETTINGS
+    remedy = NO_COMMIT_REMEDY.format(name=interpreter.name)
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    with monkeypatch.context() as patch:
+        patch.setattr(hooks.lib, "local_settings_file", _answering(answer=elsewhere))
+        code, report = _check_verdict(project=project, capsys=capsys)
+        assert code == 2 and str(elsewhere) in report and remedy in report, (
+            f"AC-4.1 ({interpreter.name}): nothing registers in {elsewhere}, whatever the project's own file holds; "
+            f"exit {code}:\n{report}"
+        )
+        _write_json(path=elsewhere, data={FIELD_HOOKS: _full_block(name=interpreter.name)})
+        code, report = _check_verdict(project=project, capsys=capsys)
+        assert code == 0 and str(elsewhere) in report, (
+            f"AC-2.1 ({interpreter.name}) in {elsewhere}: exit {code}:\n{report}"
+        )
+
+
+def _check_broken_shared_files(
+    root: Path, name: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-1: a settings.json that does not parse as an object is judged as today, never as the local file."""
+    for label, text in BROKEN_SHARED_FILES.items():
+        project = _project(path=root / label)
+        shared_file = project / ".claude" / SHARED_SETTINGS
+        _place(path=shared_file, content=text)
+        monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+        code, report = _check_verdict(project=project, capsys=capsys)
+        where = f"UB-1, settings.json {text!r} ({name})"
+        assert code == 2 and str(shared_file) in report, f"{where}: exit 2 naming {shared_file}; exit {code}:\n{report}"
+        assert NO_COMMIT not in report, f"{where}: the report does not name `{NO_COMMIT}`:\n{report}"
+
+
+def _check_older_dispatcher_entries(
+    root: Path, name: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-1: a settings.json holding only an older dispatcher-path entry is a committed install, judged as today."""
+    for label, hook in OLDER_DISPATCHER_HOOKS.items():
+        project = _project(path=root / label)
+        _place(path=project / ".claude" / SHARED_SETTINGS, content=_older_entry_settings(hook=hook))
+        monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+        code, report = _check_verdict(project=project, capsys=capsys)
+        where = f"UB-1, an older dispatcher path in `{label}` ({name})"
+        assert code == 1 and OLDER_FORM in report, f"{where}: exit 1 naming {OLDER_FORM!r}; exit {code}:\n{report}"
+        assert NO_COMMIT not in report, f"{where}: the report does not name `{NO_COMMIT}`:\n{report}"
+
+
+def _check_local_without_an_interpreter(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    local = _local_file(project=project)
+    error = lib.HookInterpreterNotFoundError(message=NOT_FOUND, details={SHARED_NAME: None, PER_HOST_NAME: None})
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _raising(error=error))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    remedy = NO_COMMIT_REMEDY.format(name=UNKNOWN_INTERPRETER)
+    where = "AC-4.1, Local, no interpreter"
+    assert code == 2, f"{where}: exit {code}:\n{report}"
+    assert NOT_FOUND in report and str(local) in report and remedy in report, (
+        f"{where}: the report names the resolver's error, {local} and `{remedy}`:\n{report}"
+    )
+
+
+def _check_local_without_the_library(
+    project: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    with monkeypatch.context() as patch:
+        patch.setattr(hooks, "lib", None)
+        patch.setattr(hooks, "LIB_ERROR", LIB_ERROR_TEXT)
+        code, report = _check_verdict(project=project, capsys=capsys)
+    assert code == 2 and LIB_ERROR_TEXT in report, f"AC-4.1, Local, no library: exit {code}:\n{report}"
+
+
+def test_the_check_judges_the_full_local_registration(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-2.1, AC-3.1, AC-4.1, UB-1: where `.claude/settings.json` holds no framework entry, `registration --check`
+    judges the local settings file: every Local row of design D3, for both answers."""
+    _require_registration_verdict()
+    for answer in _answers():
+        monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=answer))
+        for label, shared_file in SHARED_FILES_WITHOUT_FRAMEWORK.items():
+            project = _project(path=tmp_path / f"{answer.name}-{label}")
+            _place(path=project / ".claude" / SHARED_SETTINGS, content=shared_file)
+            monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+            _check_local_rows(project=project, interpreter=answer, label=label, capsys=capsys)
+        _check_a_pasted_copy_is_drift(
+            project=_project(path=tmp_path / f"{answer.name}-pasted"),
+            interpreter=answer,
+            monkeypatch=monkeypatch,
+            capsys=capsys,
+        )
+        _check_a_moved_local_file(
+            root=tmp_path / f"{answer.name}-moved", interpreter=answer, monkeypatch=monkeypatch, capsys=capsys
+        )
+        _check_broken_shared_files(
+            root=tmp_path / f"{answer.name}-broken", name=answer.name, monkeypatch=monkeypatch, capsys=capsys
+        )
+        _check_older_dispatcher_entries(
+            root=tmp_path / f"{answer.name}-older", name=answer.name, monkeypatch=monkeypatch, capsys=capsys
+        )
+    _check_local_without_an_interpreter(
+        project=_project(path=tmp_path / "unresolved"), monkeypatch=monkeypatch, capsys=capsys
+    )
+    _check_local_without_the_library(
+        project=_project(path=tmp_path / "no-library"), monkeypatch=monkeypatch, capsys=capsys
+    )
+
+
+# --- both files register (AC-3.2) ------------------------------------------------------------------------
+
+
+def _check_both_files(
+    project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    shared_file = project / ".claude" / SHARED_SETTINGS
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    local = _local_file(project=project)
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=interpreter))
+    code, message = _record(project=project, interpreter=interpreter, full=True)
+    assert code == 0, message
+    code, report = _check_verdict(project=project, capsys=capsys)
+    where = f"AC-3.2 ({interpreter.name})"
+    assert code == 1, f"{where}: a registration in both files exits 1; exit {code}:\n{report}"
+    assert str(shared_file) in report and str(local) in report, f"{where}: the report names both files:\n{report}"
+    assert DOUBLED_REMEDY in report, f"{where}: the report names the remedy `{DOUBLED_REMEDY} ...`:\n{report}"
+    code, message = _record(project=project, interpreter=interpreter, full=False)
+    assert code == 0, message
+    code, report = _check_verdict(project=project, capsys=capsys)
+    assert code == 0, f"{where}: after plain `registration --local` one file registers; exit {code}:\n{report}"
+
+
+def _check_an_unmarked_copy_is_not_doubled(
+    project: Path, python: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    block = json.loads(hooks.registration_block())
+    _settings(project=project, block=block)
+    _write_json(path=_local_file(project=project), data={FIELD_HOOKS: copy.deepcopy(block[FIELD_HOOKS])})
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=python))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    assert code == 0, (
+        f"AC-3.2 (python): an unmarked copy of the shared block is judged as today; exit {code}:\n{report}"
+    )
+
+
+def test_the_check_reports_a_registration_in_both_files(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-3.2, DL-003: the printed block pasted into `.claude/settings.json` beside the file `--no-commit` wrote is a
+    registration in both files, for both answers; plain `registration --local` resolves it."""
+    _require_registration_verdict()
+    _require_full_keyword()
+    python3, python = _answers()
+    for answer in (python3, python):
+        _check_both_files(
+            project=_project(path=tmp_path / answer.name), interpreter=answer, monkeypatch=monkeypatch, capsys=capsys
+        )
+    _check_an_unmarked_copy_is_not_doubled(
+        project=_project(path=tmp_path / "pasted"), python=python, monkeypatch=monkeypatch, capsys=capsys
+    )
+
+
+def _check_both_files_without_an_interpreter(
+    project: Path, python: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-3.2: both files register while no hook interpreter resolves; the remedy names `<hook interpreter>`."""
+    shared_file = project / ".claude" / SHARED_SETTINGS
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    local = _local_file(project=project)
+    _write_json(path=local, data={FIELD_HOOKS: _full_block(name=python.name)})
+    error = lib.HookInterpreterNotFoundError(message=NOT_FOUND, details={SHARED_NAME: None, PER_HOST_NAME: None})
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _raising(error=error))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    where = "AC-3.2, both files, no interpreter"
+    remedy = f"`{UNKNOWN_INTERPRETER} .claude/hooks/hooks.py registration --local`"
+    assert code == 1, f"{where}: exit 1; exit {code}:\n{report}"
+    assert str(shared_file) in report and str(local) in report and DOUBLED_REMEDY in report, (
+        f"{where}: the report names both files and `{DOUBLED_REMEDY} ...`:\n{report}"
+    )
+    assert remedy in report and NOT_FOUND in report, f"{where}: the report names {remedy} and the error:\n{report}"
+
+
+def _check_a_committed_install_with_an_unreadable_local_file(
+    project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-1: a committed install whose local settings file is not readable JSON is judged as today: the per-host
+    half names the file, the both-files half adds nothing, and the self-test lines are today's."""
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    local = _local_file(project=project)
+    _place(path=local, content="{not json")
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=interpreter))
+    code, report = _check_verdict(project=project, capsys=capsys)
+    where = f"UB-1, a committed install, unreadable {local.name} ({interpreter.name})"
+    assert code == 1 and str(local) in report, f"{where}: exit 1 naming {local}; exit {code}:\n{report}"
+    assert DOUBLED_REMEDY not in report, f"{where}: no both-files line:\n{report}"
+    _assert_today_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch, where=where)
+
+
+def _check_a_non_object_shared_entry(
+    project: Path, python: Any, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """UB-1: a settings.json event array holding a non-object entry beside the framework's entries is a committed
+    install, judged as today: the non-object entry is the project's own, never reported."""
+    block = json.loads(hooks.registration_block())
+    for entries in block[FIELD_HOOKS].values():
+        entries.insert(0, "a project's own non-object entry")
+    _settings(project=project, block=block)
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=python))
+    assert hooks._shared_file_registers(project_dir=project), "UB-1: the framework's entries still register"
+    code, report = _check_verdict(project=project, capsys=capsys)
+    assert code == 0, f"UB-1, a non-object entry in settings.json (python): exit 0; exit {code}:\n{report}"
+
+
+def test_the_check_survives_what_it_cannot_resolve_or_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture
+) -> None:
+    """AC-3.2, UB-1: a registration in both files with no hook interpreter, a committed install whose local file is
+    unreadable (both answers), and a settings.json holding a non-object hook entry each give a verdict, never a
+    traceback."""
+    _require_registration_verdict()
+    python3, python = _answers()
+    _check_both_files_without_an_interpreter(
+        project=_project(path=tmp_path / "unresolved"), python=python, monkeypatch=monkeypatch, capsys=capsys
+    )
+    for answer in (python3, python):
+        _check_a_committed_install_with_an_unreadable_local_file(
+            project=_project(path=tmp_path / f"unreadable-{answer.name}"),
+            interpreter=answer,
+            monkeypatch=monkeypatch,
+            capsys=capsys,
+        )
+    _check_a_non_object_shared_entry(
+        project=_project(path=tmp_path / "non-object"), python=python, monkeypatch=monkeypatch, capsys=capsys
+    )
+
+
+# --- the self-test lines (AC-2.2, AC-3.2, AC-4.2, UB-1) ---------------------------------------------------
+
+
+def _project_lines(
+    project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch
+) -> Tuple[List[Tuple[str, Optional[bool], str]], List[Tuple[str, bool, str]]]:
+    """What `_registration_line` and `_hooks_start_line` add for the installed project `project`."""
+    monkeypatch.setenv(PROJECT_DIR_ENV, str(project))
+    registration: List[Tuple[str, Optional[bool], str]] = []
+    hooks._registration_line(results=registration)
+    start: List[Tuple[str, bool, str]] = []
+    hooks._hooks_start_line(results=start, interpreter=interpreter)
+    return registration, start
+
+
+def _line_marks(lines: Sequence[Tuple[str, Optional[bool], str]]) -> List[Tuple[str, Optional[bool]]]:
+    return [(label, ok) for label, ok, _detail in lines]
+
+
+def _today_marks(project: Path, interpreter: Any) -> Tuple[Optional[bool], bool]:
+    """The marks today's self-test gives a committed install: `registration_check` decides the registration line
+    (PASS or WARN); the start line PASSes on a `python` host, else as `per_host_check` decides."""
+    code, _report = hooks.registration_check(project_dir=project)
+    registration = True if code == 0 else None
+    if interpreter.name == SHARED_NAME:
+        return registration, True
+    holds, _detail = hooks.per_host_check(project_dir=project, interpreter=interpreter)
+    return registration, holds
+
+
+def _assert_today_lines(
+    project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch, where: str
+) -> Tuple[List[Tuple[str, Optional[bool], str]], List[Tuple[str, bool, str]]]:
+    """Both lines are what today's self-test adds for the committed install `project`. -> (both lines)."""
+    registration, start = _project_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch)
+    want_registration, want_start = _today_marks(project=project, interpreter=interpreter)
+    where = f"UB-1, {where} ({interpreter.name})"
+    assert _line_marks(lines=registration) == [(LABEL_REGISTRATION, want_registration)], f"{where}: {registration}"
+    assert _line_marks(lines=start) == [(LABEL_STARTS, want_start)], f"{where}: {start}"
+    return registration, start
+
+
+def _check_committed_lines(project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-1: a committed install, before and after the record its host needs: both lines as today, PASS and PASS
+    once it is current."""
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    _assert_today_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch, where="nothing recorded")
+    code, message = hooks.local_registration(project_dir=project, interpreter=interpreter)
+    assert code == 0, message
+    registration, start = _assert_today_lines(
+        project=project, interpreter=interpreter, monkeypatch=monkeypatch, where="the record this host needs"
+    )
+    assert _line_marks(lines=registration) + _line_marks(lines=start) == [
+        (LABEL_REGISTRATION, True),
+        (LABEL_STARTS, True),
+    ], f"UB-1, a current committed install ({interpreter.name}): {registration} {start}"
+
+
+def _check_both_files_line(project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    shared_file = project / ".claude" / SHARED_SETTINGS
+    _settings(project=project, block=json.loads(hooks.registration_block()))
+    local = _local_file(project=project)
+    _write_json(path=local, data={FIELD_HOOKS: _full_block(name=interpreter.name)})
+    registration, start = _project_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch)
+    where = f"AC-3.2, both files register ({interpreter.name})"
+    assert _line_marks(lines=registration) == [(LABEL_REGISTRATION, None)], f"{where}: the line WARNs: {registration}"
+    detail = registration[0][2]
+    assert str(shared_file) in detail and str(local) in detail, f"{where}: it names both files: {detail}"
+    assert DOUBLED_REMEDY in detail, f"{where}: it carries the remedy `{DOUBLED_REMEDY} ...`: {detail}"
+    _registration, want_start = _today_marks(project=project, interpreter=interpreter)
+    assert _line_marks(lines=start) == [(LABEL_STARTS, want_start)], f"UB-1, {where}: {start}"
+
+
+def _check_full_local_lines(project: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    _write_json(path=_local_file(project=project), data={FIELD_HOOKS: _full_block(name=interpreter.name)})
+    registration, start = _project_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch)
+    where = f"AC-2.2, a current full local registration ({interpreter.name})"
+    assert registration == [], f"{where}: no registration line: {registration}"
+    assert _line_marks(lines=start) == [(LABEL_STARTS, True)], f"{where}: {start}"
+
+
+def _check_unregistered_lines(root: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    remedy = NO_COMMIT_REMEDY.format(name=interpreter.name)
+    for label in ("absent", "format-hooks"):
+        project = _project(path=root / label)
+        _place(path=project / ".claude" / SHARED_SETTINGS, content=SHARED_FILES_WITHOUT_FRAMEWORK[label])
+        local = _local_file(project=project)
+        registration, start = _project_lines(project=project, interpreter=interpreter, monkeypatch=monkeypatch)
+        where = f"AC-4.2, nothing registers, settings.json {label} ({interpreter.name})"
+        assert registration == [], f"{where}: no registration line: {registration}"
+        assert _line_marks(lines=start) == [(LABEL_STARTS, False)], f"{where}: the start line FAILs: {start}"
+        detail = start[0][2]
+        assert str(local) in detail and remedy in detail, f"{where}: it names {local} and `{remedy}`: {detail}"
+        _code, report = hooks.local_registration_check(project_dir=project, interpreter=interpreter)
+        assert detail.split() == report.split(), f"{where}: it carries the local report:\n{detail}\n{report}"
+
+
+def _check_committed_judgement_lines(root: Path, interpreter: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    """UB-1: a settings.json that does not parse as an object, or holds an older dispatcher-path entry, keeps
+    today's lines; the registration line WARNs naming the file, or the older command form and not `--no-commit`."""
+    for label, text in BROKEN_SHARED_FILES.items():
+        project = _project(path=root / label)
+        shared_file = project / ".claude" / SHARED_SETTINGS
+        _place(path=shared_file, content=text)
+        registration, _start = _assert_today_lines(
+            project=project, interpreter=interpreter, monkeypatch=monkeypatch, where=f"settings.json {text!r}"
+        )
+        assert str(shared_file) in registration[0][2], f"UB-1, {text!r}: the WARN names {shared_file}: {registration}"
+    for label, hook in OLDER_DISPATCHER_HOOKS.items():
+        project = _project(path=root / f"older-{label}")
+        _place(path=project / ".claude" / SHARED_SETTINGS, content=_older_entry_settings(hook=hook))
+        registration, _start = _assert_today_lines(
+            project=project, interpreter=interpreter, monkeypatch=monkeypatch, where=f"an older path in `{label}`"
+        )
+        detail = registration[0][2]
+        assert OLDER_FORM in detail and NO_COMMIT not in detail, f"UB-1, an older path in `{label}`: {detail}"
+
+
+def test_the_selftest_lines_follow_the_file_that_registers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.2, AC-3.2, AC-4.2, UB-1: `_registration_line` and `_hooks_start_line`, the hook interpreter fixed, follow
+    the file that registers: a committed install as today, both files with a WARN, a current full local
+    registration with no registration line and a PASS, and an unregistered checkout with a FAIL."""
+    _require_local_registration_check()
+    for answer in _answers():
+        monkeypatch.setattr(hooks.lib, RESOLVER, _answering(answer=answer))
+        root = tmp_path / answer.name
+        _check_committed_lines(project=_project(path=root / "committed"), interpreter=answer, monkeypatch=monkeypatch)
+        _check_both_files_line(project=_project(path=root / "both"), interpreter=answer, monkeypatch=monkeypatch)
+        _check_full_local_lines(project=_project(path=root / "full"), interpreter=answer, monkeypatch=monkeypatch)
+        _check_unregistered_lines(root=root / "unregistered", interpreter=answer, monkeypatch=monkeypatch)
+        _check_committed_judgement_lines(root=root / "judged", interpreter=answer, monkeypatch=monkeypatch)
+
+
+# ---------------------------------------------------------------------------------------------------------
 # The per-host registration, started as the harness starts it (subprocess).
 # ---------------------------------------------------------------------------------------------------------
 
@@ -1023,12 +1802,22 @@ def test_a_per_host_entry_steps_aside_on_a_both_path(tmp_path: Path, restricted_
     assert _file_list(project=project) == before, "a per-host entry that steps aside writes no file"
 
 
+def _paste_the_printed_block(path: RestrictedPath, command: str, project: Path) -> None:
+    """A committed install, as issue #96 specified it: `.claude/settings.json` holds the block the installed copy's
+    `registration` prints."""
+    printed = _run_hooks_py(path=path, command=command, project=project, args=("registration",))
+    assert printed.returncode == 0, f"`registration`: exit {printed.returncode}\n{printed.stdout}{printed.stderr}"
+    _settings(project=project, block=json.loads(printed.stdout))
+
+
 def test_the_selftest_judges_the_per_host_record(tmp_path: Path, restricted_paths: RestrictedPaths) -> None:
     """AC-1.3, AC-2.4: `hooks.py selftest` run by the scratch interpreter names it, exercises the entry that runs on
-    this host, and judges the per-host record."""
+    this host, and judges the per-host record of a committed install (issue #181: its `.claude/settings.json` holds
+    the printed block)."""
     python3_only = restricted_paths.get(names=PYTHON3_ONLY)
     project = tmp_path / "python3-host"
     _install(target=project)
+    _paste_the_printed_block(path=python3_only, command=PER_HOST_NAME, project=project)
     lines, report = _selftest(path=python3_only, command=PER_HOST_NAME, project=project)
     _assert_interpreter_lines(lines=lines, name=PER_HOST_NAME, report=report)
     assert _mark(lines=lines, label=LABEL_BLOCKS) == "PASS", report
@@ -1042,8 +1831,179 @@ def test_the_selftest_judges_the_per_host_record(tmp_path: Path, restricted_path
 
     shared_host = tmp_path / "python-host"
     _install(target=shared_host)
+    _paste_the_printed_block(path=restricted_paths.get(names=PYTHON_ONLY), command=SHARED_NAME, project=shared_host)
     lines, report = _selftest(path=restricted_paths.get(names=PYTHON_ONLY), command=SHARED_NAME, project=shared_host)
     _assert_interpreter_lines(lines=lines, name=SHARED_NAME, report=report)
     assert _mark(lines=lines, label=LABEL_BLOCKS) == "PASS", report
     assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", report
     _assert_no_failure(lines=lines, report=report)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# The no-commit install end to end (issue #181, design § End-to-end check): a scratch git repository and its linked
+# worktree that no `.claude/settings.json` registers, every entry started as the harness starts an exec-form entry.
+# ---------------------------------------------------------------------------------------------------------
+
+
+def _git(cwd: Path, no_hooks: Path, args: Tuple[str, ...]) -> str:
+    """git in a scratch repository as `test_hook_interpreter._git` runs it: a fixed identity, and `core.hooksPath` an
+    EMPTY directory so a machine-wide git hook cannot run against it. -> its stdout."""
+    done = subprocess.run(
+        ["git", *GIT_OPTIONS, "-c", f"core.hooksPath={no_hooks.as_posix()}", *args],
+        cwd=str(cwd),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert done.returncode == 0, f"git {' '.join(args)}: exit {done.returncode}\n{done.stdout}{done.stderr}"
+    return done.stdout
+
+
+def _no_commit_checkout(root: Path, no_hooks: Path) -> Tuple[Path, Path]:
+    """Step 1: the repository `main`, whose commit holds a README and the installed hooks and no settings.json, and
+    its linked worktree `linked`. -> (main, linked)."""
+    main = _project(path=root / "main")
+    _git(cwd=main, no_hooks=no_hooks, args=("init", "-q"))
+    _install(target=main)
+    (main / "README.md").write_text(data="scratch\n", encoding="utf-8")
+    # --force: a global excludes file must not decide what the scratch commit holds.
+    _git(cwd=main, no_hooks=no_hooks, args=("add", "--force", "README.md", ".claude/hooks"))
+    _git(cwd=main, no_hooks=no_hooks, args=("commit", "-q", "-m", "scratch"))
+    linked = root / "linked"
+    _git(cwd=main, no_hooks=no_hooks, args=("worktree", "add", "--detach", str(linked)))
+    for checkout in (main, linked):
+        assert (checkout / ".claude" / "hooks" / "hooks.py").is_file(), f"{checkout}: the committed hooks"
+        assert not (checkout / ".claude" / SHARED_SETTINGS).exists(), f"{checkout}: no settings.json is created"
+    return main, linked
+
+
+def _check_nothing_recorded(main: Path, linked: Path, path: RestrictedPath) -> None:
+    """Step 2, AC-4.1, AC-4.2: nothing recorded yet, on the python-only PATH."""
+    remedy = NO_COMMIT_REMEDY.format(name=SHARED_NAME)
+    for checkout in (main, linked):
+        local = lib.local_settings_file(project_dir=checkout)
+        run = _run_hooks_py(path=path, command=SHARED_NAME, project=checkout, args=CHECK_ARGV[1:])
+        report = f"exit {run.returncode}\n{run.stdout}{run.stderr}"
+        assert run.returncode != 0, f"AC-4.1, {checkout.name}: nothing registers, so --check fails:\n{report}"
+        assert str(local) in report and remedy in report, (
+            f"AC-4.1, {checkout.name}: the report names {local} and `{remedy}`:\n{report}"
+        )
+    local = lib.local_settings_file(project_dir=main)
+    lines, report = _selftest(path=path, command=SHARED_NAME, project=main)
+    mark, detail = lines.get(LABEL_STARTS, (ABSENT, ""))
+    assert mark == "FAIL" and str(local) in detail and remedy in detail, (
+        f"AC-4.2: `{LABEL_STARTS}` FAILs naming {local} and `{remedy}`:\n{report}"
+    )
+    assert report.startswith("exit 1\n"), f"AC-4.2: the self-test exits 1:\n{report}"
+
+
+def _record_no_commit(main: Path, no_hooks: Path, path: RestrictedPath, name: str) -> Path:
+    """Step 3, AC-1.2: `registration --local --no-commit` with the PATH's interpreter changes no tracked file, and no
+    path but the local settings file appears. -> that file."""
+    local = lib.local_settings_file(project_dir=main)
+    assert _git(cwd=main, no_hooks=no_hooks, args=GIT_STATUS) == "", "the checkout is clean before the recording"
+    before = _file_list(project=main)
+    recorded = _run_hooks_py(path=path, command=name, project=main, args=NO_COMMIT_ARGV[1:])
+    after = _file_list(project=main)
+    assert recorded.returncode == 0, f"AC-1.1 ({name}): exit {recorded.returncode}\n{recorded.stdout}{recorded.stderr}"
+    status = _git(cwd=main, no_hooks=no_hooks, args=GIT_STATUS)
+    assert status == "", f"AC-1.2 ({name}): a tracked file changed:\n{status}"
+    added, removed = sorted(set(after) - set(before)), sorted(set(before) - set(after))
+    allowed = [local.relative_to(main).as_posix()]
+    assert not removed and added in ([], allowed), (
+        f"AC-1.2 ({name}): only {allowed} may appear; added {added}, removed {removed}"
+    )
+    assert local.is_file(), f"AC-1.1 ({name}): `{NO_COMMIT_REGISTRATION}` wrote no {local}"
+    return local
+
+
+def _launcher_hooks(settings: Dict[str, Any], key: str) -> List[Dict[str, Any]]:
+    """The hooks of one event of a settings file whose `args` hold the launcher."""
+    entries = settings.get(FIELD_HOOKS, {}).get(key, [])
+    found = [hook for entry in entries if isinstance(entry, dict) for hook in entry.get(FIELD_HOOKS, [])]
+    return [hook for hook in found if isinstance(hook, dict) and hooks.LAUNCHER in hook.get(FIELD_ARGS, [])]
+
+
+def _assert_one_launcher_hook_per_event(main: Path, path: RestrictedPath, name: str, local: Path) -> Dict[str, Any]:
+    """Step 3, AC-1.1, AC-3.1: each event `registration` prints holds exactly one launcher hook, naming the
+    interpreter and ending with `--no-commit`, and no other event holds one. -> the local settings."""
+    printed = _run_hooks_py(path=path, command=name, project=main, args=("registration",))
+    assert printed.returncode == 0, f"`registration` ({name}): exit {printed.returncode}\n{printed.stderr}"
+    events = sorted(json.loads(printed.stdout)[FIELD_HOOKS])
+    settings = json.loads(local.read_text(encoding="utf-8"))
+    launchers = {key: _launcher_hooks(settings=settings, key=key) for key in settings.get(FIELD_HOOKS, {})}
+    assert sorted(key for key, found in launchers.items() if found) == events, (
+        f"AC-3.1 ({name}): launcher hooks for exactly the events `registration` prints, {events}: {launchers}"
+    )
+    for key in events:
+        found = launchers[key]
+        assert len(found) == 1, f"AC-3.1 ({name}): {key} holds {len(found)} launcher hooks: {found}"
+        assert found[0][FIELD_COMMAND] == name and found[0][FIELD_ARGS][-1:] == [NO_COMMIT], (
+            f"AC-1.1 ({name}): {key} names `{name}` and ends with `{NO_COMMIT}`: {found[0]}"
+        )
+    return settings
+
+
+def _assert_one_blocking_spawn(settings: Dict[str, Any], main: Path, path: RestrictedPath, name: str) -> None:
+    """Step 3, AC-3.1: every PreToolUse hook started as the harness starts it; exactly one blocks the bypass. On the
+    python-only PATH this also shows that a no-commit hook does not step aside."""
+    pre_tool_use = [hook for entry in settings[FIELD_HOOKS].get(PRE_TOOL_USE, []) for hook in entry[FIELD_HOOKS]]
+    runs = [_spawn_entry(hook=hook, payload=BYPASS_PAYLOAD, project=main, path=path) for hook in pre_tool_use]
+    blocked = [run for run in runs if run.returncode == 2 and "forbidden" in run.stderr]
+    outcomes = [(run.returncode, run.stderr) for run in runs]
+    assert len(blocked) == 1, f"AC-3.1 ({name}): exactly one PreToolUse spawn blocks the bypass: {outcomes}"
+
+
+def _assert_the_checks_pass(main: Path, path: RestrictedPath, name: str) -> None:
+    """Step 3, AC-2.1, AC-2.2: `--check` exits 0, and the self-test exits 0 with no WARN and no FAIL line."""
+    check = _run_hooks_py(path=path, command=name, project=main, args=CHECK_ARGV[1:])
+    assert check.returncode == 0, f"AC-2.1 ({name}): exit {check.returncode}\n{check.stdout}{check.stderr}"
+    lines, report = _selftest(path=path, command=name, project=main)
+    assert _mark(lines=lines, label=LABEL_STARTS) == "PASS", f"AC-2.2 ({name}):\n{report}"
+    flagged = [label for label, (mark, _detail) in lines.items() if mark in ("WARN", "FAIL")]
+    assert not flagged and report.startswith("exit 0\n"), (
+        f"AC-2.2 ({name}): no WARN and no FAIL line; got {flagged}\n{report}"
+    )
+
+
+def _check_the_linked_worktree(main: Path, linked: Path, path: RestrictedPath) -> None:
+    """Step 4, AC-4.1: the linked worktree after the recording, on the python-only PATH. Where its local settings
+    file is the main checkout's (macOS, Linux) it is registered; elsewhere (Windows) it names its own file."""
+    local = lib.local_settings_file(project_dir=linked)
+    check = _run_hooks_py(path=path, command=SHARED_NAME, project=linked, args=CHECK_ARGV[1:])
+    report = f"exit {check.returncode}\n{check.stdout}{check.stderr}"
+    if local.resolve() == lib.local_settings_file(project_dir=main).resolve():
+        assert check.returncode == 0, f"AC-2.1, linked: it reads the main checkout's {local}:\n{report}"
+        return
+    remedy = NO_COMMIT_REMEDY.format(name=SHARED_NAME)
+    assert check.returncode != 0 and str(local) in report and remedy in report, (
+        f"AC-4.1, linked: --check fails naming its own {local} and `{remedy}`:\n{report}"
+    )
+    lines, selftest_report = _selftest(path=path, command=SHARED_NAME, project=linked)
+    mark, detail = lines.get(LABEL_STARTS, (ABSENT, ""))
+    assert mark == "FAIL" and str(local) in detail and remedy in detail, (
+        f"AC-4.2, linked: `{LABEL_STARTS}` FAILs naming {local} and `{remedy}`:\n{selftest_report}"
+    )
+
+
+def test_a_no_commit_install_runs_its_gates_from_the_local_file(
+    tmp_path: Path, restricted_paths: RestrictedPaths
+) -> None:
+    """The end-to-end check of issue #181 (AC-1.1, AC-1.2, AC-2.1, AC-2.2, AC-3.1, AC-4.1, AC-4.2): a repository and
+    its linked worktree that no `.claude/settings.json` registers fail the checks, then `registration --local
+    --no-commit` on a python3-only and then a python-only PATH registers every gate from the local settings file."""
+    # git is a prerequisite of the framework, so its absence is a FAILURE of this suite, never a skip.
+    assert shutil.which("git") is not None, "git must be on PATH: the scratch repository is a real one"
+    no_hooks = tmp_path / "no-hooks"
+    no_hooks.mkdir()
+    main, linked = _no_commit_checkout(root=tmp_path, no_hooks=no_hooks)
+    python_only = restricted_paths.get(names=PYTHON_ONLY)
+    _check_nothing_recorded(main=main, linked=linked, path=python_only)
+    for names, name in ((PYTHON3_ONLY, PER_HOST_NAME), (PYTHON_ONLY, SHARED_NAME)):
+        path = restricted_paths.get(names=names)
+        local = _record_no_commit(main=main, no_hooks=no_hooks, path=path, name=name)
+        settings = _assert_one_launcher_hook_per_event(main=main, path=path, name=name, local=local)
+        _assert_one_blocking_spawn(settings=settings, main=main, path=path, name=name)
+        _assert_the_checks_pass(main=main, path=path, name=name)
+    _check_the_linked_worktree(main=main, linked=linked, path=python_only)

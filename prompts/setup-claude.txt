@@ -2853,7 +2853,8 @@ deactivate                                                    # only when the pr
 python .claude/hooks/hooks.py registration --local            # `python3 …` on a host without `python`
 python .claude/hooks/hooks.py selftest                        # spawns `<hook interpreter> hooks.py <event>` as the harness does
 ```
-The suite and the self-test must both report zero failures. The modules, and what each pins:
+The suite must report zero failures, and the self-test does once Part 12.2's block is pasted.
+The modules, and what each pins:
 `test_crlf_hygiene.py` (a CR smuggled through a payload, a state file, a version file or a
 capture), `test_hook_state_lib.py` (identity, parsing, counters, cap validation),
 `test_stop_gates.py` (Stop gate decisions, wave captures, the freshness handshake and its
@@ -2900,7 +2901,8 @@ the real gates, and asserts their decisions. `test_hook_state_lib.py` is separat
 suites on purpose — it calls the library functions directly, because a measured fail-open hid
 in precisely the gap between a library and its one caller while every end-to-end assertion
 passed over it.
-Zero failures across every module AND the self-test is the acceptance criterion for this
+Zero failures across every module, and across the self-test once Part 12.2's block is
+pasted, is the acceptance criterion for this
 Part (the wave-capture cases in both gate suites pin that a `# tasks:` header covers exactly
 the ids it names, so `1.1` never covers `1.10`; the freshness cases pin that a newer trunk
 version is refused ONCE per run with the fast-forward instruction, that an acked run reaches

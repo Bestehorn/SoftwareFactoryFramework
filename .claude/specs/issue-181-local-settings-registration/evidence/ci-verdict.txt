@@ -1,0 +1,25 @@
+CI verdict for PR 200, head 8b6f3b065f2b39a594bb6e961154e3c550c13367  # pragma: allowlist secret
+
+python scripts/github_wrapper.py wait-run 52439405270 --timeout-seconds 540
+{"run_id": 52439405270, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52439405270"}
+
+python scripts/github_wrapper.py ci grep --job verify "...|passed|skipped|SKIPPED" 52439405270
+verify (tests)    : ======================= 8103 passed in 200.25s (0:03:20) =======================
+verify (tests)    : 1273 passed in 18.70s
+verify (tests)    : CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (lint)     : CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types)    : CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security) : CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+
+CI verdict for PR 200, head 6345f2ce429bbfbe0e386006e41d65fae08ca8db (the verification fix)  # pragma: allowlist secret
+
+python scripts/github_wrapper.py wait-run 52444844920 --timeout-seconds 540
+{"run_id": 52444844920, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52444844920"}
+
+python scripts/github_wrapper.py ci grep --job verify "passed|failed|skipped" 52444844920
+verify (tests)    : ======================= 8104 passed in 274.73s (0:04:34) =======================
+verify (tests)    : 1273 passed in 23.03s
+verify (tests)    : CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (lint)     : CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types)    : CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security) : CHECK SUMMARY - 2 passed, 0 failed, 0 skipped

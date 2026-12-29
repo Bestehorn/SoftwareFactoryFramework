@@ -1,0 +1,162 @@
+m27 exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 D:\Code Workspace\CodingProjectSetupPrompt\tmp\mut-181\m27\hooks\tests\test_dispatcher.py -k test_the_check_survives_what_it_cannot_resolve_or_read
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\mut-181\m27\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_the_check_survives_what_it_cannot_resolve_or_read ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+tmp\mut-181\m27\hooks\tests\test_dispatcher.py:370: in resolve
+    raise error
+tmp\mut-181\m27\hooks\hooks.py:691: in _resolve_hook_interpreter
+    return lib.hook_interpreter()
+           ^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\tests\test_dispatcher.py:370: in resolve
+    raise error
+E   hooklib.HookInterpreterNotFoundError: neither python nor python3 resolves to an executable on PATH (raised by the test's resolver)
+
+The above exception was the direct cause of the following exception:
+tmp\mut-181\m27\hooks\tests\test_dispatcher.py:1608: in test_the_check_survives_what_it_cannot_resolve_or_read
+    _check_both_files_without_an_interpreter(
+tmp\mut-181\m27\hooks\tests\test_dispatcher.py:1557: in _check_both_files_without_an_interpreter
+    code, report = _check_verdict(project=project, capsys=capsys)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\tests\test_dispatcher.py:1148: in _check_verdict
+    code, out, err = _main(argv=CHECK_ARGV, capsys=capsys)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\tests\test_dispatcher.py:393: in _main
+    code = hooks.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:1071: in main
+    return _registration_command(options=argv[2:])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:1027: in _registration_command
+    return _check_command()
+           ^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:995: in _check_command
+    code, report = registration_verdict(project_dir=project)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:975: in registration_verdict
+    doubled, doubled_report = _doubled_half(project_dir=project_dir)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:910: in _doubled_half
+    name = _hook_interpreter_name()
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:890: in _hook_interpreter_name
+    return _resolve_hook_interpreter().name
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m27\hooks\hooks.py:693: in _resolve_hook_interpreter
+    raise InterpreterUnavailableError(message=str(exc), details=exc.details) from exc
+E   hooks.InterpreterUnavailableError: neither python nor python3 resolves to an executable on PATH (raised by the test's resolver)
+=========================== short test summary info ===========================
+FAILED tmp\mut-181\m27\hooks\tests\test_dispatcher.py::test_the_check_survives_what_it_cannot_resolve_or_read
+============================== 1 failed in 4.09s ==============================
+
+m28 exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 D:\Code Workspace\CodingProjectSetupPrompt\tmp\mut-181\m28\hooks\tests\test_dispatcher.py -k test_the_check_survives_what_it_cannot_resolve_or_read
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\mut-181\m28\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_the_check_survives_what_it_cannot_resolve_or_read ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+tmp\mut-181\m28\hooks\hooks.py:701: in _read_local_settings
+    data = json.loads(s=path.read_text(encoding="utf-8"))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\__init__.py:352: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\decoder.py:345: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\json\decoder.py:361: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+
+The above exception was the direct cause of the following exception:
+tmp\mut-181\m28\hooks\tests\test_dispatcher.py:1612: in test_the_check_survives_what_it_cannot_resolve_or_read
+    _check_a_committed_install_with_an_unreadable_local_file(
+tmp\mut-181\m28\hooks\tests\test_dispatcher.py:1577: in _check_a_committed_install_with_an_unreadable_local_file
+    code, report = _check_verdict(project=project, capsys=capsys)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\tests\test_dispatcher.py:1148: in _check_verdict
+    code, out, err = _main(argv=CHECK_ARGV, capsys=capsys)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\tests\test_dispatcher.py:393: in _main
+    code = hooks.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\hooks.py:1071: in main
+    return _registration_command(options=argv[2:])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\hooks.py:1027: in _registration_command
+    return _check_command()
+           ^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\hooks.py:995: in _check_command
+    code, report = registration_verdict(project_dir=project)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\hooks.py:975: in registration_verdict
+    doubled, doubled_report = _doubled_half(project_dir=project_dir)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\hooks.py:903: in _doubled_half
+    settings = _read_local_settings(path=path)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m28\hooks\hooks.py:703: in _read_local_settings
+    raise LocalSettingsError(message=f"{path}: not readable JSON ({exc})") from exc
+E   hooks.LocalSettingsError: D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-877\popen-gw0\test_the_check_survives_what_i0\unreadable-python3\.claude\settings.local.json: not readable JSON (Expecting property name enclosed in double quotes: line 1 column 2 (char 1))
+=========================== short test summary info ===========================
+FAILED tmp\mut-181\m28\hooks\tests\test_dispatcher.py::test_the_check_survives_what_it_cannot_resolve_or_read
+============================== 1 failed in 4.43s ==============================
+
+m29 exit 1
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 D:\Code Workspace\CodingProjectSetupPrompt\tmp\mut-181\m29\hooks\tests\test_dispatcher.py -k test_the_check_survives_what_it_cannot_resolve_or_read
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\tmp\mut-181\m29\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1 item]
+
+F                                                                        [100%]
+================================== FAILURES ===================================
+___________ test_the_check_survives_what_it_cannot_resolve_or_read ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+tmp\mut-181\m29\hooks\tests\test_dispatcher.py:1618: in test_the_check_survives_what_it_cannot_resolve_or_read
+    _check_a_non_object_shared_entry(
+tmp\mut-181\m29\hooks\tests\test_dispatcher.py:1595: in _check_a_non_object_shared_entry
+    assert hooks._shared_file_registers(project_dir=project), "UB-1: the framework's entries still register"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m29\hooks\hooks.py:568: in _shared_file_registers
+    return any(
+           ^^^
+tmp\mut-181\m29\hooks\hooks.py:569: in <genexpr>
+    isinstance(entries, list) and any(_is_dispatcher_entry(entry=entry) for entry in entries)
+                                  ^^^
+tmp\mut-181\m29\hooks\hooks.py:569: in <genexpr>
+    isinstance(entries, list) and any(_is_dispatcher_entry(entry=entry) for entry in entries)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m29\hooks\hooks.py:524: in _is_dispatcher_entry
+    LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(entry=entry)
+                                                                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tmp\mut-181\m29\hooks\hooks.py:506: in _hook_launches
+    for hook in entry.get(FIELD_HOOKS, []) if isinstance(entry.get(FIELD_HOOKS), list) else []:
+                                                         ^^^^^^^^^
+E   AttributeError: 'str' object has no attribute 'get'
+=========================== short test summary info ===========================
+FAILED tmp\mut-181\m29\hooks\tests\test_dispatcher.py::test_the_check_survives_what_it_cannot_resolve_or_read
+============================== 1 failed in 3.58s ==============================
+
+summary {'m27': 1, 'm28': 1, 'm29': 1}
