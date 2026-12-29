@@ -1,0 +1,43 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors test/e2e_installer -o addopts=
+suite_semaphore: all 2 slot(s) busy (slot 0: C:\Program Files\nodejs\node.EXE D:\Code Workspace\chess\.claude\worktrees\issue-2081\src\ui\node_modules\vitest\vitest.mjs run --config vitest.config.ts --reporter=default --silent=passed-only test/analysis/repertoire/repertoire-shared-helpers.test.ts test/analysis/review/server-review-failure-tokens.test.ts test/api/coverage-keys.test.ts test/bundle/bundle-check-sources.test.ts test/bundle/openings-check-repertoire.test.ts test/e2e/analysis-double-coach.test.ts test/e2e/training-double-thinking-facts.test.ts test/games/source-detectors.test.ts test/lib/messages/runtime-structure.test.ts test/lib/shared/opening-completer.property.test.ts test/lib/shared/opening-completer.test.ts test/locale-test-pins.test.ts test/scripts/preflight-deps.test.ts pid 23604 since 2026-12-29T14:00:03Z; slot 1: run_tests test/docs pid 10740 since 2026-12-29T13:48:49Z); waiting for one [run_tests test/e2e_installer -o addopts=]
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\test\e2e_installer
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+collected 12 items
+
+test\e2e_installer\e2e_framework_root.py F..F                            [ 33%]
+test\e2e_installer\e2e_installer.py ........                             [100%]
+
+================================== FAILURES ===================================
+__________________ test_a_gate_runs_from_the_framework_root ___________________
+test\e2e_installer\e2e_framework_root.py:441: in test_a_gate_runs_from_the_framework_root
+    assert failures == [], LINE_FEED.join(failures)
+E   AssertionError: the gate's standard error holds no 'claim-before-worktree: no verdict for issue #7': the root's claim gate did not run the root's wrapper; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;d=os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd();g=os.path.join(d,'.git');t=os.path.isfile(g) and open(g,'rb').read().decode('utf-8','replace').strip() or '';g=g if os.path.isdir(g) else t.startswith('gitdir:') and os.path.join(d,t[7:].strip()) or '';c=os.path.join(g,'commondir');c=g and (os.path.isfile(c) and os.path.join(g,open(c,'rb').read().decode('utf-8','replace').strip()) or g);f=c and os.path.join(c,'framework-root.json');e=f and os.path.exists(f);b=(e and os.path.isfile(f) and open(f,'rb').read().decode('latin-1') or '').replace(chr(13),'').replace(chr(10),'');s=b.split(chr(34));v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5 and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/') and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);e and not u and sys.exit('no usable framework root in '+f);p=os.path.join(u and v or d,'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1274\test_a_gate_runs_from_the_fram0\root\.claude\agent-state\issue-work-orchestrator\.hook-decisions holds no NO_VERDICT line of claim-before-worktree for issue=7: the gate did not log under the framework root; its lines: []
+E   assert ["the gate's ...ts lines: []'] == []
+E     
+E     Left contains 2 more items, first extra item: 'the gate\'s standard error holds no \'claim-before-worktree: no verdict for issue #7\': the root\'s claim gate did no...;os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')", \'pre-tool-use\']: exit 0\n--- stdout\n\n--- stderr\n'
+E     Use -v to get more diff
+______________________ test_the_target_clone_stays_clean ______________________
+test\e2e_installer\e2e_framework_root.py:468: in test_the_target_clone_stays_clean
+    assert failures == [], LINE_FEED.join(failures)
+E   AssertionError: the gate's standard error holds no 'claim-before-worktree: no verdict for issue #7': the root's claim gate did not run the root's wrapper; ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-I', '-X', 'utf8', '-c', "import os,sys,runpy;d=os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd();g=os.path.join(d,'.git');t=os.path.isfile(g) and open(g,'rb').read().decode('utf-8','replace').strip() or '';g=g if os.path.isdir(g) else t.startswith('gitdir:') and os.path.join(d,t[7:].strip()) or '';c=os.path.join(g,'commondir');c=g and (os.path.isfile(c) and os.path.join(g,open(c,'rb').read().decode('utf-8','replace').strip()) or g);f=c and os.path.join(c,'framework-root.json');e=f and os.path.exists(f);b=(e and os.path.isfile(f) and open(f,'rb').read().decode('latin-1') or '').replace(chr(13),'').replace(chr(10),'');s=b.split(chr(34));v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5 and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/') and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);e and not u and sys.exit('no usable framework root in '+f);p=os.path.join(u and v or d,'.claude','hooks','hooks.py');sys.argv=[p]+sys.argv[1:];os.path.isfile(p) and runpy.run_path(p,run_name='__main__')", 'pre-tool-use']: exit 0
+E     --- stdout
+E     
+E     --- stderr
+E     
+E     D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1274\test_the_target_clone_stays_cl0\root\.claude\agent-state\issue-work-orchestrator\.hook-decisions holds no NO_VERDICT line of claim-before-worktree for issue=7: the gate did not log under the framework root; its lines: []
+E   assert ["the gate's ...ts lines: []'] == []
+E     
+E     Left contains 2 more items, first extra item: 'the gate\'s standard error holds no \'claim-before-worktree: no verdict for issue #7\': the root\'s claim gate did no...;os.path.isfile(p) and runpy.run_path(p,run_name=\'__main__\')", \'pre-tool-use\']: exit 0\n--- stdout\n\n--- stderr\n'
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED test\e2e_installer\e2e_framework_root.py::test_a_gate_runs_from_the_framework_root
+FAILED test\e2e_installer\e2e_framework_root.py::test_the_target_clone_stays_clean
+================== 2 failed, 10 passed in 151.85s (0:02:31) ===================

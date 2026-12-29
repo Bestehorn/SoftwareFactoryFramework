@@ -81,43 +81,43 @@ T12 to T16 each also write § Testing strategy's closing paragraph: an unusable 
 directory; the message names the record and that directory; the script's refusal exit of D7) and a configured case
 whose counting stand-in for `framework_settings.framework_roots` `main` calls once.
 
-- [ ] T9 TEST: `test_framework_root.py` (new), its row, the patched `lib.framework_root` case included. Red:
+- [x] T9 TEST: `test_framework_root.py` (new), its row, the patched `lib.framework_root` case included. Red:
   `state_base` is under the target. — Files: `src/hooks/tests/test_framework_root.py` — Depends: wave 1 — Validates:
   AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-4.1, UB-4
-- [ ] T10 TEST: `test_framework_follow.py` (extend), its row. Red: the signature asserts for `marker_dir` and
+- [x] T10 TEST: `test_framework_follow.py` (extend), its row. Red: the signature asserts for `marker_dir` and
   `framework_root`. — Files: `src/hooks/tests/test_framework_follow.py` — Depends: wave 1 — Validates: AC-1.2,
   AC-1.4, AC-1.5
-- [ ] T11 TEST: `test_delivery_gates.py` (extend `arena`, `ACCESSOR_SOURCES`) and `test_reinject.py` (extend `arena`),
+- [x] T11 TEST: `test_delivery_gates.py` (extend `arena`, `ACCESSOR_SOURCES`) and `test_reinject.py` (extend `arena`),
   their rows. Red: the recording wrapper stub under the root records no call; no FRAMEWORK UPDATE line. — Files:
   `src/hooks/tests/test_delivery_gates.py`, `src/hooks/tests/test_reinject.py` — Depends: wave 1 — Validates: AC-1.3,
   AC-1.4, AC-1.5, UB-2
-- [ ] T12 TEST: `test_framework_update_check.py` (extend `call_main`) and `test_framework_update_issue.py` (extend),
+- [x] T12 TEST: `test_framework_update_check.py` (extend `call_main`) and `test_framework_update_issue.py` (extend),
   their rows. Red: the result record lands in the target's common directory; `Project` is the target. — Files:
   `src/payload/test/test_framework_update_check.py`, `src/payload/test/test_framework_update_issue.py` — Depends:
   wave 1 — Validates: AC-2.3, AC-3.1, AC-4.2
-- [ ] T13 TEST: `test_github_wrapper_compat.py` (extend `run_main`, through `github_wrapper_fixtures.enter_project`),
+- [x] T13 TEST: `test_github_wrapper_compat.py` (extend `run_main`, through `github_wrapper_fixtures.enter_project`),
   `test_gitlab_wrapper_compat.py` (through `gitlab_wrapper_fixtures.run_main`) and `test_wrapper_delivery.py` (extend
   `run_main`), their rows; both fixture modules are used as they are. Red: the target's token file and settings are
   read; the delegate runs the working directory's `scripts/merge_steward.py`. — Files:
   `src/payload/test/test_github_wrapper_compat.py`, `src/payload/test/test_gitlab_wrapper_compat.py`,
   `src/payload/test/test_wrapper_delivery.py` — Depends: wave 1 — Validates: AC-2.1, AC-2.2, AC-3.1, AC-4.2
-- [ ] T14 TEST: `test_merge_steward.py` (extend `make_world`, `run_steward_main`), its row. Red: `--config`'s default
+- [x] T14 TEST: `test_merge_steward.py` (extend `make_world`, `run_steward_main`), its row. Red: `--config`'s default
   is the script's parent directory's file. — Files: `src/payload/test/test_merge_steward.py` — Depends: wave 1 —
   Validates: AC-2.1, AC-2.2, AC-3.1, AC-4.2
-- [ ] T15 TEST: `test_run_checks.py` (extend `isolate`), its row; not configured, `-o reports/bandit.txt` stays in
+- [x] T15 TEST: `test_run_checks.py` (extend `isolate`), its row; not configured, `-o reports/bandit.txt` stays in
   `--list`. Red: the framework paths in argv are relative. — Files: `src/payload/test/test_run_checks.py` — Depends:
   wave 1 — Validates: AC-2.1, AC-2.2, AC-3.1, AC-4.2, UB-1
-- [ ] T16 TEST: `test_memory_compile_root.py` (new), its row: checkout `A` with both scripts copied into `A/scripts`,
+- [x] T16 TEST: `test_memory_compile_root.py` (new), its row: checkout `A` with both scripts copied into `A/scripts`,
   a record naming `B`. Red: the ledger row lands in `A/docs`. — Files: `src/payload/test/test_memory_compile_root.py`
   — Depends: wave 1 — Validates: AC-2.1, AC-2.2, AC-3.1, AC-4.2, UB-1
-- [ ] T17 TEST (E2E): `e2e_framework_root.py` (new), design § End-to-end check steps 1 to 6; at import it loads only
+- [x] T17 TEST (E2E): `e2e_framework_root.py` (new), design § End-to-end check steps 1 to 6; at import it loads only
   `src/payload/test/test_framework_update_check_e2e.py`, by path under its own `sys.modules` key as
   `e2e_installer._load_by_path` does, and it builds the root and the target under `tmp_path` inside the test body.
   It rewords the `pytest.ini` comment. Red (after wave 1): step 3's standard error holds no `claim-before-worktree:
   no verdict for issue #7`, and no `NO_VERDICT` line is under `root/.claude/agent-state` (the root's gate finds no
   wrapper in the target and allows silently). — Files: `test/e2e_installer/e2e_framework_root.py`,
   `test/e2e_installer/pytest.ini` — Depends: wave 1 — Validates: AC-1.1, AC-1.2, AC-2.1, AC-5.1, AC-5.2
-- [ ] T18 IMPL: § D5 — `Context.framework_root` (once per dispatch), `Context.state_base`, `Context.contract_version`
+- [x] T18 IMPL: § D5 — `Context.framework_root` (once per dispatch), `Context.state_base`, `Context.contract_version`
   and the reader table's keyword-only parameters, `None` by default; `gate_claim`, `gate_issue_loop` and
   `gate_merge_steward` pass `ctx.framework_root` to `delivery_settings`, `project_wrapper`, `python_interpreter`,
   `wrapper_text` and the freshness calls; `gate_reinject.update_report` and `update_record` read the root; every git
@@ -125,22 +125,22 @@ whose counting stand-in for `framework_settings.framework_roots` `main` calls on
   `src/hooks/hooklib.py`, `src/hooks/gate_claim.py`, `src/hooks/gate_issue_loop.py`, `src/hooks/gate_merge_steward.py`,
   `src/hooks/gate_reinject.py` — Depends: wave 1; T9, T10, T11, T17 (red captured) — Validates: as T9 to T11; T17
   step 3
-- [ ] T19 IMPL: § D9 — each `main` calls `framework_roots` once and gives `roots.framework` to `run_check`,
+- [x] T19 IMPL: § D9 — each `main` calls `framework_roots` once and gives `roots.framework` to `run_check`,
   `record_source` and `Project(root=…)`; `framework_update_check.py`'s docstring. — Files:
   `src/payload/scripts/framework_update_check.py`, `src/payload/scripts/framework_update_issue.py` — Depends: T12
   (red captured) — Validates: as T12
-- [ ] T20 IMPL: § D7, § D8 — the two wrapper rows: `CREDENTIALS_FILE`, `_read_settings`, `gitlab_token`, the delivery
+- [x] T20 IMPL: § D7, § D8 — the two wrapper rows: `CREDENTIALS_FILE`, `_read_settings`, `gitlab_token`, the delivery
   settings and `STEWARD_SCRIPT` under `roots.framework`; `GIT_CONFIG_FILE` and the steward's working directory in the
   target; the comment above `import framework_settings` restated: every verb reads it through `framework_roots`. —
   Files: `src/payload/scripts/github_wrapper.py`, `src/payload/scripts/gitlab_wrapper.py` — Depends: T13 (red
   captured) — Validates: as T13
-- [ ] T21 IMPL: § D7 — the `merge_steward.py` row and its bullet (`default=ROOT`, the constants rebound in `main`, an
+- [x] T21 IMPL: § D7 — the `merge_steward.py` row and its bullet (`default=ROOT`, the constants rebound in `main`, an
   explicit `--config` still wins). — Files: `src/payload/scripts/merge_steward.py` — Depends: T14 (red captured) —
   Validates: as T14
-- [ ] T22 IMPL: § D7 — the `run_checks.py` row and its bullet; the `framework_settings` import by
+- [x] T22 IMPL: § D7 — the `run_checks.py` row and its bullet; the `framework_settings` import by
   `framework_update_check.py`'s idiom. — Files: `src/payload/scripts/run_checks.py` — Depends: T15 (red captured) —
   Validates: as T15
-- [ ] T23 IMPL: § D7 — the `memory_compile.py` row and its bullet (`default=ROOT`, `_rel`, the restated docstring
+- [x] T23 IMPL: § D7 — the `memory_compile.py` row and its bullet (`default=ROOT`, `_rel`, the restated docstring
   line), the same import idiom. — Files: `src/payload/scripts/memory_compile.py` — Depends: T16 (red captured) —
   Validates: as T16
 

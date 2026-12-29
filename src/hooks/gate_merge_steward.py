@@ -1,7 +1,9 @@
 """merge-steward — PreToolUse(Bash) gate: where the merge steward lands the trunk, no agent writes it directly.
 
 Active only when the project's delivery settings say `delivery.merge = steward` (.claude/docs/delivery.md), as
-`hooklib.delivery_settings` reads them through the settings accessor; the trunk it protects is `delivery.trunk`. Then
+`hooklib.delivery_settings` reads them through the settings accessor of the framework root (`Context.framework_root`,
+issue #182 design D5; the current branch is still read in the project directory); the trunk it protects is
+`delivery.trunk`. Then
 the steward — a CI job running `scripts/merge_steward.py tick` — is the ONLY writer of the trunk: it builds
 `main` + the queued PRs on train branches, lands the longest green train by fast-forward and drops the culprit,
 so nothing reaches the trunk that CI did not test on the exact merged state. A direct merge bypasses that test,
@@ -174,7 +176,7 @@ def run(ctx: lib.Context) -> lib.Decision:
     command = ctx.payload.command
     if not command:
         return lib.allow()
-    settings = lib.delivery_settings(project_dir=ctx.project_dir)
+    settings = lib.delivery_settings(project_dir=ctx.framework_root)
     if settings["merge"] != "steward":
         return lib.allow()
     trunk = settings["trunk"]

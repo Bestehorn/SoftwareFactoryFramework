@@ -73,6 +73,13 @@ answers from whatever repository encloses ``tmp_path``. The tests load the entry
 ``SystemExit`` code. The fake GitLab host and the socket guard (``gitlab_wrapper_fixtures.py``, loaded by path) are
 installed for every test. The subprocess tests run ``sys.executable`` with ``cwd=tmp_path``. Every token is a fake.
 
+Issue #182's rows (its AC-2.1, AC-3.1 and AC-4.2; its design D1, D3, D7 and D8) run ``main`` through
+``gitlab_wrapper_fixtures.run_main`` in a target whose ``.git`` holds the root record in the ``json.dumps`` form of that
+design's D1 (``write_root_record``), naming a framework root beside it, each holding the files ``write_config`` writes
+(``enter_configured_target``): the settings and the token are the root's, not the target's; a record naming a missing
+directory exits 1 naming the record and that directory; and ``main`` calls ``framework_settings.framework_roots`` once,
+counted by the stand-in of ``count_framework_roots``.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_gitlab_wrapper_compat.py`` (needs git on PATH; no network).
 """
 
@@ -82,6 +89,7 @@ import importlib
 import importlib.util
 import inspect
 import json
+import logging
 import os
 import re
 import socket
@@ -92,7 +100,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple
 
 import pytest
 
@@ -2880,3 +2888,187 @@ def test_a_required_pair_given_neither_is_a_usage_error_naming_both(
     match = ONE_OF_REQUIRED.search(string=err)
     assert match is not None, f"the usage error is argparse's 'one of the arguments ... is required':\n{err}"
     assert sorted(match.group("options").split()) == sorted(options), f"the usage error names {list(options)}:\n{err}"
+
+
+# --- Issue #182: the framework root (AC-2.1, AC-3.1, AC-4.2; design D1, D3, D7, D8) ----------------------------------
+
+# The root record in a checkout's git directory, which no `commondir` file points elsewhere, so it is the git common
+# directory (design D1); its one member; and the directories each row builds under `tmp_path`.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+GIT_DIR_NAME = ".git"
+TARGET_NAME = "target"
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+# The settings accessor the entry script imports, and the resolver every listed script calls once (design D3).
+ACCESSOR_ATTRIBUTE = "framework_settings"
+ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the settings accessor has no framework_roots (issue #182, design D3)"
+# The project the target's own settings name; the framework root's are TEMPLATE_CONFIG's, PROJECT_ID.
+TARGET_PROJECT_ID = 2
+ISSUE_SHOW_ARGV = ("issue", "show", str(IID))
+
+
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in ``target``'s ``.git``, holding ``value`` in the ``json.dumps``
+    form of that design's D1, as its D2 has the tests write it: the record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    record.parent.mkdir(parents=True, exist_ok=True)
+    record.write_bytes(data=json.dumps(obj={ROOT_MEMBER: value}).encode(encoding=TEXT_ENCODING))
+    return record
+
+
+def enter_configured_target(
+    *, base: Path, root_config: Mapping[str, Any], target_config: Mapping[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> Tuple[Path, Path]:
+    """``base/framework-root`` holding the files ``fixtures.write_config`` writes for ``root_config``; ``base/target``
+    holding those of ``target_config`` and a root record naming the framework root, made the working directory: the
+    framework root and the record."""
+    framework = base / FRAMEWORK_ROOT_NAME
+    fixtures.write_config(root=framework, config=root_config)
+    target = base / TARGET_NAME
+    fixtures.write_config(root=target, config=target_config)
+    record = write_root_record(target=target, value=framework.as_posix())
+    monkeypatch.chdir(target)
+    return framework, record
+
+
+def count_framework_roots(*, wrapper: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]) -> None:
+    """Wrap the ``framework_roots`` of the settings accessor ``wrapper`` imports in a counting stand-in for the rest of
+    the test: each call's keyword arguments are appended to ``calls`` and the real function answers (issue #182,
+    AC-4.2). The accessor is asserted to have it first, so an accessor without the resolver fails on that assertion
+    and is never patched."""
+    accessor = getattr(wrapper, ACCESSOR_ATTRIBUTE, None)
+    assert isinstance(accessor, ModuleType), f"{WRAPPER_FILE} imports no {ACCESSOR_ATTRIBUTE}"
+    assert hasattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=ATTRIBUTE_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message may name ``path``: as given and resolved, each in the platform's and the ``/``
+    form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether ``text`` names ``path`` in one of its ``path_texts``."""
+    return any(form in text for form in path_texts(path=path))
+
+
+def test_a_configured_target_reads_the_settings_under_the_framework_root(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1 (design D7): from a target whose root record names a usable framework root, ``issue show 7``
+    takes ``gitlab.project_id`` from the root's ``config/framework.json``: its one request names the root's project,
+    not the target's, and it exits 0 printing the issue."""
+    enter_configured_target(
+        base=tmp_path,
+        root_config=TEMPLATE_CONFIG,
+        target_config=config_with(changes={FIELD_PROJECT_ID: TARGET_PROJECT_ID}),
+        monkeypatch=monkeypatch,
+    )
+    shown = issue_record()
+    for project_id in (PROJECT_ID, TARGET_PROJECT_ID):
+        # Both answered, so a run that reads the target's settings is recorded here, not raised by the fake host.
+        fake_gitlab.script(method=METHOD_GET, url=issue_url(project=project_id), body=shown)
+
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=ISSUE_SHOW_ARGV)
+
+    captured = capsys.readouterr()
+    sent = [(request.method, request.url) for request in fake_gitlab.requests]
+    assert sent == [(METHOD_GET, issue_url(project=PROJECT_ID))], (
+        f"the requests sent: {sent}; the target's settings name the project {TARGET_PROJECT_ID}, the framework root's "
+        f"the project {PROJECT_ID}"
+    )
+    assert code == EXIT_OK, f"exit {code}; log:\n{caplog.text}"
+    assert printed_value(out=captured.out) == shown, f"standard output:\n{captured.out}"
+
+
+def test_a_configured_target_sends_the_token_under_the_framework_root(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-2.1 (design D7): the token is the framework root's ``credentials/gitlab-pat.txt``: from a
+    configured target holding the same settings and no token file, ``issue show 7`` exits 0 and its one request carries
+    the root's token as ``PRIVATE-TOKEN``."""
+    enter_configured_target(
+        base=tmp_path,
+        root_config=TEMPLATE_CONFIG,
+        target_config=config_with(removed=(FIELD_TOKEN,)),
+        monkeypatch=monkeypatch,
+    )
+    fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record())
+
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=ISSUE_SHOW_ARGV)
+
+    capsys.readouterr()
+    assert code == EXIT_OK, (
+        f"exit {code}: the target's {TOKEN_FILE} was read, not the framework root's; log:\n{caplog.text}"
+    )
+    sent = [credentials_sent(request=request) for request in fake_gitlab.requests]
+    assert sent == [SENT_CREDENTIALS[TOKEN_TYPE_PRIVATE]], f"the credential headers sent: {sent}"
+
+
+def test_a_target_whose_framework_root_is_missing_exits_1(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes ``issue show 7`` exit 1, send
+    nothing and print nothing, and the logged refusal names the record and that directory."""
+    caplog.set_level(level=logging.DEBUG)
+    target = tmp_path / TARGET_NAME
+    missing = tmp_path / MISSING_ROOT_NAME
+    fixtures.write_config(root=target, config=TEMPLATE_CONFIG)
+    record = write_root_record(target=target, value=missing.as_posix())
+    monkeypatch.chdir(target)
+    # Answered, so a request the refusal must not send is recorded and named here, not raised by the fake host.
+    fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record())
+
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=ISSUE_SHOW_ARGV)
+
+    captured = capsys.readouterr()
+    sent = [(request.method, request.url) for request in fake_gitlab.requests]
+    assert code == EXIT_API_ERROR, f"exit {code}: the root record was not read; requests {sent}"
+    assert sent == [], f"a target whose framework root is missing sent requests: {sent}"
+    assert captured.out == "", f"a refusal prints nothing on standard output:\n{captured.out}"
+    assert names_path(text=caplog.text, path=record), f"the refusal does not name the record {record}:\n{caplog.text}"
+    assert names_path(text=caplog.text, path=missing), f"the refusal does not name {missing}:\n{caplog.text}"
+    assert not missing.exists(), f"the refusal created {missing}"
+
+
+def test_main_resolves_the_framework_root_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_gitlab: Any, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 AC-4.2 (design D3): from a configured target, ``main`` calls the settings accessor's
+    ``framework_roots`` once, and the run exits 0."""
+    enter_configured_target(
+        base=tmp_path,
+        root_config=TEMPLATE_CONFIG,
+        target_config=config_with(removed=(FIELD_TOKEN,)),
+        monkeypatch=monkeypatch,
+    )
+    fake_gitlab.script(method=METHOD_GET, url=issue_url(), body=issue_record())
+    wrapper = fixtures.load_wrapper(module_name=WRAPPER_MODULE)
+    roots_calls: List[Dict[str, Any]] = []
+    count_framework_roots(wrapper=wrapper, monkeypatch=monkeypatch, calls=roots_calls)
+
+    code = fixtures.run_main(wrapper=wrapper, argv=ISSUE_SHOW_ARGV)
+
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    assert code == EXIT_OK, f"exit {code}; stderr:\n{capsys.readouterr().err}"

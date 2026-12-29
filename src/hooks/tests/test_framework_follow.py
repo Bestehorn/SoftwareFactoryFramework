@@ -16,12 +16,18 @@ unexercised — git failing to start or to finish (R1), a short batch (R2), the 
 unreadable signs of life (R4), the single-run spec log line and an unknown verdict (R5) — and pin design D3's path
 limit (mutant W1-10). The SV1-1 row (security `review/security/verify-01.md`), a file named like a revision the
 verdict's `diff` names, holds only while that `diff` ends its revisions with `--`.
+
+The rows of issue #182 (`.claude/specs/issue-182-configurable-framework-root/design.md` D5, § Testing strategy) give
+`framework_stale` a `marker_dir` and `live_unparked_runs` a `framework_root`. Each keyword is passed only after
+`assert_gained_keyword` finds it keyword-only and defaulting to None in the reader's signature, so a red row fails on
+that assertion, never on a TypeError.
 """
 
 from __future__ import annotations
 
 import ast
 import errno
+import inspect
 import json
 import os
 import re
@@ -31,7 +37,7 @@ import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Protocol, Sequence, Tuple
 
 import pytest
 
@@ -339,6 +345,15 @@ NEW_HOOKLIB_NAMES = (
     "wrapper_text",
     "framework_stale_cached",
 )
+
+# --- issue #182: the framework root (design D5) -----------------------------------------------------------------------
+MARKER_DIR = "marker_dir"  # framework_stale's new keyword: the directory whose marker is the checkout's side
+FRAMEWORK_ROOT = "framework_root"  # live_unparked_runs's new keyword: where Claude Code's agent state is read
+ROOT_TRUNK_TAG = "v2026.12.23"  # what the root's own trunk names: newer than TAG_NEW, read only from the root's refs
+ROOT_CLAUDE_SID = "a1a1a1a1-1111-2222-3333-444455556666"  # a Claude Code run in the root's agent state: held
+PROJECT_CLAUDE_SID = "b2b2b2b2-1111-2222-3333-444455556666"  # a Claude Code run in the project's: not read
+PROJECT_KIRO_SID = "c3c3c3c3-1111-2222-3333-444455556666"  # a Kiro run in the project's agent state: held
+ROOT_KIRO_SID = "d4d4d4d4-1111-2222-3333-444455556666"  # a Kiro run in the root's agent state: not read
 
 
 # =====================================================================================================================
@@ -2250,3 +2265,80 @@ def test_no_hook_moves_the_checkout(verdict_name: str, tmp_path: Path, recorder:
     assert REV_PARSE in recorder.subcommands(), "the recorder sees the gates' git processes"
     assert [call.argv for call in recorder.calls if call.subcommand in MOVE_SUBCOMMANDS] == []
     assert checkout_state(checkout=checkout) == before, "the checkout is where it was"
+
+
+# =====================================================================================================================
+# Issue #182 AC-1.2, AC-1.4, AC-1.5 — the readers under a framework root (#182 design D5)
+# =====================================================================================================================
+
+
+def assert_gained_keyword(function: Callable[..., object], name: str) -> None:
+    """#182 design D5: a parameter a reader gains is keyword-only and defaults to None, which means the
+    `project_dir` it is given today. Asserted before the keyword is passed."""
+    parameters = inspect.signature(function).parameters
+    assert name in parameters, f"the reader takes {name} (#182 design D5), not only {list(parameters)}"
+    parameter = parameters[name]
+    assert parameter.kind is inspect.Parameter.KEYWORD_ONLY, f"{name} is keyword-only, not {parameter.kind}"
+    assert parameter.default is None, f"{name} defaults to None, the project directory, not {parameter.default!r}"
+
+
+def seed_live_run(tree: StateTree, host: lib.Host, session: str) -> None:
+    """Another session's run, registered on `host` in `tree` as the seed registers it, working, every sign of life
+    fresh: a run that holds a contract change wherever it is read."""
+    run_dir = tree.register(host=host, session=session, heartbeat_fresh=True)
+    tree.state(path=run_dir / lib.RESUME_FILENAME, fields=resume_fields(session=session), fresh=True)
+    tree.state(path=run_dir / lib.STATE_FILENAME, fields=seeded_workflow_fields(session=session), fresh=True)
+
+
+def test_the_release_marker_is_read_under_the_root_and_the_refs_in_the_project(tmp_path: Path) -> None:
+    """Issue #182 AC-1.4, AC-1.5 (design D5): `framework_stale(marker_dir=<root>)` compares the root's marker with
+    the project's trunk. The root runs TAG_OLD; the project's working tree and its trunk both name TAG_NEW; the root
+    is a checkout whose own trunk names ROOT_TRUNK_TAG. So the answer is stale from TAG_OLD to TAG_NEW on the
+    project's `origin/main`: the project's marker would give no answer, the root's refs ROOT_TRUNK_TAG. Without
+    `marker_dir` the marker is the project's, as today."""
+    assert_gained_keyword(function=lib.framework_stale, name=MARKER_DIR)
+    project = released_checkout(
+        root=tmp_path / "target", base=base_files(tag=TAG_NEW), releases={ORIGIN: tag_release(tag=TAG_NEW)}
+    )
+    root = released_checkout(
+        root=tmp_path / "root", base=base_files(tag=TAG_OLD), releases={ORIGIN: tag_release(tag=ROOT_TRUNK_TAG)}
+    )
+    assert lib.local_marker(project_dir=root.root, host=lib.CLAUDE) == marker_line(tag=TAG_OLD)
+    assert lib.local_marker(project_dir=project.root, host=lib.CLAUDE) == marker_line(tag=TAG_NEW)
+    version = lib.contract_version(project_dir=root.root, host=lib.CLAUDE)
+    today = lib.framework_stale(project_dir=project.root, local_version=version, host=lib.CLAUDE)
+    assert today is None, (
+        f"without marker_dir the project's own marker is read: it is at its trunk's release, {today!r}"
+    )
+    stale = lib.framework_stale(project_dir=project.root, local_version=version, host=lib.CLAUDE, marker_dir=root.root)
+    assert stale == lib.FrameworkStale(
+        ref=TRUNK_REF,
+        trunk_contract=CONTRACT_OLD,
+        local_contract=CONTRACT_OLD,
+        trunk_tag=TAG_NEW,
+        local_tag=TAG_OLD,
+        contract_change=False,
+    ), f"the root's marker against the project's trunk, not {stale!r}"
+
+
+def test_live_runs_are_read_under_the_root_for_claude_code_and_in_the_project_for_kiro(tmp_path: Path) -> None:
+    """Issue #182 AC-1.2, AC-1.5, UB-4 (design D5): `live_unparked_runs(framework_root=<root>)` reads Claude Code's
+    registry and single-run spec state under the root and Kiro's under the project directory. A Claude Code run in
+    the project's agent state and a Kiro run in the root's hold nothing then. Without `framework_root` every host is
+    read under the project directory, as today."""
+    assert_gained_keyword(function=lib.live_unparked_runs, name=FRAMEWORK_ROOT)
+    now = time.time()
+    project = StateTree(root=tmp_path / "target", now=now)
+    root = StateTree(root=tmp_path / "root", now=now)
+    seed_live_run(tree=root, host=lib.CLAUDE, session=ROOT_CLAUDE_SID)
+    seed_live_run(tree=project, host=lib.CLAUDE, session=PROJECT_CLAUDE_SID)
+    seed_live_run(tree=project, host=lib.KIRO, session=PROJECT_KIRO_SID)
+    seed_live_run(tree=root, host=lib.KIRO, session=ROOT_KIRO_SID)
+    spec_state = root.root / lib.CLAUDE.config_dir / AGENT_STATE / lib.SINGLETON_DIRNAME / lib.STATE_FILENAME
+    root.state(path=spec_state, fields=spec_state_fields(session=OTHER_SID), fresh=True)
+    today = lib.live_unparked_runs(project_dir=project.root, session=SID, now=now)
+    assert today == (PROJECT_CLAUDE_SID[:8], PROJECT_KIRO_SID[:8]), "without framework_root the project is read"
+    under_root = lib.live_unparked_runs(project_dir=project.root, session=SID, now=now, framework_root=root.root)
+    assert under_root == (ROOT_CLAUDE_SID[:8], PROJECT_KIRO_SID[:8], SPEC_RUN), (
+        "Claude Code's runs and spec state under the root, Kiro's in the project"
+    )

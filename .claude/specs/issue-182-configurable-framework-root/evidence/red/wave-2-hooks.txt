@@ -1,0 +1,377 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/hooks/tests/test_framework_root.py src/hooks/tests/test_framework_follow.py src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_reinject.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\hooks\tests
+configfile: pytest.ini
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [285 items]
+
+FFFFFFFFFFF.FFFFF....................................................... [ 25%]
+...........................FF........................................... [ 50%]
+................................................FFFF.F.................. [ 75%]
+..............................................F.F....................    [100%]
+================================== FAILURES ===================================
+_ test_context_framework_root_is_the_root_the_record_names[claude-code-takes-the-root] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:302: in test_context_framework_root_is_the_root_the_record_names
+    found = framework_root_of(ctx=context(project=world.target, host=case.host))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCCCE8980>, 'framework_root')
+_ test_context_framework_root_is_the_root_the_record_names[kiro-takes-the-project] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:302: in test_context_framework_root_is_the_root_the_record_names
+    found = framework_root_of(ctx=context(project=world.target, host=case.host))
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCBBE4550>, 'framework_root')
+__________ test_state_base_and_the_session_s_run_are_under_the_root ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:314: in test_state_base_and_the_session_s_run_are_under_the_root
+    assert same_path(found=ctx.state_base, expected=expected), (
+E   AssertionError: Context.state_base is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_state_base_and_the_sessio0\target\.claude\agent-state, not the framework root's D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_state_base_and_the_sessio0\root\.claude\agent-state
+E   assert False
+E    +  where False = same_path(found=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_state_base_and_the_sessio0/target/.claude/agent-state'), expected=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_state_base_and_the_sessio0/root/.claude/agent-state'))
+E    +    where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_state_base_and_the_sessio0/target/.claude/agent-state') = <hooklib.Context object at 0x000001ABCBBE4F50>.state_base
+_______________ test_the_hook_decision_log_lands_under_the_root _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:331: in test_the_hook_decision_log_lands_under_the_root
+    assert any(line.endswith(logged) for line in under_root), (
+E   AssertionError: no hook decision log line under D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_the_hook_decision_log_lan0\root: the root's log holds [], the target's ['2026-12-29T14:03:31Z\tframework-root-row\tLOGGED\twhere the hook decision log lands']
+E   assert False
+E    +  where False = any(<generator object test_the_hook_decision_log_lands_under_the_root.<locals>.<genexpr> at 0x000001ABCCD41B60>)
+_____________________ test_contract_version_is_the_root_s _____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:343: in test_contract_version_is_the_root_s
+    assert found == expected, f"Context.contract_version is {found!r}, not the framework root's {expected!r}"
+E   AssertionError: Context.contract_version is 'target-claude-contract', not the framework root's 'root-claude-contract'
+E   assert 'target-claude-contract' == 'root-claude-contract'
+E     
+E     [0m[91m- root-claude-contract[39;49;00m[90m[39;49;00m
+E     ?  ^^[90m[39;49;00m
+E     [92m+ target-claude-contract[39;49;00m[90m[39;49;00m
+E     ? ++ ^^[90m[39;49;00m
+__________________ test_the_accessor_is_loaded_from_the_root __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:350: in test_the_accessor_is_loaded_from_the_root
+    root = framework_root_of(ctx=context(project=world.target))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCBBC9A30>, 'framework_root')
+___________ test_the_wrapper_and_the_interpreter_come_from_the_root ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:360: in test_the_wrapper_and_the_interpreter_come_from_the_root
+    root = framework_root_of(ctx=context(project=world.target))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCCCDDE10>, 'framework_root')
+______ test_the_interpreter_is_the_running_one_when_the_root_has_no_venv ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:376: in test_the_interpreter_is_the_running_one_when_the_root_has_no_venv
+    root = framework_root_of(ctx=context(project=world.target))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCCCDE690>, 'framework_root')
+__ test_every_reader_takes_its_root_from_hooklib_framework_root[state-base] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:397: in state_base_follows
+    assert same_path(found=ctx.state_base, expected=expected), f"Context.state_base is {ctx.state_base}, not {expected}"
+E   AssertionError: Context.state_base is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_every_reader_takes_its_ro0\target\.claude\agent-state, not D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_every_reader_takes_its_ro0\third\.claude\agent-state
+E   assert False
+E    +  where False = same_path(found=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_every_reader_takes_its_ro0/target/.claude/agent-state'), expected=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_every_reader_takes_its_ro0/third/.claude/agent-state'))
+E    +    where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_every_reader_takes_its_ro0/target/.claude/agent-state') = <hooklib.Context object at 0x000001ABCBBA7750>.state_base
+_ test_every_reader_takes_its_root_from_hooklib_framework_root[contract-version] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:402: in contract_version_follows
+    assert ctx.contract_version == expected, f"Context.contract_version is {ctx.contract_version!r}, not {expected!r}"
+E   AssertionError: Context.contract_version is 'target-claude-contract', not 'third-claude-contract'
+E   assert 'target-claude-contract' == 'third-claude-contract'
+E     
+E     [0m[91m- third-claude-contract[39;49;00m[90m[39;49;00m
+E     ?  ^^ ^[90m[39;49;00m
+E     [92m+ target-claude-contract[39;49;00m[90m[39;49;00m
+E     ?  ^ ^^^[90m[39;49;00m
+_ test_every_reader_takes_its_root_from_hooklib_framework_root[settings-accessor] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:409: in accessor_follows
+    assert decision.exit_code == EXIT_BLOCK and trunk in decision.stderr, (
+E   AssertionError: merge-steward did not read the third directory's `steward` and `third-trunk`: exit 0, standard error ''
+E   assert (0 == 2)
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_ test_every_reader_takes_its_root_from_hooklib_framework_root[project-wrapper] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:416: in project_wrapper_follows
+    wrapper = lib.project_wrapper(project_dir=framework_root_of(ctx=ctx))
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCCC288C0>, 'framework_root')
+_ test_every_reader_takes_its_root_from_hooklib_framework_root[python-interpreter] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:422: in python_interpreter_follows
+    interpreter = lib.python_interpreter(project_dir=framework_root_of(ctx=ctx))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCBC235B0>, 'framework_root')
+_ test_every_reader_takes_its_root_from_hooklib_framework_root[release-marker] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:431: in release_marker_follows
+    assert expected in report, f"the update line does not hold {expected!r}: {report!r}"
+E   AssertionError: the update line does not hold 'this checkout runs v2026.01.03.': 'FRAMEWORK UPDATE: release v2026.02.01 is available; this checkout runs v2026.01.01. Information only: nothing to do in this session.\n'
+E   assert 'this checkout runs v2026.01.03.' in 'FRAMEWORK UPDATE: release v2026.02.01 is available; this checkout runs v2026.01.01. Information only: nothing to do in this session.\n'
+_ test_every_reader_takes_its_root_from_hooklib_framework_root[update-record] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:438: in update_record_follows
+    assert expected in report, f"the update line does not hold {expected!r}: {report!r}"
+E   AssertionError: the update line does not hold 'release v2026.02.03 is available': 'FRAMEWORK UPDATE: release v2026.02.01 is available; this checkout runs v2026.01.01. Information only: nothing to do in this session.\n'
+E   assert 'release v2026.02.03 is available' in 'FRAMEWORK UPDATE: release v2026.02.01 is available; this checkout runs v2026.01.01. Information only: nothing to do in this session.\n'
+___ test_every_reader_takes_its_root_from_hooklib_framework_root[live-runs] ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_root.py:483: in test_every_reader_takes_its_root_from_hooklib_framework_root
+    reader.check(ctx=context(project=world.target), world=world)
+src\hooks\tests\test_framework_root.py:443: in live_runs_follow
+    root = framework_root_of(ctx=ctx)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\hooks\tests\test_framework_root.py:268: in framework_root_of
+    assert hasattr(ctx, CONTEXT_FRAMEWORK_ROOT), MISSING_CONTEXT_FRAMEWORK_ROOT
+E   AssertionError: hooklib.Context has no framework_root (design D5)
+E   assert False
+E    +  where False = hasattr(<hooklib.Context object at 0x000001ABCC9DEE10>, 'framework_root')
+_ test_the_release_marker_is_read_under_the_root_and_the_refs_in_the_project __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:2299: in test_the_release_marker_is_read_under_the_root_and_the_refs_in_the_project
+    assert_gained_keyword(function=lib.framework_stale, name=MARKER_DIR)
+src\hooks\tests\test_framework_follow.py:2279: in assert_gained_keyword
+    assert name in parameters, f"the reader takes {name} (#182 design D5), not only {list(parameters)}"
+E   AssertionError: the reader takes marker_dir (#182 design D5), not only ['project_dir', 'local_version', 'host']
+E   assert 'marker_dir' in mappingproxy(OrderedDict({'project_dir': <Parameter "project_dir: 'Path'">, 'local_version': <Parameter "local_version...OJECT_DIR', rules_dir='.claude/rules', hooks_dir='.claude/hooks', block_cap_env='CLAUDE_CODE_STOP_HOOK_BLOCK_CAP')">}))
+_ test_live_runs_are_read_under_the_root_for_claude_code_and_in_the_project_for_kiro _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_framework_follow.py:2329: in test_live_runs_are_read_under_the_root_for_claude_code_and_in_the_project_for_kiro
+    assert_gained_keyword(function=lib.live_unparked_runs, name=FRAMEWORK_ROOT)
+src\hooks\tests\test_framework_follow.py:2279: in assert_gained_keyword
+    assert name in parameters, f"the reader takes {name} (#182 design D5), not only {list(parameters)}"
+E   AssertionError: the reader takes framework_root (#182 design D5), not only ['project_dir', 'session', 'now']
+E   assert 'framework_root' in mappingproxy(OrderedDict({'project_dir': <Parameter "project_dir: 'Path'">, 'session': <Parameter "session: 'str'">, 'now': <Parameter "now: 'Optional[float]' = None">}))
+______ test_the_claim_gate_runs_the_wrapper_under_the_root_in_the_target ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:489: in test_the_claim_gate_runs_the_wrapper_under_the_root_in_the_target
+    assert calls == [(ROOT_LABEL, CLAIM_CHECK_ARGV, rooted.target.resolve())], (
+E   AssertionError: one claim-check by the root's wrapper in the target; recorded [], the gate said "claim-before-worktree: no verdict for issue #7 — claim-check could not run (OSError: [WinError 216] This version of %1 is not compatible with the version of Windows you're running. Check your computer's system information and then contact the software publisher). Allowing the worktree; the claim is NOT verified. Give the wrapper a working `issue claim-check` subcommand so this gate can decide.\n"
+E   assert [] == [('root', ['i...e_w0/arena'))]
+E     
+E     Right contains one more item: [0m([33m'[39;49;00m[33mroot[39;49;00m[33m'[39;49;00m, [[33m'[39;49;00m[33missue[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mclaim-check[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m7[39;49;00m[33m'[39;49;00m], WindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1272/popen-gw0/test_the_claim_gate_runs_the_w0/arena[39;49;00m[33m'[39;49;00m))[90m[39;49;00m
+E     Use -v to get more diff
+_____ test_the_steward_gate_reads_the_settings_under_the_root[framework] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:503: in test_the_steward_gate_reads_the_settings_under_the_root
+    assert decision.exit_code == BLOCKED_EXIT, f"the root's settings name the steward; the gate said {decision!r}"
+E   AssertionError: the root's settings name the steward; the gate said Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_______ test_the_steward_gate_reads_the_settings_under_the_root[legacy] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:503: in test_the_steward_gate_reads_the_settings_under_the_root
+    assert decision.exit_code == BLOCKED_EXIT, f"the root's settings name the steward; the gate said {decision!r}"
+E   AssertionError: the root's settings name the steward; the gate said Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+____________ test_the_steward_gate_reads_the_branch_in_the_target _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:513: in test_the_steward_gate_reads_the_branch_in_the_target
+    assert decision.exit_code == BLOCKED_EXIT, f"the target is on {MAIN}; the gate said {decision!r}"
+E   AssertionError: the target is on main; the gate said Decision(exit_code=0, stdout='', stderr='')
+E   assert 0 == 2
+E    +  where 0 = Decision(exit_code=0, stdout='', stderr='').exit_code
+_____________ test_wrapper_text_names_the_wrapper_under_the_root ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_delivery_gates.py:521: in test_wrapper_text_names_the_wrapper_under_the_root
+    assert FRAMEWORK_ROOT_KEYWORD in parameters, f"wrapper_text takes framework_root (design D5): {list(parameters)}"
+E   AssertionError: wrapper_text takes framework_root (design D5): ['project_dir']
+E   assert 'framework_root' in mappingproxy(OrderedDict({'project_dir': <Parameter "project_dir: 'Path'">}))
+_ test_rooted_session_start_reads_the_update_record_and_marker_under_the_root _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_reinject.py:609: in test_rooted_session_start_reads_the_update_record_and_marker_under_the_root
+    check(label="the update line from the root's record and marker", needle=UPDATE_LINE, wanted=True, out=out)
+src\hooks\tests\test_reinject.py:141: in check
+    assert needle in haystack, f"{label}: wanted substring {needle!r} in:\n{out}"
+E   AssertionError: the update line from the root's record and marker: wanted substring 'FRAMEWORK UPDATE: release v2026.01.06 is available; this checkout runs v2026.01.05. Information only: nothing to do in this session.' in:
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.01.07; this checkout runs no release tag; CONTRACT_VERSION unversioned -> C-9
+E     The checkout is strictly behind `refs/remotes/origin/main` and no path the fast-forward touches is modified, staged or untracked, and no other registered run of this clone is live and not parked. Run:
+E         git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_rooted_session_start_read0\arena" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main
+E     It is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that stopped being true.
+E     Then read `.claude/hooks/REVISION_NOTICE.md`.
+E     
+E     ## Your recorded place in the work
+E     
+E     No orchestrator/spec run is registered for this session, so there is no recorded place to restore.
+E     That is normal for an ordinary session. It is NOT an invitation to guess: this hook deliberately
+E     does not fall back to "the most recently touched run", because doing so previously handed one
+E     session another run's issue number, branch and worktree as though they were its own.
+E     
+E     Note: the working tree has 3 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert 'FRAMEWORK UPDATE: release v2026.01.06 is available; this checkout runs v2026.01.05. Information only: nothing to do in this session.' in '## Continuous work is in force (.claude/rules/continuous-work.md)\n\nSession start (source: startup). If work is alre...ed change(s) — likely work in progress. Finish and commit\nit per keep-git-clean.md rather than treating it as done.\n'
+__ test_rooted_session_start_judges_the_roots_contract_by_the_targets_trunk ___
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\hooks\tests\test_reinject.py:617: in test_rooted_session_start_judges_the_roots_contract_by_the_targets_trunk
+    check(label="the root's marker and contract against the target's trunk", needle=STALE_LINE, wanted=True, out=out)
+src\hooks\tests\test_reinject.py:141: in check
+    assert needle in haystack, f"{label}: wanted substring {needle!r} in:\n{out}"
+E   AssertionError: the root's marker and contract against the target's trunk: wanted substring 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.01.07; this checkout runs v2026.01.05; CONTRACT_VERSION C-2 -> C-9' in:
+E     ## Continuous work is in force (.claude/rules/continuous-work.md)
+E     
+E     Session start (source: startup). If work is already in flight below, continue it.
+E     
+E     A turn ends when the WORK IS FINISHED, or when one of four Proven Exceptions applies AND you have
+E     proven it:
+E     an irreversible action, sensitive information, a genuine design fork, or a hard blocker. Nothing else.
+E     
+E     Stopping in order to obtain permission to continue is FORBIDDEN. Any habit, older rule, prior session or
+E     phase description telling you to pause periodically, check in, report at intervals, or seek approval before
+E     carrying on is VOID for the duration of the task.
+E     
+E     None of these ends a turn:
+E       * an unrequested summary, status report or progress recap — report when the work is DONE, not partway;
+E       * "shall I continue?" / "should I proceed?" / "let me know if you want me to go on";
+E       * proposing the next steps instead of performing them;
+E       * waiting on background agents YOU dispatched — do the unblocked work while they run;
+E       * context-window pressure. Compaction is automatic and is not yours to invoke.
+E     
+E     Substituting easier adjacent work for the hard task and ending on a polished report is a DISGUISED check-in,
+E     and is the single most common form of this failure. An accurate, evidence-backed report does not make a stop
+E     legitimate — the accuracy is what disguises it.
+E     
+E     If a Proven Exception genuinely applies, ask in ONE shape: at most five lines — one line of context, two to
+E     four options each with a one-line consequence, the recommended option FIRST and marked (Recommended), plain
+E     words with nothing the reader must look up. Reversible decisions are never asked: decide, record, continue.
+E     Record the question where the work lives (the issue, or the spec's qa_log.md) and add an AWAITING_USER line
+E     to this run's resume_state.md naming the ACTUAL reason (e.g. `AWAITING_USER: waiting on the production
+E     credential for the smoke test`) — a placeholder or a one-word token is REJECTED — then immediately continue
+E     with every part of the task that does not depend on the answer.
+E     
+E     Independent work runs in PARALLEL (review lanes, research, the tasks of a wave: one message). A pipeline you
+E     need is awaited AFTER the unblocked work, in the FOREGROUND with the wrapper's bounded wait (`--timeout-seconds
+E     540`, re-issued while it exits 11) — never with sleep, never by ending the turn. Where the merge steward lands
+E     the trunk, a PR whose own CI is green is ENQUEUED and the session waits with `wait-landed` until it LANDS; only the
+E     post-deploy check is handed off (.claude/docs/delivery.md). A run that is done for now ends with the SESSION verdict
+E     (`SESSION: CAN CLOSE | NEEDS YOU | NOT DONE — …`, its table, nothing after it).
+E     
+E     FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.01.07; this checkout runs no release tag; CONTRACT_VERSION unversioned -> C-9
+E     The checkout is strictly behind `refs/remotes/origin/main` and no path the fast-forward touches is modified, staged or untracked, and no other registered run of this clone is live and not parked. Run:
+E         git -C "D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1272\popen-gw0\test_rooted_session_start_judg0\arena" merge --ff-only --no-overwrite-ignore --no-autostash refs/remotes/origin/main
+E     It is the one sanctioned move of local main (keep-git-clean.md); it refuses and changes nothing if that stopped being true.
+E     Then read `.claude/hooks/REVISION_NOTICE.md`.
+E     
+E     ## Your recorded place in the work
+E     
+E     No orchestrator/spec run is registered for this session, so there is no recorded place to restore.
+E     That is normal for an ordinary session. It is NOT an invitation to guess: this hook deliberately
+E     does not fall back to "the most recently touched run", because doing so previously handed one
+E     session another run's issue number, branch and worktree as though they were its own.
+E     
+E     Note: the working tree has 3 uncommitted change(s) — likely work in progress. Finish and commit
+E     it per keep-git-clean.md rather than treating it as done.
+E     
+E   assert 'FRAMEWORK STALE: refs/remotes/origin/main carries release v2026.01.07; this checkout runs v2026.01.05; CONTRACT_VERSION C-2 -> C-9' in '## Continuous work is in force (.claude/rules/continuous-work.md)\n\nSession start (source: startup). If work is alre...ed change(s) — likely work in progress. Finish and commit\nit per keep-git-clean.md rather than treating it as done.\n'
+=========================== short test summary info ===========================
+FAILED src\hooks\tests\test_framework_root.py::test_context_framework_root_is_the_root_the_record_names[claude-code-takes-the-root]
+FAILED src\hooks\tests\test_framework_root.py::test_context_framework_root_is_the_root_the_record_names[kiro-takes-the-project]
+FAILED src\hooks\tests\test_framework_root.py::test_state_base_and_the_session_s_run_are_under_the_root
+FAILED src\hooks\tests\test_framework_root.py::test_the_hook_decision_log_lands_under_the_root
+FAILED src\hooks\tests\test_framework_root.py::test_contract_version_is_the_root_s
+FAILED src\hooks\tests\test_framework_root.py::test_the_accessor_is_loaded_from_the_root
+FAILED src\hooks\tests\test_framework_root.py::test_the_wrapper_and_the_interpreter_come_from_the_root
+FAILED src\hooks\tests\test_framework_root.py::test_the_interpreter_is_the_running_one_when_the_root_has_no_venv
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[state-base]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[contract-version]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[settings-accessor]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[project-wrapper]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[python-interpreter]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[release-marker]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[update-record]
+FAILED src\hooks\tests\test_framework_root.py::test_every_reader_takes_its_root_from_hooklib_framework_root[live-runs]
+FAILED src\hooks\tests\test_framework_follow.py::test_the_release_marker_is_read_under_the_root_and_the_refs_in_the_project
+FAILED src\hooks\tests\test_framework_follow.py::test_live_runs_are_read_under_the_root_for_claude_code_and_in_the_project_for_kiro
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_claim_gate_runs_the_wrapper_under_the_root_in_the_target
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_steward_gate_reads_the_settings_under_the_root[framework]
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_steward_gate_reads_the_settings_under_the_root[legacy]
+FAILED src\hooks\tests\test_delivery_gates.py::test_the_steward_gate_reads_the_branch_in_the_target
+FAILED src\hooks\tests\test_delivery_gates.py::test_wrapper_text_names_the_wrapper_under_the_root
+FAILED src\hooks\tests\test_reinject.py::test_rooted_session_start_reads_the_update_record_and_marker_under_the_root
+FAILED src\hooks\tests\test_reinject.py::test_rooted_session_start_judges_the_roots_contract_by_the_targets_trunk
+================= 25 failed, 260 passed in 401.60s (0:06:41) ==================
