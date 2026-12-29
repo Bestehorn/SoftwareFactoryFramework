@@ -160,17 +160,27 @@ MARKER_DATE = "2026-01-05"
 MARKER_TAG = "v2026.01.05"
 FIELD_SEPARATOR = " "
 VALID_MARKER_LINE = FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, MARKER_TAG))
+#: A SHA-256 commit name is sixty-four hexadecimal digits; this one repeats the digit of MARKER_SHA.
+SHA_256_LENGTH = 64
+MARKER_SHA_256 = MARKER_SHA[0] * SHA_256_LENGTH
+VALID_SHA_256_MARKER_LINE = FIELD_SEPARATOR.join((MARKER_SHA_256, MARKER_DATE, MARKER_TAG))
 TRAILING_CHARACTER = "x"
 FOURTH_FIELD = "extra"
 #: git's abbreviated commit name is seven digits long.
 ABBREVIATED_SHA_LENGTH = 7
-#: Shas that are no full lowercase commit name: abbreviated, one digit short of forty, and forty upper-case digits
-#: (one repeated digit, built here, so no line holds forty hexadecimal digits for the secret scan to read).
+#: Shas that are no full lowercase commit name: abbreviated, one digit short of forty, one digit past forty, one digit
+#: short of and one past sixty-four, and forty or sixty-four upper-case digits (each one repeated digit, built here, so
+#: no line holds forty hexadecimal digits for the secret scan to read).
 SHORT_SHA = MARKER_SHA[:ABBREVIATED_SHA_LENGTH]
 ONE_DIGIT_SHORT_SHA = MARKER_SHA[:-1]
+ONE_DIGIT_LONG_SHA = MARKER_SHA_256[: len(MARKER_SHA) + 1]
+ONE_DIGIT_SHORT_SHA_256 = MARKER_SHA_256[:-1]
+ONE_DIGIT_LONG_SHA_256 = MARKER_SHA_256 + MARKER_SHA[0]
 UPPERCASE_SHA = "A" * len(MARKER_SHA)
+UPPERCASE_SHA_256 = UPPERCASE_SHA[0] * SHA_256_LENGTH
 #: AC-4.1: the sha, the date and the tag each with one trailing character, two spaces between fields, a fourth field;
-#: design D3: a sha that is abbreviated, one digit short or upper case, the line otherwise well formed.
+#: design D3: a sha that is abbreviated, 39, 41, 63 or 65 digits long, or upper case at 40 or 64 digits, the line
+#: otherwise well formed; a full commit name is 40 lowercase digits (SHA-1) or 64 (SHA-256), and nothing between.
 MALFORMED_MARKER_LINES: Tuple[Tuple[str, str], ...] = (
     (FIELD_SEPARATOR.join((f"{MARKER_SHA}{TRAILING_CHARACTER}", MARKER_DATE, MARKER_TAG)), "sha-trailing-character"),
     (FIELD_SEPARATOR.join((MARKER_SHA, f"{MARKER_DATE}{TRAILING_CHARACTER}", MARKER_TAG)), "date-trailing-character"),
@@ -180,6 +190,10 @@ MALFORMED_MARKER_LINES: Tuple[Tuple[str, str], ...] = (
     (FIELD_SEPARATOR.join((SHORT_SHA, MARKER_DATE, MARKER_TAG)), "sha-abbreviated"),
     (FIELD_SEPARATOR.join((ONE_DIGIT_SHORT_SHA, MARKER_DATE, MARKER_TAG)), "sha-one-digit-short"),
     (FIELD_SEPARATOR.join((UPPERCASE_SHA, MARKER_DATE, MARKER_TAG)), "sha-upper-case"),
+    (FIELD_SEPARATOR.join((ONE_DIGIT_LONG_SHA, MARKER_DATE, MARKER_TAG)), "sha-41-digits"),
+    (FIELD_SEPARATOR.join((ONE_DIGIT_SHORT_SHA_256, MARKER_DATE, MARKER_TAG)), "sha-63-digits"),
+    (FIELD_SEPARATOR.join((ONE_DIGIT_LONG_SHA_256, MARKER_DATE, MARKER_TAG)), "sha-65-digits"),
+    (FIELD_SEPARATOR.join((UPPERCASE_SHA_256, MARKER_DATE, MARKER_TAG)), "sha-256-upper-case"),
 )
 
 # --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
@@ -849,6 +863,25 @@ def test_marker_writes_its_line_after_its_entry(repos: Repositories, monkeypatch
     assert exclude.read_bytes() == SEEDED_EXCLUDE + encoded(text=one_line(text=MARKER_ENTRY))
 
 
+def test_marker_writes_a_sha_256_line_after_its_entry(repos: Repositories, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-4.1, design D3: `marker --line LINE` with a well-formed line whose sha is a full SHA-256 commit name,
+    sixty-four lowercase hexadecimal digits, prints `wrote .claude/FRAMEWORK_COMMIT`, writes LINE and a line feed to
+    the untracked marker, and appends `/.claude/FRAMEWORK_COMMIT` to the clone's exclude file after every line it
+    held."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    exclude = exclude_path(common=repos.common(project=project))
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+
+    outcome = run_main(
+        module=module, root=project, argv=[CMD_MARKER, OPTION_LINE, VALID_SHA_256_MARKER_LINE], monkeypatch=monkeypatch
+    )
+
+    assert outcome == Outcome(code=EXIT_OK, out=one_line(text=f"{WORD_WROTE} {MARKER_RELATIVE}"))
+    assert read_or_absent(path=project / MARKER_RELATIVE) == encoded(text=one_line(text=VALID_SHA_256_MARKER_LINE))
+    assert exclude.read_bytes() == SEEDED_EXCLUDE + encoded(text=one_line(text=MARKER_ENTRY))
+
+
 @pytest.mark.parametrize(
     argnames="line",
     argvalues=[line for line, _ in MALFORMED_MARKER_LINES],
@@ -859,8 +892,8 @@ def test_a_malformed_marker_line_writes_nothing(
 ) -> None:
     """AC-4.1, design D3: a LINE that is not exactly a full lowercase hexadecimal sha, a date and a release tag, each
     matched whole and separated by single spaces, makes `marker` exit 1 and print nothing; the marker stays absent and
-    the exclude file byte-identical. An abbreviated, a one-digit-short and an upper-case sha are each refused in a line
-    that is otherwise well formed."""
+    the exclude file byte-identical. An abbreviated sha, one of 39, 41, 63 or 65 digits, and an upper-case one of 40 or
+    64 digits are each refused in a line that is otherwise well formed."""
     module = load_script(monkeypatch=monkeypatch)
     project = repos.repository()
     exclude = exclude_path(common=repos.common(project=project))

@@ -9,8 +9,10 @@ Tier M. PR 203.
 | 1 — `install_mode.py` and its layout row | T1–T5 | `red-wave-1-unit.txt`: 53 failed, every failure an `AssertionError`; `red-wave-1-e2e.txt`: 6 failed, 8 passed | `green-wave-1-unit.txt`: 124 passed; `green-wave-1-e2e.txt`: 14 passed |
 | 2 — the setup prompt, the map, the README | T6–T8 | `red-wave-2.txt`: 38 failed on assertions, 2 passed (the unchanged-wording rows) | `green-wave-2.txt`: 1466 passed |
 | Rework 1 — stronger text checks and two unit rows | V1–V4 | `red-rework-1.txt`: the seven mutants that survived verify-01, each now killed, every failure an `AssertionError` | `green-rework-1.txt`: 103 passed |
+| Rework 2 — Rules 6 and 7 pinned verbatim; the SHA-256 and length rows | W1–W4 | `red-rework-2.txt`: all 25 mutants of verify-01 and verify-02 killed, 39 failures, every one an `AssertionError` | `green-rework-2.txt`: 165 passed (texts, unit, E2E, layout) |
 
-`run_checks.py --group lint --group types --group security` reported `CHECK SUMMARY - 5 passed, 0 failed`.
+`run_checks.py --group lint --group types --group security` reported `CHECK SUMMARY - 5 passed, 0 failed`, after both
+reworks.
 
 ## CI verdict (T9)
 
@@ -28,3 +30,13 @@ Run 52495200431 on c9aea2d concluded `success` (`ci-verdict.txt`):
   were unit gaps: short or uppercase commit hashes (V3), and `exclude` run from a linked worktree (V4).
 - No vacuous or dodged test was found, and every red run failed for the right reason (V7).
 - Rework 1 (DL-022) strengthens only the tests; the prompt and the script are unchanged.
+
+`verifier-report-02.md` (verify-02, on 76bb62e): **REFUTED** W1, W2 (AC-1.1) and W3 (AC-1.2).
+- All 7 re-applied mutants were killed. Of 19 new mutants, 3 were killed and 16 survived.
+- The survivors are rewordings that the negation heuristic cannot see: a contraction, "cannot", a negation after the
+  verb, a comma inside the clause, or a second "one message".
+- W4 does not refute an AC: no row covered 41 to 63, 65, or 64 upper-case digits, or accepted a valid 64-digit sha.
+- No assert was weakened, there is no skip or xfail, and every red run was an `AssertionError` (W6, W7).
+- CI run 52508638985 on 76bb62e passed, 9/9 jobs green (verify (tests) 8,581 passed).
+- Rework 2 (DL-023) pins the whole plain text of Rules 6 and 7 verbatim and adds the W4 marker rows. The prompt and
+  the script are unchanged.

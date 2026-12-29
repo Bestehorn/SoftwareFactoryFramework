@@ -197,3 +197,12 @@
 **Evidence:** evidence/verify/mutant-wave-1.txt (M1-20, M1-27 SURVIVED), evidence/verify/mutant-wave-2.txt (5 SURVIVED); CI run 52495200431 success
 **Supersedes:** none
 **Artifacts touched:** test/test_install_mode_texts.py, src/payload/test/test_install_mode.py
+
+## DL-023 — 2026-12-29T11:39:33Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Rework 2 pins the whole plain text of Rules 6 and 7 verbatim in test_install_mode_texts.py instead of widening the negation heuristic, and adds the 41/63/65-digit, 64-digit upper-case and valid 64-digit marker rows.
+**Driver:** evidence/verifier-report-02.md W1-W3 (16 rewording mutants survive any token heuristic) and W4 (NR-15..17).
+**Alternatives considered:** more negation tokens and clause rules (each round found the next rewording); a digest of the sections (opaque failure message).
+**Evidence:** evidence/verifier-report-02.md §1 W1-W4; evidence/verify/mutant-rework-1.txt
+**Supersedes:** DL-022 (its rework approach for V1 and V2)
+**Artifacts touched:** test/test_install_mode_texts.py, src/payload/test/test_install_mode.py
