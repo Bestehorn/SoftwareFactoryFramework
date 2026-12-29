@@ -1,11 +1,14 @@
 """The installer engine's verbs (issue #168, design § Components, § Data flow, D2, D8, D10, D11 and D12): ``Command``
-and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``, ``VerifyCommand`` and ``StatusCommand``.
+and its kinds ``InstallCommand``, ``PlanCommand``, ``ApplyCommand``, ``RollbackCommand``, ``VerifyCommand`` and
+``StatusCommand``.
 
 A ``Command`` is one verb run from the project root, the current directory (§ Data flow, "The root"). ``run`` prints
 the verb's result lines through ``sys.stdout.write``, looked up at each write, and returns an ``Outcome``, ``SUCCESS``
 or ``DRIFT``; a refusal or a failure raises an ``errors.InstallerError``, which ``outcome_of`` reads as ``REFUSED``,
 ``NO_LOCK`` or ``ERROR`` for that verb (D10): a verb's ``refusals`` are the error kinds it reports as refused, and a
-``NoLockError`` it does not list there is ``NO_LOCK``. ``cli`` maps each ``Outcome`` to its exit status.
+``NoLockError`` it does not list there is ``NO_LOCK``. ``cli`` maps each ``Outcome`` to its exit status. Every verb
+inherits ``checked_project_git``, the project's top level: the current directory must be the directory
+``rev-parse --show-toplevel`` names (#171 D4 step 3).
 
 ``ReleaseCommand`` is a verb that reads a release from the bare cache (``install``, ``verify``, and ``plan`` and
 ``apply`` with it). It holds D8's steps, which its kinds run in D8's "Order": the tag's form (``checked_tag``), the
@@ -14,6 +17,11 @@ else the refusal "no framework source", judged by ``git.FrameworkSource.of`` bef
 top level (``checked_project_git``), then the cache (``release_cache``: ``git.CacheGit.ensure``, the source's own
 cache in the git common directory, and ``ensure_release``). ``naming_written`` turns a failure after the first write
 into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
+
+``checked_update_tree`` is D2's branch and the clean tree, the checks ``apply`` and ``rollback`` share (#171 D4 step
+6): a branch ``project.BranchRule`` refuses for the release, a detached HEAD among them, then an entry of
+``status --porcelain --untracked-files=normal``, each refused with the calling verb's own reason (``TreeTexts``:
+``APPLY_TREE_TEXTS``, ``ROLLBACK_TREE_TEXTS``).
 
 * ``install`` (§ Data flow ``install``): refuses a tag that is not a release tag, an existing
   ``config/framework-lock.json``, a project with no client tree and an empty group name, all before any git process,
@@ -40,7 +48,8 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   (UB-4).
 * ``apply`` (§ Data flow ``apply``; AC-5.1 to AC-5.5): ``plan``'s steps, with D2's branch (``project.BranchRule``; a
   detached HEAD is refused) and an empty ``status --porcelain --untracked-files=normal`` checked after the top level
-  and before the cache, so a refusal writes nothing. Every path it would delete or write is judged by
+  and before the cache (``checked_update_tree`` with ``apply``'s reasons), so a refusal writes nothing. Every path it
+  would delete or write is judged by
   ``paths.target_on_disk`` before the first change; then it deletes the ``remove`` paths, writes the ``replace`` and
   ``add`` paths with the target's content, leaves each ``changed since install`` path as it is, and writes
   ``lock.render_lock``'s files for the target, the checksum file first and the lock JSON last: the target's files and
@@ -49,6 +58,24 @@ into an ``errors.WriteError`` whose ``details`` are the paths written (AC-5.5).
   AC-5.2); with ``--rollback`` the lock's release tag is one of those holds, so the lock holds it (AC-3.2).
   It writes no marker, commits nothing and changes no ref and no index of the project (AC-5.4); a failure after its
   first write is a ``WriteError`` naming the paths written (AC-5.5). It prints nothing.
+* ``rollback --merge COMMIT`` (issue #171, design D4; AC-3.1, AC-3.3, UB-3), ``refusals`` ``RefusedError`` and
+  ``NoLockError``, so a project without a lock is refused. In D4's order: a ``COMMIT`` that is not lower-case
+  hexadecimal digits (``MERGE_ID_RE``) is refused, naming it, then ``lock.read_lock``, both before any git process;
+  then the top level; then ``git.IsolatedGit.resolve_commit`` gives the merge ``M`` and ``HEAD`` ``H`` in full, and
+  a ``COMMIT`` that names no commit, has no second parent or is not contained in ``H`` (``is_ancestor``) is refused.
+  One ``read_objects`` reads ``M``'s lock JSON and ``M^1``'s two lock files; ``M^1``'s is parsed by
+  ``lock.lock_from_bytes`` (one it refuses, or that has no checksum file, is an error), and ``M``'s ``release_tag`` by
+  the check's guarded reading (``merged_release``). A missing lock, no release tag or one that does not order after
+  ``M^1``'s is refused as no update merge, and a tag other than the working tree's lock's is refused, naming both.
+  Then ``checked_update_tree`` for ``M^1``'s release with ``rollback``'s reasons. Then ``revert --no-commit
+  --no-rerere-autoupdate -m 1 M``; an unmerged path other than the two lock files is refused, naming each by
+  ``repr``; the lock files of ``M^1``'s lock holding ``lock.held_after`` of ``H``'s holds, ``M^1``'s and ``M``'s tag
+  against ``M^1``'s tag are written whole through ``project.FileWriter`` (each judged by ``paths.target_on_disk``
+  before the revert), added in one ``git add``, and committed with the project's hooks, subject ``Roll back framework
+  release <tag>``, body ``This reverts commit <M>, reversing changes made to <M^1>.`` and ``The lock holds <tag>.``.
+  A failure from the revert to the commit runs ``reset --hard --quiet <H> --`` before it propagates; when that fails
+  too, the reasons name both failures and that command, ``H`` in full. It prints ``rolled back <tag> on <branch> at
+  <commit>``, the new ``HEAD`` in full, and pushes, fetches and moves no tag (UB-3).
 * ``verify`` (§ Data flow ``verify --offline``, ``verify``): ``lock.read_lock``, then ``verifying.check_offline``'s
   report; without ``--offline`` the release report of ``verifying.check_release`` against the lock's release for the
   present trees and the lock's groups follows it, the two printed one after the other and never merged, since a path
@@ -67,8 +94,10 @@ import abc
 import argparse
 import contextlib
 import enum
+import json
+import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import ClassVar, Collection, Dict, FrozenSet, Iterator, List, Optional, Sequence, Set, Tuple, Type
@@ -86,17 +115,34 @@ from framework_installer.errors import (
     WriteError,
 )
 from framework_installer.git import (
+    FIRST_PARENT,
+    HEAD_REVISION,
     MESSAGE_NOT_RELEASE_TAG,
+    OBJECT_SEPARATOR,
+    PEEL_TO_COMMIT,
     REV_PARSE_NO_COMMIT,
     REV_PARSE_VERIFY,
+    SECOND_PARENT,
     CacheGit,
     FrameworkSource,
+    IsolatedGit,
     ProjectGit,
+    restore_arguments,
     step_name,
     tag_commit,
 )
 from framework_installer.layout import TREE_DIRS
-from framework_installer.lock import LOCK_PATH, Lock, held_after, read_lock, read_lock_listing, render_lock
+from framework_installer.lock import (
+    CHECKSUM_PATH,
+    FIELD_RELEASE_TAG,
+    LOCK_PATH,
+    Lock,
+    held_after,
+    lock_from_bytes,
+    read_lock,
+    read_lock_listing,
+    render_lock,
+)
 from framework_installer.paths import target_on_disk
 from framework_installer.planning import Category, Plan, make_plan
 from framework_installer.project import BRANCH_PREFIX, BranchRule, FileWriter, Project
@@ -139,6 +185,49 @@ MESSAGE_WRONG_BRANCH = f"apply --release {{tag}} runs on the branch {MESSAGE_BRA
 MESSAGE_DETACHED = f"apply --release {{tag}} runs on the branch {MESSAGE_BRANCH_FORMS}, not on a detached HEAD"
 MESSAGE_NOT_CLEAN = "the working tree is not clean, so apply writes nothing: git status lists {entries}"
 STATUS_ENTRY_SEPARATOR = "; "
+
+# --- The rollback verb (issue #171, design D4): its line, its commit's message and its own reasons ------------------
+#: What `rollback` prints once it has committed: the merge's release tag, the branch and the new commit in full.
+LINE_ROLLED_BACK = "rolled back {tag} on {branch} at {commit}"
+#: D4 "The message": the subject, and the body's two sentences, the first the one git revert writes for a merge.
+ROLLBACK_SUBJECT = "Roll back framework release {tag}"
+ROLLBACK_REVERTS = "This reverts commit {merge}, reversing changes made to {parent}."
+ROLLBACK_HOLDS = "The lock holds {tag}."
+#: D4 step 1: the `--merge` value is lower-case hexadecimal digits, so no option and no revision expression reaches git.
+MERGE_ID_RE = re.compile(pattern=r"[0-9a-f]+")
+#: The two lock files, the paths a revert may leave unmerged and the verb writes whole (D4 steps 7 and 8).
+LOCK_FILES: Tuple[str, ...] = (LOCK_PATH, CHECKSUM_PATH)
+PATH_SEPARATOR = ", "
+MESSAGE_MERGE_NOT_HEX = (
+    "--merge {merge!r} is refused: rollback takes a commit id of lower-case hexadecimal digits and no other revision"
+)
+MESSAGE_NO_SUCH_COMMIT = "--merge {merge} names no commit of this repository"
+MESSAGE_NO_HEAD = "HEAD names no commit, so it contains no merge to roll back"
+MESSAGE_NOT_MERGE = "{merge} is not a merge: it has no second parent, and rollback reverts an update merge"
+MESSAGE_NOT_CONTAINED = "{merge} is not contained in HEAD {head}: rollback reverts a merge of the history it runs on"
+MESSAGE_MERGE_NO_LOCK = f"{{merge}} is not an update merge: it holds no {LOCK_PATH}"
+MESSAGE_PARENT_NO_LOCK = f"{{merge}} is not an update merge: its first parent {{parent}} holds no {LOCK_PATH}"
+MESSAGE_MERGE_NO_RELEASE = f"{{merge}} is not an update merge: its {LOCK_PATH} records no release tag"
+MESSAGE_NOT_UPDATE_MERGE = (
+    "{merge} is not an update merge: the release it records, {tag}, does not order after its first parent's "
+    "{parent_tag}"
+)
+MESSAGE_OTHER_RELEASE = (
+    f"{{merge}} merged the release {{tag}}, but the lock {LOCK_PATH} records {{locked}}: rollback reverts the merge "
+    "that installed the lock's own release"
+)
+MESSAGE_PARENT_LOCK = "the lock of {parent}, the first parent of {merge}: {reason}"
+MESSAGE_PARENT_NO_CHECKSUMS = f"its checksum file {CHECKSUM_PATH} does not exist"
+MESSAGE_PARENT_LOCK_TAG = "its release tag {tag!r} is not a release tag"
+MESSAGE_ROLLBACK_WRONG_BRANCH = f"rollback to {{tag}} runs on the branch {MESSAGE_BRANCH_FORMS}, not on {{branch}}"
+MESSAGE_ROLLBACK_DETACHED = f"rollback to {{tag}} runs on the branch {MESSAGE_BRANCH_FORMS}, not on a detached HEAD"
+MESSAGE_ROLLBACK_NOT_CLEAN = "the working tree is not clean, so rollback reverts nothing: git status lists {entries}"
+MESSAGE_UNMERGED = "the revert of {merge} conflicts outside the lock files, so rollback commits nothing: {paths}"
+#: D4: the reason a failed restore adds after both failures, `command` the restore with `HEAD` in full.
+MESSAGE_RESTORE_FAILED = (
+    "the working tree holds an unfinished revert, which {command} discards once the cause named above is removed"
+)
+REASON_SEPARATOR = "; "
 
 
 # --- Outcomes (design D10) ------------------------------------------------------------------------------------------
@@ -219,15 +308,35 @@ def marker_paths(*, trees: Collection[str]) -> List[str]:
     return [marker.as_posix() for marker in framework_update_check.MARKER_PATHS if marker.parts[0] in directories]
 
 
-def release_commit(*, cache: CacheGit, tag: str) -> str:
-    """The commit the release tag `tag` names in `cache`: `IsolatedGit.resolve_commit` of `refs/tags/<tag>^{commit}`,
-    `rev-parse --verify --quiet`. A tag that resolves to no commit raises `GitCallError` too (`MESSAGE_NO_COMMIT`)."""
-    revision = tag_commit(tag=tag)
-    commit = cache.resolve_commit(revision=revision)
+def required_commit(*, git: IsolatedGit, revision: str) -> str:
+    """The full commit id `IsolatedGit.resolve_commit` gives for `revision`, `rev-parse --verify --quiet`; a revision
+    that resolves to no commit raises `GitCallError` too (`MESSAGE_NO_COMMIT`)."""
+    commit = git.resolve_commit(revision=revision)
     if commit is None:
         step = step_name(arguments=(*REV_PARSE_VERIFY, revision))
         raise GitCallError(message=MESSAGE_NO_COMMIT.format(step=step, status=REV_PARSE_NO_COMMIT))
     return commit
+
+
+def release_commit(*, cache: CacheGit, tag: str) -> str:
+    """The commit the release tag `tag` names in `cache`: `required_commit` of `refs/tags/<tag>^{commit}`."""
+    return required_commit(git=cache, revision=tag_commit(tag=tag))
+
+
+def merged_release(*, document: bytes) -> Optional[str]:
+    """The `release_tag` of the lock JSON bytes `document` when the check's guarded reading accepts it
+    (`framework_update_check.is_release_tag`), else None: bytes that do not decode or parse (a nesting `RecursionError`
+    included), a document that is no object, and a member that is no release tag hold none (#171 design D4 step 5)."""
+    try:
+        parsed: object = json.loads(s=document.decode(encoding=TEXT_ENCODING))
+    except (ValueError, RecursionError):  # a decode error is a ValueError; nesting past the limit a RecursionError
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    tag = parsed.get(FIELD_RELEASE_TAG)
+    if isinstance(tag, str) and framework_update_check.is_release_tag(value=tag):
+        return tag
+    return None
 
 
 def utc_date() -> str:
@@ -362,6 +471,83 @@ def apply_changes(*, root: Path, deletes: Sequence[str], writes: Sequence[Pendin
             writer.write(path=pending.path, data=pending.data, executable=pending.executable)
 
 
+# --- The branch and the clean tree (design D2, AC-5.3; #171 D4 step 6) ----------------------------------------------
+
+
+@dataclass(frozen=True)
+class TreeTexts:
+    """A verb's reasons for the refusals of `checked_update_tree`: `wrong_branch` (formatted with `tag` and `branch`),
+    `detached` (with `tag`) and `not_clean` (with `entries`)."""
+
+    wrong_branch: str
+    detached: str
+    not_clean: str
+
+
+APPLY_TREE_TEXTS = TreeTexts(wrong_branch=MESSAGE_WRONG_BRANCH, detached=MESSAGE_DETACHED, not_clean=MESSAGE_NOT_CLEAN)
+ROLLBACK_TREE_TEXTS = TreeTexts(
+    wrong_branch=MESSAGE_ROLLBACK_WRONG_BRANCH, detached=MESSAGE_ROLLBACK_DETACHED, not_clean=MESSAGE_ROLLBACK_NOT_CLEAN
+)
+
+
+def checked_update_tree(*, project_git: ProjectGit, release: str, texts: TreeTexts) -> str:
+    """The branch `project_git` is on, refused with `texts` when D2 does not accept it for `release`, a detached HEAD
+    among them, and then when `status --porcelain --untracked-files=normal` lists anything (AC-5.3): the checks
+    `apply` and `rollback` share, each with its own reasons."""
+    branch = project_git.branch()
+    if branch is None:  # `BranchRule` accepts no detached HEAD
+        raise RefusedError(message=texts.detached.format(tag=release))
+    if not BranchRule(release=release).accepts(branch=branch):
+        raise RefusedError(message=texts.wrong_branch.format(tag=release, branch=branch))
+    entries = [line for line in project_git.status().splitlines() if line.strip()]
+    if entries:
+        raise RefusedError(message=texts.not_clean.format(entries=STATUS_ENTRY_SEPARATOR.join(entries)))
+    return branch
+
+
+# --- The rollback (#171 design D4) ----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class MergeCommits:
+    """D4 step 4's commits, each in full: the update merge `merge`, its first parent `parent`, and `head`, the `HEAD`
+    a failure after the revert began restores."""
+
+    merge: str
+    parent: str
+    head: str
+
+
+@dataclass(frozen=True)
+class UpdateMerge:
+    """An update merge D4 step 5 accepts: its `commits`, the release tag it merged, `tag`, and its first parent's lock,
+    `parent_lock`, which the rollback writes back."""
+
+    commits: MergeCommits
+    tag: str
+    parent_lock: Lock
+
+    def held_lock(self, *, holds: Collection[str]) -> Lock:
+        """The first parent's lock holding `held_after` of `holds` (the working tree's), the first parent's holds and
+        the merge's tag against the first parent's tag (D4 step 8)."""
+        kept = held_after(holds=[*holds, *self.parent_lock.holds, self.tag], release=self.parent_lock.release_tag)
+        return replace(self.parent_lock, holds=kept)  # dataclasses.replace takes the instance positionally
+
+    def subject(self) -> str:
+        """D4 "The message": `Roll back framework release <tag>`."""
+        return ROLLBACK_SUBJECT.format(tag=self.tag)
+
+    def body(self) -> str:
+        """D4 "The message": git revert's sentence for a merge on one line, then `The lock holds <tag>.`."""
+        reverts = ROLLBACK_REVERTS.format(merge=self.commits.merge, parent=self.commits.parent)
+        return f"{reverts}{LINE_END}{ROLLBACK_HOLDS.format(tag=self.tag)}"
+
+
+def parent_lock_error(*, commits: MergeCommits, reason: str) -> InstallerError:
+    """The error of a first parent's lock the rollback cannot read: `reason`, naming the first parent and the merge."""
+    return InstallerError(message=MESSAGE_PARENT_LOCK.format(parent=commits.parent, merge=commits.merge, reason=reason))
+
+
 # --- The verbs ------------------------------------------------------------------------------------------------------
 
 
@@ -399,6 +585,14 @@ class Command(abc.ABC):
         for line in lines:
             self.emit(line=line)
 
+    def checked_project_git(self) -> ProjectGit:
+        """The project's git, refused when `rev-parse --show-toplevel` names a directory other than the root."""
+        project_git = ProjectGit(root=self.root)
+        top_level = project_git.top_level()
+        if top_level.resolve() != self.root.resolve():
+            raise RefusedError(message=MESSAGE_NOT_TOP_LEVEL.format(top_level=top_level))
+        return project_git
+
 
 class ReleaseCommand(Command):
     """A verb that reads a release from the bare cache (design D8)."""
@@ -429,14 +623,6 @@ class ReleaseCommand(Command):
         if not isinstance(value, str):
             raise InstallerError(message=MESSAGE_SOURCE_NOT_TEXT)
         return value
-
-    def checked_project_git(self) -> ProjectGit:
-        """The project's git, refused when `rev-parse --show-toplevel` names a directory other than the root."""
-        project_git = ProjectGit(root=self.root)
-        top_level = project_git.top_level()
-        if top_level.resolve() != self.root.resolve():
-            raise RefusedError(message=MESSAGE_NOT_TOP_LEVEL.format(top_level=top_level))
-        return project_git
 
     def release_cache(self, *, project_git: ProjectGit, tag: str, source: str) -> CacheGit:
         """The bare cache of `source` in the project's git common directory, holding the release `tag` (D8 "Cache",
@@ -572,15 +758,137 @@ class ApplyCommand(UpdateCommand):
 
     def check_tree(self, *, project_git: ProjectGit, tag: str) -> None:
         """Refuse a branch D2 does not accept for `tag`, a detached HEAD among them, and then a working tree whose
-        `status --porcelain --untracked-files=normal` lists anything (AC-5.3)."""
-        branch: Optional[str] = project_git.branch()
-        if not BranchRule(release=tag).accepts(branch=branch):
-            if branch is None:
-                raise RefusedError(message=MESSAGE_DETACHED.format(tag=tag))
-            raise RefusedError(message=MESSAGE_WRONG_BRANCH.format(tag=tag, branch=branch))
-        entries = [line for line in project_git.status().splitlines() if line.strip()]
-        if entries:
-            raise RefusedError(message=MESSAGE_NOT_CLEAN.format(entries=STATUS_ENTRY_SEPARATOR.join(entries)))
+        `status --porcelain --untracked-files=normal` lists anything (AC-5.3): `checked_update_tree` with `apply`'s
+        reasons."""
+        checked_update_tree(project_git=project_git, release=tag, texts=APPLY_TREE_TEXTS)
+
+
+class RollbackCommand(Command):
+    """`rollback --merge COMMIT` in a clean update worktree (#171 design D4; AC-3.1, AC-3.3, UB-3): the update merge
+    `COMMIT` reverted and its release held in the lock, in one commit on the branch."""
+
+    verb = "rollback"
+    summary = "in a clean update worktree, revert an update merge and hold its release in the lock, in one commit"
+    refusals = (RefusedError, NoLockError)
+
+    def run(self) -> Outcome:
+        given = self.checked_merge()
+        lock = read_lock(root=self.root)
+        project_git = self.checked_project_git()
+        commits = self.merge_commits(project_git=project_git, given=given)
+        update = self.update_merge(project_git=project_git, commits=commits, lock=lock)
+        branch = checked_update_tree(
+            project_git=project_git, release=update.parent_lock.release_tag, texts=ROLLBACK_TREE_TEXTS
+        )
+        writes = lock_writes(lock=update.held_lock(holds=lock.holds))
+        for pending in writes:
+            target_on_disk(root=self.root, path=pending.path)
+        self.revert_and_commit(project_git=project_git, update=update, writes=writes)
+        commit = required_commit(git=project_git, revision=HEAD_REVISION)
+        self.emit(line=LINE_ROLLED_BACK.format(tag=update.tag, branch=branch, commit=commit))
+        return Outcome.SUCCESS
+
+    def checked_merge(self) -> str:
+        """D4 step 1: the `--merge` value when it is lower-case hexadecimal digits only; any other text is refused,
+        naming it, before any git process."""
+        given: str = self.arguments.merge
+        if MERGE_ID_RE.fullmatch(string=given) is None:
+            raise RefusedError(message=MESSAGE_MERGE_NOT_HEX.format(merge=given))
+        return given
+
+    def merge_commits(self, *, project_git: ProjectGit, given: str) -> MergeCommits:
+        """D4 step 4: `given` and `HEAD` in full, refused when `given` names no commit, when it has no second parent
+        (no merge) or when `HEAD` does not contain it (`merge-base --is-ancestor`); then the merge's first parent."""
+        merge = project_git.resolve_commit(revision=f"{given}{PEEL_TO_COMMIT}")
+        if merge is None:
+            raise RefusedError(message=MESSAGE_NO_SUCH_COMMIT.format(merge=given))
+        head = project_git.resolve_commit(revision=HEAD_REVISION)
+        if head is None:
+            raise RefusedError(message=MESSAGE_NO_HEAD)
+        if project_git.resolve_commit(revision=f"{merge}{SECOND_PARENT}") is None:
+            raise RefusedError(message=MESSAGE_NOT_MERGE.format(merge=merge))
+        if not project_git.is_ancestor(ancestor=merge, descendant=head):
+            raise RefusedError(message=MESSAGE_NOT_CONTAINED.format(merge=merge, head=head))
+        parent = required_commit(git=project_git, revision=f"{merge}{FIRST_PARENT}")
+        return MergeCommits(merge=merge, parent=parent, head=head)
+
+    def update_merge(self, *, project_git: ProjectGit, commits: MergeCommits, lock: Lock) -> UpdateMerge:
+        """D4 step 5: one `cat-file --batch` reads `M:<lock>`, `M^1:<lock>` and `M^1:<checksums>`; the first parent's
+        lock is parsed by `lock_from_bytes`. Refused when either lock is missing, when the merge records no release tag
+        or one that does not order after the first parent's (no update merge), or when it is not the release tag of the
+        working tree's lock `lock`."""
+        merge = commits.merge
+        first_parent = f"{merge}{FIRST_PARENT}"
+        merged, document, checksums = project_git.read_objects(
+            names=[
+                f"{merge}{OBJECT_SEPARATOR}{LOCK_PATH}",
+                f"{first_parent}{OBJECT_SEPARATOR}{LOCK_PATH}",
+                f"{first_parent}{OBJECT_SEPARATOR}{CHECKSUM_PATH}",
+            ]
+        )
+        if merged is None:
+            raise RefusedError(message=MESSAGE_MERGE_NO_LOCK.format(merge=merge))
+        if document is None:
+            raise RefusedError(message=MESSAGE_PARENT_NO_LOCK.format(merge=merge, parent=commits.parent))
+        parent_lock = self.parent_lock(commits=commits, document=document, checksums=checksums)
+        tag = merged_release(document=merged)
+        if tag is None:
+            raise RefusedError(message=MESSAGE_MERGE_NO_RELEASE.format(merge=merge))
+        merged_key = framework_update_check.release_tag_key(tag=tag)
+        parent_key = framework_update_check.release_tag_key(tag=parent_lock.release_tag)
+        if merged_key is None or parent_key is None or merged_key <= parent_key:
+            raise RefusedError(
+                message=MESSAGE_NOT_UPDATE_MERGE.format(merge=merge, tag=tag, parent_tag=parent_lock.release_tag)
+            )
+        if tag != lock.release_tag:
+            raise RefusedError(message=MESSAGE_OTHER_RELEASE.format(merge=merge, tag=tag, locked=lock.release_tag))
+        return UpdateMerge(commits=commits, tag=tag, parent_lock=parent_lock)
+
+    def parent_lock(self, *, commits: MergeCommits, document: bytes, checksums: Optional[bytes]) -> Lock:
+        """The first parent's `Lock` by `lock_from_bytes`: a lock without its checksum file, one `lock_from_bytes`
+        refuses, and one whose release tag the check's guarded reading refuses raise `InstallerError` naming the first
+        parent and the merge, as a corrupt lock raises in `read_lock`."""
+        if checksums is None:
+            raise parent_lock_error(commits=commits, reason=MESSAGE_PARENT_NO_CHECKSUMS)
+        try:
+            parent = lock_from_bytes(document=document, checksums=checksums)
+        except InstallerError as error:
+            raise parent_lock_error(commits=commits, reason=error.message) from None
+        if not framework_update_check.is_release_tag(value=parent.release_tag):
+            raise parent_lock_error(commits=commits, reason=MESSAGE_PARENT_LOCK_TAG.format(tag=parent.release_tag))
+        return parent
+
+    def revert_and_commit(
+        self, *, project_git: ProjectGit, update: UpdateMerge, writes: Sequence[PendingWrite]
+    ) -> None:
+        """D4 steps 7 to 9: the revert, a refusal of an unmerged path outside the lock files naming each by `repr`,
+        `writes` (the lock files) through one `FileWriter`, one `git add` of both, and the hooked commit. A failure
+        anywhere in them restores `HEAD` first (`restore`), then propagates."""
+        try:
+            project_git.revert_merge(merge=update.commits.merge)
+            outside = [path for path in project_git.unmerged_paths() if path not in LOCK_FILES]
+            if outside:
+                paths = PATH_SEPARATOR.join(repr(path) for path in outside)
+                raise RefusedError(message=MESSAGE_UNMERGED.format(merge=update.commits.merge, paths=paths))
+            writer = FileWriter(root=self.root)
+            for pending in writes:
+                writer.write(path=pending.path, data=pending.data, executable=pending.executable)
+            project_git.add(paths=[pending.path for pending in writes])
+            project_git.commit(subject=update.subject(), body=update.body())
+        except InstallerError as error:
+            self.restore(project_git=project_git, head=update.commits.head, error=error)
+            raise
+
+    def restore(self, *, project_git: ProjectGit, head: str, error: InstallerError) -> None:
+        """D4's restore after `error`: `reset --hard --quiet <head> --`. When it fails too, a `GitCallError` whose
+        reasons are `error`'s, the reset's, and that the working tree holds an unfinished revert, which that command,
+        `head` in full, discards once the cause is removed."""
+        try:
+            project_git.restore_head(head=head)
+        except InstallerError as failed:
+            command = step_name(arguments=restore_arguments(head=head))
+            reasons = [*error.details, *failed.details, MESSAGE_RESTORE_FAILED.format(command=command)]
+            raise GitCallError(message=REASON_SEPARATOR.join(reasons), details=reasons) from error
 
 
 class VerifyCommand(ReleaseCommand):

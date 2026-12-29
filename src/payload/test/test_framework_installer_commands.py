@@ -179,6 +179,48 @@ Rows of #171, each over a dual project with a release installed with the ``githu
   release, the newer tag itself and a tag after it, which ``verify --offline`` accepts; ``apply`` of the newer release
   writes a lock holding the tag after it alone.
 
+Issue #171 ``tasks.md`` task 4.1 (AC-3.1, AC-3.3, UB-3; design D4 and § Correctness Properties) adds the verb
+``rollback``. The interface its rows fix for task 4.3:
+
+* ``rollback --merge COMMIT``, run from the root of a worktree, is ``commands.RollbackCommand``; each row asserts that
+  name defined after building its fixtures and before its first ``rollback``, so it fails on that assertion until the
+  verb exists. ``COMMIT`` is lower-case hexadecimal digits.
+* For an update merge ``M`` that ``HEAD`` (``H``) contains, whose release is the working tree's lock's, on a branch D2
+  accepts for the release of ``M``'s first parent, in a clean tree, it makes one commit on the branch whose parent is
+  ``H``, whose tree is the one ``git revert --no-commit -m 1 M`` gives but for the two lock files, and whose lock files
+  are those of ``M^1`` with ``held_releases`` the tags of ``H``'s holds, ``M^1``'s holds and ``M``'s tag newer than
+  ``M^1``'s tag. Its subject is ``Roll back framework release <tag>``; its body holds ``This reverts commit <M>,
+  reversing changes made to <M^1>.`` and ``The lock holds <tag>.``. It prints ``rolled back <tag> on <branch> at
+  <commit>``, the commit in full, exits 0, and starts no ``push``, ``fetch``, ``pull``, ``remote`` or ``ls-remote``,
+  every git call isolated as AC-1.7's row judges ``install``'s.
+* Each refusal before the revert exits 22 with a reason of its own and leaves ``repository_state`` and ``fx.snapshot``
+  as they were; a ``--merge`` value that is not lower-case hexadecimal and a project without a lock start no git
+  process (D4 steps 1 and 2). A revert that conflicts outside the lock files exits 22 naming the path. Any other
+  failure after the revert began exits 1 after ``git reset --hard --quiet <H> --``, which leaves ``fx.snapshot``,
+  ``REVERT_HEAD`` and every member of ``repository_state`` but the index file as they were; when that reset fails too,
+  the reasons name both failures and that command, ``H`` in full.
+* Neither ``rollback`` nor ``apply --rollback`` deletes or moves a tag of the project or of its bare cache (UB-3).
+
+Each rollback row's project takes the values ``fx.GitFixture.identity`` names into its own config through ``git
+config`` (``core.hooksPath`` the fixture's empty hooks directory, or the refusing hook's), so no setting of this host
+decides the engine's revert, reset and commit. Its update merge is ``apply`` of the release in a worktree on
+``framework-update-<tag>``, committed and merged into ``main`` with ``--no-ff``.
+
+* ``test_rollback_commits_revert_and_hold`` (AC-3.1): the commit, its tree against the fixture's own ``git revert``,
+  its lock files, its message, the printed line, a clean tree and the git calls, as above.
+* ``test_rollback_after_rollback_keeps_both_holds`` (AC-3.1): over ``OLDER_TAG``, ``NEWER_TAG`` and
+  ``fx.THIRD_RELEASE``, rolling back the later merge and then the earlier one leaves the lock of the earlier merge's
+  first parent holding both later tags.
+* ``test_rollback_refusals_leave_the_tree`` (AC-3.3): an upper-case id and ``HEAD``, no lock, an id that names no
+  commit, a commit that is no merge, a merge ``HEAD`` does not contain, a merge that is no update merge, a release
+  other than the lock's, ``main``, the merge's own release branch, a detached ``HEAD`` and a tree that is not clean.
+* ``test_rollback_conflict_restores`` (AC-3.3): a revert that conflicts on ``scripts/tool.py``.
+* ``test_rollback_failure_after_revert_restores`` (AC-3.3): a ``subprocess.run`` stand-in fails ``git add``, lets a
+  ``git commit`` run and then raises ``subprocess.TimeoutExpired`` for it, or fails ``git add`` and ``git reset``; and
+  a ``pre-commit`` hook refuses the commit.
+* ``test_rollback_moves_no_tag`` (UB-3): ``rollback`` and ``apply --rollback`` each exit 0, and the tag refs of the
+  project and of the cache list the same objects after them.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_commands.py`` (needs git on PATH; no
 network).
 """
@@ -2652,3 +2694,828 @@ def test_apply_keeps_newer_holds_only(tmp_path: Path) -> None:
     held = held_releases(after=after)
     expected = list(HOLDS_AFTER_NEWER)
     assert held == expected, f"the lock apply of {fx.NEWER_TAG} wrote holds {held!r}, not {expected!r} (AC-5.2)"
+
+
+# ====================================================================================================================
+# Issue #171 task 4.1: the rollback verb (design D4; AC-3.1, AC-3.3, UB-3)
+# ====================================================================================================================
+
+# --- The verb, what it prints and what it commits (D4) --------------------------------------------------------------
+NAME_ROLLBACK_COMMAND = "RollbackCommand"
+VERB_ROLLBACK = "rollback"
+OPTION_MERGE = "--merge"
+#: What `rollback` prints once it has committed (AC-3.1): the merge's tag, the branch and the new commit in full.
+ROLLED_BACK_LINE = "rolled back {tag} on {branch} at {commit}"
+#: The rollback commit's message (D4 "The message"): its subject, and the two sentences its body holds.
+ROLLBACK_SUBJECT = "Roll back framework release {tag}"
+ROLLBACK_REVERTS = "This reverts commit {merge}, reversing changes made to {parent}."
+ROLLBACK_HOLDS = "The lock holds {tag}."
+#: The git subcommands that push or reach a remote; the verb's own `commit` is not one of them (AC-3.1).
+PUSH_OR_REMOTE_COMMANDS: FrozenSet[str] = frozenset({"push", "fetch", "pull", "remote", "ls-remote"})
+#: The command that discards an unfinished revert, `head` the `HEAD` before the verb, written in full (D4).
+RESTORE_COMMAND = "git reset --hard --quiet {head} --"
+
+# --- The fixture's own git calls of the rollback rows ---------------------------------------------------------------
+HEAD_REVISION = "HEAD"
+CONFIG_COMMAND = "config"
+HOOKS_PATH_KEY = "core.hooksPath"
+CONFIG_SEPARATOR = "="
+MERGE_NO_FF: Tuple[str, ...] = ("merge", "--no-ff", "--quiet", "-m")
+WORKTREE_REMOVE: Tuple[str, ...] = ("worktree", "remove")
+BRANCH_DELETE: Tuple[str, ...] = ("branch", "-D")
+#: `git revert -m 1` of a merge, left uncommitted: the tree AC-3.1 compares with, and the conflict AC-3.3 provokes.
+REVERT_NO_COMMIT: Tuple[str, ...] = ("revert", "--no-commit", "-m", "1")
+#: A revert of a merge committed by hand, as an operator who does not run the verb makes one.
+REVERT_BY_HAND: Tuple[str, ...] = ("revert", "--no-edit", "-m", "1")
+WRITE_TREE: Tuple[str, ...] = ("write-tree",)
+UNMERGED_PATHS: Tuple[str, ...] = ("diff", "--name-only", "--diff-filter=U", "-z")
+LS_TREE_ALL: Tuple[str, ...] = ("ls-tree", "-r", "-z", "--full-tree")
+CAT_FILE_BLOB: Tuple[str, ...] = ("cat-file", "blob")
+PARENTS_OF: Tuple[str, ...] = ("rev-list", "--parents", "--max-count=1")
+SUBJECT_OF: Tuple[str, ...] = ("log", "--max-count=1", "--format=%s")
+BODY_OF: Tuple[str, ...] = ("log", "--max-count=1", "--format=%b")
+REVERT_HEAD_PATH: Tuple[str, ...] = ("rev-parse", "--git-path", "REVERT_HEAD")
+EVERY_TAG: Tuple[str, ...] = ("for-each-ref", "--format=%(refname) %(objectname)", "refs/tags")
+LIGHTWEIGHT_TAG: Tuple[str, ...] = ("tag",)
+PROBE_COMMIT: Tuple[str, ...] = ("commit", "--quiet", "--allow-empty", "-m", "A commit the refusing hook refuses")
+OBJECT_SEPARATOR = ":"
+RECORD_END = "\x00"
+TREE_SEPARATOR = "\t"
+BRANCH_REF = "refs/heads/{branch}"
+UPDATE_COMMIT = "Update the framework to {tag}"
+MERGE_COMMIT = "Merge {branch}"
+ELSEWHERE_COMMIT = "Merge the update on no branch"
+PROJECT_TAG_MESSAGE = "the project's own tag of {tag}"
+#: A fourth hand-run branch, which D2 accepts for any release, for the fourth worktree of the failure row.
+FOURTH_HAND_RUN_BRANCH = f"{BRANCH_PREFIX}20261227-4"
+
+# --- The project changes the refusals and the conflict need (AC-3.3) ------------------------------------------------
+#: A branch that adds a project file and leaves the lock as it is: merged into `main`, a merge that is no update merge.
+NOTES_BRANCH = "project-notes"
+NOTES_PATH = "docs/notes.md"
+NOTES_BYTES = b"# The project's notes\n"
+NOTES_COMMIT = "Add the project's notes"
+#: What a commit after the update merge writes over the newer release's `tool.py`, so that reverting the merge
+#: conflicts there.
+TOOL_AFTER_UPDATE = b"TOOL = 'edited after the update'\n"
+EDIT_AFTER_UPDATE = f"Edit {fx.TOOL_TARGET} after the update"
+#: A `--merge` value of lower-case hexadecimal digits that names no object.
+NO_SUCH_COMMIT = "0" * 40
+
+# --- The refusals before the revert and their own reasons (Correctness Properties AC-3.3) ---------------------------
+REFUSED_NOT_HEX = "not lower-case hexadecimal"
+REFUSED_NO_LOCK = "no lock"
+REFUSED_NO_COMMIT = "no such commit"
+REFUSED_NOT_MERGE = "not a merge"
+REFUSED_NOT_CONTAINED = "not contained in HEAD"
+REFUSED_NOT_UPDATE = "not an update merge"
+REFUSED_OTHER_RELEASE = "a release other than the lock's"
+REFUSED_BRANCH = "the branch"
+REFUSED_NOT_CLEAN = "the status entries"
+#: The refusals Correctness Properties AC-3.3 lists, each with a reason of its own; `no such commit` is not one of them.
+OWN_REASONS: FrozenSet[str] = frozenset(
+    {
+        REFUSED_NOT_HEX,
+        REFUSED_NO_LOCK,
+        REFUSED_NOT_MERGE,
+        REFUSED_NOT_CONTAINED,
+        REFUSED_NOT_UPDATE,
+        REFUSED_OTHER_RELEASE,
+        REFUSED_BRANCH,
+        REFUSED_NOT_CLEAN,
+    }
+)
+#: What a reason's wording is read without: a commit as given or in full, and a release tag.
+COMMIT_TEXT_RE = re.compile(pattern=r"\b[0-9a-fA-F]{7,}\b")
+RELEASE_TAG_TEXT_RE = re.compile(pattern=r"v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(?:\.[0-9]+)?")
+COMMIT_PLACEHOLDER = "<commit>"
+TAG_PLACEHOLDER = "<tag>"
+
+# --- The failures after the revert began (Correctness Properties AC-3.3) --------------------------------------------
+FAILING_ADD = "a failing git add"
+OUTLASTING_COMMIT = "a commit that outlasts its bound"
+FAILING_RESTORE = "a failing git add and a failing restore"
+REFUSING_HOOK_CASE = "a refusing pre-commit hook"
+GIT_ADD = "add"
+GIT_RESET = "reset"
+GIT_COMMIT = "commit"
+#: The exit status and the standard error the stand-in gives a git call it fails.
+INJECTED_GIT_STATUS = 128
+INJECTED_GIT_FAILURE = "fatal: git {command} fails here: a failure the test injects (AC-3.3)"
+KWARG_STDERR = "stderr"
+KWARG_TIMEOUT = "timeout"
+ATTRIBUTE_WRITE = "write"
+REFUSING_HOOKS_DIR_NAME = "refusing-hooks"
+PRE_COMMIT_HOOK = "pre-commit"
+HOOK_REFUSAL = "the test's pre-commit hook refuses this commit (AC-3.3)"
+REFUSING_HOOK = f'#!/bin/sh\necho "{HOOK_REFUSAL}" >&2\nexit 1\n'.encode(encoding=TEXT_ENCODING)
+HOOK_MODE = 0o755
+#: The member of `repository_state` a restore rewrites, and the one `restored_state` adds.
+INDEX_FILE_MEMBER = "the index file"
+REVERT_HEAD_MEMBER = "REVERT_HEAD exists"
+
+
+# --- Running the verb and reading its commit ------------------------------------------------------------------------
+
+
+def rollback_verb(*, merge: str) -> List[str]:
+    """`rollback --merge <merge>` (D4)."""
+    return [VERB_ROLLBACK, OPTION_MERGE, merge]
+
+
+def assert_rollback_verb(*, engine: Engine) -> None:
+    """`commands.RollbackCommand` defined (design § Components): until task 4.3 builds the verb, each rollback row
+    fails on this assertion, which it makes once its fixtures are built."""
+    engine.module(name=COMMANDS_MODULE, names=(NAME_ROLLBACK_COMMAND,))
+
+
+def configure_project_git(*, project: Any) -> None:
+    """Each value `fx.GitFixture.identity` names written into `project`'s own config with `git config` (design
+    § Testing Strategy): the engine's revert, reset and commit then run with the fixture's committer, no signing, no
+    newline conversion and the fixture's empty hooks directory, whatever this host's settings are."""
+    options = project.identity()
+    for flag, option in zip(options[::2], options[1::2]):  # zip takes its iterables positionally
+        assert flag == fx.COMMAND_FLAG, f"fx.GitFixture.identity gives {flag!r} where a -c belongs: {options}"
+        name, _, value = option.partition(CONFIG_SEPARATOR)  # str.partition takes its separator positionally
+        use_setting(project=project, name=name, value=value)
+
+
+def use_setting(*, project: Any, name: str, value: str) -> None:
+    """`git config <name> <value>` in `project`'s own config, which its linked worktrees share."""
+    project.git(args=[CONFIG_COMMAND, name, value])
+
+
+def head_of(*, project: Any, root: Path) -> str:
+    """The commit `HEAD` names in the worktree `root`."""
+    return project.git(args=REV_PARSE_HEAD, cwd=root).strip()
+
+
+def parents_of(*, project: Any, revision: str) -> List[str]:
+    """The parents of the commit `revision` names, in order."""
+    return project.git(args=[*PARENTS_OF, revision]).split()[1:]
+
+
+def merge_update(*, engine: Engine, project: Any, tmp_path: Path, framework: Any, tag: str) -> str:
+    """The update merge of `tag` into `project`'s `main`: `apply --release <tag>` in a new worktree on
+    `framework-update-<tag>`, committed and merged into `main` with `--no-ff` (its first parent `main`'s tip before it,
+    its second the update), then that worktree and its branch removed. Returns the merge's commit."""
+    branch = f"{BRANCH_PREFIX}{tag}"
+    name = f"{project.root.name}-update-{tag}"
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=name, branch=branch)
+    applied = engine.run(root=worktree, arguments=apply_arguments(tag=tag, source=framework.url))
+    assert applied.status == EXIT_SUCCESS, f"apply of {tag} for the update merge: {applied.described()}"
+    project.git(args=fx.ADD_ALL, cwd=worktree)
+    project.git(args=[*fx.COMMIT, UPDATE_COMMIT.format(tag=tag)], cwd=worktree)
+    project.git(args=[*MERGE_NO_FF, MERGE_COMMIT.format(branch=branch), branch])
+    project.git(args=[*WORKTREE_REMOVE, worktree.as_posix()])
+    project.git(args=[*BRANCH_DELETE, branch])
+    return project.commit_of(revision=HEAD_REVISION)
+
+
+def merge_elsewhere(*, project: Any, tmp_path: Path, base: str, other: str) -> str:
+    """A merge of the commit `other` into the commit `base` with `--no-ff`, made in a worktree of its own detached at
+    `base`, so that no branch holds it. Returns the merge's commit."""
+    path = tmp_path / "elsewhere"
+    project.git(args=[*WORKTREE_ADD, DETACH_FLAG, path.as_posix(), base])
+    project.git(args=[*MERGE_NO_FF, ELSEWHERE_COMMIT, other], cwd=path)
+    return head_of(project=project, root=path)
+
+
+def merge_project_change(*, project: Any, tmp_path: Path) -> str:
+    """A merge into `main`, with `--no-ff`, of a branch that adds a project file and leaves the lock as it is: a merge
+    that is no update merge. Returns the merge's commit."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=NOTES_BRANCH, branch=NOTES_BRANCH)
+    fx.write_bytes(path=worktree / NOTES_PATH, data=NOTES_BYTES)
+    project.git(args=fx.ADD_ALL, cwd=worktree)
+    project.git(args=[*fx.COMMIT, NOTES_COMMIT], cwd=worktree)
+    project.git(args=[*MERGE_NO_FF, MERGE_COMMIT.format(branch=NOTES_BRANCH), NOTES_BRANCH])
+    return project.commit_of(revision=HEAD_REVISION)
+
+
+def revert_tree(*, project: Any, tmp_path: Path, merge: str) -> str:
+    """The tree that the fixture's own `git revert --no-commit -m 1 <merge>` gives on `main`'s tip, in a worktree of
+    its own detached there (Correctness Properties AC-3.1)."""
+    scratch = add_worktree(project=project, tmp_path=tmp_path, name="revert-by-git", branch=None)
+    project.git(args=[*REVERT_NO_COMMIT, merge], cwd=scratch)
+    return project.git(args=WRITE_TREE, cwd=scratch).strip()
+
+
+def tree_entries(*, project: Any, revision: str) -> Dict[str, str]:
+    """Each path of the tree `revision` names, but the two lock files, mapped to its `<mode> <type> <object>`."""
+    entries: Dict[str, str] = {}
+    for record in project.git(args=[*LS_TREE_ALL, revision]).split(sep=RECORD_END):
+        meta, _, path = record.partition(TREE_SEPARATOR)  # str.partition takes its separator positionally
+        if record and path not in LOCK_FILES:
+            entries[path] = meta
+    return entries
+
+
+def committed_lock(*, project: Any, revision: str, path: str) -> str:
+    """The lock file `path` of the commit `revision` names, as committed."""
+    return project.git(args=[*CAT_FILE_BLOB, f"{revision}{OBJECT_SEPARATOR}{path}"])
+
+
+def rollback_lock_failures(*, project: Any, commit: str, parent: str, holds: Sequence[str]) -> List[str]:
+    """Each way the lock files of `commit` are not those of `parent` holding `holds` (AC-3.1, D4 step 8): the checksum
+    file as `parent`'s byte for byte, and the lock JSON as `parent`'s with `held_releases` the tags of `holds`, in
+    their order."""
+    failures: List[str] = []
+    checksums = committed_lock(project=project, revision=commit, path=CHECKSUM_PATH)
+    expected_checksums = committed_lock(project=project, revision=parent, path=CHECKSUM_PATH)
+    if checksums != expected_checksums:
+        failures.append(f"{CHECKSUM_PATH} of {commit} is {checksums!r}, not {parent}'s {expected_checksums!r}")
+    parent_lock = committed_lock(project=project, revision=parent, path=LOCK_PATH)
+    expected, problem = lock_document(data=parent_lock.encode(encoding=TEXT_ENCODING))
+    assert expected is not None, f"the lock of {parent}: {problem}"
+    expected[FIELD_HELD_RELEASES] = list(holds)
+    written = committed_lock(project=project, revision=commit, path=LOCK_PATH)
+    document, problem = lock_document(data=written.encode(encoding=TEXT_ENCODING))
+    if document != expected:
+        failures.append(f"{LOCK_PATH} of {commit} is {document!r}{problem}, not {parent}'s with the holds {expected!r}")
+    return failures
+
+
+def message_failures(*, project: Any, commit: str, merge: str, parent: str, tag: str) -> List[str]:
+    """Each way the message of `commit` departs from D4 "The message": its subject, and the two sentences of its
+    body."""
+    subject = project.git(args=[*SUBJECT_OF, commit]).strip()
+    expected = ROLLBACK_SUBJECT.format(tag=tag)
+    failures = [] if subject == expected else [f"the subject is {subject!r}, not {expected!r}"]
+    body = project.git(args=[*BODY_OF, commit])
+    sentences = (ROLLBACK_REVERTS.format(merge=merge, parent=parent), ROLLBACK_HOLDS.format(tag=tag))
+    failures.extend(f"the body {body!r} does not hold {sentence!r}" for sentence in sentences if sentence not in body)
+    return failures
+
+
+def rollback_failures(
+    *,
+    project: Any,
+    outcome: Outcome,
+    commit: str,
+    head: str,
+    branch: str,
+    merge: str,
+    tag: str,
+    holds: Sequence[str],
+    tree: Mapping[str, str],
+) -> List[str]:
+    """Each way the `rollback --merge <merge>` that `outcome` reports, run on `branch` at `head`, departs from AC-3.1
+    for the commit `commit` it made: an exit other than 0; a printed line other than `rolled back <tag> on <branch>
+    at <commit>`; a parent other than `head` alone; a tree other than `tree` but for the lock files; the lock files of
+    the merge's first parent holding other tags than `holds`; and D4's message."""
+    if outcome.status != EXIT_SUCCESS:
+        return [f"rollback --merge {merge} (AC-3.1): {outcome.described()}"]
+    failures: List[str] = []
+    line = ROLLED_BACK_LINE.format(tag=tag, branch=branch, commit=commit)
+    if outcome.lines() != [line]:
+        failures.append(f"rollback printed {outcome.lines()}, not [{line!r}]")
+    parents = parents_of(project=project, revision=commit)
+    if parents != [head]:
+        failures.append(f"the commit {commit} has the parents {parents}, not the one commit {head}")
+    entries = tree_entries(project=project, revision=commit)
+    differing = sorted(path for path in {*entries, *tree} if entries.get(path) != tree.get(path))
+    if differing:
+        failures.append(f"the commit's tree departs from the revert's at {differing}, not only at the lock files")
+    parent = parents_of(project=project, revision=merge)[0]
+    failures.extend(rollback_lock_failures(project=project, commit=commit, parent=parent, holds=holds))
+    failures.extend(message_failures(project=project, commit=commit, merge=merge, parent=parent, tag=tag))
+    return failures
+
+
+def worktree_failures(*, project: Any, root: Path, branch: str) -> List[str]:
+    """Each way the worktree `root` is not on `branch` with a clean tree once the verb has committed."""
+    failures: List[str] = []
+    named = project.git(args=HEAD_REF_NAME, cwd=root).strip()
+    if named != BRANCH_REF.format(branch=branch):
+        failures.append(f"HEAD names {named!r}, not the branch {branch}")
+    status = project.git(args=ENGINE_STATUS, cwd=root)
+    if status:
+        failures.append(f"the tree is not clean after the commit: {status!r}")
+    return failures
+
+
+# --- The refusals before the revert ---------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class RollbackRefusal:
+    """One refusal of AC-3.3 before the revert: the reason it is refused for, the project and the root it runs from,
+    the `--merge` value, the texts its reasons name, whether it starts no git process (D4 steps 1 and 2), and whether
+    the entry script runs it."""
+
+    reason: str
+    project: Any
+    root: Path
+    merge: str
+    named: Tuple[str, ...]
+    git_free: bool = False
+    child: bool = False
+
+    def label(self) -> str:
+        return f"{self.reason}: --merge {self.merge} in {self.root.name}"
+
+
+def refused_rollback(*, engine: Engine, case: RollbackRefusal) -> Tuple[Outcome, List[str]]:
+    """`case` run once: its outcome, and each way it departs from AC-3.3: an exit other than 22, no reason line, a
+    reason that does not name what it refuses, a change to the root's `snapshot` or to `repository_state`, and a git
+    process where the case starts none."""
+    before = fx.snapshot(root=case.root)
+    state = repository_state(project=case.project, worktree=case.root)
+    with fx.recording_processes() as record:
+        outcome = engine.run(root=case.root, arguments=rollback_verb(merge=case.merge), child=case.child)
+    started = [call.argv for call in record.git_processes()]
+    changed = changed_paths(before=before, after=fx.snapshot(root=case.root))
+    problems = refusal_problems(outcome=outcome, changed=changed)
+    unnamed = [text for text in case.named if not names_text(outcome=outcome, text=text)]
+    if unnamed:
+        problems.append(f"its reasons do not name {unnamed}")
+    after = repository_state(project=case.project, worktree=case.root)
+    if after != state:
+        problems.append(f"the repository changed: before {state}, after {after}")
+    if case.git_free and started:
+        problems.append(f"it started git before the checks that start none (D4 steps 1 and 2): {started}")
+    return outcome, ([*problems, outcome.described()] if problems else [])
+
+
+def reason_shape(*, outcome: Outcome) -> str:
+    """`outcome`'s reasons on one line, each release tag and each run of seven or more hexadecimal digits (a commit, as
+    given or in full) replaced by a placeholder: the wording that is the refusal's own."""
+    text = " ".join(reason_lines(outcome=outcome))
+    text = RELEASE_TAG_TEXT_RE.sub(repl=TAG_PLACEHOLDER, string=text)
+    return COMMIT_TEXT_RE.sub(repl=COMMIT_PLACEHOLDER, string=text)
+
+
+def shared_reasons(*, outcomes: Sequence[Tuple[str, Outcome]]) -> Dict[str, List[str]]:
+    """Each reason shape that refusals for different reasons of `OWN_REASONS` share, mapped to those reasons."""
+    by_shape: Dict[str, Set[str]] = {}
+    for reason, outcome in outcomes:
+        if reason in OWN_REASONS:
+            by_shape.setdefault(reason_shape(outcome=outcome), set()).add(reason)  # both take their values positionally
+    return {shape: sorted(reasons) for shape, reasons in by_shape.items() if len(reasons) > 1}
+
+
+# --- The failures after the revert began ----------------------------------------------------------------------------
+
+
+def restored_state(*, project: Any, worktree: Path) -> Dict[str, str]:
+    """What the restore keeps (Correctness Properties AC-3.3): every member of `repository_state` but the index file,
+    which the reset rewrites, and whether the worktree's `REVERT_HEAD` exists, which a reset deletes."""
+    state = repository_state(project=project, worktree=worktree)
+    del state[INDEX_FILE_MEMBER]
+    named = Path(project.git(args=REVERT_HEAD_PATH, cwd=worktree).strip())
+    revert_head = named if named.is_absolute() else worktree / named
+    state[REVERT_HEAD_MEMBER] = str(revert_head.exists())
+    return state
+
+
+class FailingGit:
+    """A stand-in for `subprocess.run` (Correctness Properties AC-3.3), as `FailingWrites` stands in for one write: a
+    git call whose `fx.git_call_of` command is one of `failing` is not run and exits `INJECTED_GIT_STATUS`, with
+    `INJECTED_GIT_FAILURE` on its standard error; one whose command is one of `outlasting` runs for real and then
+    raises `subprocess.TimeoutExpired`, so what it did stays done; every other call goes to `fx.REAL_RUN`. `stood_in`
+    lists the commands it failed or outlasted, in order."""
+
+    def __init__(self, *, failing: FrozenSet[str] = frozenset(), outlasting: FrozenSet[str] = frozenset()) -> None:
+        self.failing = failing
+        self.outlasting = outlasting
+        self.stood_in: List[str] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        argv = fx.argv_of(args=args, kwargs=kwargs)
+        call = fx.git_call_of(argv=argv)
+        command = call.command if call is not None else ""
+        if command in self.failing:
+            self.stood_in.append(command)
+            return self.failed(argv=argv, command=command, kwargs=kwargs)
+        completed = fx.REAL_RUN(*args, **kwargs)
+        if command in self.outlasting:
+            self.stood_in.append(command)
+            raise subprocess.TimeoutExpired(cmd=argv, timeout=kwargs.get(KWARG_TIMEOUT, 0))
+        return completed
+
+    @staticmethod
+    def failed(*, argv: List[str], command: str, kwargs: Mapping[str, Any]) -> subprocess.CompletedProcess[bytes]:
+        """The failed call's result, its message written to the standard error file the call was given, if any."""
+        message = INJECTED_GIT_FAILURE.format(command=command).encode(encoding=TEXT_ENCODING)
+        target: Any = kwargs.get(KWARG_STDERR)
+        if hasattr(target, ATTRIBUTE_WRITE):
+            target.write(message)  # a file object's write takes its data positionally
+        return subprocess.CompletedProcess(args=argv, returncode=INJECTED_GIT_STATUS, stdout=b"", stderr=message)
+
+
+@dataclass(frozen=True)
+class FailedRollback:
+    """One `rollback` that fails after its revert began: its outcome, the commands the stand-in stood in for, and the
+    worktree's `snapshot` and `restored_state` before and after."""
+
+    outcome: Outcome
+    stood_in: Tuple[str, ...]
+    before: Mapping[str, Optional[bytes]]
+    after: Mapping[str, Optional[bytes]]
+    state_before: Mapping[str, str]
+    state_after: Mapping[str, str]
+
+    def restore_problems(self) -> List[str]:
+        """Each way the restore did not leave the worktree as it was (AC-3.3)."""
+        problems: List[str] = []
+        changed = changed_paths(before=self.before, after=self.after)
+        if changed:
+            problems.append(f"the restore left {changed} changed")
+        if self.state_after != self.state_before:
+            problems.append(f"the repository changed: before {self.state_before}, after {self.state_after}")
+        return problems
+
+
+def failed_rollback(
+    *, engine: Engine, project: Any, root: Path, merge: str, seam: Optional[FailingGit]
+) -> FailedRollback:
+    """`rollback --merge <merge>` in process from the worktree `root`, with `subprocess.run` replaced by `seam` for
+    the run when it is given."""
+    before = fx.snapshot(root=root)
+    state = restored_state(project=project, worktree=root)
+    with pytest.MonkeyPatch.context() as patch:
+        if seam is not None:
+            patch.setattr(target=subprocess, name=fx.ATTRIBUTE_RUN, value=seam)
+        outcome = engine.run(root=root, arguments=rollback_verb(merge=merge))
+    return FailedRollback(
+        outcome=outcome,
+        stood_in=tuple(seam.stood_in) if seam is not None else (),
+        before=before,
+        after=fx.snapshot(root=root),
+        state_before=state,
+        state_after=restored_state(project=project, worktree=root),
+    )
+
+
+# --- UB-3: the tags -------------------------------------------------------------------------------------------------
+
+
+def tag_refs(*, project: Any, cache: Path) -> Dict[str, str]:
+    """Every ref under `refs/tags` of `project` and of its bare cache `cache`, each with the object it names."""
+    return {
+        "the project's tags": project.git(args=EVERY_TAG),
+        "the cache's tags": project.git(args=[GIT_DIR_FLAG.format(path=cache.as_posix()), *EVERY_TAG]),
+    }
+
+
+# --- AC-3.1: the revert and the hold in one commit ------------------------------------------------------------------
+
+
+def test_rollback_commits_revert_and_hold(tmp_path: Path) -> None:
+    """AC-3.1, D4: in a clean worktree on a hand-run branch at an update merge from the older release to the newer one,
+    `rollback --merge <merge>` exits 0 and makes one commit on the branch, its parent the old `HEAD`, its tree the
+    fixture's own `git revert --no-commit -m 1` of the merge but for the lock files, and its lock files the merge's
+    first parent's holding the newer tag; its message is D4's, the line names the tag, the branch and the commit, the
+    tree is clean, and every git call is isolated, none pushes or reaches a remote and none names `origin`."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        check = engine.sibling(name=CHECK_MODULE, names=(NAME_LISTING_ENV,))
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        reverted = tree_entries(project=project, revision=revert_tree(project=project, tmp_path=tmp_path, merge=merge))
+        merged = tree_entries(project=project, revision=merge)
+        assert reverted != merged, "the fixture's revert of the update merge changes no file but the lock files"
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        head = head_of(project=project, root=worktree)
+        assert head == merge, f"the rollback worktree is at {head}, not at the update merge {merge}"
+        assert_rollback_verb(engine=engine)
+        expected_env = check.listing_env()
+        with fx.recording_processes() as record:
+            outcome = engine.run(root=worktree, arguments=rollback_verb(merge=merge))
+        processes = [call.argv for call in record.git_processes()]
+        isolation = fx.isolation_failures(record=record, root=worktree, env=expected_env)
+        remote = [
+            call.argv
+            for call in record.git_processes()
+            if call.git is not None and call.git.command in PUSH_OR_REMOTE_COMMANDS
+        ]
+        origins = origin_uses(record=record, origin=project.origin)
+    failures = rollback_failures(
+        project=project,
+        outcome=outcome,
+        commit=head_of(project=project, root=worktree),
+        head=head,
+        branch=ROLLBACK_BRANCH,
+        merge=merge,
+        tag=fx.NEWER_TAG,
+        holds=(fx.NEWER_TAG,),
+        tree=reverted,
+    )
+    failures.extend(worktree_failures(project=project, root=worktree, branch=ROLLBACK_BRANCH))
+    assert failures == [], f"rollback departs from AC-3.1: {failures}"
+    assert processes, "rollback started no git process"
+    assert isolation == [], f"git calls of rollback that are not isolated (D4): {isolation}"
+    assert remote == [], f"rollback pushed or reached a remote (AC-3.1): {remote}"
+    assert origins == [], f"git calls of rollback that name the project's remote (AC-3.1): {origins}"
+    main_head = project.commit_of(revision=HEAD_REVISION)
+    assert main_head == merge, f"the main checkout moved from {merge} to {main_head}"
+
+
+# --- AC-3.1: a second rollback keeps the first one's hold -----------------------------------------------------------
+
+
+def test_rollback_after_rollback_keeps_both_holds(tmp_path: Path) -> None:
+    """AC-3.1, D4 step 8: over a framework of the older, the newer and a third release, a project updated to the
+    newer release and then to the third by two update merges rolls back the later merge, then, through the entry
+    script, the earlier one, in one worktree on a hand-run branch. Each exits 0 with one commit on the one before it;
+    the first commit's lock files are the earlier merge's holding the third tag, the second's are the earlier merge's
+    first parent's holding the newer and the third tag, and each tree is that first parent's but for the lock
+    files."""
+    third = fx.THIRD_RELEASE.tag
+    framework = fx.make_framework(tmp_path=tmp_path, releases=(*fx.FIXTURE_RELEASES, fx.THIRD_RELEASE))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        earlier = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        later = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=third)
+        installed = parents_of(project=project, revision=earlier)[0]
+        assert parents_of(project=project, revision=later)[0] == earlier, "the later merge is not on the earlier one"
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        assert_rollback_verb(engine=engine)
+        first = engine.run(root=worktree, arguments=rollback_verb(merge=later))
+        between = head_of(project=project, root=worktree)
+        second = engine.run(root=worktree, arguments=rollback_verb(merge=earlier), child=True)
+    failures = {
+        "the first rollback": rollback_failures(
+            project=project,
+            outcome=first,
+            commit=between,
+            head=later,
+            branch=ROLLBACK_BRANCH,
+            merge=later,
+            tag=third,
+            holds=(third,),
+            tree=tree_entries(project=project, revision=earlier),
+        ),
+        "the second rollback": rollback_failures(
+            project=project,
+            outcome=second,
+            commit=head_of(project=project, root=worktree),
+            head=between,
+            branch=ROLLBACK_BRANCH,
+            merge=earlier,
+            tag=fx.NEWER_TAG,
+            holds=(fx.NEWER_TAG, third),
+            tree=tree_entries(project=project, revision=installed),
+        ),
+        "the worktree": worktree_failures(project=project, root=worktree, branch=ROLLBACK_BRANCH),
+    }
+    assert failures == {name: [] for name in failures}, f"a rollback after a rollback (AC-3.1): {failures}"
+
+
+# --- AC-3.3: the refusals before the revert -------------------------------------------------------------------------
+
+
+def test_rollback_refusals_leave_the_tree(tmp_path: Path) -> None:
+    """AC-3.3, D4 steps 1 to 6: each refusal before the revert exits 22 with a reason that names what it refuses and
+    leaves its root's `snapshot` and `repository_state` as they were: an upper-case id of the update merge and `HEAD`
+    (no git process), a project without a lock (no git process, `read_lock`'s message), an id that names no commit, a
+    commit that is no merge, an update merge `HEAD` does not contain, a merge that is no update merge, a release other
+    than the lock's (both tags named), `main`, the merge's own release branch, a detached `HEAD`, and a tree with a
+    modified and an untracked file (both named). The refusals Correctness Properties AC-3.3 lists each have a wording
+    of their own."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    lockless = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="lockless")
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        lock_module = engine.module(name=LOCK_MODULE, names=(NAME_READ_LOCK,))
+        errors = engine.module(name=ERRORS_MODULE, names=(NAME_NO_LOCK_ERROR,))
+        with pytest.raises(expected_exception=errors.NoLockError) as caught:
+            lock_module.read_lock(root=lockless.root)
+        no_lock = caught.value.message
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        installed, update = parents_of(project=project, revision=merge)
+        elsewhere = merge_elsewhere(project=project, tmp_path=tmp_path, base=installed, other=update)
+        unrelated = merge_project_change(project=project, tmp_path=tmp_path)
+        clean = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        reverted = add_worktree(project=project, tmp_path=tmp_path, name="reverted", branch=SECOND_HAND_RUN_BRANCH)
+        project.git(args=[*REVERT_BY_HAND, merge], cwd=reverted)
+        release_branch = add_worktree(project=project, tmp_path=tmp_path, name="release-branch", branch=UPDATE_BRANCH)
+        detached = add_worktree(project=project, tmp_path=tmp_path, name="detached", branch=None)
+        dirty = add_worktree(project=project, tmp_path=tmp_path, name="dirty", branch=THIRD_HAND_RUN_BRANCH)
+        fx.write_bytes(path=dirty / fx.HOUSE_RULES_TARGET, data=fx.HOUSE_RULES + LOCAL_EDIT)
+        fx.write_bytes(path=dirty / UNTRACKED_NOTE, data=UNTRACKED_BYTES)
+        upper = merge.upper()
+        assert upper != merge, f"the update merge's id {merge} holds no letter to write in upper case"
+        cases = (
+            RollbackRefusal(
+                reason=REFUSED_NOT_HEX, project=project, root=clean, merge=upper, named=(upper,), git_free=True
+            ),
+            RollbackRefusal(
+                reason=REFUSED_NOT_HEX,
+                project=project,
+                root=clean,
+                merge=HEAD_REVISION,
+                named=(HEAD_REVISION,),
+                git_free=True,
+            ),
+            RollbackRefusal(
+                reason=REFUSED_NO_LOCK,
+                project=lockless,
+                root=lockless.root,
+                merge=lockless.commit_of(revision=HEAD_REVISION),
+                named=(no_lock,),
+                git_free=True,
+            ),
+            RollbackRefusal(
+                reason=REFUSED_NO_COMMIT, project=project, root=clean, merge=NO_SUCH_COMMIT, named=(NO_SUCH_COMMIT,)
+            ),
+            RollbackRefusal(reason=REFUSED_NOT_MERGE, project=project, root=clean, merge=installed, named=(installed,)),
+            RollbackRefusal(
+                reason=REFUSED_NOT_CONTAINED,
+                project=project,
+                root=clean,
+                merge=elsewhere,
+                named=(elsewhere,),
+                child=True,
+            ),
+            RollbackRefusal(
+                reason=REFUSED_NOT_UPDATE, project=project, root=clean, merge=unrelated, named=(unrelated,)
+            ),
+            RollbackRefusal(
+                reason=REFUSED_OTHER_RELEASE,
+                project=project,
+                root=reverted,
+                merge=merge,
+                named=(merge, fx.NEWER_TAG, fx.OLDER_TAG),
+            ),
+            RollbackRefusal(
+                reason=REFUSED_BRANCH, project=project, root=project.root, merge=merge, named=(fx.TRUNK,), child=True
+            ),
+            RollbackRefusal(
+                reason=REFUSED_BRANCH, project=project, root=release_branch, merge=merge, named=(UPDATE_BRANCH,)
+            ),
+            RollbackRefusal(reason=REFUSED_BRANCH, project=project, root=detached, merge=merge, named=()),
+            RollbackRefusal(
+                reason=REFUSED_NOT_CLEAN,
+                project=project,
+                root=dirty,
+                merge=merge,
+                named=(fx.HOUSE_RULES_TARGET, UNTRACKED_NOTE),
+                child=True,
+            ),
+        )
+        assert_rollback_verb(engine=engine)
+        outcomes: List[Tuple[str, Outcome]] = []
+        failures: Dict[str, List[str]] = {}
+        for case in cases:
+            outcome, problems = refused_rollback(engine=engine, case=case)
+            outcomes.append((case.reason, outcome))
+            if problems:
+                failures[case.label()] = problems
+    assert failures == {}, (
+        f"rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {failures}"
+    )
+    shared = shared_reasons(outcomes=outcomes)
+    assert shared == {}, f"refusals for different reasons with one wording (Correctness Properties AC-3.3): {shared}"
+
+
+# --- AC-3.3: a revert that conflicts outside the lock files ---------------------------------------------------------
+
+
+def test_rollback_conflict_restores(tmp_path: Path) -> None:
+    """AC-3.3, D4 step 7: when a commit after the update merge edits `scripts/tool.py`, which the merge changed, so
+    that the fixture's own `git revert --no-commit -m 1` leaves that path unmerged, `rollback --merge <merge>` exits
+    22 naming the path, and the restore leaves the worktree's `snapshot`, `REVERT_HEAD` and every member of
+    `repository_state` but the index file as they were."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        fx.write_bytes(path=project.root / fx.TOOL_TARGET, data=TOOL_AFTER_UPDATE)
+        project.commit_all(message=EDIT_AFTER_UPDATE)
+        scratch = add_worktree(project=project, tmp_path=tmp_path, name="revert-by-git", branch=None)
+        by_git = fx.run_bounded(argv=[fx.GIT_PROGRAM, *project.identity(), *REVERT_NO_COMMIT, merge], cwd=scratch)
+        unmerged = [path for path in project.git(args=UNMERGED_PATHS, cwd=scratch).split(sep=RECORD_END) if path]
+        assert by_git.returncode != fx.GIT_SUCCESS and fx.TOOL_TARGET in unmerged, (
+            f"the fixture's revert leaves {unmerged} unmerged, not {fx.TOOL_TARGET}: {fx.outcome(completed=by_git)}"
+        )
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        before = fx.snapshot(root=worktree)
+        state = restored_state(project=project, worktree=worktree)
+        assert_rollback_verb(engine=engine)
+        outcome = engine.run(root=worktree, arguments=rollback_verb(merge=merge))
+        changed = changed_paths(before=before, after=fx.snapshot(root=worktree))
+        state_after = restored_state(project=project, worktree=worktree)
+    assert outcome.status == EXIT_REFUSED, f"rollback over a conflict outside the locks (AC-3.3): {outcome.described()}"
+    named = names_text(outcome=outcome, text=fx.TOOL_TARGET)
+    assert named, f"the refusal does not name {fx.TOOL_TARGET}: {outcome.described()}"
+    assert changed == [], f"the restore after the conflict left {changed} changed (AC-3.3)"
+    assert state_after == state, f"the restore changed the repository: before {state}, after {state_after}"
+
+
+# --- AC-3.3: a failure after the revert began -----------------------------------------------------------------------
+
+
+def test_rollback_failure_after_revert_restores(tmp_path: Path) -> None:
+    """AC-3.3, D4 "A failure in steps 7 to 9": a `git add` that fails after a clean revert, a `git commit` that moved
+    `HEAD` and then outlasts its bound, and a `pre-commit` hook that refuses the commit each exit 1, the restore
+    leaving the worktree's `snapshot`, `REVERT_HEAD` and every member of `repository_state` but the index file as they
+    were, the hook's message in the reasons; a failing `git add` whose restore fails too exits 1 with reasons that name
+    both failures and `git reset --hard --quiet <HEAD> --`, `HEAD` in full. The `subprocess.run` stand-in provokes all
+    but the hook, which the project's `core.hooksPath` names for the last run only."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    refusing = tmp_path / REFUSING_HOOKS_DIR_NAME
+    fx.write_bytes(path=refusing / PRE_COMMIT_HOOK, data=REFUSING_HOOK)
+    (refusing / PRE_COMMIT_HOOK).chmod(mode=HOOK_MODE)
+    seams = {
+        FAILING_ADD: FailingGit(failing=frozenset({GIT_ADD})),
+        OUTLASTING_COMMIT: FailingGit(outlasting=frozenset({GIT_COMMIT})),
+        FAILING_RESTORE: FailingGit(failing=frozenset({GIT_ADD, GIT_RESET})),
+    }
+    worktrees = (
+        (FAILING_ADD, "failing-add", ROLLBACK_BRANCH),
+        (OUTLASTING_COMMIT, "outlasting-commit", SECOND_HAND_RUN_BRANCH),
+        (FAILING_RESTORE, "failing-restore", THIRD_HAND_RUN_BRANCH),
+        (REFUSING_HOOK_CASE, "refusing-hook", FOURTH_HAND_RUN_BRANCH),
+    )
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        roots = {
+            case: add_worktree(project=project, tmp_path=tmp_path, name=name, branch=branch)
+            for case, name, branch in worktrees
+        }
+        hooked = [fx.COMMAND_FLAG, f"{HOOKS_PATH_KEY}={refusing.as_posix()}", *PROBE_COMMIT]
+        probe = fx.run_bounded(argv=[fx.GIT_PROGRAM, *hooked], cwd=roots[REFUSING_HOOK_CASE])
+        assert probe.returncode != fx.GIT_SUCCESS and HOOK_REFUSAL in probe.stderr, (
+            f"the refusing pre-commit hook does not refuse a commit: {fx.outcome(completed=probe)}"
+        )
+        heads = {case: head_of(project=project, root=root) for case, root in roots.items()}
+        assert set(heads.values()) == {merge}, f"the worktrees are not at the update merge {merge}: {heads}"
+        assert_rollback_verb(engine=engine)
+        runs = {
+            case: failed_rollback(engine=engine, project=project, root=roots[case], merge=merge, seam=seam)
+            for case, seam in seams.items()
+        }
+        use_setting(project=project, name=HOOKS_PATH_KEY, value=refusing.as_posix())
+        runs[REFUSING_HOOK_CASE] = failed_rollback(
+            engine=engine, project=project, root=roots[REFUSING_HOOK_CASE], merge=merge, seam=None
+        )
+    details = {case: run.outcome.described() for case, run in runs.items()}
+    statuses = {case: run.outcome.status for case, run in runs.items()}
+    assert statuses == dict.fromkeys(runs, EXIT_ERROR), f"rollback failures after the revert (AC-3.3): {details}"
+    stood_in = {case: run.stood_in for case, run in runs.items() if case in seams}
+    expected_stand_ins = {
+        FAILING_ADD: (GIT_ADD,),
+        OUTLASTING_COMMIT: (GIT_COMMIT,),
+        FAILING_RESTORE: (GIT_ADD, GIT_RESET),
+    }
+    assert stood_in == expected_stand_ins, f"the stand-in stood in for {stood_in}: {details}"
+    restored = {case: run.restore_problems() for case, run in runs.items() if case != FAILING_RESTORE}
+    assert restored == {case: [] for case in restored}, f"the restore left the worktree changed (AC-3.3): {restored}"
+    hook = runs[REFUSING_HOOK_CASE].outcome
+    assert HOOK_REFUSAL in hook.text(), f"the reasons do not carry the hook's message: {hook.described()}"
+    both = runs[FAILING_RESTORE].outcome
+    texts = (
+        INJECTED_GIT_FAILURE.format(command=GIT_ADD),
+        INJECTED_GIT_FAILURE.format(command=GIT_RESET),
+        RESTORE_COMMAND.format(head=heads[FAILING_RESTORE]),
+    )
+    unnamed = [text for text in texts if text not in both.text()]
+    assert unnamed == [], f"a failed restore's reasons do not name {unnamed} (AC-3.3, D4): {both.described()}"
+
+
+# --- UB-3: no tag deleted or moved ----------------------------------------------------------------------------------
+
+
+def test_rollback_moves_no_tag(tmp_path: Path) -> None:
+    """UB-3: over a project that tags the update merge and its first parent with the two releases' tags, and whose
+    bare cache holds the framework's tags, `rollback --merge <merge>` through the entry script and
+    `apply --release <older> --rollback` in process, each in a clean worktree on a hand-run branch, both exit 0; then
+    every ref under `refs/tags` of the project and of the cache lists the object it listed before."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        installed = parents_of(project=project, revision=merge)[0]
+        project.git(args=[*fx.TAG_ANNOTATED, PROJECT_TAG_MESSAGE.format(tag=fx.NEWER_TAG), fx.NEWER_TAG, merge])
+        project.git(args=[*LIGHTWEIGHT_TAG, fx.OLDER_TAG, installed])
+        rolling_back = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        applying = add_worktree(project=project, tmp_path=tmp_path, name="apply", branch=SECOND_HAND_RUN_BRANCH)
+        cache = fx.cache_dir_for(common_dir=project.root / fx.GIT_DIR_NAME, source=framework.url)
+        assert cache.is_dir(), f"the install left no bare cache at {cache}"
+        before = tag_refs(project=project, cache=cache)
+        assert all(before.values()), f"a tag listing is empty before the verbs: {before}"
+        assert_rollback_verb(engine=engine)
+        rollback_apply = rollback_arguments(arguments=apply_arguments(tag=fx.OLDER_TAG, source=framework.url))
+        outcomes = {
+            VERB_ROLLBACK: engine.run(root=rolling_back, arguments=rollback_verb(merge=merge), child=True),
+            f"{VERB_APPLY} {OPTION_ROLLBACK}": engine.run(root=applying, arguments=rollback_apply),
+        }
+        after = tag_refs(project=project, cache=cache)
+    details = {name: outcome.described() for name, outcome in outcomes.items()}
+    statuses = {name: outcome.status for name, outcome in outcomes.items()}
+    assert statuses == dict.fromkeys(outcomes, EXIT_SUCCESS), f"UB-3 needs both verbs to run to their end: {details}"
+    assert after == before, f"a verb deleted or moved a tag (UB-3): before {before}, after {after}"

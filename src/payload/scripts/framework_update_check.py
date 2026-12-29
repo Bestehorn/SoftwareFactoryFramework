@@ -51,18 +51,24 @@ THE CALL CONTRACT
     available    tag and installed
     held         tag, installed, reason cooldown and until (YYYY-MM-DD, the tag's date plus
                  update.minimum_release_age_days); or tag and reason skipped (the update issue was closed as
-                 "won't do") or hold (a hold label)
+                 "won't do"), hold (a hold label) or rolled-back (the release an installer lock's held_releases
+                 holds, #171; a lock absent, or one without that list, holds none)
     in-progress  tag, issue (a positive integer) and waiting_for_approval (a boolean)
   tag is a release tag, vYYYY.MM.DD or vYYYY.MM.DD.N on a calendar date. A file of any other shape is no record, and
   the check lists again.
 
-  Writers: the check writes current, available and held cooldown; the update steps, scripts/framework_update_issue.py,
-  write in-progress and held skipped or hold. Every writer replaces the file atomically while it holds the lock file.
-  The check keeps a record of the update steps while the newest tag is the tag it names and is newer than the calling
-  working tree's installed tag. From a working tree whose installed tag is not older than the record's tag, a
-  throttled call, and a listing whose newest tag is the record's own, answer current, and such a listing replaces the
-  record with current; #93 owns keeping its record until the update lands. The check writes the result file before
-  the stamp, so a failure between them leaves a stale stamp and the next call lists again.
+  Writers: the check writes current, available, held cooldown and, when the working tree's installer lock,
+  config/framework-lock.json, holds the newest tag in held_releases, held rolled-back; the update steps,
+  scripts/framework_update_issue.py, write in-progress and held skipped or hold, and file writes held rolled-back
+  when the trunk's installer lock holds the tag. Every writer replaces the file atomically while it holds the lock
+  file. The check never keeps a held rolled-back record: it reads the working tree's installer lock on every call;
+  while the newest tag is newer than the installed tag and the lock holds it, the answer is held rolled-back whatever
+  the record and the cooldown, and a newer release is answered as any release. The check keeps any other record of
+  the update steps while the newest tag is the tag it names and is newer than the calling working tree's installed
+  tag. From a working tree whose installed tag is not older than the record's tag, a throttled call, and a listing
+  whose newest tag is the record's own, answer current, and such a listing replaces the record with current; #93 owns
+  keeping its record until the update lands. The check writes the result file before the stamp, so a failure between
+  them leaves a stale stamp and the next call lists again.
 
   Cadence: a caller may run the check as often as it likes. While the stamp is younger than
   update.check_interval_hours hours plus this host's fixed offset of less than an hour, it answers from the record,

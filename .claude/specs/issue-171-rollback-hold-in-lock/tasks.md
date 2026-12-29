@@ -103,7 +103,7 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_commands.p
   test/test_framework_update_issue_texts.py
 ```
 
-- [ ] 4.1 TEST: `test_rollback_commits_revert_and_hold`, `test_rollback_after_rollback_keeps_both_holds` (a framework
+- [x] 4.1 TEST: `test_rollback_commits_revert_and_hold`, `test_rollback_after_rollback_keeps_both_holds` (a framework
   of `OLDER_TAG`, `NEWER_TAG` and `v2000.01.03.1`), `test_rollback_refusals_leave_the_tree` (its refusals include an
   upper-case hexadecimal `--merge` value), `test_rollback_conflict_restores`,
   `test_rollback_failure_after_revert_restores` (the `subprocess.run` stand-in of Correctness Properties AC-3.3) and
@@ -112,16 +112,16 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_commands.p
   own hooks directory. — Files: src/payload/test/test_framework_installer_commands.py,
   src/payload/test/framework_installer_fixtures.py (a third `Release` constant beside `FIXTURE_RELEASES`;
   `FIXTURE_RELEASES` and `INSTALLED` unchanged) — Validates: AC-3.1, AC-3.3, UB-3
-- [ ] 4.2 TEST: `CONTRACT_PHRASES` gains `rolled-back`, held in both `CONTRACT_TEXTS`; `test_docs_name_the_verbs` and
+- [x] 4.2 TEST: `CONTRACT_PHRASES` gains `rolled-back`, held in both `CONTRACT_TEXTS`; `test_docs_name_the_verbs` and
   `test_docs_name_the_script` unchanged. — Files: test/test_framework_update_check_texts.py — Validates: AC-1.1,
   AC-1.2, AC-2.1
-- [ ] 4.3 IMPL: the verb: `ProjectGit.revert_merge`, `unmerged_paths`, `restore_head`, `add`, `commit` and
+- [x] 4.3 IMPL: the verb: `ProjectGit.revert_merge`, `unmerged_paths`, `restore_head`, `add`, `commit` and
   `COMMIT_TIMEOUT_SECONDS`; `RollbackCommand` (D4 steps 1 to 10, the restore to `H`, the message);
   `checked_project_git` moved to `Command`; `ApplyCommand.check_tree`'s checks in the shared helper, with each verb's
   text; `cli.build_parser` registers `rollback --merge COMMIT`. — Files:
   src/payload/scripts/framework_installer/git.py, src/payload/scripts/framework_installer/commands.py,
   src/payload/scripts/framework_installer/cli.py — Validates: AC-3.1, AC-3.3, UB-3
-- [ ] 4.4 IMPL: the call contract: the update steps' `held` row gains `rolled-back`, with the reasons sentence and
+- [x] 4.4 IMPL: the call contract: the update steps' `held` row gains `rolled-back`, with the reasons sentence and
   Writers as D8 states them, in the contract doc and the call-contract docstring. — Files:
   docs/framework-update-check.md, src/payload/scripts/framework_update_check.py — Validates: AC-1.1, AC-1.2, AC-2.1
 

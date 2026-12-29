@@ -19,7 +19,14 @@ status but 0 raises ``GitCallError``, and so does an answer ``COMMIT_ID_RE`` doe
 
 ``ProjectGit`` asks the project for its top level, its git common directory (a relative answer read against the root,
 the rule of ``framework_update_check.common_git_dir``), its branch (None on a detached HEAD) and its
-``status --porcelain`` with the file-system monitor and the optional locks off. ``CacheGit`` reads the bare cache
+``status --porcelain`` with the file-system monitor and the optional locks off. For the rollback verb (issue #171,
+design D4 steps 7 to 9) it also writes: ``revert_merge`` is ``revert --no-commit --no-rerere-autoupdate -m 1 <merge>``,
+exits 0 and 1 accepted (``REVERT_ACCEPTED``); ``unmerged_paths`` the paths ``diff --name-only --diff-filter=U -z``
+lists, decoded with ``surrogateescape``; ``add`` is one ``add -- <paths>``; ``commit`` is ``commit --quiet -m
+<subject> -m <body>``, which runs the project's hooks, never ``--no-verify``, bounded by ``COMMIT_TIMEOUT_SECONDS``
+(``framework_update_issue.HOOKED_GIT_TIMEOUT_SECONDS``'s value, defined here because the engine does not import that
+script); ``restore_head`` is ``reset --hard --quiet <head> --``. None of them pushes, fetches or names a remote, and
+each carries the prefix. ``CacheGit`` reads the bare cache
 through ``-c core.hooksPath=<cache>/hooks-off --git-dir=<cache>``: ``read_blobs`` passes the
 ``refs/tags/<tag>:<path>`` names to ``read_objects``, so they reach git on its standard input (AC-3.1).
 
@@ -107,6 +114,36 @@ MERGE_BASE_IS_ANCESTOR: Tuple[str, ...] = ("merge-base", "--is-ancestor")
 #: values of `framework_update_issue.ANCESTOR_YES` and `ANCESTOR_NO` (design D8 "Release check").
 ANCESTOR_YES = 0
 ANCESTOR_NO = 1
+
+# --- The rollback's project calls (issue #171, design D4 steps 4 and 7 to 10) ---------------------------------------
+HEAD_REVISION = "HEAD"
+#: A commit's first and second parent (git-scm.com gitrevisions, `<rev>^<n>`).
+FIRST_PARENT = "^1"
+SECOND_PARENT = "^2"
+END_OF_OPTIONS = "--"
+#: `git revert` of a merge against its first parent, its changes left in the index and the working tree and no commit
+#: made (git-scm.com git-revert, `--no-commit`), no rerere resolution staged.
+REVERT_MERGE: Tuple[str, ...] = ("revert", "--no-commit", "--no-rerere-autoupdate", "-m", "1")
+#: The exits of `git revert` the verb reads on (design D4 step 7): 0 a clean revert, 1 one that left conflicts.
+REVERT_ACCEPTED: FrozenSet[int] = frozenset({0, 1})
+UNMERGED_PATHS: Tuple[str, ...] = ("diff", "--name-only", "--diff-filter=U", "-z")
+#: The restore of D4: `HEAD`, the index and the working tree reset to the commit given after it, then `--`.
+RESET_HARD: Tuple[str, ...] = ("reset", "--hard", "--quiet")
+ADD_COMMAND = "add"
+COMMIT_QUIET: Tuple[str, ...] = ("commit", "--quiet")
+MESSAGE_OPTION = "-m"
+#: The bound on the rollback's one commit, which runs the project's hooks (never `--no-verify`): ten minutes, the
+#: value of `framework_update_issue.HOOKED_GIT_TIMEOUT_SECONDS`, which the engine does not import (design D4 step 9).
+COMMIT_TIMEOUT_SECONDS = 600
+STEP_UNMERGED = step_name(arguments=UNMERGED_PATHS)
+STEP_COMMIT = step_name(arguments=COMMIT_QUIET)
+
+
+def restore_arguments(*, head: str) -> Tuple[str, ...]:
+    """The rollback's restore after its revert began, the commit `head` in full: `reset --hard --quiet <head> --`
+    (issue #171, design D4)."""
+    return (*RESET_HARD, head, END_OF_OPTIONS)
+
 
 # --- The batch (git-scm.com git-cat-file, OUTPUT; design D9) --------------------------------------------------------
 TEXT_ENCODING = "utf-8"
@@ -359,6 +396,46 @@ class ProjectGit(IsolatedGit):
         and the optional locks are off (design § Security Considerations, "Project-side calls")."""
         output = self.check(step=STEP_STATUS, arguments=STATUS_PORCELAIN, options=STATUS_OPTIONS)
         return output.decode(encoding=TEXT_ENCODING, errors=DECODE_ERRORS)
+
+    def revert_merge(self, *, merge: str) -> None:
+        """`revert --no-commit --no-rerere-autoupdate -m 1 <merge>`, the commit `merge` given in full: a clean revert
+        (0) and one that left conflicts (1) return, and any other exit raises `GitCallError` (#171 design D4 step 7)."""
+        arguments = (*REVERT_MERGE, merge)
+        step = step_name(arguments=arguments)
+        result = self.run(step=step, arguments=arguments)
+        if result.returncode not in REVERT_ACCEPTED:
+            raise GitCallError(message=failure_message(step=step, result=result))
+
+    def unmerged_paths(self) -> List[str]:
+        """The paths `diff --name-only --diff-filter=U -z` lists, each once and sorted, each decoded from UTF-8 with
+        `surrogateescape`, so a name that is not UTF-8 keeps its bytes (#171 design D4 step 7)."""
+        output = self.check(step=STEP_UNMERGED, arguments=UNMERGED_PATHS)
+        names = {
+            record.decode(encoding=TEXT_ENCODING, errors=PATH_DECODE_ERRORS)
+            for record in output.split(sep=RECORD_END)
+            if record
+        }
+        return sorted(names)
+
+    def restore_head(self, *, head: str) -> None:
+        """`reset --hard --quiet <head> --` (`restore_arguments`): `HEAD`, the index and the working tree as the
+        commit `head` holds them, and `REVERT_HEAD` deleted (#171 design D4, the restore)."""
+        arguments = restore_arguments(head=head)
+        self.check(step=step_name(arguments=arguments), arguments=arguments)
+
+    def add(self, *, paths: Sequence[str]) -> None:
+        """`add -- <paths>`, one call for every path (#171 design D4 step 8)."""
+        arguments = (ADD_COMMAND, END_OF_OPTIONS, *paths)
+        self.check(step=step_name(arguments=arguments), arguments=arguments)
+
+    def commit(self, *, subject: str, body: str) -> None:
+        """`commit --quiet -m <subject> -m <body>`, the project's hooks run (never `--no-verify`), bounded by
+        `COMMIT_TIMEOUT_SECONDS` (#171 design D4 step 9). A refused hook raises `GitCallError` with its message."""
+        self.check(
+            step=STEP_COMMIT,
+            arguments=(*COMMIT_QUIET, MESSAGE_OPTION, subject, MESSAGE_OPTION, body),
+            timeout=COMMIT_TIMEOUT_SECONDS,
+        )
 
     def _one_line(self, *, step: str, arguments: Sequence[str]) -> str:
         return _answer_line(step=step, output=self.check(step=step, arguments=arguments))
