@@ -115,16 +115,17 @@ hooks never to wedge a session.
   names the root record and the path the record holds, where it holds one.
 - **AC-3.2** IF a git hook finds a root record whose framework root is not usable, THEN the git hook SHALL exit
   non-zero with a message that names the root record, and SHALL run nothing else.
-- **AC-3.3** IF the project directory is configured and the framework root is not usable, THEN the launcher and the
-  hook runtime SHALL resolve every path as for a directory that is not configured, and no gate SHALL block for that
-  reason.
+- **AC-3.3** IF the project directory is configured and the framework root is not usable, THEN the launcher SHALL exit
+  1 without starting a dispatcher, with a message on standard error that names the root record; the hook runtime SHALL
+  resolve every path as for a directory that is not configured; and no gate SHALL block for that reason.
 
 ### Requirement 4 — one resolution per half (issue AC-4)
 
 As a maintainer, I want the root resolved in one place per half, so that no reader can drift from the others.
 
 - **AC-4.1** THE hook runtime SHALL resolve the framework root through one function of `src/hooks/hooklib.py`, and
-  every reader of AC-1.2 to AC-1.4 SHALL take its root from that function.
+  every reader of AC-1.2 to AC-1.4 that runs with the library loaded SHALL take its root from that function; the
+  library-free degraded Stop counter SHALL take the directory above the `.claude/hooks` it runs from.
 - **AC-4.2** THE listed scripts SHALL resolve the framework root through one function of
   `src/payload/scripts/framework_settings.py`, called once per run.
 - **AC-4.3** WHEN the launcher, the hook runtime's function, the scripts' function and the git hooks are given the same
@@ -173,6 +174,8 @@ processes only; no session and no human step. Design "End-to-end check" fixes it
   (`hooks.installed_project_dir`) and `framework_installer` run from the target: #174.
 - CI of the companion repository against the target's upstream ref: #175.
 - The harness files a new linked worktree of the target needs: #178.
-- Chaining the target's own git hooks and pre-commit configuration with the framework's: #179.
+- Chaining the target's own git hooks and pre-commit configuration with the framework's; until then a target with its
+  own `.pre-commit-config.yaml` commits without the framework's secret scan: #179.
+- The budget test's paths (`test_instruction_corpus_budget.py` `LEDGER`, `CLAUDE_MD`) in a companion layout: #174.
 - The framework's freshness and update flow against the root's own trunk: #185.
 - The Kiro side of the framework root: #193.

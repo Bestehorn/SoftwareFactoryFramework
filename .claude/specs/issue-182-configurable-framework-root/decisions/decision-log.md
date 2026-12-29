@@ -116,3 +116,48 @@
 **Evidence:** `src/hooks/gate_claim.py` `_no_verdict`; `src/hooks/gate_scoped_temp.py`; `test/e2e_installer/pytest.ini`; `.github/workflows/ci.yml` job `installer-e2e`
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-014 — 2026-12-29T11:18:39Z — spec-author — phase:DESIGN
+
+**Decision:** The record grammar is applied to bytes by every reader alike: CR and LF removed, printable ASCII only, no backslash, five parts at the double quote, spaces (U+0020) only stripped; the git hooks run `sed` in the C locale; a non-ASCII root path is refused.
+**Driver:** best-practice P1, test-architect T6, security X2; AC-4.3.
+**Alternatives considered:** strip spaces only but accept any UTF-8 value (P1's edit) — rejected, an undecodable byte is U+FFFD to Python and a raw byte to bash (X2), and bash's bracket matching follows the user's locale.
+**Evidence:** review/best-practice/iteration-01.md#P1; pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap07.html §7.3.1 (`print`), V1_chap08.html §8.2 (`LC_ALL`); design.md D1, D6, D10
+**Supersedes:** DL-005
+**Artifacts touched:** design.md
+
+## DL-015 — 2026-12-29T11:18:39Z — spec-author — phase:DESIGN
+
+**Decision:** A present record that is not usable makes the launcher exit 1 with one line naming the record and start no dispatcher; the hook runtime still reads it as no record; the scripts and the git hooks still refuse.
+**Driver:** security X1 (B); best-practice P2, test-architect T12, devops O4; AC-3.3 restated as the conductor allowed.
+**Alternatives considered:** start the in-tree dispatcher when one exists, else exit 1 (X1's edit) — rejected, the conductor asked for one behaviour, and the fallback leaves a mistyped record unseen wherever an in-tree install exists.
+**Evidence:** code.claude.com/docs/en/hooks exit codes ("The action proceeds"; "`PreToolUse:<tool> hook failed` notice"); docs.python.org/3/library/sys.html `sys.exit`; `src/hooks` holds no `onFailure`
+**Supersedes:** DL-011
+**Artifacts touched:** requirements.md, design.md
+
+## DL-016 — 2026-12-29T11:18:39Z — spec-author — phase:DESIGN
+
+**Decision:** Rollback is reverting the promotion and, before the older `registration --local` runs, deleting this release's `--per-host` and `--no-commit` entries from the local settings file.
+**Driver:** devops O1 (B).
+**Alternatives considered:** none
+**Evidence:** `src/hooks/hooks.py` `_is_launcher_hook` (matches its own `LAUNCHER`), `_without_marked_hooks`, `_steps_aside`; `prompts/update.txt` § The memory compile items 6 and 8, step 9
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-017 — 2026-12-29T11:18:39Z — spec-author — phase:DESIGN
+
+**Decision:** The git hooks keep deciding the platform from the inherited `OS=Windows_NT`, with its source and its one consequence stated.
+**Driver:** standards S6, best-practice P3.
+**Alternatives considered:** delete the reliance (S6's second option) — rejected, the drive-letter form must be refused on POSIX and accepted on Windows, as `os.name` does for the Python readers.
+**Evidence:** devblogs.microsoft.com/scripting "Accessing Environmental Variables"; learn.microsoft.com/windows/win32/procthread/environment-variables; review/best-practice/iteration-01.md#P3 (`OS=Windows_NT` measured in Git Bash)
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-018 — 2026-12-29T11:18:39Z — spec-author — phase:DESIGN
+
+**Decision:** The end-to-end status check reads an empty excludes file (`-c core.excludesFile=<empty file>`) instead of adding `--ignored`; AC-5.2 is unchanged.
+**Driver:** best-practice P4, test-architect T8; scope freeze (AC-5.2's text).
+**Alternatives considered:** `--ignored` in step 6 and AC-5.2 (P4's edit) — rejected, it changes a frozen criterion for the same gap.
+**Evidence:** `test/e2e_installer/e2e_installer.py` `FixtureGit` (`NO_EXCLUDES_NAME`, `EXCLUDES_SETTING`); code.claude.com/docs/en/settings (the global excludes entry, cited in P4)
+**Supersedes:** none
+**Artifacts touched:** design.md
