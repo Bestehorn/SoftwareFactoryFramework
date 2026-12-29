@@ -113,3 +113,21 @@
 **Evidence:** design.md "Correctness Properties" AC-4.1 and "Recording verdicts"; `_pytest/assertion/rewrite.py` `_get_maxsize_for_saferepr`.
 **Supersedes:** none
 **Artifacts touched:** test/client_contract/contract_*.py (T4.2 to T4.5), test/test_client_contract_layout.py (T4.1)
+
+## DL-014 — 2026-12-29T16:24:16Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** §6.5 is recorded as refuted (signal `cold-not-above-held`): `contract_cold_resume.py`'s `RELIED_ON` now holds `refuted`, the verdict computation is unchanged, and G2 #108's body is revised after the green run (AC-9.1, AC-9.3).
+**Driver:** AC-9.1; the `client-contract` run 52560094417 logged `refuted` on Claude Code 2.1.358: the cold resume's quota tokens exceeded the held lower bound by two orders of magnitude, almost all of it cache creation after the gap, while the held session's step after its last wait reused the warm cache.
+**Alternatives considered:** compare against the held upper bound (forbidden: AC-4.2, design "Scenario: `contract_cold_resume.py`" fixes the lower bound for a refuted line); rerun hoping for proven (the gap is the prompt-cache expiry, not noise).
+**Evidence:** `ci grep CONTRACT-VERDICT 52560094417`, the `§6.5` line (`observed.cold`, `observed.held`, `observed.held_upper_bound`); design.md "Scenario: `contract_cold_resume.py`" (G2 #108 reads it: refuted means the PR CI wait stays in-session).
+**Supersedes:** none
+**Artifacts touched:** test/client_contract/contract_cold_resume.py
+
+## DL-015 — 2026-12-29T16:24:16Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** the shape fixtures record the kinds and keys run 52560094417 observed (three new kinds, the unrecorded keys, `usage.iterations` an array), every added key optional; no comparison rule changes.
+**Driver:** AC-6.2, AC-6.3: all four scenarios failed only on `usage.iterations is array, not object or null` and the unrecorded kinds `system/thinking_tokens`, `tool_progress`, `system/notification`; the seed fixture took `usage.iterations` from documentation that did not match 2.1.358.
+**Alternatives considered:** treat an unrecorded kind as a logged line only (changes AC-6.3's rule; scope is frozen).
+**Evidence:** run 52560094417's short test summary and its `CONTRACT-SHAPE unrecorded` lines; test/client_contract/schemas/stream_events.json.
+**Supersedes:** none
+**Artifacts touched:** test/client_contract/schemas/stream_events.json

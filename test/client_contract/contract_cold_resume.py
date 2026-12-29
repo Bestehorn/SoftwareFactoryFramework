@@ -117,8 +117,10 @@ COMPLETED = ((False, stream_reader.SUBTYPE_SUCCESS),)
 # --- The verdict (design "Verdict lines") ---------------------------------------------------------------------------
 ASSUMPTION = "§6.5"
 SIGNAL = "cold-not-above-held"
-#: What the plan relies on for each (assumption, signal) pair this module judges.
-RELIED_ON: Mapping[Tuple[str, str], str] = MappingProxyType({(ASSUMPTION, SIGNAL): verdict_log.PROVEN})
+#: What the plan relies on for each (assumption, signal) pair this module judges. §6.5 was refuted on 2026-12-29
+#: (decision log DL-014): a cold resume rebuilds the prompt cache a held session keeps warm, so the amended plan relies
+#: on the cold resume costing more, and G2 #108's PR CI wait stays in-session.
+RELIED_ON: Mapping[Tuple[str, str], str] = MappingProxyType({(ASSUMPTION, SIGNAL): verdict_log.REFUTED})
 #: The observed values' keys: the three figures, each with its parts, the held step count, the cold gap, and the
 #: qualifier the comparison is made against.
 OBSERVED_COLD = "cold"
