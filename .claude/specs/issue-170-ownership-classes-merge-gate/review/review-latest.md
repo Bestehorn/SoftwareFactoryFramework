@@ -1,40 +1,39 @@
-# Review — design iteration 02 (delta aggregate)
+# Review — design iteration 03 (delta aggregate)
 
-Six lanes, delta review, dispatched in parallel on `requirements.md` (21,306 B) and `design.md` (66,641 B). Every
-iteration-01 A and B finding is closed in every lane. Verdict: NOT-READY.
+Six lanes, delta review, dispatched in parallel on `requirements.md` (21,335 B) and `design.md` (68,475 B), committed as
+`f2d2bbb`. Every iteration-02 A and B finding is closed in every lane. Verdict: READY.
 
 | Lane | A | B | Verdict |
 |---|---|---|---|
-| spec-review-agent | 0 | 1 | NOT-READY |
-| test-architect | 0 | 2 | NOT-READY |
-| standards-reviewer | 0 | 2 | NOT-READY |
+| spec-review-agent | 0 | 0 | READY |
+| test-architect | 0 | 0 | READY, TEST-READY (45 criteria, 0 GAP) |
+| standards-reviewer | 0 | 0 | READY |
 | best-practice-reviewer | 0 | 0 | READY |
 | security-reviewer | 0 | 0 | READY |
 | devops-iac-reviewer | 0 | 0 | READY |
 
-The lanes raise A+B = 5. They come down to 4 distinct defects, because spec-review NB1 is test-architect N1.
+Combined A+B = 0 against the current artefacts, and the coverage has no GAP row: the readiness gate holds. The C/D
+findings below are applied in ONE `spec-author` pass (restate, clarify, tighten, delete — never add), checked by the
+conductor, and the design is approved without another panel round.
 
-## Distinct material defects
+## C/D findings applied in the closing pass
 
-1. **AC-4.2's `apply` clause has no test** (spec NB1, test N1). Add `test_apply_leaves_a_customised_structured_file`:
-   a tailored `## Always` section in `CLAUDE.md` and a non-JSON `.claude/settings.json`, both left byte-for-byte and
-   listed in `left_to_merge`.
-2. **No case tells the highest-numbered Kiro backup apart** (test N2). The tolerant tests use `.bak.1` only. Add
-   cases with `.bak.1`, `.bak.9` and `.bak.10` to both tolerant tests, so a text sort or a fixed `.bak.1` fails.
-3. **The gate's reftable HEAD read re-implements `hooklib._git_bytes`** (standards N1). Call the library helper and
-   read its exit status, instead of the gate's own `subprocess.run`.
-4. **`structured.py` copies the dispatcher recognition from `hooks.py`, unpinned** (standards N2). Add a pin test in
-   `test/test_framework_entries.py` that the copy equals `hooks.LAUNCHER` / `hooks.DISPATCHER_PATHS`, or import them.
+- `test_reftable_head_is_asked_of_git`: assert the fixed argument list and that the call runs in the target's own
+  worktree; the status-0 case's oracle is the branch `main`, and a stub returning `refs/heads/framework-update-v1` is
+  allowed (security N3-C2, test-architect C1, spec-review C2).
+- `test_apply_keeps_project_class_and_reason` covers an owned `CLAUDE.md` that the target's `structured` member does not
+  name (test-architect C2).
+- D9's "Project" bullet is restated to keep an owned structured file's record, as AC-1.2 and D10 do (spec-review C1).
+- The existing #171 Residual line names the controls such a rollback removes: the `Read(./credentials/**)` deny rule,
+  the `credentials/*` lines of `.gitignore`, and the dispatcher hook groups (security N3-C1).
+- Operability "Logs" states that the gate writes no log line of its own and that an overlay that no longer applies, or
+  an unparsable settings copy, shows as `changed since install` with no reason (devops C4).
+- Security Considerations states that `apply` adds no `deny` rule to a customised settings file (security N-C2).
+- The allow/ask citation points at the permissions page (best-practice N-D1).
+- Two paragraphs the iteration-02 edits left badly wrapped are rewrapped (spec-review D1).
 
-## C findings to apply in the same pass (restate or remove; never add scope)
+## Not applied
 
-- Drop `--short` from the `git symbolic-ref` call (best-practice N-C1).
-- AC-1.2 still reclasses an owned structured file as `structured`; restate it (spec NC1).
-- The `native-tools-over-shell.md` sentence this change makes false: restate its route (standards N3).
-- Load the contract test's engine with `fx.load_installer(monkeypatch=...)` (test N3).
-- `test_category_table_per_class`'s oracle restates D5's precedence as well as its table (test N4).
-- The AC-4.1/4.2 property draws some copy entries from the target's, equal and altered (test N5).
-- The shipped gate test loads from its own hooks directory, as `test_dispatcher.py` does (devops N1).
-- The Rollback bullet: restate it for #171's `apply --rollback`, and fold the "a rollback across this release
-  removes the recorded framework entries" note into the existing #171 Residual line (devops N2).
-- The Deployment bullet names the dispatcher's start on every write-tool call (devops C1, partial).
+- Security N-C1 (read the branch only for a judged path): a change to the gate's order of work, not a restatement; the
+  gate's fail-open result is the same either way. Left as is.
+</content>

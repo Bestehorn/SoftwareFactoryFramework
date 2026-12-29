@@ -202,3 +202,11 @@
 **Evidence:** `src/hooks/hooklib.py` `_git_bytes`, `GitCallError`; `review/standards-reviewer/iteration-02.md#N1`.
 **Supersedes:** DL-021 (its own `subprocess.run` and `--short`)
 **Artifacts touched:** `design.md`
+
+## DL-026 — 2026-12-29T18:52:00Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design review closes at iteration 03 (all six lanes READY, A+B = 0, 0 GAP); security N-C1 (read the branch only for a judged path) is not applied, the other C/D items go to one closing pass.
+**Driver:** `spec-phase-review.md` readiness gate; N-C1 changes the gate's order of work and is a C, so the frozen scope keeps D12 as reviewed.
+**Alternatives considered:** Apply N-C1 (a mechanism change after the freeze, with no change to the fail-open result).
+**Evidence:** `review/review-latest.md` (iteration 03); `review/security-reviewer/iteration-02.md#N-C1`.
+**Artifacts touched:** `review/review-latest.md`

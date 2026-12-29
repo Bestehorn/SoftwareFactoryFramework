@@ -272,7 +272,8 @@ repository among them, sees no change from the gate.
   - **Seeded.** `install_writes` drops the write of a seeded path that holds a file, and the lock still records it.
     `apply` writes a seeded path only when `plan` names it `add` (AC-5.1).
   - **Project.** No rule names a `project` path, so `apply` neither writes nor deletes it (AC-5.2). The new lock keeps
-    its class and reason while the target installs it (AC-1.2), and drops its record when the target does not.
+    its class and reason while the target installs it or it is a structured path (AC-1.2, D10), and drops the record
+    of a `files` path the target does not install.
   - **`own`.** `commands.OwnCommand(Command)` is `own PATH --reason TEXT`, registered in `cli.build_parser` through
     `_add_verb`. Its `refusals` are `(RefusedError, NoLockError)`. Its `run`:
     1. `read_lock`. No lock raises `NoLockError`, which `outcome_of` maps to refused (AC-5.4). A malformed lock is the
@@ -503,15 +504,14 @@ repository among them, sees no change from the gate.
 
 Tests are written first and run through `scripts/run_tests.py`. An example test's oracle is a literal of its module
 (bytes, plan lines, an exit status, a lock JSON); a property's is the relation Correctness Properties states, never a
-value the code under test computes. A new module or name is read
-only after an assertion naming it, so a red test fails on an assertion, not on an `ImportError`: engine tests load the
-engine in the test body with `fx.load_installer(monkeypatch=...)`, and gate tests load the gate by path in the test
-body. The shipped module loads it from its own `HOOKS_DIR` (`Path(__file__).resolve().parent.parent`, as
-`src/hooks/tests/test_dispatcher.py` names it); a `test/` module loads `src/hooks/` modules as
-`test/test_kiro_hook_commands.py` loads `kiro_hooks.py`. Worlds are built with
-`fx.make_framework`/`fx.make_project`; git calls are checked with `fx.recording_processes` and `fx.isolation_failures`.
-`src/hooks/tests/` ships to every project (`run_checks.py` `hook_suite_argv`), so its new module imports pytest and
-the standard library only; a test that needs Hypothesis or `src/payload/` is in `test/`.
+value the code under test computes. A new module or name is read only after an assertion naming it, so a red test fails
+on an assertion, not on an `ImportError`: engine tests load the engine in the test body with
+`fx.load_installer(monkeypatch=...)`, and gate tests load the gate by path in the test body. The shipped module loads it
+from its own `HOOKS_DIR` (`Path(__file__).resolve().parent.parent`, as `src/hooks/tests/test_dispatcher.py` names it); a
+`test/` module loads `src/hooks/` modules as `test/test_kiro_hook_commands.py` loads `kiro_hooks.py`. Worlds are built
+with `fx.make_framework`/`fx.make_project`; git calls are checked with `fx.recording_processes` and
+`fx.isolation_failures`. `src/hooks/tests/` ships to every project (`run_checks.py` `hook_suite_argv`), so its new
+module imports pytest and the standard library only; a test that needs Hypothesis or `src/payload/` is in `test/`.
 
 - **Unit, no git** (`src/payload/test/`).
   - `test_framework_installer_lock.py`:
@@ -581,7 +581,8 @@ the standard library only; a test that needs Hypothesis or `src/payload/` is in 
       `framework_entries`;
     - `test_apply_skips_seeded_and_project_files`: both byte-equal, and `plan` names neither;
     - `test_apply_keeps_project_class_and_reason`: an owned `files` path and an owned `CLAUDE.md` each keep class and
-      reason, `CLAUDE.md` its `framework_entries` record, and `apply` exits 0;
+      reason, `CLAUDE.md` its `framework_entries` record, also when the target's `structured` member does not name it,
+      and `apply` exits 0;
     - `test_project_gates_and_hooks_config_survive`: a `.claude/hooks/gate_local.py` and a
       `.claude/hooks/hooks.config.json` are byte-equal after `install`, `plan` and `apply` (UB-2);
     - `test_own_records_project_and_reason`: only `config/framework-lock.json` changes (`fx.snapshot`), exit 0, no
@@ -612,8 +613,12 @@ the standard library only; a test that needs Hypothesis or `src/payload/` is in 
       unrecorded path, each other class, an update branch, a project gate file and an unreadable `HEAD`: exit 0;
     - `test_judges_by_the_containing_worktree`: `ctx.project_dir` in one worktree and the target in a linked worktree,
       each way round; a relative target;
-    - `test_reftable_head_is_asked_of_git`: a `HEAD` stub with `lib._git_bytes` replaced: `(0, b"refs/heads/main\n")`
-      is that branch, `(1, b"")` is refused as detached, and `(128, b"")` and a raised `GitCallError` are allowed;
+    - `test_reftable_head_is_asked_of_git`: a `HEAD` stub, the target in a worktree other than `ctx.project_dir`'s, and
+      `lib._git_bytes` replaced by a stand-in that records each call. Each call has
+      `args=["symbolic-ref", "--quiet", "HEAD"]` and `cwd` the containing worktree's root.
+      `(0, b"refs/heads/main\n")` gives `branch_of` the branch `main` and is refused,
+      `(0, b"refs/heads/framework-update-v1\n")` is allowed, `(1, b"")` is refused as detached, and `(128, b"")` and a
+      raised `GitCallError` are allowed;
     - `test_judged_decision_blocks`: exit 2.
   - `test/test_gate_framework_paths_contract.py` (new, not shipped). It loads `src/hooks/gate_framework_paths.py` by
     path, and the engine's `lock`, `ownership` and `project` with `fx.load_installer(monkeypatch=...)`, as
@@ -662,8 +667,9 @@ the standard library only; a test that needs Hypothesis or `src/payload/` is in 
   raises `InstallerError`, never `NoLockError` or `RefusedError`.
 - **AC-4.1, AC-4.2.** Property-based, per format (Hypothesis over a target's entries, an `own` set, and a copy's
   entries, some of them drawn from the target's, equal or altered). If the copy holds a target identity otherwise than
-  as one entry equal to the target's, the outcome is `changed since install`. Otherwise the union's identities are exactly `(copy − own) ∪ target`, each once; each entry
-  whose identity the target carries equals the target's, and each other kept entry is byte-equal to the copy's.
+  as one entry equal to the target's, the outcome is `changed since install`. Otherwise the union's identities are
+  exactly `(copy − own) ∪ target`, each once; each entry whose identity the target carries equals the target's, and each
+  other kept entry is byte-equal to the copy's.
 - **AC-4.2.** Example: a missing copy unions to the target's entries; a copy equal to the union is unnamed.
 - **AC-7.2.** Property-based (Hypothesis over content and `(text, replacement)` with `text` in the content):
   `overlaid` gives `apply_rewrite`'s result for that pair. Over content holding `{{name}}` and a value that holds no
@@ -692,7 +698,9 @@ the standard library only; a test that needs Hypothesis or `src/payload/` is in 
   removed. A project's hook group is a project entry unless it launches the dispatcher (D4). A framework `allow` rule
   that a project deleted returns at every update (AC-4.1); a project narrows it with its own `deny` or `ask` rule,
   which the union keeps and which outranks the `allow` (`prompts/setup-claude.txt` Part 5.1: "deny always wins over
-  allow"; https://code.claude.com/docs/en/settings: an `allow` rule "doesn't outrank an `ask` rule").
+  allow"; https://code.claude.com/docs/en/permissions: "Rules are evaluated in order: deny, then ask, then allow"). A
+  settings file named `changed since install` gets no framework entry from `apply`, a new `deny` rule included; the
+  update run's merge brings it (D14), the route every `.claude/settings.json` takes before this change.
 - **The gate** fails open on every read it cannot make. It guards against accidental edits, not against an adversary:
   shell writes are outside it (requirements Residuals). Anyone who can commit the lock can mark a file `project`, and
   that shows in the diff. An overlay's effect on a file first shows in the diff of the update that applies it; the
@@ -714,7 +722,9 @@ the standard library only; a test that needs Hypothesis or `src/payload/` is in 
 - **Recovery.** A malformed record exits 1 naming each problem, and is fixed by editing the lock. A `conflict` path is
   merged by the update run (D14). An overlay that stopped applying makes its path `changed since install` at every
   update until the overlay is corrected.
-- **Logs.** The engine reports through `logging` (`cli.report`). The gate's refusal text is the model's feedback.
+- **Logs.** The engine reports through `logging` (`cli.report`). The gate writes no log line of its own; its refusal
+  text is the model's feedback. An overlay that no longer applies, and an unparsable settings copy, show in `plan` as
+  `changed since install` with no reason.
 
 ## Acceptance Criteria Mapping
 
@@ -765,9 +775,9 @@ the standard library only; a test that needs Hypothesis or `src/payload/` is in 
 - #171 (branch `issue-171-rollback-hold-in-lock`) also changes `Lock`, `render_lock`, `read_lock`, `_lock_problems`,
   `UpdatePlan.new_lock`, `check_order` and `cli`, and also keeps `format` 1; the second to merge resolves the hunks.
   Its `apply --release <previous> --rollback` to a release without a `structured` member removes every entry the lock
-  records as the framework's own (D4, AC-4.1); this is routed with #171.
-- An older engine's `apply` (a project rolled back to a release without this change) writes a lock without the new
-  members, so classes, reasons and overlays are lost until they are recorded again (Operability "Rollback").
+  records as the framework's own (D4, AC-4.1), the `Read(./credentials/**)` deny rule, the `credentials/*` lines of
+  `.gitignore` and the dispatcher hook groups among them; this is routed with #171.
+- An older engine's `apply` drops the lock's new members: classes, reasons and overlays are lost until recorded again.
 - Which shipped rows become `merged` or `seeded` is not decided here. Only the Kiro agents row gets a class (AC-1.4).
 - The lock records entry identities, not entry text: a release's change to a framework section or hook group reaches
   a copy through the update run's merge, and an edited own entry that the release drops is removed (AC-4.1).
