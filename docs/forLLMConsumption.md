@@ -132,6 +132,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   retires only host H's claim); `claim-check` counts it and the merge steward deletes it before releasing a claim.
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
+- `docs/releasing.md` — cutting a framework release with `scripts/framework_release.py` (`notes`, `publish`) and
+  `.github/workflows/release.yml`.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,
   `test_session_title.py` (every main-session agent and command keeps its desktop title `<subject> · <activity>` by
   `clients/claude/docs/session-title.md`: tool allowlisted, rule present),

@@ -1,0 +1,85 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_release_workflow.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-173
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [8 items]
+
+FFFF..F.                                                                 [100%]
+================================== FAILURES ===================================
+_____________ test_a_v_tag_push_or_a_dispatch_starts_the_release ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_workflow.py:148: in test_a_v_tag_push_or_a_dispatch_starts_the_release
+    triggers = read_release_workflow(layout=layout).get(layout.KEY_ON)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:132: in read_release_workflow
+    workflow = layout.WorkflowReader(text=release_workflow_text()).read()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:126: in release_workflow_text
+    assert RELEASE_WORKFLOW.is_file(), f"the release workflow {RELEASE_WORKFLOW_NAME} does not exist"
+E   AssertionError: the release workflow .github/workflows/release.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/.github/workflows/release.yml').is_file
+_______________ test_the_runs_of_one_tag_queue_and_never_cancel _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_workflow.py:189: in test_the_runs_of_one_tag_queue_and_never_cancel
+    concurrency = read_release_workflow(layout=layout).get(KEY_CONCURRENCY)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:132: in read_release_workflow
+    workflow = layout.WorkflowReader(text=release_workflow_text()).read()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:126: in release_workflow_text
+    assert RELEASE_WORKFLOW.is_file(), f"the release workflow {RELEASE_WORKFLOW_NAME} does not exist"
+E   AssertionError: the release workflow .github/workflows/release.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/.github/workflows/release.yml').is_file
+_______________ test_the_release_holds_only_its_two_permissions _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_workflow.py:174: in test_the_release_holds_only_its_two_permissions
+    workflow = read_release_workflow(layout=layout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:132: in read_release_workflow
+    workflow = layout.WorkflowReader(text=release_workflow_text()).read()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:126: in release_workflow_text
+    assert RELEASE_WORKFLOW.is_file(), f"the release workflow {RELEASE_WORKFLOW_NAME} does not exist"
+E   AssertionError: the release workflow .github/workflows/release.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/.github/workflows/release.yml').is_file
+_____ test_the_one_job_checks_out_the_trunk_sets_up_python_and_publishes ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_workflow.py:199: in test_the_one_job_checks_out_the_trunk_sets_up_python_and_publishes
+    jobs = jobs_of(workflow=read_release_workflow(layout=layout), layout=layout)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:132: in read_release_workflow
+    workflow = layout.WorkflowReader(text=release_workflow_text()).read()
+                                          ^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:126: in release_workflow_text
+    assert RELEASE_WORKFLOW.is_file(), f"the release workflow {RELEASE_WORKFLOW_NAME} does not exist"
+E   AssertionError: the release workflow .github/workflows/release.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/.github/workflows/release.yml').is_file
+______________________ test_the_release_names_no_secret _______________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_release_workflow.py:224: in test_the_release_names_no_secret
+    references = [line for line in release_workflow_text().splitlines() if SECRET_REFERENCE.search(line)]
+                                   ^^^^^^^^^^^^^^^^^^^^^^^
+test\test_release_workflow.py:126: in release_workflow_text
+    assert RELEASE_WORKFLOW.is_file(), f"the release workflow {RELEASE_WORKFLOW_NAME} does not exist"
+E   AssertionError: the release workflow .github/workflows/release.yml does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-173/.github/workflows/release.yml').is_file
+=========================== short test summary info ===========================
+FAILED test/test_release_workflow.py::test_a_v_tag_push_or_a_dispatch_starts_the_release
+FAILED test/test_release_workflow.py::test_the_runs_of_one_tag_queue_and_never_cancel
+FAILED test/test_release_workflow.py::test_the_release_holds_only_its_two_permissions
+FAILED test/test_release_workflow.py::test_the_one_job_checks_out_the_trunk_sets_up_python_and_publishes
+FAILED test/test_release_workflow.py::test_the_release_names_no_secret - Asse...
+======================== 5 failed, 3 passed in 45.89s =========================
