@@ -5,7 +5,8 @@ operation ID.
 The grammar (D2, and issue #46 design D1 for ``--input``)::
 
     python scripts/github_wrapper.py call <operation-id> [--path NAME=VALUE]... [--query NAME=VALUE]...
-                                          [-f|--raw-field NAME=TEXT]... [-F|--field NAME=JSON]... [--input FILE]
+                                          [-f|--raw-field NAME=TEXT]... [-F|--field NAME=JSON]...
+                                          [--raw-field-file NAME=PATH]... [--field-file NAME=PATH]... [--input FILE]
 
 - ``<operation-id>``: the operation ID of the index (``issues/get``).
 - ``--path NAME=VALUE``: a path parameter, as text, encoded by ``registry.expand``. When the record's path names
@@ -17,6 +18,10 @@ The grammar (D2, and issue #46 design D1 for ``--input``)::
 - ``-F/--field NAME=JSON``: a body member whose value is JSON parsed by ``json.loads``: a number, boolean, array,
   object, ``null`` or quoted string. Text that is not JSON, ``NaN`` and the infinities included, is refused, so a
   string is given quoted or with ``-f``.
+- ``--raw-field-file NAME=PATH`` (issue #187 design D4): a body member whose value is the text of the file PATH names,
+  read by ``text_file.read_text_file`` (UTF-8, a leading byte-order mark and one final line end dropped, every other
+  character kept), so text holding quotes reaches the body as written whatever the shell does to an argument.
+- ``--field-file NAME=PATH``: a body member whose value is that text parsed as ``-F`` parses its JSON.
 - ``--input FILE``: the request body is the bytes of FILE, or of standard input's binary buffer when FILE is ``-``,
   sent unchanged under the record's ``content_type``. Only a record that has a ``content_type``, a body that is not
   JSON, takes it; such a record called without ``--input`` sends no body. The option's ``type``, ``read_input``, reads
@@ -26,10 +31,13 @@ The grammar (D2, and issue #46 design D1 for ``--input``)::
 Each ``NAME=VALUE`` splits at its first ``=``. No ``=``, an empty name, and ``--field`` text that is not JSON are each
 an argparse usage error (exit 2), raised by the option's ``type`` (``assignment``, ``json_member``) before the
 credential is read; argparse names the option, and the message names the text before the first ``=`` (all of it when
-there is none) rendered with ``json.dumps``, never a value. A path or body name given twice keeps its last value. The
-two body options share one destination, so the members keep their command-line order; ``body_of`` joins them into
-one JSON object, or ``None`` when none was given, which sends no body. The raw body ``--input`` read goes to
-``registry.send`` as its ``data``.
+there is none) rendered with ``json.dumps``, never a value. A file option's file that cannot be read as a file or is
+not UTF-8 (``read_text_file``), and a ``--field-file`` text that is not JSON (``json_file_member``), are such a usage
+error too, its message naming the name and the path, never the text of the file. A path or body name given twice
+keeps its last value. The four body options share one destination, so the members keep their command-line order, and
+every check below judges a file member as it judges a ``-f`` or ``-F`` one; ``body_of`` joins them into one JSON
+object, or ``None`` when none was given, which sends no body. The raw body ``--input`` read goes to ``registry.send``
+as its ``data``.
 
 A GraphQL record, whose operation ID starts with ``graphql/`` (``registry.GRAPHQL_ID_PREFIX``; issue #30 design D3)::
 
@@ -37,18 +45,20 @@ A GraphQL record, whose operation ID starts with ``graphql/`` (``registry.GRAPHQ
 
 - ``graphql/<member>``: a record of ``github_api/graphql_only.py``, named by its mutation (``graphql/pinIssue``) or,
   for a query, by ``<Type>.<field>`` (``graphql/Repository.mergeQueue``).
-- ``-f`` and ``-F`` give the document's variables, parsed as the body members above; the variables are ``body_of``'s
-  object, or ``{}`` when none was given. A mutation takes one variable, ``input``, its whole input object
-  (``-F input=<JSON object>``). The ``origin`` repository is no default: the variables are exactly those given.
+- ``-f`` and ``-F``, and their file options, give the document's variables, parsed as the body members above; the
+  variables are ``body_of``'s object, or ``{}`` when none was given. A mutation takes one variable, ``input``, its
+  whole input object (``-F input=<JSON object>``). The ``origin`` repository is no default: the variables are exactly
+  those given.
 - ``--path``, ``--query``, ``--input`` (a GraphQL record has no ``content_type``) and a variable the document does not
   declare (``registry.declared_variables``; ``after`` on a record that pages a connection, which the transport sets on
   every page) are refused.
 
 ``cmd_call`` refuses, with exit 2 (``EXIT_REFUSED``) and before any request, in this order: a raw body given together
 with one or more body members (``refuse_both_bodies``), in a message naming ``--input``, ``-f/--raw-field`` and
-``-F/--field``; an ID in ``GATED_OPERATIONS``, naming the compatibility subcommand to use, or, for a record whose call
-commits to, creates, moves or renames a branch, creates issues (issue #28 design D8, its exceptions row) or moves an
-issue into another repository (issue #30 design D5), saying that no subcommand sends it. Then, for a REST record: an
+``-F/--field``, then ``--raw-field-file`` and ``--field-file``; an ID in ``GATED_OPERATIONS``, naming the
+compatibility subcommand to use, or, for a record whose call commits to, creates, moves or renames a branch, creates
+issues (issue #28 design D8, its exceptions row) or moves an issue into another repository (issue #30 design D5),
+saying that no subcommand sends it. Then, for a REST record: an
 ID no record declares (``registry.lookup``); a raw body for a record whose ``content_type`` is ``None``
 (``refuse_raw_body``), in a message naming the ID and ``--input`` and saying that its body is given with ``-f``/``-F``;
 once the path values are known, a record of ``DESTRUCTIVE_OPERATIONS`` (issue #79 design D1, D2: one that deletes,
@@ -105,6 +115,7 @@ from github_api.commands._common import (
     print_json,
 )
 from github_api.registry import GraphQLOperation, Paging, RestOperation
+from github_api.text_file import read_text_file
 from github_api.transport import Transport
 
 CMD_CALL = "call"
@@ -116,8 +127,11 @@ OPTION_RAW_FIELD_SHORT = "-f"
 OPTION_RAW_FIELD = "--raw-field"
 OPTION_FIELD_SHORT = "-F"
 OPTION_FIELD = "--field"
+#: Issue #187 design D4: ``-f`` and ``-F`` with the value read from a file.
+OPTION_RAW_FIELD_FILE = "--raw-field-file"
+OPTION_FIELD_FILE = "--field-file"
 OPTION_INPUT = "--input"
-#: The ``argparse.Namespace`` attributes the options are stored under; ``-f`` and ``-F`` share one.
+#: The ``argparse.Namespace`` attributes the options are stored under; ``-f``, ``-F`` and their file options share one.
 ARG_PATH = "path"
 ARG_QUERY = "query"
 ARG_MEMBERS = "members"
@@ -126,6 +140,7 @@ ACTION_APPEND = "append"
 METAVAR_VALUE = "NAME=VALUE"
 METAVAR_TEXT = "NAME=TEXT"
 METAVAR_JSON = "NAME=JSON"
+METAVAR_PATH = "NAME=PATH"
 METAVAR_FILE = "FILE"
 ASSIGNMENT_SEPARATOR = "="
 #: The ``--input`` text that reads the raw body from standard input rather than from a file, as ``gh api`` spells it.
@@ -293,6 +308,30 @@ def json_member(text: str) -> Assignment:
     return Assignment(name=name, value=parsed)
 
 
+def raw_file_member(text: str) -> Assignment:
+    """The ``type`` of ``--raw-field-file`` (issue #187 design D4): ``NAME=PATH`` with the text of the file PATH names
+    as the value, read by ``read_text_file``, whose refusal names the path and none of the text."""
+    name, path = _split(text=text)
+    return Assignment(name=name, value=read_text_file(text=path))
+
+
+def json_file_member(text: str) -> Assignment:
+    """The ``type`` of ``--field-file`` (issue #187 design D4): ``NAME=PATH`` with the text of the file PATH names
+    (``read_text_file``) parsed by ``json.loads`` as ``json_member`` parses its value; text that is not JSON, ``NaN``
+    and the infinities included, raises ``argparse.ArgumentTypeError`` naming the name and the path, each rendered with
+    ``json.dumps``, never the text."""
+    name, path = _split(text=text)
+    content = read_text_file(text=path)
+    try:
+        parsed = json.loads(s=content, parse_constant=_refuse_constant)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{json.dumps(obj=name)}: the text of {json.dumps(obj=path)} is not JSON; give a string quoted or with "
+            f"{OPTION_RAW_FIELD_FILE}"
+        ) from None
+    return Assignment(name=name, value=parsed)
+
+
 def read_input(text: str) -> bytes:
     """The ``type`` of ``--input`` (issue #46 design D1): the bytes of standard input's binary buffer when ``text`` is
     ``-``, else the bytes of the file ``text`` names, read whole by ``Path.read_bytes``, which closes the file before
@@ -339,12 +378,14 @@ def refuse_gated(*, operation_id: str) -> None:
 
 def refuse_both_bodies(*, raw_body: Optional[bytes], members: Sequence[Assignment]) -> None:
     """Issue #46 design D1 step 1: refuse with ``ValueError`` a raw body given together with one or more body members,
-    in a message naming ``--input``, ``-f/--raw-field`` and ``-F/--field``."""
+    in a message naming ``--input``, ``-f/--raw-field`` and ``-F/--field``, then, in a sentence of its own,
+    ``--raw-field-file`` and ``--field-file``, whose members are body members too (issue #187 design D4)."""
     if raw_body is None or not members:
         return
     raise ValueError(
         f"{CMD_CALL} refuses {OPTION_INPUT} together with {OPTION_RAW_FIELD_SHORT}/{OPTION_RAW_FIELD} or "
-        f"{OPTION_FIELD_SHORT}/{OPTION_FIELD}: a raw body is the whole request body, with no body member beside it"
+        f"{OPTION_FIELD_SHORT}/{OPTION_FIELD}: a raw body is the whole request body, with no body member beside it. "
+        f"A member given with {OPTION_RAW_FIELD_FILE} or {OPTION_FIELD_FILE} is a body member too"
     )
 
 
@@ -631,6 +672,24 @@ def register(*, subparsers: argparse._SubParsersAction[argparse.ArgumentParser])
         type=json_member,
         metavar=METAVAR_JSON,
         help="A body member whose value is JSON: a number, boolean, array, object, null or quoted string",
+    )
+    parser.add_argument(
+        OPTION_RAW_FIELD_FILE,
+        dest=ARG_MEMBERS,
+        action=ACTION_APPEND,
+        default=None,
+        type=raw_file_member,
+        metavar=METAVAR_PATH,
+        help="A body member whose value is the text of the UTF-8 file PATH, as -f sends it",
+    )
+    parser.add_argument(
+        OPTION_FIELD_FILE,
+        dest=ARG_MEMBERS,
+        action=ACTION_APPEND,
+        default=None,
+        type=json_file_member,
+        metavar=METAVAR_PATH,
+        help="A body member whose value is the JSON text of the UTF-8 file PATH, as -F parses it",
     )
     parser.add_argument(
         OPTION_INPUT,

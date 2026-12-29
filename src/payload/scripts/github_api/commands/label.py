@@ -1,6 +1,6 @@
 """The ``label`` subcommands of the GitHub wrapper (issue #93, design.md D9, AC-7.3), the group GitLab already has::
 
-    label create --name N --color C [--description D]
+    label create (--name N | --name-file PATH) --color C [--description D | --description-file PATH]
 
 ``register`` adds the ``label`` group and its ``create`` verb; the verb's parser carries ``cmd_label_create`` as
 ``handler``, which the entry script calls as ``handler(transport=..., owner=..., repo=..., args=...)``. The handler
@@ -10,6 +10,12 @@ label") and ``description``, the last only when ``--description`` is given, and 
 taken name answers GitHub's ``422`` "Validation Failed", the answer ``claim._names_taken`` reads), it prints the label
 as read, exit 0; absent (the read answers ``404``) it raises the create's own error, which the entry script logs with
 its details, nothing on standard output, exit 1. A read failing otherwise raises that read's error, exit 1.
+
+The file options (issue #187, design.md D2): ``--name-file`` and ``--description-file`` are registered beside ``--name``
+and ``--description`` by ``text_file.add_text_pair``, each pair one mutually exclusive group stored under the inline
+option's destination, so the handler reads ``args.name`` and ``args.description`` as before. The ``--name`` group is
+required, as ``--name`` was; the ``--description`` group is not. Both of a pair given, or neither of the ``--name``
+pair, is argparse's usage error, exit 2, before any request.
 
 Every record id, path parameter and body field this module reads beside ``_common.py``'s is its own constant; it
 imports no other command module. Standard library only; Python 3.9.
@@ -23,6 +29,7 @@ from typing import Any, Dict, Optional
 from github_api import registry
 from github_api.commands._common import FIELD_NAME, print_json
 from github_api.errors import GitHubAPIError
+from github_api.text_file import add_text_pair
 from github_api.transport import Transport
 
 # The records the verb sends (docs/api-reference/github/rest/issues.md "Create a label", "Get a label").
@@ -47,6 +54,9 @@ DEST_LABEL_SUBCOMMAND = "label_subcommand"
 OPTION_NAME = "--name"
 OPTION_COLOR = "--color"
 OPTION_DESCRIPTION = "--description"
+#: The ``argparse`` destinations of ``--name`` and ``--description``, each shared with its file option.
+DEST_NAME = "name"
+DEST_DESCRIPTION = "description"
 GROUP_HELP = "Repository labels: 'label create'"
 CREATE_HELP = (
     "Create a repository label; one of that name that exists already is read and printed instead: exit 0 the label "
@@ -103,7 +113,9 @@ def register(subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     group = subparsers.add_parser(name=GROUP_LABEL, help=GROUP_HELP)
     nested = group.add_subparsers(dest=DEST_LABEL_SUBCOMMAND, required=True)
     parser = nested.add_parser(name=CMD_CREATE, help=CREATE_HELP)
-    parser.add_argument(OPTION_NAME, required=True, help=NAME_HELP)
+    name = parser.add_mutually_exclusive_group(required=True)
+    add_text_pair(group=name, option=OPTION_NAME, dest=DEST_NAME, help_text=NAME_HELP)
     parser.add_argument(OPTION_COLOR, required=True, help=COLOR_HELP)
-    parser.add_argument(OPTION_DESCRIPTION, help=DESCRIPTION_HELP)
+    description = parser.add_mutually_exclusive_group()
+    add_text_pair(group=description, option=OPTION_DESCRIPTION, dest=DEST_DESCRIPTION, help_text=DESCRIPTION_HELP)
     parser.set_defaults(handler=cmd_label_create)

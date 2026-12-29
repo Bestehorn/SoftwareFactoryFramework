@@ -1,24 +1,28 @@
 """``issue search`` on the GitLab wrapper (issue #84, design.md D1, D2, D5, D7 and D8)::
 
-    issue search QUERY [--kind {issue,pr,commit}] [--label NAME] [--author LOGIN]
-                 [--created-from TIME] [--created-to TIME] [--limit N]
+    issue search [QUERY] [--query-file PATH] [--phrase TEXT ...] [--kind {issue,pr,commit}] [--label NAME]
+                 [--author LOGIN] [--created-from TIME] [--created-to TIME] [--limit N]
 
 Not a command module: its name starts with ``_``, so ``gitlab_wrapper.command_modules`` skips it, and ``issue.py``'s
 ``_register_reads`` adds the verb to the existing ``issue`` group with ``add_search_verb(group=group)`` (D1). The
 verb's arguments are the forge-neutral contract's (``_search_contract.add_search_arguments``, one parser on both
-wrappers). The entry script calls the handler as ``search_issues(transport=..., project=..., in_progress_label=...,
-args=...)``: it builds the ``SearchRequest``, makes the contract's one check before any request (``refuse_usage``: a
-filter with ``--kind commit`` is logged and exits 2), builds ``GitLabSearchForge``, writes the contract driver's
-document (``search_document``) with ``_common.print_json`` and returns the driver's exit code. A failed request
-propagates as ``GitLabAPIError``: nothing on standard output, exit 1 (the entry script's ``main``).
+wrappers), ``--query-file`` read by this package's ``text_file.read_text_file``, injected as the contract's
+``read_text`` (issue #187 design D7). The entry script calls the handler as ``search_issues(transport=..., project=...,
+in_progress_label=..., args=...)``: it builds the ``SearchRequest``, whose ``query`` is the contract's search text,
+and makes the contract's checks before any request (``from_args``: no source of the search text, or both ``QUERY``
+and ``--query-file``; ``refuse_usage``: a filter with ``--kind commit``; each logged, exit 2), builds
+``GitLabSearchForge``, writes the contract driver's document (``search_document``, ``query`` first) with
+``_common.print_json`` and returns the driver's exit code. A failed request propagates as ``GitLabAPIError``: nothing
+on standard output, exit 1 (the entry script's ``main``).
 
 ``GitLabSearchForge`` is GitLab's ``SearchForge`` (the Strategy of the contract, D2), composing records by id through
 ``gitlab_api.registry``:
 
 - ``searches``: one ``registry.pages`` of ``analytics#search-a-project`` per scope of D5's table, in merge order (no
   ``--kind``: ``issues``, ``merge_requests``, ``notes``; ``issue``: ``issues``, ``notes``; ``pr``:
-  ``merge_requests``, ``notes``; ``commit``: ``commits``), each with the project, ``scope``, ``search`` (the stripped
-  query) and ``search_type`` ``basic``, and nothing else: no ``state``, ``ref``, ``order_by``, ``sort`` or filter.
+  ``merge_requests``, ``notes``; ``commit``: ``commits``), each with the project, ``scope``, ``search`` (the
+  request's search text) and ``search_type`` ``basic``, and nothing else: no ``state``, ``ref``, ``order_by``, ``sort``
+  or filter.
   The transport adds ``per_page`` and ``page`` and fetches a page only when the previous one is used up. As
   ``registry.pages`` yields items, an item scope yields one list per answered item: its item hit, or nothing when
   ``Filters.admits`` (``fold_labels`` false: GitLab's label titles are case-sensitive) refuses it. The notes scope
@@ -67,6 +71,7 @@ from gitlab_api.commands._search_contract import (
     search_document,
 )
 from gitlab_api.errors import GitLabAPIError
+from gitlab_api.text_file import read_text_file
 from gitlab_api.transport import MAX_PER_PAGE
 
 if TYPE_CHECKING:
@@ -366,11 +371,12 @@ class GitLabSearchForge(SearchForge):
 
 
 def search_issues(*, transport: Transport, project: str, in_progress_label: str, args: argparse.Namespace) -> int:
-    """``issue search``: refuse a filter with ``--kind commit`` before any request (logged, exit 2), else print D8's
-    document of ``GitLabSearchForge``'s hits and cut and return the driver's exit code, 0 with a hit and 10 with none
-    (D2, D6)."""
-    request = SearchRequest.from_args(args=args)
+    """``issue search``: refuse, before any request (logged, exit 2), no source of the search text and both ``QUERY``
+    and ``--query-file`` (``SearchRequest.from_args``, issue #187 design D7) and a filter with ``--kind commit``, else
+    print D8's document of ``GitLabSearchForge``'s hits and cut and return the driver's exit code, 0 with a hit and 10
+    with none (D2, D6)."""
     try:
+        request = SearchRequest.from_args(args=args)
         refuse_usage(request=request)
     except ValueError as refusal:
         logger.error("%s", refusal)
@@ -383,6 +389,6 @@ def search_issues(*, transport: Transport, project: str, in_progress_label: str,
 
 def add_search_verb(*, group: SubParsers) -> None:
     """Add ``search`` to the ``issue`` group's subcommands ``group``, served by ``search_issues``, with the contract's
-    arguments (D1, D3)."""
+    arguments (D1, D3), ``--query-file`` read by this package's ``text_file.read_text_file`` (issue #187 design D7)."""
     parser = add_command(subparsers=group, name=VERB, handler=search_issues, help_text=HELP_SEARCH)
-    add_search_arguments(parser=parser)
+    add_search_arguments(parser=parser, read_text=read_text_file)

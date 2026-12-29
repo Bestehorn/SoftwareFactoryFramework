@@ -11,13 +11,22 @@ It holds:
   argparse's exit 2 before any credential is read or request sent. The created ends are read by D3's grammar, matched
   here (``CREATED_END_GRAMMAR``), never by the interpreter's ``fromisoformat``, so every supported Python refuses the
   same texts;
-- ``Kind``, D7's states, D8's ``matched`` values, D6's cut names and D8's ``KEY_*`` names;
+- issue #187's sources of the search text (``.claude/specs/issue-187-quote-safe-text-channels/`` design.md D6):
+  ``QUERY`` optional beside ``--query-file PATH``, read by the reader the adapter injects (``TextReader``, so this
+  module still imports neither package), and the repeatable ``--phrase TEXT`` (``searchable_phrase``, which refuses a
+  ``"``); ``search_text``, the free query then each phrase enclosed in ``"``, one space apart;
+- ``Kind``, D7's states, D8's ``matched`` values, D6's cut names and D8's ``KEY_*`` names, issue #187's ``query``
+  first;
 - the exit codes of the verb, ``EXIT_OK`` 0, ``EXIT_HOST_FAILURE`` 1, ``EXIT_USAGE`` 2 and ``EXIT_NO_HIT`` 10; no kind
   or filter is one only one forge expresses, so there is no exit 5 (AC-2.7);
-- ``SearchRequest``, ``Filters`` with D5's ``admits``, and ``Hit``, D8's hit, its keys in D8's order;
-- ``refuse_usage``, the handler's one check before any request: no filter with ``--kind commit`` (D3);
+- ``SearchRequest``, its ``query`` the search text, ``Filters`` with D5's ``admits``, and ``Hit``, D8's hit, its keys
+  in D8's order;
+- the handler's checks before any request, each a ``ValueError`` ending ``nothing was sent``:
+  ``SearchRequest.from_args`` refuses no source and both free sources (issue #187), and ``refuse_usage`` a filter
+  with ``--kind commit`` (D3);
 - the Strategy each forge implements, the abstract ``SearchForge``;
-- the driver both adapters' handlers call, D6's ``search_document``, returning D8's document and the exit code.
+- the driver both adapters' handlers call, D6's ``search_document``, returning D8's document, ``query`` first, and the
+  exit code.
 
 Not a command module: both entry scripts skip every ``_``-prefixed module of their ``commands`` package.
 
@@ -29,11 +38,12 @@ from __future__ import annotations
 import abc
 import argparse
 import enum
+import json
 import re
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, time, timedelta, timezone
-from typing import Any, Deque, Dict, Iterable, Iterator, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Deque, Dict, Iterable, Iterator, List, Optional, Protocol, Sequence, Tuple
 
 # The exit table of `issue search` (requirements.md glossary, AC-2.3 to AC-2.7): ok, host failure, usage, no hit.
 EXIT_OK = 0
@@ -41,7 +51,8 @@ EXIT_HOST_FAILURE = 1
 EXIT_USAGE = 2
 EXIT_NO_HIT = 10
 
-# D8's keys: the document, then each hit's, in D8's order.
+# D8's keys: the document, issue #187's `query` first (design D6), then each hit's, in D8's order.
+KEY_QUERY = "query"
 KEY_HITS = "hits"
 KEY_CUT = "cut"
 KEY_KIND = "kind"
@@ -100,6 +111,20 @@ METAVAR_NAME = "NAME"
 METAVAR_LOGIN = "LOGIN"
 METAVAR_TIME = "TIME"
 METAVAR_COUNT = "N"
+#: ``QUERY`` may be left out (issue #187 design D6): argparse's ``nargs`` of an optional positional.
+NARGS_OPTIONAL = "?"
+#: Issue #187's sources of the search text (design D6): the free query read from a file, and a phrase, repeatable,
+#: each with the ``argparse.Namespace`` attribute it is stored under and how usage names its value.
+OPTION_QUERY_FILE = "--query-file"
+ARG_QUERY_FILE = "query_file"
+OPTION_PHRASE = "--phrase"
+ARG_PHRASES = "phrases"
+ACTION_APPEND = "append"
+METAVAR_PATH = "PATH"
+METAVAR_PHRASE = "TEXT"
+#: What the search text encloses each phrase in, so a phrase may not hold it; and what separates its terms.
+PHRASE_QUOTE = '"'
+TERM_SEPARATOR = " "
 
 #: D3's default limit: `list-issues`' (`issues.py` `LIST_LIMIT_DEFAULT`).
 LIMIT_DEFAULT = 30
@@ -114,6 +139,8 @@ CUT_RESULT_CAP = "result_cap"
 CUT_INCOMPLETE_RESULTS = "incomplete_results"
 
 NAME_SEPARATOR = ", "
+#: How every refusal of the handler's checks ends: no request was sent.
+NOTHING_SENT = "nothing was sent"
 #: The line ends a commit message's first line is cut at and stripped of (``first_line``).
 LF = "\n"
 CR = "\r"
@@ -144,7 +171,16 @@ LAST_SECOND_OF_A_DAY = time(hour=23, minute=59, second=59)
 HELP_QUERY = (
     "the text searched for in the titles, bodies and comments of issues and PRs/MRs, open and closed (with --kind "
     "commit: the default branch's commit messages); outer white space is removed, and two characters or more must "
-    "remain; each forge matches it by its own rules"
+    "remain; each forge matches it by its own rules; give QUERY, --query-file or --phrase, and QUERY not with "
+    "--query-file"
+)
+HELP_QUERY_FILE = (
+    "QUERY read from this UTF-8 file, its byte-order mark and final line end dropped, so a query holding quotes "
+    "crosses no shell; not with QUERY"
+)
+HELP_PHRASE = (
+    "a phrase searched for as one term, sent enclosed in double quotes after the query; repeatable, in the order "
+    "given; outer white space is removed, two characters or more must remain, and it may not hold a double quote"
 )
 HELP_KIND = "issue, pr (a GitHub pull request, a GitLab merge request) or commit (default: issues and PRs/MRs)"
 HELP_LABEL = "only the items carrying this label (GitHub: in any case; GitLab: exactly); not with --kind commit"
@@ -173,6 +209,19 @@ def searchable_query(text: str) -> str:
             "outer white space is removed"
         )
     return query
+
+
+def searchable_phrase(text: str) -> str:
+    """``--phrase`` (issue #187 design D6): ``text`` read as ``searchable_query`` reads a query; a phrase holding
+    ``PHRASE_QUOTE`` is a usage error (exit 2) too, for the search text encloses each phrase in ``PHRASE_QUOTE`` and
+    neither forge documents an escape for one inside a quoted term. argparse passes the text positionally."""
+    phrase = searchable_query(text=text)
+    if PHRASE_QUOTE in phrase:
+        raise argparse.ArgumentTypeError(
+            f"{text!r} holds {PHRASE_QUOTE}, which a phrase may not hold: it is sent enclosed in {PHRASE_QUOTE}, and "
+            f"neither forge documents an escape for a {PHRASE_QUOTE} inside a quoted term"
+        )
+    return phrase
 
 
 def positive_count(text: str) -> int:
@@ -274,11 +323,63 @@ def end_instant(text: str) -> datetime:
     return _instant(text=text, last_second_of_a_date=True)
 
 
-def add_search_arguments(*, parser: argparse.ArgumentParser) -> None:
-    """Add D3's arguments to ``parser``: ``QUERY`` (``searchable_query``); ``--kind`` with ``KIND_CHOICES``, none by
-    default; ``--label`` and ``--author``; the created ends (``start_instant``, ``end_instant``); and ``--limit``
-    (``positive_count``, default ``LIMIT_DEFAULT``). A malformed argument is argparse's exit 2."""
-    parser.add_argument(ARG_QUERY, type=searchable_query, metavar=METAVAR_QUERY, help=HELP_QUERY)
+class TextReader(Protocol):
+    """The reader of ``--query-file`` that ``add_search_arguments`` is given (issue #187 design D6): each adapter
+    injects its own package's ``text_file.read_text_file``, so this module imports neither package. Called with
+    ``text=`` the path, it returns the text of the file, or raises ``argparse.ArgumentTypeError`` naming the path."""
+
+    def __call__(self, text: str) -> str:
+        """The text of the file the path ``text`` names."""
+
+
+def _query_file_type(*, read_text: TextReader) -> Callable[[str], str]:
+    """The ``type`` of ``--query-file`` (issue #187 design D6), built from ``read_text``: the path it is given read by
+    ``read_text``, a path the reader refuses refused in the reader's words, and the text read as ``searchable_query``
+    reads ``QUERY``. A text that is no searchable query is a usage error naming the path, rendered with
+    ``json.dumps``, and nothing of the text."""
+
+    def query_file(text: str) -> str:
+        """``--query-file``: the searchable query the file the path ``text`` names holds. argparse passes the path
+        positionally."""
+        content = read_text(text=text)
+        try:
+            return searchable_query(text=content)
+        except argparse.ArgumentTypeError:
+            raise argparse.ArgumentTypeError(
+                f"{json.dumps(obj=text)} holds no searchable query: {SEARCHABLE_QUERY_LENGTH} characters or more must "
+                "remain once its outer white space is removed"
+            ) from None
+
+    return query_file
+
+
+def add_search_arguments(*, parser: argparse.ArgumentParser, read_text: TextReader) -> None:
+    """Add D3's arguments to ``parser``: ``QUERY`` (``searchable_query``), none by default; ``--kind`` with
+    ``KIND_CHOICES``, none by default; ``--label`` and ``--author``; the created ends (``start_instant``,
+    ``end_instant``); and ``--limit`` (``positive_count``, default ``LIMIT_DEFAULT``). Issue #187 (design D6):
+    ``--query-file``, ``QUERY`` read from a file by ``read_text``, and the repeatable ``--phrase``
+    (``searchable_phrase``), each none by default; which of ``QUERY``, ``--query-file`` and ``--phrase`` may come
+    together is ``SearchRequest.from_args``' check. A malformed argument is argparse's exit 2."""
+    parser.add_argument(
+        ARG_QUERY, nargs=NARGS_OPTIONAL, type=searchable_query, default=None, metavar=METAVAR_QUERY, help=HELP_QUERY
+    )
+    parser.add_argument(
+        OPTION_QUERY_FILE,
+        dest=ARG_QUERY_FILE,
+        type=_query_file_type(read_text=read_text),
+        default=None,
+        metavar=METAVAR_PATH,
+        help=HELP_QUERY_FILE,
+    )
+    parser.add_argument(
+        OPTION_PHRASE,
+        dest=ARG_PHRASES,
+        action=ACTION_APPEND,
+        type=searchable_phrase,
+        default=None,
+        metavar=METAVAR_PHRASE,
+        help=HELP_PHRASE,
+    )
     parser.add_argument(OPTION_KIND, choices=KIND_CHOICES, help=HELP_KIND)
     parser.add_argument(OPTION_LABEL, metavar=METAVAR_NAME, help=HELP_LABEL)
     parser.add_argument(OPTION_AUTHOR, metavar=METAVAR_LOGIN, help=HELP_AUTHOR)
@@ -356,10 +457,18 @@ class Filters:
         )
 
 
+def search_text(*, free: Optional[str], phrases: Sequence[str]) -> str:
+    """Issue #187 design D6: the text searched for, the free query ``free`` when given, then each of ``phrases``
+    enclosed in ``PHRASE_QUOTE``, in the order given, joined by ``TERM_SEPARATOR``."""
+    terms = [] if free is None else [free]
+    terms.extend(f"{PHRASE_QUOTE}{phrase}{PHRASE_QUOTE}" for phrase in phrases)
+    return TERM_SEPARATOR.join(terms)
+
+
 @dataclass(frozen=True)
 class SearchRequest:
-    """One ``issue search`` as parsed: the stripped query, the kind (``None`` for issues and PRs/MRs), the filters and
-    the limit."""
+    """One ``issue search`` as parsed: the search text (``search_text``: the stripped free query, then the quoted
+    phrases), the kind (``None`` for issues and PRs/MRs), the filters and the limit."""
 
     query: str
     kind: Optional[Kind]
@@ -368,9 +477,24 @@ class SearchRequest:
 
     @classmethod
     def from_args(cls, *, args: argparse.Namespace) -> SearchRequest:
-        """The request ``args`` holds, as ``add_search_arguments`` stores it; ``--kind`` looked up as a ``Kind``."""
+        """The request ``args`` holds, as ``add_search_arguments`` stores it: ``query`` the ``search_text`` of the free
+        query, ``QUERY`` or ``--query-file``, and the phrases; ``--kind`` looked up as a ``Kind``. A request given
+        ``QUERY`` alone holds ``QUERY``. Both ``QUERY`` and ``--query-file``, and none of them and no ``--phrase``,
+        raise ``ValueError`` naming them and ending ``nothing was sent`` (issue #187 design D6)."""
+        query: Optional[str] = args.query
+        query_file: Optional[str] = args.query_file
+        phrases: List[str] = [] if args.phrases is None else list(args.phrases)
+        if query is not None and query_file is not None:
+            raise ValueError(
+                f"{METAVAR_QUERY} and {OPTION_QUERY_FILE} are both given; the free query is given once; {NOTHING_SENT}"
+            )
+        free = query if query is not None else query_file
+        if free is None and not phrases:
+            raise ValueError(
+                f"nothing to search for: give {METAVAR_QUERY}, {OPTION_QUERY_FILE} or {OPTION_PHRASE}; {NOTHING_SENT}"
+            )
         return cls(
-            query=args.query,
+            query=search_text(free=free, phrases=phrases),
             kind=None if args.kind is None else Kind(value=args.kind),
             filters=Filters.from_args(args=args),
             limit=args.limit,
@@ -387,7 +511,7 @@ def refuse_usage(*, request: SearchRequest) -> None:
     given = request.filters.given_options()
     if request.kind is Kind.COMMIT and given:
         raise ValueError(
-            f"{OPTION_KIND} {Kind.COMMIT.value} takes no filter; given: {NAME_SEPARATOR.join(given)}; nothing was sent"
+            f"{OPTION_KIND} {Kind.COMMIT.value} takes no filter; given: {NAME_SEPARATOR.join(given)}; {NOTHING_SENT}"
         )
 
 
@@ -556,7 +680,8 @@ class _RoundMerge:
 
 def search_document(*, forge: SearchForge, request: SearchRequest) -> Tuple[Dict[str, Any], int]:
     """``issue search`` (D6): the forge's searches merged in rounds until the limit plus one hits are held or every
-    search is used up; the first ``limit`` of them completed by ``forge.complete``; D8's document of those hits and the
+    search is used up; the first ``limit`` of them completed by ``forge.complete``; D8's document of the request's
+    search text as ``query`` (issue #187 design D6, written here so both forges print one value), those hits and the
     cut (``"--limit"`` when more than ``limit`` hits are held, then ``forge.forge_cuts()``); and ``EXIT_OK`` when a hit
     is printed, else ``EXIT_NO_HIT``, whatever the cut. A failed request propagates as ``forge`` raises it."""
     searches = [_Search(pages=iter(pages)) for pages in forge.searches(request=request)]
@@ -564,5 +689,9 @@ def search_document(*, forge: SearchForge, request: SearchRequest) -> Tuple[Dict
     printed = forge.complete(hits=held[: request.limit])
     cut = [CUT_LIMIT] if len(held) > request.limit else []
     cut.extend(forge.forge_cuts())
-    document: Dict[str, Any] = {KEY_HITS: [hit.to_document() for hit in printed], KEY_CUT: cut}
+    document: Dict[str, Any] = {
+        KEY_QUERY: request.query,
+        KEY_HITS: [hit.to_document() for hit in printed],
+        KEY_CUT: cut,
+    }
     return document, EXIT_OK if printed else EXIT_NO_HIT
