@@ -231,7 +231,7 @@ clients' scenarios (KR1, CX1).
 ## Residuals
 
 - Plan §11 "Not verified": a scheduled run's sender against `FILTER_GROUP`'s `ACTOR_ACCOUNT_ID`; a weekly run with no
-  runner fails once queued past GitHub's limit, its failed run and the owner's notification the only signals.
+  runner is cancelled past GitHub's queue limit, the cancelled run and the owner's notification the only signals.
 - Plan §11 step 7's token-expiry reminder ("X1 may record the date"): not in #99's criteria; runner spec Residuals.
 - K5 #115 builds on AC-7.4's verdict (plan K5) but is not in #99's revision list; the #89 comment (AC-9.2) records it.
 - `actions/checkout@v4` and `actions/setup-python@v5` declare `using: node20`, which GitHub's runners retire; moving

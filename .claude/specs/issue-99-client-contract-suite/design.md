@@ -51,16 +51,17 @@ asserts. `.github/workflows/client-contract.yml` runs a probe and then the suite
 | `contract_cold_resume.py` | AC-7.3 | `PLANS`, `test_a_cold_resume_against_a_held_wait` |
 | `contract_broken_credentials.py` | AC-7.4 | `PLANS`, `test_a_session_without_credentials_names_the_category` |
 | `.github/workflows/client-contract.yml` | the job | job `client-contract` |
-| `test/test_client_contract_layout.py` | default: AC-1.x, AC-2.1, AC-3.2 to AC-3.4, AC-4.1, AC-4.2, AC-7.4 recipe, AC-8.6, AC-8.8, UB-1 | see Testing Strategy |
-| `test/test_installed_clone.py` | default: AC-2.3, AC-2.4 | see Testing Strategy |
-| `test/test_payload_shapes.py` | default: AC-6.4 | see Testing Strategy |
+| `test/test_client_contract_layout.py` | default tests | see Testing Strategy |
+| `test/test_installed_clone.py` | default tests | see Testing Strategy |
+| `test/test_payload_shapes.py` | default tests | see Testing Strategy |
 
-Helpers use only the standard library. Scenario and default-test modules also use pytest, and one default test uses
-Hypothesis (already in the dev extra). Every JSON key a helper reads or writes (stream and result keys, the settings
-keys `env`, `hooks`, `permissions` and `allow`, the capture record keys, the fixture keys `type` and `required`) is a
-named constant defined once and imported by the modules that share it. Every helper takes keyword-only parameters and
-every call names its arguments. `ContractSessionError` subclasses `ContractSuiteError`, the suite's base error, which
-takes `details=None` as `test/forge/ephemeral.py` `ForgeSuiteError` does.
+Helpers use only the standard library and the repository's `cdk` package. Scenario and default-test modules also use
+pytest, and one default test uses Hypothesis (already in the dev extra). Every JSON key a helper reads or writes
+(stream and result keys, the settings keys `env`, `hooks`, `permissions` and `allow`, the capture record keys, the
+fixture keys `type` and `required`) is a named constant defined once and imported by the modules that share it. Every
+helper takes keyword-only parameters and every call names its arguments. `ContractSessionError` subclasses
+`ContractSuiteError`, the suite's base error, which takes `details=None` as `test/forge/ephemeral.py` `ForgeSuiteError`
+does.
 
 ### Collection (AC-1.1 to AC-1.3)
 
@@ -85,8 +86,8 @@ The helpers are reached in three contexts:
 Every by-path load reuses a `sys.modules` entry only while its `__file__` resolves to the same file, as
 `test/forge/conftest.py` `_load_ephemeral` does. `settings_writer.py`, `runner_probe.py` and the default tests import
 `cdk.accounts` and `cdk.settings` by absolute name. The suite's `conftest.py` puts the repository root first on
-`sys.path` for the scenarios; the probe and the default tests put it there themselves. At run time both `cdk` modules
-import only the standard library.
+`sys.path` for the scenarios; the probe and the default tests put it there themselves. At run time `cdk.accounts`,
+`cdk.settings` and `cdk.errors` import only the standard library and each other.
 
 ### The installed clone (AC-2.1 to AC-2.4)
 
@@ -105,8 +106,8 @@ package from `src/payload/scripts/framework_installer/` by path: its `__init__.p
   missing file is created.
 - `installed_clone(*, checkout, workspace)` is a context manager. Inside `with forge_ephemeral.provision(checkout=...,
   workspace=..., wrapper=SubprocessWrapperRunner(directory=clone), git=SubprocessGitRunner(clone=clone))` it calls
-  `install_framework` and yields `InstalledClone(repository, clone, state_base)`. `provision`'s `finally` deletes the
-  repository and removes the workspace, whether the scenario passes, fails or raises.
+  `install_framework` and yields an `InstalledClone` of `repository`, `clone` and `state_base`. `provision`'s
+  `finally` deletes the repository and removes the workspace, whether the scenario passes, fails or raises.
 - `InstalledClone.run_dir(*, session_id)` is `<state_base>/issue-work-orchestrator/runs/<session_id[:8]>`.
   `InstalledClone.decision_lines(*, name, decision)` returns the tab-separated `.hook-decisions/*.log` lines that
   `hooklib.decision_log` writes.
@@ -128,9 +129,9 @@ for hook events. No other flag exists in the module.
 
 `start(*, plan, session_id, settings_file, cwd, stream_path, timeout_seconds)` starts the process from `arguments(...)`.
 stdout goes to `stream_path`, stderr to a sibling file, stdin is `DEVNULL`, and the job's environment is inherited
-unchanged (DL-003). It returns a handle whose `wait()` gives a `SessionRun(plan, events, exit_code, stderr_text)`. A
-process still running at its timeout is killed and raises `ContractSessionError` naming the plan. The exit code is
-recorded but never judged.
+unchanged (DL-003). It returns a handle whose `wait()` gives a `SessionRun` of `plan`, `events`, `exit_code` and
+`stderr_text`. A process still running at its timeout is killed and raises `ContractSessionError` naming the plan. The
+exit code is recorded but never judged.
 
 `SessionRun.result` is `stream_reader.final_result(events=...)`: the last `result` event, because a task notification
 can follow a result. A stream with no `result` event raises `ContractSessionError` naming the plan. A scenario calls
@@ -204,11 +205,11 @@ Every scenario compares every event of every stream it ran and every capture rec
 
 ### Verdict lines (AC-4.1, AC-4.2)
 
-`Verdict(assumption, signal, proven, observed)` is a frozen dataclass. `log_verdict(*, verdict, init)` logs at INFO,
-through the module logger, `CONTRACT-VERDICT ` followed by one sorted-key JSON object. The object holds `assumption`
-(`§2 Hook check`, `§6.1`, `§6.2`, `§6.5`, `§6.7`), `signal`, `verdict` (`proven` or `refuted`), `observed` (counts,
-booleans, categories, costs, token sums; never a payload value or a session id) and `claude_code_version` from `init`.
-The suite's `log_cli` settings print it in the job log.
+`Verdict` is a frozen dataclass of `assumption`, `signal`, `proven` and `observed`. `log_verdict(*, verdict, init)`
+logs at INFO, through the module logger, `CONTRACT-VERDICT ` followed by one sorted-key JSON object. The object holds
+`assumption` (`§2 Hook check`, `§6.1`, `§6.2`, `§6.5`, `§6.7`), `signal`, `verdict` (`proven` or `refuted`),
+`observed` (counts, booleans, categories, costs, token sums; never a payload value or a session id) and
+`claude_code_version` from `init`. The suite's `log_cli` settings print it in the job log.
 
 The verdict is computed from the observation alone. Each scenario module then holds `RELIED_ON`, which maps each
 (`assumption`, `signal`) pair it judges to the verdict the plan relies on (`proven` today).
@@ -217,9 +218,9 @@ pair. A scenario logs every verdict, collects every expectation and shape proble
 `assert not problems` listing them all. An AC-9.1 rewrite changes `RELIED_ON`, plus any assertion the amended plan
 adds; the verdict computation is not touched, so it still logs `refuted`.
 
-A scenario fails with no verdict line when a precondition fails: a session that did not complete as accepted, a missing
-`system/init`, or a missing signal named below. A precondition raises `ContractSessionError` naming what was missing;
-it is never an `assert`.
+A failed precondition fails the scenario with no verdict for the signal it guards; verdicts judged before it stay
+logged. The preconditions are a session that did not complete as accepted, a missing `system/init` and each missing
+signal named below. Each raises `ContractSessionError` naming what was missing; none is an `assert`.
 
 ### Scenario: `contract_resume.py` (AC-5.2 to 5.4, AC-6.1, AC-7.1, AC-7.2)
 
@@ -297,9 +298,9 @@ Two sessions run concurrently in one clone, each with its own capture-free setti
   waits for `H`'s process, then until `CHUNKS * CHUNK_SECONDS` have passed since C1 returned. Run C2 is then `--resume
   C`, "Reply with the single word DONE." C1 and C2 use `MAX_TURNS_REPLY`.
 
-All three accept only `(False, "success")`. `H` has a further precondition: CHUNKS `tool_use` blocks whose command runs
-`wait_for.py` and whose input does not set `run_in_background` to true, each answered by a `tool_result`, and an empty
-`permission_denials` list.
+All three accept only `(False, "success")`. `H` has a further precondition: CHUNKS `tool_use` blocks named `Bash`
+whose command runs `wait_for.py` and whose input does not set `run_in_background` to true, each answered by a
+`tool_result`, and an empty `permission_denials` list. Only these blocks count as waits.
 
 Quota tokens follow design note §4: `input_tokens + cache_creation_input_tokens + OUTPUT_BURNDOWN_FACTOR ×
 output_tokens`.
@@ -353,9 +354,10 @@ It then checks two things, each through a function that returns a problem or non
 - `identity_problem(*, identity, account_id, role)` on `aws sts get-caller-identity --output json`: the `Arn` must be
   `arn:aws:sts::<account_id>:assumed-role/<role>/…`, with `dev_entry().account_id` and
   `cdk.settings.role_name(env="dev")`. Only the role segment and the outcome are logged.
-- `session_problem(*, result)` on one session from `PROBE_PLAN` (`--max-turns 1`, a fresh `--session-id`), with a
-  settings file from `write_settings` and no capture hook, started through `session_builder.start` in a fresh temporary
-  directory, so no hook of the checkout runs. A result must exist and have `is_error` false.
+- `session_problem(*, run)` on the `SessionRun` of one session from `PROBE_PLAN` (`--max-turns 1`, a fresh
+  `--session-id`), with a settings file from `write_settings` and no capture hook, started through
+  `session_builder.start` in a fresh temporary directory, so no hook of the checkout runs. It gives a problem when
+  `run.result` raises `ContractSessionError` or has `is_error` true.
 
 `main` exits 1 when any check gave a problem, after logging all of them, and 0 otherwise.
 
@@ -409,7 +411,7 @@ jobs:
   job only (docs.github.com "Workflow commands", "Adding a system path"), on a build that ends with the job.
 - The probe runs before any package install: it needs only the interpreter, `claude`, the image's `aws` and the
   standard library. The job then installs only the suite's runner, pytest and pytest-xdist (the conftest's `worker_id`
-  fixture is xdist's): every package it installs runs with the role (plan §11 "The job", the reason for no cache).
+  fixture is xdist's; Deviations).
 - `.github/workflows/ci.yml` is not edited.
 
 ### Recording verdicts (AC-9.1 to AC-9.4) and the rule row (AC-10.1)
@@ -460,30 +462,33 @@ wrapper's `ci grep` on that run for `CONTRACT-VERDICT`.
   `sys.modules` (#10 DL-005).
 - The probe fails when `aws` is missing; plan §11 "The job" says to install a pinned AWS CLI. The CodeBuild standard
   image installs AWS CLI v2.
+- The job installs `pytest` and `pytest-xdist` by name, not `-e ".[dev]"` as every `ci.yml` job does: every package it
+  installs runs with the role (plan §11 "The job", the reason for no cache). Both are in the dev extra.
 
 ## Testing Strategy
 
-The default-collection tests are offline. They are written first and are red before their components exist.
+The default-collection tests are offline. They are written first and are red before their components exist: each AST
+rule over `contract_*.py` first asserts that the scanned set is the four scenario modules of Components.
 
 - `test/test_client_contract_layout.py`:
   - AC-1.1: the configuration keys, and file names under the two trees.
   - AC-1.2: `collect_only` with `-c pyproject.toml` on the suite exits with no tests collected. On the suite path it
     exits 0 and `collected_tests` equals the non-empty set of `test_*` functions an AST walk finds in `contract_*.py`.
-  - AC-1.3: the conftest load under a guard; `skipping_outcomes` and `collection_hooks` over every module of both
-    trees.
+  - AC-1.3: the conftest load under a guard, with the modules it loads first taken off `sys.modules`;
+    `skipping_outcomes` and `collection_hooks` over every module of both trees.
   - AC-2.1, AC-4.1, AC-4.2: the AST rules of Correctness Properties.
-  - AC-3.2 and AC-3.3: `arguments` over every `PLANS` entry and `PROBE_PLAN`; the AST rules; `write_settings` and
+  - AC-3.1 to AC-3.3: `arguments` over every `PLANS` entry and `PROBE_PLAN`; the AST rules; `write_settings` and
     `broken_credentials_env` (the AC-7.4 recipe) on a temporary directory.
   - AC-3.4, AC-4.1, AC-4.2: `require`, `log_verdict` and `expectation_problem` on synthetic inputs.
   - AC-8.6: `identity_problem` and `session_problem` on synthetic inputs, and the step order.
-  - AC-8.8: the workflow file read through `WorkflowReader`, loaded by path as `forge_suite_layout`; `cdk.settings`
-    imported.
-  - UB-1: an AST scan of `src/`.
+  - AC-8.1 to AC-8.5, AC-8.7, AC-8.8: the workflow file read through `WorkflowReader`, loaded by path as
+    `forge_suite_layout`; `cdk.settings` imported.
+  - UB-1: an AST scan of `src/`. UB-3: the guard around every new default test's subject.
 - `test/test_installed_clone.py`:
-  - AC-2.4: `install_framework` into `tmp_path` holding a seeded `settings.json` with one extra key.
+  - AC-2.2, AC-2.4: `install_framework` into `tmp_path` holding a seeded `settings.json` with one extra key.
   - AC-2.3: `installed_clone` with a stub `provision`.
-- `test/test_payload_shapes.py` (AC-6.4): the fixture content rule; example tests of `shape_of` and `compare`; one
-  Hypothesis property over generated JSON objects.
+- `test/test_payload_shapes.py` (AC-6.2 to AC-6.4): the fixture content rule; example tests of `shape_of` and
+  `compare`; one Hypothesis property over generated JSON objects.
 
 The live suite is this change's end-to-end check. It runs real `claude -p` sessions on Amazon Bedrock against ephemeral
 `sff-test-*` repositories, in the `client-contract` job, on pull requests touching it and weekly. It is not part of
@@ -498,20 +503,23 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
 - **AC-1.2**: example, default. Oracle: under `-c pyproject.toml` the output reports no tests collected. On the suite
   path, the run exits 0 and the collected pairs equal the AST set of `test_*` functions in every `contract_*.py`, which
   is non-empty.
-- **AC-1.3**: example, default. Oracle: the conftest loads by path with `socket.socket.connect`,
-  `subprocess.Popen.__init__`, and `io.open` and `os.open` of any path under `credentials/` patched to raise.
-  `skipping_outcomes` and `collection_hooks` return nothing for any suite module.
+- **AC-1.3**: example, default. Oracle: with `fleet_installed_clone`, `forge_ephemeral` and every `framework_installer`
+  entry taken off `sys.modules` (monkeypatch, restored after), the conftest loads by path with `socket.socket.connect`
+  and `subprocess.Popen.__init__` patched to raise, and `builtins.open`, `io.open` and `os.open` (the
+  `test/test_forge_support.py` `OPEN_TARGETS` set) and `pathlib.Path.open` each refusing any path under
+  `credentials/`. `skipping_outcomes` and `collection_hooks` return nothing for any suite module.
 - **AC-2.1**: example, default. Oracle (AST): the conftest `installed_clone` is a `pytest.fixture` with no `scope`,
-  calls `refuse_distributed_run` before its one `with` block and yields once inside it; `installed_clone.py` enters
-  `provision` once, as a `with` item; no `contract_*.py` calls `provision`.
+  calls `refuse_distributed_run` before its one `with` block, whose item is
+  `fleet_installed_clone.installed_clone(...)`, and yields once inside it; `installed_clone.py` enters `provision` once,
+  as a `with` item; no `contract_*.py` calls `provision`.
 - **AC-2.2**: example, default (AC-2.4) and live. Oracle: the files under `.claude/hooks/` outside `__pycache__/`
   directories equal the set the test derives from `git ls-files -z -- src/hooks/` and `layout.json`'s `.claude/hooks/`
   row, not from `hook_files`; that set holds `hooks.py` and `tests/conftest.py` and lacks `ruff.toml`; bytes are equal.
   `settings.json["hooks"]` equals a fresh `hooks.py registration` run's `hooks`, and the seeded extra key is unchanged.
 - **AC-2.3**: example, default. Oracle: with `provision` replaced by a stub context manager that records its exit, a
   body that raises reaches the stub's exit with that exception. Live, `provision`'s own `finally` applies.
-- **AC-2.4**: example, default. Oracle: AC-2.2's against `tmp_path`, with no wrapper or forge call (the UB-3 guard is
-  active).
+- **AC-2.4**: example, default. Oracle: AC-2.2's against `tmp_path`, with no wrapper or forge call: under the UB-3
+  guard, every process the subject starts runs `git ls-files` or `hooks.py registration`.
 - **AC-3.1**: example, default. Oracle: for every plan, `arguments` starts `[CLAUDE, "-p"]`. It holds the four flag
   pairs and exactly one of `--session-id` or `--resume`, and none of `--bare`, `--permission-mode` or
   `--dangerously-skip-permissions`.
@@ -525,18 +533,21 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
   `result` event with exit 0, passes `(False, "success")` with a non-zero exit, and of two `result` events judges the
   last.
 - **AC-4.1**: example, default. Oracle: under caplog, `log_verdict` emits one INFO record: the prefix plus JSON holding
-  the five fields, with the version taken from the given `init`. AST: in each `contract_*.py` test function the only
-  `assert` is the last statement, `assert not problems`, and every `log_verdict` call precedes it.
-- **AC-4.2**: example, default. Oracle: with `relied_on` refuted for a pair and a verdict refuted for it,
-  `expectation_problem` returns none. AST: `RELIED_ON` is read only as `expectation_problem`'s `relied_on=`, and no
-  `Verdict(...)` argument names `RELIED_ON` or `expectation_problem`.
+  the five fields, with the version taken from the given `init`. AST: no module under `test/client_contract/` holds an
+  `assert` except as the last statement of each `contract_*.py` test function, `assert not problems`; every
+  `log_verdict` call precedes it; in `contract_resume.py` the `settings-again` `log_verdict` precedes the `session-id`
+  precondition's raise.
+- **AC-4.2**: example, default. Oracle: with `relied_on` = {p1: `proven`, p2: `refuted`}, a `proven` verdict for p1
+  and a `refuted` one for p2 give none, and a `refuted` verdict for p1 and a `proven` one for p2 each give one problem
+  naming its pair. AST: `RELIED_ON` is read only as `expectation_problem`'s `relied_on=`, and no `Verdict(...)`
+  argument names `RELIED_ON` or `expectation_problem`.
 - **AC-5.1**: live. Oracle: the `BLOCK` line for `run=<S[:8]>` (precondition), and an `assistant` event after the first
   Stop `hook_started`.
 - **AC-5.2**: live. Oracle: every capture record of both runs has `session_id` S, with a `SessionStart` record in each
   file.
 - **AC-5.3**: live. Oracle: exactly one ``Seeded by `session-register` at`` line after run 2, equal to run 1's.
 - **AC-5.4**: live. Oracle: marker M on every run-2 record, null on every run-1 record; an absent or empty
-  `capture-2.jsonl` is `refuted`, logged before the `session-id` precondition.
+  `capture-2.jsonl` is `refuted`, logged before the `session-id` precondition (AC-4.1's AST rule).
 - **AC-6.1**: live. Oracle: the three signals as specified, each logged as its own verdict.
 - **AC-6.2**: example, default (content) and live (coverage). Oracle: the AC-6.4 content rule. Live, `compare` reports
   an unrecorded kind.
@@ -548,8 +559,8 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
   a hook event name) and keys match dotted identifiers, so no id, timestamp or text fits.
 - **AC-7.1**: live. Oracle: `number` `total_cost_usd` and number-typed `usage` token counts on both results.
 - **AC-7.2**: live. Oracle: `total_cost_usd₂ ≥ total_cost_usd₁`, and the per-model output inequality.
-- **AC-7.3**: live. Oracle: cold quota tokens from C2's `usage`, held from the deduplicated steps after the last wait;
-  asserted cold ≤ held.
+- **AC-7.3**: live. Oracle: cold quota tokens from C2's `usage`, held from the deduplicated steps after the last `Bash`
+  wait; asserted cold ≤ held.
 - **AC-7.4**: example, default (recipe) and live. Oracle: the recipe holds every `AWS_CONTAINER_` name of a synthetic
   environment plus the four, empty, `AWS_EC2_METADATA_DISABLED` is `true`, and both files exist empty. Live:
   `is_error` true first, then the category in the allowed pair.
@@ -569,7 +580,7 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
 - **AC-8.6**: example, default, and live (the probe step's exit code). Oracle: the probe step precedes the suite step;
   `PROBE_PLAN` has `--max-turns 1`; `identity_problem` gives none for the dev
   `assumed-role/<role_name(env="dev")>/…` ARN, and one each for another role or account, a `:user/` ARN and no `Arn`;
-  `session_problem` gives one each for `is_error` true and no result.
+  `session_problem` gives one each for `is_error` true and a stream with no `result` event.
 - **AC-8.7**: example, default. Oracle: the last step is `python scripts/run_tests.py --workers 1 test/client_contract`,
   and neither the job nor any step carries `continue-on-error`. `run_tests.py` exits non-zero on a failing test.
 - **AC-8.8**: example, default. Oracle: AC-8.1 to AC-8.5's oracles, in one module.
@@ -589,9 +600,10 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
 - **UB-2**: example, default, and record check. Oracle: `test/test_forge_suite_layout.py` and
   `test/cdk/test_boundaries.py`, unchanged, pass; UB-5's diff check lists no `.github/workflows/ci.yml`.
 - **UB-3**: example, default. Oracle: the AC-1.2 default-collection test; and, around every new default test's subject,
-  `socket.socket.connect`, `io.open` and `os.open` of any path under `credentials/`, and a process start whose program
-  is `claude`, patched to raise. The full `subprocess.Popen` ban stays on the AC-1.3 conftest load. The `verify` job
-  has no credential file and no `claude`.
+  `socket.socket.connect` and a process start whose program is `claude` patched to raise, and AC-1.3's four open
+  targets (`builtins.open`, `io.open`, `os.open`, `pathlib.Path.open`) each refusing any path under `credentials/`.
+  The full `subprocess.Popen` ban stays on the AC-1.3 conftest load. The `verify` job has no credential file and no
+  `claude`.
 - **UB-4**: example, default. Oracle: `test/test_toolchain_integrity.py` passes; the diff touches no path
   `config/toolchain.json` lists.
 - **UB-5**: record check. Oracle: `git diff --name-only origin/main` lists nothing under `cdk/` and not
@@ -605,11 +617,11 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
   The checkout keeps no token (`persist-credentials: false`). `provision` writes the test token to the clone's
   `credentials/github-pat.txt`, inside the sessions' working directory. The sessions run as its owner, and file reads
   and read-only Bash commands there need no approval (code.claude.com/docs/en/permissions), so a session can read it.
-  No approved tool reaches the network, and no log line carries a tool result: the session text logged is the
-  broken-credentials result and, on a failure, a session's stderr. The token can therefore leave the build only inside
-  a session's Bedrock request (requirements Residuals: the deny rule). The sessions' prompts are fixed and read no
-  untrusted input. In Manual mode, no call that needs approval runs except the held session's one allow rule. The
-  build is ephemeral.
+  No approved tool reaches the network except WebFetch to Claude Code's preapproved documentation domains (permissions),
+  and no log line carries a tool result: the session text logged is the broken-credentials result and, on a failure, a
+  session's stderr. The token can therefore leave the build only inside a session's Bedrock request or such a fetch
+  (requirements Residuals: the deny rule). The sessions' prompts are fixed and read no untrusted input. In Manual
+  mode, no call that needs approval runs except the held session's one allow rule. The build is ephemeral.
 - **AWS.** The sessions use the build's role session through the inherited container credentials. The suite sets no
   AWS variable for any process (DL-003); AC-7.4's emptying lives in one session's settings file. The probe logs
   variable names, the role segment and outcomes, never a value or a key.
@@ -632,8 +644,9 @@ the next push (`ci-owns-the-test-suite.md`). No person checks anything.
   plan's turns and its timeout, under the job's `timeout-minutes`. Each run uses four ephemeral repositories.
 - Expected red causes and their messages:
   - the job stays queued, or its build fails before the runner registers, so no job log exists: read the webhook's
-    deliveries through the wrapper (`call repos/list-webhooks`, then `call repos/list-webhook-deliveries --path
-    hook_id=<id>`) and the build log in `cdk/settings.py` `log_group_name(env="dev")` (`docs/aws-runner.md` "Verify");
+    delivery log as `docs/aws-runner.md` "Verify" does (`call repos/list-webhook-deliveries --path hook_id=<id>`, the
+    id from the hook's page under the repository's Settings, Webhooks; never the webhook list, whose `config.url`
+    carries a secret), and the build log in `cdk/settings.py` `log_group_name(env="dev")`;
   - the probe: role, `aws` or the probe session;
   - a session outside its accepted results, with stderr;
   - a missing precondition signal;
