@@ -32,9 +32,9 @@ entries.
 commit (``HEAD^1``) records, as ``VerifyCommand.previous_release`` reads it, or None when there is none to compare. It
 names ``unheld rollback`` with ``previous`` as the entry's path exactly when the lock's ``release_tag`` orders before
 ``previous`` by ``framework_update_check.release_tag_key`` and ``previous`` is not in ``lock.holds``, compared as exact
-text; a ``previous`` of None names nothing. A tag it compares that the check's guarded reading
-(``framework_update_check.is_release_tag``) refuses raises ``InstallerError``, as a lock whose tag is no release tag is
-an error of the lock.
+text; a ``previous`` of None names nothing. It orders the two tags by ``lock.release_key``, the key of the hold order,
+so a tag it compares that the check's guarded reading (``framework_update_check.is_release_tag``) refuses raises
+``InstallerError``, as a lock whose tag is no release tag is an error of the lock.
 
 No check starts a process or opens a socket (AC-6.2): ``check_offline`` reads the project's files through
 ``Project``, and ``check_release`` and ``check_history`` compare values they are given. Standard library only.
@@ -45,11 +45,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Collection, Dict, FrozenSet, List, NamedTuple, Optional, Tuple
 
-import framework_update_check
-
 from framework_installer import checksums
-from framework_installer.errors import InstallerError
-from framework_installer.lock import MESSAGE_NOT_RELEASE_TAG, Lock, TagKey
+from framework_installer.lock import Lock, release_key
 from framework_installer.project import STATE_DIFFERS, STATE_MISSING, STATE_SAME, Project
 from framework_installer.release import ReleaseFile
 
@@ -138,22 +135,12 @@ def check_release(*, lock: Lock, release_files: Collection[ReleaseFile]) -> Veri
 # --- verify, the history half (#171 D7, AC-4.1) ---------------------------------------------------------------------
 
 
-def history_key(*, tag: str) -> TagKey:
-    """`release_tag_key` of `tag`; a `tag` the check's guarded reading refuses raises `InstallerError` naming it."""
-    key: Optional[TagKey] = None
-    if framework_update_check.is_release_tag(value=tag):
-        key = framework_update_check.release_tag_key(tag=tag)
-    if key is None:
-        raise InstallerError(message=MESSAGE_NOT_RELEASE_TAG.format(tag=tag))
-    return key
-
-
 def check_history(*, lock: Lock, previous: Optional[str]) -> VerifyReport:
     """The history half of `verify`: `unheld rollback` with `previous` as its path when `lock.release_tag` orders
     before `previous` by `release_tag_key` and `lock.holds` does not hold `previous` as exact text; nothing otherwise,
     and nothing when `previous` is None (#171 D7 "Nothing to compare")."""
     if previous is None or previous in lock.holds:
         return VerifyReport(entries=())
-    if history_key(tag=lock.release_tag) >= history_key(tag=previous):
+    if release_key(tag=lock.release_tag) >= release_key(tag=previous):
         return VerifyReport(entries=())
     return VerifyReport(entries=(ReportEntry(word=WORD_UNHELD_ROLLBACK, path=previous),))

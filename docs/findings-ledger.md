@@ -131,3 +131,5 @@ deleted from git; what changes is what a session loads.
 | 2026-12-29 | github wrapper search limit | recurred: reset reached by runner clock, 403 held, retries 0 s | trunk run 52575990501 forge_issue_search | reset wait floored 2/4/8 s | enforced src/payload/test/test_github_api_transport.py |
 | 2026-12-29 | update check read_record | _is_release_tag unguarded: over-long tag counter raises ValueError | #171 spec DL-007 | own result file; never observed | open |
 | 2026-12-29 | installer source scrub | missing file: source path form unscrubbed in fetch error | git.py FrameworkSource.of | outside #171; #171 DL-009 | open |
+| 2026-12-29 | installer rollback restore | HEAD read after the commit and an interrupt during it skip the restore | commands.RollbackCommand.run, revert_and_commit | outside D5's restore steps; #171 verify spec C1, security C2 | open |
+| 2026-12-29 | rolled-back release on main checkouts | after a rollback lands, a main checkout keeps the old release until moved | session-start fast-forward follows a newer tag only | outside #171's ask; #171 verify devops C3 | open |

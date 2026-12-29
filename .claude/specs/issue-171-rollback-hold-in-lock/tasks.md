@@ -165,6 +165,17 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_commands.p
   names; locally `python scripts/run_tests.py src/payload/test/test_framework_update_check_e2e.py`. — Files:
   src/payload/test/test_framework_update_check_e2e.py — Validates: AC-1.1, AC-1.2, AC-2.1, UB-1, UB-7
 
+## Rework (VERIFY panel, `review/review-latest.md`)
+
+- [x] R.1 IMPL: `lock._release_key` becomes the public `lock.release_key`, `verifying.check_history` calls it and
+  `verifying.history_key` is deleted; `commands.MESSAGE_OTHER_RELEASE` formats the tag with `!r`; both
+  `framework-update.md` texts say "merged by squash or by rebase" and name the merge of the `changed since install`
+  paths on that route, and the Claude text names the Bash timeout the verb's commit needs. No behaviour of a
+  criterion changes, so the paired tests stay green. — Files: src/payload/scripts/framework_installer/lock.py,
+  src/payload/scripts/framework_installer/verifying.py, src/payload/scripts/framework_installer/commands.py,
+  clients/claude/commands/framework-update.md, clients/kiro/prompts/framework-update.md — Green: 2.1, 3.1, 3.2, 4.1,
+  5.1, 5.2 — Validates: AC-3.3, AC-3.4, AC-4.1
+
 ## Coverage
 
 | Criterion | TEST tasks |

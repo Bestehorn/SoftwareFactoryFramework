@@ -44,7 +44,8 @@ by the same rules for that file; it does not read ``held_releases``.
 
 ``held_after(holds, release)`` is the tags of ``holds`` newer than ``release`` by ``release_tag_key``, each once and
 sorted (#171 D6): the holds that ``apply`` and the rollback verb write. A tag that is no release tag raises
-``InstallerError``.
+``InstallerError``. ``release_key(tag)`` is that order's key and that refusal, shared by the hold order, ``held_after``
+and ``verifying.check_history``.
 
 Standard library only, and pure (design § Components): no process and no git runner; it reads the two files only.
 The sibling script ``framework_update_check`` is imported by name from the directory the package sits in (design D9).
@@ -157,7 +158,7 @@ def _lock_problems(*, lock: Lock) -> List[str]:
 # --- The holds (#171 design D1 and D6) ------------------------------------------------------------------------------
 
 
-def _release_key(*, tag: str) -> TagKey:
+def release_key(*, tag: str) -> TagKey:
     """`release_tag_key` of `tag`; a `tag` the check's guarded reading refuses raises `InstallerError` naming it."""
     key: Optional[TagKey] = None
     if framework_update_check.is_release_tag(value=tag):
@@ -170,15 +171,15 @@ def _release_key(*, tag: str) -> TagKey:
 def _in_tag_order(*, tags: Iterable[str]) -> Tuple[str, ...]:
     """`tags`, each once, sorted by `release_tag_key` and, for an equal key (`v2026.01.06` and `v2026.01.06.0`), by
     their text, so the same holds give the same order on every run."""
-    return tuple(sorted(set(tags), key=lambda tag: (_release_key(tag=tag), tag)))
+    return tuple(sorted(set(tags), key=lambda tag: (release_key(tag=tag), tag)))
 
 
 def held_after(*, holds: Collection[str], release: str) -> Tuple[str, ...]:
     """The tags of `holds` newer than `release` by `release_tag_key`, each once and sorted (#171 D6): a tag equal to
     or older than `release` is left out. A tag of `holds`, or a `release`, that is no release tag raises
     `InstallerError`."""
-    floor = _release_key(tag=release)
-    return _in_tag_order(tags=[hold for hold in holds if _release_key(tag=hold) > floor])
+    floor = release_key(tag=release)
+    return _in_tag_order(tags=[hold for hold in holds if release_key(tag=hold) > floor])
 
 
 # --- Writing the lock -----------------------------------------------------------------------------------------------

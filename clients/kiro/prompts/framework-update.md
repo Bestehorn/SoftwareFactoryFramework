@@ -100,10 +100,11 @@ installed the lock's release. It reverts that merge in one local commit that als
 in the lock (`held_releases` in `config/framework-lock.json`), and it never pushes. Status 0 prints
 `rolled back <tag> on <branch> at <commit>`; 22 is a refusal, `HEAD` and the working tree left as they were, and 1 a
 failure; for either, quote the reason the script logged. Then push the branch once, open its PR through the wrapper
-and drive it as **The settings PR.** items 2 to 5 drive one. An update merged by squash has no merge commit to revert:
-run `framework_install.py plan --release <previous> --rollback`, `<previous>` being the release it replaced, then
-`framework_install.py apply --release <previous> --rollback`, write the markers as `prompts/update.txt` step 7 writes
-them, commit, and drive the PR the same way. While a release is held, `framework_update_check.py` answers `held` for
+and drive it as **The settings PR.** items 2 to 5 drive one. An update merged by squash or by rebase has no merge
+commit to revert: run `framework_install.py plan --release <previous> --rollback`, `<previous>` being the release it
+replaced, then `framework_install.py apply --release <previous> --rollback`, merge each path `plan` names
+`changed since install` as `prompts/update.txt` step 5 merges one, write the markers as step 7 writes them, commit,
+and drive the PR the same way. While a release is held, `framework_update_check.py` answers `held` for
 it and `framework_update_issue.py file` opens no update issue for it; a newer release ends the hold, as does a PR that
 deletes the tag from `held_releases`. A release older than the one that ships the hold reads no hold: after rolling
 back to one, run `skip` on the update issue that `file` opens for the rolled-back tag.

@@ -71,3 +71,19 @@
 **Alternatives considered:** add the URI's path form to `FrameworkSource.forms` now (changes #168's source handling, no criterion here covers it).
 **Evidence:** `src/payload/scripts/framework_installer/git.py` `FrameworkSource.of` (a source that is not a directory keeps only `(source,)`); TEST 5.1 report quoting `fatal: '<path>/no-framework.git' does not appear to be a git repository`.
 **Artifacts touched:** `docs/findings-ledger.md`
+
+## DL-010 — 2026-12-29T20:05:00Z — issue-work-orchestrator — phase:PR
+
+**Decision:** The rebase onto `origin/main` (`369a602`, then `fcbda63`) keeps both sides of every conflict: #173's and #171's docstring clauses, fixture notes and `NAME_` constants in `test_framework_update_issue.py`, and both appended tests in `test_framework_installer_git.py`.
+**Driver:** `git rebase origin/main` stopped twice with a content conflict (`b3efd78`, then `9e4114f`); both sides added independent text at one anchor.
+**Alternatives considered:** Either side wholesale (drops #173's contract-line rows or #171's hold rows, and a CI regression test or AC-3.3's test).
+**Evidence:** `.claude/agent-state/code-merge-reviewer/decision-log.md` DL-001, DL-002; affected tests "486 passed" after the first rebase, "67 passed" (installer git, commands, verifying, lock) after the second.
+**Artifacts touched:** `src/payload/test/test_framework_update_issue.py`, `src/payload/test/test_framework_installer_git.py`
+
+## DL-011 — 2026-12-29T20:06:05Z — issue-work-orchestrator — phase:PR
+
+**Decision:** The six detect-secrets hits in `evidence/verify/iteration-2-r3-merge-no-release.txt` and `evidence/verify/mutant-wave-4.txt` are recorded in `.secrets.baseline` as audited false positives; the captures are not edited and no path is excluded from the scan.
+**Driver:** `run_checks.py --group security` failed `security/detect-secrets` with "Hex High Entropy String" at those six locations, each a quoted git object id in captured pytest output.
+**Alternatives considered:** An inline `pragma: allowlist secret` (edits a capture, which then no longer is the run's output); excluding `evidence/` in the baseline's `should_exclude_file` (stops scanning every future capture, where a real token could land).
+**Evidence:** `detect_secrets scan --baseline .secrets.baseline` added exactly those six entries; `detect_secrets.pre_commit_hook --baseline .secrets.baseline` over the two files then exited 0; `detect_secrets/util/path.py` `convert_local_os_path` turns the baseline's `\` paths into `/` on Linux, so CI matches them.
+**Artifacts touched:** `.secrets.baseline`

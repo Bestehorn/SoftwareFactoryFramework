@@ -221,7 +221,7 @@ MESSAGE_NOT_UPDATE_MERGE = (
     "{parent_tag}"
 )
 MESSAGE_OTHER_RELEASE = (
-    f"{{merge}} merged the release {{tag}}, but the lock {LOCK_PATH} records {{locked}}: rollback reverts the merge "
+    f"{{merge}} merged the release {{tag}}, but the lock {LOCK_PATH} records {{locked!r}}: rollback reverts the merge "
     "that installed the lock's own release"
 )
 MESSAGE_PARENT_LOCK = "the lock of {parent}, the first parent of {merge}: {reason}"
