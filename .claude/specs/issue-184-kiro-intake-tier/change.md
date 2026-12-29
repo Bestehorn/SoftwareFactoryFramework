@@ -62,7 +62,7 @@ parsed from the JSON):
   next level-1 heading, names the twin's proportionality path (`proportionality.md` for Claude,
   `.kiro/steering/proportionality.md` for Kiro), `S —`, `M —`, `L —` and `SMALLER tier`.
 - `test_no_scope_indicator` (AC-1): no match of `SCOPE_[A-Z]`, no `Suggested Scope` and no `scope indicator` (case
-  ignored) in the text, and the word `tier` in each of its `# Mission Statement`, `# Evidence Requirements` and
+  ignored) in the text, and, case ignored, the word `tier` in each of its `# Mission Statement`, `# Evidence Requirements` and
   `# Operating Principles` sections (each to the next level-1 heading).
 - `test_tier_line_follows_filing_rationale` (AC-2, Kiro only; the Claude template is `issue-draft-template.md`, which
   UB-3 leaves alone): in the Drafting Phase fence the line after `Filing-rationale:` opens with `Tier: S | M | L — `,
@@ -75,8 +75,8 @@ parsed from the JSON):
 
 Red: the Kiro parameters of the first four fail on their assertions before the `prompt` edit; the Claude parameters
 and the encoding test pass. Green: all pass, together with the two UB-2 modules. The rest of UB-1 and UB-2 is read
-from the decoded `prompt` diffed against `git show origin/main:clients/kiro/agents/issue-intake-agent.json`, captured
-as `evidence/prompt-diff.txt`: only the passages T-2 names change. `git diff --numstat` counts the one `prompt` line
+from the decoded `prompt` diffed against `git show origin/main:clients/kiro/agents/issue-intake-agent.json`, quoted
+in `evidence/REPORT.md`: only the passages T-2 names change. `git diff --numstat` counts the one `prompt` line
 and `git ls-files --eol` shows `i/lf w/crlf`. UB-3 is read from `git diff --stat origin/main`, which names neither Claude file.
 
 ## Tasks

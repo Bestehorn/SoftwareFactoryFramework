@@ -44,3 +44,12 @@
 **Evidence:** review/iteration-01.md; change.md `## Tests`
 **Supersedes:** none
 **Artifacts touched:** change.md
+
+## DL-006 — 2026-12-29T00:55:48Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Apply review iteration 02 (A1: `tier` matched case ignored; C1: the prompt diff is quoted in REPORT.md) and approve as reviewed at the tier-S cap of two iterations.
+**Driver:** review/iteration-02.md A1, C1; `proportionality.md` tier S, max 2 iterations.
+**Alternatives considered:** a third review pass — rejected, the cap is two and both findings are one-phrase restatements.
+**Evidence:** review/iteration-02.md; change.md `## Tests`
+**Supersedes:** none
+**Artifacts touched:** change.md
