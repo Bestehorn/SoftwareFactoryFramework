@@ -125,3 +125,47 @@
 **Evidence:** `test/test_forge_suite_layout.py` `module_problems`, `own_repository_problems`; `test/forge/forge_merge_steward.py` `steward_queue`, `_load_steward`; `test/forge/ephemeral.py` `provision`, `credential_helper_arguments`
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-015 — 2026-12-29T11:32:35Z — spec-author — phase:DESIGN
+
+**Decision:** The token file is written by `token_file(*, root, token)`, a context manager that creates `root/credentials/github-pat.txt` exclusively, refuses an existing file and leaves it untouched, and removes only the file it created; its tests pass `tmp_path` as `root`.
+**Driver:** Design review iteration 01 X1 (B) and O6 (C): the `finally` could remove an operator's token, and the token tests ran against the tool's own root.
+**Alternatives considered:** a `finally` around the exclusive create — rejected, it deletes an existing file on the refusal.
+**Evidence:** review/security/iteration-01.md#X1; review/devops/iteration-01.md#O6; design.md D8
+**Supersedes:** DL-011 (the file's root and lifetime; the stdin pipe and the `env:` tag stand)
+**Artifacts touched:** design.md
+
+## DL-016 — 2026-12-29T11:32:35Z — spec-author — phase:DESIGN
+
+**Decision:** `release.yml` filters `push: tags: ['v**']`, so every tag starting with `v`, a `/` included, runs the release step.
+**Driver:** Design review iteration 01 P1 (B); AC-1.1.
+**Alternatives considered:** `v*` — rejected, a `v` tag holding `/` starts no run and fails silently.
+**Evidence:** review/best-practice/iteration-01.md#P1; docs.github.com "Workflow syntax" filter pattern cheat sheet (`*` "does not match the `/` character"; `**` "Matches zero or more of any character")
+**Supersedes:** DL-012 (the filter value only; the rest stands)
+**Artifacts touched:** design.md
+
+## DL-017 — 2026-12-29T11:32:35Z — spec-author — phase:DESIGN
+
+**Decision:** `docs/releasing.md` runs every command of the release procedure from Git Bash.
+**Driver:** Design review iteration 01 O1 (B): a Windows PowerShell 5.1 `>` writes the draft as UTF-16, which `check_notes` refuses.
+**Alternatives considered:** the tool writing the draft file itself — rejected, a new option under the scope freeze.
+**Evidence:** review/devops/iteration-01.md#O1; learn.microsoft.com "about_Redirection" (5.1: `>` "functionally equivalent to piping to `Out-File`"), "Out-File" 5.1 (`-Encoding` default `unicode`, "UTF-16 with the little-endian byte order")
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-018 — 2026-12-29T11:32:35Z — spec-author — phase:DESIGN
+
+**Decision:** `release.yml` keeps `ci.yml`'s pins `actions/checkout@v4` and `actions/setup-python@v5`; moving both workflows to the Node 24 majors is a residual.
+**Driver:** Design review iteration 01 P3 (C); UB-5 keeps `ci.yml`'s jobs as today, so its pins cannot move in this change.
+**Alternatives considered:** the Node 24 majors in `release.yml` only — rejected, two pin sets for one repository; both workflows moved — rejected, it edits `ci.yml` (UB-5).
+**Evidence:** review/best-practice/iteration-01.md#P3; `.github/workflows/ci.yml` `uses:` steps
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-019 — 2026-12-29T11:32:35Z — spec-author — phase:DESIGN
+
+**Decision:** Four proposed edits were applied in corrected form: X4's `docs/forge-suite.md` table rows, O4's `rerun <id>` and O2's #171 sentence are left out, and T4's oracle counts only the git commands that name the framework URL.
+**Driver:** The scope freeze (no new document edit or command); no file under `docs/` confirms what #171 covers; the update steps also run `fetch` and `ls-remote` against the project's own remote.
+**Evidence:** review/security/iteration-01.md#X4; review/devops/iteration-01.md#O2, #O4; review/test-architect/iteration-01.md#T4; `src/payload/scripts/framework_update_issue.py` `read_trunk` (`STEP_FETCH_TRUNK`), `remote_branch_tip`
+**Supersedes:** none
+**Artifacts touched:** design.md

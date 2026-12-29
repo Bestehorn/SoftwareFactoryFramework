@@ -144,8 +144,9 @@ E2E: `test/forge/forge_framework_release.py`, run by the `forge` job of `.github
 deletes itself, never this repository. It pushes a trivial succeeding `ci.yml`, a commit and annotated tags, waits
 for the commit's trunk CI run, runs the release step for a release tag and asserts one published release carrying
 the notes (AC-1.3, AC-1.4, AC-2.1, AC-3.2 to AC-3.5); runs it again and asserts it fails with the release and the
-tags unchanged (AC-2.2); and runs it for a pushed tag with a bad name and asserts it fails before any forge call,
-nothing published (AC-1.2). AC-4.2 is checked end to end on both forges by the existing update tests,
+tags unchanged (AC-2.2); runs it for a pushed tag with a bad name and asserts it fails before any forge call,
+nothing published (AC-1.2); and runs it for a tag on a commit no trunk CI run built and asserts it fails, nothing
+published (AC-1.4). AC-4.2 is checked end to end on both forges by the existing update tests,
 `test/forge/forge_framework_update.py` (the `forge` job) and `test/forge_gitlab/forge_framework_update.py` (the
 `forge-gitlab` job), whose update-issue assertions gain the target's contract line. No human step; the design fixes
 the setup.
@@ -165,6 +166,8 @@ Verbatim from the issue:
   `config/toolchain.json` lists no workflow: findings-ledger row "workflow ownership docs" (open).
 - A tag the release step refuses is still a tag: every project's check lists it over git (UB-1) and may file its
   update issue; deleting it is the operator's (`docs/releasing.md`).
-- A tag deleted on the remote between the re-read of AC-2.3 and the create call is created by GitHub at the default
-  branch (docs.github.com "Create a release", `target_commitish`); no conditional create exists; tag protection
-  closes it.
+- A tag moved or deleted on the remote between the re-read of AC-2.3 and the create call: a moved tag receives the
+  release, with the notes the checks read; a deleted one is created by GitHub at the default branch (docs.github.com
+  "Create a release", `target_commitish`). No conditional create exists; tag protection closes both.
+- The create call under the job's `GITHUB_TOKEN` first runs at the first real release; the end-to-end check creates
+  with a token that holds Workflows write.
