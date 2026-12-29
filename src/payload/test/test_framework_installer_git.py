@@ -45,6 +45,10 @@ Rows:
   ``.git/`` included with nothing set aside, is unchanged. Every git process starts with § Git calls' prefix, runs in
   the project root with the child mapping of ``listing_env()``, holds neither variable and never names the project's
   ``origin``.
+* ``test_revert_merge_raises_on_other_exits`` (issue #171 AC-3.3, design D4 step 7): with ``subprocess.run`` replaced by
+  a stand-in that answers the one ``revert`` call with a given exit and runs no git for it, ``ProjectGit.revert_merge``
+  returns for exits 0 and 1 and raises ``errors.GitCallError`` for 2 and 128, its message naming the revert's step with
+  the merge, the exit and the stand-in's standard error.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_git.py`` (needs git on PATH; no network).
 """
@@ -52,6 +56,7 @@ Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_git
 from __future__ import annotations
 
 import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -194,6 +199,21 @@ INSTALL_CALLS: Tuple[Tuple[str, str], ...] = (
     ("fetch", "--no-tags"),
     (fx.CAT_FILE, BATCH_OPTION),
 )
+
+# --- The rollback's revert (issue #171, design D4 step 7) -----------------------------------------------------------
+NAME_GIT_CALL_ERROR = "GitCallError"
+METHOD_REVERT_MERGE = "revert_merge"
+REVERT_COMMAND = "revert"
+#: The revert's step as a `GitCallError` names it (git and the subcommand with its arguments, the merge in full).
+REVERT_STEP = "git revert --no-commit --no-rerere-autoupdate -m 1 {merge}"
+#: The exits `revert_merge` returns on: a clean revert and one that left conflicts (D4 step 7).
+REVERT_ACCEPTED_EXITS: Tuple[int, ...] = (0, 1)
+#: Exits that are neither: git's usage status and its fatal status, a failure after the revert began (AC-3.3).
+REVERT_FAILED_EXITS: Tuple[int, ...] = (2, 128)
+REVERT_FAILURE = "fatal: git revert fails here with exit {status}: the status the test's stand-in gives"
+REVERT_EXITED = "exited {status}"
+KWARG_STDERR = "stderr"
+ATTRIBUTE_WRITE = "write"
 
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
@@ -484,3 +504,68 @@ def test_a_fixture_repository_starts_no_automatic_maintenance(tmp_path: Path) ->
     assert seen == NO_AUTOMATIC_MAINTENANCE_VALUES, (
         f"a fixture's git sees {seen}, not {NO_AUTOMATIC_MAINTENANCE_VALUES}"
     )
+
+
+# --- #171 AC-3.3: a revert that exits otherwise than 0 or 1 ---------------------------------------------------------
+
+
+class RevertExits:
+    """A stand-in for `subprocess.run`, as `test_framework_installer_commands.FailingGit` stands in for one: a git call
+    whose `fx.git_call_of` subcommand is `revert` is not run and exits `status`, `REVERT_FAILURE` written to the
+    standard error file it was given; every other call goes to `fx.REAL_RUN`. `reverts` lists the argv of each revert
+    call it answered."""
+
+    def __init__(self, *, status: int) -> None:
+        self.status = status
+        self.reverts: List[List[str]] = []
+
+    def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        argv = fx.argv_of(args=args, kwargs=kwargs)
+        call = fx.git_call_of(argv=argv)
+        if call is None or call.command != REVERT_COMMAND:
+            return fx.REAL_RUN(*args, **kwargs)
+        self.reverts.append(argv)
+        message = REVERT_FAILURE.format(status=self.status).encode(encoding=TEXT_ENCODING)
+        target: Any = kwargs.get(KWARG_STDERR)
+        if hasattr(target, ATTRIBUTE_WRITE):
+            target.write(message)  # a file object's write takes its data positionally
+        return subprocess.CompletedProcess(args=argv, returncode=self.status, stdout=b"", stderr=message)
+
+
+def test_revert_merge_raises_on_other_exits(tmp_path: Path) -> None:
+    """#171 AC-3.3, design D4 step 7: with `subprocess.run` replaced by `RevertExits` for each exit in turn,
+    `ProjectGit.revert_merge` returns for exits 0 and 1, and for 2 and 128 raises `errors.GitCallError` whose message
+    names the revert's step with the merge, the exit and the stand-in's standard error; each exit's call is exactly one
+    revert, whose last argument is the merge."""
+    merge = OBJECT_ID
+    raised: Dict[int, Optional[str]] = {}
+    reverts: Dict[int, List[List[str]]] = {}
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        git = installer.module(name=GIT_MODULE, names=(NAME_PROJECT_GIT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_GIT_CALL_ERROR,))
+        require_methods(owner=git.ProjectGit, names=(METHOD_REVERT_MERGE,))
+        project_git = git.ProjectGit(root=tmp_path)
+        for status in (*REVERT_ACCEPTED_EXITS, *REVERT_FAILED_EXITS):
+            seam = RevertExits(status=status)
+            with pytest.MonkeyPatch.context() as seam_patch:
+                seam_patch.setattr(target=subprocess, name=fx.ATTRIBUTE_RUN, value=seam)
+                try:
+                    project_git.revert_merge(merge=merge)
+                except errors.GitCallError as error:
+                    raised[status] = error.message
+                else:
+                    raised[status] = None
+            reverts[status] = seam.reverts
+    unanswered = {status: calls for status, calls in reverts.items() if len(calls) != 1 or calls[0][-1] != merge}
+    assert unanswered == {}, f"the stand-in did not answer exactly one revert of {merge} for these exits: {unanswered}"
+    refused = {status: raised[status] for status in REVERT_ACCEPTED_EXITS if raised[status] is not None}
+    assert refused == {}, f"revert_merge raised for an exit design D4 step 7 accepts: {refused}"
+    step = REVERT_STEP.format(merge=merge)
+    unnamed: Dict[int, object] = {}
+    for status in REVERT_FAILED_EXITS:
+        message = raised[status]
+        texts = (step, REVERT_EXITED.format(status=status), REVERT_FAILURE.format(status=status))
+        if message is None or any(text not in message for text in texts):
+            unnamed[status] = message
+    assert unnamed == {}, f"revert_merge did not raise GitCallError naming the step, exit and error: {unnamed}"

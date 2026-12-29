@@ -1,0 +1,390 @@
+########## mutant w1-decide ; paired tests -k "decide_holds_the_locked_tag or rolled_back_line_and_exit_status"
+mutant w1-decide applied to src/payload/scripts/framework_update_check.py
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 35acc6d..0ca2353 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -588,7 +588,7 @@ def decide(
+     installed_key = release_tag_key(tag=installed)
+     if installed_key is not None and newest_key <= installed_key:
+         return _check_record(state=STATE_CURRENT, tag=newest, installed=installed)
+-    if newest in holds:
++    if False:
+         return {FIELD_STATE: STATE_HELD, FIELD_TAG: newest, FIELD_REASON: REASON_ROLLED_BACK}
+     if record is not None and _is_kept(record=record, newest=newest):
+         return None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check.py -k decide_holds_the_locked_tag or rolled_back_line_and_exit_status
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 244 items / 241 deselected / 3 selected
+
+src\payload\test\test_framework_update_check.py FFF                      [100%]
+
+================================== FAILURES ===================================
+______________________ test_decide_holds_the_locked_tag _______________________
+src\payload\test\test_framework_update_check.py:2783: in test_decide_holds_the_locked_tag
+    the_hold_property()
+src\payload\test\test_framework_update_check.py:2761: in the_hold_property
+    @hypothesis.given(data=st.data())
+               ^^^
+src\payload\test\test_framework_update_check.py:2781: in the_hold_property
+    assert decision.outcome(check=check, holds=holds) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...oldown', ...}) == ('decided', {...rolled-back'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2000.01.02', 'installed': '', 'reason': 'cooldown', 'until': '2000-01-02'} != {'state': 'held', 'tag': 'v2000.01.02', 'reason': 'rolled-back'}
+E     Use -v to get more diff
+E   Failing test case: the_hold_property(
+E       # The test always failed when commented parts were varied together.
+E       data=data(...),
+E   )
+E   Draw 1: (datetime.date(2000, 1, 1), None)  # or any other generated value
+E   Draw 2: (datetime.date(2000, 1, 2), None)  # or any other generated value
+E   Draw 3: ''  # or any other generated value
+E   Draw 4: []  # or any other generated value
+E   Draw 5: 0  # or any other generated value
+E   Draw 6: 'v2000.01.02'  # or any other generated value
+E   Draw 7: datetime.date(2000, 1, 1)  # or any other generated value
+E   Draw 8: False  # or any other generated value
+E   Draw 9: None  # or any other generated value
+E   Draw 10: 0  # or any other generated value
+E   Draw 11: datetime.date(2000, 1, 1)  # or any other generated value
+______________ test_the_rolled_back_line_and_exit_status[listed] ______________
+src\payload\test\test_framework_update_check.py:2885: in test_the_rolled_back_line_and_exit_status
+    assert decision.outcome(check=check, holds=(NEWER_TAG,)) == (OUTCOME_DECIDED, ROLLED_BACK_NEWER)
+E   AssertionError: assert ('decided', {...v2026.01.05'}) == ('decided', {...rolled-back'})
+E     
+E     At index 1 diff: {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'} != {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'}
+E     Use -v to get more diff
+_____________ test_the_rolled_back_line_and_exit_status[recorded] _____________
+src\payload\test\test_framework_update_check.py:2885: in test_the_rolled_back_line_and_exit_status
+    assert decision.outcome(check=check, holds=(NEWER_TAG,)) == (OUTCOME_DECIDED, ROLLED_BACK_NEWER)
+E   AssertionError: assert ('decided', {...v2026.01.05'}) == ('decided', {...rolled-back'})
+E     
+E     At index 1 diff: {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'} != {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'}
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_decide_holds_the_locked_tag
+FAILED src/payload/test/test_framework_update_check.py::test_the_rolled_back_line_and_exit_status[listed]
+FAILED src/payload/test/test_framework_update_check.py::test_the_rolled_back_line_and_exit_status[recorded]
+====================== 3 failed, 241 deselected in 9.46s ======================
+exit=1
+restored: git status --porcelain -> []
+########## mutant w1-held-valid ; paired tests -k "rolled_back_record_is_read_and_never_kept"
+mutant w1-held-valid applied to src/payload/scripts/framework_update_check.py
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 35acc6d..b1cb055 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -460,7 +460,7 @@ def _held_is_valid(*, record: Dict[str, object], members: FrozenSet[str]) -> boo
+             and _is_installed(value=record[FIELD_INSTALLED])
+             and _is_until(value=record[FIELD_UNTIL])
+         )
+-    return members == UPDATE_STEPS_HELD_MEMBERS and record.get(FIELD_REASON) in UPDATE_STEPS_SHAPE_REASONS
++    return members == UPDATE_STEPS_HELD_MEMBERS and record.get(FIELD_REASON) in UPDATE_STEPS_REASONS
+ 
+ 
+ def _members_are_valid(*, record: Dict[str, object]) -> bool:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check.py -k rolled_back_record_is_read_and_never_kept
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 244 items / 243 deselected / 1 selected
+
+src\payload\test\test_framework_update_check.py F                        [100%]
+
+================================== FAILURES ===================================
+______________ test_a_rolled_back_record_is_read_and_never_kept _______________
+src\payload\test\test_framework_update_check.py:2854: in test_a_rolled_back_record_is_read_and_never_kept
+    assert check.read_record(path=path) == ROLLED_BACK_NEWER
+E   AssertionError: assert None == {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'}
+E    +  where None = <function read_record at 0x000002AA1C4A19B0>(path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-36626/test_a_rolled_back_record_is_r0/framework-update.json'))
+E    +    where <function read_record at 0x000002AA1C4A19B0> = <module 'framework_update_check_under_test_0' from 'D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-171\\src\\payload\\scripts\\framework_update_check.py'>.read_record
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_a_rolled_back_record_is_read_and_never_kept
+====================== 1 failed, 243 deselected in 3.07s ======================
+exit=1
+restored: git status --porcelain -> []
+########## mutant w1-lock-holds-guard ; paired tests -k "lock_holds_reads_every_document_shape"
+mutant w1-lock-holds-guard applied to src/payload/scripts/framework_update_check.py
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 35acc6d..701884c 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -524,7 +524,7 @@ def lock_holds(*, data: bytes) -> Tuple[str, ...]:
+     member = document.get(FIELD_HELD_RELEASES)
+     if not isinstance(member, list):
+         return ()
+-    return tuple(entry for entry in member if is_release_tag(value=entry))
++    return tuple(entry for entry in member if isinstance(entry, str))
+ 
+ 
+ def working_tree_holds(*, root: Path) -> Tuple[str, ...]:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check.py -k lock_holds_reads_every_document_shape
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 244 items / 216 deselected / 28 selected
+
+src\payload\test\test_framework_update_check.py ..........FFFFF......... [ 85%]
+....                                                                     [100%]
+
+================================== FAILURES ===================================
+______ test_lock_holds_reads_every_document_shape[refused-entry-latest] _______
+src\payload\test\test_framework_update_check.py:2750: in test_lock_holds_reads_every_document_shape
+    assert check.lock_holds(data=data) == expected
+E   AssertionError: assert ('latest', 'v2026.01.06') == ('v2026.01.06',)
+E     
+E     At index 0 diff: 'latest' != 'v2026.01.06'
+E     Left contains one more item: 'v2026.01.06'
+E     Use -v to get more diff
+_____ test_lock_holds_reads_every_document_shape[refused-entry-unpadded] ______
+src\payload\test\test_framework_update_check.py:2750: in test_lock_holds_reads_every_document_shape
+    assert check.lock_holds(data=data) == expected
+E   AssertionError: assert ('v2026.1.5', 'v2026.01.06') == ('v2026.01.06',)
+E     
+E     At index 0 diff: 'v2026.1.5' != 'v2026.01.06'
+E     Left contains one more item: 'v2026.01.06'
+E     Use -v to get more diff
+_ test_lock_holds_reads_every_document_shape[refused-entry-no-calendar-date] __
+src\payload\test\test_framework_update_check.py:2750: in test_lock_holds_reads_every_document_shape
+    assert check.lock_holds(data=data) == expected
+E   AssertionError: assert ('v2026.02.30', 'v2026.01.06') == ('v2026.01.06',)
+E     
+E     At index 0 diff: 'v2026.02.30' != 'v2026.01.06'
+E     Left contains one more item: 'v2026.01.06'
+E     Use -v to get more diff
+___ test_lock_holds_reads_every_document_shape[refused-entry-after-a-space] ___
+src\payload\test\test_framework_update_check.py:2750: in test_lock_holds_reads_every_document_shape
+    assert check.lock_holds(data=data) == expected
+E   AssertionError: assert (' v2026.01.0...'v2026.01.06') == ('v2026.01.06',)
+E     
+E     At index 0 diff: ' v2026.01.06' != 'v2026.01.06'
+E     Left contains one more item: 'v2026.01.06'
+E     Use -v to get more diff
+_ test_lock_holds_reads_every_document_shape[refused-entry-a-counter-past-the-digit-limit] _
+src\payload\test\test_framework_update_check.py:2750: in test_lock_holds_reads_every_document_shape
+    assert check.lock_holds(data=data) == expected
+E   AssertionError: assert ('v2026.01.06...'v2026.01.06') == ('v2026.01.06',)
+E     
+E     At index 0 diff: 'v2026.01.06.11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111...
+E     
+E     ...Full output truncated, use '-vv' to show
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-latest]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-unpadded]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-no-calendar-date]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-after-a-space]
+FAILED src/payload/test/test_framework_update_check.py::test_lock_holds_reads_every_document_shape[refused-entry-a-counter-past-the-digit-limit]
+================ 5 failed, 23 passed, 216 deselected in 5.05s =================
+exit=1
+restored: git status --porcelain -> []
+########## mutant none; paired tests ['src/payload/test/test_framework_update_check.py', 'src/payload/test/test_framework_installer_git.py', 'src/payload/test/test_framework_installer_cache.py'] -k 'hold_names_the_lock or lock_holds_reads or decide_holds_the_locked_tag or decide_without_a_matching_hold or unchanged_by_a_hold or rolled_back_record or rolled_back_line or names_only_on_stdin or every_call_is_isolated or non_ancestor_tag_refused'
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_cache.py -k hold_names_the_lock or lock_holds_reads or decide_holds_the_locked_tag or decide_without_a_matching_hold or unchanged_by_a_hold or rolled_back_record or rolled_back_line or names_only_on_stdin or every_call_is_isolated or non_ancestor_tag_refused
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 253 items / 176 deselected / 77 selected
+
+src\payload\test\test_framework_update_check.py ........................ [ 31%]
+..................................................                       [ 96%]
+src\payload\test\test_framework_installer_git.py ..                      [ 98%]
+src\payload\test\test_framework_installer_cache.py .                     [100%]
+
+===================== 77 passed, 176 deselected in 32.20s =====================
+exit=0
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w1-any-hold; paired tests ['src/payload/test/test_framework_update_check.py'] -k 'without_a_matching_hold or unchanged_by_a_hold'
+mutant w1-any-hold applied to src/payload/scripts/framework_update_check.py
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 35acc6d..18db7dc 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -588,7 +588,7 @@ def decide(
+     installed_key = release_tag_key(tag=installed)
+     if installed_key is not None and newest_key <= installed_key:
+         return _check_record(state=STATE_CURRENT, tag=newest, installed=installed)
+-    if newest in holds:
++    if holds:
+         return {FIELD_STATE: STATE_HELD, FIELD_TAG: newest, FIELD_REASON: REASON_ROLLED_BACK}
+     if record is not None and _is_kept(record=record, newest=newest):
+         return None
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check.py -k without_a_matching_hold or unchanged_by_a_hold
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 244 items / 203 deselected / 41 selected
+
+src\payload\test\test_framework_update_check.py F...........F.F.F.F.F.F. [ 58%]
+F.F.F.F.F.F.F.F.F                                                        [100%]
+
+================================== FAILURES ===================================
+______________ test_decide_without_a_matching_hold_is_unchanged _______________
+src\payload\test\test_framework_update_check.py:2814: in test_decide_without_a_matching_hold_is_unchanged
+    the_unmatched_property()
+src\payload\test\test_framework_update_check.py:2794: in the_unmatched_property
+    @hypothesis.given(data=st.data())
+               ^^^
+src\payload\test\test_framework_update_check.py:2811: in the_unmatched_property
+    assert decision.outcome(check=check, holds=holds) == unheld, holds
+E   AssertionError: ('v1999.01.01',)
+E   assert ('decided', {...rolled-back'}) == ('decided', {...stalled': ''})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2000.01.01', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2000.01.01', 'installed': ''}
+E     Use -v to get more diff
+E   Failing test case: the_unmatched_property(
+E       # The test always failed when commented parts were varied together.
+E       data=data(...),
+E   )
+E   Draw 1: (datetime.date(2000, 1, 1), None)  # or any other generated value
+E   Draw 2: [(
+E        datetime.date(1999, 1, 1),
+E        None,  # or any other generated value
+E    )]
+E   Draw 3: (datetime.date(2000, 1, 1), None)  # or any other generated value
+E   Draw 4: ''
+E   Draw 5: 'v2000.01.01'  # or any other generated value
+E   Draw 6: datetime.date(2000, 1, 1)  # or any other generated value
+E   Draw 7: False  # or any other generated value
+E   Draw 8: None  # or any other generated value
+E   Draw 9: 0  # or any other generated value
+E   Draw 10: datetime.date(2000, 1, 1)  # or any other generated value
+E   Explanation:
+E       This is the first line which was always and only run by failing test cases:
+E           D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171\src\payload\scripts\framework_update_check.py:592
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[no-installed-tag-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...stalled': ''})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.01.06', 'installed': ''}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newer-is-available-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-in-progress-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', None)
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != None
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-skipped-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', None)
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != None
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-hold-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', None)
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != None
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-in-progress-for-an-older-tag-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-skipped-for-an-older-tag-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-hold-for-an-older-tag-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-available-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.01.06', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.01.06', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-its-own-date-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...oldown', ...})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.03.01', 'reason': 'rolled-back'} != {'state': 'held', 'tag': 'v2026.03.01', 'installed': 'v2026.01.05', 'reason': 'cooldown', 'until': '2026-03-03'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-held-for-two-days-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...oldown', ...})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.03.01', 'reason': 'rolled-back'} != {'state': 'held', 'tag': 'v2026.03.01', 'installed': 'v2026.01.05', 'reason': 'cooldown', 'until': '2026-03-03'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-before-the-age-is-reached-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...oldown', ...})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.03.01', 'reason': 'rolled-back'} != {'state': 'held', 'tag': 'v2026.03.01', 'installed': 'v2026.01.05', 'reason': 'cooldown', 'until': '2026-03-03'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-the-age-is-reached-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.03.01', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.03.01', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-with-no-minimum-age-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2843: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert (kind, answer) == (OUTCOME_DECIDED, expected)
+E   AssertionError: assert ('decided', {...rolled-back'}) == ('decided', {...v2026.01.05'})
+E     
+E     At index 1 diff: {'state': 'held', 'tag': 'v2026.03.01', 'reason': 'rolled-back'} != {'state': 'available', 'tag': 'v2026.03.01', 'installed': 'v2026.01.05'}
+E     Use -v to get more diff
+_ test_the_decision_is_unchanged_by_a_hold_it_does_not_match[date-overflow-a-hold-older-than-the-newest-tag] _
+src\payload\test\test_framework_update_check.py:2840: in test_the_decision_is_unchanged_by_a_hold_it_does_not_match
+    assert kind == OUTCOME_REFUSED, answer
+E   AssertionError: {'state': 'held', 'tag': 'v9999.12.31', 'reason': 'rolled-back'}
+E   assert 'decided' == 'refused'
+E     
+E     - refused
+E     + decided
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_decide_without_a_matching_hold_is_unchanged
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[no-installed-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[newer-is-available-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-in-progress-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-skipped-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[kept-hold-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-in-progress-for-an-older-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-skipped-for-an-older-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[replaced-hold-for-an-older-tag-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-available-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[cooldown-recomputed-to-its-own-date-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-held-for-two-days-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-before-the-age-is-reached-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[the-day-the-age-is-reached-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[dated-today-with-no-minimum-age-a-hold-older-than-the-newest-tag]
+FAILED src/payload/test/test_framework_update_check.py::test_the_decision_is_unchanged_by_a_hold_it_does_not_match[date-overflow-a-hold-older-than-the-newest-tag]
+=============== 16 failed, 25 passed, 203 deselected in 17.17s ================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

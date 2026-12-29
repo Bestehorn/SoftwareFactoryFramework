@@ -1,0 +1,87 @@
+########## mutant w2-file-held; paired tests ['src/payload/test/test_framework_update_check_e2e.py'] -k 'reverted_merge_held_by_the_lock'
+mutant w2-file-held applied to src/payload/scripts/framework_update_issue.py
+diff --git a/src/payload/scripts/framework_update_issue.py b/src/payload/scripts/framework_update_issue.py
+index de27405..6a73465 100644
+--- a/src/payload/scripts/framework_update_issue.py
++++ b/src/payload/scripts/framework_update_issue.py
+@@ -1803,7 +1803,7 @@ def file_step(*, project: Project, files: ResultFiles) -> Outcome:
+     installed = trunk_installed_tag(project=project, trunk=trunk)
+     if installed and _required_key(tag=installed) >= _required_key(tag=tag):
+         return Outcome(status=EXIT_LANDED, line=LINE_LANDED.format(tag=tag))
+-    if tag in trunk_holds(project=project, trunk=trunk):
++    if False:
+         write_record(files=files, record=held_record(tag=tag, reason=REASON_ROLLED_BACK))
+         return Outcome(status=EXIT_HELD, line=LINE_HELD.format(tag=tag, reason=REASON_ROLLED_BACK))
+     forge = make_forge(root=project.root, host=trunk.delivery.host)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check_e2e.py -k reverted_merge_held_by_the_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 9 items / 8 deselected / 1 selected
+
+src\payload\test\test_framework_update_check_e2e.py F                    [100%]
+
+================================== FAILURES ===================================
+____________ test_a_reverted_merge_held_by_the_lock_files_no_issue ____________
+src\payload\test\test_framework_update_check_e2e.py:845: in test_a_reverted_merge_held_by_the_lock_files_no_issue
+    assert_check(
+src\payload\test\test_framework_update_check_e2e.py:449: in assert_check
+    assert completed.returncode == exit_status, f"{what} exits {exit_status}; {outcome(completed=completed)}"
+E   AssertionError: file in the linked worktree exits 11; ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_update_issue.py', 'file']: exit 1
+E     --- stdout
+E     
+E     --- stderr
+E     issue list exited 1: 
+E     
+E   assert 1 == 11
+E    +  where 1 = CompletedProcess(args=['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_update_issue.py', 'file'], returncode=1, stdout='', stderr='issue list exited 1: \n').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_a_reverted_merge_held_by_the_lock_files_no_issue
+====================== 1 failed, 8 deselected in 21.32s =======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
+########## mutant w2-listed-holds; paired tests ['src/payload/test/test_framework_update_check_e2e.py'] -k 'reverted_merge_held_by_the_lock'
+mutant w2-listed-holds applied to src/payload/scripts/framework_update_check.py
+diff --git a/src/payload/scripts/framework_update_check.py b/src/payload/scripts/framework_update_check.py
+index 35acc6d..2e8c8b8 100644
+--- a/src/payload/scripts/framework_update_check.py
++++ b/src/payload/scripts/framework_update_check.py
+@@ -779,7 +779,6 @@ def _listed_answer(*, clone: _Clone, url: str, now: datetime, minimum_age_days:
+         record=record,
+         minimum_age_days=minimum_age_days,
+         today=_utc_date(now=now),
+-        holds=working_tree_holds(root=clone.root),
+     )
+     if decided is not None:
+         framework_settings.write_atomically(path=clone.result, data=record_bytes(record=decided), name=RESULT_FILENAME)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_update_check_e2e.py -k reverted_merge_held_by_the_lock
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 9 items / 8 deselected / 1 selected
+
+src\payload\test\test_framework_update_check_e2e.py F                    [100%]
+
+================================== FAILURES ===================================
+____________ test_a_reverted_merge_held_by_the_lock_files_no_issue ____________
+src\payload\test\test_framework_update_check_e2e.py:819: in test_a_reverted_merge_held_by_the_lock_files_no_issue
+    assert_check(
+src\payload\test\test_framework_update_check_e2e.py:449: in assert_check
+    assert completed.returncode == exit_status, f"{what} exits {exit_status}; {outcome(completed=completed)}"
+E   AssertionError: the check exits 11; ['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_update_check.py']: exit 10
+E     --- stdout
+E     available v2026.01.06; installed v2026.01.05 (listed)
+E     
+E     --- stderr
+E     
+E   assert 10 == 11
+E    +  where 10 = CompletedProcess(args=['D:\\Users\\bestem\\CodeWorkspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scrip...ramework_update_check.py'], returncode=10, stdout='available v2026.01.06; installed v2026.01.05 (listed)\n', stderr='').returncode
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check_e2e.py::test_a_reverted_merge_held_by_the_lock_files_no_issue
+====================== 1 failed, 8 deselected in 13.13s =======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []

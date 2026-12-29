@@ -178,6 +178,9 @@ Rows of #171, each over a dual project with a release installed with the ``githu
 * ``test_apply_keeps_newer_holds_only`` (AC-5.2, D6): a lock of the older release holding a tag before the newer
   release, the newer tag itself and a tag after it, which ``verify --offline`` accepts; ``apply`` of the newer release
   writes a lock holding the tag after it alone.
+* ``test_apply_rollback_keeps_newer_holds`` (AC-5.2 with ``--rollback``): a lock of the newer release holding a tag
+  before the older release and a tag after the newer one; ``apply --release <older> --rollback`` writes a lock
+  holding the newer tag and the tag after it, in tag order.
 
 Issue #171 ``tasks.md`` task 4.1 (AC-3.1, AC-3.3, UB-3; design D4 and § Correctness Properties) adds the verb
 ``rollback``. The interface its rows fix for task 4.3:
@@ -211,9 +214,16 @@ decides the engine's revert, reset and commit. Its update merge is ``apply`` of 
 * ``test_rollback_after_rollback_keeps_both_holds`` (AC-3.1): over ``OLDER_TAG``, ``NEWER_TAG`` and
   ``fx.THIRD_RELEASE``, rolling back the later merge and then the earlier one leaves the lock of the earlier merge's
   first parent holding both later tags.
+* ``test_rollback_keeps_first_parent_holds`` (AC-3.1): the older release's lock on ``main`` holds a tag before it and
+  ``v2000.01.02.1``, which the update merge's lock does not hold; the rollback's lock holds ``v2000.01.02.1`` and the
+  newer tag.
 * ``test_rollback_refusals_leave_the_tree`` (AC-3.3): an upper-case id and ``HEAD``, no lock, an id that names no
   commit, a commit that is no merge, a merge ``HEAD`` does not contain, a merge that is no update merge, a release
   other than the lock's, ``main``, the merge's own release branch, a detached ``HEAD`` and a tree that is not clean.
+* ``test_rollback_refuses_merges_without_lock_or_release`` (AC-3.3): over a ``main`` that merged a project file before
+  any install, then the install's branch, then a lock recording ``v2026.13.01``, then a project change: a merge that
+  holds no lock, a merge whose first parent holds none, a merge whose lock records no release tag, a merge that is no
+  update merge, and a worktree on a branch with no commit, whose ``HEAD`` names none.
 * ``test_rollback_conflict_restores`` (AC-3.3): a revert that conflicts on ``scripts/tool.py``.
 * ``test_rollback_failure_after_revert_restores`` (AC-3.3): a ``subprocess.run`` stand-in fails ``git add``, lets a
   ``git commit`` run and then raises ``subprocess.TimeoutExpired`` for it, or fails ``git add`` and ``git reset``; and
@@ -245,6 +255,8 @@ Each history row's update merge is built as the rollback rows build theirs; its 
 * ``test_verify_history_without_parent_or_lock`` (AC-4.2): on an untouched install whose ``HEAD`` is a root commit,
   whose ``HEAD^1`` holds no lock, or whose ``HEAD^1``'s lock records ``v2026.13.01``, ``verify`` exits 0 and prints
   nothing.
+* ``test_verify_history_with_unreadable_previous_lock`` (AC-4.2): the same where ``HEAD^1``'s lock JSON is cut short
+  after the newer tag, or is a JSON array holding an object that records it.
 * ``test_verify_history_is_isolated`` (AC-4.3): on the hand revert, exactly one recorded ``cat-file`` carries
   ``HEAD^1:config/framework-lock.json`` on its standard input and is the read above; every git call of ``verify`` is
   isolated as AC-1.7's row judges ``install``'s, none pushes, fetches or reaches a remote, and none names ``origin``.
@@ -2544,6 +2556,12 @@ HOLD_COMMIT = "Hold releases in the lock"
 HOLDS_AROUND_NEWER: Tuple[str, ...] = (EARLIER_TAG, fx.NEWER_TAG, fx.ABSENT_TAG)
 #: Of those, the holds newer than the newer release, which the lock `apply` of it writes keeps (D6, `held_after`).
 HOLDS_AFTER_NEWER: Tuple[str, ...] = (fx.ABSENT_TAG,)
+#: AC-5.2 with `--rollback`: holds of the newer release's lock, a tag before the older release and a tag after the
+#: newer one.
+HOLDS_AROUND_ROLLBACK: Tuple[str, ...] = (EARLIER_TAG, fx.ABSENT_TAG)
+#: What the lock `apply --release <older> --rollback` writes holds: the lock's own tag, and of its holds the one newer
+#: than the older release, in tag order (D5, D6).
+HOLDS_AFTER_ROLLBACK: Tuple[str, ...] = (fx.NEWER_TAG, fx.ABSENT_TAG)
 
 
 # --- The rollback projects and plans --------------------------------------------------------------------------------
@@ -2727,6 +2745,34 @@ def test_apply_keeps_newer_holds_only(tmp_path: Path) -> None:
     assert held == expected, f"the lock apply of {fx.NEWER_TAG} wrote holds {held!r}, not {expected!r} (AC-5.2)"
 
 
+# --- AC-5.2 with --rollback: apply keeps the newer holds and holds the lock's own tag -------------------------------
+
+
+def test_apply_rollback_keeps_newer_holds(tmp_path: Path) -> None:
+    """AC-5.2, AC-3.2, D5, D6: over a lock of the newer release holding a tag before the older release and a tag after
+    the newer one, its checksum file untouched (so `verify --offline` exits 0), `apply --release <older> --rollback`
+    in a clean worktree on a hand-run branch writes the lock #168 AC-5.2 records, holding the newer tag and the tag
+    after it in tag order, and not the tag before the older release."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    arguments = rollback_arguments(arguments=apply_arguments(tag=fx.OLDER_TAG, source=framework.url))
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = project_at(engine=engine, tmp_path=tmp_path, framework=framework, name="project", tag=fx.NEWER_TAG)
+        hold_in_lock(project=project, holds=HOLDS_AROUND_ROLLBACK)
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        verified = engine.run(root=worktree, arguments=verify_arguments(offline=True))
+        outcome = engine.run(root=worktree, arguments=arguments)
+        after = fx.snapshot(root=worktree)
+    target = target_files(tag=fx.OLDER_TAG)
+    assert verified.status == EXIT_SUCCESS, f"verify --offline over the holds: {verified.described()}"
+    assert outcome.status == EXIT_SUCCESS, f"apply --rollback over the holds (AC-5.2): {outcome.described()}"
+    failures = update_lock_failures(after=after, tag=fx.OLDER_TAG, files=target, left_to_merge=())
+    assert failures == [], f"the lock apply --rollback wrote departs from #168 AC-5.2: {failures}"
+    held = held_releases(after=after)
+    expected = list(HOLDS_AFTER_ROLLBACK)
+    assert held == expected, f"the lock apply --rollback wrote holds {held!r}, not {expected!r} (AC-5.2, AC-3.2)"
+
+
 # ====================================================================================================================
 # Issue #171 task 4.1: the rollback verb (design D4; AC-3.1, AC-3.3, UB-3)
 # ====================================================================================================================
@@ -2780,6 +2826,18 @@ PROJECT_TAG_MESSAGE = "the project's own tag of {tag}"
 #: A fourth hand-run branch, which D2 accepts for any release, for the fourth worktree of the failure row.
 FOURTH_HAND_RUN_BRANCH = f"{BRANCH_PREFIX}20261227-4"
 
+# --- The first parent's own holds (AC-3.1, D4 step 8) ---------------------------------------------------------------
+#: A hold between the older and the newer release (the `.N` form): newer than the update merge's first parent's
+#: release, so a rollback keeps it, and not newer than the newer release, so the update's `apply` leaves it out of the
+#: merge's lock (AC-5.2) and `HEAD`'s lock does not hold it.
+HOLD_BETWEEN = "v2000.01.02.1"
+#: The holds of the older release's lock on `main` before the update: a tag before it, which no rollback keeps, and
+#: `HOLD_BETWEEN`.
+FIRST_PARENT_HOLDS: Tuple[str, ...] = (EARLIER_TAG, HOLD_BETWEEN)
+#: What the rollback of that update merge holds, in tag order: the first parent's hold newer than its release and the
+#: merge's tag.
+FIRST_PARENT_ROLLBACK_HOLDS: Tuple[str, ...] = (HOLD_BETWEEN, fx.NEWER_TAG)
+
 # --- The project changes the refusals and the conflict need (AC-3.3) ------------------------------------------------
 #: A branch that adds a project file and leaves the lock as it is: merged into `main`, a merge that is no update merge.
 NOTES_BRANCH = "project-notes"
@@ -2792,6 +2850,22 @@ TOOL_AFTER_UPDATE = b"TOOL = 'edited after the update'\n"
 EDIT_AFTER_UPDATE = f"Edit {fx.TOOL_TARGET} after the update"
 #: A `--merge` value of lower-case hexadecimal digits that names no object.
 NO_SUCH_COMMIT = "0" * 40
+
+# --- The merges that hold no lock or record no release, and a HEAD that names no commit (AC-3.3, D4 steps 4, 5) -----
+#: A branch off the project's first commit that adds a project file: merged into `main` before the install, a merge
+#: whose tree holds no lock.
+LOCKLESS_BRANCH = "project-readme"
+LOCKLESS_PATH = "docs/readme.md"
+LOCKLESS_BYTES = b"# The project's readme\n"
+LOCKLESS_COMMIT = "Add the project's readme"
+#: The branch the older release is installed on and merged into `main` from: a merge whose first parent holds no lock.
+INSTALL_BRANCH = "install-the-framework"
+#: The branch whose one commit records `NO_CALENDAR_DATE` as the lock's release tag, merged into `main`.
+NO_RELEASE_BRANCH = "lock-without-a-release"
+#: The branch a worktree is put on with `checkout --orphan`, so that its `HEAD` names no commit.
+UNBORN_BRANCH = "no-commit-yet"
+#: The ref `HEAD` names, read where `HEAD` names no commit (git-scm.com git-symbolic-ref).
+SYMBOLIC_HEAD: Tuple[str, ...] = ("symbolic-ref", "HEAD")
 
 # --- The refusals before the revert and their own reasons (Correctness Properties AC-3.3) ---------------------------
 REFUSED_NOT_HEX = "not lower-case hexadecimal"
@@ -2815,6 +2889,15 @@ OWN_REASONS: FrozenSet[str] = frozenset(
         REFUSED_BRANCH,
         REFUSED_NOT_CLEAN,
     }
+)
+REFUSED_MERGE_NO_LOCK = "a merge that holds no lock"
+REFUSED_PARENT_NO_LOCK = "a merge whose first parent holds no lock"
+REFUSED_MERGE_NO_RELEASE = "a merge whose lock records no release tag"
+REFUSED_NO_HEAD = "a HEAD that names no commit"
+#: The refusals of `test_rollback_refuses_merges_without_lock_or_release`, each with a reason of its own: no lock at
+#: the merge or at its first parent, no release tag, no `HEAD`, and its one merge that is no update merge for its tag.
+UNREADABLE_MERGE_REASONS: FrozenSet[str] = frozenset(
+    {REFUSED_MERGE_NO_LOCK, REFUSED_PARENT_NO_LOCK, REFUSED_MERGE_NO_RELEASE, REFUSED_NO_HEAD, REFUSED_NOT_UPDATE}
 )
 #: What a reason's wording is read without: a commit as given or in full, and a release tag.
 COMMIT_TEXT_RE = re.compile(pattern=r"\b[0-9a-fA-F]{7,}\b")
@@ -2912,15 +2995,89 @@ def merge_elsewhere(*, project: Any, tmp_path: Path, base: str, other: str) -> s
     return head_of(project=project, root=path)
 
 
+def merge_side_file(*, project: Any, tmp_path: Path, branch: str, path: str, data: bytes, message: str) -> str:
+    """A merge into `main`, with `--no-ff`, of the new branch `branch`, whose one commit, made in a worktree of its
+    own off `main`'s tip, writes `data` at `path` with `message`. Returns the merge's commit."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=branch, branch=branch)
+    fx.write_bytes(path=worktree / path, data=data)
+    project.git(args=fx.ADD_ALL, cwd=worktree)
+    project.git(args=[*fx.COMMIT, message], cwd=worktree)
+    project.git(args=[*MERGE_NO_FF, MERGE_COMMIT.format(branch=branch), branch])
+    return project.commit_of(revision=HEAD_REVISION)
+
+
 def merge_project_change(*, project: Any, tmp_path: Path) -> str:
     """A merge into `main`, with `--no-ff`, of a branch that adds a project file and leaves the lock as it is: a merge
     that is no update merge. Returns the merge's commit."""
-    worktree = add_worktree(project=project, tmp_path=tmp_path, name=NOTES_BRANCH, branch=NOTES_BRANCH)
-    fx.write_bytes(path=worktree / NOTES_PATH, data=NOTES_BYTES)
+    return merge_side_file(
+        project=project, tmp_path=tmp_path, branch=NOTES_BRANCH, path=NOTES_PATH, data=NOTES_BYTES, message=NOTES_COMMIT
+    )
+
+
+def merge_install(*, engine: Engine, project: Any, tmp_path: Path, framework: Any) -> str:
+    """The older release installed in process with the `github` group in a worktree on `INSTALL_BRANCH` off `main`'s
+    tip, committed and merged into `main` with `--no-ff`: a merge whose lock records the older release and whose first
+    parent is `main`'s tip before it. Returns the merge's commit."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=INSTALL_BRANCH, branch=INSTALL_BRANCH)
+    installed = engine.run(
+        root=worktree, arguments=install_arguments(tag=fx.OLDER_TAG, source=framework.url, groups=GITHUB_GROUP)
+    )
+    assert installed.status == EXIT_SUCCESS, f"install on {INSTALL_BRANCH}: {installed.described()}"
     project.git(args=fx.ADD_ALL, cwd=worktree)
-    project.git(args=[*fx.COMMIT, NOTES_COMMIT], cwd=worktree)
-    project.git(args=[*MERGE_NO_FF, MERGE_COMMIT.format(branch=NOTES_BRANCH), NOTES_BRANCH])
+    project.git(args=[*fx.COMMIT, INSTALL_COMMIT], cwd=worktree)
+    project.git(args=[*MERGE_NO_FF, MERGE_COMMIT.format(branch=INSTALL_BRANCH), INSTALL_BRANCH])
     return project.commit_of(revision=HEAD_REVISION)
+
+
+def lock_recording(*, data: bytes, tag: str) -> bytes:
+    """The lock JSON `data` with `tag` as its `release_tag`, written as `hold_in_lock` writes a lock."""
+    document, problem = lock_document(data=data)
+    assert document is not None, problem
+    document[FIELD_RELEASE_TAG] = tag
+    text = json.dumps(obj=document, sort_keys=True, indent=fx.JSON_INDENT) + LINE_FEED
+    return text.encode(encoding=TEXT_ENCODING)
+
+
+def merge_no_release(*, project: Any, tmp_path: Path) -> str:
+    """A merge into `main`, with `--no-ff`, of `NO_RELEASE_BRANCH`, whose one commit records `NO_CALENDAR_DATE` as the
+    lock's release tag, a text the check's guarded reading refuses; then a commit on `main` that writes the lock back,
+    so the working tree's lock is the install's again. Returns the merge's commit."""
+    installed = (project.root / LOCK_PATH).read_bytes()
+    merge = merge_side_file(
+        project=project,
+        tmp_path=tmp_path,
+        branch=NO_RELEASE_BRANCH,
+        path=LOCK_PATH,
+        data=lock_recording(data=installed, tag=NO_CALENDAR_DATE),
+        message=NO_RELEASE_TAG_COMMIT,
+    )
+    fx.write_bytes(path=project.root / LOCK_PATH, data=installed)
+    project.commit_all(message=RESTORE_LOCK_COMMIT)
+    return merge
+
+
+def unborn_worktree(*, project: Any, tmp_path: Path) -> Path:
+    """A worktree of `project` on `UNBORN_BRANCH`, a branch with no commit (`checkout --orphan` over a worktree
+    detached at `main`'s tip, whose index and files it keeps): its `HEAD` names no commit, and its lock files are
+    there."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=UNBORN_BRANCH, branch=None)
+    project.git(args=[*ORPHAN_CHECKOUT, UNBORN_BRANCH], cwd=worktree)
+    probe = fx.run_bounded(argv=[fx.GIT_PROGRAM, *fx.REV_PARSE_VERIFY, HEAD_REVISION], cwd=worktree)
+    assert probe.returncode != fx.GIT_SUCCESS, f"HEAD names a commit in {worktree}: {fx.outcome(completed=probe)}"
+    return worktree
+
+
+def unborn_state(*, project: Any, worktree: Path) -> Dict[str, str]:
+    """`repository_state` of the worktree `worktree`, whose `HEAD` names no commit, so `rev-parse HEAD` has none to
+    give: the ref `HEAD` names (`symbolic-ref HEAD`), the main checkout's HEAD, every ref, the staged entries and the
+    index file's digest."""
+    return {
+        "the ref HEAD names": project.git(args=SYMBOLIC_HEAD, cwd=worktree),
+        "the main checkout's HEAD": project.git(args=REV_PARSE_HEAD),
+        "every ref": project.git(args=EVERY_REF, cwd=worktree),
+        "the staged entries": project.git(args=STAGED_ENTRIES, cwd=worktree),
+        "the index file": index_digest(project=project, worktree=worktree),
+    }
 
 
 def revert_tree(*, project: Any, tmp_path: Path, merge: str) -> str:
@@ -3045,13 +3202,26 @@ class RollbackRefusal:
     def label(self) -> str:
         return f"{self.reason}: --merge {self.merge} in {self.root.name}"
 
+    def state(self) -> Dict[str, str]:
+        """What the refusal keeps of the repository: `repository_state` of its root."""
+        return repository_state(project=self.project, worktree=self.root)
+
+
+@dataclass(frozen=True)
+class UnbornHeadRefusal(RollbackRefusal):
+    """A refusal of AC-3.3 run from a worktree whose `HEAD` names no commit (`unborn_worktree`), whose state is
+    `unborn_state`, since `repository_state` reads `rev-parse HEAD`."""
+
+    def state(self) -> Dict[str, str]:
+        return unborn_state(project=self.project, worktree=self.root)
+
 
 def refused_rollback(*, engine: Engine, case: RollbackRefusal) -> Tuple[Outcome, List[str]]:
     """`case` run once: its outcome, and each way it departs from AC-3.3: an exit other than 22, no reason line, a
-    reason that does not name what it refuses, a change to the root's `snapshot` or to `repository_state`, and a git
+    reason that does not name what it refuses, a change to the root's `snapshot` or to the case's `state`, and a git
     process where the case starts none."""
     before = fx.snapshot(root=case.root)
-    state = repository_state(project=case.project, worktree=case.root)
+    state = case.state()
     with fx.recording_processes() as record:
         outcome = engine.run(root=case.root, arguments=rollback_verb(merge=case.merge), child=case.child)
     started = [call.argv for call in record.git_processes()]
@@ -3060,7 +3230,7 @@ def refused_rollback(*, engine: Engine, case: RollbackRefusal) -> Tuple[Outcome,
     unnamed = [text for text in case.named if not names_text(outcome=outcome, text=text)]
     if unnamed:
         problems.append(f"its reasons do not name {unnamed}")
-    after = repository_state(project=case.project, worktree=case.root)
+    after = case.state()
     if after != state:
         problems.append(f"the repository changed: before {state}, after {after}")
     if case.git_free and started:
@@ -3076,11 +3246,14 @@ def reason_shape(*, outcome: Outcome) -> str:
     return COMMIT_TEXT_RE.sub(repl=COMMIT_PLACEHOLDER, string=text)
 
 
-def shared_reasons(*, outcomes: Sequence[Tuple[str, Outcome]]) -> Dict[str, List[str]]:
-    """Each reason shape that refusals for different reasons of `OWN_REASONS` share, mapped to those reasons."""
+def shared_reasons(
+    *, outcomes: Sequence[Tuple[str, Outcome]], own: FrozenSet[str] = OWN_REASONS
+) -> Dict[str, List[str]]:
+    """Each reason shape that refusals for different reasons of `own` (`OWN_REASONS` unless given) share, mapped to
+    those reasons."""
     by_shape: Dict[str, Set[str]] = {}
     for reason, outcome in outcomes:
-        if reason in OWN_REASONS:
+        if reason in own:
             by_shape.setdefault(reason_shape(outcome=outcome), set()).add(reason)  # both take their values positionally
     return {shape: sorted(reasons) for shape, reasons in by_shape.items() if len(reasons) > 1}
 
@@ -3297,6 +3470,45 @@ def test_rollback_after_rollback_keeps_both_holds(tmp_path: Path) -> None:
     assert failures == {name: [] for name in failures}, f"a rollback after a rollback (AC-3.1): {failures}"
 
 
+# --- AC-3.1: the rollback keeps the first parent's own holds --------------------------------------------------------
+
+
+def test_rollback_keeps_first_parent_holds(tmp_path: Path) -> None:
+    """AC-3.1, D4 step 8: over a lock of the older release holding a tag before it and `v2000.01.02.1`, committed on
+    `main`, the update merge of the newer release has a lock that holds neither; `rollback --merge <merge>` in a clean
+    worktree on a hand-run branch exits 0 with one commit whose lock files are the merge's first parent's holding
+    `v2000.01.02.1` and the newer tag in tag order, and whose tree is that first parent's but for the lock files."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        configure_project_git(project=project)
+        hold_in_lock(project=project, holds=FIRST_PARENT_HOLDS)
+        merge = merge_update(engine=engine, project=project, tmp_path=tmp_path, framework=framework, tag=fx.NEWER_TAG)
+        parent = parents_of(project=project, revision=merge)[0]
+        merged_lock = committed_lock(project=project, revision=merge, path=LOCK_PATH).encode(encoding=TEXT_ENCODING)
+        merged, problem = lock_document(data=merged_lock)
+        assert merged is not None, f"the lock of the update merge {merge}: {problem}"
+        carried = merged.get(FIELD_HELD_RELEASES)
+        assert carried is None, f"the update merge's lock holds {carried!r}, so HEAD's lock carries a first-parent hold"
+        worktree = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        assert_rollback_verb(engine=engine)
+        outcome = engine.run(root=worktree, arguments=rollback_verb(merge=merge))
+    failures = rollback_failures(
+        project=project,
+        outcome=outcome,
+        commit=head_of(project=project, root=worktree),
+        head=merge,
+        branch=ROLLBACK_BRANCH,
+        merge=merge,
+        tag=fx.NEWER_TAG,
+        holds=FIRST_PARENT_ROLLBACK_HOLDS,
+        tree=tree_entries(project=project, revision=parent),
+    )
+    failures.extend(worktree_failures(project=project, root=worktree, branch=ROLLBACK_BRANCH))
+    assert failures == [], f"a rollback over a first parent's holds departs from AC-3.1: {failures}"
+
+
 # --- AC-3.3: the refusals before the revert -------------------------------------------------------------------------
 
 
@@ -3403,6 +3615,85 @@ def test_rollback_refusals_leave_the_tree(tmp_path: Path) -> None:
         f"rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {failures}"
     )
     shared = shared_reasons(outcomes=outcomes)
+    assert shared == {}, f"refusals for different reasons with one wording (Correctness Properties AC-3.3): {shared}"
+
+
+# --- AC-3.3: merges without a lock or a release, and a HEAD that names no commit ------------------------------------
+
+
+def test_rollback_refuses_merges_without_lock_or_release(tmp_path: Path) -> None:
+    """AC-3.3, D4 steps 4 and 5: over a project whose `main` merged, with `--no-ff`, a branch adding a project file
+    before any install, then the branch the older release was installed on, then a branch whose lock records
+    `v2026.13.01`, then wrote the install's lock back and merged a project change, each refusal exits 22 with a reason
+    that names what it refuses and leaves its root's `snapshot` and repository state as they were: the first merge,
+    which holds no lock; the install's merge, whose first parent holds none (both commits named); the merge whose lock
+    records no release tag (through the entry script); the project change's merge, no update merge; and the install's
+    merge from a worktree on a branch with no commit, whose `HEAD` names none (through the entry script). Each of the
+    five has a wording of its own."""
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_update_engine(patch=patch)
+        project = fx.make_project(tmp_path=tmp_path, trees=DUAL, name="project")
+        lockless = merge_side_file(
+            project=project,
+            tmp_path=tmp_path,
+            branch=LOCKLESS_BRANCH,
+            path=LOCKLESS_PATH,
+            data=LOCKLESS_BYTES,
+            message=LOCKLESS_COMMIT,
+        )
+        install = merge_install(engine=engine, project=project, tmp_path=tmp_path, framework=framework)
+        no_release = merge_no_release(project=project, tmp_path=tmp_path)
+        unrelated = merge_project_change(project=project, tmp_path=tmp_path)
+        assert LOCK_PATH not in tree_paths(project=project, revision=lockless), f"{lockless} holds {LOCK_PATH}"
+        first_parent = parents_of(project=project, revision=install)[0]
+        assert first_parent == lockless, f"the install's merge {install} has the first parent {first_parent}"
+        recorded, problem = lock_document(
+            data=committed_lock(project=project, revision=no_release, path=LOCK_PATH).encode(encoding=TEXT_ENCODING)
+        )
+        assert recorded is not None, problem
+        assert recorded.get(FIELD_RELEASE_TAG) == NO_CALENDAR_DATE, f"the lock of {no_release} records {recorded}"
+        clean = add_worktree(project=project, tmp_path=tmp_path, name="rollback", branch=ROLLBACK_BRANCH)
+        unborn = unborn_worktree(project=project, tmp_path=tmp_path)
+        cases = (
+            RollbackRefusal(
+                reason=REFUSED_MERGE_NO_LOCK, project=project, root=clean, merge=lockless, named=(lockless,)
+            ),
+            RollbackRefusal(
+                reason=REFUSED_PARENT_NO_LOCK, project=project, root=clean, merge=install, named=(install, lockless)
+            ),
+            RollbackRefusal(
+                reason=REFUSED_MERGE_NO_RELEASE,
+                project=project,
+                root=clean,
+                merge=no_release,
+                named=(no_release,),
+                child=True,
+            ),
+            RollbackRefusal(
+                reason=REFUSED_NOT_UPDATE, project=project, root=clean, merge=unrelated, named=(unrelated,)
+            ),
+            UnbornHeadRefusal(
+                reason=REFUSED_NO_HEAD,
+                project=project,
+                root=unborn,
+                merge=install,
+                named=(HEAD_REVISION,),
+                child=True,
+            ),
+        )
+        assert_rollback_verb(engine=engine)
+        outcomes: List[Tuple[str, Outcome]] = []
+        failures: Dict[str, List[str]] = {}
+        for case in cases:
+            outcome, problems = refused_rollback(engine=engine, case=case)
+            outcomes.append((case.reason, outcome))
+            if problems:
+                failures[case.label()] = problems
+    assert failures == {}, (
+        f"rollback refusals that exit otherwise, name nothing or change the tree (AC-3.3): {failures}"
+    )
+    shared = shared_reasons(outcomes=outcomes, own=UNREADABLE_MERGE_REASONS)
     assert shared == {}, f"refusals for different reasons with one wording (Correctness Properties AC-3.3): {shared}"
 
 
@@ -3588,6 +3879,13 @@ ROOT_COMMIT_BRANCH = "install-as-root-commit"
 ROOT_COMMIT = "Hold the install in a root commit"
 NO_RELEASE_TAG_COMMIT = f"Record {NO_CALENDAR_DATE}, which is no release tag, as the lock's release"
 RESTORE_LOCK_COMMIT = "Restore the installed lock"
+HISTORY_UNPARSED = "HEAD^1's lock does not parse"
+HISTORY_NOT_OBJECT = "HEAD^1's lock is no JSON object"
+#: A lock JSON cut short after a release tag newer than the install's: a document that does not parse.
+UNPARSED_PREVIOUS_LOCK = f'{{"{FIELD_RELEASE_TAG}": "{fx.NEWER_TAG}",\n'.encode(encoding=TEXT_ENCODING)
+#: A JSON array holding an object that records the newer tag: a document that parses and is no JSON object.
+ARRAY_PREVIOUS_LOCK = (json.dumps(obj=[{FIELD_RELEASE_TAG: fx.NEWER_TAG}]) + LINE_FEED).encode(encoding=TEXT_ENCODING)
+UNREADABLE_LOCK_COMMIT = "Commit a lock JSON that holds no lock"
 
 
 # --- The history projects -------------------------------------------------------------------------------------------
@@ -3674,6 +3972,20 @@ def no_release_tag_worktree(*, project: Any, tmp_path: Path) -> Path:
     assert recorded is not None, problem
     tag = recorded.get(FIELD_RELEASE_TAG)
     assert tag == NO_CALENDAR_DATE, f"the lock of {parent} records {tag!r}, not {NO_CALENDAR_DATE!r}"
+    return worktree
+
+
+def previous_lock_worktree(*, project: Any, tmp_path: Path, name: str, branch: str, data: bytes) -> Path:
+    """A worktree `name` of `project` on `branch` whose `HEAD` writes the installed lock back over a commit whose lock
+    JSON is `data`: `HEAD`'s files are the install's, and `HEAD^1`'s lock JSON is `data`."""
+    worktree = add_worktree(project=project, tmp_path=tmp_path, name=name, branch=branch)
+    installed = (worktree / LOCK_PATH).read_bytes()
+    commit_file(project=project, worktree=worktree, path=LOCK_PATH, data=data, message=UNREADABLE_LOCK_COMMIT)
+    commit_file(project=project, worktree=worktree, path=LOCK_PATH, data=installed, message=RESTORE_LOCK_COMMIT)
+    parent = f"{head_of(project=project, root=worktree)}{FIRST_PARENT}"
+    previous = committed_lock(project=project, revision=parent, path=LOCK_PATH)
+    expected = data.decode(encoding=TEXT_ENCODING)
+    assert previous == expected, f"the lock of {parent} is {previous!r}, not {expected!r}"
     return worktree
 
 
@@ -3791,6 +4103,42 @@ def test_verify_history_without_parent_or_lock(tmp_path: Path) -> None:
     reached = {name: (outcome.status, outcome.lines()) for name, outcome in outcomes.items()}
     expected: Dict[str, Tuple[int, List[str]]] = {name: (EXIT_SUCCESS, []) for name in outcomes}
     assert reached == expected, f"verify with nothing to compare exits otherwise or prints a line (AC-4.2): {details}"
+
+
+# --- AC-4.2: a previous lock that does not parse or is no object ----------------------------------------------------
+
+
+def test_verify_history_with_unreadable_previous_lock(tmp_path: Path) -> None:
+    """AC-4.2, D7 "Nothing to compare": on an untouched install whose `HEAD^1`'s lock JSON is cut short after the
+    newer tag, so it does not parse, or is a JSON array holding an object that records the newer tag (through the entry
+    script), so it is no JSON object, `verify` exits 0 and prints nothing: neither holds a lock whose `release_tag` is
+    a release tag."""
+    with pytest.raises(expected_exception=json.JSONDecodeError):
+        json.loads(s=UNPARSED_PREVIOUS_LOCK.decode(encoding=TEXT_ENCODING))
+    parsed = json.loads(s=ARRAY_PREVIOUS_LOCK.decode(encoding=TEXT_ENCODING))
+    assert isinstance(parsed, list) and parsed, f"{ARRAY_PREVIOUS_LOCK!r} is not a JSON array that holds an object"
+    framework = fx.make_framework(tmp_path=tmp_path, releases=fx.FIXTURE_RELEASES)
+    with pytest.MonkeyPatch.context() as patch:
+        engine = load_engine(patch=patch)
+        project = installed_project(engine=engine, tmp_path=tmp_path, framework=framework, name="project")
+        rows = (
+            (HISTORY_UNPARSED, "unparsed-lock", HAND_RUN_BRANCH, UNPARSED_PREVIOUS_LOCK),
+            (HISTORY_NOT_OBJECT, "array-lock", SECOND_HAND_RUN_BRANCH, ARRAY_PREVIOUS_LOCK),
+        )
+        roots = {
+            history: previous_lock_worktree(project=project, tmp_path=tmp_path, name=name, branch=branch, data=data)
+            for history, name, branch, data in rows
+        }
+        assert_history_read(engine=engine)
+        online = verify_arguments(offline=False, source=framework.url)
+        outcomes = {
+            history: engine.run(root=root, arguments=online, child=history == HISTORY_NOT_OBJECT)
+            for history, root in roots.items()
+        }
+    details = {history: outcome.described() for history, outcome in outcomes.items()}
+    reached = {history: (outcome.status, outcome.lines()) for history, outcome in outcomes.items()}
+    expected: Dict[str, Tuple[int, List[str]]] = {history: (EXIT_SUCCESS, []) for history in outcomes}
+    assert reached == expected, f"verify over an unreadable HEAD^1 lock exits otherwise or prints a line: {details}"
 
 
 # --- AC-4.3: the read stays in the project's own repository ---------------------------------------------------------
