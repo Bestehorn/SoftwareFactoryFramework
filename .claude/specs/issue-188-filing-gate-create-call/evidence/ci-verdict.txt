@@ -127,3 +127,31 @@ report: [FAIL] tests/pytest exit 1
 detached automatic maintenance takes after the fixture's `git commit` (git 2.56.1 on the runner); it finished before
 the snapshot after. Fix in this batch: the installer fixtures' git calls carry `maintenance.auto=false` and
 `gc.auto=0` (DL-008). The forge job passed in this run.
+
+======== Rework 3: head bb91be1d97cdb0bc0059c220055db02506d45ec7, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha bb91be1d97cdb0bc0059c220055db02506d45ec7  # pragma: allowlist secret
+run 52418111441, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52418111441 --timeout-seconds 540
+{"run_id": 52418111441, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52418111441"}
+
+$ python scripts/github_wrapper.py get-jobs 52418111441
+162146798102   completed    success      forge
+162146798233   completed    success      verify (lint)
+162146798248   completed    success      verify (types)
+162146798265   completed    success      verify (security)
+162146798362   completed    success      installer-e2e (windows-latest)
+162146798386   completed    success      verify (tests)
+162146798396   completed    success      forge-gitlab
+162146798413   completed    success      installer-e2e (ubuntu-latest)
+162152022689   completed    success      report
+
+$ python scripts/github_wrapper.py ci grep "passed in|CHECK SUMMARY" 52418111441   (the lines that decide)
+verify (tests): 8212 passed in 205.08s (0:03:25); 1273 passed in 18.58s; CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+forge: 52 passed in 617.37s; forge-gitlab: 49 passed in 282.41s
+installer-e2e (windows-latest): 8 passed; installer-e2e (ubuntu-latest): 8 passed
+verify (lint) 2/2, verify (types) 1/1, verify (security) 2/2; report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+
+Verdict: every job green on bb91be1, with no skip, xfail or deselect added by the branch. The forge job passed with the
+standard-error logging of 640ef0e; the installer suite passed with maintenance off in its fixtures (DL-008).
