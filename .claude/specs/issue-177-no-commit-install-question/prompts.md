@@ -91,3 +91,19 @@ The test-architect lane reviewed the delta and found it test-ready: every iterat
 criteria covered, two C findings. The orchestrator applied both as worded: AC-2.1's precondition and oracle use
 `git status --porcelain --untracked-files=all`, and AC-1.1's Rule 7 text clause names `tempfile.mkdtemp` and
 `gettempdir`. Every lane is clean; the design is approved and tasks.md comes next.
+
+## 2026-12-29 — the orchestrator (tasks)
+
+Write `tasks.md` for issue #177 (tier M, hard cap 15,000 bytes) from the approved design: waves of tasks owning
+disjoint files, each `T<n> TEST|IMPL|DOC|VERIFY` with `Files:`, `Depends:` and `Validates:`, a red-for-the-right-reason
+paragraph, a coverage table for AC-1.1 to AC-5.3, UB-1 and UB-2, and a closing VERIFY task for the conductor; no
+toolchain file in any task.
+
+## 2026-12-29 — the spec author (tasks)
+
+Wrote `tasks.md`: two waves and a close, nine tasks. Wave 1 is the mode script: the unit module, the end-to-end
+module and the `D6_SHARED` row as tests, then `install_mode.py` and its `layout.json` row; the end-to-end module is
+red first here, because it needs only the script, and its green capture runs the `installer-e2e` job's own command.
+Wave 2 is the setup prompt's Rules 6, 7 and 8, Part 5.3, Part 11 and the shipped-Python entry behind
+`test_install_mode_texts.py`, with the map and `templates/README.md` as a doc task. T9 is the conductor's checks,
+ledger rows, single push and CI verdict.
