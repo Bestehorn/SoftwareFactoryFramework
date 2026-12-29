@@ -1,0 +1,20 @@
+CI verdict for PR 205 head 7da61f4f4c46ddc353358cec964919f1abb100c3 (2026-12-29)
+--- wait-run 52563430458 (ci):
+{"run_id": 52563430458, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52563430458"}
+--- wait-run 52563430475 (client-contract):
+{"run_id": 52563430475, "status": "completed", "conclusion": "success", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52563430475"}
+--- ci grep CONTRACT-VERDICT 52563430475 (job log line | text):
+299 {"assumption": "\u00a76.7", "claude_code_version": "2.1.358", "observed": {"api_retry_error": "cloud_credential_error", "assistant_error": "cloud_credential_error", "category": "cloud_credential_error", "terminal_reason": "api_error"}, "signal": "broken-profile", "verdict": "proven"}
+308 {"assumption": "\u00a76.5", "claude_code_version": "2.1.358", "observed": {"cold": {"cache_creation_input_tokens": 21069, "input_tokens": 2, "output_tokens": 5, "quota_tokens": 21121}, "cold_gap_seconds": 407, "compared_against": "held lower bound", "held": {"cache_creation_input_tokens": 182, "input_tokens": 2, "output_tokens": 5, "quota_tokens": 234}, "held_steps": 1, "held_upper_bound": {"cache_creation_input_tokens": 19547, "input_tokens": 10, "output_tokens": 617, "quota_tokens": 25727}}, "signal": "cold-not-above-held", "verdict": "refuted"}
+317 {"assumption": "\u00a72 Hook check", "claude_code_version": "2.1.358", "observed": {"session_start_answered_before_init": 2, "session_start_started_before_init": 2}, "signal": "session-start-events", "verdict": "proven"}
+318 {"assumption": "\u00a72 Hook check", "claude_code_version": "2.1.358", "observed": {"resume_state_is_file": true}, "signal": "run-directory", "verdict": "proven"}
+319 {"assumption": "\u00a72 Hook check", "claude_code_version": "2.1.358", "observed": {"seeded_lines": 1, "seeded_lines_for_run": 1}, "signal": "seeded-line", "verdict": "proven"}
+320 {"assumption": "\u00a76.2", "claude_code_version": "2.1.358", "observed": {"first_records": 2, "first_records_without_marker": 2, "second_capture_file": true, "second_records": 2, "second_records_with_marker": 2}, "signal": "settings-again", "verdict": "proven"}
+321 {"assumption": "\u00a76.7", "claude_code_version": "2.1.358", "observed": {"first_result": {"token_types": {"cache_creation_input_tokens": "number", "input_tokens": "number", "output_tokens": "number"}, "total_cost_usd_type": "number", "usage_type": "object"}, "second_result": {"token_types": {"cache_creation_input_tokens": "number", "input_tokens": "number", "output_tokens": "number"}, "total_cost_usd_type": "number", "usage_type": "object"}}, "signal": "cost-and-usage", "verdict": "proven"}
+322 {"assumption": "\u00a76.2", "claude_code_version": "2.1.358", "observed": {"first_records": 2, "first_records_with_session": 2, "second_records": 2, "second_records_with_session": 2}, "signal": "session-id", "verdict": "proven"}
+323 {"assumption": "\u00a76.2", "claude_code_version": "2.1.358", "observed": {"seed_line_unchanged": true, "seed_lines_after_first": 1, "seed_lines_after_second": 1}, "signal": "single-seed", "verdict": "proven"}
+324 {"assumption": "\u00a76.7", "claude_code_version": "2.1.358", "observed": {"cost_includes_first": true, "first_model_output_tokens": 74, "first_total_cost_usd": 0.0426394, "model_output_includes_first": true, "second_model_output_tokens": 79, "second_output_tokens": 5, "second_total_cost_usd": 0.0557336}, "signal": "resume-total", "verdict": "proven"}
+333 {"assumption": "\u00a76.1", "claude_code_version": "2.1.358", "observed": {"assistant_after_first_stop": 10, "block_lines": 5, "captured_stop_records": 5, "result_subtype": "error_max_turns", "stop_hook_started": 10}, "signal": "turn-continues", "verdict": "proven"}
+--- ci grep 'CONTRACT-SHAPE|passed|failed' 52563430475:
+339 ======================== 4 passed in 458.03s (0:07:38) =========================
+--- first run on 63fb5fe: client-contract 52560094417 failure (4 failed: stale stream fixture; 6.5 refuted against RELIED_ON proven), ci 52560094465 success
