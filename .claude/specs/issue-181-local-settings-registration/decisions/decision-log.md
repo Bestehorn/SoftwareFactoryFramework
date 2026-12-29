@@ -53,3 +53,38 @@
 **Evidence:** design.md "Decision needed" item 4; requirements.md AC-4
 **Supersedes:** none
 **Artifacts touched:** requirements.md, design.md
+
+## DL-007 — 2026-12-29T01:57:24Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The decisions of DL-004 to DL-006 stand; their Evidence is re-pointed at the committed sections, since the draft's "Decision needed" list was folded into the design.
+**Driver:** review/standards/iteration-01.md#S3
+**Evidence:** design.md § D1 `NO_COMMIT_MARKER` and its hook predicates (DL-004); § D2 CLI, § D3 rows "Nothing registers" and "Local drift", § D3 `_launcher_views`, `_doubled_half`, § D4 (DL-005); requirements.md § Requirement 4 preamble and AC-4.1 (DL-006)
+**Supersedes:** the Evidence lines of DL-004, DL-005 and DL-006
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-008 — 2026-12-29T01:57:24Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The one sentence of `prompts/setup-claude.txt` Part 12.1 that requires a zero-failure self-test before Part 12.2's paste is restated in this change (§ D5), not routed to #177.
+**Driver:** review/devops/iteration-01.md#O1 — followed in its written order the setup path passes today and fails after this change; a shipped regression is not a residual.
+**Alternatives considered:** route the sentence to #177 — rejected, the release carrying this change would ship a setup prompt that fails its own acceptance step.
+**Evidence:** `prompts/setup-claude.txt` Part 12.1 and 12.2; design.md § D4
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-009 — 2026-12-29T01:57:24Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** Which file registers is judged by a narrow framework-entry test (the launcher in `args`, or the dispatcher path `.claude/hooks/hooks.py`); `_is_framework_entry`'s `hooks.py` substring test keeps selecting the entries `registration_check` compares.
+**Driver:** review/security/iteration-01.md#X1 — a project hook such as `format_hooks.py` routes a no-commit checkout to the committed judgement and silences AC-4.2.
+**Alternatives considered:** narrow `_is_framework_entry` itself — rejected, it changes the committed install's `--check` (UB-1).
+**Evidence:** `src/hooks/hooks.py` `_is_framework_entry`, `LAUNCHER`, `registration_check`
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
+
+## DL-010 — 2026-12-29T02:12:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** AC-4.1 stays as frozen; the design's error row splits: with no interpreter the report also names the local file and the `--no-commit` command (spelled `<hook interpreter>`), and with no library the file cannot be located, so only the library's error is reported.
+**Driver:** review/test-architect/iteration-01.md#T3, the open carve-out the spec author returned; scope freeze (no criterion narrowed).
+**Alternatives considered:** narrow AC-4.1 to hosts with an interpreter — rejected, it restates the frozen ask.
+**Evidence:** design.md § D3 table rows "Local, no interpreter" and "Local, no library"; `src/hooks/hooklib.py` `local_settings_file`
+**Supersedes:** none
+**Artifacts touched:** design.md

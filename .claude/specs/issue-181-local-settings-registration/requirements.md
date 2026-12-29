@@ -30,7 +30,8 @@ judge the file that registers (DL-002). A registration in both files is drift (D
 - **Hook interpreter** — the answer of `hooklib.hook_interpreter`: `python`, else `python3`.
 - **Local settings file** — the file `hooklib.local_settings_file` names for the checkout: on macOS and Linux in a
   linked worktree the main checkout's `.claude/settings.local.json`, otherwise the checkout's own.
-- **Framework entry** — a settings hook entry that launches the dispatcher, as `hooks._is_framework_entry` decides.
+- **Framework entry** — a settings hook entry holding a hook whose `args` hold `hooks.LAUNCHER`, or whose `command`
+  or `args` name the dispatcher path `.claude/hooks/hooks.py` (with `/` or `\`).
 - **Launcher hook** — a settings hook whose `args` hold `hooks.LAUNCHER`. A **per-host hook** is one whose `args` end
   with `--per-host`; a **no-commit hook** is one whose `args` end with `--no-commit` (DL-004).
 - **Committed install** — a checkout whose `.claude/settings.json` holds a framework entry.
@@ -47,7 +48,7 @@ the local settings file, so that every gate runs without a commit to the reposit
 
 - **AC-1.1** WHEN `hooks.py registration --local --no-commit` runs, THE command SHALL leave the full local registration
   for the hook interpreter in the local settings file, whether that interpreter is `python` or `python3`, and exit 0.
-- **AC-1.2** WHEN `registration --local --no-commit` runs, THE command SHALL create or change no file other than the
+- **AC-1.2** WHEN `registration --local --no-commit` runs, THE command SHALL write no settings file other than the
   local settings file, and SHALL change no tracked file.
 
 ### Requirement 2 — the checks accept a current local registration (issue AC-2)
