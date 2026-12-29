@@ -106,9 +106,10 @@ both unchanged (UB-1, UB-2); `test/test_framework_{update_issue,update_command,s
 
 - [ ] T9 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
   one pass; any deviation between the docs and the implementation flagged, and `tmp/` emptied of what the task
-  created (`post-activity.md` items 4 and 5); one findings-ledger row per bullet of design § Residuals (a framework path the target tracks gets no
-  framework content; the promotion's `config/toolchain.json` entry for `src/payload/test/test_install_mode.py`) and
-  one for requirements § Residuals' `AGENTS.md` bullet, which names its row, the disclosure bullet of requirements § Residuals posted as one note on #172 through
+  created (`post-activity.md` items 4 and 5); one findings-ledger row per bullet of design § Residuals (a framework
+  path the target tracks gets no framework content; the promotion's `config/toolchain.json` entry for
+  `src/payload/test/test_install_mode.py`) and one for requirements § Residuals' `AGENTS.md` bullet, which names its
+  row, the disclosure bullet of requirements § Residuals posted as one note on #172 through
   `scripts/github_wrapper.py` where #172 does not already hold it, each row written with
   `python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W` and committed before the
   push; push once; the CI run on the pushed head green in every job, `installer-e2e` on `ubuntu-latest` and
