@@ -1,6 +1,6 @@
 # Design — issue #181: register and check the hook gates from the local settings file
 
-Requirements: `requirements.md` (AC-1.1..AC-4.2, UB-1, UB-2). Decisions: DL-001..DL-010.
+Requirements: `requirements.md` (AC-1.1..AC-4.2, UB-1, UB-2). Decisions: DL-001..DL-012.
 
 ## User Prompts
 
@@ -16,9 +16,9 @@ Copied from `prompts.md`.
 
 ## Overview
 
-One component changes: `src/hooks/hooks.py`. Files changed: `src/hooks/hooks.py`, `src/hooks/tests/test_dispatcher.py`,
-and the texts of § D5, `docs/forLLMConsumption.md` and `prompts/setup-claude.txt`. `hooklib.local_settings_file` is
-reused as it is.
+One component changes: `src/hooks/hooks.py`, with its tests in `src/hooks/tests/test_dispatcher.py`; § D5 also
+restates text in `docs/forLLMConsumption.md` and `prompts/setup-claude.txt`. `hooklib.local_settings_file` is reused as
+it is.
 
 - `registration --local --no-commit` records the full local registration. Its entries are the shared block's entries
   with `command` set to the hook interpreter's name and the trailing marker `--no-commit` (DL-004). `main` strips that
@@ -108,9 +108,12 @@ Its "THE HOOK INTERPRETER OF A HOST" paragraph gains one sentence naming the no-
 
 - not a file (`path.is_file()`, as `registration_check` tests it) → `False`;
 - not readable JSON, or not an object → `True`, so `registration_check` keeps reporting it with exit 2 (UB-1);
-- an object → `True` exactly when an event array of its `hooks` object holds a framework entry as the Glossary
-  defines it. `_is_framework_entry`'s wider `hooks.py` substring test does not decide which file registers; it still
-  selects the entries `registration_check` compares.
+- an object → `True` exactly when an event array of its `hooks` object holds an entry `_is_dispatcher_entry` matches,
+  the Glossary's framework entry: the walk of `_is_framework_entry`, with `LAUNCHER` in `args`, or
+  `.claude/hooks/hooks.py` or `.claude\hooks\hooks.py` in the joined text, in place of `hooks.py`.
+  `_is_framework_entry`'s wider test does not decide which file registers; it still selects the entries
+  `registration_check` compares. A block pasted under an earlier `LAUNCHER` text matches neither clause, so a release
+  that changes `LAUNCHER` changes which file registers for such a checkout.
 
 `registration_verdict(project_dir) -> Tuple[int, str]` is the whole of `--check`. `_check_command` prints its report
 (stdout on 0, stderr otherwise) and returns its code.
@@ -122,7 +125,8 @@ Its "THE HOOK INTERPRETER OF A HOST" paragraph gains one sentence naming the no-
   `.claude/settings.json`. An unmarked pasted copy of the shared block is not a no-commit hook: it is ignored here, as
   `per_host_check` ignores it today. Without the library, or on a local file `_read_local_settings` refuses,
   `_doubled_half` reports nothing; `_per_host_half` reports both cases.
-- **Local** (otherwise): `lib is None` → 2, naming `LIB_ERROR`. A resolver error → 2, carrying its message. Otherwise
+- **Local** (otherwise): `lib is None` → 2, naming `LIB_ERROR`. A resolver error → 2, carrying its message, the local
+  settings file and `<hook interpreter> .claude/hooks/hooks.py registration --local --no-commit` (DL-010). Otherwise
   the verdict is `local_registration_check(project_dir, interpreter)`.
 
 `local_registration_check(project_dir, interpreter) -> Tuple[int, str]` compares the local file with the `hooks` object
@@ -185,8 +189,11 @@ The `hooks.py selftest` item of `docs/forLLMConsumption.md` gains one sentence: 
 registration with `registration --local --no-commit`, and the checks judge it where `.claude/settings.json` holds no
 framework entry.
 
-`prompts/setup-claude.txt` Part 12.1: "The suite and the self-test must both report zero failures." becomes "The suite
-must report zero failures, and the self-test does once Part 12.2's block is pasted."
+`prompts/setup-claude.txt` Part 12.1, its two zero-failure sentences (DL-012): "The suite and the self-test must both
+report zero failures." becomes "The suite must report zero failures, and the self-test does once Part 12.2's block is
+pasted."; "Zero failures across every module AND the self-test is the acceptance criterion for this Part" becomes
+"Zero failures across every module, and across the self-test once Part 12.2's block is pasted, is the acceptance
+criterion for this Part".
 
 ### Error handling
 
@@ -325,7 +332,12 @@ tests enumerate.
   keeps today's marks. In the committed case of `test_the_selftest_lines_follow_the_file_that_registers`, both lines
   are decided as `registration_check` and `per_host_check` decide them. With `.claude/settings.json` of `{not json`
   and of `[]`, `_registration_line` WARNs naming `settings.json`, `_hooks_start_line` reports as today (PASS for
-  `python`), and `_main(CHECK_ARGV)` exits 2 with a report naming `settings.json` and not `--no-commit`.
+  `python`), and `_main(CHECK_ARGV)` exits 2 with a report naming `settings.json` and not `--no-commit`. With
+  `.claude/settings.json` holding only an older dispatcher-path PreToolUse entry, once as `command`
+  `python .claude/hooks/hooks.py pre-tool-use` and once as `command` `python` with `args`
+  `[".claude\\hooks\\hooks.py", "pre-tool-use"]`, `_registration_line` WARNs and `_main(CHECK_ARGV)` exits 1, each
+  report holding `an older command form` and not `--no-commit`; both spellings are cases of
+  `test_the_check_judges_the_full_local_registration` and `test_the_selftest_lines_follow_the_file_that_registers`.
 - **UB-2** — `test_local_registration_writes_removes_and_preserves`, unchanged, and the preserving half of
   `test_the_no_commit_registration_records_the_full_form`, which asserts:
   - every item of `_local_settings_before` survives both forms. This includes the pasted copy of the shared entry, the
@@ -354,9 +366,10 @@ to stdout/stderr as today.
 - Verdicts that change for a checkout whose `.claude/settings.json` holds no framework entry, until
   `registration --local --no-commit` runs: `selftest` FAILs `LABEL_HOOKS_START` where nothing registers on a `python`
   host and where the local file holds only the per-host record on a `python3` host (today both PASS with one WARN).
-  `--check` exits as the Local rows of the D3 table: 2 where `.claude/settings.json` holds only project hooks and
+  `--check` exits as the Local rows of the D3 table: 2 where `.claude/settings.json` holds no framework entry and
   nothing registers (today 1), and 1 where it is absent and the local file holds only the per-host record (today 2).
-  `prompts/setup-claude.txt` Part 12.1 runs the self-test before Part 12.2's paste, so § D5 restates its sentence.
+  `prompts/setup-claude.txt` Part 12.1 runs the self-test before Part 12.2's paste, so § D5 restates its two
+  zero-failure sentences.
 - Rollback: run plain `registration --local` with this release before an older one is installed; it removes the
   no-commit form. An older release's `registration --local` keeps no-commit hooks, its checks do not read them and its
   dispatcher still runs them, so after a downgrade they are removed from the local settings file by hand.
@@ -381,7 +394,8 @@ to stdout/stderr as today.
 - Findings-ledger rows: `gate_scoped_temp.run` writes `<project>/.claude/settings.local.json`, not the file
   `local_settings_file` names; `local_settings_file` misses the home-directory and ownership exceptions (§ Overview).
 - #177 (N1): the prompts name no `--no-commit`; update step 9's plain `registration --local` becomes `--no-commit`,
-  then `--check`, which exits 2 where an older release ignored `--no-commit`; and excluding the local file from git.
+  then `--check`, which exits 2 where an older release ignored `--no-commit`; update.txt § The memory compile item 6's
+  `--check` exit-code sentence (a missing `.claude/settings.json` now takes the Local rows); excluding the local file.
 - CI changes only by promotion: `verify (tests)` is Ubuntu-only and `installer-e2e` runs only `test/e2e_installer`, so
   a Windows `python.exe` launch and E2E step 4's Windows branch run only on Windows hook-suite hosts; in CI, AC-4.1's
   Windows clause rests on the patched `local_settings_file` row.
@@ -391,4 +405,4 @@ to stdout/stderr as today.
 
 ## Decisions needed
 
-None open: DL-004 to DL-009 settle every choice this design makes.
+None open: DL-004 to DL-012 settle every choice this design makes.

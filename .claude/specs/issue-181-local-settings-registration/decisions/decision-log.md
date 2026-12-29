@@ -88,3 +88,19 @@
 **Evidence:** design.md § D3 table rows "Local, no interpreter" and "Local, no library"; `src/hooks/hooklib.py` `local_settings_file`
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-011 — 2026-12-29T02:30:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** DL-005's item 3 (a committed install is a `settings.json` holding a framework entry or failing to parse) stands; its Evidence is added.
+**Driver:** review/standards/iteration-02.md#S6
+**Evidence:** design.md § D3 `_shared_file_registers`; requirements.md UB-1
+**Supersedes:** DL-007's Evidence for DL-005
+**Artifacts touched:** decisions/decision-log.md
+
+## DL-012 — 2026-12-29T02:30:00Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** § D5 restates both zero-failure sentences of `prompts/setup-claude.txt` Part 12.1, not one.
+**Driver:** review/devops/iteration-02.md#O5 — the Part's acceptance-criterion sentence still demands a passing self-test before Part 12.2's paste.
+**Evidence:** `prompts/setup-claude.txt` Part 12.1 ("Zero failures across every module AND the self-test is the acceptance criterion for this Part"); design.md § D5
+**Supersedes:** DL-008 ("the one sentence")
+**Artifacts touched:** design.md
