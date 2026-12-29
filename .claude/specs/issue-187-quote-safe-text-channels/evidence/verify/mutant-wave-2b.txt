@@ -1,0 +1,62 @@
+# mutant W2-b: github call.py --field-file registered with type=raw_file_member (its text not parsed as JSON)
+ src/payload/scripts/github_api/commands/call.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_call.py src/payload/test/test_github_api_call_destructive.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [137 items]
+
+.................................................F....F.....F.......F.F. [ 52%]
+.................................................................        [100%]
+================================== FAILURES ===================================
+____ test_a_file_member_is_sent_as_its_inline_twin[field-file-json-array] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_call.py:1604: in test_a_file_member_is_sent_as_its_inline_twin
+    requests = fx.run_product_case(case=given, root=tmp_path / FILE_PROJECT, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue-187/AC-2.3/exit-0/field-file-json-array: the requests other than GET differ from the golden
+_ test_a_file_member_is_sent_as_its_inline_twin[field-file-json-string-holding-quotes] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_call.py:1604: in test_a_file_member_is_sent_as_its_inline_twin
+    requests = fx.run_product_case(case=given, root=tmp_path / FILE_PROJECT, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue-187/AC-2.3/exit-0/field-file-json-string-holding-quotes: the requests other than GET differ from the golden
+_ test_a_file_member_is_sent_as_its_inline_twin[file-members-among-inline-members-in-command-line-order] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_github_api_call.py:1604: in test_a_file_member_is_sent_as_its_inline_twin
+    requests = fx.run_product_case(case=given, root=tmp_path / FILE_PROJECT, monkeypatch=monkeypatch, capsys=capsys)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\github_wrapper_fixtures.py:4311: in run_product_case
+    assert_outcome(case=case, outcome=Outcome(stdout=stdout, exit_code=exit_code, requests=tuple(host.requests)))
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\github_wrapper_fixtures.py:4219: in assert_outcome
+    assert writes == list(case.writes), f"{case.name}: the requests other than GET differ from the golden"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: issue-187/AC-2.3/exit-0/file-members-among-inline-members-in-command-line-order: the requests other than GET differ from the golden
+_ test_a_field_file_that_is_not_json_is_refused_without_its_content[text-that-is-not-json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+_ test_a_field_file_that_is_not_json_is_refused_without_its_content[a-json-constant] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for PATCH https://api.github.com/repos/o/r/issues/5
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_call.py::test_a_file_member_is_sent_as_its_inline_twin[field-file-json-array]
+FAILED src/payload/test/test_github_api_call.py::test_a_file_member_is_sent_as_its_inline_twin[field-file-json-string-holding-quotes]
+FAILED src/payload/test/test_github_api_call.py::test_a_file_member_is_sent_as_its_inline_twin[file-members-among-inline-members-in-command-line-order]
+FAILED src/payload/test/test_github_api_call.py::test_a_field_file_that_is_not_json_is_refused_without_its_content[text-that-is-not-json]
+FAILED src/payload/test/test_github_api_call.py::test_a_field_file_that_is_not_json_is_refused_without_its_content[a-json-constant]
+======================= 5 failed, 132 passed in 12.34s ========================
+exit=1

@@ -109,8 +109,11 @@ the deciding number).
      on the issue it was a DONE close and the gate applies.
    - **Issue still OPEN with unfinished items → exactly Step 1's remedy: FINISH IT NOW**,
      ticking each item as it genuinely completes (GitHub `checklist <N> --tick <text>`; GitLab
-     has no checklist verb: write the edited description with `call plan#update-an-issue`), then
-     re-enter Step 1. Do not ask; do not report the gap and stop.
+     has no checklist verb: write the edited description with your `write` tool to a file under
+     `tmp/` and pass it with
+     `call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>`, never
+     inline, as `.kiro/docs/wrapper-text.md` says), then re-enter Step 1. Do not ask; do not
+     report the gap and stop.
    - **Issue already CLOSED with unfinished items → REOPEN it, before anything else in this
      close-out.** It is stated, not glossed: the issue was closed while `<n>` task item(s)
      were unfinished, and that closure was WRONG. That sentence goes on the ISSUE (sub-step 3)

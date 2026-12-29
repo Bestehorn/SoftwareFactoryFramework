@@ -84,11 +84,12 @@ decision rather than assuming the build.
 **Check for an existing issue FIRST — this filing happens at most once per project.** Search open
 AND closed issues through the wrapper (`issue search "<the mechanism's terms>" --kind issue`, the
 same spelling on both wrappers, which matches titles, bodies and comments of open and closed
-issues; exit 10 is no match). A closed one is decisive too: closed-as-done means Rung
-1's checks were wrong — re-run them; closed-as-rejected means the project has DECIDED against it, so
-go to Rung 3 and do not re-file. If an open issue exists, do NOT file a second one — add a comment
-noting this new occurrence (the run id, the head SHA, the date) so the issue carries how often the
-outage bites, then go to Rung 3.
+issues; a phrase among the terms goes in `--phrase '<words>'`, never in a `"` of the argument, as
+`.claude/docs/wrapper-text.md` states; exit 10 is no match). A closed one is decisive too:
+closed-as-done means Rung 1's checks were wrong — re-run them; closed-as-rejected means the project
+has DECIDED against it, so go to Rung 3 and do not re-file. If an open issue exists, do NOT file a
+second one — add a comment noting this new occurrence (the run id, the head SHA, the date) so the
+issue carries how often the outage bites, then go to Rung 3.
 
 Only if no such issue exists, file ONE through the **issue-intake** agent — never by hand, so the
 intake template, the labels and the provenance are applied consistently. This filing is

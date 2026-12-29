@@ -1,0 +1,505 @@
+# mutant W2-a: _search_contract.search_text sends each phrase without its enclosing " (both copies, one text kept)
+ src/payload/scripts/github_api/commands/_search_contract.py | 2 +-
+ src/payload/scripts/gitlab_api/commands/_search_contract.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_api_issue_search.py test/test_github_api_issue_search_properties.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [410 items]
+
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+.............FFFFFF...FF.FF.FF.......................................... [ 52%]
+........................................................................ [ 70%]
+............F.F.F.FF.FFF................................................ [ 87%]
+...................F....F.F.F...F...............FF                       [100%]
+================================== FAILURES ===================================
+_ test_search_text_is_the_free_query_then_each_phrase_in_quotes[one-phrase-only-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:710: in test_search_text_is_the_free_query_then_each_phrase_in_quotes
+    assert text == composed.expected, (
+E   AssertionError: search_text(free=None, phrases=('forge intact',)) is 'forge intact', not '"forge intact"'
+E   assert 'forge intact' == '"forge intact"'
+E     
+E     [0m[91m- "forge intact"[39;49;00m[90m[39;49;00m
+E     ? -            -[90m[39;49;00m
+E     [92m+ forge intact[39;49;00m[90m[39;49;00m
+_ test_search_text_is_the_free_query_then_each_phrase_in_quotes[one-phrase-only-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:710: in test_search_text_is_the_free_query_then_each_phrase_in_quotes
+    assert text == composed.expected, (
+E   AssertionError: search_text(free=None, phrases=('forge intact',)) is 'forge intact', not '"forge intact"'
+E   assert 'forge intact' == '"forge intact"'
+E     
+E     [0m[91m- "forge intact"[39;49;00m[90m[39;49;00m
+E     ? -            -[90m[39;49;00m
+E     [92m+ forge intact[39;49;00m[90m[39;49;00m
+_ test_search_text_is_the_free_query_then_each_phrase_in_quotes[phrases-only-in-the-order-given-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:710: in test_search_text_is_the_free_query_then_each_phrase_in_quotes
+    assert text == composed.expected, (
+E   AssertionError: search_text(free=None, phrases=('quote safe', 'forge intact')) is 'quote safe forge intact', not '"quote safe" "forge intact"'
+E   assert 'quote safe forge intact' == '"quote safe" "forge intact"'
+E     
+E     [0m[91m- "quote safe" "forge intact"[39;49;00m[90m[39;49;00m
+E     ? -          ^^^            -[90m[39;49;00m
+E     [92m+ quote safe forge intact[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+_ test_search_text_is_the_free_query_then_each_phrase_in_quotes[phrases-only-in-the-order-given-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:710: in test_search_text_is_the_free_query_then_each_phrase_in_quotes
+    assert text == composed.expected, (
+E   AssertionError: search_text(free=None, phrases=('quote safe', 'forge intact')) is 'quote safe forge intact', not '"quote safe" "forge intact"'
+E   assert 'quote safe forge intact' == '"quote safe" "forge intact"'
+E     
+E     [0m[91m- "quote safe" "forge intact"[39;49;00m[90m[39;49;00m
+E     ? -          ^^^            -[90m[39;49;00m
+E     [92m+ quote safe forge intact[39;49;00m[90m[39;49;00m
+E     ?           ^[90m[39;49;00m
+_ test_search_text_is_the_free_query_then_each_phrase_in_quotes[free-query-then-phrases-in-the-order-given-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:710: in test_search_text_is_the_free_query_then_each_phrase_in_quotes
+    assert text == composed.expected, (
+E   AssertionError: search_text(free='needle', phrases=('forge intact', 'quote safe')) is 'needle forge intact quote safe', not 'needle "forge intact" "quote safe"'
+E   assert 'needle forge...ct quote safe' == 'needle "forg... "quote safe"'
+E     
+E     [0m[91m- needle "forge intact" "quote safe"[39;49;00m[90m[39;49;00m
+E     ?        -            ^^^          -[90m[39;49;00m
+E     [92m+ needle forge intact quote safe[39;49;00m[90m[39;49;00m
+E     ?                    ^[90m[39;49;00m
+_ test_search_text_is_the_free_query_then_each_phrase_in_quotes[free-query-then-phrases-in-the-order-given-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:710: in test_search_text_is_the_free_query_then_each_phrase_in_quotes
+    assert text == composed.expected, (
+E   AssertionError: search_text(free='needle', phrases=('forge intact', 'quote safe')) is 'needle forge intact quote safe', not 'needle "forge intact" "quote safe"'
+E   assert 'needle forge...ct quote safe' == 'needle "forg... "quote safe"'
+E     
+E     [0m[91m- needle "forge intact" "quote safe"[39;49;00m[90m[39;49;00m
+E     ?        -            ^^^          -[90m[39;49;00m
+E     [92m+ needle forge intact quote safe[39;49;00m[90m[39;49;00m
+E     ?                    ^[90m[39;49;00m
+_ test_the_request_holds_the_search_text_as_its_query[a-phrase-alone-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:761: in test_the_request_holds_the_search_text_as_its_query
+    assert request.query == reading.query, (
+E   AssertionError: `issue search --phrase   forge intact  ` requests the query 'forge intact', not '"forge intact"'
+E   assert 'forge intact' == '"forge intact"'
+E     
+E     [0m[91m- "forge intact"[39;49;00m[90m[39;49;00m
+E     ? -            -[90m[39;49;00m
+E     [92m+ forge intact[39;49;00m[90m[39;49;00m
+_ test_the_request_holds_the_search_text_as_its_query[a-phrase-alone-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:761: in test_the_request_holds_the_search_text_as_its_query
+    assert request.query == reading.query, (
+E   AssertionError: `issue search --phrase   forge intact  ` requests the query 'forge intact', not '"forge intact"'
+E   assert 'forge intact' == '"forge intact"'
+E     
+E     [0m[91m- "forge intact"[39;49;00m[90m[39;49;00m
+E     ? -            -[90m[39;49;00m
+E     [92m+ forge intact[39;49;00m[90m[39;49;00m
+_ test_the_request_holds_the_search_text_as_its_query[a-query-then-phrases-in-the-order-given-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:761: in test_the_request_holds_the_search_text_as_its_query
+    assert request.query == reading.query, (
+E   AssertionError: `issue search needle --phrase forge intact --phrase quote safe` requests the query 'needle forge intact quote safe', not 'needle "forge intact" "quote safe"'
+E   assert 'needle forge...ct quote safe' == 'needle "forg... "quote safe"'
+E     
+E     [0m[91m- needle "forge intact" "quote safe"[39;49;00m[90m[39;49;00m
+E     ?        -            ^^^          -[90m[39;49;00m
+E     [92m+ needle forge intact quote safe[39;49;00m[90m[39;49;00m
+E     ?                    ^[90m[39;49;00m
+_ test_the_request_holds_the_search_text_as_its_query[a-query-then-phrases-in-the-order-given-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:761: in test_the_request_holds_the_search_text_as_its_query
+    assert request.query == reading.query, (
+E   AssertionError: `issue search needle --phrase forge intact --phrase quote safe` requests the query 'needle forge intact quote safe', not 'needle "forge intact" "quote safe"'
+E   assert 'needle forge...ct quote safe' == 'needle "forg... "quote safe"'
+E     
+E     [0m[91m- needle "forge intact" "quote safe"[39;49;00m[90m[39;49;00m
+E     ?        -            ^^^          -[90m[39;49;00m
+E     [92m+ needle forge intact quote safe[39;49;00m[90m[39;49;00m
+E     ?                    ^[90m[39;49;00m
+_ test_the_request_holds_the_search_text_as_its_query[a-query-file-then-a-phrase-github_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:761: in test_the_request_holds_the_search_text_as_its_query
+    assert request.query == reading.query, (
+E   AssertionError: `issue search --query-file query.txt --phrase forge intact` requests the query 'duplicate defect forge intact', not 'duplicate defect "forge intact"'
+E   assert 'duplicate de... forge intact' == 'duplicate de...forge intact"'
+E     
+E     [0m[91m- duplicate defect "forge intact"[39;49;00m[90m[39;49;00m
+E     ?                  -            -[90m[39;49;00m
+E     [92m+ duplicate defect forge intact[39;49;00m[90m[39;49;00m
+_ test_the_request_holds_the_search_text_as_its_query[a-query-file-then-a-phrase-gitlab_api] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_github_api_search_contract.py:761: in test_the_request_holds_the_search_text_as_its_query
+    assert request.query == reading.query, (
+E   AssertionError: `issue search --query-file query.txt --phrase forge intact` requests the query 'duplicate defect forge intact', not 'duplicate defect "forge intact"'
+E   assert 'duplicate de... forge intact' == 'duplicate de...forge intact"'
+E     
+E     [0m[91m- duplicate defect "forge intact"[39;49;00m[90m[39;49;00m
+E     ?                  -            -[90m[39;49;00m
+E     [92m+ duplicate defect forge intact[39;49;00m[90m[39;49;00m
+_ test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-1.1/exit-0/a-phrase-is-sent-as-one-quoted-term] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=forge+intact+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-1.3/exit-0/a-phrase-alone-searches-issues-and-pull-requests] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=forge+intact+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-1.2/exit-0/a-query-then-each-phrase-in-the-order-given] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=needle+forge+intact+quote+safe+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-4.3/exit-10/a-phrase-with-no-hit-prints-its-query] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=forge+intact+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_the_document_shows_the_query_searched[#187 AC-1.1/exit-0/a-phrase-is-sent-as-one-quoted-term] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=forge+intact+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_the_document_shows_the_query_searched[#187 AC-1.3/exit-0/a-phrase-alone-searches-issues-and-pull-requests] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=forge+intact+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_the_document_shows_the_query_searched[#187 AC-1.2/exit-0/a-query-then-each-phrase-in-the-order-given] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=needle+forge+intact+quote+safe+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_the_document_shows_the_query_searched[#187 AC-4.3/exit-10/a-phrase-with-no-hit-prints-its-query] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+the fake GitHub host has no route for GET https://api.github.com/search/issues?q=forge+intact+repo%3Ao%2Fr+is%3Aissue&per_page=100
+_ test_a_phrase_is_sent_as_one_quoted_term_of_search[a-phrase-alone-one-kind] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:1574: in test_a_phrase_is_sent_as_one_quoted_term_of_search
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:494: in run_search
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[*VERB, *argv])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:385: in search_issues
+    document, exit_code = search_document(forge=forge, request=request)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:688: in search_document
+    held = _RoundMerge(searches=searches, wanted=request.limit + 1).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:671: in run
+    search.read_page()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:643: in read_page
+    page = next(self.pages, None)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:315: in _item_hits
+    for answered in self._search(scope=ITEM_SCOPES[kind], query=request.query):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:776: in pages
+    response = self._send(method=METHOD_GET, url=url, credential=self._credential)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=forge%20intact&search_type=basic&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=%22forge%20intact%22&search_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=%22forge%20intact%22&search_type=basic&per_page=100')])
+_ test_a_phrase_is_sent_as_one_quoted_term_of_search[a-phrase-alone-every-scope] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:1574: in test_a_phrase_is_sent_as_one_quoted_term_of_search
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:494: in run_search
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[*VERB, *argv])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:385: in search_issues
+    document, exit_code = search_document(forge=forge, request=request)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:688: in search_document
+    held = _RoundMerge(searches=searches, wanted=request.limit + 1).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:671: in run
+    search.read_page()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:643: in read_page
+    page = next(self.pages, None)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:315: in _item_hits
+    for answered in self._search(scope=ITEM_SCOPES[kind], query=request.query):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:776: in pages
+    response = self._send(method=METHOD_GET, url=url, credential=self._credential)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=forge%20intact&search_type=basic&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=%22forge%20intact%22&search_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=%22forge%20intact%22&search_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=%22forge%20intact%22&search_type=basic&per_page=100')])
+_ test_a_phrase_is_sent_as_one_quoted_term_of_search[the-query-then-the-phrases-in-the-order-given] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:1574: in test_a_phrase_is_sent_as_one_quoted_term_of_search
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:494: in run_search
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[*VERB, *argv])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:385: in search_issues
+    document, exit_code = search_document(forge=forge, request=request)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:688: in search_document
+    held = _RoundMerge(searches=searches, wanted=request.limit + 1).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:671: in run
+    search.read_page()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:643: in read_page
+    page = next(self.pages, None)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:315: in _item_hits
+    for answered in self._search(scope=ITEM_SCOPES[kind], query=request.query):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:776: in pages
+    response = self._send(method=METHOD_GET, url=url, credential=self._credential)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle%20forge%20intact%20quote%20safe&search_type=basic&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=merge_requests&search=needle%20%22forge%20intact%22%20%22quote%20safe%22&search_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=needle%20%22forge%20intact%22%20%22quote%20safe%22&search_type=basic&per_page=100')])
+_ test_a_phrase_is_sent_as_one_quoted_term_of_search[a-phrase-with-no-hit-exits-10] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:1574: in test_a_phrase_is_sent_as_one_quoted_term_of_search
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:494: in run_search
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[*VERB, *argv])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:385: in search_issues
+    document, exit_code = search_document(forge=forge, request=request)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:688: in search_document
+    held = _RoundMerge(searches=searches, wanted=request.limit + 1).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:671: in run
+    search.read_page()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:643: in read_page
+    page = next(self.pages, None)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:315: in _item_hits
+    for answered in self._search(scope=ITEM_SCOPES[kind], query=request.query):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:776: in pages
+    response = self._send(method=METHOD_GET, url=url, credential=self._credential)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=quote%20safe&search_type=basic&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=%22quote%20safe%22&search_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=%22quote%20safe%22&search_type=basic&per_page=100')])
+_______ test_a_query_file_sends_its_text[the-query-file-then-a-phrase] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:1626: in test_a_query_file_sends_its_text
+    run = run_search(fake=fake_gitlab, capsys=capsys, argv=case.argv)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\test_gitlab_api_issue_search.py:494: in run_search
+    code = fixtures.run_main(wrapper=fixtures.load_wrapper(module_name=WRAPPER_MODULE), argv=[*VERB, *argv])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:303: in run_main
+    return wrapper.main(argv=list(argv))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:535: in main
+    return _run(argv=arguments)
+           ^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_wrapper.py:519: in _run
+    result = handler(
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:385: in search_issues
+    document, exit_code = search_document(forge=forge, request=request)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:688: in search_document
+    held = _RoundMerge(searches=searches, wanted=request.limit + 1).run()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:671: in run
+    search.read_page()
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_search_contract.py:643: in read_page
+    page = next(self.pages, None)
+           ^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\commands\_issue_search.py:315: in _item_hits
+    for answered in self._search(scope=ITEM_SCOPES[kind], query=request.query):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:776: in pages
+    response = self._send(method=METHOD_GET, url=url, credential=self._credential)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:923: in _send
+    response = self._attempt(request=request, method=method, url=url)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\scripts\gitlab_api\transport.py:939: in _attempt
+    with self._opener.open(fullurl=request, timeout=REQUEST_TIMEOUT_SECONDS) as opened:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:487: in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python314\Lib\urllib\request.py:504: in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+C:\Program Files\Python314\Lib\urllib\request.py:464: in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:185: in serve
+    return fake.serve(request=req)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187\src\payload\test\gitlab_wrapper_fixtures.py:228: in serve
+    raise AssertionError(
+E   AssertionError: unscripted request: GET https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=%22forge%20intact%22%20needle%20quote%20safe&search_type=basic&per_page=100 (still scripted: [('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=issues&search=%22forge%20intact%22%20needle%20%22quote%20safe%22&search_type=basic&per_page=100'), ('GET', 'https://gitlab.example.com/api/v4/projects/4242/search?scope=notes&search=%22forge%20intact%22%20needle%20%22quote%20safe%22&search_type=basic&per_page=100')])
+_ test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given[github_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:1324: in test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given
+    @ON_EACH_PACKAGE
+                   ^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:1364: in test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given
+    assert terms == expected, f"{package} is sent {sent!r}, whose quoted terms are {terms!r}, not {expected!r}"
+E   AssertionError: github_api is sent 'forge intact repo:o/r is:issue', whose quoted terms are [], not ['"forge intact"']
+E   assert [] == ['"forge intact"']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m"[39;49;00m[33mforge intact[39;49;00m[33m"[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given(
+E       package='github_api',
+E       free=None,
+E       phrases=['forge intact'],
+E   )
+_ test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given[gitlab_api] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_github_api_issue_search_properties.py:1324: in test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given
+    @ON_EACH_PACKAGE
+                   ^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+test\test_github_api_issue_search_properties.py:1364: in test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given
+    assert terms == expected, f"{package} is sent {sent!r}, whose quoted terms are {terms!r}, not {expected!r}"
+E   AssertionError: gitlab_api is sent 'forge intact', whose quoted terms are [], not ['"forge intact"']
+E   assert [] == ['"forge intact"']
+E     
+E     Right contains one more item: [0m[33m'[39;49;00m[33m"[39;49;00m[33mforge intact[39;49;00m[33m"[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+E   (note: 3 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given(
+E       package='gitlab_api',
+E       free=None,
+E       phrases=['forge intact'],
+E   )
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_github_api_search_contract.py::test_search_text_is_the_free_query_then_each_phrase_in_quotes[one-phrase-only-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_search_text_is_the_free_query_then_each_phrase_in_quotes[one-phrase-only-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_search_text_is_the_free_query_then_each_phrase_in_quotes[phrases-only-in-the-order-given-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_search_text_is_the_free_query_then_each_phrase_in_quotes[phrases-only-in-the-order-given-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_search_text_is_the_free_query_then_each_phrase_in_quotes[free-query-then-phrases-in-the-order-given-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_search_text_is_the_free_query_then_each_phrase_in_quotes[free-query-then-phrases-in-the-order-given-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_holds_the_search_text_as_its_query[a-phrase-alone-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_holds_the_search_text_as_its_query[a-phrase-alone-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_holds_the_search_text_as_its_query[a-query-then-phrases-in-the-order-given-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_holds_the_search_text_as_its_query[a-query-then-phrases-in-the-order-given-gitlab_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_holds_the_search_text_as_its_query[a-query-file-then-a-phrase-github_api]
+FAILED src/payload/test/test_github_api_search_contract.py::test_the_request_holds_the_search_text_as_its_query[a-query-file-then-a-phrase-gitlab_api]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-1.1/exit-0/a-phrase-is-sent-as-one-quoted-term]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-1.3/exit-0/a-phrase-alone-searches-issues-and-pull-requests]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-1.2/exit-0/a-query-then-each-phrase-in-the-order-given]
+FAILED src/payload/test/test_github_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_q[#187 AC-4.3/exit-10/a-phrase-with-no-hit-prints-its-query]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_document_shows_the_query_searched[#187 AC-1.1/exit-0/a-phrase-is-sent-as-one-quoted-term]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_document_shows_the_query_searched[#187 AC-1.3/exit-0/a-phrase-alone-searches-issues-and-pull-requests]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_document_shows_the_query_searched[#187 AC-1.2/exit-0/a-query-then-each-phrase-in-the-order-given]
+FAILED src/payload/test/test_github_api_issue_search.py::test_the_document_shows_the_query_searched[#187 AC-4.3/exit-10/a-phrase-with-no-hit-prints-its-query]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_search[a-phrase-alone-one-kind]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_search[a-phrase-alone-every-scope]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_search[the-query-then-the-phrases-in-the-order-given]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_phrase_is_sent_as_one_quoted_term_of_search[a-phrase-with-no-hit-exits-10]
+FAILED src/payload/test/test_gitlab_api_issue_search.py::test_a_query_file_sends_its_text[the-query-file-then-a-phrase]
+FAILED test/test_github_api_issue_search_properties.py::test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given[github_api]
+FAILED test/test_github_api_issue_search_properties.py::test_each_phrase_is_one_quoted_term_of_what_each_forge_is_sent_in_the_order_given[gitlab_api]
+======================= 27 failed, 383 passed in 20.19s =======================
+exit=1

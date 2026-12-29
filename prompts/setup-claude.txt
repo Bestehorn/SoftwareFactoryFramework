@@ -882,9 +882,25 @@ defining `register(subparsers)`. The minimum set:
   description and write it back with `call plan#update-an-issue`. (See
   `src/payload/scripts/github_api/` for GitHub and the wrapper docstrings for
   GitLab.)
+- Free text through a file (REQUIRED; the quoting rule every agent follows is
+  `.claude/docs/wrapper-text.md`, installed in Part 12.1): beside each inline free-text
+  option a file option reads the text from a UTF-8 file, its byte-order mark and one final
+  line end dropped, so quotes, backticks, `$` and line ends reach the forge whatever the
+  shell does to an argument. GitHub — `--title-file` (`create-issue`, `update-issue`,
+  `create-pr`), `--body-file` (`approve-pr`, beside the `--body-file` of `create-issue`,
+  `update-issue`, `comment-issue` and `create-pr`), `--commit-message-file` (`merge-pr`),
+  `--tick-file` and `--untick-file` (`checklist`). GitLab — `--title-file` and
+  `--description-file` (`issue create`), `--body-file` (`issue comment`), `--title-file`
+  (`mr create`). Both — `--name-file` and `--description-file` (`label create`),
+  `dequeue-pr <n> --reason-file <path>`, `call`'s `--raw-field-file NAME=PATH` (a string
+  member) and `--field-file NAME=PATH` (a JSON member) in command-line order among `-f` and
+  `-F`, and `issue search`'s `--query-file` beside `QUERY` and its repeatable `--phrase`,
+  which the wrapper encloses in `"` so no argument holds one; the search document's `query`
+  is the text searched. A file that cannot be read or is not UTF-8, or an inline option
+  given with its file option, is refused before anything is sent.
 - Delivery (REQUIRED where `delivery.merge` is `steward`, Part 7.1):
-  `enqueue-pr <n>`, `dequeue-pr <n> --reason "..."`, `queue-status [--json]`, `wait-landed <n>
-  --timeout-seconds 540` (the session's bounded wait for its PR to LAND: 0 landed, 10 returned with the
+  `enqueue-pr <n>`, `dequeue-pr <n> --reason-file <path>` (or `--reason TEXT`),
+  `queue-status [--json]`, `wait-landed <n> --timeout-seconds 540` (the session's bounded wait for its PR to LAND: 0 landed, 10 returned with the
   reason, 11 still queued — re-issue), `check-handoff <issue>` (0 when every PR the issue queued has
   landed and every open item is `(post-deploy)`, 4 with the reasons) and `check-landed <n> [<n> ...]` (0 when
   all have landed, 4 with one line per PR that has not — the brake runs it on a loop's `QUEUED_PRS` before
@@ -2626,6 +2642,10 @@ From this repo's `clients/claude/` (agents, commands, rules, docs), `clients/com
   PR carries before its push, the queue, the bounded wait for the landing and the hand-off with its
   machine-read lines, the events after it, the red-streak rule, how returned work is picked up, the
   labels, and the SESSION verdict that ends every work run); read at the PR phase, never auto-loaded.
+  And `wrapper-text.md` — how free text reaches a wrapper intact: text holding a quote goes in a
+  file passed with the file option, a search phrase in `--phrase`, a `ci grep` pattern in single
+  quotes, and which shell runs a command in Claude Code and in Kiro; cited by every agent and
+  command text that passes a title, body, description, note, reason or phrase to a wrapper.
 - **Hooks** → `.claude/hooks/` (Python, standard library only, Python 3.9+; no shell, no
   `jq`, no Git Bash dependency — see Part 6 for why):
   - `hooks.py` — the ONE dispatcher, and the only thing registered in `settings.json`:
@@ -2815,6 +2835,8 @@ cp clients/claude/docs/run-identity.md       .claude/docs/   # ON-DEMAND, delibe
                                                               # a rules/ file with no paths: would
                                                               # load into EVERY session
 cp clients/common/docs/delivery.md           .claude/docs/   # ON-DEMAND: read at the PR phase
+cp clients/common/docs/wrapper-text.md       .claude/docs/   # ON-DEMAND: read before a wrapper
+                                                              # call that carries free text
 cp clients/claude/docs/session-title.md      .claude/docs/   # ON-DEMAND: what a main session's
                                                               # desktop title says (Part 13.1d)
 cp src/hooks/hook*.py src/hooks/gate_*.py src/hooks/red_for_right_reason.py \
@@ -3906,7 +3928,8 @@ expected outcome, not a sign that something was missed.
   shell call per step; no foreground sleep; suites through the runner's host-wide slot).
   On-demand docs in .claude/docs/: review-contract.md (the finding shape every reviewer
   uses), run-identity.md and delivery.md (how a green PR lands, deploys and is verified),
-  session-title.md (what a main session's desktop title says).
+  session-title.md (what a main session's desktop title says), wrapper-text.md (how free
+  text holding quotes reaches a wrapper: a file option, `--phrase`, single-quoted patterns).
 
 ### Autonomous issue resolution (Part 13; see docs/design/agents/issue-work-orchestrator.md)
 - Orchestrator: `issue-work-orchestrator` (`claude --agent issue-work-orchestrator`).

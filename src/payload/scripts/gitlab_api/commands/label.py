@@ -1,7 +1,7 @@
 """The ``label`` subcommands of the GitLab wrapper (issue #13, design.md D6; UB-1)::
 
     label list                                                        every page
-    label create --name N --color C [--description D]
+    label create (--name N | --name-file PATH) --color C [--description D | --description-file PATH]
 
 Each handler composes the ``plan`` family's project label records by id through ``gitlab_api.registry``
 (``rest/plan.md`` "Project labels API"): ``name`` and ``color`` are required by "Create a project label", and
@@ -16,6 +16,12 @@ label") answers a group label of that name as well. A read answering the label p
 ``404`` raises the create's error, exit 1; any other read error propagates. An absent label is created as before: one
 create, no read.
 
+The file options (issue #187, design.md D3): ``--name-file`` and ``--description-file`` are registered beside ``--name``
+and ``--description`` by ``text_file.add_text_pair``, each pair one mutually exclusive group stored under the inline
+option's destination, so ``create_label`` reads ``args.name`` and ``args.description`` as before. The ``--name`` group
+is required, as ``--name`` was; the ``--description`` group is not. Both of a pair given, or neither of the ``--name``
+pair, is argparse's usage error, exit 2, before any request.
+
 Standard library only; Python 3.9.
 """
 
@@ -28,6 +34,7 @@ from typing import TYPE_CHECKING, Any, Optional
 from gitlab_api import registry
 from gitlab_api.commands._common import FIELD_DESCRIPTION, PATH_PROJECT, add_command, add_group, print_json
 from gitlab_api.errors import GitLabAPIError
+from gitlab_api.text_file import add_text_pair
 
 if TYPE_CHECKING:
     from gitlab_api.commands._common import SubParsers
@@ -46,6 +53,12 @@ PATH_LABEL_ID = "label_id"
 # Body keys only this module sends (rest/plan.md "Project labels API: Create a project label").
 FIELD_NAME = "name"
 FIELD_COLOR = "color"
+
+# `label create`'s text options, each sharing its argparse destination with its file option (issue #187, design.md D3).
+OPTION_NAME = "--name"
+OPTION_DESCRIPTION = "--description"
+DEST_NAME = "name"
+DEST_DESCRIPTION = "description"
 
 
 def _read_label(*, transport: Transport, project: str, name: str) -> Optional[Any]:
@@ -103,6 +116,10 @@ def register(subparsers: SubParsers) -> None:
         handler=create_label,
         help_text="create a project label; one of that name that exists already is printed instead",
     )
-    create.add_argument("--name", required=True, help="the label's name")
+    name = create.add_mutually_exclusive_group(required=True)
+    add_text_pair(group=name, option=OPTION_NAME, dest=DEST_NAME, help_text="the label's name")
     create.add_argument("--color", required=True, help="the label's color, such as #d9534f")
-    create.add_argument("--description", help="the label's description")
+    description = create.add_mutually_exclusive_group()
+    add_text_pair(
+        group=description, option=OPTION_DESCRIPTION, dest=DEST_DESCRIPTION, help_text="the label's description"
+    )

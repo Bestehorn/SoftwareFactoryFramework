@@ -1,0 +1,42 @@
+# restored tree, HEAD d4df2b6a0d0ffd1d4f75c772324fc1383899e3b3, tracked diff empty: yes  # pragma: allowlist secret
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_github_api_text_file.py test/test_github_api_text_file_properties.py src/payload/test/test_merge_steward.py::test_dequeue_posts_the_text_of_a_reason_file_as_the_reason src/payload/test/test_merge_steward.py::test_dequeue_given_both_reason_options_exits_2_and_sends_nothing src/payload/test/test_merge_steward.py::test_dequeue_given_a_missing_reason_file_exits_2_naming_the_option_and_the_path src/payload/test/test_merge_steward.py::test_dequeue_given_neither_reason_option_keeps_todays_default_reason src/payload/test/test_github_api_search_contract.py src/payload/test/test_github_api_issue_search.py src/payload/test/test_gitlab_api_issue_search.py test/test_github_api_issue_search_properties.py src/payload/test/test_github_api_call.py src/payload/test/test_github_api_call_destructive.py src/payload/test/test_gitlab_api_call.py src/payload/test/test_gitlab_api_call_destructive.py src/payload/test/test_wrapper_delivery.py src/payload/test/test_github_wrapper_compat.py test/test_github_wrapper_fork_parity.py src/payload/test/test_gitlab_api_mr.py src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_gitlab_api_label.py test/test_wrapper_verb_instructions.py test/test_remote_sync_texts.py test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [2105 items]
+
+........................................................................ [  3%]
+........................................................................ [  6%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 17%]
+........................................................................ [ 20%]
+........................................................................ [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 37%]
+........................................................................ [ 41%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 51%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 61%]
+........................................................................ [ 64%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+........................................................................ [ 75%]
+........................................................................ [ 78%]
+........................................................................ [ 82%]
+........................................................................ [ 85%]
+........................................................................ [ 88%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+.................                                                        [100%]
+======================= 2105 passed in 99.81s (0:01:39) =======================
+exit=0

@@ -41,6 +41,14 @@ this repository's own ``git-push.md`` Step F and the capacity ladder's Rung 0 pi
 runs --sha`` (issue #85's Residuals), and the product-management agents' duplicate check searches with ``issue
 search``, keeping its open-match and regression branches (issue #84's Residuals).
 
+Issue #187 adds rows of the same kind (AC-5.1 to AC-5.3, AC-1.5): the shared quoting text,
+``clients/common/docs/wrapper-text.md``, names the file options, ``--phrase``, the file-writing tool, single quotes for
+a pattern and the shells; both setup prompts install it beside the other shared docs; and each site its design's D8
+names shows the file option or ``--phrase`` and cites the text by its installed path, ``.claude/docs/wrapper-text.md``
+or ``.kiro/docs/wrapper-text.md``. ``test_no_client_text_shows_an_inline_body`` asserts that no file under
+``clients/`` (a Kiro agent descriptor's ``prompt`` read from its JSON) and neither setup prompt shows an inline body:
+``-f description=``, ``--description "<body>"`` or ``--body '<note>'``.
+
 Run: ``python scripts/run_tests.py test/test_wrapper_verb_instructions.py``.
 """
 
@@ -337,6 +345,83 @@ AUTO_WORK_HOOK_SETUP_KIRO = Section(
 # What AC-5.1's claims say the claim records beside the run id: the host id, the wrapper's `--host` default.
 HOST_ID_STATEMENT = "records this machine's host name (the `--host` default)"
 
+# Issue #187 (D8): the shared quoting text, the path each client installs it at, and the sites that cite it.
+WRAPPER_TEXT = "clients/common/docs/wrapper-text.md"
+WRAPPER_TEXT_CLAUDE = ".claude/docs/wrapper-text.md"
+WRAPPER_TEXT_KIRO = ".kiro/docs/wrapper-text.md"
+FRAMEWORK_UPDATE_CLAUDE = "clients/claude/commands/framework-update.md"
+FRAMEWORK_UPDATE_KIRO = "clients/kiro/prompts/framework-update.md"
+WHOLE_FILE = "whole file"
+# What ends a fenced block: its closing fence.
+FENCE_END_RE = re.compile(r"^[ \t]*```", re.MULTILINE)
+
+WRAPPER_TEXT_FILE = Section(path=WRAPPER_TEXT, label=WHOLE_FILE)
+# The setup prompts' install lists of the shared docs: Claude's Part 12.1 and the Kiro 8A.1 loop.
+PART_12_1 = Section(path=SETUP_CLAUDE, label="Part 12.1", start="### Part 12.1 —", end=H3_END_RE)
+INSTALL_8A_1 = Section(
+    path=SETUP_KIRO, label="8A.1", start="### 8A.1 Create the agents directory and install the fleet", end=H3_END_RE
+)
+# The intake agent (both): F.2, the filing call.
+F2_HEAD = "## Filing Step F.2: File the Issue"
+F2_INTAKE_CLAUDE = Section(path=INTAKE_CLAUDE, label="F.2", start=F2_HEAD, end=H2_END_RE)
+F2_INTAKE_KIRO = KiroAgentPromptSection(path=INTAKE_KIRO, label="F.2", start=F2_HEAD, end=H2_END_RE)
+# The orchestrator (both): discipline B's Remote Sync block, whose step 3b e posts the note on a sibling conflict, and
+# PR step 4, which opens the PR and writes the GitLab MR's description.
+REMOTE_SYNC_HEAD = "Remote Sync(target ="
+PR_STEP_4_HEAD = "4. **Open the PR**"
+REMOTE_SYNC_CLAUDE = Section(path=ORCHESTRATOR_CLAUDE, label="Remote Sync", start=REMOTE_SYNC_HEAD, end=FENCE_END_RE)
+REMOTE_SYNC_KIRO = Section(path=ORCHESTRATOR_KIRO, label="Remote Sync", start=REMOTE_SYNC_HEAD, end=FENCE_END_RE)
+PR_STEP_4_CLAUDE = Section(path=ORCHESTRATOR_CLAUDE, label="PR step 4", start=PR_STEP_4_HEAD, end=NUMBERED_ITEM_END_RE)
+PR_STEP_4_KIRO = Section(path=ORCHESTRATOR_KIRO, label="PR step 4", start=PR_STEP_4_HEAD, end=NUMBERED_ITEM_END_RE)
+# work-issue: Step 6, whose Remote Sync bullet posts the same note.
+WORK_ISSUE_STEP_6 = Section(path=WORK_ISSUE, label="Step 6", start="**Step 6:", end=STEP_END_RE)
+# framework-update (both): Known limits, which stops an update PR already queued.
+KNOWN_LIMITS_HEAD = "**Known limits.**"
+KNOWN_LIMITS_CLAUDE = Section(
+    path=FRAMEWORK_UPDATE_CLAUDE, label="Known limits", start=KNOWN_LIMITS_HEAD, end=STEP_END_RE
+)
+KNOWN_LIMITS_KIRO = Section(path=FRAMEWORK_UPDATE_KIRO, label="Known limits", start=KNOWN_LIMITS_HEAD, end=STEP_END_RE)
+
+# What the shared quoting text states (D8 items 1 to 4): the file options, the phrase option, the tool that writes the
+# file, single quotes for a pattern, and the shells, Windows PowerShell 5.1 and Git Bash's path rewrite among them.
+PHRASE_FLAG = "--phrase"
+WRAPPER_TEXT_PHRASES = (
+    PHRASE_FLAG,
+    "-file",
+    "file-writing tool",
+    "Git Bash",
+    "PowerShell 5.1",
+    "default terminal profile",
+    "single quotes",
+    r"\x2F",
+)
+# What each D8 site shows in place of an inline value.
+PHRASE_SEARCH = "--phrase '<words>'"
+FILING_CALL_GITHUB = "create-issue --title-file <path> --body-file <path>"
+FILING_CALL_GITLAB = "issue create --title-file <path> --description-file <path>"
+FILING_CALL_GLAB = 'glab issue create --title "<title>" --description-file <path>'
+GITLAB_NOTE_FILE = "issue comment <iid> --body-file <path>"
+DESCRIPTION_MEMBER_FILE = "--raw-field-file description=<path>"
+TITLE_FILE = "--title-file <path>"
+CHECKLIST_EDIT_FILE = "call plan#update-an-issue --path issue_iid=<iid> --raw-field-file description=<path>"
+UPDATE_PR_DEQUEUE = "dequeue-pr <P> --reason-file <path>"
+DEQUEUE_REASON_FILE = "dequeue-pr <n> --reason-file <path>"
+# The file option beside each inline free-text option (requirements, Requirement 2), which the wrapper minimum sets
+# name.
+FILE_OPTIONS = (
+    "--title-file",
+    "--body-file",
+    "--commit-message-file",
+    "--tick-file",
+    "--untick-file",
+    "--name-file",
+    "--description-file",
+    "--reason-file",
+    "--raw-field-file",
+    "--field-file",
+    "--query-file",
+)
+
 # Each wrong phrase, by the AC-1 site that carries it (the numbers are AC-1's items).
 ABSENT_ROWS: tuple[tuple[Section, str], ...] = (
     # 1. No product wrapper has `remove-label` (it is `label-remove`). Since issue #101 the release verb Step 6 runs
@@ -576,6 +661,70 @@ PRESENT_ROWS: tuple[tuple[Section, str], ...] = (
     (PM_DEDUPE_KIRO, "open AND closed"),
     (PM_DEDUPE_KIRO, "treat the candidate as class A"),
     (PM_DEDUPE_KIRO, "file it as a regression"),
+    # Issue #187, AC-5.1 and AC-1.5: the shared quoting text says how text holding quotes reaches a wrapper, how a
+    # phrase is searched, how a pattern is quoted and which shell runs a command.
+    *((WRAPPER_TEXT_FILE, phrase) for phrase in WRAPPER_TEXT_PHRASES),
+    # Issue #187, AC-5.3: both setup prompts install it beside the other shared docs.
+    (PART_12_1, "cp clients/common/docs/wrapper-text.md .claude/docs/"),
+    (INSTALL_8A_1, "for d in review-contract delivery wrapper-text"),
+    # Issue #187, AC-5.2 and AC-1.5: each D8 site shows the file option or `--phrase` and cites the shared text by its
+    # installed path. Each duplicate check searches a phrase with `--phrase` ...
+    (G4_INTAKE_CLAUDE, PHRASE_SEARCH),
+    (G4_INTAKE_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (G4_INTAKE_KIRO, PHRASE_SEARCH),
+    (G4_INTAKE_KIRO, WRAPPER_TEXT_KIRO),
+    (PM_DEDUPE_CLAUDE, PHRASE_SEARCH),
+    (PM_DEDUPE_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (PM_DEDUPE_KIRO, PHRASE_SEARCH),
+    (PM_DEDUPE_KIRO, WRAPPER_TEXT_KIRO),
+    (RUNG_2_LADDER, PHRASE_SEARCH),
+    (RUNG_2_LADDER, WRAPPER_TEXT_CLAUDE),
+    (RUNG_2_SETUP_KIRO, PHRASE_SEARCH),
+    (RUNG_2_SETUP_KIRO, WRAPPER_TEXT_KIRO),
+    # ... the filing call passes the title and the body as files ...
+    (F2_INTAKE_CLAUDE, FILING_CALL_GITHUB),
+    (F2_INTAKE_CLAUDE, FILING_CALL_GITLAB),
+    (F2_INTAKE_CLAUDE, FILING_CALL_GLAB),
+    (F2_INTAKE_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (F2_INTAKE_KIRO, FILING_CALL_GITHUB),
+    (F2_INTAKE_KIRO, FILING_CALL_GITLAB),
+    (F2_INTAKE_KIRO, FILING_CALL_GLAB),
+    (F2_INTAKE_KIRO, WRAPPER_TEXT_KIRO),
+    # ... the GitLab note on a sibling conflict, the MR's title and its description go in files ...
+    (REMOTE_SYNC_CLAUDE, GITLAB_NOTE_FILE),
+    (REMOTE_SYNC_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (REMOTE_SYNC_KIRO, GITLAB_NOTE_FILE),
+    (REMOTE_SYNC_KIRO, WRAPPER_TEXT_KIRO),
+    (PR_STEP_4_CLAUDE, DESCRIPTION_MEMBER_FILE),
+    (PR_STEP_4_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (PR_STEP_4_KIRO, DESCRIPTION_MEMBER_FILE),
+    (PR_STEP_4_KIRO, TITLE_FILE),
+    (PR_STEP_4_KIRO, WRAPPER_TEXT_KIRO),
+    (SUBCOMMANDS_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (SUBCOMMANDS_KIRO, WRAPPER_TEXT_KIRO),
+    (WORK_ISSUE_STEP_6, GITLAB_NOTE_FILE),
+    (WORK_ISSUE_STEP_6, WRAPPER_TEXT_CLAUDE),
+    (WORK_ISSUE_STEP_7, DESCRIPTION_MEMBER_FILE),
+    (WORK_ISSUE_STEP_7, WRAPPER_TEXT_CLAUDE),
+    # ... the GitLab checklist edit writes the description from a file ...
+    (STEP_2_CLAUDE, CHECKLIST_EDIT_FILE),
+    (STEP_2_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (STEP_2_KIRO, CHECKLIST_EDIT_FILE),
+    (STEP_2_KIRO, WRAPPER_TEXT_KIRO),
+    # ... a queued update PR is stopped with the reason in a file ...
+    (KNOWN_LIMITS_CLAUDE, UPDATE_PR_DEQUEUE),
+    (KNOWN_LIMITS_CLAUDE, WRAPPER_TEXT_CLAUDE),
+    (KNOWN_LIMITS_KIRO, UPDATE_PR_DEQUEUE),
+    (KNOWN_LIMITS_KIRO, WRAPPER_TEXT_KIRO),
+    # ... and the setup prompts' wrapper minimum sets name every file option, `--phrase` and the steward's reason file.
+    *((PART_5_3, option) for option in FILE_OPTIONS),
+    (PART_5_3, PHRASE_FLAG),
+    (PART_5_3, DEQUEUE_REASON_FILE),
+    (PART_5_3, WRAPPER_TEXT_CLAUDE),
+    *((PART_6_2, option) for option in FILE_OPTIONS),
+    (PART_6_2, PHRASE_FLAG),
+    (PART_6_2, DEQUEUE_REASON_FILE),
+    (PART_6_2, WRAPPER_TEXT_KIRO),
 )
 
 
@@ -740,3 +889,44 @@ def test_a_resolved_issue_is_released_after_its_close(section: Section) -> None:
         f"{section.path} ({section.label}): {RELEASE_AFTER_CLOSE!r} at folded offsets {releases}, "
         f"none after the close {CLOSE_PHRASE!r} at {close.start()}"
     )
+
+
+# Issue #187, AC-5.2: no file under `clients/`, and neither setup prompt, shows an inline body. A Kiro agent
+# descriptor's instructions are its JSON `prompt`, read decoded, so an escaped `\"` in the file still counts as `"`.
+CLIENTS_DIR = "clients"
+KIRO_AGENTS_DIR = "clients/kiro/agents"
+JSON_SUFFIX = ".json"
+ANY_FILE_GLOB = "*"
+INLINE_BODIES = ("-f description=", '--description "<body>"', "--body '<note>'")
+
+
+def _client_text(path: Path) -> Section:
+    """The whole text of one file under ``clients/``: a Kiro agent descriptor's ``prompt``, another file as written."""
+    relative = path.relative_to(ROOT).as_posix()
+    if path.parent == ROOT / KIRO_AGENTS_DIR and path.suffix == JSON_SUFFIX:
+        return KiroAgentPromptSection(path=relative, label=FIELD_PROMPT)
+    return Section(path=relative, label=WHOLE_FILE)
+
+
+def _client_texts() -> list[Section]:
+    """Every file under ``clients/`` as one whole-text section, then both setup prompts."""
+    files = sorted(path for path in (ROOT / CLIENTS_DIR).rglob(pattern=ANY_FILE_GLOB) if path.is_file())
+    setup_prompts = [Section(path=SETUP_CLAUDE, label=WHOLE_FILE), Section(path=SETUP_KIRO, label=WHOLE_FILE)]
+    return [_client_text(path=path) for path in files] + setup_prompts
+
+
+@pytest.mark.parametrize("phrase", INLINE_BODIES, ids=list(INLINE_BODIES))
+def test_no_client_text_shows_an_inline_body(phrase: str) -> None:
+    texts = _client_texts()
+    # The scan reads the descriptors through their JSON, so a scan that found none has misread the tree.
+    descriptors = [section.path for section in texts if isinstance(section, KiroAgentPromptSection)]
+    assert descriptors, f"no Kiro agent descriptor ({JSON_SUFFIX}) under {KIRO_AGENTS_DIR}"
+    phrase_re = _phrase_re(phrase=phrase)
+    showing = []
+    for section in texts:
+        text = section.text()
+        match = phrase_re.search(string=text)
+        if match is not None:
+            context = text[max(0, match.start() - CONTEXT_CHARS) : match.end() + CONTEXT_CHARS]
+            showing.append(f"{section.path} ({section.label}): ...{context}...")
+    assert not showing, f"AC-5.2: {len(showing)} texts show the inline body {phrase!r}:\n" + "\n".join(showing)

@@ -39,6 +39,10 @@ does.
   judgement reports each fault of a synthetic table.
 - AC-5.1: ``commands/call.py``'s docstring names ``DESTRUCTIVE_OPERATIONS`` and ``sff-test-``; the entry script's
   usage block of ``call issues/get``, which lists what ``call`` refuses, names ``repos/delete``.
+- Issue #187 AC-2.3 (its design D4: a file member is one of the members ``-f`` and ``-F`` share): each gated member of
+  AC-1.2's calls given with ``--raw-field-file`` or ``--field-file``, its file under ``tmp_path`` holding the text
+  ``-f`` or ``-F`` would give, alone, all together and beside a ``-f`` member, and a whole record's member given from
+  a file, is refused with AC-2.1's record, as the ``-f`` and ``-F`` calls are.
 
 No test opens a connection.
 
@@ -1174,3 +1178,138 @@ def test_the_usage_names_the_class_among_the_refusals(monkeypatch: pytest.Monkey
     assert block, f"the usage of {fx.PRODUCT_SCRIPT} has no comment block after {USAGE_CALL_LINE!r}"
     assert REFUSED_WORD in block, f"the {USAGE_CALL_LINE!r} block says nothing is {REFUSED_WORD}: {block!r}"
     assert REPOS_DELETE_NAMED.search(block), f"the {USAGE_CALL_LINE!r} block names no {OP_REPOS_DELETE}: {block!r}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Issue #187 AC-2.3 — a member given from a file is judged as one given with ``-f`` or ``-F``
+# ---------------------------------------------------------------------------------------------------------------------
+
+ISSUE_187 = "issue-187"
+ISSUE_187_AC_2_3 = "AC-2.3"
+OPTION_RAW_FIELD_FILE = "--raw-field-file"
+OPTION_FIELD_FILE = "--field-file"
+#: Each file option and the inline option whose text its file holds (issue #187 design D4), and its test id.
+FILE_TWINS: Dict[str, str] = {OPTION_RAW_FIELD_FILE: OPTION_RAW_FIELD, OPTION_FIELD_FILE: OPTION_FIELD}
+FILE_OPTION_SLUGS: Dict[str, str] = {OPTION_RAW_FIELD_FILE: "raw-field-file", OPTION_FIELD_FILE: "field-file"}
+TEXT_ENCODING = "utf-8"
+#: The directory under ``tmp_path`` a test writes its member files in, and each file's suffix.
+MEMBER_FILES = "member-files"
+MEMBER_FILE_SUFFIX = ".txt"
+PARAM_ISSUE_NUMBER = "issue_number"
+#: The required body member of ``repos/transfer`` and the value ``CLASS_CALL_ARGUMENTS`` gives it.
+MEMBER_NEW_OWNER = "new_owner"
+NEW_OWNER = "octocat"
+
+
+@dataclass(frozen=True)
+class FileMember:
+    """A body member an issue #187 call gives from a file: ``option NAME=<path>``, the file holding ``text``."""
+
+    option: str
+    name: str
+    text: str
+
+
+@dataclass(frozen=True)
+class FileMemberCall:
+    """An issue #187 AC-2.3 call of the class: ``call <operation_id>`` with ``arguments``, then each of ``files``; the
+    gated members the call gives, from a file or inline, are ``members``."""
+
+    slug: str
+    operation_id: str
+    arguments: Tuple[str, ...]
+    files: Tuple[FileMember, ...]
+    members: Tuple[str, ...] = ()
+
+
+def file_member_call_name(file_call: FileMemberCall) -> str:
+    """The test id of an issue #187 AC-2.3 call."""
+    return file_call.slug
+
+
+def gated_member_file(*, option: str, member: str) -> FileMember:
+    """``member`` given with the file option ``option``, its file holding the text ``MEMBER_VALUES`` gives the inline
+    twin of ``option``."""
+    return FileMember(option=option, name=member, text=MEMBER_VALUES[FILE_TWINS[option]][member])
+
+
+def _file_member_calls() -> Tuple[FileMemberCall, ...]:
+    """Every entry of ``CLASS`` with members, each gated member alone and all together, over both file options, as
+    ``_member_cases`` gives them with ``-f`` and ``-F``; ``repos/update`` with ``visibility`` given with ``-f`` and
+    ``private`` from a file; and two whole records whose required member comes from a file, ``repos/transfer``'s
+    ``new_owner`` (``--raw-field-file``) and ``issues/set-labels``' ``labels`` (``--field-file``)."""
+    sets = tuple(
+        FileMemberCall(
+            slug=f"{operation_id}/{MEMBER_SET_SEPARATOR.join(members)}/{FILE_OPTION_SLUGS[option]}",
+            operation_id=operation_id,
+            arguments=CLASS_CALL_ARGUMENTS[operation_id],
+            files=tuple(gated_member_file(option=option, member=member) for member in members),
+            members=members,
+        )
+        for operation_id, entry in CLASS.items()
+        if entry.members
+        for members in member_sets(members=entry.members)
+        for option in FILE_TWINS
+    )
+    beside = FileMemberCall(
+        slug=f"{OP_REPOS_UPDATE}/{MEMBER_VISIBILITY}-inline-and-{MEMBER_PRIVATE}-from-a-file",
+        operation_id=OP_REPOS_UPDATE,
+        arguments=(
+            OPTION_RAW_FIELD,
+            f"{MEMBER_VISIBILITY}{ASSIGNMENT_SEPARATOR}{MEMBER_VALUES[OPTION_RAW_FIELD][MEMBER_VISIBILITY]}",
+        ),
+        files=(gated_member_file(option=OPTION_RAW_FIELD_FILE, member=MEMBER_PRIVATE),),
+        members=(MEMBER_PRIVATE, MEMBER_VISIBILITY),
+    )
+    whole = (
+        FileMemberCall(
+            slug=f"{OP_REPOS_TRANSFER}/{FILE_OPTION_SLUGS[OPTION_RAW_FIELD_FILE]}",
+            operation_id=OP_REPOS_TRANSFER,
+            arguments=(),
+            files=(FileMember(option=OPTION_RAW_FIELD_FILE, name=MEMBER_NEW_OWNER, text=NEW_OWNER),),
+        ),
+        FileMemberCall(
+            slug=f"{OP_ISSUES_SET_LABELS}/{FILE_OPTION_SLUGS[OPTION_FIELD_FILE]}",
+            operation_id=OP_ISSUES_SET_LABELS,
+            arguments=path_value(name=PARAM_ISSUE_NUMBER, value="5"),
+            files=(
+                FileMember(
+                    option=OPTION_FIELD_FILE, name=MEMBER_LABELS, text=MEMBER_VALUES[OPTION_FIELD][MEMBER_LABELS]
+                ),
+            ),
+        ),
+    )
+    return (*sets, beside, *whole)
+
+
+FILE_MEMBER_CALLS = _file_member_calls()
+
+
+@pytest.mark.parametrize(argnames="file_call", argvalues=FILE_MEMBER_CALLS, ids=file_member_call_name)
+def test_a_member_from_a_file_is_refused_as_one_given_inline(
+    file_call: FileMemberCall,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #187 AC-2.3 (design D4: ``--raw-field-file`` and ``--field-file`` append to the members ``-f`` and ``-F``
+    share, which ``refuse_destructive`` reads): without the marker, ``repos/update`` given ``visibility``, ``private``
+    or ``archived`` and ``issues/update`` given ``labels`` from a file, alone, together or beside a ``-f`` member, and
+    ``repos/transfer`` and ``issues/set-labels`` with their required member from a file, each exit 2 with no request,
+    and one ERROR record is AC-2.1's for the ID and the gated members given, as for the same call with ``-f`` or
+    ``-F``."""
+    set_marker(monkeypatch=monkeypatch, present=False)
+    directory = tmp_path / MEMBER_FILES
+    directory.mkdir()
+    given: List[str] = []
+    for member in file_call.files:
+        path = directory / f"{member.name}{MEMBER_FILE_SUFFIX}"
+        path.write_bytes(data=member.text.encode(encoding=TEXT_ENCODING))
+        given.extend((member.option, f"{member.name}{ASSIGNMENT_SEPARATOR}{path}"))
+    case = refusal_case(
+        name=f"{ISSUE_187}/{ISSUE_187_AC_2_3}/exit-2/{file_call.slug}",
+        argv=(CALL, file_call.operation_id, *file_call.arguments, *given),
+        patterns=refusal_patterns(operation_id=file_call.operation_id, members=file_call.members),
+    )
+    run_refusal(case=case, tmp_path=tmp_path, monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)

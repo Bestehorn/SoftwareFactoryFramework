@@ -31,7 +31,12 @@ What is pinned, each call through the product's ``main(argv=["call", ...])`` aga
   key of ``ALLOWED``, and every ``ALLOWED`` key is a match; the judgement, run once on a synthetic table, reports an
   uncovered whole-record key, a member key whose ID the table holds with other members, and a stale ``ALLOWED`` key;
 - AC-5.1: the docstring of ``commands/call.py`` names ``DESTRUCTIVE_OPERATIONS`` and ``sff-test-``, and the entry
-  script's usage names ``tenant-scale#delete-a-project`` in its ``call plan#retrieve-a-project-issue`` block.
+  script's usage names ``tenant-scale#delete-a-project`` in its ``call plan#retrieve-a-project-issue`` block;
+- issue #187 AC-2.3 (its design.md D4: ``--raw-field-file`` and ``--field-file`` append to the ``-f``/``-F`` values
+  ``refuse_destructive`` reads): each gated member given with ``--raw-field-file`` (its text) and ``--field-file`` (a
+  JSON scalar, and an array), its file under the ``project`` fixture, and ``plan#move-an-issue`` and
+  ``tenant-scale#transfer-a-project-to-a-new-namespace`` with their required attribute from a file, are refused with
+  AC-2.1's record, as the ``-f`` and ``-F`` calls are.
 
 The IDs, reasons, members, subcommands and D4's Match keys are literals here, never read from the table under test,
 as ``test_github_api_git.py`` ``BRANCH_WRITING_IDS`` writes the gated IDs (design.md "Overview"). A name this change
@@ -947,3 +952,102 @@ def test_the_usage_names_the_class_among_the_call_refusals() -> None:
     assert OP_DELETE_A_PROJECT in block, (
         f"the usage's {USAGE_CALL_ENTRY!r} block does not name {OP_DELETE_A_PROJECT!r} (issue #79 AC-5.1):\n{block}"
     )
+
+
+# --- Issue #187 AC-2.3: an attribute given from a file is judged as one given with `-f` or `-F` ----------------------
+
+OPTION_RAW_FIELD_FILE = "--raw-field-file"
+OPTION_FIELD_FILE = "--field-file"
+# Where a test writes its attribute files, under the `project` fixture, and each file's suffix.
+MEMBER_FILES = "member-files"
+MEMBER_FILE_SUFFIX = ".txt"
+# The required attributes of `plan#move-an-issue` and `tenant-scale#transfer-a-project-to-a-new-namespace`, with the
+# values `CLASS_RECORD_ARGUMENTS` gives them.
+ATTRIBUTE_TO_PROJECT_ID = "to_project_id"
+ATTRIBUTE_NAMESPACE = "namespace"
+TO_PROJECT_ID = "7"
+NAMESPACE = "other-group"
+
+
+class FileMember(NamedTuple):
+    """An attribute an issue #187 call gives from a file: ``option NAME=<path>``, the file holding ``text``."""
+
+    option: str
+    name: str
+    text: str
+
+
+class FileMemberCase(NamedTuple):
+    """An issue #187 call of the class: its arguments before the file attributes, the file attributes, and the gated
+    members it gives."""
+
+    argv: Tuple[str, ...]
+    files: Tuple[FileMember, ...]
+    members: Tuple[str, ...] = ()
+
+
+def file_member_options(*, member: str) -> Tuple[Tuple[str, FileMember], ...]:
+    """Each file option that gives ``member``, with a case name: its text with ``--raw-field-file``, and with
+    ``--field-file`` a JSON scalar and an array, as ``member_options`` gives them with ``-f`` and ``-F``."""
+    text = MEMBER_TEXTS[member]
+    return (
+        ("raw-field-file", FileMember(option=OPTION_RAW_FIELD_FILE, name=member, text=text)),
+        ("json-scalar-field-file", FileMember(option=OPTION_FIELD_FILE, name=member, text=json.dumps(obj=text))),
+        ("json-array-field-file", FileMember(option=OPTION_FIELD_FILE, name=member, text=json.dumps(obj=[text]))),
+    )
+
+
+def file_member_cases() -> List[Any]:
+    """Every gated member of AC-1.2's list and of D4's gate rows, given alone from a file by each file option; and two
+    whole records whose required attribute comes from a file."""
+    cases: List[Any] = []
+    for operation_id, members in {**WHERE_MEMBERS, **GATE_MEMBERS}.items():
+        for member in members:
+            for name, file_member in file_member_options(member=member):
+                case = FileMemberCase(
+                    argv=(operation_id, *MEMBER_RECORD_ARGUMENTS[operation_id]), files=(file_member,), members=(member,)
+                )
+                cases.append(pytest.param(case, id=f"{operation_id}-{member}-{name}"))
+    move = FileMemberCase(
+        argv=(OP_MOVE_AN_ISSUE, OPTION_PATH, f"issue_iid={ISSUE_IID}"),
+        files=(FileMember(option=OPTION_RAW_FIELD_FILE, name=ATTRIBUTE_TO_PROJECT_ID, text=TO_PROJECT_ID),),
+    )
+    transfer = FileMemberCase(
+        argv=(OP_TRANSFER_TO_A_NEW_NAMESPACE,),
+        files=(FileMember(option=OPTION_FIELD_FILE, name=ATTRIBUTE_NAMESPACE, text=json.dumps(obj=NAMESPACE)),),
+    )
+    cases.append(pytest.param(move, id=f"{OP_MOVE_AN_ISSUE}-raw-field-file"))
+    cases.append(pytest.param(transfer, id=f"{OP_TRANSFER_TO_A_NEW_NAMESPACE}-field-file"))
+    return cases
+
+
+def file_member_arguments(*, directory: Path, files: Sequence[FileMember]) -> Tuple[str, ...]:
+    """The arguments that give ``files``, each file written under ``directory`` first and named by its absolute
+    path."""
+    arguments: List[str] = []
+    for each in files:
+        path = directory / f"{each.name}{MEMBER_FILE_SUFFIX}"
+        path.write_bytes(data=each.text.encode(encoding=TEXT_ENCODING))
+        arguments.extend((each.option, f"{each.name}{ASSIGNMENT}{path}"))
+    return tuple(arguments)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=file_member_cases())
+def test_a_member_from_a_file_is_refused_as_one_given_inline(
+    case: FileMemberCase,
+    project: Path,
+    fake_gitlab: Any,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #187 AC-2.3 (design.md D4): ``plan#update-an-issue`` with ``labels`` and ``tenant-scale#update-a-project``
+    and ``tenant-scale#upload-a-project-avatar`` with ``visibility``, the member given by ``--raw-field-file`` or
+    ``--field-file``, and ``plan#move-an-issue`` and ``tenant-scale#transfer-a-project-to-a-new-namespace`` with their
+    required attribute from a file, exit 2 with no request; AC-2.1: one ERROR record names the ID, the members given,
+    the reason and that no subcommand sends it, as for the same call with ``-f`` or ``-F``."""
+    directory = project / MEMBER_FILES
+    directory.mkdir()
+    answer_anything(fake=fake_gitlab)
+    code = run_call(root=project, argv=(*case.argv, *file_member_arguments(directory=directory, files=case.files)))
+    messages = refused_messages(code=code, fake=fake_gitlab, caplog=caplog, capsys=capsys)
+    assert_class_refusal(messages=messages, operation_id=case.argv[0], members=case.members)

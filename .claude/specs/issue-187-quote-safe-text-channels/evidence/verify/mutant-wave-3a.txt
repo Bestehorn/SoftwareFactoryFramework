@@ -1,0 +1,30 @@
+# mutant W3-a: clients/common/docs/wrapper-text.md section 4 says 'Windows PowerShell' without '5.1'
+warning: in the working copy of 'clients/common/docs/wrapper-text.md', LF will be replaced by CRLF the next time Git touches it
+ clients/common/docs/wrapper-text.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_wrapper_verb_instructions.py test/test_remote_sync_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [404 items]
+
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 53%]
+............................................F........................... [ 71%]
+........................................................................ [ 89%]
+............................................                             [100%]
+================================== FAILURES ===================================
+_ test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: PowerShell 5.1] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_wrapper_verb_instructions.py:746: in test_a_site_names_the_forge_spelling
+    assert found is not None, f"{section.path} ({section.label}) does not name {phrase!r}"
+E   AssertionError: clients/common/docs/wrapper-text.md (whole file) does not name 'PowerShell 5.1'
+E   assert None is not None
+=========================== short test summary info ===========================
+FAILED test/test_wrapper_verb_instructions.py::test_a_site_names_the_forge_spelling[clients/common/docs/wrapper-text.md whole file: PowerShell 5.1]
+======================== 1 failed, 403 passed in 4.13s ========================
+exit=1

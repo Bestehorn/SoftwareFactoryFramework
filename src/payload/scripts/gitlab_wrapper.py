@@ -36,17 +36,22 @@ Usage:
     python scripts/gitlab_wrapper.py issue list
     python scripts/gitlab_wrapper.py issue list --state opened --assignee "*" --labels in-progress
         # --state opened|closed|all; --assignee <username>, "*" (any assignee) or none (no assignee)
-    python scripts/gitlab_wrapper.py issue search "<terms>" [--kind issue|pr|commit] [--label NAME] [--author LOGIN]
-        # [--created-from TIME] [--created-to TIME] [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage,
-        # 10 no hit. Matches the titles, bodies and comments of open and closed issues and merge requests (--kind
-        # commit: the default branch's commit messages) and prints {"hits": [...], "cut": [...]}; a non-empty cut
-        # means narrow the terms or raise --limit. Each forge matches by its own rules: GitHub's query syntax applies,
-        # so a qualifier in the query text applies; GitLab looks up the iid that a query ending in `#<digits>` names;
-        # GitLab ignores a query of only a stop word; GitLab's commit search also answers the commit that a SHA in
-        # the query names.
+    python scripts/gitlab_wrapper.py issue search [QUERY] [--query-file PATH] [--phrase TEXT ...]
+        # [--kind issue|pr|commit] [--label NAME] [--author LOGIN] [--created-from TIME] [--created-to TIME]
+        # [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage, 10 no hit. The search text is the free
+        # query, QUERY or the text of the UTF-8 file --query-file names (not both), then each --phrase TEXT as "TEXT",
+        # in the order given, so a phrase reaches the forge as one quoted term from an argument that holds no ";
+        # one of QUERY, --query-file and --phrase is required, and a phrase holding " is refused (exit 2). Matches
+        # the titles, bodies and comments of open and closed issues and merge requests (--kind commit: the default
+        # branch's commit messages) and prints {"query": "<the search text>", "hits": [...], "cut": [...]}; a
+        # non-empty cut means narrow the terms or raise --limit. Each forge matches by its own rules: GitHub's query
+        # syntax applies, so a qualifier in the query text applies; GitLab looks up the iid that a query ending in
+        # `#<digits>` names; GitLab ignores a query of only a stop word; GitLab's commit search also answers the
+        # commit that a SHA in the query names.
     python scripts/gitlab_wrapper.py issue show <iid>
-    python scripts/gitlab_wrapper.py issue create --title "..." [--description "..."] [--labels "bug"]
-    python scripts/gitlab_wrapper.py issue comment <iid> --body "..."
+    python scripts/gitlab_wrapper.py issue create (--title "..." | --title-file PATH) [--labels "bug"]
+        # [--description "..." | --description-file PATH]
+    python scripts/gitlab_wrapper.py issue comment <iid> (--body "..." | --body-file PATH)
     python scripts/gitlab_wrapper.py issue start <iid>        # claim in-progress (idempotent, verified)
     python scripts/gitlab_wrapper.py issue claim-check <iid>  # read-only; exit 3 if open+unclaimed
     python scripts/gitlab_wrapper.py issue release <iid>      # drop the claim
@@ -56,10 +61,11 @@ Usage:
     python scripts/gitlab_wrapper.py issue close <iid>
     python scripts/gitlab_wrapper.py issue reopen <iid>       # undo a premature close; exit 0 if already open
     python scripts/gitlab_wrapper.py label list
-    python scripts/gitlab_wrapper.py label create --name <name> --color <color> [--description "..."]
-        # a create GitLab answers with an error is followed by one read of the label by its name: a label of that
-        # name (of the project or of an ancestor group) is printed, exit 0; none, the create's error, exit 1
-    python scripts/gitlab_wrapper.py mr create --source <branch> --target main --title "..."
+    python scripts/gitlab_wrapper.py label create (--name <name> | --name-file PATH) --color <color>
+        # [--description "..." | --description-file PATH]; a create GitLab answers with an error is followed by one
+        # read of the label by its name: a label of that name (of the project or of an ancestor group) is printed,
+        # exit 0; none, the create's error, exit 1
+    python scripts/gitlab_wrapper.py mr create --source <branch> --target main (--title "..." | --title-file PATH)
     python scripts/gitlab_wrapper.py mr get <mr_iid>
     python scripts/gitlab_wrapper.py mr list --source-branch <branch> [--state opened|closed|locked|merged|all]
         # the merge requests of that source branch, every page, as one JSON list; --state defaults to opened
@@ -68,7 +74,9 @@ Usage:
     python scripts/gitlab_wrapper.py mr merge <mr_iid>            # delivery.merge direct only
     python scripts/gitlab_wrapper.py delete-branch <branch>
     python scripts/gitlab_wrapper.py enqueue-pr <mr_iid>          # delivery.merge steward: hand the MR to the queue
-    python scripts/gitlab_wrapper.py dequeue-pr <mr_iid> --reason "..."
+    python scripts/gitlab_wrapper.py dequeue-pr <n> (--reason TEXT | --reason-file PATH)
+        # handed to the merge steward unparsed: it reads the UTF-8 file --reason-file names, refuses both options
+        # together (exit 2), and with neither posts its default reason
     python scripts/gitlab_wrapper.py queue-status [--json]
     python scripts/gitlab_wrapper.py wait-landed <mr_iid> --timeout-seconds 540     # 0 landed, 10 returned, 11 re-issue
     python scripts/gitlab_wrapper.py check-handoff <iid>                            # 0 ready, 4 not (reasons printed)
@@ -76,12 +84,15 @@ Usage:
     python scripts/gitlab_wrapper.py call plan#retrieve-a-project-issue --path issue_iid=5   # any record, by its id
         # --path NAME=VALUE (id defaults to project_id on a /projects/:id path); --query NAME=VALUE (a query
         # attribute as text; repeat it for each item of an array); -f/--raw-field NAME=TEXT (an attribute, a string);
-        # -F/--field NAME=JSON (an attribute: a number, boolean, array, object or quoted string); --file NAME=PATH
+        # -F/--field NAME=JSON (an attribute: a number, boolean, array, object or quoted string); --raw-field-file
+        # NAME=PATH and --field-file NAME=PATH (the same, the TEXT or JSON read from a UTF-8 file; all four kept in
+        # command-line order; a field file that is not JSON exits 2, naming the name and the path); --file NAME=PATH
         # (a file attribute, sent multipart); --input FILE (a raw-body record's body: the bytes of FILE, or of standard
-        # input for -, sent unchanged; the record's attributes go in --query; refused beside -f or -F, and for a record
-        # that takes no raw body); --route-prefix PREFIX (a protocol route's <route-prefix>, for a record whose path
-        # starts with /<route-prefix>/: one of the values its page lists, verbatim, e.g. /groups/:id/-/packages/npm,
-        # each :name of it a path parameter given with --path). A GraphQL record takes its variables with -f and -F.
+        # input for -, sent unchanged; the record's attributes go in --query; refused beside -f, -F, --raw-field-file
+        # or --field-file, and for a record that takes no raw body); --route-prefix PREFIX (a protocol route's
+        # <route-prefix>, for a record whose path starts with /<route-prefix>/: one of the values its page lists,
+        # verbatim, e.g. /groups/:id/-/packages/npm, each :name of it a path parameter given with --path). A GraphQL
+        # record takes its variables with -f and -F.
         # The request forms of a REST record, one example each, the last a two-level member, by its full name:
         #   call plan#add-an-emoji-reaction-to-a-resource --path merge_request_iid=5 -f name=thumbsup
         #       --endpoint 'POST /projects/:id/merge_requests/:merge_request_iid/award_emoji'
@@ -132,6 +143,14 @@ Usage:
         #   Work item CSV import: graphql#workItemsCsvImport
         #   Query cost introspection: graphql#queryComplexity
         # graphql#workItemCreate and graphql#workItemsCsvImport are refused before any request: exit 2.
+
+Free text: a file option (--title-file, --description-file, --body-file, --name-file, --query-file, dequeue-pr's
+--reason-file, call's --raw-field-file and --field-file) takes the text from a UTF-8 file, its byte-order mark and one
+final line end dropped and every other character kept, so text holding quotes, a backtick, `$` or a line end reaches
+GitLab as written from any shell. The path is read as given, relative to the working directory or absolute; `-` is the
+file named `-`. A file option given with its inline option, neither of a required pair, and a file that cannot be read
+or is not UTF-8 each exit 2 before any request, naming the option and the path; call's file members mix freely with -f
+and -F.
 
 Exit codes: 0 done; 1 a GitLab API error, a refused claim, or a refused setting or token (the reason on standard
 error); 2 a usage error, a refused `call`, or a project the test marker refuses: while the interpreter runs with

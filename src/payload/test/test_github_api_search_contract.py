@@ -9,8 +9,9 @@ What is pinned, on each copy:
 - the exit codes are exactly D2's four, ``EXIT_OK`` 0, ``EXIT_HOST_FAILURE`` 1, ``EXIT_USAGE`` 2 and ``EXIT_NO_HIT``
   10, and the contract defines no other ``EXIT_*`` name, so none names 5, unsupported on this forge (AC-2.7);
 - on a fresh parser (D3; AC-2.1, AC-2.5): ``add_search_arguments(parser=...)`` adds the positional ``QUERY`` and the
-  options ``--kind``, ``--label``, ``--author``, ``--created-from``, ``--created-to`` and ``--limit``, and no other
-  option but ``-h``; each reads as D3's default when not given (none, and 30 for ``--limit``) and as given when given,
+  options ``--kind``, ``--label``, ``--author``, ``--created-from``, ``--created-to`` and ``--limit`` (and issue #187's
+  two, below), and no other option but ``-h``; each reads as D3's default when not given (none, and 30 for ``--limit``)
+  and as given when given,
   the created ends as instants by ``start_instant`` and ``end_instant``; ``--kind`` takes exactly ``issue``, ``pr``
   and ``commit``, in that order, as D3's usage line names them; a malformed argument is refused while parsing, exit 2
   with argparse's message naming it;
@@ -36,6 +37,22 @@ What is pinned through both entry scripts:
   each entry script's ``main``, each forge inside its own ``monkeypatch.context()`` because both fakes patch urllib,
   exits 0 on both and prints documents whose keys are equal at every level and whose hits' ``kind``, ``state`` and
   ``matched`` are equal on both and are the expected ones, in D6's merge order.
+
+Issue #187 (``.claude/specs/issue-187-quote-safe-text-channels/``, design.md D6; AC-1.2 to AC-1.4, AC-2.4, AC-2.5,
+AC-4.1, AC-4.2) adds, on each copy, every new member read after an assertion naming it:
+
+- ``add_search_arguments(parser=..., read_text=...)``: ``_search_parser`` asserts the keyword-only ``read_text`` on
+  ``inspect.signature`` before it builds a parser, injecting this module's ``read_listed_file``, so every row built
+  through it fails on that assertion until the keyword exists; ``read_text`` is annotated with the contract's
+  ``TextReader``, a ``typing.Protocol``. ``QUERY`` is optional: nothing given parses, and the ``no-query`` row is a
+  reading. ``--query-file PATH`` reads as ``searchable_query`` of the injected reader's text, ``--phrase TEXT`` is
+  repeatable and read by ``searchable_phrase``, and a phrase holding ``"`` or not searchable is exit 2 naming
+  ``--phrase``;
+- ``searchable_phrase`` reads a phrase as ``searchable_query`` does and refuses one holding ``"``;
+- ``search_text(free=..., phrases=...)``: the free query, then each phrase enclosed in ``"``, in the order given, one
+  space apart; ``SearchRequest.from_args`` holds it as ``query`` (``QUERY`` alone as today, UB-3) and refuses no
+  source, and ``QUERY`` with ``--query-file``, with a ``ValueError`` naming them and ending ``nothing was sent``;
+- the equivalent fakes print one ``query`` on both forges, the query searched.
 
 ``refuse_usage``'s requests are built from D2's names as this module spells them: ``SearchRequest(query=, kind=,
 filters=, limit=)``, ``Filters(label=, author=, created_from=, created_to=)`` (each filter option's dest), and
@@ -64,9 +81,11 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import inspect
 import json
 import re
 import sys
+import typing
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from itertools import zip_longest
@@ -112,6 +131,11 @@ REFUSE_USAGE = "refuse_usage"
 SEARCH_REQUEST = "SearchRequest"
 FILTERS = "Filters"
 KIND = "Kind"
+# The names issue #187's design D6 adds to the contract, and the keyword it adds to `add_search_arguments`.
+SEARCHABLE_PHRASE = "searchable_phrase"
+SEARCH_TEXT = "search_text"
+TEXT_READER = "TextReader"
+READ_TEXT = "read_text"
 #: The prefix of every exit-code name of the contract (D2).
 EXIT_PREFIX = "EXIT_"
 #: The exit table as the search verb uses it (requirements.md glossary; D2's names): 0 ok, 1 host failure, 2 usage,
@@ -132,11 +156,17 @@ OPTION_AUTHOR = "--author"
 OPTION_CREATED_FROM = "--created-from"
 OPTION_CREATED_TO = "--created-to"
 OPTION_LIMIT = "--limit"
+#: Issue #187's options (design D6): the free query read from a file, and a phrase, repeatable.
+OPTION_QUERY_FILE = "--query-file"
+OPTION_PHRASE = "--phrase"
 #: argparse's own help option, on every parser, which D3 does not list.
 HELP_OPTIONS = ["-h", "--help"]
 #: How an argument with more than one option string is named here, so such an argument matches no D3 option.
 OPTION_JOINER = ", "
-SEARCH_OPTIONS = (OPTION_KIND, OPTION_LABEL, OPTION_AUTHOR, OPTION_CREATED_FROM, OPTION_CREATED_TO, OPTION_LIMIT)
+SEARCH_OPTIONS = (
+    *(OPTION_KIND, OPTION_LABEL, OPTION_AUTHOR, OPTION_CREATED_FROM, OPTION_CREATED_TO, OPTION_LIMIT),
+    *(OPTION_QUERY_FILE, OPTION_PHRASE),
+)
 #: The four filters (requirements.md glossary), in D3's order.
 FILTER_OPTIONS = (OPTION_LABEL, OPTION_AUTHOR, OPTION_CREATED_FROM, OPTION_CREATED_TO)
 #: ``--kind``'s choices, in D3's order: ``[--kind {issue,pr,commit}]``.
@@ -158,7 +188,26 @@ DEFAULT_READING: Mapping[str, Any] = {
     OPTION_CREATED_FROM: None,
     OPTION_CREATED_TO: None,
     OPTION_LIMIT: LIMIT_DEFAULT,
+    OPTION_QUERY_FILE: None,
+    OPTION_PHRASE: None,
 }
+
+# Issue #187 (design D6): the contract reads `--query-file` through the injected `read_text`, then `searchable_query`.
+# The files the reader `_search_parser` injects serves, by path: a searchable text in outer white space, and a text of
+# one character, the snowman, in white space.
+QUERY_FILE = "query.txt"
+QUERY_FILE_TEXT = "  duplicate defect  "
+QUERY_FILE_QUERY = "duplicate defect"
+UNSEARCHABLE_FILE = "one-character.txt"
+UNSEARCHABLE_FILE_TEXT = " \u2603 "
+#: A path the injected reader serves no text for.
+ABSENT_FILE = "absent.txt"
+LISTED_FILES: Mapping[str, str] = {QUERY_FILE: QUERY_FILE_TEXT, UNSEARCHABLE_FILE: UNSEARCHABLE_FILE_TEXT}
+#: Two phrases as given, and each as the search text quotes it.
+PHRASE_TEXT = "forge intact"
+OTHER_PHRASE_TEXT = "quote safe"
+PHRASE_TERM = '"forge intact"'
+OTHER_PHRASE_TERM = '"quote safe"'
 
 # Instants as D3 reads them: UTC, fractions dropped; a date as its first second (start) or its last second (end).
 UTC = timezone.utc
@@ -205,15 +254,37 @@ def _contract(*, contract_copy: ContractCopy) -> ModuleType:
 
 def _named(*, contract: ModuleType, name: str) -> Any:
     """The member ``name`` of ``contract``; one it does not define fails the calling test on this assertion."""
-    member = getattr(contract, name, None)
-    assert member is not None, f"{Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()} defines no {name}"
-    return member
+    where = Path(str(contract.__file__)).relative_to(PAYLOAD_DIR).as_posix()
+    assert hasattr(contract, name), f"{where} defines no {name}"
+    return getattr(contract, name)
+
+
+def read_listed_file(text: str) -> str:
+    """The reader ``_search_parser`` injects as ``read_text`` (issue #187 design D6, ``TextReader``): the text
+    ``LISTED_FILES`` holds for the path ``text``; another path is refused as ``read_text_file`` refuses a path it
+    cannot read. The contract calls it with ``text=``."""
+    if text not in LISTED_FILES:
+        raise argparse.ArgumentTypeError(f"{json.dumps(obj=text)} cannot be read as a file")
+    return LISTED_FILES[text]
+
+
+def _read_text_parameter(*, add_search_arguments: Any) -> inspect.Parameter:
+    """``add_search_arguments``' keyword-only ``read_text`` (issue #187 design D6); a function without it fails the
+    calling test on this assertion, never on the ``TypeError`` a call would raise."""
+    parameter = inspect.signature(obj=add_search_arguments).parameters.get(READ_TEXT)
+    assert parameter is not None and parameter.kind is inspect.Parameter.KEYWORD_ONLY, (
+        f"{ADD_SEARCH_ARGUMENTS} takes no keyword-only {READ_TEXT}, the file reader each adapter injects (design D6)"
+    )
+    return parameter
 
 
 def _search_parser(*, contract: ModuleType) -> argparse.ArgumentParser:
-    """A fresh parser holding what ``add_search_arguments`` adds to it."""
+    """A fresh parser holding what ``add_search_arguments`` adds to it, ``read_listed_file`` injected as its
+    ``read_text`` once ``_read_text_parameter`` has found the keyword."""
+    add_search_arguments = _named(contract=contract, name=ADD_SEARCH_ARGUMENTS)
+    _read_text_parameter(add_search_arguments=add_search_arguments)
     parser = argparse.ArgumentParser(prog="issue search")
-    _named(contract=contract, name=ADD_SEARCH_ARGUMENTS)(parser=parser)
+    add_search_arguments(parser=parser, read_text=read_listed_file)
     return parser
 
 
@@ -287,8 +358,9 @@ def test_the_exit_codes_are_exactly_the_four_of_the_exit_table(contract_copy: Co
 
 @ON_EACH_COPY
 def test_the_search_parser_holds_d3s_arguments_and_defaults(contract_copy: ContractCopy) -> None:
-    """AC-2.1 (D3): a fresh parser holds the one positional ``QUERY`` and D3's six options, and nothing else but
-    ``-h``; each option not given reads as D3's default, none and 30 for ``--limit``."""
+    """AC-2.1 (D3): a fresh parser holds the one positional ``QUERY`` and D3's six options with issue #187's
+    ``--query-file`` and ``--phrase`` (design D6), and nothing else but ``-h``; each option not given reads as D3's
+    default, none and 30 for ``--limit``."""
     parser = _search_parser(contract=_contract(contract_copy=contract_copy))
     positionals = [_argument_name(action=action) for action in _arguments(parser=parser) if not action.option_strings]
     options = [_argument_name(action=action) for action in _arguments(parser=parser) if action.option_strings]
@@ -337,7 +409,31 @@ READINGS = (
             OPTION_CREATED_FROM: DAY_START,
             OPTION_CREATED_TO: DAY_END,
             OPTION_LIMIT: 5,
+            OPTION_QUERY_FILE: DEFAULT_READING[OPTION_QUERY_FILE],
+            OPTION_PHRASE: DEFAULT_READING[OPTION_PHRASE],
         },
+    ),
+    # Issue #187 (design D6): `QUERY` is optional; a phrase is read stripped, every phrase in the order given; the
+    # query file as `searchable_query` of the injected reader's text.
+    Reading(
+        label="nothing-given-parses",
+        argv=(),
+        expected={**DEFAULT_READING, POSITIONAL_QUERY: None},
+    ),
+    Reading(
+        label="a-phrase-and-no-query",
+        argv=(OPTION_PHRASE, f"  {PHRASE_TEXT}  "),
+        expected={**DEFAULT_READING, POSITIONAL_QUERY: None, OPTION_PHRASE: [PHRASE_TEXT]},
+    ),
+    Reading(
+        label="a-query-and-phrases-in-the-order-given",
+        argv=(QUERY_TEXT, OPTION_PHRASE, OTHER_PHRASE_TEXT, OPTION_PHRASE, PHRASE_TEXT),
+        expected={**DEFAULT_READING, OPTION_PHRASE: [OTHER_PHRASE_TEXT, PHRASE_TEXT]},
+    ),
+    Reading(
+        label="a-query-file-read-by-the-injected-reader",
+        argv=(OPTION_QUERY_FILE, QUERY_FILE),
+        expected={**DEFAULT_READING, POSITIONAL_QUERY: None, OPTION_QUERY_FILE: QUERY_FILE_QUERY},
     ),
     Reading(
         label="created-ends-as-instants",
@@ -367,7 +463,8 @@ READINGS = (
 def test_every_argument_is_read_as_given(contract_copy: ContractCopy, reading: Reading) -> None:
     """AC-2.1 (D3): every argument given is read as given: ``QUERY`` with its outer white space removed, the kind, the
     label and the author as written, ``--created-from`` by ``start_instant`` and ``--created-to`` by ``end_instant``,
-    the limit as an integer."""
+    the limit as an integer. Issue #187 (design D6): ``QUERY`` is optional, every ``--phrase`` is read stripped in the
+    order given, and ``--query-file`` as ``searchable_query`` of the injected reader's text."""
     parser = _search_parser(contract=_contract(contract_copy=contract_copy))
     assert _parsed(parser=parser, argv=reading.argv) == dict(reading.expected)
 
@@ -384,7 +481,6 @@ class Refusal:
 REFUSALS = (
     Refusal(label="unknown-option", argv=(QUERY_TEXT, "--state", "open"), named="--state"),
     Refusal(label="unknown-kind", argv=(QUERY_TEXT, OPTION_KIND, "mr"), named=OPTION_KIND),
-    Refusal(label="no-query", argv=(), named=POSITIONAL_QUERY),
     Refusal(label="empty-query", argv=("",), named=POSITIONAL_QUERY),
     Refusal(label="one-character-in-white-space", argv=(" a ",), named=POSITIONAL_QUERY),
     Refusal(
@@ -396,6 +492,13 @@ REFUSALS = (
     ),
     Refusal(label="limit-zero", argv=(QUERY_TEXT, OPTION_LIMIT, "0"), named=OPTION_LIMIT),
     Refusal(label="limit-negative", argv=(QUERY_TEXT, OPTION_LIMIT, "-1"), named=OPTION_LIMIT),
+    # Issue #187 AC-1.4 (design D6): a phrase holding `"` or not searchable; a query file whose text is not searchable
+    # or that the injected reader cannot read.
+    Refusal(label="phrase-holding-a-quote", argv=(OPTION_PHRASE, 'forge "intact"'), named=OPTION_PHRASE),
+    Refusal(label="phrase-quoted-whole", argv=(QUERY_TEXT, OPTION_PHRASE, PHRASE_TERM), named=OPTION_PHRASE),
+    Refusal(label="phrase-of-one-character", argv=(OPTION_PHRASE, " a "), named=OPTION_PHRASE),
+    Refusal(label="query-file-not-searchable", argv=(OPTION_QUERY_FILE, UNSEARCHABLE_FILE), named=OPTION_QUERY_FILE),
+    Refusal(label="query-file-unreadable", argv=(OPTION_QUERY_FILE, ABSENT_FILE), named=OPTION_QUERY_FILE),
 )
 
 
@@ -460,6 +563,20 @@ TYPED_VALUES = (
     ),
     TypedValue(label="count-one", function=POSITIVE_COUNT, text="1", expected=1),
     TypedValue(label="count-thirty", function=POSITIVE_COUNT, text="30", expected=30),
+    # Issue #187 AC-1.4 (design D6): a phrase is read as `searchable_query` reads a query; `'` is no `"`.
+    TypedValue(label="phrase-two-characters", function=SEARCHABLE_PHRASE, text="ab", expected="ab"),
+    TypedValue(
+        label="phrase-outer-white-space-removed-inner-kept",
+        function=SEARCHABLE_PHRASE,
+        text="\tforge  intact\n",
+        expected="forge  intact",
+    ),
+    TypedValue(
+        label="phrase-apostrophe-kept",
+        function=SEARCHABLE_PHRASE,
+        text="the operator's deferral",
+        expected="the operator's deferral",
+    ),
 )
 
 
@@ -468,7 +585,8 @@ TYPED_VALUES = (
 def test_a_type_function_reads_its_value(contract_copy: ContractCopy, typed: TypedValue) -> None:
     """AC-2.5 (D3): ``searchable_query`` gives the text with its outer white space removed; ``start_instant`` and
     ``end_instant`` give the instant in UTC with no fraction of a second, a date its first or its last second;
-    ``positive_count`` gives the integer."""
+    ``positive_count`` gives the integer. Issue #187 AC-1.4 (design D6): ``searchable_phrase`` gives a phrase holding
+    no ``"`` as ``searchable_query`` gives it."""
     convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
     value = _parsed(parser=_typed_parser(convert=convert), argv=(f"{TYPE_OPTION}={typed.text}",))[TYPE_OPTION]
     assert value == typed.expected, f"{typed.function} reads {typed.text!r} as {value!r}, not {typed.expected!r}"
@@ -507,6 +625,12 @@ TYPED_REFUSALS = (
     ),
     TypedRefusal(label="count-zero", function=POSITIVE_COUNT, text="0"),
     TypedRefusal(label="count-negative", function=POSITIVE_COUNT, text="-1"),
+    # Issue #187 AC-1.4 (design D6): a phrase holding `"` anywhere, or not searchable.
+    TypedRefusal(label="phrase-holding-a-quote", function=SEARCHABLE_PHRASE, text='forge "intact"'),
+    TypedRefusal(label="phrase-quoted-whole", function=SEARCHABLE_PHRASE, text=PHRASE_TERM),
+    TypedRefusal(label="phrase-ending-in-a-quote", function=SEARCHABLE_PHRASE, text='forge intact"'),
+    TypedRefusal(label="phrase-one-character", function=SEARCHABLE_PHRASE, text="a"),
+    TypedRefusal(label="phrase-white-space-only", function=SEARCHABLE_PHRASE, text=" \t "),
 )
 
 
@@ -516,11 +640,179 @@ def test_a_type_function_refuses_a_malformed_value(
     contract_copy: ContractCopy, typed: TypedRefusal, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """AC-2.5 (D3): a query shorter than two characters once stripped, a created end outside D3's grammar and a count
-    of 0 or below are usage errors: the parser using the function exits 2."""
+    of 0 or below are usage errors: the parser using the function exits 2. Issue #187 AC-1.4 (design D6): so is a
+    phrase holding ``"`` or not searchable."""
     convert = _named(contract=_contract(contract_copy=contract_copy), name=typed.function)
     code = _refusal_code(parser=_typed_parser(convert=convert), argv=(f"{TYPE_OPTION}={typed.text}",))
     capsys.readouterr()
     assert code == EXIT_USAGE, f"a parser with {typed.function} reads {typed.text!r} (exit {code}), not exit 2"
+
+
+# --- issue #187: the injected reader, the search text and the request's sources (design D6) --------------------------
+
+
+@ON_EACH_COPY
+def test_the_reader_is_injected_as_a_text_reader(contract_copy: ContractCopy) -> None:
+    """Issue #187 (design D6): ``add_search_arguments`` takes the keyword-only ``read_text``, annotated with the
+    contract's ``TextReader``, a ``typing.Protocol`` declaring ``__call__``, so each adapter injects its package's
+    reader and the contract imports neither package."""
+    contract = _contract(contract_copy=contract_copy)
+    text_reader = _named(contract=contract, name=TEXT_READER)
+    assert typing.Protocol in getattr(text_reader, "__mro__", ()), (
+        f"{TEXT_READER} is no typing.Protocol: {text_reader!r}"
+    )
+    assert "__call__" in text_reader.__dict__, f"{TEXT_READER} declares no __call__"
+    add_search_arguments = _named(contract=contract, name=ADD_SEARCH_ARGUMENTS)
+    _read_text_parameter(add_search_arguments=add_search_arguments)
+    annotation = typing.get_type_hints(obj=add_search_arguments).get(READ_TEXT)
+    assert annotation is text_reader, (
+        f"{ADD_SEARCH_ARGUMENTS}'s {READ_TEXT} is annotated {annotation!r}, not {TEXT_READER}"
+    )
+
+
+@dataclass(frozen=True)
+class Composed:
+    """A free query (``None`` for none) and phrases, and the search text ``search_text`` composes of them."""
+
+    label: str
+    free: Optional[str]
+    phrases: Tuple[str, ...]
+    expected: str
+
+
+COMPOSED = (
+    Composed(label="free-query-only", free=QUERY_TEXT, phrases=(), expected=QUERY_TEXT),
+    Composed(label="one-phrase-only", free=None, phrases=(PHRASE_TEXT,), expected=PHRASE_TERM),
+    Composed(
+        label="phrases-only-in-the-order-given",
+        free=None,
+        phrases=(OTHER_PHRASE_TEXT, PHRASE_TEXT),
+        expected='"quote safe" "forge intact"',
+    ),
+    Composed(
+        label="free-query-then-phrases-in-the-order-given",
+        free=QUERY_TEXT,
+        phrases=(PHRASE_TEXT, OTHER_PHRASE_TEXT),
+        expected='needle "forge intact" "quote safe"',
+    ),
+)
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(argnames="composed", argvalues=COMPOSED, ids=[composed.label for composed in COMPOSED])
+def test_search_text_is_the_free_query_then_each_phrase_in_quotes(
+    contract_copy: ContractCopy, composed: Composed
+) -> None:
+    """Issue #187 AC-1.2, AC-1.3 (design D6): ``search_text`` gives the free query when given, then each phrase
+    enclosed in ``"``, in the order given, joined by one space: phrases alone, or a free query followed by them."""
+    search_text = _named(contract=_contract(contract_copy=contract_copy), name=SEARCH_TEXT)
+    text = search_text(free=composed.free, phrases=composed.phrases)
+    assert text == composed.expected, (
+        f"search_text(free={composed.free!r}, phrases={composed.phrases!r}) is {text!r}, not {composed.expected!r}"
+    )
+
+
+def _namespace(*, parser: argparse.ArgumentParser, argv: Sequence[str]) -> argparse.Namespace:
+    """What parsing ``argv`` stores; a refusal fails the calling test here, so a request is judged on a parse."""
+    try:
+        return parser.parse_args(args=list(argv))
+    except SystemExit as exc:
+        raise AssertionError(f"`{parser.prog} {' '.join(argv)}` is refused with exit {exc.code}") from exc
+
+
+@dataclass(frozen=True)
+class SearchTextReading:
+    """An argv of ``issue search`` that parses, and the ``query`` its ``SearchRequest`` holds: the search text."""
+
+    label: str
+    argv: Tuple[str, ...]
+    query: str
+
+
+SEARCH_TEXT_READINGS = (
+    SearchTextReading(label="query-alone-as-today", argv=(QUERY_TEXT,), query=QUERY_TEXT),
+    SearchTextReading(label="a-phrase-alone", argv=(OPTION_PHRASE, f"  {PHRASE_TEXT}  "), query=PHRASE_TERM),
+    SearchTextReading(
+        label="a-query-then-phrases-in-the-order-given",
+        argv=(QUERY_TEXT, OPTION_PHRASE, PHRASE_TEXT, OPTION_PHRASE, OTHER_PHRASE_TEXT),
+        query='needle "forge intact" "quote safe"',
+    ),
+    SearchTextReading(
+        label="a-query-file-then-a-phrase",
+        argv=(OPTION_QUERY_FILE, QUERY_FILE, OPTION_PHRASE, PHRASE_TEXT),
+        query='duplicate defect "forge intact"',
+    ),
+)
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(
+    argnames="reading", argvalues=SEARCH_TEXT_READINGS, ids=[reading.label for reading in SEARCH_TEXT_READINGS]
+)
+def test_the_request_holds_the_search_text_as_its_query(
+    contract_copy: ContractCopy, reading: SearchTextReading
+) -> None:
+    """Issue #187 AC-1.3, UB-3 (design D6): ``SearchRequest.from_args`` takes the free query from ``QUERY`` or
+    ``--query-file`` and holds the search text as ``query``: ``QUERY`` alone as today, phrases alone, or the free
+    query followed by the phrases in the order given."""
+    contract = _contract(contract_copy=contract_copy)
+    namespace = _namespace(parser=_search_parser(contract=contract), argv=reading.argv)
+    request = _named(contract=contract, name=SEARCH_REQUEST).from_args(args=namespace)
+    assert request.query == reading.query, (
+        f"`issue search {' '.join(reading.argv)}` requests the query {request.query!r}, not {reading.query!r}"
+    )
+
+
+#: How every refusal of the handler's checks ends, as ``refuse_usage``'s does.
+NOTHING_SENT = "nothing was sent"
+
+
+@dataclass(frozen=True)
+class SourceRefusal:
+    """An argv of ``issue search`` that parses but whose free query and phrases ``from_args`` refuses, and what the
+    ``ValueError``'s message names."""
+
+    label: str
+    argv: Tuple[str, ...]
+    named: Tuple[str, ...]
+
+
+EVERY_SOURCE = (POSITIONAL_QUERY, OPTION_QUERY_FILE, OPTION_PHRASE)
+BOTH_FREE_SOURCES = (POSITIONAL_QUERY, OPTION_QUERY_FILE)
+SOURCE_REFUSALS = (
+    SourceRefusal(label="no-source", argv=(), named=EVERY_SOURCE),
+    SourceRefusal(
+        label="filters-and-no-source", argv=(OPTION_KIND, KIND_ISSUE, OPTION_LABEL, "bug"), named=EVERY_SOURCE
+    ),
+    SourceRefusal(
+        label="query-and-query-file", argv=(QUERY_TEXT, OPTION_QUERY_FILE, QUERY_FILE), named=BOTH_FREE_SOURCES
+    ),
+    SourceRefusal(
+        label="query-and-query-file-with-a-phrase",
+        argv=(QUERY_TEXT, OPTION_QUERY_FILE, QUERY_FILE, OPTION_PHRASE, PHRASE_TEXT),
+        named=BOTH_FREE_SOURCES,
+    ),
+)
+
+
+@ON_EACH_COPY
+@pytest.mark.parametrize(
+    argnames="refusal", argvalues=SOURCE_REFUSALS, ids=[refusal.label for refusal in SOURCE_REFUSALS]
+)
+def test_the_request_refuses_no_source_and_both_free_sources(
+    contract_copy: ContractCopy, refusal: SourceRefusal
+) -> None:
+    """Issue #187 AC-2.4, AC-2.5 (design D6): ``SearchRequest.from_args`` raises ``ValueError`` when none of ``QUERY``,
+    ``--query-file`` and ``--phrase`` is given, and when ``QUERY`` and ``--query-file`` are both given, its message
+    naming them and ending, as ``refuse_usage``'s does, ``nothing was sent``."""
+    contract = _contract(contract_copy=contract_copy)
+    namespace = _namespace(parser=_search_parser(contract=contract), argv=refusal.argv)
+    with pytest.raises(expected_exception=ValueError) as raised:
+        _named(contract=contract, name=SEARCH_REQUEST).from_args(args=namespace)
+    message = str(raised.value)
+    unnamed = [name for name in refusal.named if name not in message]
+    assert not unnamed, f"from_args' refusal does not name {unnamed}: {message!r}"
+    assert message.endswith(NOTHING_SENT), f"from_args' refusal does not end {NOTHING_SENT!r}: {message!r}"
 
 
 # --- refuse_usage: no filter with the commit kind (D3; AC-2.5) -------------------------------------------------------
@@ -707,8 +999,9 @@ def _shapes(*, parser: argparse.ArgumentParser) -> List[ArgumentShape]:
 
 def test_both_entry_scripts_build_one_issue_search_parser(monkeypatch: pytest.MonkeyPatch) -> None:
     """AC-2.1, AC-2.7, AC-5.2 (D1, D3): the parser each entry script builds holds ``issue search``; its arguments are
-    D3's positional ``QUERY`` and six options, and every argument's option strings, name, dest, default, ``nargs``,
-    choices and required flag are the same on both wrappers, so both offer the same kinds and filters."""
+    D3's positional ``QUERY`` and six options with issue #187's ``--query-file`` and ``--phrase`` (design D6), and
+    every argument's option strings, name, dest, default, ``nargs``, choices and required flag are the same on both
+    wrappers, so both offer the same kinds, filters and sources."""
     github_wrapper = _github_fixtures().load_script(
         path=GITHUB_ENTRY_SCRIPT, name=GITHUB_ENTRY_MODULE, monkeypatch=monkeypatch
     )
@@ -752,7 +1045,9 @@ COMMIT_SUBJECT = "Pass the needle through the wrapper"
 COMMIT_MESSAGE = f"{COMMIT_SUBJECT}\n\nThe body says nothing more."
 AUTHOR_LOGIN = "octocat"
 
-# D8's document keys this module reads, and the vocabulary values each hit is expected to carry (D7, D8).
+# D8's document keys this module reads, and the vocabulary values each hit is expected to carry (D7, D8); issue #187's
+# `query`, the search text (design D6).
+KEY_QUERY = "query"
 KEY_HITS = "hits"
 KEY_KIND = "kind"
 KEY_STATE = "state"
@@ -1028,14 +1323,16 @@ class GitLabAnswer:
 
 @dataclass(frozen=True)
 class EquivalentFakes:
-    """One argv of ``issue search`` and what each fake answers to it, the two answers describing one backlog, and the
-    ``(kind, state, matched)`` of every hit expected on both, in D6's merge order."""
+    """One argv of ``issue search`` and what each fake answers to it, the two answers describing one backlog, the
+    ``(kind, state, matched)`` of every hit expected on both, in D6's merge order, and the ``query`` both print (issue
+    #187 design D6)."""
 
     label: str
     argv: Tuple[str, ...]
     github: Tuple[GitHubAnswer, ...]
     gitlab: Tuple[GitLabAnswer, ...]
     vocabulary: Tuple[Tuple[str, Optional[str], str], ...]
+    query: str
 
 
 EQUIVALENT_FAKES = (
@@ -1070,6 +1367,7 @@ EQUIVALENT_FAKES = (
             (KIND_PR, STATE_OPEN, MATCHED_TITLE_OR_BODY),
             (KIND_ISSUE, STATE_CLOSED, MATCHED_COMMENT),
         ),
+        query=QUERY_TEXT,
     ),
     # `--kind commit`: GitHub's commit search; GitLab's commits scope and the commit read.
     EquivalentFakes(
@@ -1087,6 +1385,7 @@ EQUIVALENT_FAKES = (
             GitLabAnswer(url=GITLAB_COMMIT_URL, body=GITLAB_COMMIT_READ),
         ),
         vocabulary=((KIND_COMMIT, None, MATCHED_MESSAGE),),
+        query=QUERY_TEXT,
     ),
 )
 
@@ -1194,6 +1493,11 @@ def _key_tree(*, value: Any) -> Any:
     return None
 
 
+def _query_of(*, document: Any) -> Any:
+    """The ``query`` of ``document`` (issue #187 design D6); ``None`` for a document holding none."""
+    return document.get(KEY_QUERY) if isinstance(document, dict) else None
+
+
 def _vocabulary(*, run: WrapperRun, document: Any) -> List[Tuple[Any, ...]]:
     """The ``(kind, state, matched)`` of every hit of ``document``, in order; a document without a list of hits that
     each carry those keys fails here."""
@@ -1214,7 +1518,8 @@ def test_equivalent_fakes_print_one_document_on_both_forges(
 ) -> None:
     """AC-5.2, AC-2.2, AC-2.7 (D4 to D8): the same argv over the same backlog on both fakes exits alike, 0, and prints
     documents whose keys are equal at every level and whose hits' ``kind``, ``state`` and ``matched`` are equal on
-    both forges and are the expected ones, in D6's merge order."""
+    both forges and are the expected ones, in D6's merge order. Issue #187 AC-4.1, AC-4.2 (design D6): both documents
+    hold one ``query``, the same on both forges, the query searched."""
     github = _run_on_github(case=case, root=tmp_path / "github", monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
     gitlab = _run_on_gitlab(case=case, root=tmp_path / "gitlab", monkeypatch=monkeypatch, capsys=capsys, caplog=caplog)
     assert github.exit_code == gitlab.exit_code, f"the exit codes differ: {github.described()}; {gitlab.described()}"
@@ -1225,6 +1530,12 @@ def test_equivalent_fakes_print_one_document_on_both_forges(
     gitlab_document = _document(run=gitlab, argv=case.argv)
     assert _key_tree(value=github_document) == _key_tree(value=gitlab_document), (
         f"the documents' keys differ:\n{GITHUB_ENTRY}: {github_document!r}\n{GITLAB_ENTRY}: {gitlab_document!r}"
+    )
+    github_query = _query_of(document=github_document)
+    gitlab_query = _query_of(document=gitlab_document)
+    assert github_query == gitlab_query == case.query, (
+        f"the documents' query is {github_query!r} on {GITHUB_ENTRY} and {gitlab_query!r} on {GITLAB_ENTRY}, not "
+        f"{case.query!r} on both"
     )
     github_vocabulary = _vocabulary(run=github, document=github_document)
     gitlab_vocabulary = _vocabulary(run=gitlab, document=gitlab_document)

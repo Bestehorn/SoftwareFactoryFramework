@@ -5,7 +5,8 @@ The grammar (D2, issue #40 design.md D5 for ``--input``, issue #43 design.md D3 
 design.md D1 and D5 for ``--endpoint`` and ``--header``)::
 
     python scripts/gitlab_wrapper.py call <operation-id> [--path NAME=VALUE]... [--query NAME=VALUE]...
-        [-f|--raw-field NAME=TEXT]... [-F|--field NAME=JSON]... [--file NAME=PATH]... [--input FILE]
+        [-f|--raw-field NAME=TEXT]... [-F|--field NAME=JSON]... [--raw-field-file NAME=PATH]...
+        [--field-file NAME=PATH]... [--file NAME=PATH]... [--input FILE]
         [--route-prefix PREFIX] [--endpoint 'METHOD path'] [--header NAME=VALUE]...
 
 - ``<operation-id>``: a record's ID, ``<stem>#<anchor>`` for a REST record (``plan#retrieve-a-project-issue``) and
@@ -31,6 +32,12 @@ design.md D1 and D5 for ``--endpoint`` and ``--header``)::
   an object or a quoted string. Text that is not JSON is refused; ``NaN``, ``Infinity`` and ``-Infinity``, which plain
   ``json.loads`` takes outside the JSON grammar, are such text. ``null`` is accepted, but a REST attribute of ``None``
   is not sent (``registry.encode``); a GraphQL variable sends it.
+- ``--raw-field-file NAME=PATH`` (issue #187, design.md D4): a query or body attribute, or a GraphQL variable, whose
+  value is the text of the file PATH names, read by ``text_file.read_text_file`` when the arguments are parsed (UTF-8,
+  a leading byte-order mark and one final line end dropped, every other character kept), so text holding quotes is
+  sent as written whatever the shell does to an argument.
+- ``--field-file NAME=PATH``: the same, its value that text parsed as ``-F`` parses its JSON. Neither is ``--file``,
+  whose file the transport sends as a ``FILE`` attribute.
 - ``--file NAME=PATH``: a ``FILE`` attribute, ``pathlib.Path(PATH)`` as its value. The transport reads the file when it
   builds the request, and the body is then ``multipart/form-data``, every other body attribute a form field in it.
 - ``--input FILE``: the request body is the bytes of FILE, or of standard input's binary buffer when FILE is ``-``,
@@ -56,8 +63,9 @@ design.md D1 and D5 for ``--endpoint`` and ``--header``)::
   with ``json.dumps``. The pair goes to ``registry.lookup``, ``registry.send`` and ``registry.pages`` as ``endpoint``.
 - ``--header NAME=VALUE``: a request header the record declares, a ``Location.HEADER`` ``Param``, as text (issue #63,
   design.md D5): its name is compared with the declared names ignoring case (RFC 9110 section 5.1), and its value is
-  sent under the declared spelling; a header not given is not sent. ``-f``, ``-F`` and ``--file`` give no header, and
-  ``--header`` no other attribute; a record that declares no header, a GraphQL record included, takes none.
+  sent under the declared spelling; a header not given is not sent. ``-f``, ``-F``, their file options and ``--file``
+  give no header, and ``--header`` no other attribute; a record that declares no header, a GraphQL record included,
+  takes none.
 - A GraphQL record takes its variables with ``-f`` and ``-F``, and with ``--file`` a variable its document declares of
   type ``Upload`` or a list of them (``registry.upload_variables``; issue #44, design.md D4): each ``--file`` of a
   list's name is one item, in command-line order, a single one included, and one ``Upload`` keeps the last file given;
@@ -85,16 +93,21 @@ Each ``NAME=VALUE`` splits at its first ``=``; a REST attribute's name is read w
 ``iids[]`` names the attribute ``iids``. No ``=``, an empty name, and ``-F`` text that is not JSON are argparse's usage
 error (exit 2), raised by the option's ``type`` (``assignment``, ``json_member``, ``file_member``) before the config is
 read: argparse names the option, and the message names the text before the first ``=`` (all of it when there is none)
-rendered with ``json.dumps``, never a value. A path name, or an attribute given by ``-f`` or ``-F``, given twice keeps
-its last value, but a name of the record's ``positional_names``, whose values fill its places in command-line order
-(issue #63, design.md D2); so does a header given twice under names equal ignoring case. ``-f`` and ``-F`` share one
-destination, so their values keep their command-line order. A ``-f`` or ``-F`` value replaces the ``--query`` values
-of the same name, and ``--file`` replaces both. The raw body ``--input`` read goes to ``registry.send`` as its
+rendered with ``json.dumps``, never a value. A file option's file that cannot be read as a file or is not UTF-8
+(``read_text_file``), and a ``--field-file`` text that is not JSON (``json_file_member``), are such a usage error too,
+its message naming the name and the path, never the text of the file. A path name, or an attribute given by ``-f`` or
+``-F``, given twice keeps its last value, but a name of the record's ``positional_names``, whose values fill its places
+in command-line order (issue #63, design.md D2); so does a header given twice under names equal ignoring case. ``-f``,
+``-F``, ``--raw-field-file`` and ``--field-file`` share one destination, so their values keep their command-line
+order, and every check below judges a value of a file option as it judges a ``-f`` or ``-F`` one (issue #187,
+design.md D4). A ``-f`` or ``-F`` value replaces the ``--query`` values of the same name, and ``--file`` replaces
+both. The raw body ``--input`` read goes to ``registry.send`` as its
 ``data``.
 
 ``call_operation`` refuses with exit 2 (``EXIT_REFUSED``), before any request (D4), in this order: a raw body given
 together with one or more ``-f`` or ``-F`` values (``refuse_both_bodies``), in a message naming ``--input``,
-``-f/--raw-field`` and ``-F/--field`` and saying that a raw-body record's attributes are given with ``--query``; an ID
+``-f/--raw-field`` and ``-F/--field`` and saying that a raw-body record's attributes are given with ``--query``, then
+``--raw-field-file`` and ``--field-file``; an ID
 in ``GATED_OPERATIONS``, naming the compatibility subcommand that sends it, or, for an ID mapped to ``None`` (a record
 that writes a branch or a merge request's source branch, merges, writes into an existing project, or creates an issue
 or another work item, and that no subcommand sends), saying that no subcommand sends it (issue #44, design.md D6; issue
@@ -107,9 +120,10 @@ starts with ``/<route-prefix>/``, or one for any other record (``registry.route`
 message naming the ID and, for a record whose path starts with ``/<route-prefix>/``, each of its values; a record of
 ``DESTRUCTIVE_OPERATIONS`` (issue #79, design.md D1 to D3) — one that deletes, moves or changes the visibility of the
 project, deletes a branch, tag, release or project webhook, moves an issue, or replaces its label set — or, for an
-entry that names members, a call that gives one of them with ``--query``, ``-f``, ``-F`` or ``--file``
-(``refuse_destructive``), in a message naming the ID and the members given, each rendered with ``json.dumps``, why,
-and the subcommand that sends it or that none does, unless the test marker is set (``_common.marker_set``) and the
+entry that names members, a call that gives one of them with ``--query``, ``-f``, ``-F``, ``--raw-field-file``,
+``--field-file`` or ``--file`` (``refuse_destructive``), in a message naming the ID and the members given, each
+rendered with ``json.dumps``, why, and the subcommand that sends it or that none does, unless the test marker is set
+(``_common.marker_set``) and the
 call's ``id`` on a ``/projects/:id`` path, given or the configured project, is a ``<namespace>/sff-test-*`` path
 (``marker_exception``, ``_common.is_ephemeral_project``); a name the record does not document, a header the record
 does not declare included, a path parameter outside an optional group
@@ -177,6 +191,7 @@ from gitlab_api.families import (
     verify,
 )
 from gitlab_api.registry import Endpoint, GraphQLOperation, Kind, Location, Operation, Paging, RestOperation
+from gitlab_api.text_file import read_text_file
 
 if TYPE_CHECKING:
     from gitlab_api.commands._common import SubParsers
@@ -191,6 +206,9 @@ OPTION_RAW_FIELD_SHORT = "-f"
 OPTION_RAW_FIELD = "--raw-field"
 OPTION_FIELD_SHORT = "-F"
 OPTION_FIELD = "--field"
+# Issue #187 design.md D4: `-f` and `-F` with the value read from a file.
+OPTION_RAW_FIELD_FILE = "--raw-field-file"
+OPTION_FIELD_FILE = "--field-file"
 OPTION_FILE = "--file"
 OPTION_INPUT = "--input"
 OPTION_ROUTE_PREFIX = "--route-prefix"
@@ -198,7 +216,7 @@ OPTION_ENDPOINT = "--endpoint"
 OPTION_HEADER = "--header"
 # How D4's message names the option of a name given with `-f` or `-F`, which share one destination.
 OPTION_FIELDS = f"{OPTION_RAW_FIELD_SHORT}/{OPTION_FIELD_SHORT}"
-# The `argparse.Namespace` attributes the options are stored under; `-f` and `-F` share one.
+# The `argparse.Namespace` attributes the options are stored under; `-f`, `-F` and their file options share one.
 ARG_PATH = "path"
 ARG_QUERY = "query"
 ARG_FIELDS = "fields"
@@ -330,7 +348,8 @@ DESTRUCTIVE_OPERATIONS: Mapping[str, Destructive] = MappingProxyType(
         ),
     }
 )
-# The destinations whose names give a member entry's members (design.md D2): `--query`, `-f` and `-F`, `--file`.
+# The destinations whose names give a member entry's members (design.md D2): `--query`, `-f` and `-F` with their file
+# options (issue #187, design.md D4), `--file`.
 MEMBER_DESTINATIONS: Tuple[str, ...] = (ARG_QUERY, ARG_FIELDS, ARG_FILES)
 # D2's text of the destructive refusal: the members given, and its end when no subcommand sends the record.
 GIVEN_MEMBERS = " with the attribute "
@@ -399,6 +418,30 @@ def json_member(text: str) -> Assignment:
         raise argparse.ArgumentTypeError(
             f'{json.dumps(obj=name)}: the text after the first "=" is not JSON (a number, boolean, array, object, '
             f"null or quoted string); give a string quoted or with {OPTION_RAW_FIELD_SHORT}/{OPTION_RAW_FIELD}"
+        ) from None
+    return Assignment(name=name, value=parsed)
+
+
+def raw_file_member(text: str) -> Assignment:
+    """The ``type`` of ``--raw-field-file`` (issue #187, design.md D4): ``NAME=PATH`` with the text of the file PATH
+    names as the value, read by ``read_text_file``, whose refusal names the path and none of the text."""
+    name, path = _split(text=text)
+    return Assignment(name=name, value=read_text_file(text=path))
+
+
+def json_file_member(text: str) -> Assignment:
+    """The ``type`` of ``--field-file`` (issue #187, design.md D4): ``NAME=PATH`` with the text of the file PATH names
+    (``read_text_file``) parsed by ``json.loads`` as ``json_member`` parses its value. Every ``ValueError`` of
+    ``json.loads``, the one ``parse_constant`` raises included, becomes ``argparse.ArgumentTypeError`` naming the name
+    and the path, each rendered with ``json.dumps``, never the text."""
+    name, path = _split(text=text)
+    content = read_text_file(text=path)
+    try:
+        parsed = json.loads(s=content, parse_constant=_refuse_constant)
+    except ValueError:
+        raise argparse.ArgumentTypeError(
+            f"{json.dumps(obj=name)}: the text of {json.dumps(obj=path)} is not JSON (a number, boolean, array, "
+            f"object, null or quoted string); give a string quoted or with {OPTION_RAW_FIELD_FILE}"
         ) from None
     return Assignment(name=name, value=parsed)
 
@@ -678,8 +721,8 @@ def refuse_gated(*, operation_id: str) -> None:
 
 
 def given_members(*, entry: Destructive, args: argparse.Namespace) -> List[str]:
-    """The members of ``entry`` the call gives, sorted: each name given with ``--query``, ``-f``, ``-F`` or ``--file``,
-    read by ``registry.attribute_name`` (issue #79, design.md D2)."""
+    """The members of ``entry`` the call gives, sorted: each name given with ``--query``, ``-f``, ``-F``, their file
+    options or ``--file``, read by ``registry.attribute_name`` (issue #79, design.md D2; issue #187, design.md D4)."""
     given = {
         registry.attribute_name(name=each.name) for dest in MEMBER_DESTINATIONS for each in _given(args=args, dest=dest)
     }
@@ -725,13 +768,15 @@ def refuse_destructive(*, operation: Operation, values: Mapping[str, Any], args:
 def refuse_both_bodies(*, raw_body: Optional[bytes], args: argparse.Namespace) -> None:
     """Issue #40 design.md D5 step 1: refuse with ``ValueError`` a raw body given together with one or more ``-f`` or
     ``-F`` values, in a message naming ``--input``, ``-f/--raw-field`` and ``-F/--field`` and saying that a raw-body
-    record's attributes are given with ``--query``."""
+    record's attributes are given with ``--query``, then, in a sentence of its own, ``--raw-field-file`` and
+    ``--field-file``, whose values are ``-f`` and ``-F`` values too (issue #187, design.md D4)."""
     if raw_body is None or not _given(args=args, dest=ARG_FIELDS):
         return
     raise ValueError(
         f"{COMMAND} refuses {OPTION_INPUT} together with {OPTION_RAW_FIELD_SHORT}/{OPTION_RAW_FIELD} or "
         f"{OPTION_FIELD_SHORT}/{OPTION_FIELD}: a raw body is the whole request body, and a raw-body record's "
-        f"attributes are given with {OPTION_QUERY}"
+        f"attributes are given with {OPTION_QUERY}. A value given with {OPTION_RAW_FIELD_FILE} or {OPTION_FIELD_FILE} "
+        f"is a {OPTION_RAW_FIELD_SHORT} or {OPTION_FIELD_SHORT} value too"
     )
 
 
@@ -880,6 +925,24 @@ def register(*, subparsers: SubParsers) -> None:
         type=json_member,
         metavar=METAVAR_JSON,
         help="an attribute or GraphQL variable whose value is JSON: a number, boolean, array, object or quoted string",
+    )
+    parser.add_argument(
+        OPTION_RAW_FIELD_FILE,
+        dest=ARG_FIELDS,
+        action=ACTION_APPEND,
+        default=None,
+        type=raw_file_member,
+        metavar=METAVAR_PATH,
+        help="an attribute or GraphQL variable whose value is the text of the UTF-8 file PATH, as -f sends it",
+    )
+    parser.add_argument(
+        OPTION_FIELD_FILE,
+        dest=ARG_FIELDS,
+        action=ACTION_APPEND,
+        default=None,
+        type=json_file_member,
+        metavar=METAVAR_PATH,
+        help="an attribute or GraphQL variable whose value is the JSON text of the UTF-8 file PATH, as -F parses it",
     )
     parser.add_argument(
         OPTION_FILE,

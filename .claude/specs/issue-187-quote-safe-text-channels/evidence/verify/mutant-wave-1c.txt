@@ -1,0 +1,35 @@
+# mutant W1-c: merge_steward.py parse_args registers --reason-file on the dequeue parser, outside the --reason group
+ src/payload/scripts/merge_steward.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_merge_steward.py::test_dequeue_posts_the_text_of_a_reason_file_as_the_reason src/payload/test/test_merge_steward.py::test_dequeue_given_both_reason_options_exits_2_and_sends_nothing src/payload/test/test_merge_steward.py::test_dequeue_given_a_missing_reason_file_exits_2_naming_the_option_and_the_path src/payload/test/test_merge_steward.py::test_dequeue_given_neither_reason_option_keeps_todays_default_reason
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-187
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [5 items]
+
+.FF..                                                                    [100%]
+================================== FAILURES ===================================
+_ test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[file-then-reason] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3955: in test_dequeue_given_both_reason_options_exits_2_and_sends_nothing
+    assert run.code == ms.EXIT_USAGE, f"dequeue {' '.join(options)} exited {run.code}: {run.stderr}"
+E   AssertionError: dequeue --reason-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-961\popen-gw1\test_dequeue_given_both_reason0\reason.txt --reason the author withdrew it to rework the change exited 0: 
+E   assert 0 == 2
+E    +  where 0 = StewardRun(code=0, stderr='').code
+E    +  and   2 = ms.EXIT_USAGE
+_ test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[reason-then-file] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_merge_steward.py:3955: in test_dequeue_given_both_reason_options_exits_2_and_sends_nothing
+    assert run.code == ms.EXIT_USAGE, f"dequeue {' '.join(options)} exited {run.code}: {run.stderr}"
+E   AssertionError: dequeue --reason the author withdrew it to rework the change --reason-file D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-961\popen-gw0\test_dequeue_given_both_reason0\reason.txt exited 0: 
+E   assert 0 == 2
+E    +  where 0 = StewardRun(code=0, stderr='').code
+E    +  and   2 = ms.EXIT_USAGE
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[file-then-reason]
+FAILED src/payload/test/test_merge_steward.py::test_dequeue_given_both_reason_options_exits_2_and_sends_nothing[reason-then-file]
+======================== 2 failed, 3 passed in 10.90s =========================
+exit=1

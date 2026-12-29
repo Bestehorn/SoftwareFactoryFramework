@@ -43,37 +43,50 @@ Usage:
         # never changes the exit code.
     python scripts/github_wrapper.py list-issues
     python scripts/github_wrapper.py list-issues --state open --assignee "*" --label in-progress
-    python scripts/github_wrapper.py issue search "<terms>" [--kind issue|pr|commit] [--label NAME] [--author LOGIN]
-        # [--created-from TIME] [--created-to TIME] [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage,
-        # 10 no hit. Matches the titles, bodies and comments of open and closed issues and PRs (--kind commit: the
-        # default branch's commit messages) and prints {"hits": [...], "cut": [...]}; a non-empty cut means narrow
-        # the terms or raise --limit. Each forge matches by its own rules: GitHub's query syntax applies, so a
-        # qualifier in the query text applies; GitLab looks up the iid that a query ending in `#<digits>` names;
-        # GitLab ignores a query of only a stop word; GitLab's commit search also answers the commit that a SHA in
-        # the query names.
+    python scripts/github_wrapper.py issue search [QUERY] [--query-file PATH] [--phrase TEXT ...]
+        # [--kind issue|pr|commit] [--label NAME] [--author LOGIN] [--created-from TIME] [--created-to TIME]
+        # [--limit N]; exit codes: 0 hits printed, 1 host failure, 2 usage, 10 no hit. The search text is the free
+        # query, QUERY or the text of the UTF-8 file --query-file names (not both), then each --phrase TEXT as "TEXT",
+        # in the order given, so a phrase reaches the forge as one quoted term from an argument that holds no ";
+        # one of QUERY, --query-file and --phrase is required, and a phrase holding " is refused (exit 2). Matches
+        # the titles, bodies and comments of open and closed issues and PRs (--kind commit: the default branch's
+        # commit messages) and prints {"query": "<the search text>", "hits": [...], "cut": [...]}; a non-empty cut
+        # means narrow the terms or raise --limit. Each forge matches by its own rules: GitHub's query syntax
+        # applies, so a qualifier in the query text applies; GitLab looks up the iid that a query ending in
+        # `#<digits>` names; GitLab ignores a query of only a stop word; GitLab's commit search also answers the
+        # commit that a SHA in the query names.
     python scripts/github_wrapper.py issue list --state open|closed|all --labels framework-update   # one JSON list
         # --state (default open); --labels comma-separated label names, sent as issues/list-for-repo's labels. Every
         # page is read, pull requests left out; the issues print as answered, as one indented JSON list ([] when
         # none). Exit 0; 1 an API error, nothing printed.
-    python scripts/github_wrapper.py label create --name <name> --color 0e8a16 --description "..."
-        # --color six hexadecimal digits without a leading '#'; --description optional. Exit 0 printing the label,
-        # created or, when that name exists already, read back; 1 when the create failed and no such label exists.
-    python scripts/github_wrapper.py create-issue --title "..." --body "..."
+    python scripts/github_wrapper.py label create (--name <name> | --name-file PATH) --color 0e8a16
+        # [--description "..." | --description-file PATH]; --color six hexadecimal digits without a leading '#';
+        # --description optional. Exit 0 printing the label, created or, when that name exists already, read back;
+        # 1 when the create failed and no such label exists.
+    python scripts/github_wrapper.py create-issue (--title "..." | --title-file PATH) [--body "..." | --body-file PATH]
+    python scripts/github_wrapper.py update-issue <number> [--title "..." | --title-file PATH]
+        # [--body "..." | --body-file PATH] [--state open|closed] [--labels a,b]; --labels replaces the label set
+    python scripts/github_wrapper.py checklist <number> [--tick TEXT | --tick-file PATH]   # no option: the counts
+        # or [--untick TEXT | --untick-file PATH], the four exclusive; ticks or unticks the ONE item holding TEXT and
+        # verifies it by a re-read
     python scripts/github_wrapper.py start-issue <number>    # claim in-progress (idempotent, verified)
     python scripts/github_wrapper.py claim-check <number>    # read-only; exit 3 if open+unclaimed
     python scripts/github_wrapper.py release-issue <number>  # drop the claim
     python scripts/github_wrapper.py reopen-issue <number>   # undo a premature close
-    python scripts/github_wrapper.py create-pr --head <branch> --base main --title "..." --body-file <path>
+    python scripts/github_wrapper.py create-pr --head <branch> --base main --title-file PATH --body-file <path>
+        # --title "..." may stand in place of --title-file, and --body "..." in place of --body-file
     python scripts/github_wrapper.py get-pr <pr_number>
     python scripts/github_wrapper.py list-prs --head <branch> --state open|closed|all   # one JSON list
         # --head the branch, sent as <owner>:<branch> with the origin's owner; --state (default open). Every page is
         # read; the pull requests print as answered, as one indented JSON list ([] when none). Exit 0; 1 an API error.
     python scripts/github_wrapper.py get-pr-checks <pr_number>
-    python scripts/github_wrapper.py approve-pr <pr_number>
+    python scripts/github_wrapper.py approve-pr <pr_number> [--body "..." | --body-file PATH]   # the review comment
     python scripts/github_wrapper.py merge-pr <pr_number> --method squash   # delivery.merge direct only
+        # [--commit-message "..." | --commit-message-file PATH]: the merge commit's message
     python scripts/github_wrapper.py delete-remote-branch <branch>
     python scripts/github_wrapper.py enqueue-pr <pr_number>     # delivery.merge steward: hand the PR to the queue
-    python scripts/github_wrapper.py dequeue-pr <pr_number> --reason "..."
+    python scripts/github_wrapper.py dequeue-pr <n> (--reason TEXT | --reason-file PATH)
+        # exactly one of the two; --reason-file's PATH is handed to the merge steward, which reads the UTF-8 file
     python scripts/github_wrapper.py queue-status [--json]
     python scripts/github_wrapper.py wait-landed <pr_number> --timeout-seconds 540  # 0 landed, 10 returned, 11 re-issue
     python scripts/github_wrapper.py check-handoff <issue_number>                   # 0 ready, 4 not (reasons printed)
@@ -82,10 +95,12 @@ Usage:
         # --path NAME=VALUE (owner and repo default to the origin in .git/config); --query NAME=VALUE (a name
         # repeated sends each value; an array parameter is NAME[]; a comma-list filter is one value, labels=bug,ui);
         # -f/--raw-field NAME=TEXT (a string body member); -F/--field NAME=JSON (a number, boolean, array, object,
-        # null or quoted string). A list prints as one JSON array of every page's items, a JSON body as indented JSON,
-        # an empty body as nothing, any other body as its bytes unchanged. An unknown operation,
-        # an undocumented parameter, a missing path parameter, and pulls/merge and issues/create (use merge-pr
-        # and create-issue) are refused before any request: exit 2. So is a record of commands/call.py
+        # null or quoted string); --raw-field-file NAME=PATH and --field-file NAME=PATH (the same, the TEXT or JSON
+        # read from a UTF-8 file), all four kept in command-line order, a name given twice holding its last value; a
+        # field file that is not JSON exits 2, naming the name and the path. A list prints as one JSON array of every
+        # page's items, a JSON body as indented JSON, an empty body as nothing, any other body as its bytes unchanged.
+        # An unknown operation, an undocumented parameter, a missing path parameter, and pulls/merge and issues/create
+        # (use merge-pr and create-issue) are refused before any request: exit 2. So is a record of commands/call.py
         # DESTRUCTIVE_OPERATIONS, one that deletes, moves, archives or changes the visibility of the repository
         # (repos/delete, repos/transfer, repos/update with visibility, private or archived), deletes a branch, tag,
         # release, webhook, issue comment or workflow run (git/delete-ref: use delete-remote-branch), writes a
@@ -94,7 +109,8 @@ Usage:
     python scripts/github_wrapper.py call markdown/render-raw --input README.md   # a body that is not JSON
         # --input FILE (- reads standard input): the request body, its bytes sent unchanged with the record's media
         # type, for repos/upload-release-asset (sent to uploads.github.com) and markdown/render-raw; --input for any
-        # other operation, or together with -f/-F, is refused before any request: exit 2.
+        # other operation, or together with -f/-F, --raw-field-file or --field-file, is refused before any request:
+        # exit 2.
     python scripts/github_wrapper.py call graphql/pinIssue -F 'input={"issueId": "<node id>"}'   # a GraphQL record
         # -f NAME=TEXT and -F NAME=JSON give the document's variables; a mutation takes one, input, its input object,
         # whose IDs are a REST response's node_id or an id a GraphQL record printed. A connection prints as one
@@ -119,6 +135,16 @@ Usage:
         #   Branch protection with wildcard patterns: graphql/createBranchProtectionRule
         # graphql/enablePullRequestAutoMerge (use merge-pr), graphql/createCommitOnBranch, graphql/revertPullRequest
         # and graphql/transferIssue are refused before any request: exit 2.
+
+Free text: a file option (--title-file, --name-file, --description-file, approve-pr's --body-file,
+--commit-message-file, --tick-file, --untick-file, --query-file, --reason-file, call's --raw-field-file and
+--field-file) takes the text from a UTF-8 file, its byte-order mark and one final line end dropped and every other
+character kept, so text holding quotes, a backtick, `$` or a line end reaches GitHub as written from any shell. The
+path is read as given, relative to the working directory or absolute; `-` is the file named `-`. A file option given
+with its inline option, neither of a required pair, and a file that cannot be read or is not UTF-8 each exit 2 before
+any request, naming the option and the path; call's file members mix freely with -f and -F. The --body-file of
+create-issue, update-issue, comment-issue and create-pr keeps its own reading: every byte of the file, and exit 1
+beside --body.
 
 Credentials: credentials/github-pat.txt (one-line PAT, gitignored).
 The owner/repo are auto-detected from .git/config — do NOT hardcode them.
@@ -233,6 +259,11 @@ CMD_QUEUE_STATUS = "queue-status"
 #: their only argument definition (DL-001).
 UNPARSED_DELIVERY_VERBS = frozenset({"wait-landed", "check-handoff", "check-landed"})
 STEWARD_REASON = "--reason"
+#: `dequeue-pr`'s file option beside `--reason` (issue #187 design D5): the wrapper keeps the PATH, never reads the
+#: file, and hands the steward `--reason-file <path>`, so the reason's text crosses no argv; the steward reads it.
+STEWARD_REASON_FILE = "--reason-file"
+DEST_REASON_FILE = "reason_file"
+METAVAR_PATH = "PATH"
 STEWARD_JSON = "--json"
 
 
@@ -366,14 +397,22 @@ def _force_utf8_output() -> None:
 
 def _register_delivery_subcommands(*, subparsers: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:
     """The parsed delivery verbs with the fork's `_register_delivery_subcommands` arguments; each delegates to
-    scripts/merge_steward.py through `steward_delegate`."""
+    scripts/merge_steward.py through `steward_delegate`. `dequeue-pr` requires exactly one of `--reason` and
+    `--reason-file` (issue #187 design D5): one mutually exclusive group, required as `--reason` was alone."""
     parser = subparsers.add_parser(
         name=CMD_ENQUEUE_PR, help="Hand a PR whose own CI is green to the merge queue (exit 4: refused)"
     )
     parser.add_argument("pr_number", type=int)
     parser = subparsers.add_parser(name=CMD_DEQUEUE_PR, help="Take a PR out of the merge queue")
     parser.add_argument("pr_number", type=int)
-    parser.add_argument(STEWARD_REASON, required=True, help="Why it leaves the queue; posted on the PR")
+    reason = parser.add_mutually_exclusive_group(required=True)
+    reason.add_argument(STEWARD_REASON, help="Why it leaves the queue; posted on the PR")
+    reason.add_argument(
+        STEWARD_REASON_FILE,
+        dest=DEST_REASON_FILE,
+        metavar=METAVAR_PATH,
+        help=f"A UTF-8 file holding the reason, which the steward reads; not with {STEWARD_REASON}",
+    )
     parser = subparsers.add_parser(name=CMD_QUEUE_STATUS, help="Print the merge queue")
     parser.add_argument(STEWARD_JSON, action="store_true", help="The machine-readable form")
 
@@ -403,10 +442,13 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def _steward_arguments(*, args: argparse.Namespace) -> List[str]:
     """What follows the steward verb for a parsed delivery verb, as the fork's handlers pass it (`steward_delegate`
-    prepends the steward verb itself); nothing for any other subcommand."""
+    prepends the steward verb itself); nothing for any other subcommand. A `dequeue-pr` given `--reason-file` hands
+    the steward that option and the path as given, never the file's text (issue #187 design D5)."""
     if args.command == CMD_ENQUEUE_PR:
         return [str(args.pr_number)]
     if args.command == CMD_DEQUEUE_PR:
+        if args.reason_file is not None:
+            return [str(args.pr_number), STEWARD_REASON_FILE, args.reason_file]
         return [str(args.pr_number), STEWARD_REASON, args.reason]
     if args.command == CMD_QUEUE_STATUS:
         return [STEWARD_JSON] if args.json else []
