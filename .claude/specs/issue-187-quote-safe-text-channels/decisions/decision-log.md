@@ -125,3 +125,12 @@
 **Evidence:** review/standards/iteration-01.md#B1; design.md § D6 `add_search_arguments`
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-015 — 2026-12-29T03:35:21Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The phrase criteria state what the wrapper sends (one quoted term); how a forge matches it is the forge's, and the non-adjacent negative search runs against GitLab only.
+**Driver:** best-practice A3 (iteration 02): GitHub issue search does not require a quoted term's words adjacent or in order.
+**Alternatives considered:** a client-side adjacency filter on GitHub hits — rejected, it adds a mechanism after the scope freeze and re-reads every hit's text.
+**Evidence:** `github_wrapper.py issue search --kind issue '"forge intact"'` and `'"intact forge"'` both return #187 (exit 0), whose title and body hold neither pair; review/best-practice/iteration-02.md#A3
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md

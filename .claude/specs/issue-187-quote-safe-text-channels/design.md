@@ -175,11 +175,14 @@ NAME=PATH` (multipart, `file_member`) and both `--input` options are unchanged (
   writes it from the request, so both forges print the same value for the same arguments, on exit 0 and exit 10 alike
   (AC-4.1 to AC-4.3); `hits`, `cut` and the exit codes are unchanged (UB-3).
 
-Why the quoted term is one phrase on each forge: GitHub matches a `"`-enclosed phrase in `q`, which issue #159's forge
-case `test/forge/forge_issue_search.py` `test_a_quoted_comment_only_phrase_prints_its_comment_hit` proves; GitLab reads
-a term matched by `REGEX_QUOTED_TERM = /(?<=\A| )"[^"]+"(?= |\z)/` as one (`lib/gitlab/sql/pattern.rb`,
-gitlab.com/gitlab-org/gitlab). `search_text` puts each phrase after the start or one space and before one space or the
-end, and a phrase holds no `"`, so every phrase is such a term (AC-1.1).
+How each forge reads the quoted term: GitLab reads a term matched by `REGEX_QUOTED_TERM = /(?<=\A| )"[^"]+"(?= |\z)/`
+as one, and its full-text search requires the words adjacent (`lib/gitlab/sql/pattern.rb`,
+`app/models/concerns/pg_full_text_searchable.rb`, gitlab.com/gitlab-org/gitlab). GitHub's issue search treats a
+`"`-enclosed term as one term of `q` (issue #159's forge case `test_a_quoted_comment_only_phrase_prints_its_comment_hit`)
+but does not require its words adjacent or in order: `"forge intact"` and `"intact forge"` both return issue #187,
+whose title and body hold neither pair (measured, design review iteration 02). The wrapper's part is the same on both:
+`search_text` puts each phrase after the start or one space and before one space or the end, and a phrase holds no
+`"`, so every phrase is such a term (AC-1.1); how the forge matches it is the forge's.
 
 ### D7 — The adapters
 
@@ -205,9 +208,11 @@ end, and a phrase holds no `"`, so every phrase is such a term (AC-1.1).
    commands "in the shell configured as your default terminal profile", PowerShell, Command Prompt, Git Bash or WSL
    (kiro.dev/docs/ide/chat/terminal/), and this framework's Kiro setup writes PowerShell syntax. Windows PowerShell 5.1
    drops or splits a `"` inside an argument and drops an empty argument (Microsoft `about_Parsing`; report Layer 1).
-   Git Bash passes them intact; cmd groups words only inside `"`, passes a `"` only written as `\"`, and treats `'` as
-   a plain character, so items 2 and 3 use `"` in place of `'` there
-   (learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments).
+   Git Bash passes them intact, except that it rewrites an argument that looks like a Unix path into a Windows path
+   (`'/close-session note'` arrives as `C:/Program Files/Git/close-session note`; msys2.org/docs/filesystem-paths/):
+   a phrase starting with `/` starts with `//`, and a `/` in a `ci grep` pattern is spelled `\x2F`. cmd groups words
+   only inside `"`, passes a `"` written as `\"`, and treats `'` as a plain character, so items 2 and 3 use `"` in
+   place of `'` there (learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments).
 
 The setup prompts install it beside the other shared docs (AC-5.3): `prompts/setup-claude.txt` Part 12.1 gains
 `cp clients/common/docs/wrapper-text.md .claude/docs/`; `prompts/setup-kiro.txt`'s loop becomes
@@ -252,12 +257,12 @@ does, so a missing copy fails its tests and not the collection.
 | `src/payload/test/test_github_api_label.py`, `test_gitlab_api_label.py` | `label create --name-file`, `--description-file` send the file text; both given exit 2, nothing sent; neither of the required `--name` pair exits 2 naming both, no request; the usage block names them | AC-2.1, AC-2.4, AC-2.5 |
 | `src/payload/test/test_gitlab_wrapper_compat.py`, `test_gitlab_api_mr.py` | `issue create --title-file --description-file`, `issue comment --body-file`, `mr create --title-file` send the file text; both given, and a missing or non-UTF-8 file, exit 2 with no request, a file refusal's standard error holding `argument <file option>:` and the path (as `test_a_bad_claimer_value_is_a_usage_error` checks); neither of the required pair exits 2 naming both, no request; the inline rows unchanged | AC-2.1, AC-2.4, AC-2.5, AC-3.1, AC-3.2, UB-1 |
 | `src/payload/test/test_github_api_call.py`, `test_gitlab_api_call.py`, `test_github_api_call_destructive.py`, `test_gitlab_api_call_destructive.py` | `--raw-field-file` and `--field-file` add members in command-line order among `-f`/`-F`; a non-JSON field file exits 2 naming the name and the path, no content; `--input` with a file member is refused; a destructive or gated record is refused with a file member as with `-f` | AC-2.3, AC-3.3, AC-3.4, UB-1 |
-| `src/payload/test/test_merge_steward.py` | `dequeue --reason-file` posts the file text as the reason; both given, and a missing file, exit 2 and nothing is sent, the missing file's standard error holding `argument --reason-file:` and the path | AC-2.1, AC-2.4, AC-3.1 |
+| `src/payload/test/test_merge_steward.py` | `dequeue --reason-file` posts the file text as the reason; both given, and a missing file, exit 2 and nothing is sent, the missing file's standard error holding `argument --reason-file:` and the path; `parse_args` of `dequeue 77`, with neither option, sets `reason` to `--reason`'s default | AC-2.1, AC-2.4, AC-3.1, UB-1 |
 | `src/payload/test/test_wrapper_delivery.py` | GitHub `dequeue-pr 77 --reason-file <path>` parses and hands the steward `dequeue 77 --reason-file <path>`; GitLab hands its argv unchanged; GitHub with neither option exits 2; each case is parametrized over the module's `WRAPPERS` and selected by host, as its existing rows are: the module ships with the `steward` group into projects that hold one wrapper | AC-2.1, AC-2.5 |
 | `src/payload/test/test_github_api_search_contract.py` | `SEARCH_OPTIONS` and `DEFAULT_READING` gain `--query-file` and `--phrase`; `QUERY` is optional; `search_text` examples (free only, phrases only, free then phrases, order kept); `from_args` refuses both free sources and no source with `ValueError`, and the `no-query` row leaves `REFUSALS`; `searchable_phrase` refuses `"`; the parity test of equivalent fakes also asserts one `query`; the copies stay one text | AC-1.2 to AC-1.4, AC-2.4, AC-2.5, AC-4.1, AC-4.2 |
-| `src/payload/test/test_github_api_issue_search.py`, `test_gitlab_api_issue_search.py` | `--phrase` sends `"TEXT"` inside `q` / `search`, its argv holding no `"`; `--query-file` sends the file text; every expected document gains `query`, first, on exit 0 and exit 10; the usage-entry tests name the new options; a `QUERY`-only request is unchanged | AC-1.1, AC-1.3, AC-1.5, AC-2.1, AC-4.1, AC-4.3, UB-3 |
+| `src/payload/test/test_github_api_issue_search.py`, `test_gitlab_api_issue_search.py` | `--phrase` sends `"TEXT"` inside `q` / `search`, its argv holding no `"`; `--query-file` sends the file text; every expected document gains `query`, first, on exit 0 and exit 10; the usage-entry tests name the new options; a `QUERY`-only request is unchanged; `USAGE_REFUSALS` and `REFUSED_ARGVS` gain a no-source argv and `QUERY` with `--query-file <file>`: each exits 2, sends no request, prints nothing on standard output | AC-1.1, AC-1.3, AC-1.5, AC-2.1, AC-2.4, AC-2.5, AC-4.1, AC-4.3, UB-3 |
 | `test/test_github_api_issue_search_properties.py` | the phrase properties (Correctness Properties, AC-1.1, AC-1.2, AC-1.4); the driver property's expected document gains `query`, the request's query, first | AC-1.1, AC-1.2, AC-1.4, AC-4.1, UB-3 |
-| `test/test_wrapper_verb_instructions.py` | present rows: `wrapper-text.md` holds `--phrase`, `-file`, `file-writing tool`, `Git Bash`, `PowerShell 5.1`, `default terminal profile`, `single quotes`; each D8 section names its file option or `--phrase` and the citation; both setup prompts install `wrapper-text`; absent rows: `-f description=`, `--description "<body>"`, `--body '<note>'` in every file under `clients/` and in both setup prompts; the "the same spelling on" rows unchanged | AC-5.1 to AC-5.3, AC-1.5 |
+| `test/test_wrapper_verb_instructions.py` | present rows: `wrapper-text.md` holds `--phrase`, `-file`, `file-writing tool`, `Git Bash`, `PowerShell 5.1`, `default terminal profile`, `single quotes`, `\x2F`; each D8 section names its file option or `--phrase` and the citation; both setup prompts install `wrapper-text`; absent rows: `-f description=`, `--description "<body>"`, `--body '<note>'` in every file under `clients/` (a Kiro agent descriptor's `prompt` read from its JSON, as `KiroAgentPromptSection` reads it) and in both setup prompts; the "the same spelling on" rows unchanged | AC-5.1 to AC-5.3, AC-1.5 |
 | `test/test_remote_sync_texts.py` | `GITLAB_COMMENT` becomes `issue comment <iid> --body-file` | AC-5.2 |
 | `test/forge/forge_issue_search.py`, `test/forge_gitlab/forge_issue_search.py` | the end-to-end case below; `DOCUMENT_KEYS` and the no-hit documents gain `query` | AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1, AC-4.3 |
 
@@ -286,9 +291,10 @@ case runs it (`ephemeral_repository.wrapper` / `ephemeral_project.wrapper`, an a
    `description` the body, character for character (AC-2.1, AC-2.2).
 4. Search: `issue search --phrase '<first> <second>'` (the argv element holds the two words and no `"`), through each
    module's bounded wait (`_await_hit` / `_assert_hit`), awaiting the new issue's item hit, `matched` `title_or_body`;
-   the document's `query` is the two words enclosed in `"` (AC-1.1, AC-1.5, AC-4.1). Then, with no wait,
-   `issue search --phrase '<first> <third>'`, a pair adjacent nowhere in the run, exits 10 printing
-   `{"query": <the pair in quotes>, "hits": [], "cut": []}`, where a word search would print the issue (AC-1.1, AC-4.3).
+   the document's `query` is the two words enclosed in `"` (AC-1.1, AC-1.5, AC-4.1). Then, in the GitLab module only
+   (GitHub does not require a quoted term's words adjacent, D6), with no wait, `issue search --phrase '<first> <third>'`,
+   a pair adjacent nowhere in the run, exits 10 printing `{"query": <the pair in quotes>, "hits": [], "cut": []}`,
+   where a word search would print the issue (AC-1.1, AC-4.3).
 5. The existing exact-document assertions take the new key: `DOCUMENT_KEYS` is `query`, `hits`, `cut`, and the no-hit
    case expects `{"query": <absent word>, "hits": [], "cut": []}` with exit 10 (AC-4.3, UB-3).
 
@@ -361,8 +367,9 @@ No deployment: the change ships with the next release and its promotion (`prompt
 errors on standard error; `issue search`'s new refusals are logged by its handler as `refuse_usage`'s are. Rollback:
 revert the change; no state or data migrates, and inline callers are unaffected (UB-1). A consumer that reads the search
 document by key is unaffected by the added `query`. A text that names a new option and runs against a wrapper or
-steward of an earlier release exits 2 with argparse's `unrecognized arguments` before any request. No new option name is
-an abbreviation that the earlier parser accepts.
+steward of an earlier release exits 2 before any request: argparse reports `unrecognized arguments`, or first `the
+following arguments are required` where the inline option is required there (`create-issue --title`, `dequeue-pr
+--reason`, GitLab `issue create --title`). No new option name is an abbreviation that the earlier parser accepts.
 
 ## Acceptance Criteria Mapping
 

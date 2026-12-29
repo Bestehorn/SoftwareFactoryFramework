@@ -31,8 +31,8 @@ show the query, and writes the quoting rule once for both clients.
 
 ## Requirement 1 — A phrase search needs no `"` in argv
 
-**User story:** As an agent in any shell, I want to search an exact phrase without typing a forge quote, so that the
-forge matches the phrase however my shell treats `"`.
+**User story:** As an agent in any shell, I want to search a quoted phrase without typing a forge quote, so that the
+forge receives the phrase as one quoted term however my shell treats `"`.
 
 - AC-1.1 WHEN `issue search` is given `--phrase TEXT`, both wrappers SHALL send the phrase enclosed in one pair of `"`
   as one term of the search text: on GitHub inside `q`, on GitLab inside `search`, the term preceded by the start or a
