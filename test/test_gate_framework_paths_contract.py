@@ -1,5 +1,5 @@
-"""The framework paths gate against the lock file it reads (issue #170, ``tasks.md`` task 1.6; AC-8.5; design D12
-"The lock" and § Correctness Properties AC-8.5).
+"""The framework paths gate against the lock file it reads (issue #170, ``tasks.md`` tasks 1.6 and 2.4; AC-8.5;
+design D12 "The lock", § Testing Strategy "The gate" and § Correctness Properties AC-8.5).
 
 ``src/hooks/gate_framework_paths.py`` judges a write tool call by the lock of the worktree that holds the target,
 ``config/framework-lock.json``, read with ``json``. It allows the call when it cannot read that file as a UTF-8 JSON
@@ -27,6 +27,17 @@ copies, and an installed copy another test loaded is neither used here nor repla
 fails on the assertion that names its file. Each example's worktrees are directories of the session-scoped
 ``tmp_path_factory``, because Hypothesis refuses a function-scoped fixture such as ``tmp_path`` in a ``@given`` test.
 
+Hooks cannot import the installer, so the gate keeps its own copies of the lock's names (D12 "The lock"). The test
+``test_gate_names_the_lock_fields_the_engine_writes`` pins each to the engine's: the gate's ``LOCK_RELATIVE``,
+``FIELD_FILES`` and ``FIELD_CLASSES`` equal ``lock.LOCK_PATH``, ``lock.FIELD_FILES`` and ``lock.FIELD_CLASSES``, its
+``CLASS_MANAGED`` equals ``ownership.CLASS_MANAGED``, and its ``UPDATE_BRANCH_PREFIX`` equals ``project.BRANCH_PREFIX``.
+A name the engine renames and the gate does not would make the gate read a lock the engine no longer writes. The
+shared ``src/payload/test/framework_installer_fixtures.py`` is loaded by path at import, as
+``test/test_framework_install_layout.py`` loads it, and the engine is loaded by ``load_installer(monkeypatch=...)`` in
+the test's own body, inside its ``pytest.MonkeyPatch.context()``. The test asserts that every name it compares is
+defined, in the gate and in the engine, before it compares any, so while task 2.5 has not written
+``lock.FIELD_CLASSES`` it fails on that assertion.
+
 Hypothesis is a dev dependency, so this module lives in ``test/`` and is never installed into a project. The shipped
 tests of the gate are in ``src/hooks/tests/test_gate_framework_paths.py``.
 
@@ -40,9 +51,10 @@ import importlib.util
 import json
 import sys
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Callable, Dict, Iterator, Tuple
+from typing import Any, Callable, Dict, Iterator, List, Tuple
 
 import pytest
 from hypothesis import example, given, settings
@@ -50,6 +62,24 @@ from hypothesis import strategies as st
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOKS_DIR = ROOT / "src" / "hooks"
+FIXTURES_PATH = ROOT / "src" / "payload" / "test" / "framework_installer_fixtures.py"
+FIXTURES_MODULE = "framework_installer_fixtures"
+
+
+def _load_fixtures() -> ModuleType:
+    """The shared fixtures, loaded by path once per process; ``sys.modules`` holds them for their dataclasses."""
+    loaded = sys.modules.get(FIXTURES_MODULE)
+    if loaded is not None and Path(str(loaded.__file__)).resolve() == FIXTURES_PATH:
+        return loaded
+    spec = importlib.util.spec_from_file_location(name=FIXTURES_MODULE, location=FIXTURES_PATH)
+    assert spec is not None and spec.loader is not None, f"cannot load {FIXTURES_PATH}"
+    module = importlib.util.module_from_spec(spec=spec)
+    sys.modules[FIXTURES_MODULE] = module
+    spec.loader.exec_module(module=module)
+    return module
+
+
+fx = _load_fixtures()
 
 # --- The gate, loaded by path (design D12, § Testing Strategy "The gate") ------------------------------------------
 GATE_MODULE = "gate_framework_paths"
@@ -372,3 +402,66 @@ def test_unreadable_lock_is_allowed(tmp_path_factory: pytest.TempPathFactory, lo
             f"{GATE_NAME} answered exit {decision.exit_code}, not {ALLOW_EXIT}, to a Write of {TARGET} whose lock "
             f"does not parse as a UTF-8 JSON object ({len(lock)} bytes: {lock!r}); AC-8.5 allows the call"
         )
+
+
+# --- D12 "The lock": the gate's lock names are the engine's ----------------------------------------------------------
+ENGINE_PACKAGE = "framework_installer"
+LOCK_MODULE = "lock"
+OWNERSHIP_MODULE = "ownership"
+PROJECT_MODULE = "project"
+#: The engine modules whose names the gate copies (design § Testing Strategy "The gate").
+ENGINE_MODULES = (LOCK_MODULE, OWNERSHIP_MODULE, PROJECT_MODULE)
+#: The design decision the messages cite.
+LOCK_DECISION = 'design D12 "The lock"'
+
+
+@dataclass(frozen=True)
+class EnginePin:
+    """One name the gate keeps, ``gate_name``, and the engine name it equals: ``engine_name`` of the engine module
+    ``framework_installer.<module>``."""
+
+    gate_name: str
+    module: str
+    engine_name: str
+
+    @property
+    def engine_label(self) -> str:
+        """The engine name as a message names it: ``framework_installer.<module>.<engine_name>``."""
+        return f"{ENGINE_PACKAGE}.{self.module}.{self.engine_name}"
+
+
+#: Each constant the gate keeps, and the engine's name it equals (design D12 "The lock").
+ENGINE_PINS: Tuple[EnginePin, ...] = (
+    EnginePin(gate_name="LOCK_RELATIVE", module=LOCK_MODULE, engine_name="LOCK_PATH"),
+    EnginePin(gate_name="FIELD_FILES", module=LOCK_MODULE, engine_name="FIELD_FILES"),
+    EnginePin(gate_name="FIELD_CLASSES", module=LOCK_MODULE, engine_name="FIELD_CLASSES"),
+    EnginePin(gate_name="CLASS_MANAGED", module=OWNERSHIP_MODULE, engine_name="CLASS_MANAGED"),
+    EnginePin(gate_name="UPDATE_BRANCH_PREFIX", module=PROJECT_MODULE, engine_name="BRANCH_PREFIX"),
+)
+
+
+def test_gate_names_the_lock_fields_the_engine_writes() -> None:
+    """D12 "The lock" (AC-8.5): the gate reads the lock by the names the engine writes it with. Its ``LOCK_RELATIVE``,
+    ``FIELD_FILES`` and ``FIELD_CLASSES`` equal the engine's ``lock`` values, its ``CLASS_MANAGED`` the engine's
+    ``ownership`` value, and its ``UPDATE_BRANCH_PREFIX`` ``project.BRANCH_PREFIX``. Every name is asserted defined, in
+    the gate and in the engine, before any is compared; every difference is reported in one assertion."""
+    with _loaded_gate() as (gate, _hooklib):
+        undefined = [pin.gate_name for pin in ENGINE_PINS if not hasattr(gate, pin.gate_name)]
+        assert not undefined, f"{GATE_NAME} defines no {', '.join(undefined)} ({LOCK_DECISION})"
+        kept: Dict[str, Any] = {pin.gate_name: getattr(gate, pin.gate_name) for pin in ENGINE_PINS}
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        modules = {name: installer.module(name=name) for name in ENGINE_MODULES}
+        absent = [pin.engine_label for pin in ENGINE_PINS if not hasattr(modules[pin.module], pin.engine_name)]
+        assert not absent, (
+            f"the engine defines no {', '.join(absent)}, so {GATE_NAME}'s lock names cannot be compared to it "
+            f"({LOCK_DECISION}, and D1 for the lock's members)"
+        )
+        differences: List[str] = []
+        for pin in ENGINE_PINS:
+            written = getattr(modules[pin.module], pin.engine_name)
+            if kept[pin.gate_name] != written:
+                differences.append(f"{pin.gate_name} is {kept[pin.gate_name]!r}, {pin.engine_label} is {written!r}")
+    assert not differences, (
+        f"{GATE_NAME} keeps a lock name the engine does not write ({LOCK_DECISION}): {'; '.join(differences)}"
+    )

@@ -51,12 +51,15 @@ from types import MappingProxyType
 from typing import Any, ClassVar, Dict, FrozenSet, Generic, Iterable, List, Mapping, Optional, Sequence, Tuple, TypeVar
 
 from framework_installer.errors import EntriesError, InstallerError, ReleaseError
-from framework_installer.layout import TREE_CLAUDE, TREE_SHARED
+from framework_installer.layout import (
+    STRUCTURED_CLAUDE_MD,
+    STRUCTURED_GITIGNORE,
+    STRUCTURED_SETTINGS,
+    TREE_CLAUDE,
+    TREE_SHARED,
+)
 
 # --- The structured files (design D3) -------------------------------------------------------------------------------
-SETTINGS_PATH = ".claude/settings.json"
-CLAUDE_MD_PATH = "CLAUDE.md"
-GITIGNORE_PATH = ".gitignore"
 TEXT_ENCODING = "utf-8"
 LF = "\n"
 CRLF = "\r\n"
@@ -446,9 +449,9 @@ class LineFormat(TextEntryFormat):
 #: Each structured install path's format (design D3, D4).
 FORMATS: Mapping[str, EntryFormat[Any]] = MappingProxyType(
     {
-        SETTINGS_PATH: SettingsEntriesFormat(path=SETTINGS_PATH),
-        CLAUDE_MD_PATH: SectionFormat(path=CLAUDE_MD_PATH),
-        GITIGNORE_PATH: LineFormat(path=GITIGNORE_PATH),
+        STRUCTURED_SETTINGS: SettingsEntriesFormat(path=STRUCTURED_SETTINGS),
+        STRUCTURED_CLAUDE_MD: SectionFormat(path=STRUCTURED_CLAUDE_MD),
+        STRUCTURED_GITIGNORE: LineFormat(path=STRUCTURED_GITIGNORE),
     }
 )
 

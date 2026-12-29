@@ -1,11 +1,16 @@
 """Tests of the installer engine's lock files, ``framework_installer.lock`` (issue #168, ``tasks.md`` task 3.1; AC-2.1,
-AC-2.2, AC-2.4, AC-3.5; design D1, D10 and § Lock and checksum file).
+AC-2.2, AC-2.4, AC-3.5; design D1, D10 and § Lock and checksum file), and its class records (issue #170, ``tasks.md``
+task 2.1; AC-1.1, AC-1.5, AC-7.1, UB-3, UB-4; design D1, D7 "Shape" and "Recording", § Correctness Properties AC-1.1,
+AC-1.5 and AC-7.1).
 
 Loading: as in ``test_framework_installer_checksums.py``, the shared ``framework_installer_fixtures.py`` is loaded by
 path at import, and the engine is loaded by ``load_installer(monkeypatch=...)`` in each test's own body, inside its
 ``pytest.MonkeyPatch.context()``, never at module level, in a pytest fixture or in a ``@given`` function (the
 ``tasks.md`` preamble). A missing engine module therefore fails each test on that assertion, and each name a test reads
-is asserted defined before it is read. The module is pure (design § Components): no test here starts git.
+is asserted defined before it is read; a row of issue #170 asserts each ``Lock`` field and constant task 2.5 adds
+before it passes or reads one (``dataclasses.fields(Lock)``, ``hasattr``). The module is pure (design § Components): no
+test here starts git, since ``plan``, ``apply`` and ``verify`` refuse a lock ``read_lock`` refuses before their first
+git process (#168 D8 "Order").
 
 What the tests read of ``framework_installer.lock`` (design § Components names the symbols; this is the interface task
 3.4 builds):
@@ -30,6 +35,22 @@ What the tests read of ``framework_installer.lock`` (design § Components names 
   other refusal of § Lock and checksum file raises an ``errors.InstallerError`` that is not a ``NoLockError``, since
   ``verify`` exits with the error status, not the no-lock status, on a corrupt lock (AC-10.2).
 
+What the rows of issue #170 read (design D1 and D7; the interface task 2.5 builds):
+
+* ``FIELD_CLASSES``, ``FIELD_REASONS``, ``FIELD_OVERLAYS`` and ``FIELD_FRAMEWORK_ENTRIES``: the lock JSON's four
+  optional members, ``classes``, ``reasons``, ``overlays`` and ``framework_entries``.
+* ``Lock`` keeps its five fields first, in their order, and gains after them ``classes`` (install path to class),
+  ``reasons`` (install path to reason), ``overlays`` (``overlays.Overlay`` items in the lock's order) and
+  ``framework_entries`` (structured install path to its entry identities, each a tuple of strings), each with an
+  empty default; ``Lock.class_of(path=...)`` gives the recorded class, and ``managed`` for a path without one (UB-3).
+* ``render_lock`` writes each of the four members only when it is not empty, into the same
+  ``json.dumps(sort_keys=True, indent=2)`` plus LF: ``classes`` and ``reasons`` as objects, ``overlays`` as a list of
+  objects that hold ``path``, ``kind`` and the kind's members (D7 "Shape"), and ``framework_entries`` as an object of
+  install path to a list of identities, each a list of strings. The checksum file keeps one line per ``files`` key.
+  ``read_lock`` reads each member when present, an absent one as empty, and refuses a lock that breaks a rule of D1
+  "Rules" with one ``InstallerError`` that is neither a ``NoLockError`` nor a ``RefusedError``, whose message names
+  the offending path and text (``plan``, ``apply`` and ``verify`` log it and exit 1, AC-1.5).
+
 Rows:
 
 * ``test_lock_records_tag_paths_sources`` (AC-2.1): the fixture's dual install of the older release with the ``github``
@@ -52,22 +73,53 @@ Rows:
   times, and they are the test's own ``json.dumps(sort_keys=True, indent=2)`` plus LF with sorted ``groups`` and
   ``left_to_merge``, and the test's own checksum file.
 
+The rows of issue #170:
+
+* ``test_lock_round_trips_class_records`` (AC-1.1, AC-7.1; § Correctness Properties AC-1.1, AC-7.1): Hypothesis over
+  locks whose ``files`` keys take a class other than ``structured``, whose ``framework_entries`` keys are among D3's
+  three paths with the class ``structured`` or ``project`` and identities of their format's shape (sorted, each once),
+  with a reason for exactly the ``project`` paths and overlays of the four kinds, and the valid lock of the refusal
+  rows as an example. ``render_lock`` gives the test's own checksum file and its own JSON of the members, the four
+  optional ones present only when not empty; ``read_lock`` of those files gives back every field, each collection
+  compared item by item in its order and each mapping as a dict (``read_lock(render_lock(lock)) == lock``);
+  ``classes`` holds exactly one class per recorded path, and ``class_of`` gives it.
+* ``test_read_lock_refuses_unknown_class_or_kind`` (AC-1.5; D1 "Rules", D7 "Shape"): parametrized over the valid lock
+  changed in one point: an unknown class, an unknown kind, a missing kind member, an extra member, a CR in an overlay
+  string, a ``project`` path without a reason, a reason for a path that is not ``project``, a class for a path the
+  lock does not record, and ``structured`` on a ``files`` key. The valid lock is read. Each changed one is refused by
+  ``read_lock`` with an ``InstallerError`` that is neither a ``NoLockError`` nor a ``RefusedError``, its message naming
+  the case's texts (the offending path, and the offending class, kind, member, ``CR``, ``reason`` or ``structured``);
+  ``plan``, ``apply``, ``verify`` and ``verify --offline``, run in process through ``cli.main`` from that directory,
+  each exit 1 with those texts in their reasons. For the unknown class and the unknown kind, § Correctness Properties
+  AC-1.5: Hypothesis over strings that are none of the six classes, and kinds that are none of the four: ``read_lock``
+  raises an ``InstallerError``, never a ``NoLockError`` or a ``RefusedError``.
+* ``test_lock_without_class_records_renders_today`` (UB-3, UB-4; D1 "Members"): a ``Lock`` built with its five fields
+  alone, and one with the four class records empty, both render #168's literal bytes; ``read_lock`` of those bytes
+  gives four empty records and ``class_of`` ``managed`` for every ``files`` key.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_lock.py`` (pure: no git, no network).
 """
 
 from __future__ import annotations
 
+import dataclasses
+import functools
 import hashlib
 import importlib.util
+import io
 import json
+import logging
 import re
+import string
 import sys
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
 
+import hypothesis
 import pytest
+from hypothesis import strategies as st
 
 HERE = Path(__file__).resolve().parent
 FIXTURES_PATH = HERE / "framework_installer_fixtures.py"
@@ -557,3 +609,881 @@ def test_render_is_byte_stable() -> None:
     assert reverse_files == forward_files, (
         f"the same lock built in the reverse order renders {reverse_files!r}, not {forward_files!r}"
     )
+
+
+# ====================================================================================================================
+# Issue #170, task 2.1: the class records (design D1, D7 "Shape" and "Recording"; AC-1.1, AC-1.5, AC-7.1, UB-3, UB-4)
+# ====================================================================================================================
+
+# --- The engine's names of task 2.5 (design § Components, D1) -------------------------------------------------------
+OVERLAYS_MODULE = "overlays"
+CLI_MODULE = "cli"
+NAME_OVERLAY = "Overlay"
+NAME_MAIN = "main"
+NAME_CLASS_OF = "class_of"
+NAME_REFUSED_ERROR = "RefusedError"
+JSON_CLASSES = "classes"
+JSON_REASONS = "reasons"
+JSON_OVERLAYS = "overlays"
+JSON_FRAMEWORK_ENTRIES = "framework_entries"
+#: Each constant of D1's four optional members and the member it names.
+CLASS_RECORD_CONSTANTS: Mapping[str, str] = {
+    "FIELD_CLASSES": JSON_CLASSES,
+    "FIELD_REASONS": JSON_REASONS,
+    "FIELD_OVERLAYS": JSON_OVERLAYS,
+    "FIELD_FRAMEWORK_ENTRIES": JSON_FRAMEWORK_ENTRIES,
+}
+#: `Lock`'s five fields of #168 in their order, then the four D1 adds after them, each with an empty default.
+LOCK_FIELDS_OF_168: Tuple[str, ...] = ("release_tag", "groups", "files", "digests", "left_to_merge")
+LOCK_FIELD_CLASSES = "classes"
+LOCK_FIELD_REASONS = "reasons"
+LOCK_FIELD_OVERLAYS = "overlays"
+LOCK_FIELD_FRAMEWORK_ENTRIES = "framework_entries"
+CLASS_RECORD_FIELDS: Tuple[str, ...] = (
+    LOCK_FIELD_CLASSES,
+    LOCK_FIELD_REASONS,
+    LOCK_FIELD_OVERLAYS,
+    LOCK_FIELD_FRAMEWORK_ENTRIES,
+)
+
+# --- The classes (design D1; `ownership.py`) ------------------------------------------------------------------------
+CLASS_MANAGED = "managed"
+CLASS_MERGED = "merged"
+CLASS_STRUCTURED = "structured"
+CLASS_SEEDED = "seeded"
+CLASS_PROJECT = "project"
+CLASS_TOLERANT = "tolerant"
+ALL_CLASSES: FrozenSet[str] = frozenset(
+    {CLASS_MANAGED, CLASS_MERGED, CLASS_STRUCTURED, CLASS_SEEDED, CLASS_PROJECT, CLASS_TOLERANT}
+)
+#: The classes a `files` key may record (§ Correctness Properties AC-1.1: every class but `structured`).
+FILE_CLASSES: Tuple[str, ...] = (CLASS_MANAGED, CLASS_MERGED, CLASS_PROJECT, CLASS_SEEDED, CLASS_TOLERANT)
+#: The classes a `framework_entries` key may record (D1 "Rules").
+STRUCTURED_KEY_CLASSES: Tuple[str, ...] = (CLASS_STRUCTURED, CLASS_PROJECT)
+
+# --- The overlays as the lock records them (design D7 "Shape") ------------------------------------------------------
+KIND_REPLACE = "replace"
+KIND_FRONT_MATTER = "front-matter"
+KIND_PARAMETER = "parameter"
+KIND_EXCLUDE = "exclude"
+ALL_KINDS: FrozenSet[str] = frozenset({KIND_REPLACE, KIND_FRONT_MATTER, KIND_PARAMETER, KIND_EXCLUDE})
+JSON_PATH = "path"
+JSON_KIND = "kind"
+JSON_TEXT = "text"
+JSON_REPLACEMENT = "replacement"
+JSON_LINE = "line"
+JSON_NAME = "name"
+JSON_VALUE = "value"
+
+# --- The structured files and their identities (design D3, D4) ------------------------------------------------------
+SETTINGS_TARGET = ".claude/settings.json"
+CLAUDE_MD_TARGET = "CLAUDE.md"
+GITIGNORE_TARGET = fx.GITIGNORE
+STRUCTURED_TARGETS: Tuple[str, ...] = (SETTINGS_TARGET, CLAUDE_MD_TARGET, GITIGNORE_TARGET)
+JSON_PERMISSIONS = "permissions"
+JSON_HOOKS = "hooks"
+HEADING_PREFIX = "## "
+#: An entry's identity as the engine holds it: a tuple of strings (the lock records it as a JSON list).
+Identity = Tuple[str, ...]
+
+# --- The valid lock the refusal rows change (`base_record`) ---------------------------------------------------------
+#: The class of each `files` key of `fixture_literal` that is not `managed`: one of each other file class.
+BASE_CLASSES: Mapping[str, str] = {
+    fx.PRE_COMMIT_TARGET: CLASS_SEEDED,
+    fx.GITHUB_TOOL_TARGET: CLASS_MERGED,
+    fx.UTIL_TARGET: CLASS_PROJECT,
+    fx.AGENT_TARGET: CLASS_TOLERANT,
+}
+UTIL_REASON = "the project keeps its own util module"
+REPLACE_TEXT = "House"
+REPLACE_WITH = "Home"
+FRONT_MATTER_LINE = "inclusion: always"
+PARAMETER_NAME = "TEAM"
+PARAMETER_VALUE = "platform"
+#: The framework's own entries the valid lock records, each path's identities sorted (D1 `framework_entries`).
+BASE_FRAMEWORK_ENTRIES: Mapping[str, Tuple[Identity, ...]] = {
+    SETTINGS_TARGET: ((JSON_HOOKS, "PreToolUse"), (JSON_PERMISSIONS, "allow", "Bash(git status:*)")),
+    GITIGNORE_TARGET: (("__pycache__/",),),
+}
+#: Where each kind's overlay stands in the valid lock's `overlays`.
+REPLACE_INDEX = 0
+FRONT_MATTER_INDEX = 1
+PARAMETER_INDEX = 2
+
+# --- The refusal cases (§ Testing Strategy `test_read_lock_refuses_unknown_class_or_kind`) --------------------------
+CASE_UNKNOWN_CLASS = "unknown-class"
+CASE_UNKNOWN_KIND = "unknown-kind"
+CASE_MISSING_MEMBER = "missing-kind-member"
+CASE_EXTRA_MEMBER = "extra-member"
+CASE_CARRIAGE_RETURN = "carriage-return-in-overlay"
+CASE_PROJECT_WITHOUT_REASON = "project-without-reason"
+CASE_REASON_FOR_NON_PROJECT = "reason-for-non-project"
+CASE_UNRECORDED_CLASS = "class-for-unrecorded-path"
+CASE_STRUCTURED_FILE = "structured-on-files-key"
+REFUSAL_CASE_NAMES: Tuple[str, ...] = (
+    CASE_UNKNOWN_CLASS,
+    CASE_UNKNOWN_KIND,
+    CASE_MISSING_MEMBER,
+    CASE_EXTRA_MEMBER,
+    CASE_CARRIAGE_RETURN,
+    CASE_PROJECT_WITHOUT_REASON,
+    CASE_REASON_FOR_NON_PROJECT,
+    CASE_UNRECORDED_CLASS,
+    CASE_STRUCTURED_FILE,
+)
+UNKNOWN_CLASS = "borrowed"
+UNKNOWN_KIND = "rename"
+EXTRA_MEMBER = "comment"
+EXTRA_MEMBER_VALUE = "an aside"
+VALUE_WITH_CR = "plat\rform"
+STRAY_REASON = "a reason for a managed file"
+#: What the refusal of a CR names (D7 "Shape": no string holds a CR) and of a missing or a stray reason.
+CR_WORD = "CR"
+REASON_WORD = "reason"
+DRAWN_SUFFIX = "-drawn"
+REFUSED_ERROR = "a RefusedError"
+INSTALLER_ERROR = "an InstallerError that is neither a NoLockError nor a RefusedError"
+
+# --- The verbs that read the lock (design D1 "Reading"; #168 D8 "Order", D10) ---------------------------------------
+VERB_PLAN = "plan"
+VERB_APPLY = "apply"
+VERB_VERIFY = "verify"
+VERIFY_OFFLINE = "verify --offline"
+OPTION_RELEASE = "--release"
+OPTION_SOURCE = "--source"
+OPTION_OFFLINE = "--offline"
+#: A source no fetch may reach: each verb refuses the lock before its first git process.
+MISSING_SOURCE_NAME = "no-framework.git"
+EXIT_SUCCESS = 0
+EXIT_ERROR = 1
+LOG_FORMAT = "%(message)s"
+ATTRIBUTE_STDOUT = "stdout"
+ATTRIBUTE_STDERR = "stderr"
+
+# --- #168's lock literal (UB-3, UB-4) -------------------------------------------------------------------------------
+TODAY_FILES: Mapping[str, str] = {fx.TOOL_TARGET: fx.TOOL_SOURCE, fx.HOOKS_TARGET: fx.HOOKS_SOURCE}
+TODAY_CONTENTS: Mapping[str, bytes] = {fx.TOOL_TARGET: fx.TOOL_OLDER, fx.HOOKS_TARGET: fx.HOOKS_OLDER}
+#: The lock JSON of `today_literal` as #168's `render_lock` writes it: its five members and nothing else.
+TODAY_LOCK_JSON = (
+    "{\n"
+    '  "files": {\n'
+    f'    "{fx.HOOKS_TARGET}": "{fx.HOOKS_SOURCE}",\n'
+    f'    "{fx.TOOL_TARGET}": "{fx.TOOL_SOURCE}"\n'
+    "  },\n"
+    '  "format": 1,\n'
+    '  "groups": [\n'
+    f'    "{fx.GROUP_GITHUB}"\n'
+    "  ],\n"
+    '  "left_to_merge": [\n'
+    f'    "{fx.TOOL_TARGET}"\n'
+    "  ],\n"
+    f'  "release_tag": "{fx.OLDER_TAG}"\n'
+    "}\n"
+).encode(encoding=TEXT_ENCODING)
+FIVE_FIELDS = "five fields"
+EMPTY_RECORDS = "four empty class records"
+ROUND_TRIP_DIR = "round-trip"
+
+# --- Hypothesis domains (§ Correctness Properties AC-1.1, AC-1.5, AC-7.1) -------------------------------------------
+PROPERTY_EXAMPLES = 100
+REFUSAL_PROPERTY_EXAMPLES = 50
+DIGESTED_MAX_SIZE = 8
+IDENTITIES_MAX_COUNT = 4
+OVERLAYS_MAX_COUNT = 4
+TEXT_MAX_SIZE = 8
+WORD_MAX_SIZE = 8
+HEADING_MAX_WORDS = 4
+LINE_MAX_SIZE = 12
+DRAWN_TEXT_MAX_SIZE = 12
+INSTALL_PATHS: Tuple[str, ...] = tuple(sorted(fx.INSTALL_SOURCES))
+RELEASE_TAGS: Tuple[str, ...] = (fx.OLDER_TAG, fx.NEWER_TAG)
+GROUP_NAMES: Tuple[str, ...] = (fx.GROUP_GITHUB, GROUP_STEWARD)
+PERMISSION_LISTS: Tuple[str, ...] = ("allow", "ask", "deny")
+HOOK_EVENTS: Tuple[str, ...] = ("PostToolUse", "PreToolUse", "SessionStart", "Stop", "UserPromptSubmit")
+RULE_CHARACTERS = f"{string.ascii_letters}{string.digits} *:./_-"
+WORD_CHARACTERS = f"{string.ascii_letters}{string.digits}()_-"
+#: A `.gitignore` entry line's characters: no white space and no `#`, so every drawn line is an entry (D4).
+LINE_CHARACTERS = f"{string.ascii_letters}{string.digits}/._-*!"
+NAME_FIRST_CHARACTERS = f"{string.ascii_letters}_"
+NAME_REST_CHARACTERS = f"{string.ascii_letters}{string.digits}_"
+CARRIAGE_RETURN = "\r"
+#: Overlay strings: UTF-8 text without a CR; a front-matter line also without a line feed (D7 "Shape").
+OVERLAY_CHARACTERS = st.characters(codec=TEXT_ENCODING, exclude_characters=CARRIAGE_RETURN)
+LINE_OF_TEXT_CHARACTERS = st.characters(codec=TEXT_ENCODING, exclude_characters=f"{CARRIAGE_RETURN}{LINE_FEED}")
+#: A reason's characters: UTF-8 text of one line, without a control, format, unassigned or line separator character.
+REASON_CHARACTERS = st.characters(codec=TEXT_ENCODING, exclude_categories=("C", "Zl", "Zp"))
+ANY_CHARACTERS = st.characters(codec=TEXT_ENCODING)
+#: Near misses of the six classes and of the four kinds, which the drawn strings join (AC-1.5).
+NEAR_MISS_CLASSES: Tuple[str, ...] = ("", "Managed", "managed ", "MERGED", "owned", "structure")
+NEAR_MISS_KINDS: Tuple[str, ...] = ("", "Replace", "front_matter", "frontmatter", "exclude ", "rewrite")
+
+
+def _not_blank(text: str) -> bool:
+    """`text` holds a character that is not white space (a strategy's `filter` calls it positionally)."""
+    return text.strip() != ""
+
+
+def _not_a_class(text: str) -> bool:
+    """`text` is none of the six classes (a strategy's `filter` calls it positionally)."""
+    return text not in ALL_CLASSES
+
+
+def _not_a_kind(text: str) -> bool:
+    """`text` is none of the four kinds (a strategy's `filter` calls it positionally)."""
+    return text not in ALL_KINDS
+
+
+def _joined(parts: Sequence[str]) -> str:
+    """`parts` joined with nothing between them (a strategy's `map` calls it positionally)."""
+    return "".join(parts)
+
+
+def _bash_rule(inner: str) -> str:
+    """A permission rule of `prompts/setup-claude.txt` Part 5.1's form (a strategy's `map` calls it positionally)."""
+    return f"Bash({inner})"
+
+
+def _heading_identity(words: Sequence[str]) -> Identity:
+    """A `CLAUDE.md` section's identity: its heading line (D4 `SectionFormat`; a strategy's `map` calls it
+    positionally)."""
+    return (f"{HEADING_PREFIX}{' '.join(words)}",)
+
+
+def _line_identity(line: str) -> Identity:
+    """A `.gitignore` entry's identity: its line (D4 `LineFormat`; a strategy's `map` calls it positionally)."""
+    return (line,)
+
+
+OVERLAY_TEXTS = st.text(alphabet=OVERLAY_CHARACTERS, max_size=TEXT_MAX_SIZE)
+SEARCHED_TEXTS = st.text(alphabet=OVERLAY_CHARACTERS, min_size=1, max_size=TEXT_MAX_SIZE)
+FRONT_MATTER_LINES = st.text(alphabet=LINE_OF_TEXT_CHARACTERS, min_size=1, max_size=TEXT_MAX_SIZE)
+PARAMETER_NAMES = st.tuples(
+    st.sampled_from(elements=NAME_FIRST_CHARACTERS),
+    st.text(alphabet=NAME_REST_CHARACTERS, max_size=TEXT_MAX_SIZE),
+).map(pack=_joined)
+REASON_TEXTS = st.text(alphabet=REASON_CHARACTERS, min_size=1, max_size=TEXT_MAX_SIZE).filter(condition=_not_blank)
+#: Each kind's members, as (member, string) pairs (D7 "Shape").
+KIND_MEMBER_STRATEGIES: Mapping[str, Any] = {
+    KIND_REPLACE: st.tuples(
+        st.tuples(st.just(value=JSON_TEXT), SEARCHED_TEXTS), st.tuples(st.just(value=JSON_REPLACEMENT), OVERLAY_TEXTS)
+    ),
+    KIND_FRONT_MATTER: st.tuples(st.tuples(st.just(value=JSON_LINE), FRONT_MATTER_LINES)),
+    KIND_PARAMETER: st.tuples(
+        st.tuples(st.just(value=JSON_NAME), PARAMETER_NAMES), st.tuples(st.just(value=JSON_VALUE), OVERLAY_TEXTS)
+    ),
+    KIND_EXCLUDE: st.just(value=()),
+}
+#: Each structured path's identities, of its format's shape (D4).
+IDENTITIES: Mapping[str, Any] = {
+    SETTINGS_TARGET: st.one_of(
+        st.tuples(
+            st.just(value=JSON_PERMISSIONS),
+            st.sampled_from(elements=PERMISSION_LISTS),
+            st.text(alphabet=RULE_CHARACTERS, min_size=1, max_size=TEXT_MAX_SIZE).map(pack=_bash_rule),
+        ),
+        st.tuples(st.just(value=JSON_HOOKS), st.sampled_from(elements=HOOK_EVENTS)),
+    ),
+    CLAUDE_MD_TARGET: st.lists(
+        elements=st.text(alphabet=WORD_CHARACTERS, min_size=1, max_size=WORD_MAX_SIZE),
+        min_size=1,
+        max_size=HEADING_MAX_WORDS,
+    ).map(pack=_heading_identity),
+    GITIGNORE_TARGET: st.text(alphabet=LINE_CHARACTERS, min_size=1, max_size=LINE_MAX_SIZE).map(pack=_line_identity),
+}
+UNKNOWN_CLASSES = st.one_of(
+    st.sampled_from(elements=NEAR_MISS_CLASSES), st.text(alphabet=ANY_CHARACTERS, max_size=DRAWN_TEXT_MAX_SIZE)
+).filter(condition=_not_a_class)
+UNKNOWN_KINDS = st.one_of(
+    st.sampled_from(elements=NEAR_MISS_KINDS), st.text(alphabet=ANY_CHARACTERS, max_size=DRAWN_TEXT_MAX_SIZE)
+).filter(condition=_not_a_kind)
+
+
+# --- Locks with class records, as the test states them --------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class OverlayRecord:
+    """One overlay as the lock records it: its install path, its kind and its kind's (member, string) pairs."""
+
+    path: str
+    kind: str
+    members: Tuple[Tuple[str, str], ...] = ()
+
+    def document(self) -> Dict[str, str]:
+        """The overlay's object in the lock JSON: `path`, `kind` and the kind's members (D7 "Shape")."""
+        return {JSON_PATH: self.path, JSON_KIND: self.kind, **dict(self.members)}
+
+    def build(self, *, overlays_module: ModuleType) -> Any:
+        """This overlay as the engine's `overlays.Overlay`."""
+        return overlays_module.Overlay(path=self.path, kind=self.kind, members=dict(self.members))
+
+    def view(self) -> Tuple[str, str, Tuple[Tuple[str, str], ...]]:
+        """The path, the kind and the sorted members."""
+        return self.path, self.kind, tuple(sorted(self.members))
+
+
+def overlay_view(*, overlay: Any) -> Tuple[str, str, Tuple[Tuple[str, str], ...]]:
+    """An engine `Overlay` in `OverlayRecord.view`'s form."""
+    return overlay.path, overlay.kind, tuple(sorted(dict(overlay.members).items()))
+
+
+@dataclass(frozen=True)
+class ClassRecordLock:
+    """A lock with class records (D1), as the test states it: #168's five members, each install path's class, the
+    reasons of the `project` paths, the overlays in the lock's order and each structured path's identities, sorted.
+    `groups` and `left_to_merge` are sorted, as `render_lock` writes them."""
+
+    release_tag: str
+    groups: Tuple[str, ...]
+    files: Mapping[str, str]
+    digests: Mapping[str, str]
+    left_to_merge: Tuple[str, ...]
+    classes: Mapping[str, str]
+    reasons: Mapping[str, str]
+    overlays: Tuple[OverlayRecord, ...]
+    framework_entries: Mapping[str, Tuple[Identity, ...]]
+
+    def recorded(self) -> List[str]:
+        """Every path the lock records, sorted: each `files` key and each `framework_entries` key."""
+        return sorted({*self.files, *self.framework_entries})
+
+    def document(self) -> Dict[str, Any]:
+        """The lock JSON's members: #168's five, then each of the four D1 adds only when it is not empty."""
+        document: Dict[str, Any] = {
+            JSON_FORMAT: KNOWN_FORMAT,
+            JSON_RELEASE_TAG: self.release_tag,
+            JSON_GROUPS: list(self.groups),
+            JSON_FILES: dict(self.files),
+            JSON_LEFT_TO_MERGE: list(self.left_to_merge),
+        }
+        if self.classes:
+            document[JSON_CLASSES] = dict(self.classes)
+        if self.reasons:
+            document[JSON_REASONS] = dict(self.reasons)
+        if self.overlays:
+            document[JSON_OVERLAYS] = [overlay.document() for overlay in self.overlays]
+        if self.framework_entries:
+            document[JSON_FRAMEWORK_ENTRIES] = {
+                path: [list(identity) for identity in identities] for path, identities in self.framework_entries.items()
+            }
+        return document
+
+    def checksums(self) -> bytes:
+        """The checksum file: one line per `files` key, none for a structured path (D1)."""
+        return checksum_file(digests=self.digests)
+
+    def view(self) -> Tuple[Any, ...]:
+        """The nine fields, each collection as a tuple in its order and each mapping as a dict."""
+        return (
+            self.release_tag,
+            self.groups,
+            dict(self.files),
+            dict(self.digests),
+            self.left_to_merge,
+            dict(self.classes),
+            dict(self.reasons),
+            tuple(overlay.view() for overlay in self.overlays),
+            dict(self.framework_entries),
+        )
+
+    def build(self, *, lock_module: ModuleType, overlays_module: ModuleType) -> Any:
+        """This lock as the engine's `Lock`, built by keyword with all nine fields."""
+        return lock_module.Lock(
+            release_tag=self.release_tag,
+            groups=self.groups,
+            files=dict(self.files),
+            digests=dict(self.digests),
+            left_to_merge=self.left_to_merge,
+            classes=dict(self.classes),
+            reasons=dict(self.reasons),
+            overlays=tuple(overlay.build(overlays_module=overlays_module) for overlay in self.overlays),
+            framework_entries=dict(self.framework_entries),
+        )
+
+
+def lock_view(*, lock: Any) -> Tuple[Any, ...]:
+    """An engine `Lock`'s nine fields in `ClassRecordLock.view`'s form: each collection as a tuple of its items in its
+    order, each mapping as a dict, each overlay as its path, kind and sorted members, each identity as a tuple."""
+    entries = {
+        path: tuple(tuple(identity) for identity in identities)
+        for path, identities in dict(lock.framework_entries).items()
+    }
+    return (
+        lock.release_tag,
+        tuple(lock.groups),
+        dict(lock.files),
+        dict(lock.digests),
+        tuple(lock.left_to_merge),
+        dict(lock.classes),
+        dict(lock.reasons),
+        tuple(overlay_view(overlay=overlay) for overlay in lock.overlays),
+        entries,
+    )
+
+
+def base_overlays() -> Tuple[OverlayRecord, ...]:
+    """One overlay of each kind, at `REPLACE_INDEX`, `FRONT_MATTER_INDEX`, `PARAMETER_INDEX` and last the exclusion of
+    a path the newer release adds."""
+    return (
+        OverlayRecord(
+            path=fx.HOUSE_RULES_TARGET,
+            kind=KIND_REPLACE,
+            members=((JSON_TEXT, REPLACE_TEXT), (JSON_REPLACEMENT, REPLACE_WITH)),
+        ),
+        OverlayRecord(path=fx.GUIDE_TARGET, kind=KIND_FRONT_MATTER, members=((JSON_LINE, FRONT_MATTER_LINE),)),
+        OverlayRecord(
+            path=fx.TOOL_TARGET,
+            kind=KIND_PARAMETER,
+            members=((JSON_NAME, PARAMETER_NAME), (JSON_VALUE, PARAMETER_VALUE)),
+        ),
+        OverlayRecord(path=fx.ADDED_RULE_TARGET, kind=KIND_EXCLUDE),
+    )
+
+
+def base_record() -> ClassRecordLock:
+    """The valid lock the refusal rows change in one point: `fixture_literal` with a class for every recorded path (one
+    of each class among them), the reason of its `project` file, one overlay of each kind, and the framework entries of
+    `.claude/settings.json` and `.gitignore` with the class `structured`."""
+    literal = fixture_literal()
+    classes = {path: BASE_CLASSES.get(path, CLASS_MANAGED) for path in literal.files}
+    classes.update({path: CLASS_STRUCTURED for path in BASE_FRAMEWORK_ENTRIES})
+    return ClassRecordLock(
+        release_tag=literal.release_tag,
+        groups=tuple(sorted(literal.groups)),
+        files=dict(literal.files),
+        digests=literal.digests(),
+        left_to_merge=tuple(sorted(literal.left_to_merge)),
+        classes=classes,
+        reasons={fx.UTIL_TARGET: UTIL_REASON},
+        overlays=base_overlays(),
+        framework_entries=dict(BASE_FRAMEWORK_ENTRIES),
+    )
+
+
+@st.composite
+def overlay_records(draw: st.DrawFn) -> OverlayRecord:
+    """An overlay of one of the four kinds on an install path, its members of D7 "Shape"."""
+    kind = draw(strategy=st.sampled_from(elements=sorted(KIND_MEMBER_STRATEGIES)))
+    return OverlayRecord(
+        path=draw(strategy=st.sampled_from(elements=INSTALL_PATHS)),
+        kind=kind,
+        members=draw(strategy=KIND_MEMBER_STRATEGIES[kind]),
+    )
+
+
+@st.composite
+def class_record_locks(draw: st.DrawFn) -> ClassRecordLock:
+    """§ Correctness Properties AC-1.1, AC-7.1: `files` keys with a class other than `structured`; `framework_entries`
+    keys among D3's three paths, each with the class `structured` or `project` and identities of its format's shape,
+    sorted and each once; a reason for exactly the `project` paths; overlays of the four kinds; `left_to_merge` among
+    the recorded paths (D1 "Rules")."""
+    paths = draw(strategy=st.lists(elements=st.sampled_from(elements=INSTALL_PATHS), min_size=1, unique=True))
+    digests = {path: sha256_hex(data=draw(strategy=st.binary(max_size=DIGESTED_MAX_SIZE))) for path in paths}
+    classes = {path: draw(strategy=st.sampled_from(elements=FILE_CLASSES)) for path in paths}
+    structured = draw(strategy=st.lists(elements=st.sampled_from(elements=STRUCTURED_TARGETS), unique=True))
+    entries: Dict[str, Tuple[Identity, ...]] = {}
+    for path in structured:
+        classes[path] = draw(strategy=st.sampled_from(elements=STRUCTURED_KEY_CLASSES))
+        identities = draw(
+            strategy=st.lists(elements=IDENTITIES[path], min_size=1, max_size=IDENTITIES_MAX_COUNT, unique=True)
+        )
+        entries[path] = tuple(sorted(identities))
+    reasons = {path: draw(strategy=REASON_TEXTS) for path, value in classes.items() if value == CLASS_PROJECT}
+    overlays = draw(strategy=st.lists(elements=overlay_records(), max_size=OVERLAYS_MAX_COUNT))
+    left_to_merge = draw(strategy=st.lists(elements=st.sampled_from(elements=sorted(classes)), unique=True))
+    groups = draw(strategy=st.lists(elements=st.sampled_from(elements=GROUP_NAMES), unique=True))
+    return ClassRecordLock(
+        release_tag=draw(strategy=st.sampled_from(elements=RELEASE_TAGS)),
+        groups=tuple(sorted(groups)),
+        files={path: fx.INSTALL_SOURCES[path] for path in paths},
+        digests=digests,
+        left_to_merge=tuple(sorted(left_to_merge)),
+        classes=classes,
+        reasons=reasons,
+        overlays=tuple(overlays),
+        framework_entries=entries,
+    )
+
+
+# --- The engine's `Lock` (D1 "`Lock`") ------------------------------------------------------------------------------
+
+
+def field_default(*, field: Any) -> Optional[Any]:
+    """A dataclass field's default, made by its factory when it has one; None when it has neither."""
+    if field.default is not dataclasses.MISSING:
+        return field.default
+    if field.default_factory is not dataclasses.MISSING:
+        return field.default_factory()
+    return None
+
+
+def class_record_problems(*, lock_class: Any) -> List[str]:
+    """Each way `lock_class` falls short of D1's `Lock`: #168's five fields first in their order, then the four class
+    records, each with an empty default, and `class_of`."""
+    if not dataclasses.is_dataclass(lock_class):
+        return [f"{lock_class!r} is not a dataclass"]
+    fields = {field.name: field for field in dataclasses.fields(lock_class)}
+    names = list(fields)
+    problems: List[str] = []
+    if tuple(names[: len(LOCK_FIELDS_OF_168)]) != LOCK_FIELDS_OF_168:
+        problems.append(f"Lock's fields are {names}, not #168's five {list(LOCK_FIELDS_OF_168)} first")
+    for name in CLASS_RECORD_FIELDS:
+        if name not in fields:
+            problems.append(f"Lock has no field {name} (design D1, task 2.5)")
+            continue
+        default = field_default(field=fields[name])
+        if default is None or len(default) != 0:
+            problems.append(f"Lock's field {name} has the default {default!r}, not an empty one (design D1)")
+    if not hasattr(lock_class, NAME_CLASS_OF):
+        problems.append(f"Lock has no {NAME_CLASS_OF} (design D1, task 2.5)")
+    return problems
+
+
+def load_class_records(*, installer: Any, names: Sequence[str]) -> ModuleType:
+    """`framework_installer.lock` with `names` and D1's four member constants defined, each with its member's name,
+    and its `Lock` asserted to be D1's."""
+    lock_module = installer.module(name=LOCK_MODULE, names=(*names, *CLASS_RECORD_CONSTANTS))
+    constants = {name: getattr(lock_module, name) for name in CLASS_RECORD_CONSTANTS}
+    assert constants == dict(CLASS_RECORD_CONSTANTS), f"the lock's member constants are {constants} (design D1)"
+    problems = class_record_problems(lock_class=lock_module.Lock)
+    assert problems == [], f"framework_installer.lock.Lock is not D1's: {problems}"
+    return lock_module
+
+
+# --- The refusal cases (D1 "Rules", D7 "Shape") ---------------------------------------------------------------------
+
+
+def with_class(*, document: Mapping[str, Any], path: str, value: str) -> Dict[str, Any]:
+    """`document` with the class of `path` set to `value`."""
+    return with_member(document=document, name=JSON_CLASSES, value={**document[JSON_CLASSES], path: value})
+
+
+def with_reason(*, document: Mapping[str, Any], path: str, value: str) -> Dict[str, Any]:
+    """`document` with the reason of `path` set to `value`."""
+    return with_member(document=document, name=JSON_REASONS, value={**document[JSON_REASONS], path: value})
+
+
+def with_overlay(*, document: Mapping[str, Any], index: int, overlay: Mapping[str, Any]) -> Dict[str, Any]:
+    """`document` with its overlay at `index` replaced by `overlay`."""
+    overlays = [dict(item) for item in document[JSON_OVERLAYS]]
+    overlays[index] = dict(overlay)
+    return with_member(document=document, name=JSON_OVERLAYS, value=overlays)
+
+
+def with_overlay_kind(*, document: Mapping[str, Any], value: str) -> Dict[str, Any]:
+    """`document` with the kind of its `replace` overlay set to `value`, its members kept."""
+    replaced = with_member(document=document[JSON_OVERLAYS][REPLACE_INDEX], name=JSON_KIND, value=value)
+    return with_overlay(document=document, index=REPLACE_INDEX, overlay=replaced)
+
+
+@dataclass(frozen=True)
+class RefusalCase:
+    """One lock JSON that D1 "Rules" refuses: the valid lock changed in one point, the texts its refusal names, and for
+    AC-1.5's property the change as a function of a drawn `value` and the strategy that draws it."""
+
+    name: str
+    document: Mapping[str, Any]
+    needles: Tuple[str, ...]
+    redraw: Optional[Callable[..., Dict[str, Any]]] = None
+    values: Optional[Any] = None
+
+
+def refusal_cases() -> Dict[str, RefusalCase]:
+    """§ Testing Strategy's cases of `test_read_lock_refuses_unknown_class_or_kind`, by name."""
+    base = base_record().document()
+    overlays = base[JSON_OVERLAYS]
+    cases = (
+        RefusalCase(
+            name=CASE_UNKNOWN_CLASS,
+            document=with_class(document=base, path=fx.TOOL_TARGET, value=UNKNOWN_CLASS),
+            needles=(fx.TOOL_TARGET, UNKNOWN_CLASS),
+            redraw=functools.partial(with_class, document=base, path=fx.TOOL_TARGET),
+            values=UNKNOWN_CLASSES,
+        ),
+        RefusalCase(
+            name=CASE_UNKNOWN_KIND,
+            document=with_overlay_kind(document=base, value=UNKNOWN_KIND),
+            needles=(fx.HOUSE_RULES_TARGET, UNKNOWN_KIND),
+            redraw=functools.partial(with_overlay_kind, document=base),
+            values=UNKNOWN_KINDS,
+        ),
+        RefusalCase(
+            name=CASE_MISSING_MEMBER,
+            document=with_overlay(
+                document=base,
+                index=REPLACE_INDEX,
+                overlay=without_member(document=overlays[REPLACE_INDEX], name=JSON_REPLACEMENT),
+            ),
+            needles=(fx.HOUSE_RULES_TARGET, JSON_REPLACEMENT),
+        ),
+        RefusalCase(
+            name=CASE_EXTRA_MEMBER,
+            document=with_overlay(
+                document=base,
+                index=FRONT_MATTER_INDEX,
+                overlay=with_member(document=overlays[FRONT_MATTER_INDEX], name=EXTRA_MEMBER, value=EXTRA_MEMBER_VALUE),
+            ),
+            needles=(fx.GUIDE_TARGET, EXTRA_MEMBER),
+        ),
+        RefusalCase(
+            name=CASE_CARRIAGE_RETURN,
+            document=with_overlay(
+                document=base,
+                index=PARAMETER_INDEX,
+                overlay=with_member(document=overlays[PARAMETER_INDEX], name=JSON_VALUE, value=VALUE_WITH_CR),
+            ),
+            needles=(fx.TOOL_TARGET, CR_WORD),
+        ),
+        RefusalCase(
+            name=CASE_PROJECT_WITHOUT_REASON,
+            document=without_member(document=base, name=JSON_REASONS),
+            needles=(fx.UTIL_TARGET, REASON_WORD),
+        ),
+        RefusalCase(
+            name=CASE_REASON_FOR_NON_PROJECT,
+            document=with_reason(document=base, path=fx.TOOL_TARGET, value=STRAY_REASON),
+            needles=(fx.TOOL_TARGET, REASON_WORD),
+        ),
+        RefusalCase(
+            name=CASE_UNRECORDED_CLASS,
+            document=with_class(document=base, path=EXTRA_TARGET, value=CLASS_MANAGED),
+            needles=(EXTRA_TARGET,),
+        ),
+        RefusalCase(
+            name=CASE_STRUCTURED_FILE,
+            document=with_class(document=base, path=fx.TOOL_TARGET, value=CLASS_STRUCTURED),
+            needles=(fx.TOOL_TARGET, CLASS_STRUCTURED),
+        ),
+    )
+    return {case.name: case for case in cases}
+
+
+def lock_refusal(*, lock_module: ModuleType, errors: ModuleType, root: Path) -> Tuple[str, str]:
+    """What `read_lock` of `root` gives: `ACCEPTED`, or the kind of error it raised (`NO_LOCK`, `REFUSED_ERROR`,
+    `INSTALLER_ERROR`, or any other) and its message with every detail."""
+    try:
+        lock_module.read_lock(root=root)
+    except errors.NoLockError as error:
+        return NO_LOCK, error.message
+    except errors.RefusedError as error:
+        return REFUSED_ERROR, error.message
+    except errors.InstallerError as error:
+        return INSTALLER_ERROR, LINE_FEED.join((error.message, *error.details))
+    except Exception as error:
+        return RAISED.format(name=type(error).__name__, error=error), str(error)
+    return ACCEPTED, ""
+
+
+def names_needle(*, text: str, needle: str) -> bool:
+    """`text` names `needle`, as it is or as its `repr`."""
+    return needle in text or repr(needle) in text
+
+
+# --- Running a verb in process (the pattern of `test_framework_installer_commands.py`'s `Engine.run_in_process`) ---
+
+
+@dataclass(frozen=True)
+class VerbRun:
+    """One verb run through `cli.main`: its exit status, its standard output and its reasons (the log records)."""
+
+    status: int
+    output: str
+    log: str
+
+    def text(self) -> str:
+        """Standard output and the reasons together, for a check that a run names something."""
+        return f"{self.output}{LINE_FEED}{self.log}"
+
+    def described(self) -> str:
+        return f"exit {self.status}\n--- stdout\n{self.output}\n--- reasons\n{self.log}"
+
+
+def exit_status(*, code: object) -> int:
+    """The status a `SystemExit` code stands for (argparse raises one for a usage error)."""
+    if code is None:
+        return EXIT_SUCCESS
+    return code if isinstance(code, int) else EXIT_ERROR
+
+
+def run_verb(*, cli: ModuleType, root: Path, arguments: Sequence[str]) -> VerbRun:
+    """`cli.main(argv=arguments)` with `root` as the current directory, its standard streams and its log captured."""
+    output = io.StringIO()
+    errors = io.StringIO()
+    handler = logging.StreamHandler(stream=errors)
+    handler.setFormatter(fmt=logging.Formatter(fmt=LOG_FORMAT))
+    logger = logging.getLogger()
+    level = logger.level
+    with pytest.MonkeyPatch.context() as patch:
+        patch.chdir(path=root)
+        patch.setattr(target=sys, name=ATTRIBUTE_STDOUT, value=output)
+        patch.setattr(target=sys, name=ATTRIBUTE_STDERR, value=errors)
+        logger.addHandler(hdlr=handler)
+        logger.setLevel(level=logging.DEBUG)
+        try:
+            status: object = cli.main(argv=list(arguments))
+        except SystemExit as stopped:
+            status = exit_status(code=stopped.code)
+        finally:
+            logger.removeHandler(hdlr=handler)
+            logger.setLevel(level=level)
+    assert isinstance(status, int) and not isinstance(status, bool), f"cli.main returned {status!r}, not a status"
+    return VerbRun(status=status, output=output.getvalue(), log=errors.getvalue())
+
+
+def verb_arguments(*, source: str) -> Dict[str, List[str]]:
+    """The verbs that read the lock (AC-1.5): `plan` and `apply` of the newer release, `verify` with `source` and
+    `verify --offline`."""
+    return {
+        VERB_PLAN: [VERB_PLAN, OPTION_RELEASE, fx.NEWER_TAG, OPTION_SOURCE, source],
+        VERB_APPLY: [VERB_APPLY, OPTION_RELEASE, fx.NEWER_TAG, OPTION_SOURCE, source],
+        VERB_VERIFY: [VERB_VERIFY, OPTION_SOURCE, source],
+        VERIFY_OFFLINE: [VERB_VERIFY, OPTION_OFFLINE],
+    }
+
+
+def verb_failures(*, runs: Mapping[str, VerbRun], needles: Sequence[str]) -> Dict[str, str]:
+    """Each run of `runs` that does not exit 1 or whose output and reasons do not name each of `needles`."""
+    return {
+        verb: run.described()
+        for verb, run in runs.items()
+        if run.status != EXIT_ERROR or not all(names_needle(text=run.text(), needle=needle) for needle in needles)
+    }
+
+
+# --- AC-1.1, AC-7.1: the class records round-trip -------------------------------------------------------------------
+
+
+def test_lock_round_trips_class_records(tmp_path: Path) -> None:
+    """AC-1.1, AC-7.1, D1, D7 "Recording": a lock with class records renders the test's own checksum file and JSON,
+    the four members only when not empty, and `read_lock` reads every field back; `classes` holds exactly one class
+    per recorded path, which `class_of` gives."""
+    root = tmp_path / ROUND_TRIP_DIR
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = load_class_records(installer=installer, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_READ_LOCK))
+        overlays_module = installer.module(name=OVERLAYS_MODULE, names=(NAME_OVERLAY,))
+
+        @hypothesis.settings(max_examples=PROPERTY_EXAMPLES, deadline=None)
+        @hypothesis.given(record=class_record_locks())
+        @hypothesis.example(record=base_record())
+        def the_round_trip(record: ClassRecordLock) -> None:
+            lock = record.build(lock_module=lock_module, overlays_module=overlays_module)
+            rendered = dict(lock_module.render_lock(lock=lock))
+            expected = {LOCK_CHECKSUM_PATH: record.checksums(), LOCK_JSON_PATH: lock_json(document=record.document())}
+            assert rendered == expected, f"render_lock gave {rendered!r}, not {expected!r}"
+            write_rendered(root=root, rendered=rendered)
+            read = lock_module.read_lock(root=root)
+            view = lock_view(lock=read)
+            assert view == record.view(), f"read_lock read back {view}, not {record.view()}"
+            recorded = record.recorded()
+            assert sorted(read.classes) == recorded, f"the classes {read.classes} read back are not one per {recorded}"
+            classes_of = {path: read.class_of(path=path) for path in recorded}
+            assert classes_of == dict(record.classes), f"class_of gave {classes_of}, not {dict(record.classes)}"
+
+        the_round_trip()
+
+
+# --- AC-1.5: a lock with an unknown class or kind, or another broken rule, is the error status ----------------------
+
+
+@pytest.mark.parametrize(argnames="case_name", argvalues=REFUSAL_CASE_NAMES)
+def test_read_lock_refuses_unknown_class_or_kind(tmp_path: Path, case_name: str) -> None:
+    """AC-1.5, D1 "Rules" and "Reading", D7 "Shape": the valid lock is read; the case's lock is refused by `read_lock`
+    with an `InstallerError` that is neither a `NoLockError` nor a `RefusedError`, naming the case's texts, and `plan`,
+    `apply` and `verify` each exit 1 naming them; for an unknown class and an unknown kind, so is every drawn one."""
+    base = base_record()
+    checksums = base.checksums()
+    case = refusal_cases()[case_name]
+    assert case.document != base.document(), f"the case {case_name} does not change the valid lock"
+    valid_root = tmp_path / ACCEPTED
+    write_lock_files(root=valid_root, json_data=lock_json(document=base.document()), checksum_data=checksums)
+    root = tmp_path / case.name
+    write_lock_files(root=root, json_data=lock_json(document=case.document), checksum_data=checksums)
+    source = (tmp_path / MISSING_SOURCE_NAME).as_uri()
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = load_class_records(installer=installer, names=(NAME_READ_LOCK,))
+        errors = installer.module(name=ERRORS_MODULE, names=(*ERROR_NAMES, NAME_REFUSED_ERROR))
+        cli = installer.module(name=CLI_MODULE, names=(NAME_MAIN,))
+        valid = lock_refusal(lock_module=lock_module, errors=errors, root=valid_root)
+        refusal, message = lock_refusal(lock_module=lock_module, errors=errors, root=root)
+        runs = {
+            verb: run_verb(cli=cli, root=root, arguments=arguments)
+            for verb, arguments in verb_arguments(source=source).items()
+        }
+        if case.redraw is not None and case.values is not None:
+            redraw = case.redraw
+            drawn_root = tmp_path / f"{case.name}{DRAWN_SUFFIX}"
+
+            @hypothesis.settings(max_examples=REFUSAL_PROPERTY_EXAMPLES, deadline=None)
+            @hypothesis.given(value=case.values)
+            def every_drawn_value_is_refused(value: str) -> None:
+                document = redraw(value=value)
+                write_lock_files(root=drawn_root, json_data=lock_json(document=document), checksum_data=checksums)
+                kind, drawn_message = lock_refusal(lock_module=lock_module, errors=errors, root=drawn_root)
+                assert kind == INSTALLER_ERROR, (
+                    f"read_lock of the {case.name} lock with {value!r} gave {kind}, not {INSTALLER_ERROR}: "
+                    f"{drawn_message}"
+                )
+
+            every_drawn_value_is_refused()
+    assert valid == (ACCEPTED, ""), f"read_lock did not read the valid lock with class records: {valid}"
+    assert refusal == INSTALLER_ERROR, f"read_lock of the {case_name} lock gave {refusal}, not {INSTALLER_ERROR}"
+    unnamed = [needle for needle in case.needles if not names_needle(text=message, needle=needle)]
+    assert unnamed == [], f"read_lock's refusal of the {case_name} lock does not name {unnamed}: {message}"
+    failures = verb_failures(runs=runs, needles=case.needles)
+    assert failures == {}, (
+        f"these verbs do not exit {EXIT_ERROR} naming {list(case.needles)} on the {case_name} lock: {failures}"
+    )
+
+
+# --- UB-3, UB-4: a lock without class records is #168's -------------------------------------------------------------
+
+
+def today_literal() -> LockLiteral:
+    """The lock of `TODAY_LOCK_JSON`: two files of the older release in unsorted order, the `github` group and one path
+    left to the merge."""
+    return LockLiteral(
+        release_tag=fx.OLDER_TAG,
+        groups=(fx.GROUP_GITHUB,),
+        files=dict(TODAY_FILES),
+        contents=dict(TODAY_CONTENTS),
+        left_to_merge=(fx.TOOL_TARGET,),
+    )
+
+
+def empty_class_records() -> Dict[str, Any]:
+    """D1's four class records, each empty, by field name."""
+    return {LOCK_FIELD_CLASSES: {}, LOCK_FIELD_REASONS: {}, LOCK_FIELD_OVERLAYS: (), LOCK_FIELD_FRAMEWORK_ENTRIES: {}}
+
+
+def test_lock_without_class_records_renders_today(tmp_path: Path) -> None:
+    """UB-3, UB-4, D1 "Members": a `Lock` of its five fields, and one whose four class records are empty, render
+    #168's literal bytes; `read_lock` of them gives four empty records and the class `managed` for every file."""
+    literal = today_literal()
+    checksums = checksum_file(digests=literal.digests())
+    own_json = lock_json(document=literal.document())
+    assert own_json == TODAY_LOCK_JSON, f"the literal {TODAY_LOCK_JSON!r} is not the test's own JSON {own_json!r}"
+    root = tmp_path / PROJECT_DIR
+    write_lock_files(root=root, json_data=TODAY_LOCK_JSON, checksum_data=checksums)
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        lock_module = installer.module(name=LOCK_MODULE, names=(NAME_LOCK, NAME_RENDER_LOCK, NAME_READ_LOCK))
+        problems = class_record_problems(lock_class=lock_module.Lock)
+        assert problems == [], f"framework_installer.lock.Lock is not D1's: {problems}"
+        five = literal.build(lock_module=lock_module)
+        emptied = dataclasses.replace(five, **empty_class_records())  # it takes the object positionally only
+        renders = {
+            FIVE_FIELDS: dict(lock_module.render_lock(lock=five)),
+            EMPTY_RECORDS: dict(lock_module.render_lock(lock=emptied)),
+        }
+        read = lock_module.read_lock(root=root)
+        records = {name: getattr(read, name) for name in CLASS_RECORD_FIELDS}
+        classes_of = {path: read.class_of(path=path) for path in literal.files}
+    expected = {LOCK_CHECKSUM_PATH: checksums, LOCK_JSON_PATH: TODAY_LOCK_JSON}
+    wrong = {name: files for name, files in renders.items() if files != expected}
+    assert wrong == {}, f"a lock without class records does not render #168's bytes {expected!r}: {wrong!r}"
+    held = {name: value for name, value in records.items() if len(value) != 0}
+    assert held == {}, f"read_lock of #168's lock read class records {held}"
+    managed = {path: CLASS_MANAGED for path in literal.files}
+    assert classes_of == managed, f"class_of of #168's lock gave {classes_of}, not {managed} (UB-3)"

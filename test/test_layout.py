@@ -38,8 +38,19 @@ INSTALLED = re.compile(r"^clients/(common|claude|kiro)/(agents|commands|rules|do
 
 
 def tracked() -> list[str]:
+    """The files git tracks, plus the untracked files it does not ignore.
+
+    The untracked ones are what a change adds before its commit: listing them lets a test run check the files a
+    change writes, where the index alone checks them only after the commit. Ignored paths (tmp/, venv/, the agent
+    state, the worktrees) stay out. A tracked file deleted from the work tree is still listed.
+    """
     out = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8"
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
     ).stdout
     return [f for f in out.split("\0") if f]
 

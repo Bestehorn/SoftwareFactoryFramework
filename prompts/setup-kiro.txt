@@ -4053,7 +4053,8 @@ the copy) name ONE command per event:
 ```json
 "hooks": {
   "agentSpawn": [ { "command": "python -I -X utf8 -c \"<LAUNCHER>\" agentSpawn" } ],
-  "preToolUse": [ { "command": "python -I -X utf8 -c \"<LAUNCHER>\" preToolUse", "matcher": "execute_bash" } ],
+  "preToolUse": [ { "command": "python -I -X utf8 -c \"<LAUNCHER>\" preToolUse", "matcher": "execute_bash" },
+                  { "command": "python -I -X utf8 -c \"<LAUNCHER>\" preToolUse", "matcher": "fs_write" } ],
   "stop":       [ { "command": "python -I -X utf8 -c \"<LAUNCHER>\" stop" } ]
 }
 ```
@@ -4064,7 +4065,7 @@ descriptor (copy a descriptor's `hooks` block rather than retyping it):
 It runs the interpreter isolated from PYTHON* variables (`-I`), reads and writes UTF-8
 whatever the console code page, and checks that the dispatcher EXISTS before running it: `python <missing file>` exits 2, which `preToolUse`
 reads as a block, so a worktree checked out from a branch that predates the install would
-otherwise have every shell call refused. With the launcher a missing dispatcher exits 0.
+otherwise have every shell and write call refused. With the launcher a missing dispatcher exits 0.
 
 Why `python`: registered as bash scripts, the hooks depended on a `bash` the host could run,
 and on a Windows host the first `bash` on PATH was the WSL launcher alias, which exited 1
@@ -4098,8 +4099,16 @@ What each event runs (`python .kiro/hooks-bin/kiro_hooks.py <event>`):
   context (Kiro's advantage over Claude Code here) while the state files keep the POSITION,
   and `@continue-work` is the manual recovery path; a framework revision reaches a run that
   is never relaunched through the orchestrator's Remote Sync step 1b.
-- **`preToolUse`** (matcher `execute_bash`; the orchestrator, conductor, implementer, and
-  every tracker-capable utility agent): the `no-env-vars` gate blocks setting
+- **`preToolUse`** (matcher `execute_bash` on the orchestrator, conductor, implementer, and
+  every tracker-capable utility agent; matcher `fs_write` on every agent, beside the
+  `execute_bash` entry where the agent has one): on a write call (`fs_write`, which the
+  descriptors' `tools` lists also name `write`) the `framework-paths` gate refuses a change
+  to a file `config/framework-lock.json` records as `managed` (or with no class) while the
+  worktree that contains the file is not on a `framework-update-*` branch, and names the
+  two routes, an overlay recorded in the lock or
+  `python scripts/framework_install.py own <path> --reason <text>`; it fails OPEN on a
+  missing or unreadable lock, so a project without the lock never sees it refuse. On a
+  shell call (`execute_bash`) the `no-env-vars` gate blocks setting
   AWS_*/GITHUB_TOKEN/GITLAB_TOKEN in the shell; the `no-foreground-sleep` gate blocks a
   foreground wait of 10 s or more (`sleep`, `Start-Sleep`, `timeout /t`) and any sleep
   inside a loop, naming the wrapper's bounded foreground wait (steering 8.37); the
@@ -4118,10 +4127,10 @@ What each event runs (`python .kiro/hooks-bin/kiro_hooks.py <event>`):
   body is provably missing the provenance lines of steering 8.32 (`Origin:`, `Subject:`,
   `Spawned-from:` for spawned issues, `Filing-rationale:`) and hands the agent the fix-first
   evaluation instead, failing OPEN whenever the body cannot be read. The first block wins.
-  RESIDUAL: only the `execute_bash` matcher is wired; a create call issued through
-  `executePwsh` is not seen (that matcher value is unverified against the Kiro docs, and an
-  invalid matcher would be a worse failure than the gap). The steering file, not the gate,
-  is the authority on what may be filed.
+  RESIDUAL: of the shell tools only the `execute_bash` matcher is wired; a create call
+  issued through `executePwsh` is not seen (that matcher value is unverified against the
+  Kiro docs, and an invalid matcher would be a worse failure than the gap). The steering
+  file, not the gate, is the authority on what may be filed.
 - **`stop`** (the orchestrator and conductor): the `spec-stop-gate` refuses turn-end while
   a spec is mid-implementation and the work is not proven (a completed task with no
   capture, a capture showing no passing result, a red or skip-ridden capture, an absent

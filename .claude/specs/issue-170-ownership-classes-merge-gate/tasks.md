@@ -99,41 +99,41 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   test/test_layout.py test/test_framework_settings_texts.py
 ```
 
-- [ ] 2.1 TEST: `test_lock_round_trips_class_records` (Hypothesis, Correctness Properties AC-1.1, AC-7.1);
+- [x] 2.1 TEST: `test_lock_round_trips_class_records` (Hypothesis, Correctness Properties AC-1.1, AC-7.1);
   `test_read_lock_refuses_unknown_class_or_kind`, parametrized over § Testing Strategy's cases, each refused by
   `read_lock` and exiting 1 through `plan`, `apply` and `verify` with the problem in the message, with Correctness
   Properties AC-1.5's property (`InstallerError`, never `NoLockError` or `RefusedError`);
   `test_lock_without_class_records_renders_today` (#168's literal bytes). The existing `test_lock_holds_no_url_or_hex`
   and `test_render_is_byte_stable` unchanged. — Files: src/payload/test/test_framework_installer_lock.py — Validates:
   AC-1.1, AC-1.5, AC-7.1, UB-4
-- [ ] 2.2 TEST: `test_read_target_reads_structured_sources` (the three sources' literal bytes, read in the files'
+- [x] 2.2 TEST: `test_read_target_reads_structured_sources` (the three sources' literal bytes, read in the files'
   `cat-file --batch`; a CR LF source refused as `read_contents` refuses it; a prefix row's class on each `ReleaseFile`
   it maps; `read_release` equal to `read_target(...).files`); the fixtures gain a release whose rows give classes and
   whose layout has a `structured` member. — Files: src/payload/test/test_framework_installer_release.py,
   src/payload/test/framework_installer_fixtures.py — Validates: AC-1.2, AC-4.1
-- [ ] 2.3 TEST: `test/test_framework_entries.py` gains `test_settings_hooks_are_the_registration` (oracle
+- [x] 2.3 TEST: `test/test_framework_entries.py` gains `test_settings_hooks_are_the_registration` (oracle
   `hooks.registration_block()` of `src/hooks/`), `test_settings_permissions_are_the_untailored_baseline`,
   `test_claude_md_sections_are_setup_sections` and `test_gitignore_lines_are_setup_lines`, each asserting its template
   `is_file()` before reading it. — Files: test/test_framework_entries.py — Validates: AC-4.1
-- [ ] 2.4 TEST: `test/test_gate_framework_paths_contract.py` gains `test_gate_names_the_lock_fields_the_engine_writes`
+- [x] 2.4 TEST: `test/test_gate_framework_paths_contract.py` gains `test_gate_names_the_lock_fields_the_engine_writes`
   (the gate's `LOCK_RELATIVE`, `FIELD_FILES`, `FIELD_CLASSES` and `CLASS_MANAGED` equal the engine's `lock` and
   `ownership` values, and `UPDATE_BRANCH_PREFIX` equals `project.BRANCH_PREFIX`; the engine through
   `fx.load_installer`). — Files: test/test_gate_framework_paths_contract.py — Validates: AC-8.5
-- [ ] 2.5 IMPL: `lock.py` (D1): `FIELD_CLASSES`, `FIELD_REASONS`, `FIELD_OVERLAYS`, `FIELD_FRAMEWORK_ENTRIES`; `Lock`'s
+- [x] 2.5 IMPL: `lock.py` (D1): `FIELD_CLASSES`, `FIELD_REASONS`, `FIELD_OVERLAYS`, `FIELD_FRAMEWORK_ENTRIES`; `Lock`'s
   four fields with empty defaults after its five, and `Lock.class_of`; `render_lock` writing each member only when not
   empty; `read_lock` reading each member when present; `_lock_problems`'s D1 rules, so `render_lock` refuses what
   `read_lock` refuses; `read_lock_listing`, `LOCK_FORMAT` and the checksum file unchanged; the module docstring
   documents the overlay record (D7 Recording). — Files: src/payload/scripts/framework_installer/lock.py — Green: 2.1,
   2.4 — Validates: AC-1.1, AC-1.5, AC-7.1, UB-4
-- [ ] 2.6 IMPL: `release.py`: `ReleaseFile.file_class`, set by `release_file` from its row; `read_target`,
+- [x] 2.6 IMPL: `release.py`: `ReleaseFile.file_class`, set by `release_file` from its row; `read_target`,
   `ReleaseTarget` and `StructuredSource`; `read_release` through `read_target` (D2, D3 Reading). — Files:
   src/payload/scripts/framework_installer/release.py — Green: 2.2 — Validates: AC-1.2, AC-4.1
-- [ ] 2.7 IMPL: `templates/framework-entries/settings.json.template` (D3 The shipped sources): `permissions` holds the
+- [x] 2.7 IMPL: `templates/framework-entries/settings.json.template` (D3 The shipped sources): `permissions` holds the
   `prompts/setup-claude.txt` Part 5.1 `Bash(...)` allow and `Read(...)` deny rules; `hooks` is the `hooks` member of
   `registration_block()` of `src/hooks/`, 1.14's gate included; it names neither `config/delivery.json` nor
   `config/gitlab.json` (D3). — Files: templates/framework-entries/settings.json.template — Green: 2.3 — Validates:
   AC-4.1
-- [ ] 2.8 IMPL: `templates/framework-entries/CLAUDE.md.template` (Part 8.1's `## Always` and
+- [x] 2.8 IMPL: `templates/framework-entries/CLAUDE.md.template` (Part 8.1's `## Always` and
   `## Fleet conventions (all agents and the main session)` sections), `templates/framework-entries/gitignore.template`
   (PART 3's entry lines except `config/gitlab.json`; a project's own `config/gitlab.json` line stays a project entry,
   AC-4.1), and a row for each of the three sources in `templates/README.md`. None of these names `config/delivery.json`
@@ -141,18 +141,21 @@ python scripts/run_tests.py src/payload/test/test_framework_installer_*.py test/
   allows only in the migration text of `prompts/update.txt` and the setup prompts' PART 3 block (D3). — Files:
   templates/framework-entries/CLAUDE.md.template, templates/framework-entries/gitignore.template, templates/README.md —
   Green: 2.3 — Validates: AC-4.1
-- [ ] 2.9 IMPL: `prompts/setup-claude.txt` Part 12.1 names the gate in its list of shipped gates, and the PreToolUse
+- [x] 2.9 IMPL: `prompts/setup-claude.txt` Part 12.1 names the gate in its list of shipped gates, and the PreToolUse
   `matcher` examples of Parts 6.2 and 12.2 show the registration matcher this change ships (the union of the gates'
   tools, D13); the "Why" sentence of
   `clients/claude/rules/native-tools-over-shell.md` states that Write and Edit start the PreToolUse dispatcher (D13).
   — Files: prompts/setup-claude.txt, clients/claude/rules/native-tools-over-shell.md — Green: 1.5, 1.7 (the behaviour
   stated) — Validates: AC-8.1
-- [ ] 2.10 IMPL: the `kiro_hooks.py` docstring, and the descriptor block and the `preToolUse` bullet of
+- [x] 2.10 IMPL: the `kiro_hooks.py` docstring, and the descriptor block and the `preToolUse` bullet of
   `prompts/setup-kiro.txt` PART 8A.2, show the `fs_write` entry (D13). — Files: src/hooks/kiro_hooks.py,
   prompts/setup-kiro.txt — Green: 1.8 (the behaviour stated) — Validates: AC-8.1
-- [ ] 2.11 IMPL (refactor): `structured.py`'s `SETTINGS_PATH`, `CLAUDE_MD_PATH` and `GITIGNORE_PATH` give way to
+- [x] 2.11 IMPL (refactor): `structured.py`'s `SETTINGS_PATH`, `CLAUDE_MD_PATH` and `GITIGNORE_PATH` give way to
   `layout.STRUCTURED_SETTINGS`, `STRUCTURED_CLAUDE_MD` and `STRUCTURED_GITIGNORE` (DL-030); no behaviour changes. —
   Files: src/payload/scripts/framework_installer/structured.py — Green: 1.3 — Validates: AC-4.1, AC-4.2
+- [x] 2.12 IMPL (guard): `test/test_layout.py`'s `tracked()` also lists the files git does not ignore and does not yet
+  track, so a wave's green run checks the files the wave adds (DL-031). — Files: test/test_layout.py — Green:
+  `test/test_layout.py` — Validates: none (a defect found in wave 1, DL-031)
 
 ## Wave 3 — planning per class, the shipped layout, and `install`, `verify` and `own`
 

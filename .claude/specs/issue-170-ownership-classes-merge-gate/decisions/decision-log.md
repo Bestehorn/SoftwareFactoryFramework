@@ -242,3 +242,19 @@
 **Alternatives considered:** Leave both copies (a duplicate a VERIFY standards lane reports as B).
 **Evidence:** `layout.py` `STRUCTURED_TARGETS`; `structured.py` `SETTINGS_PATH`, `CLAUDE_MD_PATH`, `GITIGNORE_PATH`.
 **Artifacts touched:** `tasks.md` (task 2.11)
+
+## DL-031 — 2026-12-29T22:50:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Task 1.5's test builds its two invented client paths from prefixes (as DL-028), and task 2.12 makes `test/test_layout.py`'s `tracked()` also list untracked files git does not ignore; fixed in this change, not filed.
+**Driver:** `green/wave-1.txt` passed `test_every_framework_path_named_in_a_live_file_exists` while `src/hooks/tests/test_gate_framework_paths.py` was untracked; after commit `9b1b8a0` the same test fails on its lines 99 and 101 (task 2.2's report); `issue-filing-discipline.md` branch 2 (a few lines, no design choice).
+**Alternatives considered:** `git add -N` before each green run (a step every wave must remember); a findings-ledger row (leaves the guard blind to every new file until commit).
+**Evidence:** `test/test_layout.py` `tracked` (`git ls-files -z`); `green/wave-1.txt`; task 2.2's run "2 failed, 59 passed" naming `test_gate_framework_paths.py:99`, `:101`.
+**Artifacts touched:** `src/hooks/tests/test_gate_framework_paths.py`, `tasks.md` (task 2.12)
+
+## DL-032 — 2026-12-29T23:40:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Wave 2's open choices are accepted as built: a `framework_entries` key needs a recorded `structured` or `project` class; `render_lock` writes identities in the order the `Lock` holds them, so tasks 4.3 and 5.3 pass them sorted; `read_target` refuses a structured source missing from the tree; and the two text sentences the new `fs_write` and Write/Edit dispatch made false are corrected inside 2.9 and 2.10.
+**Driver:** the reports of tasks 2.5, 2.6, 2.9 and 2.10, each naming a case D1, D3 or D13 leaves open or a sentence in the task's own file this change falsifies.
+**Alternatives considered:** Sort in `render_lock` (D1 states no order; one writer ordering is enough).
+**Evidence:** `lock.py` `_entry_problems`, `render_lock`; `release.py` `check_structured_source`; `clients/claude/rules/native-tools-over-shell.md` opening paragraph; `prompts/setup-kiro.txt` PART 8A.2 launcher paragraph.
+**Artifacts touched:** none

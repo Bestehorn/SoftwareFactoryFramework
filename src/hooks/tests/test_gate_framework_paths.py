@@ -95,10 +95,13 @@ OTHER_CLASSES = (CLASS_MERGED, "structured", "seeded", "project", "tolerant")
 MANAGED_PATH = ".claude/rules/no-guessing.md"
 HOOKS_PATH = ".claude/hooks/hooks.py"
 KIRO_PATH = ".kiro/steering/no-guessing.md"
+#: Built from prefixes: the two client source paths are invented lock data, not files of this repository.
+CLAUDE_CLIENT_PREFIX = "clients/claude/"
+KIRO_CLIENT_PREFIX = "clients/kiro/"
 RECORDED_FILES = {
-    MANAGED_PATH: "clients/claude/rules/no-guessing.md",
+    MANAGED_PATH: f"{CLAUDE_CLIENT_PREFIX}rules/no-guessing.md",
     HOOKS_PATH: "src/hooks/hooks.py",
-    KIRO_PATH: "clients/kiro/steering/no-guessing.md",
+    KIRO_PATH: f"{KIRO_CLIENT_PREFIX}steering/no-guessing.md",
 }
 UNRECORDED_PATH = "src/app.py"
 PROJECT_GATE_PATH = ".claude/hooks/gate_local.py"

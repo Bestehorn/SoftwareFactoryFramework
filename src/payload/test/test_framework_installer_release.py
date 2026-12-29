@@ -55,12 +55,38 @@ An ``IndexEntry`` (a symlink, a gitlink, a name a Windows file system cannot hol
 alone (``hash-object -w``, ``update-index --cacheinfo`` under ``core.protectNTFS=false``), never through a checkout,
 and every tag's tree is asserted to hold exactly its variant's entries.
 
+The target's classes and structured sources (issue #170, ``tasks.md`` task 2.2; AC-1.2, AC-4.1; design D2, D3 "The
+member", "Trees" and "Reading"). What the row reads besides the names above, each asserted defined before it is read:
+
+* ``ReleaseFile.file_class`` (``str``, a dataclass field): the class its layout row gives, ``managed`` for a row that
+  gives none, set by ``release_file`` from the row, so a prefix row gives its class to every file it maps (D2).
+* ``read_target(*, cache, tag, trees, groups)``: a ``ReleaseTarget`` for the selection ``read_release`` takes. Its
+  ``files`` are the selection's ``ReleaseFile`` objects, a list or a tuple sorted by install path, and ``read_release``
+  returns files equal to them, in their order. Its ``structured`` is a list or a tuple of ``StructuredSource``, one per
+  item of the layout's ``structured`` member whose format's tree is read, in any order, no install path twice:
+  ``.claude/settings.json`` and ``CLAUDE.md`` when ``claude`` is in ``trees``, ``.gitignore`` always (D3 "Trees"). It
+  reads the layout in one ``cat-file --batch``, lists the tree with one ``ls-tree``, and reads the read sources' blobs
+  in the same ``cat-file --batch`` as the files' blobs, all from the cache (D3 "Reading", AC-3.1). A read source that
+  holds CR LF raises ``errors.ReleaseError`` naming its release path and ``CR LF``, as ``read_contents`` refuses a
+  file's blob.
+* ``StructuredSource``: ``target`` (``str``), the structured file's install path; ``source`` (``str``), its release
+  path; ``content`` (``bytes``), the blob as the release commits it.
+
+* ``test_read_target_reads_structured_sources`` (AC-1.2, AC-4.1): over ``fx.CLASSED_RELEASE``, for every tree mix and
+  group choice, ``read_target``'s files are the newer release's literal files (``INSTALLED``) each with its literal
+  class (``CLASSED_FILE_CLASSES``: an exact row's, two prefix rows' on each file they map, and ``managed``), its
+  structured sources are the literal ``CLASSED_STRUCTURED`` entries of the read trees, and ``read_release`` gives
+  ``read_target(...).files``. Each read starts one ``ls-tree`` and two ``cat-file --batch`` processes, one batch
+  exactly ``layout.json``'s name and the other exactly the files' and the read sources' names. One variant per
+  structured source, that source's line feeds made CR LF, is refused naming the source.
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_installer_release.py`` (needs git on PATH; no
 network).
 """
 
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import sys
 from pathlib import Path
@@ -175,6 +201,48 @@ PERIOD_RULE = b"# Notes\n"
 REFUSED = "refused naming its path"
 ACCEPTED = "accepted"
 
+# --- Issue #170: the target's classes and structured sources (design D2, D3) ----------------------------------------
+NAME_READ_TARGET = "read_target"
+NAME_RELEASE_TARGET = "ReleaseTarget"
+NAME_STRUCTURED_SOURCE = "StructuredSource"
+TARGET_NAMES = (NAME_RELEASE_FILE, NAME_READ_RELEASE, NAME_READ_TARGET, NAME_RELEASE_TARGET, NAME_STRUCTURED_SOURCE)
+ATTRIBUTE_FILE_CLASS = "file_class"
+ATTRIBUTE_FILES = "files"
+ATTRIBUTE_STRUCTURED = "structured"
+ATTRIBUTE_TARGET = "target"
+ATTRIBUTE_SOURCE = "source"
+TARGET_ATTRIBUTES = (ATTRIBUTE_FILES, ATTRIBUTE_STRUCTURED)
+STRUCTURED_SOURCE_ATTRIBUTES = (ATTRIBUTE_TARGET, ATTRIBUTE_SOURCE, ATTRIBUTE_CONTENT)
+#: Every selection `read_release` takes: each tree mix with and without the group.
+SELECTIONS: Tuple[Tuple[Tuple[str, ...], Tuple[str, ...]], ...] = tuple(
+    (trees, groups) for trees in TREE_MIXES for groups in GROUP_CHOICES
+)
+#: The classed release installs what the newer release installs (`fx.INSTALLED[fx.NEWER_TAG]`).
+CLASSED_INSTALLS_AS = fx.NEWER_TAG
+CLASSED_CASE = "classed"
+#: The tree each structured target is read in (design D3 "Trees"): the settings and `CLAUDE.md` with Claude's,
+#: `.gitignore` always.
+STRUCTURED_TREES: Mapping[str, str] = MappingProxyType(
+    {fx.SETTINGS_TARGET: fx.TREE_CLAUDE, fx.CLAUDE_MD_TARGET: fx.TREE_CLAUDE, fx.GITIGNORE: fx.TREE_SHARED}
+)
+#: One variant of the classed release per structured source, that source's line feeds made CR LF, each its own tag.
+CR_LF_SOURCE_TAGS: Mapping[str, str] = MappingProxyType(
+    {
+        fx.SETTINGS_ENTRIES_SOURCE: "v2001.03.01",
+        fx.CLAUDE_MD_ENTRIES_SOURCE: "v2001.03.02",
+        fx.GITIGNORE_ENTRIES_SOURCE: "v2001.03.03",
+    }
+)
+LF_BYTES = b"\n"
+CR_LF_BYTES = b"\r\n"
+#: What `read_contents`' refusal of a blob with CR LF names besides the release path.
+CR_LF_MARK = "CR LF"
+
+#: A `ReleaseFile` with its class: install path, source path, installed content, executable, class.
+ClassedFields = Tuple[str, str, bytes, bool, str]
+#: A structured source as the tests compare it: install path to release path and content.
+SourceFields = Dict[str, Tuple[str, bytes]]
+
 
 class IndexEntry(NamedTuple):
     """A tree entry a variant commits through the index alone: `mode`, `path`, and the blob `data` (a symlink's
@@ -208,6 +276,26 @@ class LookAlike(NamedTuple):
 
     variant: Variant
     expected: List[Fields]
+
+
+class TargetTypes(NamedTuple):
+    """The engine classes `read_target`'s answer is checked against (issue #170, design D3 "Reading"), each loaded in
+    the test's body, so typed as the engine module's attributes are."""
+
+    target: Any
+    release_file: Any
+    source: Any
+
+
+class ClassedRead(NamedTuple):
+    """One read of the classed release for `trees` and `groups`: the git processes `read_target` started, its
+    answer, and `read_release`'s answer for the same selection."""
+
+    trees: Tuple[str, ...]
+    groups: Tuple[str, ...]
+    record: Any
+    target: Any
+    files: Any
 
 
 # --- Values the tests compute themselves ----------------------------------------------------------------------------
@@ -553,6 +641,127 @@ def accepted_outcome(*, release_module: ModuleType, errors: ModuleType, cache: A
     return release_fields(files=files, file_class=release_module.ReleaseFile)
 
 
+# --- Issue #170: the classed release (design D2, D3) ----------------------------------------------------------------
+
+
+def classed_variant(*, tag: str, changed: Mapping[str, bytes]) -> Any:
+    """The classed release as `tag`, with `changed` laid over its tree."""
+    files = dict(fx.CLASSED_RELEASE.files)
+    files.update(changed)
+    return fx.Release(tag=tag, files=MappingProxyType(files), executable=fx.CLASSED_RELEASE.executable)
+
+
+def cr_lf_refusals() -> Tuple[Refusal, ...]:
+    """One variant of the classed release per structured source, that source's line feeds made CR LF; each is refused
+    with a `ReleaseError` naming the source (design D3 "Reading", D11)."""
+    refusals: List[Refusal] = []
+    for source, tag in CR_LF_SOURCE_TAGS.items():
+        # bytes.replace takes its arguments positionally only
+        cr_lf_content = fx.CLASSED_RELEASE.files[source].replace(LF_BYTES, CR_LF_BYTES)
+        release = classed_variant(tag=tag, changed={source: cr_lf_content})
+        variant = Variant(case=f"{source}-with-cr-lf", release=release)
+        refusals.append(Refusal(variant=variant, named=(source,), error=NAME_RELEASE_ERROR))
+    return tuple(refusals)
+
+
+def require_file_class(*, release_file: type) -> None:
+    """`ReleaseFile` has the dataclass field `file_class` (design D2)."""
+    names = [field.name for field in dataclasses.fields(release_file)]
+    assert ATTRIBUTE_FILE_CLASS in names, f"ReleaseFile has no field {ATTRIBUTE_FILE_CLASS} (design D2): {names}"
+
+
+def classed_expected_files(*, trees: Sequence[str], groups: Sequence[str]) -> List[ClassedFields]:
+    """The classed release's literal target for `trees` and `groups`: the newer release's files, each with the class
+    `fx.CLASSED_FILE_CLASSES` gives its install path."""
+    return [
+        (path, source, content, executable, fx.CLASSED_FILE_CLASSES[path])
+        for path, source, content, executable in expected_files(tag=CLASSED_INSTALLS_AS, trees=trees, groups=groups)
+    ]
+
+
+def classed_fields(*, files: Any, release_file: type) -> List[ClassedFields]:
+    """`files` as fields with each file's class, in their order; they are asserted `ReleaseFile` objects as
+    `release_fields` asserts them."""
+    plain = release_fields(files=files, file_class=release_file)
+    return [
+        (path, source, content, executable, item.file_class)
+        for (path, source, content, executable), item in zip(plain, files)
+    ]
+
+
+def expected_structured(*, trees: Sequence[str]) -> SourceFields:
+    """The classed release's literal structured sources read for `trees`: each target whose tree (design D3 "Trees")
+    is `shared` or one of `trees`, with its release path and committed bytes."""
+    read_trees = {fx.TREE_SHARED, *trees}
+    return {target: entry for target, entry in fx.CLASSED_STRUCTURED.items() if STRUCTURED_TREES[target] in read_trees}
+
+
+def structured_fields(*, items: Any, source_type: type) -> SourceFields:
+    """`ReleaseTarget.structured` as install path to release path and content; it is asserted a list or a tuple of
+    `StructuredSource` objects that each carry the three attributes, no install path twice."""
+    assert isinstance(items, (list, tuple)), f"ReleaseTarget.structured is {type(items).__name__}, not a list or tuple"
+    strays = [type(item).__name__ for item in items if not isinstance(item, source_type)]
+    assert strays == [], f"ReleaseTarget.structured holds {strays}, not StructuredSource objects"
+    lacking = sorted({name for item in items for name in STRUCTURED_SOURCE_ATTRIBUTES if not hasattr(item, name)})
+    assert lacking == [], f"a StructuredSource carries no {lacking} (design D3 'Reading')"
+    targets = [item.target for item in items]
+    assert len(set(targets)) == len(targets), f"ReleaseTarget.structured names an install path twice: {targets}"
+    return {item.target: (item.source, item.content) for item in items}
+
+
+def classed_read(
+    *, release_module: ModuleType, cache: Any, trees: Tuple[str, ...], groups: Tuple[str, ...]
+) -> ClassedRead:
+    """`read_target` of the classed release for `trees` and `groups`, its git processes recorded, and `read_release`
+    for the same selection, outside the recording."""
+    with fx.recording_processes() as record:
+        target = release_module.read_target(cache=cache, tag=fx.CLASSED_TAG, trees=trees, groups=groups)
+    files = release_module.read_release(cache=cache, tag=fx.CLASSED_TAG, trees=trees, groups=groups)
+    return ClassedRead(trees=trees, groups=groups, record=record, target=target, files=files)
+
+
+def classed_read_failures(*, read: ClassedRead, types: TargetTypes, cache_dir: Path) -> List[str]:
+    """Each way one read of the classed release departs from the literal target: its files and their classes (D2),
+    its structured sources (D3 "Trees"), `read_release`'s files, and the cache reads (D3 "Reading", AC-3.1)."""
+    where = f"{fx.CLASSED_TAG}, trees {list(read.trees)}, groups {list(read.groups)}"
+    target = read.target
+    assert isinstance(target, types.target), f"read_target gave {type(target).__name__} for {where}, not ReleaseTarget"
+    lacking = [name for name in TARGET_ATTRIBUTES if not hasattr(target, name)]
+    assert lacking == [], f"read_target's ReleaseTarget for {where} carries no {lacking} (design D3 'Reading')"
+    failures: List[str] = []
+    files = classed_fields(files=target.files, release_file=types.release_file)
+    expected = classed_expected_files(trees=read.trees, groups=read.groups)
+    if files != expected:
+        failures.append(f"read_target's files for {where} are {files}, not {expected} (design D2)")
+    sources = structured_fields(items=target.structured, source_type=types.source)
+    expected_sources = expected_structured(trees=read.trees)
+    if sources != expected_sources:
+        failures.append(f"read_target's structured sources for {where} are {sources}, not {expected_sources} (D3)")
+    release_fields(files=read.files, file_class=types.release_file)
+    if list(read.files) != list(target.files):
+        failures.append(f"read_release for {where} gave {read.files}, not read_target(...).files {target.files}")
+    read_sources = [source for _, source, _, _, _ in expected] + [source for source, _ in expected_sources.values()]
+    batch = cache_read_failures(record=read.record, cache_dir=cache_dir, tag=fx.CLASSED_TAG, sources=read_sources)
+    failures.extend(f"reading {where}: {failure}" for failure in batch)
+    return failures
+
+
+def cr_lf_outcome(*, release_module: ModuleType, errors: ModuleType, cache: Any, refusal: Refusal) -> str:
+    """`REFUSED` when `read_target` refuses the variant with `refusal.error` naming its source and `CR LF`, as
+    `read_contents` refuses a file's blob; `ACCEPTED` when it reads it, else how its error departs from that."""
+    try:
+        release_module.read_target(cache=cache, tag=refusal.variant.release.tag, trees=ALL_TREES, groups=ALL_GROUPS)
+    except errors.InstallerError as error:
+        message = str(error)
+        if not isinstance(error, getattr(errors, refusal.error)):
+            return f"{type(error).__name__}, not {refusal.error}: {message}"
+        named = [*refusal.named, CR_LF_MARK]
+        if not all(text in message for text in named):
+            return f"{refusal.error} naming not all of {named}: {message}"
+        return REFUSED
+    return ACCEPTED
+
+
 # --- AC-1.1, AC-1.2: the files of each selection --------------------------------------------------------------------
 
 
@@ -670,3 +879,51 @@ def test_release_look_alikes_accepted(tmp_path: Path) -> None:
             for case in cases
         ]
     assert outcomes == [(case.variant.case, case.expected) for case in cases]
+
+
+# --- Issue #170 AC-1.2, AC-4.1: the target's classes and structured sources -----------------------------------------
+
+
+def test_read_target_reads_structured_sources(tmp_path: Path) -> None:
+    """Issue #170 AC-1.2, AC-4.1, design D2 and D3 "Reading": `read_target` gives each file its row's class, a prefix
+    row's on each file it maps, and the structured sources of the read trees, their blobs read in the files' batch;
+    `read_release` gives `read_target(...).files`; a structured source with CR LF is refused naming it."""
+    every_part = (fx.TREE_SHARED, *ALL_TREES, *ALL_GROUPS)
+    mapped = sorted(fx.installed_files(tag=CLASSED_INSTALLS_AS, parts=every_part))
+    classed_paths = sorted(fx.CLASSED_FILE_CLASSES)
+    assert classed_paths == mapped, f"the fixture gives classes to {classed_paths}, not to every mapped path {mapped}"
+    refusals = cr_lf_refusals()
+    classed = Variant(case=CLASSED_CASE, release=fx.CLASSED_RELEASE)
+    framework = make_variants(tmp_path=tmp_path, variants=[classed, *(refusal.variant for refusal in refusals)])
+    project = fx.make_project(tmp_path=tmp_path, trees=(fx.TREE_CLAUDE,))
+    with pytest.MonkeyPatch.context() as patch:
+        installer = fx.load_installer(monkeypatch=patch)
+        release_module = installer.module(name=RELEASE_MODULE, names=TARGET_NAMES)
+        git = installer.module(name=GIT_MODULE, names=(NAME_CACHE_GIT,))
+        errors = installer.module(name=ERRORS_MODULE, names=(NAME_INSTALLER_ERROR, NAME_RELEASE_ERROR))
+        require_file_class(release_file=release_module.ReleaseFile)
+        require_methods(owner=git.CacheGit, names=CACHE_METHODS)
+        tags = [fx.CLASSED_TAG, *(refusal.variant.release.tag for refusal in refusals)]
+        cache = release_cache(git=git, project=project, source=framework.url, tags=tags)
+        reads = [
+            classed_read(release_module=release_module, cache=cache, trees=trees, groups=groups)
+            for trees, groups in SELECTIONS
+        ]
+        outcomes = [
+            (
+                refusal.variant.case,
+                cr_lf_outcome(release_module=release_module, errors=errors, cache=cache, refusal=refusal),
+            )
+            for refusal in refusals
+        ]
+        types = TargetTypes(
+            target=release_module.ReleaseTarget,
+            release_file=release_module.ReleaseFile,
+            source=release_module.StructuredSource,
+        )
+    cache_dir = cache_dir_of(project=project, source_form=framework.url)
+    failures = [
+        failure for read in reads for failure in classed_read_failures(read=read, types=types, cache_dir=cache_dir)
+    ]
+    assert failures == [], LINE_FEED.join(failures)
+    assert outcomes == [(refusal.variant.case, REFUSED) for refusal in refusals]

@@ -1,0 +1,49 @@
+# tasks: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12
+# also: the 1.5 test-data fix (DL-031)
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_cache.py src/payload/test/test_framework_installer_checksums.py src/payload/test/test_framework_installer_commands.py src/payload/test/test_framework_installer_git.py src/payload/test/test_framework_installer_layout.py src/payload/test/test_framework_installer_lock.py src/payload/test/test_framework_installer_overlays.py src/payload/test/test_framework_installer_paths.py src/payload/test/test_framework_installer_planning.py src/payload/test/test_framework_installer_project.py src/payload/test/test_framework_installer_release.py src/payload/test/test_framework_installer_structured.py src/payload/test/test_framework_installer_verifying.py test/test_framework_entries.py test/test_gate_framework_paths_contract.py test/test_release_install_instructions.py test/test_setup_prompts_hook_interpreter.py test/test_wrapper_verb_instructions.py test/test_framework_follow_texts.py test/test_agent_rule_references.py test/test_kiro_hook_commands.py test/test_layout.py test/test_framework_settings_texts.py test/test_instruction_corpus_budget.py src/hooks/tests/test_gate_framework_paths.py src/hooks/tests/test_dispatcher.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-170
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 807 items
+
+src\payload\test\test_framework_installer_cache.py .....                 [  0%]
+src\payload\test\test_framework_installer_checksums.py ..                [  0%]
+src\payload\test\test_framework_installer_commands.py .................. [  3%]
+...........                                                              [  4%]
+src\payload\test\test_framework_installer_git.py ........                [  5%]
+src\payload\test\test_framework_installer_layout.py .......              [  6%]
+src\payload\test\test_framework_installer_lock.py ...............        [  8%]
+src\payload\test\test_framework_installer_overlays.py ......             [  8%]
+src\payload\test\test_framework_installer_paths.py ..                    [  9%]
+src\payload\test\test_framework_installer_planning.py ..                 [  9%]
+src\payload\test\test_framework_installer_project.py .......             [ 10%]
+src\payload\test\test_framework_installer_release.py .....               [ 10%]
+src\payload\test\test_framework_installer_structured.py ................ [ 12%]
+......                                                                   [ 13%]
+src\payload\test\test_framework_installer_verifying.py ...               [ 14%]
+test\test_framework_entries.py .....                                     [ 14%]
+test\test_gate_framework_paths_contract.py ..                            [ 14%]
+test\test_release_install_instructions.py .............................. [ 18%]
+..............................................                           [ 24%]
+test\test_setup_prompts_hook_interpreter.py ...........                  [ 25%]
+test\test_wrapper_verb_instructions.py ................................. [ 29%]
+........................................................................ [ 38%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+............................................                             [ 61%]
+test\test_framework_follow_texts.py .....................                [ 64%]
+test\test_agent_rule_references.py ..................................... [ 69%]
+.............................................                            [ 74%]
+test\test_kiro_hook_commands.py ....                                     [ 75%]
+test\test_layout.py .................................................... [ 81%]
+....                                                                     [ 82%]
+test\test_framework_settings_texts.py ...............................    [ 85%]
+test\test_instruction_corpus_budget.py .........                         [ 87%]
+src\hooks\tests\test_gate_framework_paths.py ........................... [ 90%]
+..................................................                       [ 96%]
+src\hooks\tests\test_dispatcher.py ...........................           [100%]
+
+======================= 807 passed in 898.18s (0:14:58) =======================
+exit=0
