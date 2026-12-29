@@ -56,3 +56,40 @@ line 611: src/hooks/tests/test_gate_filing.py                                   
 line 898: ======================= 8178 passed in 156.84s (0:02:36) =======================
 line 919: 1273 passed in 13.60s
 line 924: CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+
+======== Rework 2: head 5348e71a6da6b3cafd4f6a50daf816427a7d9c9c, read 2026-12-29 through scripts/github_wrapper.py  # pragma: allowlist secret
+
+$ python scripts/github_wrapper.py ci runs --sha 5348e71a6da6b3cafd4f6a50daf816427a7d9c9c  # pragma: allowlist secret
+run 52409690960, workflow ci, event pull_request, branch issue-188-filing-gate-create-call
+
+$ python scripts/github_wrapper.py wait-run 52409690960 --timeout-seconds 540
+{"run_id": 52409690960, "status": "in_progress", "timeout_seconds": 540}   (exit 11, re-issued twice)
+{"run_id": 52409690960, "status": "completed", "conclusion": "failure", "html_url": "https://github.com/Bestehorn/SoftwareFactoryFramework/actions/runs/52409690960"}
+
+$ python scripts/github_wrapper.py get-jobs 52409690960
+162118356397   completed    success      installer-e2e (windows-latest)
+162118356724   completed    success      installer-e2e (ubuntu-latest)
+162118356785   completed    failure      forge
+162118356817   completed    success      forge-gitlab
+162118356885   completed    success      verify (security)
+162118356960   completed    success      verify (lint)
+162118357019   completed    success      verify (tests)
+162118357089   completed    success      verify (types)
+162128389415   completed    failure      report
+
+$ python scripts/github_wrapper.py get-logs --failed-only 52409690960   (forge, the lines that decide)
+Machine A: `file` exited 1:
+Machine B: `file` exited 1:
+FAILED test/forge/forge_framework_update.py::test_two_filers_leave_one_open_issue - AssertionError: the open issues labelled framework-update are [] 180 seconds after the first list
+FAILED test/forge/forge_framework_update.py::test_hold_stops_take - (the same assertion)
+FAILED test/forge/forge_framework_update.py::test_two_racing_claimers_one_holder - (the same assertion)
+FAILED test/forge/forge_framework_update.py::test_closed_issue_skips_tag - (the same assertion)
+FAILED test/forge/forge_framework_update.py::test_forge_facts - AssertionError: refs/heads/framework-update-v2026.01.07 does not exist; test_two_racing_claimers_one_holder pushes it
+================== 5 failed, 47 passed in 1212.88s (0:20:12) ===================
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped; forge job: failure
+
+5 failures across 1 job (report only relays forge) -> 1 root cause: `framework_update_issue.py file` exited 1 on both
+machines, so no update issue was filed and the four later tests waited for it. The step's standard error is not in
+the log: `_run_steps` logged standard output only. The delta 0147e08..5348e71 touches src/hooks/gate_filing.py, its
+test and the spec; no file under test/forge or src/payload refers to src/hooks, and the forge job passed on 0147e08
+(run 52403645271). Fix in this batch: `_run_steps` logs each step's standard error too.
