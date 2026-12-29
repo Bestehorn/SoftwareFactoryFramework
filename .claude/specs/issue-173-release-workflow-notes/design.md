@@ -467,9 +467,9 @@ wrapper against github.com — and the YAML that runs it here is pinned by `test
   `details` entry holds `CHANGES_PREFIX`, `OPERATOR_LINE`, `CONTRACT_PREFIX` or the word `order`); a valid message
   with a free first line and extra prose passes.
 - The draft: merge commits → `<title> (#<n>)`, a direct commit → its subject, an empty range → `- none`; the draft
-  tagged unedited publishes; `main` with `notes`, its `sys.stdout` a `cp1252` text stream with `\r\n` line ends over
-  a byte buffer (the stream Windows Python gives a redirect), leaves in that buffer exactly the draft's UTF-8 bytes, a
-  subject holding `—` included.
+  tagged unedited publishes; `main` with `notes` and `draft_notes` monkeypatched to answer a draft whose change item
+  holds `—`, its `sys.stdout` a `cp1252` text stream with `\r\n` line ends over a byte buffer (the stream Windows
+  Python gives a redirect), leaves in that buffer exactly that draft's UTF-8 bytes.
 - The token, every file written under `tmp_path`, never under the tool's own root: `token_file` creates the file
   owner-only (permission bits asserted where the platform has them) and removes it when its body returns and when it
   raises; an existing file is refused with `ReleaseStepError` and its bytes are unchanged; the token appears in no

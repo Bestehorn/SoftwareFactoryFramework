@@ -193,3 +193,12 @@
 **Driver:** review/review-latest.md Iteration 03; best-practice, devops and test-architect iteration-03 READY, standards and security READY at iteration 02.
 **Evidence:** review/best-practice/iteration-03.md, review/devops/iteration-03.md, review/test-architect/iteration-03.md#T12
 **Artifacts touched:** review/review-latest.md
+
+## DL-023 — 2026-12-29T12:00:35Z — spec-author — phase:TASKS
+
+**Decision:** The Testing Strategy's `main notes` test monkeypatches `draft_notes` to answer a draft whose change item holds `—` and compares the buffer with that draft's UTF-8 bytes; T12 applied as proposed.
+**Driver:** review/test-architect/iteration-03.md#T12 (C): D4 fixes `main`'s `root` to the tool's own checkout, where the test can create no commit whose subject holds `—`.
+**Alternatives considered:** none
+**Evidence:** design.md D4 (`root` is `Path(__file__).resolve().parents[1]`), § Testing Strategy `test/test_framework_release.py` "The draft"; review/test-architect/iteration-03.md#T12
+**Supersedes:** none
+**Artifacts touched:** design.md
