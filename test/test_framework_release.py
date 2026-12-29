@@ -25,11 +25,14 @@ Seams (design D4 names them):
 - ``main(argv=...)`` runs one command and returns its exit status, as ``framework_update_issue.main`` does; its rows
   replace ``draft_notes``, ``publish_release`` and ``token_file`` through the tool's attributes of those names, and
   ``sys.stdout`` or ``sys.stdin``.
+- The command line itself: one row runs ``python scripts/framework_release.py``, the release workflow's command, as a
+  child of ``sys.executable`` and reads its exit status and standard error (design D4's exit statuses).
 
 Fixtures: real git under ``tmp_path``, git asserted on PATH. ``ReleaseWorld``: a bare ``origin`` whose ``main``
 holds the seed commit, tagged ``v2026.01.01`` (annotated) and holding ``src/hooks/CONTRACT_VERSION``; the work clone
 that makes every commit and tag and pushes them; and the clone the tool runs in (its ``root``), cloned once the row's
-history is pushed. Every clone's hooks path is an empty directory, and every fixture git command carries its own
+history is pushed (the design D6 step 3 rows clone earlier, or give the clone a tag of its own, so the clone's refs
+differ from origin's). Every clone's hooks path is an empty directory, and every fixture git command carries its own
 identity, no signing and no line-end conversion. Every file a row writes, the token file included, lies under
 ``tmp_path``; the ``main publish`` rows replace ``token_file``, so they write none. No row reaches a network or reads
 a credential: the token is a fake value.
@@ -131,6 +134,8 @@ OPTION_COMMIT = "--commit={commit}"
 OPTION_TOKEN_STDIN = "--token-stdin"
 EXIT_DONE = 0
 EXIT_ERROR = 1
+#: argparse's own exit (design D4: "Exit 2: usage").
+EXIT_USAGE = 2
 ARGUMENT_ROOT = "root"
 ARGUMENT_TAG = "tag"
 ARGUMENT_COMMIT = "commit"
@@ -853,6 +858,63 @@ def publish(*, tool: ModuleType, world: ReleaseWorld, forge: FakeForge, tag: str
     return tool.publish_release(root=world.clone(), tag=tag, trunk=TRUNK, forge=forge, git_options=())
 
 
+def published_url(*, tool: ModuleType, world: ReleaseWorld, forge: FakeForge) -> Any:
+    """`publish` of v2026.01.02 in a row that expects it to pass: a refusal or a failed step of the tool becomes an
+    AssertionError naming its class and its reasons, so the row fails on its own expectation."""
+    failures = (tool.ReleaseError, tool.framework_update_issue.UpdateIssueError)
+    try:
+        return publish(tool=tool, world=world, forge=forge)
+    except failures as error:
+        raise AssertionError(
+            f"publish of {RELEASE_TAG} failed with {type(error).__name__}: {refusal_text(error=error)}"
+        ) from error
+
+
+# --- The clone's own refs (design D6 step 3) --------------------------------------------------------------------------
+PREVIOUS_REF = f"{TAGS_PREFIX}{PREVIOUS_TAG}"
+RELEASE_REF = f"{TAGS_PREFIX}{RELEASE_TAG}"
+TRUNK_TRACKING_REF = f"refs/remotes/{REMOTE_ORIGIN}/{TRUNK}"
+CLONE_BRANCH = "stale-previous"
+CLONE_SUBJECT = "Tag the previous release again on a commit of the clone's own"
+STALE_MESSAGE_FILE = "stale-previous.txt"
+LOCAL_TAG_MESSAGE_FILE = "local-only-tag.txt"
+
+
+def ref_object(*, world: ReleaseWorld, repository: Path, ref: str) -> str:
+    """The object `ref` names in `repository`, the bare origin or a clone."""
+    return world.git(cwd=repository, args=["rev-parse", "--verify", ref])
+
+
+def contract_at(*, world: ReleaseWorld, repository: Path, ref: str) -> str:
+    """The text of `src/hooks/CONTRACT_VERSION` at `ref` in `repository`, its outer whitespace removed."""
+    return world.git(cwd=repository, args=["show", f"{ref}:{CONTRACT_PATH}"])
+
+
+def tag_listing(*, world: ReleaseWorld) -> str:
+    """`git ls-remote --tags` of origin: every tag it lists, with its object and its peeled commit."""
+    return world.git(cwd=world.base, args=["ls-remote", "--tags", world.origin.as_posix()])
+
+
+def clone_contract_commit(*, world: ReleaseWorld, clone: Path) -> str:
+    """A commit on a branch of the clone alone, started at the seed, whose `src/hooks/CONTRACT_VERSION` holds `2`;
+    the clone's checkout is on `main` again afterwards, and origin never receives the commit."""
+    world.git(cwd=clone, args=["checkout", "-q", "-b", CLONE_BRANCH, world.seed])
+    write_bytes(path=clone / CONTRACT_PATH, data=CONTRACT_TWO)
+    world.git(cwd=clone, args=["add", "-A"])
+    world.git(cwd=clone, args=["commit", "-q", "-m", CLONE_SUBJECT])
+    commit = world.git(cwd=clone, args=["rev-parse", "HEAD"])
+    world.git(cwd=clone, args=["checkout", "-q", TRUNK])
+    return commit
+
+
+def tag_in_clone(*, world: ReleaseWorld, clone: Path, name: str, commit: str, message: str, message_file: str) -> None:
+    """The annotated tag `name` on `commit` in the clone alone, replacing any tag of that name there, its message kept
+    verbatim; origin never receives it."""
+    path = world.messages / message_file
+    write_bytes(path=path, data=message.encode(encoding=TEXT_ENCODING))
+    world.git(cwd=clone, args=["tag", "-f", "-a", "--cleanup=verbatim", "-F", path.as_posix(), name, commit])
+
+
 # --- AC-1.2: the tag's name (design D4, D6 step 1) --------------------------------------------------------------------
 
 
@@ -931,6 +993,28 @@ def test_publish_requires_the_tagged_commit_on_the_trunk(
     with pytest.raises(expected_exception=tool.RefusedNotOnTrunkError):
         publish(tool=tool, world=world, forge=forge)
     assert forge.calls == [], f"a tag off the trunk reached the forge: {forge.operations()}"
+
+
+def test_publish_checks_ancestry_against_origins_trunk_not_a_stale_tracking_ref(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.3 (design D6 steps 3 and 6; verifier finding F2): the clone is made while origin's `main` holds the seed
+    alone, so its `refs/remotes/origin/main` stays at the seed; origin's `main` then gains two commits and
+    v2026.01.02 tags its new tip. The forced fetch `+refs/heads/main:refs/remotes/origin/main` brings that ref to
+    origin's tip, so the ancestry check reads origin's trunk and the tag is published; checked against the stale ref,
+    the tip would be off the trunk and refused."""
+    tool = load_tool(monkeypatch=monkeypatch)
+    world = ReleaseWorld(base=tmp_path)
+    clone = world.clone()
+    history = world.standard_history()
+    world.tag(name=RELEASE_TAG, commit=history.tip, message=RELEASE_MESSAGE)
+    stale = ref_object(world=world, repository=clone, ref=TRUNK_TRACKING_REF)
+    assert stale == world.seed, f"the clone's {TRUNK_TRACKING_REF} is {stale}, not the stale seed {world.seed}"
+    forge = FakeForge(answers=success_answers(commit=history.tip))
+    assert published_url(tool=tool, world=world, forge=forge) == HTML_URL
+    assert_published_once(forge=forge, message=RELEASE_MESSAGE)
+    fetched = ref_object(world=world, repository=clone, ref=TRUNK_TRACKING_REF)
+    assert fetched == history.tip, f"the clone's {TRUNK_TRACKING_REF} is {fetched}, not origin's tip {history.tip}"
 
 
 # --- AC-1.4: the trunk CI (design D6 step 7) --------------------------------------------------------------------------
@@ -1020,6 +1104,39 @@ def test_publish_creates_one_release_of_the_existing_tag(tmp_path: Path, monkeyp
     assert publish(tool=tool, world=world, forge=forge) == HTML_URL
     assert_published_once(forge=forge, message=RELEASE_MESSAGE)
     assert world.listing() == before, "the publish created, moved or deleted a ref of origin"
+
+
+def test_publish_refuses_a_tag_origin_does_not_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-2.1 (design D6 step 2, "for the existing tag ... create and move no tag"; verifier finding F4): v2026.01.02,
+    a release tag's name, is an annotated tag of the clone alone, on the tip of `main`, and origin lists no such tag.
+    `publish_release` raises `RefusedTagMissingError` itself, not another refusal, its text naming the tag; the fake
+    forge records no call; `git ls-remote --tags` of origin is the same before and after, so no tag was created or
+    moved there."""
+    tool = load_tool(monkeypatch=monkeypatch)
+    world = ReleaseWorld(base=tmp_path)
+    history = world.standard_history()
+    clone = world.clone()
+    tag_in_clone(
+        world=world,
+        clone=clone,
+        name=RELEASE_TAG,
+        commit=history.tip,
+        message=RELEASE_MESSAGE,
+        message_file=LOCAL_TAG_MESSAGE_FILE,
+    )
+    before = tag_listing(world=world)
+    assert RELEASE_REF not in before, f"origin lists {RELEASE_REF}: {before}"
+    forge = FakeForge(answers=success_answers(commit=history.tip))
+    failures = (tool.ReleaseError, tool.framework_update_issue.UpdateIssueError)
+    with pytest.raises(expected_exception=failures) as caught:
+        publish(tool=tool, world=world, forge=forge)
+    text = refusal_text(error=caught.value)
+    assert isinstance(caught.value, tool.RefusedTagMissingError), (
+        f"a tag origin does not list was refused with {type(caught.value).__name__}, not RefusedTagMissingError: {text}"
+    )
+    assert RELEASE_TAG in text, f"the refusal does not name {RELEASE_TAG}: {text}"
+    assert forge.calls == [], f"a tag origin does not list reached the forge: {forge.operations()}"
+    assert tag_listing(world=world) == before, "the refused publish created or moved a tag of origin"
 
 
 @pytest.mark.parametrize(
@@ -1250,6 +1367,40 @@ def test_publish_refuses_a_contract_line_git_contradicts(tmp_path: Path, monkeyp
     assert OP_CREATE not in forge.operations(), f"a contradicted contract line was published: {forge.operations()}"
 
 
+def test_publish_reads_the_contract_against_origins_previous_tag_not_a_stale_local_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-3.4 (design D6 steps 3 and 5; verifier finding F1): the clone's own v2026.01.01 is an annotated tag on a
+    commit origin never received, whose `src/hooks/CONTRACT_VERSION` holds `2` where origin's v2026.01.01 holds `1`.
+    v2026.01.02 on the tip of `main` (contract `1`) says `Contract: unchanged since v2026.01.01`, the line origin's
+    previous tag gives. The forced fetch of the previous tag makes the clone's copy origin's, so the contract line is
+    computed against origin's tag and the tag is published; computed against the stale copy it would read `changed`
+    and the notes would be refused."""
+    tool = load_tool(monkeypatch=monkeypatch)
+    world = ReleaseWorld(base=tmp_path)
+    history = world.standard_history()
+    world.tag(name=RELEASE_TAG, commit=history.tip, message=RELEASE_MESSAGE)
+    clone = world.clone()
+    tag_in_clone(
+        world=world,
+        clone=clone,
+        name=PREVIOUS_TAG,
+        commit=clone_contract_commit(world=world, clone=clone),
+        message=PREVIOUS_MESSAGE,
+        message_file=STALE_MESSAGE_FILE,
+    )
+    stale_contract = contract_at(world=world, repository=clone, ref=PREVIOUS_REF)
+    origin_contract = contract_at(world=world, repository=world.origin, ref=PREVIOUS_REF)
+    assert stale_contract != origin_contract, f"the clone's {PREVIOUS_TAG} names origin's contract {origin_contract!r}"
+    forge = FakeForge(answers=success_answers(commit=history.tip))
+    assert published_url(tool=tool, world=world, forge=forge) == HTML_URL
+    assert_published_once(forge=forge, message=RELEASE_MESSAGE)
+    fetched = ref_object(world=world, repository=clone, ref=PREVIOUS_REF)
+    assert fetched == ref_object(world=world, repository=world.origin, ref=PREVIOUS_REF), (
+        f"publish left the clone's own {PREVIOUS_TAG} ({fetched}) in place of origin's"
+    )
+
+
 # --- The draft (design D5) --------------------------------------------------------------------------------------------
 
 
@@ -1474,6 +1625,80 @@ def test_main_publish_runs_the_release_inside_the_token_file(
     assert published.arguments.get(ARGUMENT_TAG) == RELEASE_TAG, published.arguments
     assert published.arguments.get(ARGUMENT_TRUNK) == TRUNK, published.arguments
     assert_token_unseen(caplog=caplog, capsys=capsys)
+
+
+# --- The command line's exit status (design D4) -----------------------------------------------------------------------
+#: The forge test marker: an interpreter option a wrapper the tool starts inherits (`framework_update_issue`
+#: `WrapperRunner.argv`), under which the wrapper refuses an origin that is no `sff-test-*` repository before it sends
+#: anything (`src/payload/scripts/github_wrapper.py`).
+INTERPRETER_OPTION = "-X"
+TEST_MARKER = "sff_test_marker"
+TAG_OPTION_NAME = "--tag"
+TRACEBACK_MARK = "Traceback"
+ELSEWHERE_DIR_NAME = "elsewhere"
+
+
+@dataclass(frozen=True)
+class CommandLineCase:
+    """The tool's arguments, the exit status the run must end with, and a text its standard error must hold."""
+
+    arguments: Tuple[str, ...]
+    status: int
+    named: str
+
+
+COMMAND_LINE_CASES = (
+    pytest.param(
+        CommandLineCase(
+            arguments=(CMD_PUBLISH, OPTION_TAG.format(tag=MISNAMED_TAG)), status=EXIT_ERROR, named=MISNAMED_TAG
+        ),
+        id="a-refused-publish-exits-1",
+    ),
+    pytest.param(
+        CommandLineCase(arguments=(CMD_PUBLISH,), status=EXIT_USAGE, named=TAG_OPTION_NAME), id="a-usage-error-exits-2"
+    ),
+)
+
+
+def run_tool(*, cwd: Path, arguments: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    """`python -X sff_test_marker scripts/framework_release.py <arguments>` as a child of `sys.executable`, from `cwd`,
+    a list argv and no shell, standard input closed, both streams captured, bounded; every `GIT_` variable dropped."""
+    return REAL_RUN(
+        args=[sys.executable, INTERPRETER_OPTION, TEST_MARKER, str(SCRIPT), *arguments],
+        cwd=str(cwd),
+        env=environment_without_git_variables(),
+        capture_output=True,
+        encoding=TEXT_ENCODING,
+        errors=DECODE_ERRORS,
+        stdin=subprocess.DEVNULL,
+        timeout=CHILD_TIMEOUT_SECONDS,
+        check=False,
+    )
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=COMMAND_LINE_CASES)
+def test_the_command_line_fails_the_release_step_with_its_exit_status(case: CommandLineCase, tmp_path: Path) -> None:
+    """AC-1.2 ("the release step SHALL fail"; design D4 "Exit 1: refused or failed", "Exit 2: usage"; verifier
+    finding F3): `python scripts/framework_release.py`, the release workflow's command, run as a child of
+    `sys.executable` from a directory under `tmp_path`: `publish --tag=v2026.1.3` exits 1, its refusal naming the
+    tag on standard error with no traceback; `publish` without `--tag` exits 2, argparse naming `--tag`; neither
+    writes to standard output.
+
+    Neither run can reach a forge or the network, and neither needs a credential: the name check refuses before any
+    git or forge call (the misnamed-tag row shows that `publish_release` starts no child process for it), and argparse
+    refuses before any command runs. No `--token-stdin` is given, so no token file is written, and the child carries
+    the test marker, under which a wrapper it started would refuse this repository's origin before sending anything."""
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+    elsewhere = tmp_path / ELSEWHERE_DIR_NAME
+    elsewhere.mkdir()
+    completed = run_tool(cwd=elsewhere, arguments=case.arguments)
+    streams = f"--- stdout\n{completed.stdout}\n--- stderr\n{completed.stderr}"
+    assert completed.returncode == case.status, (
+        f"{' '.join(case.arguments)} exited {completed.returncode}, not {case.status}\n{streams}"
+    )
+    assert case.named in completed.stderr, f"standard error does not name {case.named!r}\n{streams}"
+    assert TRACEBACK_MARK not in completed.stderr, f"{' '.join(case.arguments)} printed a traceback\n{streams}"
+    assert completed.stdout == "", f"{' '.join(case.arguments)} wrote to standard output\n{streams}"
 
 
 # --- The imports (design D4) ------------------------------------------------------------------------------------------

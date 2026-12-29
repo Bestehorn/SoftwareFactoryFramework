@@ -234,3 +234,12 @@
 **Evidence:** test/forge/forge_framework_release.py `_set_up`, `LISTING_DEADLINE_SECONDS`; CI run 52553548777 job `forge`
 **Supersedes:** none
 **Artifacts touched:** test/forge/forge_framework_release.py
+
+## DL-028 — 2026-12-29T16:26:53Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Accept verify-01's F1 to F4 as test gaps and rework with test rows only (stale previous tag, stale trunk, the script's exit status as a subprocess, a tag origin does not list); the tool is unchanged.
+**Driver:** verifier-report.md F1 to F4: four mutants survived (`39 passed`, `47 passed`), no code defect found.
+**Alternatives considered:** changing the tool (no mutant showed wrong behaviour of the unmutated code).
+**Evidence:** evidence/verifier-report.md#Findings
+**Supersedes:** none
+**Artifacts touched:** test/test_framework_release.py

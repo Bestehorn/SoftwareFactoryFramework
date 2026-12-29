@@ -9,9 +9,19 @@ Tier M.
 | 1 — the contract line and the crossed releases' notes in the update issue | T1–T3 | `red/wave-1.txt`: 20 failed, 233 passed, every failure an `AssertionError` | `green/wave-1.txt`: 458 passed |
 | 2 — `scripts/framework_release.py` and its forge module | T4–T6 | `red/wave-2.txt`: 39 failed on assertions, 13 passed | `green/wave-2.txt`: 529 passed |
 | 3 — `.github/workflows/release.yml`, its pins, `docs/releasing.md` | T7–T9 | `red/wave-3.txt`: 5 failed (`the release workflow .github/workflows/release.yml does not exist`), 3 passed | `green/wave-3.txt`: 848 passed |
+| Rework 1 — verify-01's F1 to F4, test rows only (DL-028) | — | `red/rework-1.txt`: the four mutants (previous-tag refspec dropped, trunk refspec dropped, `sys.exit(main())` → `main()`, the `RefusedTagMissingError` raise deleted) each killed by an `AssertionError` in its new row | `green/rework-1.txt`: 65 passed |
 
 The rows that hold on today's code passed in every red capture (UB-2, UB-4 in wave 1; UB-5, UB-6 in wave 3). The forge
 modules of T2 and T5 are not run locally against a forge; CI's `forge` and `forge-gitlab` jobs run them.
+
+## CI and verification
+
+- Run 52553548777 on 685d782: `forge` 3 failed, 54 passed; every other job green (`verify (tests)` 8546 passed).
+  The one cause: `repos/list-releases` listed no release about two seconds after the create call answered its URL.
+  The forge module's fixture now re-reads the listing, bounded, until it shows the release (DL-027); no assertion
+  changed.
+- `verifier-report.md` (verify-01): REFUTED F1 to F4, four surviving mutants and no code defect; 55 of 58 mutants
+  killed, no dodged test, every red capture failed for the right reason. Rework 1 adds a row for each (DL-028).
 
 ## T10 verify
 
