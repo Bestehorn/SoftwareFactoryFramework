@@ -1,0 +1,127 @@
+# Decision Log
+
+## DL-001 — 2026-12-29T10:40:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** Tier M: a workflow, a notes format, the release step and one reader in the update issue.
+**Driver:** Issue #173 body `Tier: M`; `proportionality.md` tier M row; the body's "S if the issue keeps reading the tag message" does not apply because the workflow and the release step are new components.
+**Alternatives considered:** S — rejected, a new workflow with a forge end-to-end test is more than a bounded local fix.
+**Evidence:** issue #173 `## Ask`, `## Work items`; claim comment on #173
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-002 — 2026-12-29T10:40:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The workflow reacts to a pushed tag (and to a dispatch naming an existing tag); it never creates or moves a tag.
+**Driver:** Issue #173 open question 2; AC-1 ("WHEN a release tag is pushed or the workflow is dispatched for a tag").
+**Alternatives considered:** the workflow creates the tag — rejected: a tag pushed with `GITHUB_TOKEN` starts no other workflow, a tag ruleset's bypass list has no entry for GitHub Actions, and the wrapper's `call` gates `git/create-ref`.
+**Evidence:** `docs/reports/framework-self-update-2026-11-29.md` §7 operator table and Appendix A; docs.github.com "GITHUB_TOKEN" ("events triggered by the GITHUB_TOKEN will not create a new workflow run"); `src/payload/scripts/github_api/commands/call.py` `GATED_OPERATIONS`
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-003 — 2026-12-29T10:40:00Z — issue-work-orchestrator — phase:CLASSIFY
+
+**Decision:** The notes live in the annotated tag's message in a fixed shape, and the published release carries the same text; the update issue keeps reading the messages over git.
+**Driver:** Issue #173 open question 1; UB-1 (credential-free `git ls-remote`); AC-4 for GitLab-hosted projects, which read this repository's tags over git only.
+**Alternatives considered:** notes generated from merged pull-request titles and read from the release object — rejected, the update step would need a REST call and a token it does not have today; a committed `notes/<tag>.md` — rejected, it adds a commit per release ahead of the tag and a second copy of the text the tag message already carries.
+**Evidence:** `docs/reports/framework-self-update-coordination-2026-12-20.md` §4 ("No token, no API call"); `docs/reports/framework-self-update-2026-11-29.md` §5.3, §5.7; `src/payload/scripts/framework_update_issue.py` `release_notes`
+**Supersedes:** none
+**Artifacts touched:** none
+
+## DL-004 — 2026-12-29T11:04:09Z — spec-author — phase:REQUIREMENTS
+
+**Decision:** The notes' parts are plain marker lines (`Changes since <P>:`, `Operator action needed:`, `Contract: …`) in a fixed order, each list marker followed by a `- ` item; every other line is free.
+**Driver:** Issue AC-3; `git tag`'s default cleanup `strip` removes `#` commentary lines, so headings would not survive a default tag.
+**Alternatives considered:** Markdown `#` headings — rejected, stripped by the default cleanup; a fully fixed template — rejected, the operator's summary and prose are the point of the notes.
+**Evidence:** git-scm.com/docs/git-tag `--cleanup`; design.md D1
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
+
+## DL-005 — 2026-12-29T11:04:09Z — spec-author — phase:REQUIREMENTS
+
+**Decision:** The previous release tag is the greatest listed release tag below the tag by `release_tag_key`; the contract line compares the stripped text of `src/hooks/CONTRACT_VERSION` (absent reads empty) and is `changed since no release tag` when there is no previous tag.
+**Driver:** Issue AC-3 ("whether `CONTRACT_VERSION` differs from the previous release"); `.N` tags and a refused tag must order and compare the same way the update check orders them.
+**Alternatives considered:** the previous tag by creation date — rejected, a re-tagged `.N` or a late push would reorder it; comparing raw bytes — rejected, a trailing line end would read as a contract change.
+**Evidence:** `src/payload/scripts/framework_update_check.py` `release_tag_key`, `NO_RELEASE_TAG`; design.md D2
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
+
+## DL-006 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** `previous_release_tag`, `contract_text`, `contract_line` and their constants live in the shipped `framework_update_issue.py`; the release tool imports them.
+**Driver:** AC-3.4 and AC-4.2 must compute the same line; the update issue ships, the release tool does not.
+**Alternatives considered:** a copy in the release tool — rejected, two definitions can drift; `framework_update_check.py` — rejected, the check never needs them (UB-1).
+**Evidence:** `src/payload/scripts/framework_update_issue.py` `trunk_installed_tag` (the `LS_TREE`/`SHOW` reading it reuses); design.md D3
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-007 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** The release step is a repository tool `scripts/framework_release.py` (`notes`, `publish`), never listed in `config/toolchain.json`, importing the product scripts from `src/payload/scripts` first on `sys.path`.
+**Driver:** Issue work items "release step" and "notes format"; only this repository releases; the installed `scripts/framework_update_issue.py` lacks D3 until a promotion.
+**Alternatives considered:** a shipped script in `src/payload/scripts/` — rejected, every project would install a capability only this repository uses; inline workflow shell — rejected, untestable and against the standard-library Python rule.
+**Evidence:** `scripts/toolchain_manifest.py` module docstring ("never listed under `files`"); `.claude/hooks/gate_toolchain_paths.py` `_manifest`; `project-specific.md` rule 2
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-008 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** `notes` drafts the changes from the first-parent commits since the previous tag, a GitHub merge commit becoming its pull request's title, and computes the changes and contract lines; the operator edits only the summary, the items' wording and the operator block.
+**Driver:** Issue AC-3 ("the changes since the previous release tag"); a draft that `publish` accepts unedited removes the hand-typed parts that the check refuses.
+**Alternatives considered:** pull-request titles from the forge API — rejected, a token and a REST call for what git already holds; a hand-written message — rejected, the computed lines would be retyped.
+**Evidence:** `git log` of `main`: merged pull requests are first-parent merge commits `Merge pull request #N from …` with the title as the body's first line; design.md D5
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-009 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** `publish` checks name, listing, fetch, fetched object, notes, ancestry, trunk CI (a `success` push run of `ci.yml` on the trunk for the tagged commit; none listed refuses), existing releases including drafts, then re-reads the tag before the one create call.
+**Driver:** AC-1.2 to AC-1.4, AC-2.2, AC-2.3, AC-3.1; the precondition (a tag may move); `ci.yml` concurrency lets a newer push replace a pending trunk run.
+**Alternatives considered:** trunk CI as "the latest run of main succeeded" — rejected, it says nothing about the tagged commit; a missing run treated as pass — rejected, AC-1.4 needs a success.
+**Evidence:** `.github/workflows/ci.yml` `concurrency`; docs.github.com "List releases" (drafts for push access only), "Create a release" (`target_commitish` "Unused if the Git tag already exists"); design.md D6
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-010 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** The forge calls are the product wrapper's existing `call` operations (`actions/list-workflow-runs`, `repos/list-releases`, `repos/create-release`), the body sent with `--raw-field-file`.
+**Driver:** `use-git-wrapper-scripts.md` (extend, never bypass); the installed wrapper has no `--raw-field-file`; the forge suite runs the product wrapper.
+**Alternatives considered:** a new subcommand — rejected, it ships to every project for this repository's use only; the installed wrapper with `-f body=<text>` — rejected, text off argv (issue #187).
+**Evidence:** `src/payload/scripts/github_api/commands/call.py` `OPTION_RAW_FIELD_FILE`, `GATED_OPERATIONS`, `DESTRUCTIVE_OPERATIONS`; `scripts/github_api/commands/call.py` option constants; `test/forge/ephemeral.py` `SubprocessWrapperRunner`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-011 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** The job's token is piped on standard input; the tool writes it to an owner-only `credentials/github-pat.txt` it creates exclusively and removes in a `finally`; the tag reaches the step through a step `env:` and `--tag=`.
+**Driver:** `no-environment-vars.md`; the wrapper reads only its credential file; GitHub's script-injection guidance for untrusted input.
+**Alternatives considered:** a token environment variable for the wrapper — rejected, the wrapper reads none by design; the tag expanded into the script — rejected, script injection.
+**Evidence:** `templates/ci/github-merge-steward.yml.template` (`--token-stdin`); docs.github.com "Security hardening for GitHub Actions" (intermediate environment variable); actions/checkout README `persist-credentials`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-012 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** `release.yml` runs on `push: tags: ['v*']` and `workflow_dispatch` with a `tag` input, top-level `contents: write` and `actions: read` only, a per-tag concurrency group that never cancels a running job, and a default-branch checkout with full history.
+**Driver:** AC-1.1, AC-2.2; DL-002 (react to an existing tag); a misnamed `v`-tag must fail visibly (AC-1.2).
+**Alternatives considered:** a filter matching only well-formed names — rejected, a misnamed tag would start nothing and fail silently; checking out the tag — rejected, the tool would be the tagged commit's, not the trunk's.
+**Evidence:** docs.github.com "Workflow syntax" (`permissions` unspecified set to `none`; concurrency pending cancellation), "Events that trigger workflows" (no event for more than three tags at once); `config/toolchain.json` `not_installed` `templates/ci/*`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-013 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** The update issue's contract line is always computed from git in the notes' temporary repository (the previous tag added to the one fetch), shown as one paragraph under `## Releases crossed`, never read from the notes.
+**Driver:** AC-4.2; UB-2 (a message without the shape still files); UB-3 (one listing, one fetch); UB-4 (the sections before `## Releases crossed` keep their lines).
+**Alternatives considered:** read the target's `Contract:` line — rejected, absent or wrong in exactly the releases the step refused or never saw; read it, else compute — rejected, two sources that can disagree.
+**Evidence:** `src/payload/scripts/framework_update_issue.py` `crossed_tags`, `release_notes`, `render_body`; `src/payload/test/test_framework_update_issue.py` `assert_question_body`, `assert_ask_body`; `test/forge/forge_framework_update_ask.py` `_assert_question`
+**Supersedes:** none
+**Artifacts touched:** design.md
+
+## DL-014 — 2026-12-29T11:04:09Z — spec-author — phase:DESIGN
+
+**Decision:** The end-to-end check provisions its own `sff-test-*` repository, pushes a trivial `ci.yml`, a commit and annotated tags, and calls the release tool's functions in process with a counting adapter around the suite's product-wrapper runner; `release.yml` itself is pinned by a static test.
+**Driver:** `always-test-e2e.md`; the session repository must run no workflow; `module_problems` forbids `main`, `subprocess` and repository lifecycle calls in a forge module.
+**Alternatives considered:** pushing `release.yml` and the tool into the ephemeral repository — rejected, it would copy product scripts into the test repository for no added interface; using the session repository — rejected, it must never run a workflow.
+**Evidence:** `test/test_forge_suite_layout.py` `module_problems`, `own_repository_problems`; `test/forge/forge_merge_steward.py` `steward_queue`, `_load_steward`; `test/forge/ephemeral.py` `provision`, `credential_helper_arguments`
+**Supersedes:** none
+**Artifacts touched:** design.md
