@@ -26,7 +26,10 @@ UB-2 oracle, and its order is the schema order of design D2. Issue #100 adds its
 Issue #182 adds the framework-root rows (its AC-2.1, AC-3.1, AC-4.2 and UB-1; its design D1, D3, D7 and D8): a target
 initialised as its own git repository whose git directory holds the root record in the ``json.dumps`` form of that
 design's D1 (``write_root_record``), run in-process by ``run_main``, whose ``roots_calls`` wraps ``framework_roots``
-in a counting stand-in only after asserting that the accessor has it (``count_framework_roots``).
+in a counting stand-in only after asserting that the accessor has it (``count_framework_roots``). The unreadable-record
+row (its AC-3.1, design D3) refuses ``Path.read_bytes`` of the record with a ``PermissionError``
+(``refusing_record_reads``): a record that is a directory reads as holding nothing (its design D1), so only a refused
+read reaches the resolver's ``OSError`` path.
 
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
@@ -36,6 +39,7 @@ from __future__ import annotations
 import ast
 import builtins
 import contextlib
+import errno
 import importlib.util
 import itertools
 import json
@@ -303,6 +307,9 @@ ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
 MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
 #: `get delivery.merge` from a configured target: the root's value, its origin relative to the root (design D8).
 GET_MERGE_ROOT_LINE = f'"{MODE_STEWARD}" ({PROJECT_FILE})'
+#: The `strerror` of the `PermissionError` the stand-in for `Path.read_bytes` raises for the root record: the reason
+#: design D3's message carries.
+UNREADABLE_RECORD_REASON = "the root record is refused by the test's read stand-in"
 
 # --- The schema document ------------------------------------------------------------------------------------------
 FIELD_KEY = "key"
@@ -2362,3 +2369,65 @@ def test_get_from_a_checkout_without_a_root_record_names_todays_origins(
     code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
     assert code == EXIT_OK
     assert capsys.readouterr().out.splitlines() == [GET_MERGE_DEFAULT_LINE]
+
+
+def refusing_record_reads(*, monkeypatch: pytest.MonkeyPatch, record: Path) -> List[Path]:
+    """Replace `Path.read_bytes` for the rest of the test with a stand-in that raises a `PermissionError` naming the
+    path it was given, with `UNREADABLE_RECORD_REASON` as its `strerror`, for `record`, and delegates every other read
+    to the real one: the list of the reads it refused, appended to as they happen."""
+    refused: List[Path] = []
+    original_read_bytes: Callable[..., bytes] = Path.read_bytes
+    refused_target = record.resolve()
+
+    def refusing_read_bytes(self: Path) -> bytes:
+        if self.resolve() == refused_target:
+            refused.append(self)
+            raise PermissionError(errno.EACCES, UNREADABLE_RECORD_REASON, str(self))
+        return original_read_bytes(self)
+
+    monkeypatch.setattr(target=Path, name=ATTRIBUTE_READ_BYTES, value=refusing_read_bytes)
+    return refused
+
+
+def test_an_unreadable_root_record_is_a_framework_root_error_naming_it(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3): a root record that exists but whose read raises an `OSError` makes
+    `framework_roots` raise a `FrameworkRootError`, never the `OSError` itself, whose message and details name the
+    record and the `OSError`'s text; `get` from that target exits 1, prints no value, writes nothing, and logs that
+    message. The record names a usable root, so the refused read is the only thing wrong."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    framework = tmp_path / FRAMEWORK_ROOT_NAME
+    write_json(path=framework / PROJECT_FILE, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    target, record = configured_target(base=tmp_path, root_value=framework.as_posix())
+    readable = accessor.framework_roots(start=target, default=target)
+    assert readable.framework == framework, f"the readable record resolved to {readable}, not {framework}"
+    before_target = snapshot(root=target)
+    before_framework = snapshot(root=framework)
+    refused = refusing_record_reads(monkeypatch=monkeypatch, record=record)
+    with pytest.raises((accessor.FrameworkRootError, OSError)) as caught:
+        accessor.framework_roots(start=target, default=target)
+    raised: Any = caught.value
+    assert refused, f"framework_roots never read the record {record}"
+    assert isinstance(raised, accessor.FrameworkRootError), (
+        f"an unreadable root record raised {type(raised).__name__} ({raised}), not FrameworkRootError"
+    )
+    assert not isinstance(raised, OSError), f"the refusal is an OSError passing through: {type(raised).__mro__}"
+    message = str(raised)
+    assert names_path(text=message, path=record), f"the record {record} is not named: {message}"
+    assert UNREADABLE_RECORD_REASON in message, f"the OSError's text is not named: {message}"
+    assert any(names_path(text=detail, path=record) for detail in raised.details), f"details: {raised.details}"
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out
+    assert code == EXIT_SETTINGS_ERROR, f"get from a target whose record cannot be read exited {code}: {printed!r}"
+    assert printed == NO_OUTPUT
+    assert names_path(text=caplog.text, path=record), f"the record {record} is not logged: {caplog.text}"
+    assert UNREADABLE_RECORD_REASON in caplog.text, f"the OSError's text is not logged: {caplog.text}"
+    assert TRACEBACK_MARK not in caplog.text
+    assert snapshot(root=target) == before_target
+    assert snapshot(root=framework) == before_framework

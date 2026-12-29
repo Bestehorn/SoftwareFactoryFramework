@@ -14,6 +14,12 @@ row reads the first only after an `assert hasattr(...)` that names it and passes
 patched rows replace `hooklib.framework_root` with a stand-in that answers the third directory while the record names
 the root (AC-4.1). The `KIRO` row (UB-4) and the local-settings row (AC-1.5) pin behaviour that holds before the change.
 The expected texts are this module's own literals.
+
+The rows of the last section answer the verifier's findings F1, F2 and F4: the freshness cache keyed on the root's
+release marker, the loop gate's hand-off check and freshness check under a configured root, and a record that cannot be
+read. Their stand-ins replace `hooklib.framework_stale` (no git starts; it reads the marker of the directory it is
+given), `hooklib.framework_follow_verdict`, the `subprocess` module inside `gate_issue_loop` (each process is recorded,
+none starts) and `Path.read_bytes` for the record alone.
 """
 
 from __future__ import annotations
@@ -21,13 +27,15 @@ from __future__ import annotations
 import inspect
 import json
 import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Protocol
+from typing import Any, Dict, List, NamedTuple, Optional, Protocol, Sequence, Tuple
 
 import pytest
 
+import gate_issue_loop
 import gate_merge_steward
 import gate_reinject
 import gate_scoped_temp
@@ -196,16 +204,26 @@ def seed_run(*, directory: Path, session: str, run_id: str, now: float) -> Path:
     return run_dir
 
 
+def write_delivery(*, directory: Path, label: str, merge: str) -> Path:
+    """`directory`'s settings file: delivery through `merge`, on the trunk named by `label`."""
+    settings = {FIELD_DELIVERY: {FIELD_MERGE: merge, FIELD_TRUNK: trunk_of(label=label)}}
+    return write(path=directory / SETTINGS_FILE, text=json.dumps(obj=settings) + LINE_END)
+
+
+def write_marker(*, directory: Path, tag: str) -> Path:
+    """`directory`'s release marker, naming the release `tag`."""
+    return write(path=directory / MARKER_FILE, text=f"{MARKER_SHA} {MARKER_DATE} {tag}{LINE_END}")
+
+
 def furnish(*, directory: Path, label: str, merge: str, now: float) -> Path:
     """Give `directory` its own copy of every framework file a hook reads, each naming `label`."""
     for host in (lib.CLAUDE, lib.KIRO):
         write(path=directory / CONTRACT_FILES[host.name], text=contract_of(label=label, host=host) + LINE_END)
-    write(path=directory / MARKER_FILE, text=f"{MARKER_SHA} {MARKER_DATE} {MARKER_TAGS[label]}{LINE_END}")
+    write_marker(directory=directory, tag=MARKER_TAGS[label])
     write(path=directory / WRAPPER_FILE, text=f"# the {label} wrapper{LINE_END}")
     write(path=directory / VENV_PYTHON, text="")
     shutil.copyfile(src=accessor_source(), dst=directory / ACCESSOR_FILE)
-    settings = {FIELD_DELIVERY: {FIELD_MERGE: merge, FIELD_TRUNK: trunk_of(label=label)}}
-    write(path=directory / SETTINGS_FILE, text=json.dumps(obj=settings) + LINE_END)
+    write_delivery(directory=directory, label=label, merge=merge)
     record = {FIELD_STATE: STATE_AVAILABLE, FIELD_TAG: UPDATE_TAGS[label], FIELD_INSTALLED: MARKER_TAGS[label]}
     write(path=directory / UPDATE_RECORD_FILE, text=json.dumps(obj=record, indent=JSON_INDENT) + LINE_END)
     seed_run(directory=directory, session=LIVE_SID, run_id=run_id_of(label=label), now=now)
@@ -518,3 +536,263 @@ def test_scoped_temp_still_writes_the_target_s_local_settings(world: World) -> N
     assert same_path(found=scoped, expected=expected), f"TMPDIR names {scoped}, not {expected}"
     assert not (world.root / LOCAL_SETTINGS_FILE).exists(), "the root receives no local settings file"
     assert not (world.root / TMP_DIR).exists(), "the root receives no scoped temp directory"
+
+
+# =====================================================================================================================
+# AC-1.3, AC-1.4, AC-3.3 — the freshness cache, the loop gate and an unreadable record (verifier F1, F2, F4)
+# =====================================================================================================================
+
+STOP = "Stop"
+#: The session's own single-issue run, claiming ISSUE_NUMBER, at a phase.
+SINGLE_ISSUE_STATE = (
+    "SESSION_ID: {session}\nStatus: IN_PROGRESS\nPhase: {phase}\nMODE: SINGLE_ISSUE\nCURRENT_ISSUE: #{issue}\n"
+)
+PHASE_DONE = "DONE"
+PHASE_IMPLEMENT = "IMPLEMENT"
+ISSUE_NUMBER = "182"
+ACK_TEXT = "acknowledged" + LINE_END
+#: The wrapper verb the loop gate releases a delivered single-issue run through, and the exit that lets it go.
+CHECK_HANDOFF = "check-handoff"
+CHECK_PASSED = 0
+CWD_KEYWORD = "cwd"
+#: The names the stand-ins replace.
+SUBPROCESS_NAME = "subprocess"
+FRAMEWORK_STALE_NAME = "framework_stale"
+FOLLOW_VERDICT_NAME = "framework_follow_verdict"
+#: What the stand-in freshness check answers: a trunk on a release newer than every marker of this module.
+TRUNK_REF = "origin/main"
+TRUNK_TAG = "v2026.12.31"
+LOCAL_VERSION = "the-checkout-s-contract"
+#: The release each directory's marker moves to between two cached reads.
+MOVED_TAGS = {TARGET: "v2026.03.01", ROOT: "v2026.03.02"}
+UNREADABLE_RECORD = "the root record cannot be read"
+
+
+def stop_context(*, project: Path) -> lib.Context:
+    """A Stop of the session in `project`, with an empty environment, as the loop-gate suites build one."""
+    payload = {PAYLOAD_SESSION_ID: SID, PAYLOAD_CWD: project.as_posix(), PAYLOAD_EVENT: STOP}
+    return lib.Context(
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        host=lib.CLAUDE,
+        environ={},
+        hooks_dir=HOOKS_DIR,
+        cwd=project,
+    )
+
+
+def seed_single_issue_run(*, world: World, phase: str) -> Path:
+    """The session's own single-issue run of ISSUE_NUMBER at `phase`, registered under the root, with the root's
+    contract acknowledged; -> its run directory."""
+    run_dir = seed_run(directory=world.root, session=SID, run_id=run_id_of(label=ROOT), now=world.now)
+    write(path=run_dir / RESUME_FILE, text=SINGLE_ISSUE_STATE.format(session=SID, phase=phase, issue=ISSUE_NUMBER))
+    version = contract_of(label=ROOT, host=lib.CLAUDE)
+    write(path=lib.contract_ack_file(run_dir=run_dir, version=version), text=ACK_TEXT)
+    return run_dir
+
+
+class StartedProcess(NamedTuple):
+    """A process the loop gate started: the interpreter, the script, the script's arguments and the working
+    directory, each path resolved."""
+
+    interpreter: Path
+    script: Path
+    arguments: Tuple[str, ...]
+    cwd: Path
+
+
+class ProcessRecorder:
+    """Takes the place of the `subprocess` module inside `gate_issue_loop`: each `run` is recorded as a StartedProcess
+    and answered with CHECK_PASSED and no output, no process started; every other name is the module's own, so the
+    gate's `except subprocess.SubprocessError` still matches."""
+
+    def __init__(self) -> None:
+        self.started: List[StartedProcess] = []
+
+    def run(self, args: Sequence[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        interpreter, script, *arguments = [str(word) for word in args]
+        self.started.append(
+            StartedProcess(
+                interpreter=Path(interpreter).resolve(),
+                script=Path(script).resolve(),
+                arguments=tuple(arguments),
+                cwd=Path(str(kwargs[CWD_KEYWORD])).resolve(),
+            )
+        )
+        return subprocess.CompletedProcess(args=list(args), returncode=CHECK_PASSED, stdout="", stderr="")
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(subprocess, name)
+
+
+def record_processes(*, monkeypatch: pytest.MonkeyPatch) -> ProcessRecorder:
+    recorder = ProcessRecorder()
+    monkeypatch.setattr(target=gate_issue_loop, name=SUBPROCESS_NAME, value=recorder)
+    return recorder
+
+
+def stand_in_framework_stale(*, monkeypatch: pytest.MonkeyPatch) -> List[str]:
+    """Replace `hooklib.framework_stale` with a stand-in that starts no git: it reads the release marker of the
+    `marker_dir` it is given (None means `project_dir`, as the real check reads it) and answers a trunk on TRUNK_TAG,
+    with that marker's tag as the checkout's. -> the tag each call read, in order."""
+    read: List[str] = []
+
+    def stand_in(
+        project_dir: Path, local_version: str, host: lib.Host = lib.CLAUDE, *, marker_dir: Optional[Path] = None
+    ) -> lib.FrameworkStale:
+        tag = lib.marker_tag(line=lib.local_marker(project_dir=marker_dir or project_dir, host=host))
+        read.append(tag)
+        return lib.FrameworkStale(
+            ref=TRUNK_REF,
+            trunk_contract="",
+            local_contract=local_version,
+            trunk_tag=TRUNK_TAG,
+            local_tag=tag,
+            contract_change=False,
+        )
+
+    monkeypatch.setattr(target=lib, name=FRAMEWORK_STALE_NAME, value=stand_in)
+    return read
+
+
+class CacheCase(NamedTuple):
+    name: str
+    moved: str  # the label of the directory whose release marker moves to MOVED_TAGS between the two reads
+    rechecked: bool  # True: the second read runs the check and answers the moved marker; False: the cached answer
+
+
+CACHE_CASES = (
+    CacheCase(name="the-root-moves-to-a-new-release", moved=ROOT, rechecked=True),
+    CacheCase(name="only-the-target-s-marker-moves", moved=TARGET, rechecked=False),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=CACHE_CASES, ids=[case.name for case in CACHE_CASES])
+def test_the_freshness_cache_is_keyed_on_the_root_s_release_marker(
+    case: CacheCase, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.4 (design D5, verifier F1): `framework_stale_cached` of a configured target, given its framework root as
+    `marker_dir`, keys the cached answer on the root's release marker: after the root moves to a new release the
+    check runs again and answers it, and after only the target's own marker moves the cached answer stands, the check
+    not run."""
+    assert_configured(world=world)
+    root = framework_root_of(ctx=context(project=world.target))
+    checks = stand_in_framework_stale(monkeypatch=monkeypatch)
+    cache_dir = world.root / STATE_BASES[lib.CLAUDE.name] / ORCHESTRATOR_DIR
+
+    def cached_tag() -> str:
+        answer = lib.framework_stale_cached(
+            project_dir=world.target, local_version=LOCAL_VERSION, host=lib.CLAUDE, cache_dir=cache_dir, marker_dir=root
+        )
+        assert answer is not None, "the stand-in check answers a stale trunk"
+        return answer.local_tag
+
+    first = cached_tag()
+    assert (first, checks) == (MARKER_TAGS[ROOT], [MARKER_TAGS[ROOT]]), (
+        f"the first read answers {first} after the checks {checks}, not the root's {MARKER_TAGS[ROOT]} after one check"
+    )
+    write_marker(directory=world.root if case.moved == ROOT else world.target, tag=MOVED_TAGS[case.moved])
+    second = cached_tag()
+    expected_tag = MOVED_TAGS[ROOT] if case.rechecked else MARKER_TAGS[ROOT]
+    expected_checks = [MARKER_TAGS[ROOT], MOVED_TAGS[ROOT]] if case.rechecked else [MARKER_TAGS[ROOT]]
+    assert (second, checks) == (expected_tag, expected_checks), (
+        f"{case.name}: the second read answers {second} after the checks {checks}, not {expected_tag} after "
+        f"{expected_checks}"
+    )
+
+
+class HandoffCase(NamedTuple):
+    name: str
+    root_merge: str
+    target_merge: str
+    checked: bool  # True: check-handoff runs, by the root's wrapper and interpreter in the target; False: none runs
+
+
+HANDOFF_CASES = (
+    HandoffCase(name="the-root-names-the-steward", root_merge=MERGE_STEWARD, target_merge=MERGE_DIRECT, checked=True),
+    HandoffCase(
+        name="only-the-target-names-the-steward", root_merge=MERGE_DIRECT, target_merge=MERGE_STEWARD, checked=False
+    ),
+)
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=HANDOFF_CASES, ids=[case.name for case in HANDOFF_CASES])
+def test_the_loop_gate_checks_a_hand_off_by_the_root_s_settings_wrapper_and_interpreter(
+    case: HandoffCase, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.3, AC-1.5 (design D5, verifier F2): a single-issue run of a configured target that records `Phase: DONE`
+    is released through `check-handoff` exactly when the ROOT's delivery settings name the steward, and the loop gate
+    then starts the root's wrapper with the root's venv interpreter, in the target. The target holds settings of the
+    other kind, a wrapper and a venv of its own; none of them decides or runs."""
+    assert_configured(world=world)
+    write_delivery(directory=world.root, label=ROOT, merge=case.root_merge)
+    write_delivery(directory=world.target, label=TARGET, merge=case.target_merge)
+    seed_single_issue_run(world=world, phase=PHASE_DONE)
+    recorder = record_processes(monkeypatch=monkeypatch)
+    decision = gate_issue_loop.run(ctx=stop_context(project=world.target))
+    root_check = StartedProcess(
+        interpreter=(world.root / VENV_PYTHON).resolve(),
+        script=(world.root / WRAPPER_FILE).resolve(),
+        arguments=(CHECK_HANDOFF, ISSUE_NUMBER),
+        cwd=world.target.resolve(),
+    )
+    expected = [root_check] if case.checked else []
+    assert recorder.started == expected, (
+        f"{case.name}: the loop gate started {recorder.started}, not {expected}; it said {decision.stderr!r}"
+    )
+    assert decision.exit_code == EXIT_ALLOW, (
+        f"{case.name}: the loop gate exits {decision.exit_code}: {decision.stderr!r}"
+    )
+
+
+def test_the_loop_gate_s_freshness_check_reads_the_root_s_release_marker(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-1.4 (design D5, verifier F2): the loop gate of a configured target's working run compares the ROOT's release
+    marker with the trunk: its freshness refusal names the root's release as the one this checkout runs, while the
+    target holds a marker of another release."""
+    assert_configured(world=world)
+    seed_single_issue_run(world=world, phase=PHASE_IMPLEMENT)
+    checks = stand_in_framework_stale(monkeypatch=monkeypatch)
+
+    def follow_stand_in(**kwargs: Any) -> lib.FollowVerdict:
+        return lib.FollowVerdict(verdict=lib.FOLLOW, paths=(), more=0, runs=())
+
+    monkeypatch.setattr(target=lib, name=FOLLOW_VERDICT_NAME, value=follow_stand_in)
+    decision = gate_issue_loop.run(ctx=stop_context(project=world.target))
+    expected = UPDATE_LOCAL.format(tag=MARKER_TAGS[ROOT])
+    assert decision.exit_code == EXIT_BLOCK and expected in decision.stderr, (
+        f"the freshness refusal does not hold {expected!r} after the checks read {checks}: exit {decision.exit_code}, "
+        f"standard error {decision.stderr!r}"
+    )
+
+
+def refuse_reading(*, monkeypatch: pytest.MonkeyPatch, path: Path) -> List[Path]:
+    """Make `Path.read_bytes` raise PermissionError, an OSError, for `path` alone; -> each refused read, in order."""
+    refused: List[Path] = []
+    real_read_bytes = Path.read_bytes
+
+    def read_bytes(self: Path) -> bytes:
+        if same_path(found=self, expected=path):
+            refused.append(self)
+            raise PermissionError(f"{UNREADABLE_RECORD}: {self}")
+        return real_read_bytes(self=self)
+
+    monkeypatch.setattr(target=Path, name="read_bytes", value=read_bytes)
+    return refused
+
+
+def test_an_unreadable_record_reads_as_no_record(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """AC-3.3 (design D4, verifier F4): `hooklib.framework_root` of a target whose root record raises an OSError when
+    it is read answers the target, as for a directory that is not configured, and raises nothing."""
+    assert_configured(world=world)
+    record = world.target / GIT_DIR / ROOT_RECORD_FILE
+    refused = refuse_reading(monkeypatch=monkeypatch, path=record)
+    found: object
+    try:
+        found = lib.framework_root(project_dir=world.target)
+    except (OSError, ValueError) as error:
+        found = error
+    assert refused, f"framework_root never read {record}, so no read was refused"
+    assert same_path(found=found, expected=world.target), (
+        f"framework_root of a target whose record cannot be read gives {found!r}, not {world.target}"
+    )

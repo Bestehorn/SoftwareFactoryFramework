@@ -227,3 +227,12 @@
 **Evidence:** the resolved file removes no trunk line and adds exactly 4a68ca2's lines (diff exit 0); 610 affected tests passed, mypy and ruff clean (code-merge-reviewer report).
 **Supersedes:** none
 **Artifacts touched:** src/payload/test/test_framework_update_issue.py
+
+## DL-027 — 2026-12-29T19:04:57Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Accept verify-01 REFUTED F1-F4 as test gaps over unchanged behaviour; rework 1 adds tests only (hooks: F1 cache key, F2 loop gate under a root, F4 unreadable record; payload: F3 FrameworkRootError), F5-F7 noted, F7 to the ledger.
+**Driver:** evidence/verifier-report.md F1-F4: five mutants survived (285, 406, 406, 102, 103 passed); CI run 52582522372 green on 6fb58cc.
+**Alternatives considered:** remove run_checks.tests_argv (F7) here — rejected, it predates this change and the worker policy is a design call.
+**Evidence:** evidence/verifier-report.md section 2 rows F1-F4; section 5.
+**Supersedes:** none
+**Artifacts touched:** src/hooks/tests/test_framework_root.py, a src/payload/test framework_roots module, docs/findings-ledger.md
