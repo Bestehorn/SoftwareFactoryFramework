@@ -88,3 +88,11 @@
 **Evidence:** code.claude.com/docs/en/permission-modes, "Skip all checks with bypassPermissions mode" (refused "as root or under `sudo`"); `docs/reports/fleet-keeper-design-2026-12-04.md` §2 table, row "Leg".
 **Supersedes:** DL-002 (evidence line only)
 **Artifacts touched:** none
+
+## DL-011 — 2026-12-29T13:09:03Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The design is approved at iteration 03; the remaining C/D items are applied with the tasks pass without another review round.
+**Driver:** iteration 03: A+B = 0 in all six lanes and test-architect TEST-READY (exit criterion of a tier-M design loop).
+**Alternatives considered:** a fourth round for the C/D items — rejected: C/D do not gate the loop and each is a restatement.
+**Evidence:** review/review-latest.md (iteration 03); review/test-architect/iteration-03.md verdict line.
+**Artifacts touched:** review/review-latest.md
