@@ -14,8 +14,10 @@ standard output is captured with ``contextlib.redirect_stdout``, since ``_emit``
 write-failure rows replace the module attribute ``add_excludes`` with a function that raises ``LocalWriteError``.
 
 Fixtures: every repository is real git under ``tmp_path`` (``git init -b main`` with the identity options of
-``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children run bounded, their
-environment without any ``GIT_`` variable. AC-5.3's directory outside git is a ``tmp_path`` directory with
+``test_framework_settings_e2e.py``), git asserted on PATH; the fixtures' own git children name their directory with
+``-C`` and run bounded, their environment without any ``GIT_`` variable. A linked worktree is ``git worktree add
+--detach`` of a repository that holds its own ``.git`` and a commit, in a new directory beside that repository, as
+``e2e_install_mode.build_repository`` makes one. AC-5.3's directory outside git is a ``tmp_path`` directory with
 ``GIT_CEILING_DIRECTORIES`` set to its parent by ``monkeypatch.setenv``, a variable ``framework_settings.
 isolated_git_env`` passes on to the script's git, so no repository around the temporary directory is found.
 
@@ -71,6 +73,7 @@ JSON_INDENT = 2
 SPACE = " "
 BACKSLASH = "\\"
 COMMAND_FLAG = "-c"
+DIRECTORY_FLAG = "-C"
 GIT_VARIABLE_PREFIX = "GIT_"
 CEILING_VARIABLE = "GIT_CEILING_DIRECTORIES"
 
@@ -159,13 +162,24 @@ FIELD_SEPARATOR = " "
 VALID_MARKER_LINE = FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, MARKER_TAG))
 TRAILING_CHARACTER = "x"
 FOURTH_FIELD = "extra"
-#: AC-4.1: the sha, the date and the tag each with one trailing character, two spaces between fields, a fourth field.
+#: git's abbreviated commit name is seven digits long.
+ABBREVIATED_SHA_LENGTH = 7
+#: Shas that are no full lowercase commit name: abbreviated, one digit short of forty, and forty upper-case digits
+#: (one repeated digit, built here, so no line holds forty hexadecimal digits for the secret scan to read).
+SHORT_SHA = MARKER_SHA[:ABBREVIATED_SHA_LENGTH]
+ONE_DIGIT_SHORT_SHA = MARKER_SHA[:-1]
+UPPERCASE_SHA = "A" * len(MARKER_SHA)
+#: AC-4.1: the sha, the date and the tag each with one trailing character, two spaces between fields, a fourth field;
+#: design D3: a sha that is abbreviated, one digit short or upper case, the line otherwise well formed.
 MALFORMED_MARKER_LINES: Tuple[Tuple[str, str], ...] = (
     (FIELD_SEPARATOR.join((f"{MARKER_SHA}{TRAILING_CHARACTER}", MARKER_DATE, MARKER_TAG)), "sha-trailing-character"),
     (FIELD_SEPARATOR.join((MARKER_SHA, f"{MARKER_DATE}{TRAILING_CHARACTER}", MARKER_TAG)), "date-trailing-character"),
     (FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, f"{MARKER_TAG}{TRAILING_CHARACTER}")), "tag-trailing-character"),
     (f"{MARKER_SHA}{FIELD_SEPARATOR}{FIELD_SEPARATOR}{MARKER_DATE}{FIELD_SEPARATOR}{MARKER_TAG}", "two-spaces"),
     (FIELD_SEPARATOR.join((MARKER_SHA, MARKER_DATE, MARKER_TAG, FOURTH_FIELD)), "fourth-field"),
+    (FIELD_SEPARATOR.join((SHORT_SHA, MARKER_DATE, MARKER_TAG)), "sha-abbreviated"),
+    (FIELD_SEPARATOR.join((ONE_DIGIT_SHORT_SHA, MARKER_DATE, MARKER_TAG)), "sha-one-digit-short"),
+    (FIELD_SEPARATOR.join((UPPERCASE_SHA, MARKER_DATE, MARKER_TAG)), "sha-upper-case"),
 )
 
 # --- The entries `exclude` refuses (design D3) ----------------------------------------------------------------------
@@ -196,6 +210,10 @@ GIT_ADD = ("add", "--")
 GIT_COMMIT = ("commit", "-q", "-m", "the target's own files")
 REV_PARSE = "rev-parse"
 GIT_COMMON_DIR_OPTION = "--git-common-dir"
+ABSOLUTE_GIT_DIR_OPTION = "--absolute-git-dir"
+WORKTREE_ADD = ("worktree", "add", "--quiet", "--detach")
+GIT_DIR_NAME = ".git"
+LINKED_DIR_NAME = "linked-worktree"
 
 
 # --- Values the test computes itself --------------------------------------------------------------------------------
@@ -364,8 +382,10 @@ class Repositories:
         self.hooks.mkdir(parents=True, exist_ok=True)
 
     def git(self, *, cwd: Path, args: Sequence[str]) -> str:
-        """One git command of the fixture; a failure is an assertion that names it."""
-        completed = run_bounded(argv=[GIT_PROGRAM, *identity_options(hooks=self.hooks), *args], cwd=cwd)
+        """One git command of the fixture, its directory named with `-C`; a failure is an assertion that names it."""
+        completed = run_bounded(
+            argv=[GIT_PROGRAM, DIRECTORY_FLAG, str(cwd), *identity_options(hooks=self.hooks), *args], cwd=cwd
+        )
         if completed.returncode != GIT_SUCCESS:
             raise AssertionError(f"git {' '.join(args)} failed in {cwd}: {describe(completed=completed)}")
         return completed.stdout.strip()
@@ -388,6 +408,19 @@ class Repositories:
         """What `git rev-parse --git-common-dir` names for `project`, resolved (a relative answer is relative to it)."""
         answer = self.git(cwd=project, args=[REV_PARSE, GIT_COMMON_DIR_OPTION])
         return (project / answer).resolve()
+
+    def own_git_dir(self, *, checkout: Path) -> Path:
+        """What `git rev-parse --absolute-git-dir` names for `checkout`: a linked worktree's own git directory."""
+        return Path(self.git(cwd=checkout, args=[REV_PARSE, ABSOLUTE_GIT_DIR_OPTION])).resolve()
+
+    def linked_worktree(self, *, project: Path, name: str = LINKED_DIR_NAME) -> Path:
+        """A linked worktree of `project`, detached at its HEAD, in a new directory `name` beside it. `project` must
+        hold its own `.git` and a commit, so the `worktree add` cannot reach a repository that encloses it."""
+        assert (project / GIT_DIR_NAME).is_dir(), f"{project} holds no {GIT_DIR_NAME} directory of its own"
+        path = self.base / name
+        self.git(cwd=project, args=[*WORKTREE_ADD, path.as_posix()])
+        assert (path / GIT_DIR_NAME).is_file(), f"{path} holds no {GIT_DIR_NAME} file: it is no linked worktree"
+        return path
 
 
 @pytest.fixture
@@ -682,6 +715,37 @@ def test_exclude_creates_the_exclude_file_where_absent(repos: Repositories, monk
     assert read_or_absent(path=exclude_path(common=common)) == expected
 
 
+def test_exclude_from_a_linked_worktree_writes_the_common_exclude_file(
+    repos: Repositories, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """AC-2.2, design D3: `exclude` run from a linked worktree appends its entry to `info/exclude` in the clone's git
+    common directory, the main checkout's `.git`, after every line it held; the linked worktree's own git directory
+    (`.git/worktrees/<name>`, which `git rev-parse --absolute-git-dir` names there) gains no exclude file holding it."""
+    module = load_script(monkeypatch=monkeypatch)
+    project = repos.repository()
+    repos.track(project=project, files={ROOT_INSTRUCTIONS: ROOT_INSTRUCTIONS_BYTES})
+    linked = repos.linked_worktree(project=project)
+    common = repos.common(project=project)
+    shared = repos.common(project=linked)
+    own = repos.own_git_dir(checkout=linked)
+    assert shared.samefile(other_path=common), f"{linked} names the git common directory {shared}, not {common}"
+    assert not own.samefile(other_path=common), f"{linked}'s own git directory is the common one {common}"
+    exclude = exclude_path(common=common)
+    write_bytes(path=exclude, data=SEEDED_EXCLUDE)
+    entry = VALID_ENTRIES[0]
+
+    outcome = run_main(module=module, root=linked, argv=[CMD_EXCLUDE, entry], monkeypatch=monkeypatch)
+
+    assert outcome == Outcome(code=EXIT_OK, out=excluded_output(entries=(entry,)))
+    assert exclude.read_bytes() == SEEDED_EXCLUDE + encoded(text=one_line(text=entry)), (
+        f"{exclude}, the clone's exclude file, does not hold {entry!r} after the lines it held"
+    )
+    per_worktree = read_or_absent(path=exclude_path(common=own))
+    assert per_worktree is None or encoded(text=entry) not in whole_lines(data=per_worktree), (
+        f"{exclude_path(common=own)}, the linked worktree's own exclude file, holds {entry!r}"
+    )
+
+
 @pytest.mark.parametrize(argnames="before", argvalues=REFUSED_PREFIXES, ids=REFUSED_PREFIX_IDS)
 @pytest.mark.parametrize(
     argnames="entry", argvalues=[entry for entry, _ in REFUSED_ENTRIES], ids=[label for _, label in REFUSED_ENTRIES]
@@ -795,7 +859,8 @@ def test_a_malformed_marker_line_writes_nothing(
 ) -> None:
     """AC-4.1, design D3: a LINE that is not exactly a full lowercase hexadecimal sha, a date and a release tag, each
     matched whole and separated by single spaces, makes `marker` exit 1 and print nothing; the marker stays absent and
-    the exclude file byte-identical."""
+    the exclude file byte-identical. An abbreviated, a one-digit-short and an upper-case sha are each refused in a line
+    that is otherwise well formed."""
     module = load_script(monkeypatch=monkeypatch)
     project = repos.repository()
     exclude = exclude_path(common=repos.common(project=project))

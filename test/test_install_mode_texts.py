@@ -7,12 +7,13 @@ Correctness Properties and the rows of its D9; every section is of ``prompts/set
   block whose first line asks a question; it is at most five lines, and its option lines are exactly
   ``committed (Recommended)`` then ``no-commit``, the recommended option first.
 - ``test_rule_6_writes_nothing_until_it_is_answered`` (AC-1.1): one sentence of Rule 6 asks where ``get`` prints
-  ``not-installed`` (and is not the one that asks nothing), and one holds "write nothing" and "until it is answered".
+  ``not-installed``: it names ``ask`` with no negation word in the clause before it, and is not the one that asks
+  nothing; and one holds "write nothing in the target's working tree or git directory" and "until it is answered".
 - ``test_rule_6_puts_rule_7_first`` (AC-1.1): one sentence of Rule 6 states that Rule 7's pin and export come first.
-- ``test_rule_7_stages_outside_the_target`` (AC-1.1): one sentence of Rule 7 holds ``staging directory`` and
-  ``outside`` and names the working tree, the git directory, ``tempfile.mkdtemp`` and ``gettempdir``.
+- ``test_rule_7_stages_outside_the_target`` (AC-1.1): one sentence of Rule 7 holds ``staging directory``, the one
+  phrase "outside the target's working tree and git directory", ``tempfile.mkdtemp`` and ``gettempdir``.
 - ``test_both_questions_go_in_one_message`` (AC-1.2): one sentence of Rule 6 and one of Rule 7 each hold
-  "one message" and name the other rule.
+  "one message", with no negation word in the clause before it, and name the other rule.
 - ``test_rule_6_records_the_answer_first`` (AC-5.1): one sentence of Rule 6 names ``install_mode.py set --mode`` and
   "before any other write".
 - ``test_rule_6_takes_the_state_from_the_script`` (AC-5.2): the one ``- Install state?`` line of Rule 6's discovery
@@ -58,7 +59,10 @@ names a path (holds a ``/``) matches only where no path character precedes it, s
 not found inside ``src/payload/scripts/install_mode.py``, while any other phrase may follow a directory or a module
 name, so ``install_mode.py exclude`` is found in ``<staging>/src/payload/scripts/install_mode.py exclude`` and
 ``gettempdir`` in ``tempfile.gettempdir()``. Where phrases must be stated together, one sentence holds them all; a
-sentence never spans two paragraphs or two top-level bullets, and fenced blocks and table lines are not prose.
+sentence never spans two paragraphs or two top-level bullets, and fenced blocks and table lines are not prose. The
+clause before a phrase runs from the last comma, semicolon or colon ahead of its first match, else from the
+sentence's start, to that match; a negation word (``NEGATIONS``) is matched there as a whole token, so the ``not`` of
+``not-installed`` and the ``no`` of ``no-commit`` are none.
 
 Run: ``python scripts/run_tests.py test/test_install_mode_texts.py``.
 """
@@ -172,10 +176,18 @@ RULE_7_NAME = "Rule 7"
 RULE_8_NAME = "Rule 8"
 ASK = "ask"
 ASK_NOTHING = "ask nothing"
-WRITE_NOTHING_SENTENCE = ("write nothing", "until it is answered")
+WRITE_NOTHING_SENTENCE = ("write nothing in the target's working tree or git directory", "until it is answered")
 RULE_7_FIRST_SENTENCE = (RULE_7_NAME, "pin", "export", "first")
-STAGING_SENTENCE = ("staging directory", "outside", "working tree", "git directory", "tempfile.mkdtemp", "gettempdir")
+STAGING_SENTENCE = (
+    "staging directory",
+    "outside the target's working tree and git directory",
+    "tempfile.mkdtemp",
+    "gettempdir",
+)
 ONE_MESSAGE = "one message"
+# A negation word in the clause before an obligation's verb turns the obligation around; a clause mark ends a clause.
+NEGATIONS = ("never", "not", "no", "nothing", "don't")
+CLAUSE_MARK_RE = re.compile(pattern=r"[,;:]")
 RECORD_SENTENCE = (SET_COMMAND, "before any other write")
 INSTALL_STATE_ITEM = "- Install state?"
 INSTALL_STATE_PHRASES = (STAGED_SCRIPT, GET_COMMAND, "target root", MODE_COMMITTED, MODE_NO_COMMIT, NOT_INSTALLED)
@@ -284,6 +296,23 @@ def _units(*, text: str) -> list[str]:
 def _sentence_holding(*, sentences: list[str], phrases: tuple[str, ...]) -> bool:
     """Whether one sentence names every phrase."""
     return any(not _missing(text=sentence, phrases=phrases) for sentence in sentences)
+
+
+def _clause_before(*, sentence: str, phrase: str) -> str | None:
+    """The text of the plain ``sentence`` from the last clause mark ahead of the first match of ``phrase``, else from
+    its start, to that match; None where the sentence does not name ``phrase``."""
+    match = _phrase_re(phrase=phrase).search(string=sentence)
+    if match is None:
+        return None
+    head = sentence[: match.start()]
+    marks = list(CLAUSE_MARK_RE.finditer(string=head))
+    return head[marks[-1].end() :] if marks else head
+
+
+def _affirms(*, sentence: str, phrase: str) -> bool:
+    """Whether the plain ``sentence`` names ``phrase`` with no negation word in the clause before it."""
+    clause = _clause_before(sentence=sentence, phrase=phrase)
+    return clause is not None and not any(_names(text=clause, phrase=negation) for negation in NEGATIONS)
 
 
 def _lines(*, text: str) -> list[str]:
@@ -435,10 +464,15 @@ def test_rule_6_writes_nothing_until_it_is_answered() -> None:
     asking = [
         sentence
         for sentence in sentences
-        if not _missing(text=sentence, phrases=(NOT_INSTALLED, ASK)) and not _names(text=sentence, phrase=ASK_NOTHING)
+        if _names(text=sentence, phrase=NOT_INSTALLED)
+        and _affirms(sentence=sentence, phrase=ASK)
+        and not _names(text=sentence, phrase=ASK_NOTHING)
     ]
     if not asking:
-        gaps.append(f"no sentence asks the question where get prints {NOT_INSTALLED!r}")
+        gaps.append(
+            f"no sentence asks the question where get prints {NOT_INSTALLED!r}: one naming {ASK!r} with none of "
+            f"{NEGATIONS} in the clause before it, and not {ASK_NOTHING!r}"
+        )
     if not _sentence_holding(sentences=sentences, phrases=WRITE_NOTHING_SENTENCE):
         gaps.append(f"no sentence holds all of {WRITE_NOTHING_SENTENCE}")
     assert not gaps, _gap_report(criterion=AC_1_1, section=RULE_6_SECTION, gaps=gaps)
@@ -468,8 +502,14 @@ ONE_MESSAGE_SITES = ((RULE_6_SECTION, RULE_7_NAME), (RULE_7_SECTION, RULE_6_NAME
 )
 def test_both_questions_go_in_one_message(section: Section, other_rule: str) -> None:
     phrases = (ONE_MESSAGE, other_rule)
-    assert _sentence_holding(sentences=_units(text=section.found()), phrases=phrases), (
-        f"{AC_1_2}: no sentence of {section.where} holds all of {phrases}"
+    holding = [
+        sentence
+        for sentence in _units(text=section.found())
+        if not _missing(text=sentence, phrases=phrases) and _affirms(sentence=sentence, phrase=ONE_MESSAGE)
+    ]
+    assert holding, (
+        f"{AC_1_2}: no sentence of {section.where} holds all of {phrases} with none of {NEGATIONS} in the clause "
+        f"before {ONE_MESSAGE!r}"
     )
 
 

@@ -1,0 +1,53 @@
+# Rework 1 of issue 177: the seven mutants that survived verify-01, re-run against the strengthened tests
+
+M2-03  V1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  ======================== 1 failed, 39 passed in 1.84s =========================
+  exit=1
+  KILLED
+
+M2-28  V1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  ======================== 1 failed, 39 passed in 2.03s =========================
+  exit=1
+  KILLED
+
+M2-10  V1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_7_stages_outside_the_target
+  ======================== 1 failed, 39 passed in 1.68s =========================
+  exit=1
+  KILLED
+
+M2-05  V2 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  ======================== 1 failed, 39 passed in 2.11s =========================
+  exit=1
+  KILLED
+
+M2-29  V2 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 6 names Rule 7]
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  ======================== 2 failed, 38 passed in 1.91s =========================
+  exit=1
+  KILLED
+
+M1-20  V3 design D3  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-abbreviated]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-one-digit-short]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-upper-case]
+  ======================== 3 failed, 59 passed in 39.27s ========================
+  exit=1
+  KILLED
+
+M1-27  V4 AC-2.2 from a linked worktree  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_exclude_from_a_linked_worktree_writes_the_common_exclude_file
+  ======================== 1 failed, 61 passed in 45.44s ========================
+  exit=1
+  KILLED

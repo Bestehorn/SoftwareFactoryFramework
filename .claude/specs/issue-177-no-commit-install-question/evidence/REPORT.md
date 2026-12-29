@@ -1,0 +1,30 @@
+# Evidence report — issue #177: the install-mode question and the no-commit path in the Claude setup prompt
+
+Tier M. PR 203.
+
+## Captures
+
+| Wave | Tasks | Red | Green |
+|---|---|---|---|
+| 1 — `install_mode.py` and its layout row | T1–T5 | `red-wave-1-unit.txt`: 53 failed, every failure an `AssertionError`; `red-wave-1-e2e.txt`: 6 failed, 8 passed | `green-wave-1-unit.txt`: 124 passed; `green-wave-1-e2e.txt`: 14 passed |
+| 2 — the setup prompt, the map, the README | T6–T8 | `red-wave-2.txt`: 38 failed on assertions, 2 passed (the unchanged-wording rows) | `green-wave-2.txt`: 1466 passed |
+| Rework 1 — stronger text checks and two unit rows | V1–V4 | `red-rework-1.txt`: the seven mutants that survived verify-01, each now killed, every failure an `AssertionError` | `green-rework-1.txt`: 103 passed |
+
+`run_checks.py --group lint --group types --group security` reported `CHECK SUMMARY - 5 passed, 0 failed`.
+
+## CI verdict (T9)
+
+Run 52495200431 on c9aea2d concluded `success` (`ci-verdict.txt`):
+- verify (tests): 8,577 passed; `testpaths` covers `src/hooks/tests`, `src/payload/test` and `test`.
+- forge: 53 passed. forge-gitlab: 50 passed.
+- installer-e2e: 14 passed on Windows and 14 on Ubuntu, `e2e_install_mode.py` among them.
+- No job reported a skip.
+
+## Verification
+
+`verifier-report.md` (verify-01): **REFUTED** V1 (AC-1.1) and V2 (AC-1.2).
+- 59 mutants: 52 killed, 7 survived. Five were text mutants the wave 2 checks missed: a negated ask, a write-nothing
+  sentence with its location reversed, staging moved inside the target, and two negated one-message sentences. Two
+  were unit gaps: short or uppercase commit hashes (V3), and `exclude` run from a linked worktree (V4).
+- No vacuous or dodged test was found, and every red run failed for the right reason (V7).
+- Rework 1 (DL-022) strengthens only the tests; the prompt and the script are unchanged.

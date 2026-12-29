@@ -188,3 +188,12 @@
 **Evidence:** docs.python.org/3/library/tempfile.html (`gettempdir` tries `TMPDIR`, `TEMP`, `TMP` first); `src/hooks/gate_scoped_temp.py` (points TMPDIR/TEMP/TMP at `<project>/tmp/os-temp`)
 **Supersedes:** DL-017 (its default `mkdtemp` directory)
 **Artifacts touched:** design.md
+
+## DL-022 — 2026-12-29T11:25:00Z — issue-work-orchestrator — phase:PROOF_GATE
+
+**Decision:** Rework 1 strengthens the tests only: V1 and V2 (text checks with no location anchor and no negation guard) and the small V3 and V4 gaps; the prompt and the script stay as they are; V5 and V6 are accepted.
+**Driver:** evidence/verifier-report.md V1 (M2-03, M2-10, M2-28), V2 (M2-05, M2-29), V3 (M1-20), V4 (M1-27); `issue-filing-discipline.md` branch 2 (small and clear) for V3 and V4.
+**Alternatives considered:** reword the prompt so the weak checks bite — rejected, the prompt states each obligation correctly and only the tests miss its negation; leave V3 and V4 — rejected, each is one row against a designed behaviour (D3, the common-dir exclude).
+**Evidence:** evidence/verify/mutant-wave-1.txt (M1-20, M1-27 SURVIVED), evidence/verify/mutant-wave-2.txt (5 SURVIVED); CI run 52495200431 success
+**Supersedes:** none
+**Artifacts touched:** test/test_install_mode_texts.py, src/payload/test/test_install_mode.py
