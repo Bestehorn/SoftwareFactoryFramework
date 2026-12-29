@@ -954,6 +954,103 @@ def _git_common_dir_noexec(project_dir: Path) -> Optional[Path]:
     return common if common.is_dir() else None
 
 
+# ---------------------------------------------------------------------------------------------------------
+# The framework root (issue #182, design D1 and D4). A target clone names the directory its framework files live
+# in with ONE record in its git common directory. The launcher (`hooks.LAUNCHER`), the scripts'
+# `framework_settings.framework_roots` and the git hooks each carry their own copy of this grammar, and
+# `test/test_framework_root_agreement.py` holds the four to the same answers.
+# ---------------------------------------------------------------------------------------------------------
+
+#: The root record, in the git common directory: one per clone, read from the main checkout and every linked worktree.
+ROOT_RECORD_FILENAME = "framework-root.json"  # framework_settings.ROOT_RECORD_FILE_NAME
+#: The record's one member: its text is `json.dumps({"root": <absolute path>})`, optionally followed by a line end.
+ROOT_RECORD_FIELD = "root"  # framework_settings.ROOT_MEMBER
+#: Removed from the record's bytes before the grammar applies: every carriage return and every line feed.
+ROOT_RECORD_LINE_ENDS = (b"\r", b"\n")
+#: The only bytes a record holds after that: printable ASCII, space through tilde (the POSIX locale's `print` class).
+ROOT_RECORD_FIRST_BYTE = 0x20
+ROOT_RECORD_LAST_BYTE = 0x7E
+ROOT_RECORD_ENCODING = "ascii"
+ROOT_RECORD_BACKSLASH = "\\"
+#: The double quotes split a record into exactly five parts: `{`, the member, `:`, the value, `}`.
+ROOT_RECORD_QUOTE = '"'
+ROOT_RECORD_PART_COUNT = 5
+ROOT_RECORD_TOKENS = ("{", ROOT_RECORD_FIELD, ":", "}")
+#: Stripped from the first, third and fifth parts before they are compared: spaces (U+0020) only.
+ROOT_RECORD_PADDING = " "
+#: The value's absolute form, as `Path.as_posix()` gives it: `/...` on POSIX, `<drive letter>:/...` on Windows.
+ROOT_POSIX_PREFIX = "/"
+ROOT_WINDOWS_PREFIX_RE = re.compile(r"[A-Za-z]:/")
+ROOT_PART_SEPARATOR = "/"
+#: A part ending in one of these is refused, a `.` or `..` part included: Windows path normalization trims a part's
+#: final period and the last part's trailing spaces and periods, and Git Bash trims neither.
+ROOT_PART_REFUSED_ENDINGS = (" ", ".")
+
+
+def _root_record_value(data: bytes) -> Optional[str]:
+    """The value design D1's grammar reads from a root record's bytes, None when they do not match it: with every
+    carriage return and line feed removed, what remains is printable ASCII with no backslash, and its double quotes
+    split it into exactly `{`, `root`, `:`, the value and `}`, the first, third and fifth compared with their spaces
+    stripped. That is the text `json.dumps({"root": value})` writes for such a value; a JSON escape, a tab, a
+    byte-order mark or any other byte outside printable ASCII does not match."""
+    kept = data
+    for line_end in ROOT_RECORD_LINE_ENDS:
+        kept = kept.replace(line_end, b"")
+    if any(byte < ROOT_RECORD_FIRST_BYTE or byte > ROOT_RECORD_LAST_BYTE for byte in kept):
+        return None
+    text = kept.decode(encoding=ROOT_RECORD_ENCODING)
+    if ROOT_RECORD_BACKSLASH in text:
+        return None
+    parts = text.split(sep=ROOT_RECORD_QUOTE)
+    if len(parts) != ROOT_RECORD_PART_COUNT:
+        return None
+    opening, member, colon, value, closing = parts
+    tokens = (
+        opening.strip(ROOT_RECORD_PADDING),
+        member,
+        colon.strip(ROOT_RECORD_PADDING),
+        closing.strip(ROOT_RECORD_PADDING),
+    )
+    return value if tokens == ROOT_RECORD_TOKENS else None
+
+
+def _is_usable_root(value: str) -> bool:
+    """Design D1's "Usable": `value` is an absolute path in the form `Path.as_posix()` gives on this platform —
+    starting with `/` on POSIX, with a drive letter, `:` and `/` on Windows — no `/`-separated part of which ends in
+    a space or a period, and it names an existing directory. The form is tested before anything touches the path, so
+    a value of another form (a `//host/share` path on Windows) is never opened."""
+    if os.name == "nt":
+        absolute = ROOT_WINDOWS_PREFIX_RE.match(string=value) is not None
+    else:
+        absolute = value.startswith(ROOT_POSIX_PREFIX)
+    if not absolute:
+        return False
+    if any(part.endswith(ROOT_PART_REFUSED_ENDINGS) for part in value.split(sep=ROOT_PART_SEPARATOR)):
+        return False
+    return Path(value).is_dir()
+
+
+def framework_root(project_dir: Path, host: Host = CLAUDE) -> Path:
+    """The framework root of `project_dir` (design D4): the directory the root record names when the record is usable
+    by design D1, else `project_dir`; for `KIRO`, `project_dir`, with nothing read (UB-4). The record is
+    `ROOT_RECORD_FILENAME` in the common directory `_git_common_dir_noexec` finds, so a directory that is not the top
+    of a checkout is not configured. Starts no process and never raises: a record that is absent, unreadable, a
+    directory or not usable reads as no record (AC-3.3), so no gate blocks because of it."""
+    if host == KIRO:
+        return project_dir
+    try:
+        common = _git_common_dir_noexec(project_dir=project_dir)
+        record = common / ROOT_RECORD_FILENAME if common is not None else None
+        if record is None or not record.is_file():
+            return project_dir
+        value = _root_record_value(data=record.read_bytes())
+        if value is None or not _is_usable_root(value=value):
+            return project_dir
+        return Path(value)
+    except (OSError, ValueError):
+        return project_dir
+
+
 def _local_settings_root(project_dir: Path) -> Path:
     """The directory whose `.claude/settings.local.json` Claude Code reads for project_dir: the main checkout of a
     linked worktree on macOS and Linux (a `.git` file whose resolved common dir is named `.git` and is not the

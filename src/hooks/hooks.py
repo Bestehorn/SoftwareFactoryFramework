@@ -122,16 +122,61 @@ NON_BLOCKING_EVENTS = ("session-start", "stop-failure")
 DEFAULT_BLOCK_CAP = 8
 REINJECT_SOURCES = {"compact", "resume", "startup", ""}  # an absent source (Kiro agentSpawn) re-injects
 CONFIG_FILENAME = "hooks.config.json"
+#: A dispatcher installed for Claude Code runs from `<directory>/.claude/hooks`.
+CLAUDE_DIRNAME = ".claude"
+HOOKS_DIRNAME = "hooks"
+#: The library-free Stop counter's directory under the directory it counts for, beside the gates' counters
+#: (`hooklib.counter_path`); a constant of this module because it is used when the library cannot be imported.
+DEGRADED_COUNTERS_DIR = Path(CLAUDE_DIRNAME) / "agent-state" / "issue-work-orchestrator" / ".stop-gate-counters"
 
 # The launcher: the program the registration runs with `python -I -X utf8 -c <LAUNCHER> <event>`. Single quotes
-# only, so it survives a JSON string and a shell double-quoted argument unchanged. `sys.argv[0]` is '-c' under
-# `-c`, so the event is `sys.argv[1]` both here and inside the dispatcher.
+# only, no backslash and no `${`, so it survives a JSON string and a shell double-quoted argument unchanged.
+# `sys.argv[0]` is '-c' under `-c`, so the event is `sys.argv[1]` both here and inside the dispatcher.
+# It runs before anything of the framework can be imported, so it reads the root record itself, with the grammar
+# `hooklib.framework_root` and `framework_settings.framework_roots` apply (test/test_framework_root_agreement.py holds
+# the readers to the same answers) and without starting a process: `framework-root.json` in the git common directory
+# of the project directory, found through its `.git` directory or `gitdir:` file and the `commondir` file. No record:
+# the project's own `.claude/hooks/hooks.py`, as before. A usable root: `<root>/.claude/hooks/hooks.py`. Either file
+# absent: exit 0 and no gate starts. A record that is present and not usable: exit 1 with one line on standard error
+# naming the record and no dispatcher started, which the harness reports as a non-blocking error.
 LAUNCHER = (
     "import os,sys,runpy;"
-    "p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');"
+    "d=os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd();"
+    "g=os.path.join(d,'.git');"
+    "t=os.path.isfile(g) and open(g,'rb').read().decode('utf-8','replace').strip() or '';"
+    "g=g if os.path.isdir(g) else t.startswith('gitdir:') and os.path.join(d,t[7:].strip()) or '';"
+    "c=os.path.join(g,'commondir');"
+    "c=g and (os.path.isfile(c) and os.path.join(g,open(c,'rb').read().decode('utf-8','replace').strip()) or g);"
+    "f=c and os.path.join(c,'framework-root.json');"
+    "e=f and os.path.exists(f);"
+    "b=(e and os.path.isfile(f) and open(f,'rb').read().decode('latin-1') or '')"
+    ".replace(chr(13),'').replace(chr(10),'');"
+    "s=b.split(chr(34));"
+    "v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5"
+    " and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';"
+    "u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/')"
+    " and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);"
+    "e and not u and sys.exit('no usable framework root in '+f);"
+    "p=os.path.join(u and v or d,'.claude','hooks','hooks.py');"
     "sys.argv=[p]+sys.argv[1:];"
     "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')"
 )
+#: The launcher text of every earlier release, verbatim, newest first. A registration written with one still counts as
+#: the framework's entry (`_is_launcher_hook`, `_is_framework_entry`, `_is_dispatcher_entry`), so `registration
+#: --local` replaces it and `registration --check` reports its launch as LAUNCH_PREVIOUS; until the project registers
+#: again it starts `<project>/.claude/hooks/hooks.py` and reads no root record.
+PREVIOUS_LAUNCHERS = (
+    "import os,sys,runpy;"
+    "p=os.path.join(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(),'.claude','hooks','hooks.py');"
+    "sys.argv=[p]+sys.argv[1:];"
+    "os.path.isfile(p) and runpy.run_path(p,run_name='__main__')",
+)
+#: Every launcher text a framework entry may hold: this release's, then the earlier ones.
+KNOWN_LAUNCHERS = (LAUNCHER, *PREVIOUS_LAUNCHERS)
+#: The `launch` field `--check` reports for a framework entry, by the launcher text its args hold.
+LAUNCH_CURRENT = "the launcher"
+LAUNCH_PREVIOUS = "a previous launcher"
+LAUNCH_OLDER_FORM = "an older command form"
 INTERPRETER_FLAGS = ["-I", "-X", "utf8"]
 #: The interpreter the shared registration names (`hooklib.HOOK_INTERPRETERS[0]`). A constant of this module because
 #: the shared block is printed even when the library cannot be imported.
@@ -355,15 +400,23 @@ def _degraded_payload(payload_text: str) -> Dict[str, Any]:
     return payload if isinstance(payload, dict) else {}
 
 
+def _degraded_state_owner(payload: Dict[str, Any]) -> Path:
+    """The directory whose agent state holds the library-free Stop counter: the directory above the `.claude/hooks`
+    this dispatcher runs from — the framework root the launcher resolved, or the project itself when no record names
+    one — else, for a copy that does not run from one, CLAUDE_PROJECT_DIR, the payload's cwd, the working directory."""
+    if HERE.name == HOOKS_DIRNAME and HERE.parent.name == CLAUDE_DIRNAME:
+        return HERE.parent.parent
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or str(payload.get("cwd") or "") or os.getcwd())
+
+
 def _degraded_stop(payload: Dict[str, Any], why: str) -> Tuple[int, str, str]:
     """The library-free Stop refusal, CAPPED. Without a cap a broken library refused every turn-end of every
     session forever (measured); the cap stands the gate down after DEFAULT_BLOCK_CAP consecutive refusals,
-    saying so, exactly as the real gates do. The counter lives beside theirs, keyed on the session."""
+    saying so, exactly as the real gates do. The counter lives beside theirs, keyed on the session, in the agent
+    state of `_degraded_state_owner`."""
     sid = str(payload.get("session_id") or "")
     sid8 = re.sub(r"[^A-Za-z0-9_-]", "", sid)[:8] or "nosession"
-    project = os.environ.get("CLAUDE_PROJECT_DIR") or str(payload.get("cwd") or "") or os.getcwd()
-    counter = Path(project) / ".claude" / "agent-state" / "issue-work-orchestrator" / ".stop-gate-counters"
-    counter = counter / f"degraded-{sid8}.count"
+    counter = _degraded_state_owner(payload=payload) / DEGRADED_COUNTERS_DIR / f"degraded-{sid8}.count"
     raw_cap = os.environ.get("CLAUDE_CODE_STOP_HOOK_BLOCK_CAP", "")
     cap = int(raw_cap) if raw_cap.isdigit() and 1 <= int(raw_cap) <= 64 else DEFAULT_BLOCK_CAP
     try:
@@ -514,22 +567,38 @@ def _hook_launches(entry: Any) -> List[Tuple[List[Any], str]]:
     return launches
 
 
+def _launcher_index(args: List[Any]) -> Optional[int]:
+    """The position in `args` of the first launcher text, this release's or a previous one; None when it holds none."""
+    return next((index for index, arg in enumerate(args) if arg in KNOWN_LAUNCHERS), None)
+
+
+def _holds_a_launcher(args: List[Any]) -> bool:
+    """`args` hold the launcher or a previous launcher (PREVIOUS_LAUNCHERS)."""
+    return _launcher_index(args=args) is not None
+
+
 def _is_framework_entry(entry: Any) -> bool:
-    """A settings.json hook entry that launches THIS dispatcher (the launcher, or an older `hooks.py` form)."""
-    return any(LAUNCHER in args or "hooks.py" in text for args, text in _hook_launches(entry=entry))
+    """A settings.json hook entry that launches THIS dispatcher (the launcher, a previous launcher, or an older
+    `hooks.py` form)."""
+    return any(_holds_a_launcher(args=args) or "hooks.py" in text for args, text in _hook_launches(entry=entry))
 
 
 def _is_dispatcher_entry(entry: Any) -> bool:
-    """A framework entry in the narrow sense that decides which file registers: the launcher in `args`, or the
-    dispatcher's path `.claude/hooks/hooks.py` (either separator) in the command and args."""
+    """A framework entry in the narrow sense that decides which file registers: the launcher or a previous launcher
+    in `args`, or the dispatcher's path `.claude/hooks/hooks.py` (either separator) in the command and args."""
     return any(
-        LAUNCHER in args or any(path in text for path in DISPATCHER_PATHS) for args, text in _hook_launches(entry=entry)
+        _holds_a_launcher(args=args) or any(path in text for path in DISPATCHER_PATHS)
+        for args, text in _hook_launches(entry=entry)
     )
 
 
 def _is_launcher_hook(hook: Any) -> bool:
-    """A settings hook whose args hold the launcher: the shared, the per-host or the no-commit form."""
-    return isinstance(hook, dict) and isinstance(hook.get(FIELD_ARGS), list) and LAUNCHER in hook[FIELD_ARGS]
+    """A settings hook whose args hold the launcher or a previous launcher: the shared, the per-host or the no-commit
+    form."""
+    if not isinstance(hook, dict):
+        return False
+    args = hook.get(FIELD_ARGS)
+    return isinstance(args, list) and _holds_a_launcher(args=args)
 
 
 def _is_per_host_hook(hook: Any) -> bool:
@@ -574,12 +643,21 @@ def _shared_file_registers(project_dir: Path) -> bool:
 
 
 def _launch_event(args: List[Any]) -> Any:
-    """The event a launch names: the argument after the launcher (the shared and the per-host form alike), the last
-    argument of an older command form."""
-    if LAUNCHER in args:
-        position = args.index(LAUNCHER) + 1
+    """The event a launch names: the argument after the launcher or a previous launcher (the shared, the per-host and
+    the no-commit form alike), the last argument of an older command form."""
+    index = _launcher_index(args=args)
+    if index is not None:
+        position = index + 1
         return args[position] if position < len(args) else None
     return args[-1] if args else None
+
+
+def _launch_form(args: List[Any]) -> str:
+    """The launch form `--check` reports: LAUNCH_CURRENT for this release's launcher, LAUNCH_PREVIOUS for an earlier
+    release's, else LAUNCH_OLDER_FORM."""
+    if LAUNCHER in args:
+        return LAUNCH_CURRENT
+    return LAUNCH_PREVIOUS if _holds_a_launcher(args=args) else LAUNCH_OLDER_FORM
 
 
 def _launch_fields(entry: Dict[str, Any]) -> Dict[str, Any]:
@@ -592,7 +670,7 @@ def _launch_fields(entry: Dict[str, Any]) -> Dict[str, Any]:
         "timeout": hook.get(FIELD_TIMEOUT),
         "command": hook.get(FIELD_COMMAND),
         "event": _launch_event(args=args),
-        "launch": "the launcher" if LAUNCHER in args else "an older command form",
+        "launch": _launch_form(args=args),
         "args": args,
     }
 

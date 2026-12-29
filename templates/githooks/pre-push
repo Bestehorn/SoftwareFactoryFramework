@@ -24,9 +24,10 @@
 #   SHARED git dir so one declaration covers every worktree of the clone.
 #
 # Portable by design: it does NOT hardcode an absolute venv path. It locates the
-# project's venv at runtime from the main checkout, so the same committed file works on
-# every machine, OS, and inside git worktrees (where the venv lives in the MAIN
-# checkout, not the worktree).
+# project's venv at runtime from the framework root — the main checkout, unless the
+# clone's git common directory holds a `framework-root.json` record naming another
+# directory — so the same committed file works on every machine, OS, and inside git
+# worktrees (where the venv lives in the MAIN checkout, not the worktree).
 set -uo pipefail
 
 # Git feeds a pre-push hook one line per ref on stdin. We do not need the refs, but we
@@ -51,29 +52,56 @@ esac
 MAIN_CHECKOUT="$(cd "$(dirname "$GIT_COMMON_DIR")" && pwd)"
 OUTAGE_MARKER="$GIT_COMMON_DIR/ci-outage-mode"
 
+# The FRAMEWORK ROOT: where the venv, scripts/run_tests.py and the framework's files live.
+# It is the main checkout unless the shared git dir holds `framework-root.json`, written as
+# {"root": "<absolute path>"}. The record is read without a JSON parser, by the grammar
+# every reader of it shares: CR and LF removed, printable ASCII only, no backslash, spaces
+# only around the tokens; the value an absolute path in this platform's form (`C:/...` on
+# Windows, `/...` elsewhere) with no `/`-separated part ending in a space or a period,
+# naming an existing directory. A record that is not usable stops the push here, naming
+# the record, before anything runs. The outage marker stays in the shared git dir above.
+FRAMEWORK_ROOT="$MAIN_CHECKOUT"
+ROOT_RECORD="$GIT_COMMON_DIR/framework-root.json"
+if [ -e "$ROOT_RECORD" ]; then
+    ROOT_VALUE="$(tr -d '\r\n' < "$ROOT_RECORD" |
+        LC_ALL=C sed -n -E '/^[[:print:]]*$/s/^ *\{ *"root" *: *"([^"\\]*)" *\} *$/\1/p')" ||
+        ROOT_VALUE=""
+    case "$ROOT_VALUE/" in *' /'* | *'./'*) ROOT_VALUE="" ;; esac
+    case "$ROOT_VALUE" in
+        [A-Za-z]:/*) [ "${OS:-}" = Windows_NT ] || ROOT_VALUE="" ;;
+        /*) [ "${OS:-}" != Windows_NT ] || ROOT_VALUE="" ;;
+        *) ROOT_VALUE="" ;;
+    esac
+    if [ -z "$ROOT_VALUE" ] || [ ! -d "$ROOT_VALUE" ]; then
+        echo "ERROR: $ROOT_RECORD names no usable framework root${ROOT_VALUE:+ ($ROOT_VALUE is not a directory)}" >&2
+        exit 1
+    fi
+    FRAMEWORK_ROOT="$ROOT_VALUE"
+fi
+
 # Locate the venv interpreter and pre-commit executable (Windows vs *nix layout).
-if [ -x "$MAIN_CHECKOUT/venv/Scripts/python.exe" ]; then
-    PYTHON="$MAIN_CHECKOUT/venv/Scripts/python.exe"
-    PRECOMMIT="$MAIN_CHECKOUT/venv/Scripts/pre-commit.exe"
-elif [ -x "$MAIN_CHECKOUT/venv/bin/python" ]; then
-    PYTHON="$MAIN_CHECKOUT/venv/bin/python"
-    PRECOMMIT="$MAIN_CHECKOUT/venv/bin/pre-commit"
+if [ -x "$FRAMEWORK_ROOT/venv/Scripts/python.exe" ]; then
+    PYTHON="$FRAMEWORK_ROOT/venv/Scripts/python.exe"
+    PRECOMMIT="$FRAMEWORK_ROOT/venv/Scripts/pre-commit.exe"
+elif [ -x "$FRAMEWORK_ROOT/venv/bin/python" ]; then
+    PYTHON="$FRAMEWORK_ROOT/venv/bin/python"
+    PRECOMMIT="$FRAMEWORK_ROOT/venv/bin/pre-commit"
 else
-    echo "ERROR: no venv interpreter found under $MAIN_CHECKOUT/venv" >&2
+    echo "ERROR: no venv interpreter found under $FRAMEWORK_ROOT/venv" >&2
     echo "Create/refresh the venv:  python -m venv venv && pip install -e '.[dev]'" >&2
     exit 1
 fi
 
-# The CONFIG comes from the CURRENT working tree, not the main checkout. Only the venv lives
-# in the main checkout; .pre-commit-config.yaml is a TRACKED file, so the branch's own copy
+# The CONFIG comes from the CURRENT working tree, not the framework root. Only the venv lives
+# in the framework root; .pre-commit-config.yaml is a TRACKED file, so the branch's own copy
 # (its excludes, a hook it adds) must govern pushes from that branch's worktree. Measured in
 # the companion pre-commit hook: a worktree commit that ADDED excludes was refused by the
-# main checkout's older config. The main checkout's file is only the fallback for a tree
+# main checkout's older config. The framework root's file is only the fallback for a tree
 # that has none.
 WORK_TREE="$(git rev-parse --show-toplevel)"
 PRECOMMIT_CONFIG="$WORK_TREE/.pre-commit-config.yaml"
 if [ ! -f "$PRECOMMIT_CONFIG" ]; then
-    PRECOMMIT_CONFIG="$MAIN_CHECKOUT/.pre-commit-config.yaml"
+    PRECOMMIT_CONFIG="$FRAMEWORK_ROOT/.pre-commit-config.yaml"
 fi
 
 # --- Type check (the push-boundary check) ----------------------------------------------
@@ -99,14 +127,14 @@ echo "pre-push: CI-OUTAGE MODE is ACTIVE — the pipeline runs locally for this 
 sed 's/^/          /' "$OUTAGE_MARKER"
 echo "pre-push: running the full suite with bounded workers (scripts/run_tests.py)..."
 
-if [ ! -f "$MAIN_CHECKOUT/scripts/run_tests.py" ]; then
+if [ ! -f "$FRAMEWORK_ROOT/scripts/run_tests.py" ]; then
     echo "ERROR: CI-outage mode is declared but scripts/run_tests.py is missing." >&2
     echo "       Restore it (src/payload/scripts/run_tests.py) or clear the marker:" >&2
     echo "       python scripts/ci_outage_mode.py clear" >&2
     exit 1
 fi
 
-if ! "$PYTHON" "$MAIN_CHECKOUT/scripts/run_tests.py"; then
+if ! "$PYTHON" "$FRAMEWORK_ROOT/scripts/run_tests.py"; then
     echo "" >&2
     echo "pre-push: BLOCKED — the suite did not pass, and CI cannot verify this push." >&2
     echo "          Read the output above: it is either failing tests (fix EVERY one of" >&2

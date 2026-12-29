@@ -202,3 +202,19 @@
 **Driver:** review/tasks/review-latest.md Iteration 01; test-architect's manifest check.
 **Evidence:** review/tasks/standards-iteration-01.md#S1, review/tasks/test-architect-iteration-01.md (The conductor's checks)
 **Artifacts touched:** tasks.md, review/tasks/review-latest.md
+
+## DL-024 — 2026-12-29T12:59:09Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** T6 writes `FrameworkRoots` as a plain class with read-only attributes (`framework`, `target`, `record`), not the frozen dataclass design § D3 shows; the existing module rule wins.
+**Driver:** T1 implementer's report; src/payload/test/test_framework_settings.py `test_the_module_loads_by_path_unregistered_and_imports_from_its_directory` asserts `forbidden_constructs(...) == []` (no dataclass or NamedTuple in the module).
+**Alternatives considered:** a dataclass — fails that unchanged test.
+**Evidence:** src/payload/test/test_framework_settings.py `forbidden_constructs`, `FORBIDDEN_CONSTRUCTS`
+**Artifacts touched:** none (T6's brief)
+
+## DL-025 — 2026-12-29T13:20:00Z — issue-work-orchestrator — phase:IMPLEMENT
+
+**Decision:** Accept T6's reading of an unreadable `.git` file or `commondir` as a `FrameworkRootError` naming the file, as the launcher fails there, rather than as "not configured".
+**Driver:** § D3 covers only an `OSError` on the record; T6 implementer's report.
+**Alternatives considered:** treat it as not configured, as `hooklib.framework_root` does — the scripts would then run against the wrong root where the launcher refuses.
+**Evidence:** src/payload/scripts/framework_settings.py `framework_roots`; src/hooks/hooks.py `LAUNCHER`
+**Artifacts touched:** none

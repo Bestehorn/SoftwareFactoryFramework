@@ -30,7 +30,7 @@ python scripts/run_tests.py test/test_framework_root_agreement.py src/hooks/test
     src/payload/test/test_framework_settings.py
 ```
 
-- [ ] T1 TEST: `test_framework_root_agreement.py` (new), § Testing strategy's first row: the layout table for the
+- [x] T1 TEST: `test_framework_root_agreement.py` (new), § Testing strategy's first row: the layout table for the
   launcher (stub dispatchers printing their own path), both resolvers and `pre-commit` (a copy of
   `templates/githooks/`, stub venv executables and `scripts/run_tests.py` under the root); the two pre-push rows; the
   property (`@settings(deadline=None)`, no function-scoped fixture in the `@given` signature, as in
@@ -39,27 +39,27 @@ python scripts/run_tests.py test/test_framework_root_agreement.py src/hooks/test
   `-c core.hooksPath=<copy>`. Red: the launcher's stub prints the target's path; the hook refuses naming the target's
   venv. — Files: `test/test_framework_root_agreement.py` — Depends: none — Validates: AC-1.1, AC-2.4, AC-3.2,
   AC-3.3, AC-4.3, UB-5
-- [ ] T2 TEST: `test_dispatcher.py` (extend `_install`, `_spawn`), its row: the root without a dispatcher, no
+- [x] T2 TEST: `test_dispatcher.py` (extend `_install`, `_spawn`), its row: the root without a dispatcher, no
   backslash in `test_registration_block_is_the_launcher_in_exec_form`, the previous-launcher rows. Red: today's
   launcher runs the target's stub, which prints its path. — Files: `src/hooks/tests/test_dispatcher.py` — Depends:
   none — Validates: AC-1.1, UB-2, UB-3
-- [ ] T3 TEST: `test_round3.py` (extend `_install(truncate_library=True)`), its row. Red: no counter under the root's
+- [x] T3 TEST: `test_round3.py` (extend `_install(truncate_library=True)`), its row. Red: no counter under the root's
   agent state (today's `_degraded_stop` keys it on `CLAUDE_PROJECT_DIR`). — Files: `src/hooks/tests/test_round3.py`
   — Depends: none — Validates: AC-1.2, AC-4.1
-- [ ] T4 TEST: `test_framework_settings.py` (extend `run_main`), its row, with an unusable case and a counting case
+- [x] T4 TEST: `test_framework_settings.py` (extend `run_main`), its row, with an unusable case and a counting case
   as wave 2 states them (`EXIT_SETTINGS_ERROR`). Red: `get` prints the default. — Files:
   `src/payload/test/test_framework_settings.py` — Depends: none — Validates: AC-2.1, AC-3.1, AC-4.2, UB-1
-- [ ] T5 IMPL: § D1, § D4 — `ROOT_RECORD_FILENAME`, `ROOT_RECORD_FIELD` and `framework_root(project_dir, host)`
+- [x] T5 IMPL: § D1, § D4 — `ROOT_RECORD_FILENAME`, `ROOT_RECORD_FIELD` and `framework_root(project_dir, host)`
   (`Context.framework_root` is T18's). — Files: `src/hooks/hooklib.py` — Depends: T1 (red captured) — Validates: as
   T1
-- [ ] T6 IMPL: § D1, § D3, D7's `framework_settings.py` row — `ROOT_RECORD_FILE_NAME`, `ROOT_MEMBER`,
+- [x] T6 IMPL: § D1, § D3, D7's `framework_settings.py` row — `ROOT_RECORD_FILE_NAME`, `ROOT_MEMBER`,
   `FrameworkRoots`, `FrameworkRootError`, `framework_roots`; `main` calls it once after argument parsing; its
   docstring (§ Documentation to update). Standard library only, Python 3.9. — Files:
   `src/payload/scripts/framework_settings.py` — Depends: T1, T4 (red captured) — Validates: as T1, T4
-- [ ] T7 IMPL: § D6 — `LAUNCHER`, `PREVIOUS_LAUNCHERS`, `_is_launcher_hook`, `_is_framework_entry`,
+- [x] T7 IMPL: § D6 — `LAUNCHER`, `PREVIOUS_LAUNCHERS`, `_is_launcher_hook`, `_is_framework_entry`,
   `_is_dispatcher_entry`, `_launch_event`, `_launch_fields`; D5's `_degraded_stop`; `LAUNCHER`'s comment. — Files:
   `src/hooks/hooks.py` — Depends: T1, T2, T3 (red captured) — Validates: as T1, T2, T3
-- [ ] T8 IMPL: § D10 — `FRAMEWORK_ROOT` and its block, the venv, `run_tests.py` and `.pre-commit-config.yaml` as D10
+- [x] T8 IMPL: § D10 — `FRAMEWORK_ROOT` and its block, the venv, `run_tests.py` and `.pre-commit-config.yaml` as D10
   gives them, the refusal texts on `$FRAMEWORK_ROOT`, `OUTAGE_MARKER` unchanged. — Files:
   `templates/githooks/pre-commit`, `templates/githooks/pre-push` — Depends: T1 (red captured) — Validates: AC-2.4,
   AC-3.2, AC-4.3, UB-5

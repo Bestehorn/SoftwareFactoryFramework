@@ -23,6 +23,11 @@ UB-2 oracle, and its order is the schema order of design D2. Issue #100 adds its
 (its design D1, AC-1.2, UB-6), and issue #102 its ``batches_in_flight``, an integer of project scope at 2, after it
 (its design D1, AC-1.1, UB-6); a row that resolves every key first asserts each is in ``SCHEMA``.
 
+Issue #182 adds the framework-root rows (its AC-2.1, AC-3.1, AC-4.2 and UB-1; its design D1, D3, D7 and D8): a target
+initialised as its own git repository whose git directory holds the root record in the ``json.dumps`` form of that
+design's D1 (``write_root_record``), run in-process by ``run_main``, whose ``roots_calls`` wraps ``framework_roots``
+in a counting stand-in only after asserting that the accessor has it (``count_framework_roots``).
+
 Run: ``python scripts/run_tests.py src/payload/test/test_framework_settings.py`` (needs git on PATH; no network).
 """
 
@@ -286,6 +291,18 @@ GET_MERGE_DEVELOP_LINE = f'"{MODE_STEWARD}" ({DEVELOP_ORIGIN_PROJECT})'
 LINE_WROTE_PROJECT = f"wrote {PROJECT_FILE}"
 LINE_DELETED_DELIVERY = f"deleted {DELIVERY_FILE}"
 NO_OUTPUT = ""
+
+# --- The framework root (issue #182) --------------------------------------------------------------------------------
+#: The root record of issue #182's design D1, in a checkout's git common directory, and its one member.
+ROOT_RECORD_FILE_NAME = "framework-root.json"
+ROOT_MEMBER = "root"
+TARGET_NAME = "target"
+FRAMEWORK_ROOT_NAME = "framework-root"
+MISSING_ROOT_NAME = "missing-root"
+ATTRIBUTE_FRAMEWORK_ROOTS = "framework_roots"
+MISSING_FRAMEWORK_ROOTS = "the accessor has no framework_roots (issue #182, design D3)"
+#: `get delivery.merge` from a configured target: the root's value, its origin relative to the root (design D8).
+GET_MERGE_ROOT_LINE = f'"{MODE_STEWARD}" ({PROJECT_FILE})'
 
 # --- The schema document ------------------------------------------------------------------------------------------
 FIELD_KEY = "key"
@@ -580,9 +597,36 @@ def run_cli(*, root: Path, args: Sequence[str]) -> subprocess.CompletedProcess[s
     )
 
 
-def run_main(*, accessor: ModuleType, root: Path, argv: Sequence[str], monkeypatch: pytest.MonkeyPatch) -> object:
-    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code."""
+def count_framework_roots(
+    *, accessor: ModuleType, monkeypatch: pytest.MonkeyPatch, calls: List[Dict[str, Any]]
+) -> None:
+    """Wrap `accessor.framework_roots` for the rest of the test in a counting stand-in that appends each call's keyword
+    arguments to `calls` and delegates to the real function (issue #182, AC-4.2). The accessor is asserted to have it
+    first, so an accessor without the resolver fails on that assertion and is never patched."""
+    assert hasattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS), MISSING_FRAMEWORK_ROOTS
+    original: Callable[..., Any] = getattr(accessor, ATTRIBUTE_FRAMEWORK_ROOTS)
+
+    def counting_framework_roots(*args: Any, **kwargs: Any) -> Any:
+        calls.append(dict(kwargs))
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(target=accessor, name=ATTRIBUTE_FRAMEWORK_ROOTS, value=counting_framework_roots)
+
+
+def run_main(
+    *,
+    accessor: ModuleType,
+    root: Path,
+    argv: Sequence[str],
+    monkeypatch: pytest.MonkeyPatch,
+    roots_calls: Optional[List[Dict[str, Any]]] = None,
+) -> object:
+    """`main(argv=argv)` in-process with `root` as the working directory: its return value, or its exit code. Given
+    `roots_calls`, `framework_roots` is first wrapped in the counting stand-in of `count_framework_roots`, which
+    appends each call to that list."""
     monkeypatch.chdir(root)
+    if roots_calls is not None:
+        count_framework_roots(accessor=accessor, monkeypatch=monkeypatch, calls=roots_calls)
     try:
         return accessor.main(argv=list(argv))
     except SystemExit as exit_request:
@@ -689,6 +733,31 @@ def push_branch(*, work: Path, branch: str, files: Mapping[str, bytes], message:
     git(cwd=work, args=["commit", "-q", "-m", message])
     git(cwd=work, args=["push", "-q", REMOTE_ORIGIN, branch])
     git(cwd=work, args=["fetch", "-q", REMOTE_ORIGIN])
+
+
+def write_root_record(*, target: Path, value: str) -> Path:
+    """The root record of issue #182's design D1 in `target`'s git directory, which `git init` made its common
+    directory, holding `value` in the `json.dumps` form of that design's D1, as its D2 has the tests write it: the
+    record's path."""
+    record = target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME
+    write_bytes(path=record, data=json.dumps(obj={ROOT_MEMBER: value}).encode(TEXT_ENCODING))
+    return record
+
+
+def configured_target(*, base: Path, root_value: str) -> Tuple[Path, Path]:
+    """`base/target`, its own git repository whose root record names `root_value`: the target and the record."""
+    target = init_repository(path=base / TARGET_NAME, ignored=())
+    return target, write_root_record(target=target, value=root_value)
+
+
+def path_texts(*, path: Path) -> Set[str]:
+    """The texts by which a message may name `path`: as given and resolved, each in the platform's and the `/` form."""
+    return {text for form in (path, path.resolve()) for text in (str(form), form.as_posix())}
+
+
+def names_path(*, text: str, path: Path) -> bool:
+    """Whether `text` names `path` in one of its `path_texts`."""
+    return any(form in text for form in path_texts(path=path))
 
 
 # --- Seams ----------------------------------------------------------------------------------------------------------
@@ -2222,3 +2291,74 @@ def test_no_token_names_the_token_file(tmp_path: Path) -> None:
     with pytest.raises(accessor.SettingsError) as caught:
         accessor.gitlab_token(root=root)
     assert TOKEN_FILE in str(caught.value), str(caught.value)
+
+
+# --- Issue #182: the framework root ---------------------------------------------------------------------------------
+
+
+def test_get_from_a_configured_target_reads_the_framework_roots_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 AC-2.1, AC-4.2 (design D3, D7, D8): from a target whose root record names a usable framework root,
+    `get` reads the root's `config/framework.json`, names its origin relative to the root, writes nothing in the
+    target, and `main` calls `framework_roots` once."""
+    accessor = load_accessor()
+    framework = tmp_path / FRAMEWORK_ROOT_NAME
+    write_json(path=framework / PROJECT_FILE, document=nested(pairs={KEY_MERGE: MODE_STEWARD}))
+    target, _ = configured_target(base=tmp_path, root_value=framework.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out.splitlines()
+    assert printed == [GET_MERGE_ROOT_LINE], f"get from the configured target printed {printed}, not the root's value"
+    assert code == EXIT_OK
+    assert snapshot(root=target) == before
+    roots_calls: List[Dict[str, Any]] = []
+    code = run_main(
+        accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch, roots_calls=roots_calls
+    )
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_MERGE_ROOT_LINE]
+
+
+def test_get_from_a_target_whose_root_is_missing_is_a_settings_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Issue #182 AC-3.1 (design D3, D7): a root record naming a missing directory makes `get` exit 1, print no value,
+    write nothing, and log a message that names the record and that directory."""
+    accessor = load_accessor()
+    caplog.set_level(logging.DEBUG)
+    missing = tmp_path / MISSING_ROOT_NAME
+    target, record = configured_target(base=tmp_path, root_value=missing.as_posix())
+    before = snapshot(root=target)
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    printed = capsys.readouterr().out
+    assert code == EXIT_SETTINGS_ERROR, f"get from a target whose root is missing exited {code} printing {printed!r}"
+    assert printed == NO_OUTPUT
+    assert names_path(text=caplog.text, path=record), f"the record {record} is not named: {caplog.text}"
+    assert names_path(text=caplog.text, path=missing), f"the directory {missing} is not named: {caplog.text}"
+    assert snapshot(root=target) == before
+    assert not missing.exists()
+
+
+def test_get_from_a_checkout_without_a_root_record_names_todays_origins(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Issue #182 UB-1 (design D3, D8): a checkout whose git directory holds no root record reads its own
+    `config/framework.json`, and `get` names each origin as today."""
+    accessor = load_accessor()
+    target = init_repository(path=tmp_path / TARGET_NAME, ignored=())
+    write_json(path=target / PROJECT_FILE, document=nested(pairs={KEY_BATCH_SIZE: BATCH_SIZE_VALUE}))
+    assert not (target / GIT_DIR_NAME / ROOT_RECORD_FILE_NAME).exists()
+    capsys.readouterr()
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_BATCH_SIZE], monkeypatch=monkeypatch)
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_BATCH_SIZE_LINE]
+    code = run_main(accessor=accessor, root=target, argv=[CMD_GET, KEY_MERGE], monkeypatch=monkeypatch)
+    assert code == EXIT_OK
+    assert capsys.readouterr().out.splitlines() == [GET_MERGE_DEFAULT_LINE]
