@@ -21,7 +21,7 @@ Four parts, each following a pattern the wrappers already use:
 4. **One shared quoting text** (D8): `clients/common/docs/wrapper-text.md`, installed into both clients' docs, cited
    by every client text that passes free text, and every inline-body example replaced by its file option.
 
-Data flow of a file option: argv `--title-file PATH` → argparse runs `read_text_file(PATH)` → the text is stored as
+Data flow of a file option: argv `--title-file PATH` → argparse runs `read_text_file` on `PATH` → the text is stored as
 `args.title` → the unchanged handler sends `args.title`. Data flow of a phrase: argv `--phrase TEXT` →
 `searchable_phrase` → `SearchRequest.from_args` → `search_text` → `request.query` → the adapters' unchanged requests
 and `search_document`'s `query`.
@@ -118,11 +118,12 @@ it reads the file of a wrapper `issue create --description-file` for the provena
 
 ### D4 — `call`'s file members, both packages
 
-Each `call.py` gains `OPTION_RAW_FIELD_FILE = "--raw-field-file"`, `OPTION_FIELD_FILE = "--field-file"`,
-`METAVAR_PATH_MEMBER = "NAME=PATH"` and two `type` functions:
+Each `call.py` gains `OPTION_RAW_FIELD_FILE = "--raw-field-file"`, `OPTION_FIELD_FILE = "--field-file"`, on GitHub
+`METAVAR_PATH = "NAME=PATH"`, the constant GitLab's `call.py` already holds for `--file` and reuses here, and two `type`
+functions:
 
 - `raw_file_member(text) -> Assignment`: `_split(text=text)` into the name and the path, then
-  `Assignment(name=name, value=read_text_file(path))`.
+  `Assignment(name=name, value=read_text_file(text=path))`.
 - `json_file_member(text) -> Assignment`: the same, then `json.loads` of the text with `_refuse_constant` as
   `parse_constant`; a `ValueError` raises `ArgumentTypeError` naming the name and the path, never the value, as
   `json_member` names the name only (AC-3.3, AC-3.4).
@@ -130,20 +131,23 @@ Each `call.py` gains `OPTION_RAW_FIELD_FILE = "--raw-field-file"`, `OPTION_FIELD
 Both are `action="append"` into the destination `-f` and `-F` share (GitHub `ARG_MEMBERS`, GitLab `ARG_FIELDS`), so
 members keep command-line order and `body_of`'s "a name given twice holds its last value" is unchanged (AC-2.3). The
 checks that judge members — `refuse_both_bodies`, `refuse_gated`, `refuse_destructive`, `check_call`,
-`check_graphql_call` — read that destination, so a file member is judged exactly as a `-f`/`-F` member;
-`refuse_both_bodies`' message names the two file options beside `-f/--raw-field` and `-F/--field`. GitLab's `--file
+`check_graphql_call` — read that destination, so a file member is judged exactly as a `-f`/`-F` member.
+`refuse_both_bodies`' message keeps today's text, which `test_github_api_graphql_only.py` and `test_gitlab_api_call.py`
+pin, and appends a sentence naming `--raw-field-file` and `--field-file`. GitLab's `--file
 NAME=PATH` (multipart, `file_member`) and both `--input` options are unchanged (UB-1).
 
 ### D5 — `dequeue-pr` and the steward
 
 - `merge_steward.py` `parse_args`: `dequeue`'s `--reason` (its default unchanged) and a new `--reason-file` (dest
-  `reason`, `type=read_reason_file`, metavar `PATH`) form one mutually exclusive group. `read_reason_file` is the
-  steward's own copy of `read_text_file`'s rule and messages; the steward imports neither wrapper package, as it keeps
-  its own `COMMENT_MARKER`. `main` calls `parse_args` before it loads settings or sends anything, so a bad file exits 2
-  before any request.
+  `reason`, `type=read_reason_file`, metavar `PATH`, `default=argparse.SUPPRESS`, so `--reason`'s default stays the
+  namespace's; docs.python.org/3.9/library/argparse.html, `default`) form one mutually exclusive group.
+  `read_reason_file(text: str) -> str` is the steward's own copy of `read_text_file`'s rule and messages; the steward
+  imports neither wrapper package, as it keeps its own `COMMENT_MARKER`. `main` calls `parse_args` before it loads
+  settings or sends anything, so a bad file exits 2 before any request.
 - `github_wrapper.py`: `dequeue-pr` holds a required group of `--reason` (today's help) and `--reason-file` (dest
   `reason_file`, metavar `PATH`, no `type`: the steward reads it). `_steward_arguments` returns
-  `[str(args.pr_number), "--reason-file", args.reason_file]` when `reason_file` is set, else today's list. The wrapper
+  `[str(args.pr_number), STEWARD_REASON_FILE, args.reason_file]` when `reason_file` is set, else today's list
+  (`STEWARD_REASON_FILE = "--reason-file"` beside `STEWARD_REASON`; the group registers the same constant). The wrapper
   never writes file text into the steward's argv; `steward_delegate` passes the steward's exit code through.
 - `gitlab_wrapper.py`: `_run` hands every delivery verb's argv to the steward unparsed, so `--reason-file` reaches the
   steward's parser with no code change.
@@ -155,10 +159,11 @@ NAME=PATH` (multipart, `file_member`) and both `--input` options are unchanged (
   `TERM_SEPARATOR = " "`, `KEY_QUERY = "query"`, `HELP_QUERY_FILE`, `HELP_PHRASE`; `HELP_QUERY` names both.
 - `searchable_phrase(text: str) -> str`: `searchable_query(text=text)`, then an `ArgumentTypeError` when the result
   holds `PHRASE_QUOTE`, saying that neither forge documents an escape for it (report R1) (AC-1.4).
-- `add_search_arguments(*, parser, read_text: Callable[[str], str])`: `QUERY` with `nargs="?"` and default `None`;
+- `add_search_arguments(*, parser, read_text: TextReader)`, `TextReader` being a `typing.Protocol` of the contract
+  whose `__call__(self, text: str) -> str` `read_text_file` satisfies: `QUERY` with `nargs="?"` and default `None`;
   `--query-file` whose `type` is a named function the contract builds from `read_text`, returning
-  `searchable_query(text=read_text(path))` and, when that refuses, raising an `ArgumentTypeError` that names the path
-  and not the text; `--phrase` with `action="append"`, `type=searchable_phrase`, default `None`. The reader is
+  `searchable_query(text=read_text(text=path))` and, when that refuses, raising an `ArgumentTypeError` that names the
+  path and not the text; `--phrase` with `action="append"`, `type=searchable_phrase`, default `None`. The reader is
   injected, so the contract still imports nothing of either package.
 - `search_text(*, free: Optional[str], phrases: Sequence[str]) -> str`: the free query when given, then each phrase as
   `PHRASE_QUOTE + phrase + PHRASE_QUOTE`, in the order given, joined by `TERM_SEPARATOR` (AC-1.2, AC-1.3).
@@ -194,12 +199,15 @@ end, and a phrase holds no `"`, so every phrase is such a term (AC-1.1).
 2. A phrase is passed with `--phrase '<words>'`, repeatable, beside or instead of `QUERY`, never with a `"` in an
    argument; the document's `query` shows what was searched. `QUERY` keeps each forge's own syntax.
 3. A regular expression (`ci grep`) goes in single quotes; a `"` in it is spelled `\x22`.
-4. The shells. Claude Code on Windows runs its Bash tool in Git Bash, and its PowerShell tool, where enabled, in
-   `pwsh.exe` or else `powershell.exe` 5.1 (code.claude.com/docs/en/tools-reference, "PowerShell tool"). Kiro on
-   Windows runs agent commands "in the shell configured as your default terminal profile", PowerShell, Command Prompt,
-   Git Bash or WSL (kiro.dev/docs/ide/chat/terminal/), and this framework's Kiro setup writes PowerShell syntax.
-   Windows PowerShell 5.1 drops or splits a `"` inside an argument and drops an empty argument (Microsoft
-   `about_Parsing`; report Layer 1); Git Bash and cmd pass them intact.
+4. The shells. Claude Code on Windows runs its Bash tool in Git Bash, and its PowerShell tool (on by default for
+   claude.ai and Console accounts, opt-in on Amazon Bedrock, and the primary shell once enabled) in `pwsh.exe` or else
+   `powershell.exe` 5.1 (code.claude.com/docs/en/tools-reference, "PowerShell tool"). Kiro on Windows runs agent
+   commands "in the shell configured as your default terminal profile", PowerShell, Command Prompt, Git Bash or WSL
+   (kiro.dev/docs/ide/chat/terminal/), and this framework's Kiro setup writes PowerShell syntax. Windows PowerShell 5.1
+   drops or splits a `"` inside an argument and drops an empty argument (Microsoft `about_Parsing`; report Layer 1).
+   Git Bash passes them intact; cmd groups words only inside `"`, passes a `"` only written as `\"`, and treats `'` as
+   a plain character, so items 2 and 3 use `"` in place of `'` there
+   (learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments).
 
 The setup prompts install it beside the other shared docs (AC-5.3): `prompts/setup-claude.txt` Part 12.1 gains
 `cp clients/common/docs/wrapper-text.md .claude/docs/`; `prompts/setup-kiro.txt`'s loop becomes
@@ -237,25 +245,25 @@ does, so a missing copy fails its tests and not the collection.
 
 | Test file | Rows | Criteria |
 |---|---|---|
-| `src/payload/test/test_text_file.py` (new) | the two `text_file.py` copies are one text and import the standard library only; `read_text_file`: BOM and CR LF end dropped, LF end dropped, a file with no final line end, a file ending in two LFs keeps one, inner CR LF kept, `"` `'` backtick `$` backslash kept, an empty file is an empty text, `-` reads the file named `-`; a missing path and a directory raise `ArgumentTypeError` naming the path; a non-UTF-8 file raises "is not UTF-8", its message holding none of the file's bytes; `add_text_pair`: one destination, both given exit 2 "not allowed with", a required group given neither exit 2 naming both; the steward's `read_reason_file` on the same examples | AC-2.2, AC-2.4 to AC-2.6, AC-3.1, AC-3.2, AC-3.4 |
-| `test/test_text_file_properties.py` (new) | the read-back property (Correctness Properties, AC-2.2) over both copies and the steward's reader | AC-2.2 |
-| `src/payload/test/github_wrapper_fixtures.py` `CASES`, run by `test_github_wrapper_compat.py` | `c_only` rows for `create-issue`, `update-issue`, `create-pr` (`--title-file`), `approve-pr` (`--body-file`), `merge-pr` (`--commit-message-file`), `checklist` (`--tick-file`, `--untick-file`): an exit-0 row whose writes equal its inline twin's, its file holding a BOM, `"`, `'`, a backtick and `$`; an exit-2 row giving both, no writes; an exit-2 row naming a missing file, no writes. Every existing row unchanged | AC-2.1, AC-2.4, AC-2.5, AC-3.1, UB-1, UB-2 |
-| `test/test_github_wrapper_fork_parity.py` | a `ParserAddition` per new file option of a fork verb; a `ParserDeviation` (`exclusive_group`) for each inline option now in a group, and (`required`, `False`) for `create-issue --title` and `dequeue-pr --reason` | UB-1 |
-| `src/payload/test/test_github_api_label.py`, `test_gitlab_api_label.py` | `label create --name-file`, `--description-file` send the file text; both given exit 2, nothing sent; the usage block names them | AC-2.1, AC-2.4 |
-| `src/payload/test/test_gitlab_wrapper_compat.py`, `test_gitlab_api_mr.py` | `issue create --title-file --description-file`, `issue comment --body-file`, `mr create --title-file` send the file text; both given, and a missing or non-UTF-8 file, exit 2 with no request; the inline rows unchanged | AC-2.1, AC-2.4, AC-2.5, AC-3.1, AC-3.2, UB-1 |
+| `src/payload/test/test_github_api_text_file.py` (new) | the two `text_file.py` copies are one text and import the standard library only; `read_text_file`: BOM and CR LF end dropped, LF end dropped, a file with no final line end, a file ending in two LFs keeps one, inner CR LF kept, `"` `'` backtick `$` backslash kept, an empty file is an empty text, `-` reads the file named `-`; a missing path and a directory raise `ArgumentTypeError` naming the path; a non-UTF-8 file raises "is not UTF-8", its message holding none of the file's bytes; through a parser that `add_text_pair` builds, a missing file and a non-UTF-8 file exit 2, standard error holding `argument <file option>:` and the path; `add_text_pair`: one destination, both given exit 2 "not allowed with", a required group given neither exit 2 naming both; the steward's `read_reason_file` on the same examples | AC-2.2, AC-2.4 to AC-2.6, AC-3.1, AC-3.2, AC-3.4 |
+| `test/test_github_api_text_file_properties.py` (new) | the read-back property (Correctness Properties, AC-2.2) over both copies and the steward's reader | AC-2.2 |
+| `src/payload/test/github_wrapper_fixtures.py` `CASES`, run by `test_github_wrapper_compat.py` | `c_only` rows for `create-issue`, `update-issue`, `create-pr` (`--title-file`), `approve-pr` (`--body-file`), `merge-pr` (`--commit-message-file`), `checklist` (`--tick-file`, `--untick-file`): an exit-0 row whose writes equal its inline twin's, its file holding a BOM, `"`, `'`, a backtick and `$`; an exit-2 row giving both, no writes; an exit-2 row giving a missing file, no writes. Every existing row unchanged | AC-2.1, AC-2.4, AC-2.5, AC-3.1, UB-1, UB-2 |
+| `test/test_github_wrapper_fork_parity.py` | a `ParserAddition` per new file option of a fork verb; a `ParserDeviation` (`exclusive_group`) for each inline option whose group is new or changed, and (`required`, `False`) for `create-issue --title` and `dequeue-pr --reason` | UB-1 |
+| `src/payload/test/test_github_api_label.py`, `test_gitlab_api_label.py` | `label create --name-file`, `--description-file` send the file text; both given exit 2, nothing sent; neither of the required `--name` pair exits 2 naming both, no request; the usage block names them | AC-2.1, AC-2.4, AC-2.5 |
+| `src/payload/test/test_gitlab_wrapper_compat.py`, `test_gitlab_api_mr.py` | `issue create --title-file --description-file`, `issue comment --body-file`, `mr create --title-file` send the file text; both given, and a missing or non-UTF-8 file, exit 2 with no request, a file refusal's standard error holding `argument <file option>:` and the path (as `test_a_bad_claimer_value_is_a_usage_error` checks); neither of the required pair exits 2 naming both, no request; the inline rows unchanged | AC-2.1, AC-2.4, AC-2.5, AC-3.1, AC-3.2, UB-1 |
 | `src/payload/test/test_github_api_call.py`, `test_gitlab_api_call.py`, `test_github_api_call_destructive.py`, `test_gitlab_api_call_destructive.py` | `--raw-field-file` and `--field-file` add members in command-line order among `-f`/`-F`; a non-JSON field file exits 2 naming the name and the path, no content; `--input` with a file member is refused; a destructive or gated record is refused with a file member as with `-f` | AC-2.3, AC-3.3, AC-3.4, UB-1 |
-| `src/payload/test/test_merge_steward.py` | `dequeue --reason-file` posts the file text as the reason; both given, and a missing file, exit 2 and nothing is sent | AC-2.1, AC-2.4, AC-3.1 |
-| `src/payload/test/test_wrapper_delivery.py` | GitHub `dequeue-pr 77 --reason-file <path>` parses and hands the steward `dequeue 77 --reason-file <path>`; GitLab hands its argv unchanged; GitHub with neither option exits 2 | AC-2.1, AC-2.5 |
-| `src/payload/test/test_github_api_search_contract.py` | `SEARCH_OPTIONS` and `DEFAULT_READING` gain `--query-file` and `--phrase`; `QUERY` is optional; `search_text` examples (free only, phrases only, free then phrases, order kept); `from_args` refuses both free sources and no source; `searchable_phrase` refuses `"`; the parity test of equivalent fakes also asserts one `query`; the copies stay one text | AC-1.2 to AC-1.4, AC-2.4, AC-2.5, AC-4.1, AC-4.2 |
-| `src/payload/test/test_github_api_issue_search.py`, `test_gitlab_api_issue_search.py` | `--phrase` sends `"TEXT"` inside `q` / `search`; `--query-file` sends the file text; every expected document gains `query`, first, on exit 0 and exit 10; the usage-entry tests name the new options; a `QUERY`-only request is unchanged | AC-1.1, AC-1.3, AC-2.1, AC-4.1, AC-4.3, UB-3 |
-| `test/test_github_api_issue_search_properties.py` | the phrase properties (Correctness Properties, AC-1.1, AC-1.2, AC-1.4) | AC-1.1, AC-1.2, AC-1.4 |
-| `test/test_wrapper_verb_instructions.py` | present rows: `wrapper-text.md` holds `--phrase`, `-file`, `Git Bash`, `PowerShell 5.1`, `default terminal profile`, `single quotes`; each D8 section names its file option or `--phrase` and the citation; both setup prompts install `wrapper-text`; absent rows: `-f description=`, `--description "<body>"`, `--body '<note>'` in those sections; the "the same spelling on" rows unchanged | AC-5.1 to AC-5.3, AC-1.5 |
+| `src/payload/test/test_merge_steward.py` | `dequeue --reason-file` posts the file text as the reason; both given, and a missing file, exit 2 and nothing is sent, the missing file's standard error holding `argument --reason-file:` and the path | AC-2.1, AC-2.4, AC-3.1 |
+| `src/payload/test/test_wrapper_delivery.py` | GitHub `dequeue-pr 77 --reason-file <path>` parses and hands the steward `dequeue 77 --reason-file <path>`; GitLab hands its argv unchanged; GitHub with neither option exits 2; each case is parametrized over the module's `WRAPPERS` and selected by host, as its existing rows are: the module ships with the `steward` group into projects that hold one wrapper | AC-2.1, AC-2.5 |
+| `src/payload/test/test_github_api_search_contract.py` | `SEARCH_OPTIONS` and `DEFAULT_READING` gain `--query-file` and `--phrase`; `QUERY` is optional; `search_text` examples (free only, phrases only, free then phrases, order kept); `from_args` refuses both free sources and no source with `ValueError`, and the `no-query` row leaves `REFUSALS`; `searchable_phrase` refuses `"`; the parity test of equivalent fakes also asserts one `query`; the copies stay one text | AC-1.2 to AC-1.4, AC-2.4, AC-2.5, AC-4.1, AC-4.2 |
+| `src/payload/test/test_github_api_issue_search.py`, `test_gitlab_api_issue_search.py` | `--phrase` sends `"TEXT"` inside `q` / `search`, its argv holding no `"`; `--query-file` sends the file text; every expected document gains `query`, first, on exit 0 and exit 10; the usage-entry tests name the new options; a `QUERY`-only request is unchanged | AC-1.1, AC-1.3, AC-1.5, AC-2.1, AC-4.1, AC-4.3, UB-3 |
+| `test/test_github_api_issue_search_properties.py` | the phrase properties (Correctness Properties, AC-1.1, AC-1.2, AC-1.4); the driver property's expected document gains `query`, the request's query, first | AC-1.1, AC-1.2, AC-1.4, AC-4.1, UB-3 |
+| `test/test_wrapper_verb_instructions.py` | present rows: `wrapper-text.md` holds `--phrase`, `-file`, `file-writing tool`, `Git Bash`, `PowerShell 5.1`, `default terminal profile`, `single quotes`; each D8 section names its file option or `--phrase` and the citation; both setup prompts install `wrapper-text`; absent rows: `-f description=`, `--description "<body>"`, `--body '<note>'` in every file under `clients/` and in both setup prompts; the "the same spelling on" rows unchanged | AC-5.1 to AC-5.3, AC-1.5 |
 | `test/test_remote_sync_texts.py` | `GITLAB_COMMENT` becomes `issue comment <iid> --body-file` | AC-5.2 |
-| `test/forge/forge_issue_search.py`, `test/forge_gitlab/forge_issue_search.py` | the end-to-end case below; `DOCUMENT_KEYS` and the no-hit documents gain `query` | AC-1.1, AC-2.1, AC-2.2, AC-4.1, AC-4.3 |
+| `test/forge/forge_issue_search.py`, `test/forge_gitlab/forge_issue_search.py` | the end-to-end case below; `DOCUMENT_KEYS` and the no-hit documents gain `query` | AC-1.1, AC-1.5, AC-2.1, AC-2.2, AC-4.1, AC-4.3 |
 
 The existing guards run on the changed texts unchanged: `test/test_instruction_corpus_budget.py` (and its product copy)
-for the text sizes, and `test/test_toolchain_manifest.py`'s `COLLISIONS` check, which `wrapper-text.md` does not meet
-(no `clients/claude/docs/` file carries that name).
+for the text sizes, and `test/test_framework_install_layout.py` `test_layout_matches_setup_prompts`, whose tracked-file
+check finds no second source for `.claude/docs/wrapper-text.md` (no `clients/claude/docs/` file carries that name).
 
 ## End-to-end check
 
@@ -268,17 +276,19 @@ A new case in each module, `test_quote_bearing_text_and_a_phrase_cross_no_argv`,
 case runs it (`ephemeral_repository.wrapper` / `ephemeral_project.wrapper`, an argv list):
 
 1. With `Path.write_bytes`, in the test's temporary directory: a title file holding a BOM, then a title holding `"`,
-   `'`, a backtick, `$`, a backslash and two fixed letter-only role words no other role's text holds (each module's
-   role-word rule), then CR LF. GitHub: a body file holding a body with the same characters, no BOM and no final line
-   end, because `create-issue --body-file` keeps today's reading (UB-2). GitLab: a description file holding a BOM, the
-   body and LF.
+   `'`, a backtick, `$`, a backslash and `<first> <second> <third>`, three fixed letter-only role words that no other
+   role's text holds (each module's role-word rule), in that order, one space apart, then CR LF. GitHub: a body file
+   holding a body with the same characters, no BOM and no final line end, because `create-issue --body-file` keeps
+   today's reading (UB-2). GitLab: a description file holding a BOM, the body and LF.
 2. Create: GitHub `create-issue --title-file <title file> --body-file <body file>`; GitLab `issue create --title-file
    <title file> --description-file <description file>`.
 3. Read back: GitHub `get-issue <number>`, GitLab `issue show <iid>`; the `title` equals the title and the `body` /
    `description` the body, character for character (AC-2.1, AC-2.2).
-4. Search: `issue search --phrase '<role word> <role word>'` (the argv element holds the two words and no `"`),
-   through each module's bounded wait (`_await_hit` / `_assert_hit`), awaiting the new issue's item hit, `matched`
-   `title_or_body`; the document's `query` is the two words enclosed in `"` (AC-1.1, AC-4.1).
+4. Search: `issue search --phrase '<first> <second>'` (the argv element holds the two words and no `"`), through each
+   module's bounded wait (`_await_hit` / `_assert_hit`), awaiting the new issue's item hit, `matched` `title_or_body`;
+   the document's `query` is the two words enclosed in `"` (AC-1.1, AC-1.5, AC-4.1). Then, with no wait,
+   `issue search --phrase '<first> <third>'`, a pair adjacent nowhere in the run, exits 10 printing
+   `{"query": <the pair in quotes>, "hits": [], "cut": []}`, where a word search would print the issue (AC-1.1, AC-4.3).
 5. The existing exact-document assertions take the new key: `DOCUMENT_KEYS` is `query`, `hits`, `cut`, and the no-hit
    case expects `{"query": <absent word>, "hits": [], "cut": []}` with exit 10 (AC-4.3, UB-3).
 
@@ -287,26 +297,27 @@ case runs it (`ephemeral_repository.wrapper` / `ephemeral_project.wrapper`, an a
 - **AC-1.1** Property (Hypothesis, `test/test_github_api_issue_search_properties.py`): for every list of phrases that
   `searchable_phrase` accepts and every optional free query, GitHub's `_item_query` `q` holds each `"P"` and GitLab's
   `search` value holds each `"P"` as a match of the Python spelling of `REGEX_QUOTED_TERM`,
-  `(?<=\A| )"[^"]+"(?= |\Z)`. Examples in both adapter suites.
+  `(?:\A|(?<= ))"[^"]+"(?= |\Z)`. Examples in both adapter suites.
 - **AC-1.2** Same property: the quoted terms appear in the order the phrases were given, one per phrase.
 - **AC-1.3** Examples of `search_text`: phrases alone; a free query then phrases.
 - **AC-1.4** Property: every text holding `"` is refused by `searchable_phrase`; examples of exit 2 naming `--phrase`
   through both entry scripts, no request sent.
-- **AC-1.5** By construction: no accepted phrase holds `"`, so no phrase argv element needs one; a Windows PowerShell
-  5.1 trailing-backslash merge leaves a `"` in the merged value (report Layer 1, the `'C:\my dir\' 'next'` case), which
-  AC-1.4 refuses. Example: the shared text's phrase example holds no `"` in its argument (text row).
+- **AC-1.5** No accepted phrase holds `"`, so no phrase argv element needs one; a Windows PowerShell 5.1
+  trailing-backslash merge leaves a `"` in the merged value (report Layer 1, the `'C:\my dir\' 'next'` case), which
+  AC-1.4 refuses. Examples: the adapter `--phrase` examples and forge step 4 run argv holding no `"`; the shared text's
+  phrase example holds no `"` in its argument (text row).
 - **AC-2.1** Examples per row of Requirement 2's table: the request a file option sends equals the request its inline
   twin sends with the same text (golden rows, the GitLab compat rows, `call`, label, steward).
-- **AC-2.2** Property (Hypothesis, `test/test_text_file_properties.py`), on each of the three readers:
+- **AC-2.2** Property (Hypothesis, `test/test_github_api_text_file_properties.py`), on each of the three readers:
 
   ```python
-  @given(text=st.text(alphabet=st.characters(blacklist_categories=("Cs",))).filter(
-             lambda t: not t.startswith("\ufeff") and not t.endswith("\r")),
-         bom=st.sampled_from(["", "\ufeff"]), end=st.sampled_from(["\n", "\r\n"]))
+  @given(text=st.text(alphabet=st.characters(exclude_categories=("Cs",))).filter(
+             condition=lambda t: not t.startswith("\ufeff") and not t.endswith("\r")),
+         bom=st.sampled_from(elements=["", "\ufeff"]), end=st.sampled_from(elements=["\n", "\r\n"]))
   def test_a_file_reads_back_as_its_text(reader, tmp_path_factory, text, bom, end):
-      path = tmp_path_factory.mktemp("text") / "text"  # session-scoped: no function-scoped fixture under @given
-      path.write_bytes((bom + text + end).encode(encoding="utf-8"))
-      assert reader(str(path)) == text  # a `type` function: argparse passes the path positionally
+      path = tmp_path_factory.mktemp(basename="text") / "text"  # no function-scoped fixture under @given
+      path.write_bytes(data=(bom + text + end).encode(encoding="utf-8"))
+      assert reader(text=str(path)) == text
   ```
 
   A text starting with U+FEFF is read as a BOM and one ending in CR merges with an LF end, so both lie outside the
@@ -322,7 +333,7 @@ case runs it (`ephemeral_repository.wrapper` / `ephemeral_project.wrapper`, an a
   `query` on both forges.
 - **AC-5.1 to AC-5.3** Text rows (`test/test_wrapper_verb_instructions.py`, `test/test_remote_sync_texts.py`).
 - **UB-1** The existing golden, compat, `call` and fork-parity rows stay green unchanged; the fork-parity additions and
-  deviations name only the new options and groups.
+  deviations name only the new options and the new or changed groups.
 - **UB-2** The existing golden rows `body-file`, `body-file-crlf` and `exit-1/body-and-body-file` stay green unchanged.
 - **UB-3** The existing search rows stay green with `query` added to their expected documents; a `QUERY`-only request
   is the request of today's rows.
@@ -339,7 +350,8 @@ External input: a caller-named path and the file's bytes.
 - Decoding is strict UTF-8; only a leading BOM and one final line end are removed.
 - `call`'s file members land in the member list the gates read, so `refuse_gated`, `refuse_destructive` and
   `check_call` judge them as `-f`/`-F` members: a file is no way around the destructive-class gate (issue #79).
-- A phrase cannot hold `"`, so it cannot close its own quote and add a forge qualifier such as `repo:`.
+- A phrase cannot hold `"`, so it cannot close its own quote. A free query keeps its forge syntax, an unpaired `"` and
+  a qualifier included (report F3), and comes from the same caller as the phrase.
 - The token path is unchanged: the steward still receives it on standard input; a `--reason-file` path in the
   steward's argv carries no secret.
 
@@ -348,7 +360,9 @@ External input: a caller-named path and the file's bytes.
 No deployment: the change ships with the next release and its promotion (`prompts/update.txt`). Logging: argparse
 errors on standard error; `issue search`'s new refusals are logged by its handler as `refuse_usage`'s are. Rollback:
 revert the change; no state or data migrates, and inline callers are unaffected (UB-1). A consumer that reads the search
-document by key is unaffected by the added `query`.
+document by key is unaffected by the added `query`. A text that names a new option and runs against a wrapper or
+steward of an earlier release exits 2 with argparse's `unrecognized arguments` before any request. No new option name is
+an abbreviation that the earlier parser accepts.
 
 ## Acceptance Criteria Mapping
 
@@ -357,13 +371,13 @@ document by key is unaffected by the added `query`.
 | AC-1.1, AC-1.2 | `_search_contract.search_text`, both adapters | `test_github_api_issue_search_properties.py`; both adapter suites; forge case |
 | AC-1.3 | `search_text`, `SearchRequest.from_args` | `test_github_api_search_contract.py` |
 | AC-1.4 | `searchable_phrase` | `test_github_api_search_contract.py`; properties |
-| AC-1.5 | `searchable_phrase`; `wrapper-text.md` | properties; `test_wrapper_verb_instructions.py` |
+| AC-1.5 | `searchable_phrase`; `wrapper-text.md` | properties; both adapter suites; forge case; `test_wrapper_verb_instructions.py` |
 | AC-2.1 | D2 to D5 pairs and members | golden `CASES`; `test_gitlab_wrapper_compat.py`; `test_gitlab_api_mr.py`; label, `call`, steward, delivery suites; forge case |
-| AC-2.2 | `read_text_file`, `read_reason_file` | `test_text_file.py`; `test_text_file_properties.py`; forge case |
+| AC-2.2 | `read_text_file`, `read_reason_file` | `test_github_api_text_file.py`; `test_github_api_text_file_properties.py`; forge case |
 | AC-2.3 | `raw_file_member`, `json_file_member` | both `call` suites |
-| AC-2.4, AC-2.5 | `add_text_pair`; `from_args`; `dequeue-pr` group | `test_text_file.py`; golden; compat; contract; delivery |
-| AC-2.6 | `read_text_file` | `test_text_file.py` |
-| AC-3.1 to AC-3.4 | `read_text_file`, `json_file_member`, `read_reason_file` | `test_text_file.py`; golden; compat; `call`; steward |
+| AC-2.4, AC-2.5 | `add_text_pair`; `from_args`; `dequeue-pr` group | `test_github_api_text_file.py`; golden; compat; label; contract; delivery |
+| AC-2.6 | `read_text_file` | `test_github_api_text_file.py` |
+| AC-3.1 to AC-3.4 | `read_text_file`, `json_file_member`, `read_reason_file` | `test_github_api_text_file.py`; golden; compat; `call`; steward |
 | AC-4.1 to AC-4.3 | `search_document` | contract and adapter suites; forge case |
 | AC-5.1 to AC-5.3 | `wrapper-text.md`; D8 sites; setup prompts | `test_wrapper_verb_instructions.py`; `test_remote_sync_texts.py` |
 | UB-1 | every inline option | golden; compat; fork parity; `call` suites |
@@ -372,15 +386,16 @@ document by key is unaffected by the added `query`.
 
 ## Residuals
 
-- Label names given to look a label up stay argv-only (report F12; Decision 7).
+- Argv-only: label names given to look a label up (report F12; Decision 7); `call --path` and `--query` values, GitLab
+  `call --header`, `ci grep` patterns (not free text); `gh` and `glab` `--title` in the intake's external-CLI examples.
 - GitHub `--body-file` on its four verbs keeps BOM and traceback behaviour (F10, out of scope); `approve-pr`'s new
   `--body-file` reads by D1, so the two readings differ until F10's fix (report R5).
 - `_steward_arguments` still re-splits a dash-led `--reason` value or `--reason-file` path (F8, out of scope).
-- No CI job runs a Windows PowerShell 5.1 command line: a Windows-only test would need a platform skip, which
-  `tests-must-not-fail.md` forbids; AC-1.5 rests on construction.
-- `call --path` and `--query` values, GitLab `call --header` and `ci grep` patterns stay argv-only (not free text).
-- The filing hook and Kiro's `executePwsh` gating (F17) are unchanged (out of scope).
-- `gh` and `glab` keep `--title` inline in the intake's external-CLI examples.
+- No CI job runs Windows PowerShell 5.1: a Windows-only test needs a platform skip, which `tests-must-not-fail.md` bars.
+- The filing hook is unchanged (out of scope): it reads only the exact `--description-file` spelling, so an abbreviated
+  later spelling decides for argparse and not for the gate, as GitHub `--body-fil` does today.
+- Kiro is unchanged (out of scope): `executePwsh` gating (F17); the intake agent's `fs_write` pre-approval covers only
+  `.kiro/agent-state/issue-intake-agent/**` (kiro.dev/docs/reference/built-in-tools/), so its D8 `tmp/` write prompts.
 
 ## Decisions needed
 

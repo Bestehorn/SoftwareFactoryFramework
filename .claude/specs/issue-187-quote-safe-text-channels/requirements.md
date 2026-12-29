@@ -75,8 +75,8 @@ The GitHub bodies of `create-issue`, `update-issue`, `comment-issue` and `create
 - AC-2.3 `--raw-field-file NAME=PATH` SHALL add the member `NAME` holding the text of the file as a string, and
   `--field-file NAME=PATH` the member `NAME` holding that text parsed as JSON, each in command-line order among the
   `-f` and `-F` members.
-- AC-2.4 IF an inline option and its file option are both given, THEN the wrapper SHALL exit 2 naming both, before any
-  request.
+- AC-2.4 IF an inline option and its file option of a row other than `call` are both given, THEN the wrapper SHALL
+  exit 2 naming both, before any request.
 - AC-2.5 WHERE an inline option is required today, the wrapper SHALL require exactly one of it and its file option;
   WHERE `QUERY` is not given, `issue search` SHALL require `--query-file` or `--phrase`.
 - AC-2.6 A file option SHALL read the path as given, relative to the working directory or absolute; `-` SHALL name a

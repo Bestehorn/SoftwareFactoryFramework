@@ -116,3 +116,12 @@
 **Evidence:** design.md § Decisions needed item 9, § D1
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-014 — 2026-12-29T03:22:58Z — issue-work-orchestrator — phase:DESIGN_REVIEW
+
+**Decision:** The injected search-file reader is a `typing.Protocol` `TextReader` with `__call__(self, text: str) -> str`, so every call names its parameter.
+**Driver:** standards B1 (coding-standards.md rule 4, named parameters at all call sites); a `Callable[[str], str]` admits only a positional call.
+**Alternatives considered:** keep `Callable[[str], str]` with a positional call — rejected, rule 4 has no exception that covers it.
+**Evidence:** review/standards/iteration-01.md#B1; design.md § D6 `add_search_arguments`
+**Supersedes:** none
+**Artifacts touched:** design.md
