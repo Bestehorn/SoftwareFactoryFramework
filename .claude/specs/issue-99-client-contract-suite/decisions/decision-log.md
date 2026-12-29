@@ -140,3 +140,12 @@
 **Evidence:** evidence/verify-fix-green.txt (86 passed); evidence/verify-fix-mutant-red.txt (M3f applied: 10 failed, probe restored byte-identical).
 **Supersedes:** none
 **Artifacts touched:** test/test_client_contract_layout.py
+
+## DL-017 — 2026-12-29T17:29:01Z — issue-work-orchestrator — phase:DOCUMENT
+
+**Decision:** of the issues AC-9.3 maps, only G2 #108 is revised; H1 #104, K2 #110, V1 #121, CAP #127, V2 #130 and K5 #115 keep their bodies, and AC-9.4 does not apply.
+**Driver:** AC-9.3, AC-9.4: H1, V1 and V2 change only if §6.1 is refuted, CAP only if Bedrock reports no `total_cost_usd`; all proven. K2 reads the signals and shapes from the fixtures; K5's AC-2 already names `cloud_credential_error`.
+**Alternatives considered:** none
+**Evidence:** each body's X1 sentence (wrapper `get-issue`, 2026-12-29); `ci grep CONTRACT-VERDICT 52563430475`; #108 `update-issue` at 2026-12-29T17:27:54Z.
+**Supersedes:** none
+**Artifacts touched:** #108 body

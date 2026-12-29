@@ -18,3 +18,19 @@ CI verdict for PR 205 head 7da61f4f4c46ddc353358cec964919f1abb100c3 (2026-12-29)
 --- ci grep 'CONTRACT-SHAPE|passed|failed' 52563430475:
 339 ======================== 4 passed in 458.03s (0:07:38) =========================
 --- first run on 63fb5fe: client-contract 52560094417 failure (4 failed: stale stream fixture; 6.5 refuted against RELIED_ON proven), ci 52560094465 success
+--- third push, head a238b6c (the AC-8.6 probe test and the section 6 results):
+--- wait-run 52573038315 (ci): {"run_id": 52573038315, "status": "completed", "conclusion": "success"}
+--- wait-run 52573038403 (client-contract): {"run_id": 52573038403, "status": "completed", "conclusion": "success"}
+--- ci grep CONTRACT-VERDICT 52573038403 (assumption | signal | verdict | client version):
+298 §6.7 | broken-profile | proven | 2.1.358
+307 §6.5 | cold-not-above-held | refuted | 2.1.358
+316 §2 Hook check | session-start-events | proven | 2.1.358
+317 §2 Hook check | run-directory | proven | 2.1.358
+318 §2 Hook check | seeded-line | proven | 2.1.358
+319 §6.2 | settings-again | proven | 2.1.358
+320 §6.7 | cost-and-usage | proven | 2.1.358
+321 §6.2 | session-id | proven | 2.1.358
+322 §6.2 | single-seed | proven | 2.1.358
+323 §6.7 | resume-total | proven | 2.1.358
+332 §6.1 | turn-continues | proven | 2.1.358
+--- ci grep ' passed' 52573038403: 338 ======================== 4 passed in 458.65s (0:07:38) =========================

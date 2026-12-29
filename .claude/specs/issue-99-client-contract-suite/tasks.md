@@ -135,7 +135,7 @@ Before the push: `venv/Scripts/python.exe scripts/run_checks.py --group lint --g
 failure fixed in one pass. F.3, F.5 and F.4's issue revisions and `call` operations follow F.1's green run; F.4's
 decision-log entry and `RELIED_ON` rewrite belong to F.1. F.2 is checked before F.3 and after F.5.
 
-- [ ] F.1 FINAL — the end-to-end check: one push and the pull request. The `client-contract` job runs the probe and
+- [x] F.1 FINAL — the end-to-end check: one push and the pull request. The `client-contract` job runs the probe and
   `python scripts/run_tests.py --workers 1 test/client_contract` on the dev runner, and `ci.yml`'s jobs run the full
   suite on the same SHA. Wait with the wrapper's bounded `wait-run`; read `get-run`, `get-pr-checks`, and `ci grep`
   for `CONTRACT-VERDICT` and `CONTRACT-SHAPE`. A red run is read whole, its failures grouped by cause and all fixed
@@ -144,22 +144,22 @@ decision-log entry and `RELIED_ON` rewrite belong to F.1. F.2 is checked before 
   computation or judging a signal without its precondition (AC-4.2), so the green run still logs `refuted`.
   Files: none. Validates: the live criteria of T4.2 to T4.5, and AC-8.6 through the probe step. Done-when: both runs
   are `success` on the head SHA, with their run ids recorded.
-- [ ] F.2 TEST — record check, no file written: the AC-9.1 to AC-9.4 oracles, against F.1's `ci grep` hits, the design
+- [x] F.2 TEST — record check, no file written: the AC-9.1 to AC-9.4 oracles, against F.1's `ci grep` hits, the design
   note and wrapper reads. Files: none. Validates: AC-9.1 to AC-9.4. Done-when: fails before F.3 (no dated §6 line)
   and holds after F.5.
-- [ ] F.3 FINAL — AC-9.2's results: design note §6 gains one dated `Result <date>: …` line per judged assumption (§2
+- [x] F.3 FINAL — AC-9.2's results: design note §6 gains one dated `Result <date>: …` line per judged assumption (§2
   Hook check, §6.1, §6.2, §6.5, §6.7), naming each signal's verdict, the client version and F.1's run id; and the
   one-line pointers to the suite and the job (design "Recording verdicts"), the map under its cap. One commit, one
   push. Files: `docs/reports/fleet-keeper-design-2026-12-04.md`, `docs/forLLMConsumption.md`, `docs/aws-runner.md`.
   Validates: AC-9.2. Paired: F.2. Done-when: F.2's AC-9.2 oracle holds for the design note, and
   `scripts/run_tests.py test/test_layout.py test/test_instruction_corpus_budget.py` passes.
-- [ ] F.4 FINAL — only for a `refuted` line (AC-9.1, AC-9.3, AC-9.4): the decision-log entry and the `RELIED_ON`
+- [x] F.4 FINAL — only for a `refuted` line (AC-9.1, AC-9.3, AC-9.4): the decision-log entry and the `RELIED_ON`
   rewrite in its scenario module, made inside F.1 before its green run; the body revision, through the wrapper's
   `update-issue` while the issue is unclaimed, of each issue the AC-9.3 map names; if §6.1 is refuted, the `call`
   operations of design "Recording verdicts" and the revised `Blocked-by:` lines. Files: `decisions/decision-log.md`,
   the refuted scenario's `contract_*.py`. Validates: AC-9.1, AC-9.3, AC-9.4. Paired: F.2. Done-when: no line is
   refuted, or F.2's oracles hold for each refuted line.
-- [ ] F.5 FINAL — one #89 comment through the wrapper's `comment-issue`: every verdict, each F.4 revision, and K5 #115
+- [x] F.5 FINAL — one #89 comment through the wrapper's `comment-issue`: every verdict, each F.4 revision, and K5 #115
   (requirements Residuals). Files: none. Validates: AC-9.2, AC-9.3. Paired: F.2. Done-when: F.2 holds.
 
 ## Coverage (live verdicts are read from F.1)
