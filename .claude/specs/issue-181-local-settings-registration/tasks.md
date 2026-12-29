@@ -19,7 +19,7 @@ every failing row is one of T1's new rows failing on an assertion, and the chang
 Green adds `src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_round3.py` (the other readers of
 `registration_block()`) and `src/hooks/tests/test_tdd_gate.py` (it starts `hooks.py pre-tool-use` through `main`).
 
-- [ ] T1 TEST: in `test_dispatcher.py`, the new and changed rows of design § Testing Strategy —
+- [x] T1 TEST: in `test_dispatcher.py`, the new and changed rows of design § Testing Strategy —
   - `test_the_no_commit_registration_records_the_full_form` (unit): the `_as_no_commit` helper beside `_as_per_host`,
     asserted as `test_the_per_host_block_differs_only_by_command_and_marker` asserts the per-host block; fixed answers
     `python3` and `python` through `_answering`, from an absent file and from `_local_settings_before` plus a per-host
@@ -59,7 +59,7 @@ Green adds `src/hooks/tests/test_delivery_gates.py src/hooks/tests/test_round3.p
   python scripts/run_tests.py src/hooks/tests/test_dispatcher.py -k "no_commit or judges_the or in_both_files or follow_the_file"
   python scripts/run_tests.py src/hooks/tests/test_dispatcher.py -k "registration_check or without_the_library or writes_removes"
   ```
-- [ ] T2 IMPL: `hooks.py` as the design states it —
+- [x] T2 IMPL: `hooks.py` as the design states it —
   - § D1: `NO_COMMIT_MARKER`, `NO_COMMIT_REGISTRATION` appended to `SUBCOMMANDS`; `_is_launcher_hook`,
     `_is_per_host_hook` restated on it, `_is_no_commit_hook`, `_is_marked_hook`; `registration_block(...,
     no_commit=False)`; `main` strips a trailing `NO_COMMIT_MARKER` after its `selftest`, `version`, `registration`
@@ -87,7 +87,7 @@ Capture, green (the guards over Part 12.1 and the map's cap):
 python scripts/run_tests.py test/test_setup_prompts_hook_interpreter.py test/test_framework_follow_texts.py test/test_instruction_corpus_budget.py
 ```
 
-- [ ] T3 DOC: the `hooks.py selftest` item of `docs/forLLMConsumption.md` gains § D5's sentence; the two zero-failure
+- [x] T3 DOC: the `hooks.py selftest` item of `docs/forLLMConsumption.md` gains § D5's sentence; the two zero-failure
   sentences of `prompts/setup-claude.txt` Part 12.1 become § D5's text word for word; nothing else in either file
   changes — Files: `docs/forLLMConsumption.md`, `prompts/setup-claude.txt` — Depends: T2 — Serves: AC-1.1, AC-2.1
   (the map), AC-4.2 (Part 12.1 runs the self-test before Part 12.2's paste, DL-012) — Proves: the wave's capture.
