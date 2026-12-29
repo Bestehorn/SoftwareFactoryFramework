@@ -7,7 +7,9 @@ written in T2, red then green in wave 1 through the `installer-e2e` job's own co
 `ubuntu-latest` and `windows-latest` (T9).
 
 Red for the right reason: a red row fails inside its test body on an assertion, never on collection or import. T1 loads
-`src/payload/scripts/install_mode.py` by path inside each test body after an `assert path.is_file()`, and reads each
+`src/payload/scripts/install_mode.py` by path inside each test body after an `assert path.is_file()`, under a name of
+its own that `sys.modules` holds until the test ends (`Clone` is a dataclass), as `test_framework_update_issue.py`
+`load_by_path` does, in a `@given` body through `pytest.MonkeyPatch.context()`, and reads each
 name after an `assert hasattr(...)` naming it. T2 builds its world under `tmp_path_factory` inside the test bodies,
 each body first asserting that the script is a file (`e2e_installer.py` `LazyScenario`, `assert_engine_present`); at
 import it loads only `src/payload/test/test_framework_update_check_e2e.py`, which exists, by path under its own
@@ -29,14 +31,16 @@ python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=
 
 The green run follows `git add` of the wave's new files: point 5 of `test_layout_matches_setup_prompts` resolves every
 row against `git ls-files`, so an untracked `install_mode.py` fails it. Green adds `test/test_mypy_baseline.py` and
-`test/test_layout.py`.
+`test/test_layout.py` and `test/cdk/test_boundaries.py`.
 
 - [ ] T1 TEST: `test_install_mode.py` (new), § Testing Strategy "Unit": real git under `tmp_path` (`git init -b main`,
   the identity options of `test_framework_settings_e2e.py`), each command run as `main(argv=[...])` in-process, its
   standard output and exit code as § D3 gives them; the unit clauses of § Correctness Properties AC-2.1, AC-2.2 (the
-  Hypothesis property, with no function-scoped fixture in the `@given` signature, as in
+  Hypothesis property, `@settings(deadline=None)` and no function-scoped fixture in the `@given` signature, as in
   `test/test_github_api_call_properties.py`; the refused entries; `add_excludes` patched to raise `LocalWriteError`),
-  AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 and UB-2. — Files: `src/payload/test/test_install_mode.py` — Depends: none —
+  AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3 (its directory outside git is a `tmp_path` directory with
+  `GIT_CEILING_DIRECTORIES` set to its parent by `monkeypatch.setenv`, a variable `isolated_git_env` passes on) and
+  UB-2. — Files: `src/payload/test/test_install_mode.py` — Depends: none —
   Validates: AC-2.1, AC-2.2, AC-3.1, AC-3.2, AC-4.1, AC-5.1, AC-5.3, UB-2
 - [ ] T2 TEST (E2E): `e2e_install_mode.py` (new), § Testing Strategy "End to end": repositories A and B, each with a
   linked worktree, every child through `run_bounded`, every git call with `UpdateProject.identity`'s options and an
@@ -69,10 +73,11 @@ Capture, red then green; the red run is valid when every failing row is a row of
 python scripts/run_tests.py test/test_install_mode_texts.py
 ```
 
-Green adds the modules that read a file this wave changes. Readers of `prompts/setup-claude.txt` and
+The green run follows `git add` of `test/test_install_mode_texts.py`, and adds the modules that read a file this wave
+changes. Readers of `prompts/setup-claude.txt` and
 `templates/README.md`: `test/test_release_install_instructions.py` and `test/test_framework_update_check_texts.py`,
 both unchanged (UB-1, UB-2); `test/test_framework_{update_issue,update_command,settings,install,follow}_texts.py`;
-`test/test_setup_prompts_{github_wrapper,gitlab_wrapper,hook_interpreter}.py`;
+`test/test_setup_prompts_{github_wrapper,gitlab_wrapper,gitignore,hook_interpreter}.py`;
 `test/test_{wrapper_verb_instructions,remote_sync_texts,post_activity_prompts,session_title}.py`;
 `test/test_{no_ai_attribution_rule,agent_rule_references,layout}.py`. Readers of the map:
 `test/test_{github,gitlab}_{wrapper,graphql}_contract.py`, `test/test_forge_{suite,gitlab}_layout.py`,
@@ -100,9 +105,11 @@ both unchanged (UB-1, UB-2); `test/test_framework_{update_issue,update_command,s
 ## Close (the conductor)
 
 - [ ] T9 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
-  one pass; one findings-ledger row per bullet of design § Residuals (a framework path the target tracks gets no
+  one pass; any deviation between the docs and the implementation flagged, and `tmp/` emptied of what the task
+  created (`post-activity.md` items 4 and 5); one findings-ledger row per bullet of design § Residuals (a framework path the target tracks gets no
   framework content; the promotion's `config/toolchain.json` entry for `src/payload/test/test_install_mode.py`) and
-  one for requirements § Residuals' `AGENTS.md` bullet, which names its row, each written with
+  one for requirements § Residuals' `AGENTS.md` bullet, which names its row, the disclosure bullet of requirements § Residuals posted as one note on #172 through
+  `scripts/github_wrapper.py` where #172 does not already hold it, each row written with
   `python scripts/memory_compile.py ledger add --subject S --finding F --evidence E --why W` and committed before the
   push; push once; the CI run on the pushed head green in every job, `installer-e2e` on `ubuntu-latest` and
   `windows-latest` each reporting `e2e_install_mode.py`'s tests passed and none skipped, and `verify` reporting
