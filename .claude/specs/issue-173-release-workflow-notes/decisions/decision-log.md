@@ -186,3 +186,10 @@
 **Evidence:** `venv/Lib/site-packages/_pytest/capture.py` `CaptureIO` (`encoding="UTF-8", newline=""`), `SysCaptureBinary.snap`; review/test-architect/iteration-02.md#T11; review/security/iteration-02.md#X5; review/best-practice/iteration-02.md#P6
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-022 — 2026-12-29T11:51:29Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Approve the design at iteration 03 (A=0 B=0 across every lane) and move to TASKS; T12 (C) is applied in the same author pass.
+**Driver:** review/review-latest.md Iteration 03; best-practice, devops and test-architect iteration-03 READY, standards and security READY at iteration 02.
+**Evidence:** review/best-practice/iteration-03.md, review/devops/iteration-03.md, review/test-architect/iteration-03.md#T12
+**Artifacts touched:** review/review-latest.md

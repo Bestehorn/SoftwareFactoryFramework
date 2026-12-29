@@ -1,5 +1,19 @@
 # Review — issue #173 design, latest
 
+## Iteration 03 (2026-12-29) — READY: A=0, B=0 — design approved
+
+| Lane | Verdict | A | B | C | D | File |
+|---|---|---|---|---|---|---|
+| best-practice | READY | 0 | 0 | 0 | 0 | best-practice/iteration-03.md |
+| devops | READY | 0 | 0 | 0 | 0 | devops/iteration-03.md |
+| test-architect | READY | 0 | 0 | 1 | 0 | test-architect/iteration-03.md |
+
+The standards and security lanes were READY at iteration 02, and the delta only restates their C and D findings.
+All B findings are resolved:
+- P5 and O8: the draft's UTF-8 bytes go to `sys.stdout.buffer`, as measured by both lanes.
+
+T12 (C) is applied with the tasks: "The draft" test fakes `draft_notes`, so no real checkout history is needed.
+
 ## Iteration 02 (2026-12-29) — NOT-READY: A=0, B=2
 
 | Lane | Verdict | A | B | C | D | File |
