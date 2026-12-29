@@ -111,3 +111,12 @@ from `origin/main`), posted the answer on the issue, and opened this spec at tie
 - 2026-12-28, the operator (verbatim): "The app was quit while you were working. Please continue from where you left
   off." The stopped verifier had left its two mutants applied; both files were restored to the commit and the
   verification resumed.
+- 2026-12-28: PR 189 merged as 4d451ed; trunk CI green. The deploy waited for the token file.
+- 2026-12-28, the operator (verbatim): "Walk me step by step through the creation of the token and which access rights
+  are required." Answered from docs/aws-runner.md "The GitHub token (once)", GitHub's fine-grained token steps and
+  CodeBuild's permission list: Administration, Webhooks and Commit statuses read and write, Contents read-only.
+- 2026-12-29, the operator (verbatim): "The token is now in the file. Check if this works and if it has the necessary
+  access rights." The file passed the deploy's own checks as a fine-grained token; the deploy of `dev` from eca28d7
+  exited 0, its verifier step included (evidence/f1-deploy-dev.txt), and the e2e group passed (evidence/f1-e2e-dev.txt);
+  F.1 ticked. CodeBuild creating the webhook proves the Webhooks right; Administration and Commit statuses are first
+  used when a queued `client-contract` job gets a build.
