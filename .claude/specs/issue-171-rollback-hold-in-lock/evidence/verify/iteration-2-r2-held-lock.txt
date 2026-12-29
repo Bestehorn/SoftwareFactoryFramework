@@ -1,0 +1,38 @@
+# Iteration 2, R-2 (AC-3.1): mutant w4-drop-parent-holds, held_lock drops the first parent's holds
+diff --git a/src/payload/scripts/framework_installer/commands.py b/src/payload/scripts/framework_installer/commands.py
+index a15ae2c..2a39678 100644
+--- a/src/payload/scripts/framework_installer/commands.py
++++ b/src/payload/scripts/framework_installer/commands.py
+@@ -543,7 +543,7 @@ class UpdateMerge:
+     def held_lock(self, *, holds: Collection[str]) -> Lock:
+         """The first parent's lock holding `held_after` of `holds` (the working tree's), the first parent's holds and
+         the merge's tag against the first parent's tag (D4 step 8)."""
+-        kept = held_after(holds=[*holds, *self.parent_lock.holds, self.tag], release=self.parent_lock.release_tag)
++        kept = held_after(holds=[*holds, self.tag], release=self.parent_lock.release_tag)
+         return replace(self.parent_lock, holds=kept)  # dataclasses.replace takes the instance positionally
+ 
+     def subject(self) -> str:
+run_tests: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors src/payload/test/test_framework_installer_commands.py -k test_rollback_keeps_first_parent_holds
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Users\bestem\CodeWorkspace\CodingProjectSetupPrompt\.claude\worktrees\issue-171
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+collected 47 items / 46 deselected / 1 selected
+
+src\payload\test\test_framework_installer_commands.py F                  [100%]
+
+================================== FAILURES ===================================
+___________________ test_rollback_keeps_first_parent_holds ____________________
+src\payload\test\test_framework_installer_commands.py:3509: in test_rollback_keeps_first_parent_holds
+    assert failures == [], f"a rollback over a first parent's holds departs from AC-3.1: {failures}"
+E   AssertionError: a rollback over a first parent's holds departs from AC-3.1: ["config/framework-lock.json of 32becfc92b8dab381b07ce61dcc8d4687420795a is {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'held_releases': ['v2000.01.03'], 'left_to_merge': [], 'release_tag': 'v2000.01.02'}, not 05ab3113350ce393f16dd281823de2bba40898a8's with the holds {'files': {'.claude/hooks/hooks.py': 'src/hooks/hooks.py', '.claude/hooks/lib/util.py': 'src/hooks/lib/util.py', '.claude/rules/dropped.md': 'clients/claude/rules/dropped.md', '.claude/rules/house rules.md': 'clients/claude/rules/house rules.md', '.githooks/pre-commit': 'templates/githooks/pre-commit', '.kiro/agents/agent.json': 'clients/kiro/agents/agent.json', '.kiro/docs/guide.md': 'clients/common/docs/guide.md', 'scripts/github_tool.py': 'src/payload/scripts/github_tool.py', 'scripts/tool.py': 'src/payload/scripts/tool.py'}, 'format': 1, 'groups': ['github'], 'held_releases': ['v2000.01.02.1', 'v2000.01.03'], 'left_to_merge': [], 'release_tag': 'v2000.01.02'}"]
+E   assert ["config/fram...2000.01.02'}"] == []
+E     
+E     Left contains one more item: "config/framework-lock.json of 32becfc92b8dab381b07ce61dcc8d4687420795a is {'files': {'.claude/hooks/hooks.py': 'src/h...ps': ['github'], 'held_releases': ['v2000.01.02.1', 'v2000.01.03'], 'left_to_merge': [], 'release_tag': 'v2000.01.02'}"
+E     Use -v to get more diff
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_installer_commands.py::test_rollback_keeps_first_parent_holds
+====================== 1 failed, 46 deselected in 18.67s ======================
+exit=1
+restored: git status --porcelain --untracked-files=no -> []
