@@ -1,5 +1,36 @@
 # Review — issue #182 design, latest
 
+## Iteration 02 (2026-12-29) — NOT-READY: A=0, B=1
+
+| Lane | Verdict | A | B | C | D | File |
+|---|---|---|---|---|---|---|
+| standards | READY | 0 | 0 | 2 | 0 | standards/iteration-02.md |
+| test-architect | NOT-READY | 0 | 1 | 4 | 1 | test-architect/iteration-02.md |
+| best-practice | READY | 0 | 0 | 1 | 0 | best-practice/iteration-02.md |
+| security | READY | 0 | 0 | 1 | 0 | security/iteration-02.md |
+| devops | READY | 0 | 0 | 1 | 2 | devops/iteration-02.md |
+
+All 33 iteration-01 findings are resolved. There is one B, with one root cause:
+
+1. A trailing space or period passes the grammar but is ignored by Windows (test-architect T13, measured on this
+   machine). Such a value names an existing directory to `os.path.isdir` but opens no file under it. The result is
+   that the launcher exits 0 with every gate off, which AC-3.3 rules out, and the readers disagree, which AC-4.3 rules
+   out. Fix by restating D1 "Usable" and the readers' checks that apply it: no part of the value ends in a space or a
+   period. Add the agreement rows T13 names.
+
+The C and D findings are fixed by restatement in the same pass:
+- S12: the `OS` limitation contradicts AC-4.3.
+- S13 and P5 (one cause): a non-ASCII root cannot be configured. Fix the scripts' message and add one sentence for
+  #174.
+- X5: the "never unseen" sentence has an exception.
+- O7: take the rollback step from this release's §8 before reverting.
+- O8: say whose `settings.local.json`.
+- T14 to T17.
+- O9 and T18 (one cause): the empty excludes file goes in `tmp_path`, outside the target.
+
+`## Residuals` is at its 10-line limit, so a new residual must merge with or replace an existing line. The scope is
+frozen.
+
 ## Iteration 01 (2026-12-29) — NOT-READY: A=0, B=10
 
 | Lane | Verdict | A | B | C | D | File |

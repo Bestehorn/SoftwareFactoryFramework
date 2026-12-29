@@ -74,8 +74,10 @@ both `"root"`.
 
 **Usable.** Every reader tests the value's form before anything touches it, so a value of another form (a
 `//host/share` path) is never opened: an absolute path in the form `Path.as_posix()` gives on the platform — starting
-with `/` on POSIX, with a drive letter, `:` and `/` on Windows (`os.name == "nt"`; the git hooks: D10). Then it names
-an existing directory. Any other record, and a record path that is a directory, makes the root not usable.
+with `/` on POSIX, with a drive letter, `:` and `/` on Windows (`os.name == "nt"`; the git hooks: D10) — no
+`/`-separated part of which ends in a space or a period, a `.` or `..` part included (Windows path normalization trims
+both, learn.microsoft.com/dotnet/standard/io/file-path-formats "Trim characters", and Git Bash does not). Then it
+names an existing directory. Any other record, and a record path that is a directory, makes the root not usable.
 
 ## D2 — No writer command in this change
 
@@ -102,8 +104,9 @@ script uses today (`Path.cwd()`, `Path()` for a script that names files relative
 module's `ROOT`). Not configured: `FrameworkRoots(framework=default, target=default, record=None)`, so every path and
 its text are today's (UB-1). Configured with a usable root: `framework` is the value as a `Path`, `target` is `start`.
 Configured and not usable: `FrameworkRootError`, a `SettingsError` whose `details` name the record and, where the
-grammar matched, the value — "`<record>`: the framework root `<value>` is not a directory" or "`<record>`: does not
-hold `{"root": "<absolute path>"}`". It reads files only and starts no process; an `OSError` reading the record
+grammar matched, the value — "`<record>`: the framework root `<value>` is not a directory named by an absolute path
+with no part ending in a space or a period" or "`<record>`: does not hold `{"root": "<absolute path>"}` in printable
+ASCII". It reads files only and starts no process; an `OSError` reading the record
 raises the same error naming the record and the `OSError`'s text.
 
 **Why `framework_settings.py`.** It is shipped to every project whatever else is installed (`templates/README.md`
@@ -183,7 +186,8 @@ LAUNCHER = (
     "s=b.split(chr(34));"
     "v=all(' '<=x<='~' for x in b) and chr(92) not in b and len(s)==5"
     " and s[0].strip(' ')=='{' and s[1]=='root' and s[2].strip(' ')==':' and s[4].strip(' ')=='}' and s[3] or '';"
-    "u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/') and os.path.isdir(v);"
+    "u=v and os.path.isabs(v) and (os.name!='nt' or v[1:3]==':/')"
+    " and ' /' not in v+'/' and './' not in v+'/' and os.path.isdir(v);"
     "e and not u and sys.exit('no usable framework root in '+f);"
     "p=os.path.join(u and v or d,'.claude','hooks','hooks.py');"
     "sys.argv=[p]+sys.argv[1:];"
@@ -193,7 +197,8 @@ LAUNCHER = (
 
 - It starts no process, imports nothing beyond today's `os`, `sys` and `runpy`, and keeps the dispatcher path as
   joined parts (`src/hooks/MIGRATION.md` §8's seam: grep `settings.json` for `hooks.py`). `latin-1` maps each byte to
-  one character, so the `all(…)` test is D1's printable-ASCII test on the bytes.
+  one character, so the `all(…)` test is D1's printable-ASCII test on the bytes; `' /'` or `'./'` in `v+'/'` is a part
+  ending in a space or a period.
 - No record → `d`, today's path (UB-1). Usable root without a dispatcher → exit 0 (AC-1.1, UB-2). A record that is
   present and not usable, a directory included → `sys.exit` with one line naming the record, which prints it to
   standard error and exits 1 (docs.python.org/3/library/sys.html, `sys.exit`), and no dispatcher starts (AC-3.3). A
@@ -278,6 +283,7 @@ if [ -e "$ROOT_RECORD" ]; then
     ROOT_VALUE="$(tr -d '\r\n' < "$ROOT_RECORD" |
         LC_ALL=C sed -n -E '/^[[:print:]]*$/s/^ *\{ *"root" *: *"([^"\\]*)" *\} *$/\1/p')" ||
         ROOT_VALUE=""
+    case "$ROOT_VALUE/" in *' /'* | *'./'*) ROOT_VALUE="" ;; esac
     case "$ROOT_VALUE" in
         [A-Za-z]:/*) [ "${OS:-}" = Windows_NT ] || ROOT_VALUE="" ;;
         /*) [ "${OS:-}" != Windows_NT ] || ROOT_VALUE="" ;;
@@ -298,7 +304,7 @@ fi
 - Windows defines `OS=Windows_NT` as a default system variable (devblogs.microsoft.com/scripting, "Accessing
   Environmental Variables"), and a child process inherits its parent's variables
   (learn.microsoft.com/windows/win32/procthread/environment-variables), so the hook Git for Windows runs reads it; a
-  hook started with an environment that lacks it refuses a drive-letter record.
+  hook started with an environment that lacks it refuses a drive-letter record (requirements § Residuals).
 - The venv (`$FRAMEWORK_ROOT/venv/Scripts/…` or `…/bin/…`) and `$FRAMEWORK_ROOT/scripts/run_tests.py` come from the
   root; `.pre-commit-config.yaml` from `$WORK_TREE` first, else `$FRAMEWORK_ROOT` (AC-2.4). The refusal messages keep
   their text with `$FRAMEWORK_ROOT` in place of `$MAIN_CHECKOUT`, which is the same path with no record (UB-1).
@@ -327,8 +333,8 @@ the `/c/…` form under Git for Windows).
 
 | Test | Kind | Covers | Red before the change |
 |---|---|---|---|
-| `test/test_framework_root_agreement.py` (new) | one layout table — no `.git`; main checkout without and with a usable record; linked worktree (`git worktree add`) with the record in the main checkout's common directory; a record naming a missing directory; a relative value; the other platform's absolute form; an escaped value; an extra member; not JSON; a byte-order mark; spaced but valid (`{ "root" : "<v>" }` and a line end); a record that is a directory; a subdirectory of a configured checkout — judged by `hooklib.framework_root` (loaded by path), `framework_settings.framework_roots` (usable root or `FrameworkRootError`), the launcher (`-c LAUNCHER` with stub dispatchers that print their own path, `CLAUDE_PROJECT_DIR` set in the child's environment only; an unusable record: exit 1, standard error names the record, no stub ran) and `pre-commit` (a copy of `templates/githooks/` with its execute bit, run by `git -C <repo> commit --allow-empty`; the root holds stub venv executables at the paths the hooks test, which print their arguments, and a `scripts/run_tests.py`: `--config <work tree>/.pre-commit-config.yaml` with that file present, `--config <root>/.pre-commit-config.yaml` without it; an unusable record: the refusal names the record and no stub ran). A pre-push row pushes to a bare repository of its own with `ci-outage-mode` in the target's common directory: `CI-OUTAGE MODE is ACTIVE`, and the stub python got `<root>/scripts/run_tests.py`. One Hypothesis property over record texts — D1's tokens with ASCII and non-ASCII whitespace, CR and LF, backslash and byte-order mark around and inside them; values an existing directory other than the checkout, a missing one, a relative one, the other platform's form: the launcher and both resolvers agree on every example, `pre-commit` on a bounded `max_examples`. `hooklib.ROOT_RECORD_FILENAME` equals `framework_settings.ROOT_RECORD_FILE_NAME`. CI runs the module on Linux (`verify`); its Windows rows run in the local paired run on Windows, captured as evidence | AC-1.1, AC-2.4, AC-3.2, AC-3.3, AC-4.3, UB-5 | `lib` has no `framework_root`; the launcher's stub prints the project's path; the hook refuses naming the target's venv |
-| `src/hooks/tests/test_framework_root.py` (new) | a target with a record and a root, built in `tmp_path`; the accessor from either layout, as `test_delivery_gates.ACCESSOR_SOURCES` | `Context.framework_root`, `Context.state_base` (and `Context.log` lands under the root), `Context.contract_version`, `python_interpreter` and `project_wrapper` from the root; with `lib.framework_root` patched to return a third directory, `state_base`, `contract_version`, the accessor, `project_wrapper` and `python_interpreter` follow it; `KIRO` unchanged, `gate_scoped_temp` still writes the target's local settings | AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-4.1, UB-4 | `state_base` under the target |
+| `test/test_framework_root_agreement.py` (new) | one layout table — no `.git`; main checkout without and with a usable record; linked worktree (`git worktree add`) with the record in the main checkout's common directory; a record naming a missing directory; a relative value; the other platform's absolute form; an escaped value; an extra member; not JSON; a byte-order mark; spaced but valid (`{ "root" : "<v>" }` and a line end); a record that is a directory; a value whose last part ends in a space, one whose last part ends in a period, and one with an inner part ending in a period, each naming an existing directory; a subdirectory of a configured checkout (not configured for the launcher and both resolvers, given the subdirectory; the root for `pre-commit`, which git runs from the top of the work tree) — judged by `hooklib.framework_root` (loaded by path), `framework_settings.framework_roots` (usable root or `FrameworkRootError`), the launcher (`-c LAUNCHER` with stub dispatchers that print their own path, `CLAUDE_PROJECT_DIR` set in the child's environment only; an unusable record: exit 1, standard error names the record, no stub ran) and `pre-commit` (a copy of `templates/githooks/` with its execute bit, run by `git -C <repo> commit --allow-empty`; the root holds stub venv executables at the paths the hooks test, which print their arguments, and a `scripts/run_tests.py`: `--config <work tree>/.pre-commit-config.yaml` with that file present, `--config <root>/.pre-commit-config.yaml` without it; an unusable record: the refusal names the record and no stub ran). A pre-push row pushes to a bare repository of its own with `ci-outage-mode` in the target's common directory and no work-tree `.pre-commit-config.yaml`: `CI-OUTAGE MODE is ACTIVE`, the stub `pre-commit` got `--config <root>/.pre-commit-config.yaml` and the stub python `<root>/scripts/run_tests.py`; a second pre-push row's record names a missing directory: the refusal names the record and no stub ran. One Hypothesis property, run with `deadline=None`, over record texts — D1's tokens with ASCII and non-ASCII whitespace, CR and LF, backslash and byte-order mark around and inside them; values an existing directory other than the checkout, one with a part ending in a space or a period, a missing one, a relative one, the other platform's form: the launcher and both resolvers agree on every example, `pre-commit` on a bounded `max_examples`. `hooklib.ROOT_RECORD_FILENAME` equals `framework_settings.ROOT_RECORD_FILE_NAME`. CI runs the module on Linux (`verify`); its Windows rows run in the local paired run on Windows, captured as evidence | AC-1.1, AC-2.4, AC-3.2, AC-3.3, AC-4.3, UB-5 | `lib` has no `framework_root`; the launcher's stub prints the project's path; the hook refuses naming the target's venv |
+| `src/hooks/tests/test_framework_root.py` (new) | a target with a record and a root, built in `tmp_path`; the accessor from either layout, as `test_delivery_gates.ACCESSOR_SOURCES` | `Context.framework_root`, `Context.state_base` (and `Context.log` lands under the root), `Context.contract_version`, `python_interpreter` and `project_wrapper` from the root; with `lib.framework_root` patched to return a third directory, `state_base`, `contract_version`, the accessor, `project_wrapper`, `python_interpreter`, the release marker, the update record and the live-run read follow it; `KIRO` unchanged, `gate_scoped_temp` still writes the target's local settings | AC-1.2, AC-1.3, AC-1.4, AC-1.5, AC-4.1, UB-4 | `state_base` under the target |
 | `src/hooks/tests/test_dispatcher.py` (extend: `_install`, `_spawn`) | launcher spawns | a usable root without `.claude/hooks/hooks.py` while the target holds a stub dispatcher that prints its path: exit 0, no output (today's launcher runs the stub); `test_registration_block_is_the_launcher_in_exec_form` also asserts no backslash; a previous-launcher entry counts for `_is_launcher_hook`, `registration --local` leaves one new-launcher entry per event, and so does `registration --local --no-commit` over a previous-launcher no-commit hook, `registration --check` names "a previous launcher", and spawning `PREVIOUS_LAUNCHERS[0]` with a record still starts the project's dispatcher | AC-1.1, UB-2, UB-3 | `PREVIOUS_LAUNCHERS` absent; `--local` keeps the old entry beside the new |
 | `src/hooks/tests/test_round3.py` (extend: `_install(truncate_library=True)`) | degraded dispatcher under a root | `_degraded_stop`'s counter under the root's agent state, none in the target | AC-1.2 | counter in the target |
 | `src/hooks/tests/test_delivery_gates.py` (extend: `arena`, `ACCESSOR_SOURCES`) | gates with the accessor and a recording wrapper stub under the root | `gate_claim` runs the root's wrapper with the target as working directory; `gate_merge_steward` reads the root's settings; `wrapper_text` names the root's wrapper; no accessor or no wrapper under the root → defaults / allow | AC-1.3, AC-1.5, UB-2 | the gate finds no wrapper and allows silently |
@@ -375,10 +381,10 @@ and run by the CI job `installer-e2e` of `.github/workflows/ci.yml` on `ubuntu-l
    target: exit 0 and the row in `root/docs/findings-ledger.md`.
 5. **A settings read.** `root/scripts/framework_settings.py get delivery.host` from the target: exit 0 and
    `"github" (config/framework.json)`.
-6. **The target is clean.** `git -c core.excludesFile=<an empty file> -C target status --porcelain
-   --untracked-files=all` prints nothing; the flag lists every untracked file whatever `status.showUntrackedFiles`
-   says (git-scm.com/docs/git-status), and the empty excludes file, as `e2e_installer.FixtureGit` gives `git add`,
-   keeps a global ignore list from hiding a leaked file.
+6. **The target is clean.** `git -c core.excludesFile=<an empty file in tmp_path, outside the target> -C target
+   status --porcelain --untracked-files=all` prints nothing; the flag lists every untracked file whatever
+   `status.showUntrackedFiles` says (git-scm.com/docs/git-status), and the empty excludes file, as
+   `e2e_installer.FixtureGit` gives `git add`, keeps a global ignore list from hiding a leaked file.
 
 Before the change step 3 finds no dispatcher in the target and exits 0 with no decision line, and step 5 prints the
 default `""`: the check is red for the reason it exists.
@@ -414,9 +420,10 @@ default `""`: the check is red for the reason it exists.
 - **Who chooses the code that runs.** The record redirects the launcher to another directory's dispatcher. Writing
   the clone's git directory already lets a writer run code on the next git command (a hook in the hooks directory,
   git-scm.com/docs/githooks); the record adds no capability beyond that, and lives in the same place.
-- **Input handling.** The grammar admits printable ASCII only, no escape and no quote in the value; a non-matching
-  record is no record to the hook runtime and a refusal, naming the record, to the launcher, the scripts and the git
-  hooks, so a mistyped record never leaves the gates off unseen (AC-3.3). The value is only joined into paths and
+- **Input handling.** The grammar admits printable ASCII only, no escape and no quote in the value; a record that is
+  not usable (D1) is no record to the hook runtime and a refusal, naming the record, to the launcher, the scripts and
+  the git hooks, so it never leaves the gates off unseen (AC-3.3). A usable root that holds no
+  `.claude/hooks/hooks.py` starts no gate and exits 0 with no output (AC-1.1). The value is only joined into paths and
   tested with `isdir`/`-d`, after its form; it is never executed, passed to a shell, or used as an argument other than
   a path.
 - **No process, no environment change.** The launcher and `hooklib.framework_root` read files only;
@@ -427,10 +434,12 @@ default `""`: the check is red for the reason it exists.
 
 ## Operability
 
-Rollout: a release, then `prompts/update.txt` (D6). Rollback: revert the promotion. An older release recognises only
-its own `LAUNCHER` (`hooks._is_launcher_hook`), so its `registration --local` neither removes nor replaces this
-release's entries; before it runs, delete this release's `--per-host` and `--no-commit` entries from
-`.claude/settings.local.json`. An unusable record: the launcher exits 1 naming the record and the action proceeds
+Rollout: a release, then `prompts/update.txt` (D6). Rollback: revert the promotion, taking the step below from this
+release's `MIGRATION.md` §8, which the revert replaces with the older file. An older release recognises only its own
+`LAUNCHER` (`hooks._is_launcher_hook`), so its `registration --local` neither removes nor replaces this release's
+entries; before it runs, delete this release's `--per-host` and `--no-commit` entries from the local settings file
+`registration --local` wrote (`hooklib.local_settings_file`: the main checkout's `.claude/settings.local.json` for a
+linked worktree on macOS and Linux). An unusable record: the launcher exits 1 naming the record and the action proceeds
 (AC-3.3); the listed scripts and the git hooks refuse and name the record (AC-3.1, AC-3.2). The end-to-end check runs
 in CI (`installer-e2e`).
 

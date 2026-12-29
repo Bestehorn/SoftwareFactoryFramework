@@ -57,7 +57,7 @@ itself reads stay in the target clone (DL-003). With no record, nothing changes.
 - **Configured** — a directory is configured when it is the top of a checkout (main or linked worktree) whose git
   common directory holds a root record; any other directory is not configured.
 - **Framework root** — the directory the root record names. It is **usable** when the record matches design D1's
-  grammar and names an existing directory by an absolute path.
+  grammar and names an existing directory by an absolute path in D1's form.
 - **Launcher** — `hooks.LAUNCHER`, the one-line program every hook registration runs.
 - **Listed scripts** — `github_wrapper.py`, `gitlab_wrapper.py`, `framework_settings.py`, `framework_update_check.py`,
   `framework_update_issue.py`, `run_checks.py`, `memory_compile.py` and `merge_steward.py` of `src/payload/scripts/`.
@@ -171,11 +171,11 @@ processes only; no session and no human step. Design "End-to-end check" fixes it
 
 - The companion repository holding the work products — spec and evidence directories (`gate_tdd`, `gate_spec_stop`),
   the scoped temporary directory (`gate_scoped_temp`), registering a target's hooks from the root
-  (`hooks.installed_project_dir`) and `framework_installer` run from the target: #174.
+  (`hooks.installed_project_dir`), `framework_installer` run from the target, the budget test's `LEDGER` and `CLAUDE_MD`
+  (`test_instruction_corpus_budget.py`), and a record writer refusing a root path outside printable ASCII (D1): #174.
 - CI of the companion repository against the target's upstream ref: #175.
 - The harness files a new linked worktree of the target needs: #178.
 - Chaining the target's own git hooks and pre-commit configuration with the framework's; until then a target with its
   own `.pre-commit-config.yaml` commits without the framework's secret scan: #179.
-- The budget test's paths (`test_instruction_corpus_budget.py` `LEDGER`, `CLAUDE_MD`) in a companion layout: #174.
-- The framework's freshness and update flow against the root's own trunk: #185.
-- The Kiro side of the framework root: #193.
+- The freshness and update flow against the root's own trunk: #185. The Kiro side of the framework root: #193.
+- On Windows a git hook whose environment lacks `OS` refuses a drive-letter record the Python readers accept (D10).

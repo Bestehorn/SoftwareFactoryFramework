@@ -161,3 +161,21 @@
 **Evidence:** `test/e2e_installer/e2e_installer.py` `FixtureGit` (`NO_EXCLUDES_NAME`, `EXCLUDES_SETTING`); code.claude.com/docs/en/settings (the global excludes entry, cited in P4)
 **Supersedes:** none
 **Artifacts touched:** design.md
+
+## DL-019 — 2026-12-29T11:46:50Z — spec-author — phase:DESIGN
+
+**Decision:** D1 "Usable" refuses, on every platform, a value with a `/`-separated part ending in a space or a period (a `.` or `..` part included); the launcher (`' /'`/`'./'` in `v+'/'`), both resolvers and the git hooks (`case "$ROOT_VALUE/"`) apply the same string test.
+**Driver:** test-architect T13 (B); AC-4.3, AC-3.3.
+**Alternatives considered:** the test on Windows only — rejected, the git hooks decide the platform by `OS` and the Python readers by `os.name`, a second place to disagree (S12); stripping the trailing characters — rejected, every reader would have to normalise alike and the record would name a directory other than its text.
+**Evidence:** review/test-architect/iteration-02.md#T13; learn.microsoft.com/dotnet/standard/io/file-path-formats "Trim characters"; design.md D6 and D10 blocks run by the author on Windows (venv python, Git for Windows `sh`): every record agrees, the pre-fix launcher exits 0 silently on a trailing space.
+**Supersedes:** none
+**Artifacts touched:** design.md, requirements.md
+
+## DL-020 — 2026-12-29T11:46:50Z — spec-author — phase:DESIGN
+
+**Decision:** S12 and S13 close as residual lines inside the ten-line limit (the budget-test line merged into the #174 line, #185 and #193 joined); P5's D2 sentence is that #174 residual, not a D2 addition; D3's messages name the printable-ASCII form and the part rule.
+**Driver:** standards S12, S13; best-practice P5; `proportionality.md` § Scope freeze (Residuals ≤ 10 lines).
+**Alternatives considered:** P5's D2 sentence as written — rejected, it repeats the #174 residual S13 asks for (one cause, one sentence).
+**Evidence:** review/standards/iteration-02.md#S12, #S13; review/best-practice/iteration-02.md#P5; requirements.md § Residuals
+**Supersedes:** none
+**Artifacts touched:** requirements.md, design.md
