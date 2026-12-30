@@ -84,3 +84,10 @@
 **Alternatives considered:** `command=<command[:160]!r>` as `gate_merge_steward` logs it.
 **Evidence:** `review/security/iteration-01.md#C2`; `review/devops/iteration-01.md#C2`; `design.md` § D5 `<who>`, § Operability "Logs".
 **Artifacts touched:** `design.md`
+
+## DL-012 — 2026-12-30T21:44:23Z — issue-work-orchestrator — phase:DESIGN
+
+**Decision:** Design iteration 02 ends with five lanes READY; test-architect B5 is closed by restatement: AC-3.1 asks for the `Phase: PARKED` / `PARKED_ON: drain` append only when the gates name a state file, and the no-state test row also asserts the stop path and `SESSION verdict`.
+**Driver:** test-architect B5 (AC-3.1 contradicted D6's no-state variant, and the row could not fail on a missing stop path).
+**Evidence:** `review/test-architect/iteration-02.md#B5`; the READY verdicts of `review/spec-review/iteration-02.md`, `review/standards/iteration-02.md`, `review/best-practice/iteration-02.md`, `review/security/iteration-02.md`, `review/devops/iteration-02.md`.
+**Artifacts touched:** `requirements.md`, `design.md`

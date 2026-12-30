@@ -194,7 +194,9 @@ Functions:
   "Double Quotes": within double quotes `$`, `` ` `` and `\` keep their special meaning); a backtick and `$` because
   every expansion that runs inside double quotes starts with one of them (parameter and arithmetic expansion, `$(…)`,
   and bash 5.3's `${ command; }`, tiswww.case.edu/php/chet/bash/NEWS, bash-5.3 item s); and unquoted braces and glob
-  characters because brace and pathname expansion make new words after the scan (the same manual, "Shell Expansions").
+  characters because brace and pathname expansion make new words after the scan (the same manual, "Shell Expansions");
+  `!` history expansion, the one other expansion inside double quotes, is off in a non-interactive shell (bash
+  `help set`, `-H`).
 - `is_drain_invocation(*, words: List[str], branch: str) -> bool` — `words[0] == GIT`; every `-C` that follows is
   consumed with the word after it (none left is false); the next word is the subcommand. A subcommand in
   `DRAIN_SUBCOMMANDS` is true whatever follows. `push` is true when every following word that starts with `-` is in
@@ -394,8 +396,8 @@ plus an unresolvable root (`Path.home` replaced by a function raising `RuntimeEr
   `CONTRACT_WAITS_START`.
 - `test_a_live_leg_with_a_stale_framework_is_told_the_keeper_moves_it` (AC-4.1): as the first test, with
   `lib.framework_follow_verdict` replaced by a function that fails the test: the stdout holds the `STALE_HEAD` line and
-  the literals `the fleet keeper, not this leg, fast-forwards the checkout` and `park`; the decision-log line holds
-  ` fleet=leg`.
+  the literals `the fleet keeper, not this leg, fast-forwards the checkout` and `next wait and park`; the decision-log
+  line holds ` fleet=leg`.
 - `test_session_start_without_a_live_leg_is_today_s` (AC-5.1, UB-1, UB-2): for each not-owned cause, the stdout and the
   decision-log decisions equal those of the same arena with an empty host root, and hold `CONTRACT`, the revision
   notice and, with the first test's three replacements, `lib.framework_follow_lines`' FOLLOW lines.
@@ -421,9 +423,9 @@ plus an unresolvable root (`Path.home` replaced by a function raising `RuntimeEr
 - `test_loop_live_leg_stale_framework_names_the_keeper` (AC-4.2): the `Freshness` arena (real git, a stale main
   checkout) seeded as a live leg in the fleet mode, `lib.framework_follow_verdict` replaced by a function that fails
   the test: exit 2; the stderr holds `FRAMEWORK REVISION {NEW_FRAMEWORK}`, the literals `the fleet keeper, not this
-  leg, fast-forwards the checkout` and `park`, and the acknowledgement path, and no `merge --ff-only`; once that file
-  exists, the next stop falls through to the brake, as `test_freshness_told_once_falls_through_to_the_brake` shows for
-  a desktop run.
+  leg, fast-forwards the checkout` and `next wait and park`, and the acknowledgement path, and no `merge --ff-only`;
+  once that file exists, the next stop falls through to the brake, as
+  `test_freshness_told_once_falls_through_to_the_brake` shows for a desktop run.
 - `test_loop_without_a_live_leg_is_today_s` (AC-5.1): for each not-owned cause, each refusal of the first test equals
   the refusal of the same arena with an empty host root in exit code, stderr, decision-log decisions
   (`FleetArena.loop_decisions`) and the relative paths of the files under the project tree; the QUEUED one holds
@@ -445,18 +447,19 @@ records the name of each call's caller (`sys._getframe(1).f_code.co_name`). Ever
 that no call came at all. The two fleet-mode rows may hold calls from `live_fleet_leg`, the issue-loop gate's text
 choice (D3).
 
-`src/hooks/tests/test_fleet_gates.py` (new). It ships to every project (`.claude/hooks/tests/`), so it imports pytest
-and the standard library only, and no sibling test module (`conftest.py` puts only `src/hooks` on the path): its
-not-owned causes and decision-log reader are its own. Each test body loads `gate_fleet_stop` by path, as
-`test_gate_framework_paths.load_gate` does. Its `StoppedLeg` arena: a registered run whose state records `MODE:
-SINGLE_ISSUE_FLEET`, `Phase: FIX`, `CURRENT_ISSUE: 106` and `BRANCH: issue-106-fleet-gate-branches`, a live heartbeat,
-a valid record and the stop file.
+`src/hooks/tests/test_fleet_gates.py` (new). It ships to every project (`.claude/hooks/tests/`), so it imports pytest,
+the standard library and the `src/hooks/` modules it tests only — no Hypothesis and no sibling test module
+(`conftest.py` puts only `src/hooks` on the path): its not-owned causes and decision-log reader are its own. Each test
+body loads `gate_fleet_stop` by path, as `test_gate_framework_paths.load_gate` does. Its `StoppedLeg` arena: a
+registered run whose state records `MODE: SINGLE_ISSUE_FLEET`, `Phase: FIX`, `CURRENT_ISSUE: 106` and
+`BRANCH: issue-106-fleet-gate-branches`, a live heartbeat, a valid record and the stop file.
 
 - `test_a_stopped_leg_is_refused_with_park_now` (AC-3.1): Bash `ls`, Bash
   `python scripts/github_wrapper.py issue comment 106`, each write tool on `src/x.py`, `Edit` of the run's
   `workflow_state.md`, `Edit` of another run's `resume_state.md`, and `Edit` with `file_path` `src/x.py` and `path` the
   state file: exit 2; the stderr holds `park now`, the stop path, the state path, `Phase: PARKED`, `PARKED_ON: drain`
-  and `SESSION verdict`. For a leg no registry entry names, Bash `ls` exits 2 with `park now` and the no-state bullet.
+  and `SESSION verdict`. For a leg no registry entry names, Bash `ls` exits 2; the stderr holds `park now`, the stop
+  path, the no-state bullet and `SESSION verdict`.
 - `test_a_stopped_leg_may_write_its_state_file` (AC-3.2): each tool of `STATE_WRITE_TOOLS` (Kiro's with `path`) on the
   state file written absolute, relative to the project directory, and through a `..` detour: exit 0, no stderr.
 - `test_a_stopped_leg_may_commit_and_push_its_branch` (AC-3.2): `git add -A`; `git commit -m "wip; a | b > c"`;
@@ -471,13 +474,14 @@ a valid record and the stop file.
   `git push {--delete,origin} <B>`, `git push {origin,--force} <B>`, `git push {origin,:main} <B>`,
   `git push ${U:--f}${IFS}origin <B>`, `git push origin${IFS}+HEAD:main <B>`,
   `git -C {.,-c,core.hooksPath=x} commit -m x` and `git commit -m "${ rm -rf src; }"`; the globs `git add *.py`,
-  `git add x?` and `git add [ab]`; the refspecs `git push origin <B>:main`, `git push origin <B> main` and
-  `git push origin HEAD:main`; and `git push origin <B>` for a run whose BRANCH is `none`: exit 2 with `park now`.
+  `git add x?` and `git add [ab]`; the lone brace `git add x }`; the refspecs `git push origin <B>:main`,
+  `git push origin <B> main` and `git push origin HEAD:main`; and `git push origin <B>` for a run whose BRANCH is
+  `none`: exit 2 with `park now`.
 - `test_the_stop_gate_allows_without_a_stopped_live_leg` (AC-3.4, AC-5.1): no session id; an unresolvable root; no stop
   file; a directory at the stop path; `pathlib.Path.is_file` raising `PermissionError` for the stop path; and the stop
   file present with each of #104's seven causes. Each: exit 0, no stdout or stderr, the decision and the relative paths
-  of the files under the arena equal to those of the same call under an empty host root, and no `fleet-stop` line in
-  the decision log.
+  of the files under the project tree (the host root outside it) equal to those of the same call under an empty host
+  root, and no `fleet-stop` line in the decision log.
 - `test_the_stop_gate_judges_only_tools_the_matcher_routes_today` (UB-6): `gate_fleet_stop.TOOLS` is a subset of the
   union of the `TOOLS` of every other `pre-tool-use` gate `hooks.discover_gates` finds; `test/test_framework_entries.py`
   pins the template to `hooks.registration_block()` unchanged.
@@ -524,7 +528,7 @@ leg parking within the stop bound are those issues' checks; this change ships no
 | AC-1.4 | example, dispatcher | `PARKED_ON: landing #1540`, and `#<PR>` without a PR |
 | AC-1.5 | example, dispatcher | literals `'Phase: PARKED'`, `'PARKED_ON:'` after `THE WAYS OUT` |
 | AC-2.1 | example, direct and dispatcher | failure recorded, no request file, `KEEPER_OWNS` logged, silent exit 0 |
-| AC-3.1 | example | exit 2; `park now`, stop path, state path, `PARKED_ON: drain` |
+| AC-3.1 | example | exit 2; `park now`, stop path, `SESSION verdict`; with a state file, its path, `PARKED_ON: drain` |
 | AC-3.2 | example; property P-AC3 | exit 0 for every state-file write and generated drain command |
 | AC-3.3 | example per clause; property P-AC3 | exit 2 for each listed shape and for every drain command with one poison |
 | AC-3.4 | example per cause | exit 0, silent, equal to the empty-root decision |
@@ -577,7 +581,7 @@ enumerate in full, so they carry no property.
 - Trust boundary. The stop file, like #104's record and heartbeat, belongs to the OS user; any process of that user,
   the leg included, can write or remove it. The stop gate is the cooperative channel of the design report (§3
   "Stopping a leg"), not access control: K6 #117's job kill after the stop bound is the hard stop. Its allow-list is
-  sized for a cooperating leg — it lets the leg save and park and refuses every shell and write call the matcher
+  sized for a cooperating leg — it lets the leg save and park and refuses every other shell and write call the matcher
   routes to it.
 - Input handling. A session id reaches a path only through `fleet_stop_path`, which refuses one `SESSION_ID_RE` does
   not match in full (#104 D1). A write target is resolved and compared, never opened. A command is scanned, never run;
@@ -599,8 +603,10 @@ enumerate in full, so they carry no property.
 - Rollback: revert. Nothing is written or migrated; a rolled-back runtime gives legs the desktop texts again. Until a
   revert is promoted, `{"disabled_gates": ["fleet-stop"]}` in the project's `.claude/hooks/hooks.config.json`
   (`.kiro/hooks-bin/hooks.config.json` under Kiro) switches the stop gate off from the next tool call
-  (`hooks.disabled_gates`), and a stopped keeper, whose heartbeat goes stale, returns every gate to today's path
-  (AC-5.1).
+  (`hooks.disabled_gates`); while the file names `fleet-stop`, the `hook-suite` check of that tree fails
+  `test_fleet_gates.py::test_the_stop_gate_through_the_dispatcher`, as it fails `test_no_sleep.py`'s dispatcher test
+  for a disabled `no-foreground-sleep`, so the switch bridges only until the revert is promoted. A stopped keeper,
+  whose heartbeat goes stale, returns every gate to today's path (AC-5.1).
 - Compatibility (`design-principles.md` §3): each new parameter is a keyword with today's default; no caller changes.
 - `CONTRACT_VERSION` is not bumped: `CONTRACT` and `CONTRACT_TEXT` are unchanged, and the fleet texts reach only live
   legs, of which none exists before K1 #107 (`src/hooks/MIGRATION.md` §3, as #104's Operability reasons).
@@ -630,16 +636,20 @@ enumerate in full, so they carry no property.
   while the fleet keeper owns the session), `prompts/setup-claude.txt` (the hook inventory: an entry for
   `gate_fleet_stop.py`, and the same clause in the `gate_stop_failure.py` entry; the PreToolUse gate list; Part 6's
   StopFailure paragraph), `prompts/setup-kiro.txt` (the `preToolUse` bullet names the fleet stop gate),
-  `src/hooks/tests/test_reinject.py`, `src/hooks/tests/test_stop_gates.py`, `src/hooks/tests/test_session_verdict.py`.
+  `src/hooks/tests/test_reinject.py`, `src/hooks/tests/test_stop_gates.py`, `src/hooks/tests/test_session_verdict.py`,
+  `docs/findings-ledger.md` (the rows the Residuals route there, written with `python scripts/memory_compile.py ledger
+  add`).
 - New: `src/hooks/gate_fleet_stop.py`, `src/hooks/tests/test_fleet_gates.py`, `test/test_gate_fleet_stop_properties.py`.
 
 ## Residuals
 
-- `requirements.md` § Residuals: K6 #117's and X3 #119's checks (see E2E), the tools the matcher does not route (C3),
-  the waits G2 #108 names, and the release channel for live legs (C7).
-- The push is bound to the `BRANCH` the state file records last, which a stopped leg may write, so a recorded `+main`
-  or `x:main` turns `git push origin <B>` into a force or trunk push; a shape check on `BRANCH` is a guard no criterion
-  holds: a findings-ledger row.
+- `requirements.md` § Residuals: K6 #117's and X3 #119's checks (E2E), the unrouted tools (C3), G2 #108's waits, and
+  the release channel for live legs (C7).
+- A stopped leg may write the `BRANCH` the push is bound to, so a recorded `+main` or `x:main` makes `git push origin
+  <B>` a force or trunk push; a `BRANCH` shape check is a guard no criterion holds: a findings-ledger row.
 - The `<remote>` word is unconstrained, so a stopped leg may push `<B>` to any URL or path: a findings-ledger row.
-- A stopped live leg outside the fleet mode is not released by `Phase: PARKED` and is held by the brake until its cap
-  or K6 #117's kill (Error handling).
+- A stopped live leg outside the fleet mode is held by the brake until its cap or K6 #117's kill (Error handling).
+- The scanner reads bash quoting; under Kiro on Windows the shell may be cmd.exe or PowerShell, which quote otherwise,
+  and no Kiro leg exists before KR3 #133: a comment on KR3 #133.
+- `gate_tdd.classify` misses brace expansion (`git commit {-m,x,-n}` skips the hooks), today's behaviour and independent
+  of this change: a findings-ledger row.

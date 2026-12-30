@@ -95,8 +95,8 @@ As the fleet keeper, I want a leg I asked to stop to save its work and park, so 
 
 - **AC-3.1** WHILE the session's stop file exists and the session is a live fleet leg, THE fleet stop gate SHALL
   refuse every shell-tool and write-tool call that is neither a state-file write nor a drain command, with a reason
-  that contains `park now`, names the stop file and, when the gates name one, the state file, and tells the leg to
-  append `Phase: PARKED` and `PARKED_ON: drain` and end the turn with the SESSION verdict.
+  that contains `park now` and names the stop file; when the gates name a state file, names it and tells the leg to
+  append `Phase: PARKED` and `PARKED_ON: drain` to it; and tells the leg to end the turn with the SESSION verdict.
 - **AC-3.2** WHILE the stop file exists and the session is a live fleet leg, THE gate SHALL allow a state-file write
   and a drain command.
 - **AC-3.3** IF a shell command differs from a drain command by one added simple command, a backslash, a backtick, a
