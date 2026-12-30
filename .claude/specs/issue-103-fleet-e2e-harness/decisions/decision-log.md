@@ -63,3 +63,19 @@
 **Alternatives considered:** a second tasks iteration — rejected, no finding is material.
 **Evidence:** the two lane files named above.
 **Artifacts touched:** tasks.md (by spec-author)
+
+## DL-009 — 2026-12-30T22:47:26Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** Answer the VERIFY refutation by adding tests for the fake's existing refusal, matcher, turn-limit and append branches (R1–R5), each shown to kill the verifier's probe mutant, and fix the 13 positional call sites in one batch; no behaviour of the fake changes.
+**Driver:** review/adversarial-verifier/verify-iteration-01.md R1–R5 (probes P1–P3 survived 66 passed); review/standards/verify-iteration-01.md B1.
+**Alternatives considered:** narrow the AC mappings instead — rejected, the branches are D1/D3/D4 behaviour the criteria name.
+**Evidence:** the two lane files named above.
+**Artifacts touched:** test/test_fake_claude.py, test/test_e2e_layout.py, test/e2e/fake_claude.py, test/e2e/e2e_session_hooks.py, design.md (D3 hang row)
+
+## DL-010 — 2026-12-30T22:47:26Z — issue-work-orchestrator — phase:VERIFY
+
+**Decision:** `test/test_e2e_layout.py` imports `pluggy` through pytest's own dependency; `pyproject.toml` gains no entry.
+**Driver:** review/standards/verify-iteration-01.md C1.
+**Alternatives considered:** declare `pluggy` in the `dev` extra — a dependency change for a package pytest already requires.
+**Evidence:** pytest's package metadata requires `pluggy`; `test_an_e2e_run_is_one_process` reads the conftest's hookimpl options.
+**Artifacts touched:** none

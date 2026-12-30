@@ -98,7 +98,7 @@ action's fields, and no other key:
 | `finish` | `text` | writes an assistant text event, then ends the turn |
 | `park` | `event`, `text` | appends the block `Phase: PARKED`, `PARKED_ON: <event>` to the run's `resume_state.md`, then acts as `finish` |
 | `ask` | `question`, `text` | appends `AWAITING_USER: <question>`, `Phase: PARKED` and `PARKED_ON: answer`, then acts as `finish` |
-| `hang` | none | flushes stdout and blocks on `threading.Event().wait()` until a signal ends the process |
+| `hang` | none | flushes stdout and waits on a `threading.Event` no one sets, `HANG_STEP_SECONDS` at a time, until a signal ends the process |
 | `api_error` | `category` | writes an assistant event whose `error` is the category and whose text is `API Error: <category>`, runs the StopFailure hooks, then writes the API-error result |
 
 The optional member `stop_hooks` (boolean, true when absent) is D7. Validation runs at start, before any hook: the

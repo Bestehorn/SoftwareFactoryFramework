@@ -51,14 +51,9 @@ SESSION_TIMEOUT_SECONDS = 300
 #: The interpreter option the fake runs under (D9).
 ISOLATED_OPTION = "-I"
 EXIT_OK = 0
-#: The ``type`` of the stream's last event (D6).
-TYPE_RESULT = "result"
 
 # --- The run's seeded state (``gate_session_register.py``; ``InstalledClone.run_dir``) --------------------------------
-RESUME_STATE_NAME = "resume_state.md"
 SESSION_ID_LINE = "SESSION_ID: {session_id}"
-#: A run directory is named by its session id's first eight characters (``hooklib``, ``InstalledClone.run_dir``).
-RUN_KEY_LENGTH = 8
 
 # --- The decision-log signals (``hooklib.decision_log``: ``<stamp>\t<name>\t<decision>\t<detail>``) -----------------
 DECISION_SEPARATOR = "\t"
@@ -215,11 +210,12 @@ def _result_problems(*, run: FakeRun) -> list[str]:
         return problems
     if (
         not isinstance(last, dict)
-        or last.get(fake_claude.KEY_TYPE) != TYPE_RESULT
+        or last.get(fake_claude.KEY_TYPE) != fake_claude.TYPE_RESULT
         or last.get(fake_claude.KEY_IS_ERROR) is not False
     ):
         problems.append(
-            f"the stream's last event is not a `{TYPE_RESULT}` whose `{fake_claude.KEY_IS_ERROR}` is false: {lines[-1]}"
+            f"the stream's last event is not a `{fake_claude.TYPE_RESULT}` whose `{fake_claude.KEY_IS_ERROR}` is "
+            f"false: {lines[-1]}"
         )
     return problems
 
@@ -227,7 +223,7 @@ def _result_problems(*, run: FakeRun) -> list[str]:
 def _seeded_state_problems(*, run_dir: Path, session_id: str) -> list[str]:
     """``resume_state.md`` of the run directory holds the line ``SESSION_ID: <session_id>``, which
     ``gate_session_register.py`` seeds."""
-    path = run_dir / RESUME_STATE_NAME
+    path = run_dir / fake_claude.RESUME_STATE_NAME
     expected = SESSION_ID_LINE.format(session_id=session_id)
     if not path.is_file():
         return [f"{path} does not exist: `{REGISTER_GATE}` seeded no state for the session"]
@@ -293,7 +289,7 @@ def test_the_fake_client_runs_the_real_session_start_and_stop_hooks(installed_cl
     problems.extend(_result_problems(run=run))
     problems.extend(_seeded_state_problems(run_dir=run_dir, session_id=session_id))
     signal_problems, lines_read = _signal_problems(
-        installed=installed_clone, signals=_signals(run_key=session_id[:RUN_KEY_LENGTH])
+        installed=installed_clone, signals=_signals(run_key=session_id[: fake_claude.RUN_KEY_LENGTH])
     )
     problems.extend(signal_problems)
     assert not problems, _failure_message(problems=problems, run=run, lines_read=lines_read)

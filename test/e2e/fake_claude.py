@@ -765,7 +765,9 @@ def load_script(*, path: Path) -> Script:
     document = _read_script(path=path)
     raw_steps, stop_hooks = _script_members(document=document, path=path)
     last = len(raw_steps) - 1
-    steps = tuple(_step(raw=raw, index=index, last=index == last, path=path) for index, raw in enumerate(raw_steps))
+    steps = tuple(
+        _step(raw=raw, index=index, last=index == last, path=path) for index, raw in enumerate(iterable=raw_steps)
+    )
     return Script(steps=steps, stop_hooks=stop_hooks)
 
 
@@ -907,7 +909,7 @@ def _group_entries(*, event: str, group: Any, origin: str, where: str) -> list[H
         raise _input_error(origin=origin, problem=f"{where}: its `{KEY_HOOKS}` is not a list")
     return [
         _entry(event=event, matcher=matcher, handler=handler, origin=origin, where=f"{where}.{KEY_HOOKS}[{position}]")
-        for position, handler in enumerate(handlers)
+        for position, handler in enumerate(iterable=handlers)
     ]
 
 
@@ -923,7 +925,7 @@ def _source_entries(*, source: SettingsSource) -> list[HookEntry]:
     for event, groups in events.items():
         if not isinstance(groups, list):
             raise _input_error(origin=source.origin, problem=f"`{KEY_HOOKS}.{event}` is not a list of groups")
-        for index, group in enumerate(groups):
+        for index, group in enumerate(iterable=groups):
             where = f"{KEY_HOOKS}.{event}[{index}]"
             entries += _group_entries(event=event, group=group, origin=source.origin, where=where)
     return entries

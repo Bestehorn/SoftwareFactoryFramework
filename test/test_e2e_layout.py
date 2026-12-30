@@ -451,7 +451,7 @@ def module_tests(*, tree: ast.Module) -> list[Any]:
 
 def scenario_modules() -> list[Path]:
     """Every ``test/e2e/e2e_*.py``, the modules the suite's ``python_files`` takes."""
-    return sorted(E2E_DIRECTORY.glob(SCENARIO_FILES))
+    return sorted(E2E_DIRECTORY.glob(pattern=SCENARIO_FILES))
 
 
 def scenario_tests() -> set[tuple[str, str]]:
@@ -466,7 +466,7 @@ def scenario_tests() -> set[tuple[str, str]]:
 
 def e2e_python_files() -> list[Path]:
     """Every ``.py`` file under ``test/e2e/``."""
-    return sorted(E2E_DIRECTORY.rglob(PYTHON_FILES))
+    return sorted(E2E_DIRECTORY.rglob(pattern=PYTHON_FILES))
 
 
 def module_function(*, tree: ast.Module, name: str) -> Optional[Any]:
@@ -687,14 +687,16 @@ def verdict_problems(*, script: str, layout: ModuleType) -> list[str]:
     """AC-5.2: before ``cat verdict.txt``, the verdict records the ``e2e`` job's result and sets a failing status
     unless it succeeded; nothing assigns the status after that guard, and the script exits with it."""
     lines = [line.strip() for line in script.splitlines() if line.strip()]
-    publications = [index for index, line in enumerate(lines) if VERDICT_PUBLICATION.match(string=line)]
+    publications = [index for index, line in enumerate(iterable=lines) if VERDICT_PUBLICATION.match(string=line)]
     if len(publications) != 1:
         return [f"{len(publications)} lines of the verdict publish `verdict.txt` with `cat`, not one:\n{script}"]
     before = lines[: publications[0]]
     problems = []
     if not any(E2E_RECORD.match(string=line) for line in before):
         problems.append(f"no line of the verdict records the `{JOB_E2E}` job's result before `cat verdict.txt`")
-    guards = [index for index, line in enumerate(before) if any(guard.match(string=line) for guard in E2E_GUARDS)]
+    guards = [
+        index for index, line in enumerate(iterable=before) if any(guard.match(string=line) for guard in E2E_GUARDS)
+    ]
     if not guards:
         problems.append(
             f"no line of the verdict sets a failing status unless the `{JOB_E2E}` job's result is success, before "
@@ -879,7 +881,7 @@ def test_the_runner_guide_names_the_verifier_command() -> None:
 def test_no_path_under_the_e2e_suite_is_named_for_the_default_collection() -> None:
     """AC-4.1: no path under ``test/e2e/`` is named, case folded, ``test_*.py`` or ``*_test.py``, the names the default
     collection's ``python_files`` takes; the scanned paths include the conftest, the ini and the fake."""
-    paths = sorted(E2E_DIRECTORY.rglob(EVERY_PATH))
+    paths = sorted(E2E_DIRECTORY.rglob(pattern=EVERY_PATH))
     missing = [_relative(path=path) for path in (CONFTEST, E2E_CONFIGURATION, FAKE_PATH) if path not in paths]
     assert not missing, f"the scanned tree lacks {missing}; it holds {[_relative(path=path) for path in paths]}"
     named = [_relative(path=path) for path in paths if is_default_test_name(name=path.name)]

@@ -27,9 +27,10 @@ test.
   positive turn limit, a UUID, resume or not, hook events or not), ``parse_arguments`` of
   ``session_builder.arguments(...)[1:]`` gives back the plan's values as an ``Arguments``.
 - AC-1.1, AC-2.1 (refusals): a leg's argument list with ``--bare``, ``-h``, ``--help``, ``--permission-mode default``,
-  ``--dangerously-skip-permissions`` or ``--script`` added, with ``--verbose`` taken out, or with a non-canonical
-  ``--session-id`` or ``--resume`` value, exits 2 with stderr naming the argument, no record and no stdout, although
-  its script exists.
+  ``--dangerously-skip-permissions``, ``--script`` or ``--verb`` (an abbreviation of ``--verbose``) added, with
+  ``--verbose`` taken out, with ``-p <prompt>`` moved to its end, with a ``--max-turns`` of 0 or -1, or with a
+  ``--session-id`` or ``--resume`` value that is not canonical or no UUID, exits 2 with stderr naming the argument, no
+  record and no stdout, although its script exists.
 - AC-1.1 (AST): every import of the fake, ``__import__`` and ``import_module`` included, is of a top-level module in
   ``sys.stdlib_module_names``, and none is relative.
 - AC-1.1 (examples): each of the four plan shapes, ``--session-id`` or ``--resume`` with or without
@@ -47,7 +48,14 @@ test.
   ``CLAUDE_PROJECT_DIR`` while the fake's own environment names another directory. A handler the project's settings and
   the ``--settings`` source (a file, inline JSON) both hold ran once, and a distinct one ran. A PreToolUse entry whose
   matcher is ``Read`` did not run for ``Bash``. A shell-form entry ran. A Stop entry that would exit 2 after outliving
-  its ``timeout`` did not block.
+  its ``timeout`` did not block. A PreToolUse group with no matcher, ``*`` or ``""`` ran for a ``Bash``, a ``Write``
+  and a ``Read`` call, one whose matcher is the regular expression ``ash$`` for ``Bash`` only, and one whose matcher is
+  the ``|``-list ``Bash|Write`` (the form ``src/hooks/hooks.py`` ``tool_matcher`` writes) for ``Bash`` and ``Write``.
+  A ``--settings`` source whose PreToolUse group's matcher is no string or no regular expression, or whose handler's
+  ``type`` is not ``command``, whose ``args`` is no list of strings or whose ``timeout`` is no positive number, exits 2
+  naming the source and the key, with no record. An exec-form entry whose program resolves to nothing, registered for
+  SessionStart, PreToolUse and Stop, gives a ``hook_response`` with no ``exit_code`` and decides nothing, and the
+  fake's stderr names SessionStart.
 - AC-1.4: under ``--session-id`` and ``--resume``, each payload's ``session_id``, ``transcript_path`` (D2's
   ``transcripts/<S>.jsonl``), ``cwd`` and ``hook_event_name`` and its event's keys hold D5's values, ``tool_use_id`` the
   stream's block id and ``stop_hook_active`` false, then true after a block. The transcript the first Stop entry found
@@ -63,14 +71,21 @@ test.
   true, exit 1 and ``errors`` naming the limit; with a Stop that allows: success, exit 0. With no limit and a Stop that
   always blocks, ``finish`` gives the cap + 1 Stop records, ``finish``, ``tool``, ``finish`` the cap + 2 and
   ``finish``, ``say``, ``finish`` the cap + 1, each then success. The cap is the hooks reference's "eight times in a
-  row", a literal of this module, and the fake's ``CONTINUATION_CAP`` equals it.
+  row", a literal of this module, and the fake's ``CONTINUATION_CAP`` equals it. Under ``--max-turns 1``, a ``say``
+  and then a ``say``, a ``tool`` or an ``api_error``: one assistant event, then ``error_max_turns``, and no
+  PreToolUse, Stop or StopFailure entry ran.
 - AC-1.8 (AST): every test of this file runs inside ``offline_guard()``: its body, its docstring aside, is one ``with``
   statement that enters it. The fake imports none of ``socket``, ``ssl``, ``http``, ``urllib``, ``ftplib``,
   ``smtplib`` and ``xmlrpc``, and holds no string constant but a docstring naming ``credentials`` (L's
   ``string_constants``). Each rule is first shown to find what it looks for in a synthetic sample.
 - AC-2.1: ``Arguments`` holds exactly D1's six fields, so the argument set has no script option. With no
   ``scripts/<S>.json`` beside the client the fake exits 2 naming that path, and no hook runs. A script whose step at
-  index 1 has an unknown action exits 2 naming that index, and no hook runs.
+  index 1 has an unknown action exits 2 naming that index, and no hook runs. So does a script whose last step is no
+  ending, whose ``hang`` or ``api_error`` is not last, or whose step has a field of the wrong JSON type, a two-line
+  ``event`` or ``question``, a field outside its action's or none of a required one, naming that step's index, with no
+  stdout and the seeded state file unchanged; one with a member outside ``steps`` and ``stop_hooks``, or a text
+  ``stop_hooks``, exits 2 naming the member. ``write_script`` refuses an upper-case and a path session id with
+  ``FakeArgumentError`` naming ``session_id`` and writes no file.
 - AC-2.2: a ``finish`` whose Stop entry allows: one Stop record, then success, ``is_error`` false, the step's text as
   ``result``, exit 0.
 - AC-2.3: a ``park`` on each single-line ``PARKED_ON`` value of design note §3 but ``answer``: the seeded
@@ -78,7 +93,8 @@ test.
   record, then success. With no such file, ``park`` and ``ask`` exit 2 naming it, with no result and no Stop record
   (D3's ``FakeInputError``).
 - AC-2.4: an ``ask``: the seeded file gains ``AWAITING_USER: <question>``, ``Phase: PARKED`` and
-  ``PARKED_ON: answer``; one Stop record, then success.
+  ``PARKED_ON: answer``; one Stop record, then success. Seeded with no final line end, the file gains the ``park``'s
+  and the ``ask``'s lines each on a line of its own, after the seeded lines (AC-2.3, AC-2.4).
 - AC-2.5: a ``say``, ``hang`` script: once the stream shows the ``say`` event, a bounded ``wait`` raises
   ``TimeoutExpired``; after ``terminate`` there is no ``result`` line and no Stop record.
 - AC-2.6: an ``api_error`` of each StopFailure ``error`` value C of the hooks reference: the assistant event's
@@ -330,11 +346,41 @@ SAY_TEXT = "Reading the scripted step"
 SCRIPTS_DIRECTORY = "scripts"
 SCRIPT_SUFFIX = ".json"
 SCRIPT_OPTION = "--script"
+#: D1: an abbreviation of ``--verbose``, which the parser's ``allow_abbrev=False`` does not take for it.
+ABBREVIATED_FLAG = "--verb"
+#: D1: the tokens of ``-p <prompt>``, which a refused list moves to its end.
+PRINT_TOKENS = 2
+#: D1: ``--max-turns`` values that are no positive integer.
+ZERO_TURNS = 0
+NEGATIVE_TURNS = -1
+#: D1: session ids that are no UUID: a word, and a relative path that would leave ``scripts/`` as a file name.
+WORD_SESSION_ID = "not-a-session-id"
+PATH_SESSION_ID = "../outside"
+#: D1: ``write_script``'s parameter, which its refusal of a session id names.
+SESSION_ID_PARAMETER = "session_id"
 UNKNOWN_ACTION = "dance"
 #: The unknown step's index in ``steps`` (zero-based), between a ``say`` and a ``finish`` step.
 UNKNOWN_STEP_INDEX = 1
 #: A word for the step, then its index as a number of its own (``step 1``, ``steps[1]``); no digit lies between.
-STEP_NAMING = re.compile(pattern=rf"step\D*?(?<!\d){UNKNOWN_STEP_INDEX}(?!\d)", flags=re.IGNORECASE)
+STEP_PATTERN = r"step\D*?(?<!\d){index}(?!\d)"
+#: D3: the step shapes of the scripts D3's validation refuses (``_refused_step``), beside ``_scripted_step``'s.
+SHAPE_NUMBER_TEXT = "say-number-text"
+SHAPE_LIST_INPUT = "tool-list-input"
+SHAPE_TWO_LINE_EVENT = "park-two-line-event"
+SHAPE_TWO_LINE_QUESTION = "ask-two-line-question"
+SHAPE_EXTRA_FIELD = "say-with-a-name"
+SHAPE_MISSING_FIELD = "say-without-text"
+#: A JSON number where D3 or D4 takes text.
+NUMBER_VALUE = 42
+#: D3: an ``event`` and a ``question`` of two lines, each second line a field line the hooks would read.
+TWO_LINE_EVENT = "ci 4242\nPhase: IMPLEMENT"
+TWO_LINE_QUESTION = "Which release tag?\nPhase: DONE"
+#: D3, D7: a script member outside ``steps`` and ``stop_hooks``, and a ``stop_hooks`` that is text, not a boolean.
+UNKNOWN_MEMBER = "notes"
+UNKNOWN_MEMBER_VALUE = "a member D3 does not name"
+TEXT_STOP_HOOKS = "false"
+#: Every path ``rglob`` finds under a directory.
+EVERY_PATH = "*"
 
 # --- The stream (research "stream-json"; design D4, D6): this module's names of the documented keys ------------------
 STREAM_TYPE = "type"
@@ -432,10 +478,12 @@ TOOL_INPUT = {TOOL_INPUT_COMMAND: "git status --short"}
 TOOL_RESULT = "nothing to commit, working tree clean"
 FIRST_TEXT = "First answer"
 SECOND_TEXT = "Second answer"
-#: The step names of the AC-1.7 cap scripts.
+#: The step names of the AC-1.7 cap and turn-limit scripts and of the refused scripts (``_scripted_step``).
 SHAPE_SAY = "say"
 SHAPE_TOOL = "tool"
 SHAPE_FINISH = "finish"
+SHAPE_HANG = "hang"
+SHAPE_API_ERROR = "api_error"
 #: The client's default cap: "after stop hooks have continued the turn eight times in a row" (code.claude.com/docs/en/
 #: hooks "Stop"); the count resets each time a tool is called (AC-1.7).
 HOOKS_REFERENCE_STOP_CAP = 8
@@ -486,6 +534,14 @@ CAP_SCRIPTS = {
     "finish-tool-finish": ((SHAPE_FINISH, SHAPE_TOOL, SHAPE_FINISH), 2),
     "finish-say-finish": ((SHAPE_FINISH, SHAPE_SAY, SHAPE_FINISH), 1),
 }
+#: AC-1.7: under ``--max-turns 1``, the scripts whose second step needs a second assistant event, by that step.
+LIMIT_SCRIPTS = {
+    SHAPE_SAY: (SHAPE_SAY, SHAPE_SAY, SHAPE_FINISH),
+    SHAPE_TOOL: (SHAPE_SAY, SHAPE_TOOL, SHAPE_FINISH),
+    SHAPE_API_ERROR: (SHAPE_SAY, SHAPE_API_ERROR),
+}
+#: AC-1.7: a session the turn limit ends at its second step runs SessionStart only.
+LIMIT_RUNS = {EVENT_SESSION_START: 1, EVENT_PRE_TOOL_USE: 0, EVENT_STOP: 0, EVENT_STOP_FAILURE: 0}
 
 # --- The other endings (design D3's ``park``, ``ask``, ``hang`` and ``api_error``; D4, D5, D7) ------------------------
 #: AC-2.6: the StopFailure ``error`` values, in the order of code.claude.com/docs/en/hooks "StopFailure input": "Error
@@ -561,6 +617,43 @@ SHAPE_ASK = "ask"
 #: file the hanging fake's stderr goes to, so no pipe fills while its stdout is read.
 HANG_WAIT_SECONDS = 2.0
 HANG_STDERR_NAME = "hang-stderr.txt"
+
+# --- PreToolUse matching, malformed sources and unresolvable programs (AC-1.3; design D4) ----------------------------
+#: The label of the PreToolUse entry whose group's matcher a matching test sets.
+MATCHER_LABEL = "PreToolUse-matcher"
+#: The tools the matching scripts call, in order: the registration's ``Bash``, then ``Write`` and ``Read``.
+MATCHED_TOOLS = (TOOL_NAME, WRITE_TOOL, OTHER_TOOL)
+#: The file the ``Write`` and ``Read`` calls name; neither call is executed (AC-1.6).
+MATCHED_FILE = "notes.txt"
+#: A matcher that is a regular expression (its ``$``), unanchored at its start: ``re.search`` finds ``ash`` at the end
+#: of ``Bash`` and in neither ``Write`` nor ``Read`` (D4 "Matching").
+REGEX_MATCHER = "ash$"
+#: The ``|``-list ``src/hooks/hooks.py`` ``tool_matcher`` writes: the gates' tools, sorted and ``|``-joined.
+PIPE_LIST_MATCHER = "Bash|Write"
+#: D4: the documented keys (research "Hooks") a malformed source holds a bad value under, which its refusal names;
+#: this module's names, as the payloads' keys are.
+SETTINGS_MATCHER = "matcher"
+HANDLER_TYPE = "type"
+HANDLER_ARGS = "args"
+HANDLER_TIMEOUT = "timeout"
+#: The label of the recorder handler a malformed source holds.
+MALFORMED_LABEL = "PreToolUse-malformed"
+#: A matcher that is no regular expression: its ``(`` opens a group it never closes.
+UNCOMPILABLE_MATCHER = "Bash("
+#: A handler ``type`` of the hooks reference that the fake does not run (D4: ``command`` only).
+HTTP_HANDLER_TYPE = "http"
+#: An ``args`` that is one string, not a list of strings.
+TEXT_ARGS = "-I"
+#: ``timeout`` values that are no positive number: zero, and a boolean, which JSON keeps apart from numbers.
+ZERO_TIMEOUT = 0
+BOOLEAN_TIMEOUT = True
+#: D4: an exec-form command no ``PATH`` directory holds, so it resolves to nothing; its entry writes no record.
+UNRESOLVABLE_PROGRAM = "fake-claude-test-program-no-path-holds"
+#: D4's table: the events an unresolvable entry is registered for, after the recorder.
+UNRESOLVABLE_EVENTS = (EVENT_SESSION_START, EVENT_PRE_TOOL_USE, EVENT_STOP)
+#: Each such event's ``hook_response`` events in entry order, as (``exit_code`` present, its value): the recorder's
+#: exit 0, the unresolvable entry's none (D4: "``exit_code`` when the process exited").
+UNRESOLVABLE_RESPONSES = [(True, EXIT_SUCCESS), (False, None)]
 
 # --- The import and string rules (AC-1.1, AC-1.8) --------------------------------------------------------------------
 #: The interpreter's standard-library top-level modules (Python 3.10+; CI runs 3.10).
@@ -676,14 +769,17 @@ class FakeRun:
 
 @dataclass(frozen=True)
 class Refusal:
-    """A leg's argument list outside the set (AC-1.1, AC-2.1): the list for ``session_id``, resumed or not, with
-    ``removed`` taken out and ``added`` appended; ``named`` is the argument stderr must name."""
+    """A leg's argument list outside the set (AC-1.1, AC-2.1): the list for ``session_id`` and ``max_turns``, resumed
+    or not, with ``removed`` taken out, ``added`` appended, then its first ``rotated`` tokens moved to its end;
+    ``named`` is the argument stderr must name."""
 
     named: str
     added: tuple[str, ...] = ()
     removed: Optional[str] = None
     session_id: str = SESSION_ID
     resume: bool = False
+    max_turns: int = MAX_TURNS
+    rotated: int = 0
 
 
 REFUSALS = {
@@ -696,6 +792,91 @@ REFUSALS = {
     "upper-case-session-id": Refusal(named="--session-id", session_id=SESSION_ID.upper()),
     "hex-resume-id": Refusal(named="--resume", session_id=uuid.UUID(hex=SESSION_ID).hex, resume=True),
     "script-option": Refusal(named=SCRIPT_OPTION, added=(SCRIPT_OPTION, f"{SESSION_ID}{SCRIPT_SUFFIX}")),
+    "abbreviated-flag": Refusal(named=ABBREVIATED_FLAG, added=(ABBREVIATED_FLAG,)),
+    "print-not-first": Refusal(named="-p", rotated=PRINT_TOKENS),
+    "zero-max-turns": Refusal(named="--max-turns", max_turns=ZERO_TURNS),
+    "negative-max-turns": Refusal(named="--max-turns", max_turns=NEGATIVE_TURNS),
+    "word-session-id": Refusal(named="--session-id", session_id=WORD_SESSION_ID),
+    "path-resume-id": Refusal(named="--resume", session_id=PATH_SESSION_ID, resume=True),
+}
+#: D1, D2: session ids ``write_script`` refuses, so no script lands outside ``scripts/``.
+WRITE_REFUSED_IDS = {"upper-case": SESSION_ID.upper(), "path": PATH_SESSION_ID}
+
+
+@dataclass(frozen=True)
+class StepRefusal:
+    """A script D3's validation refuses at a step (AC-2.1): its steps, by shape (``_refused_step``), and the zero-based
+    index of the step stderr must name."""
+
+    shapes: tuple[str, ...]
+    index: int
+
+
+STEP_REFUSALS = {
+    "tool-last": StepRefusal(shapes=(SHAPE_SAY, SHAPE_TOOL), index=1),
+    "hang-not-last": StepRefusal(shapes=(SHAPE_FINISH, SHAPE_HANG, SHAPE_FINISH), index=1),
+    "api-error-not-last": StepRefusal(shapes=(SHAPE_FINISH, SHAPE_API_ERROR, SHAPE_FINISH), index=1),
+    "number-text": StepRefusal(shapes=(SHAPE_NUMBER_TEXT, SHAPE_FINISH), index=0),
+    "list-input": StepRefusal(shapes=(SHAPE_SAY, SHAPE_LIST_INPUT, SHAPE_FINISH), index=1),
+    "two-line-event": StepRefusal(shapes=(SHAPE_TWO_LINE_EVENT,), index=0),
+    "two-line-question": StepRefusal(shapes=(SHAPE_SAY, SHAPE_TWO_LINE_QUESTION), index=1),
+    "field-outside-the-action": StepRefusal(shapes=(SHAPE_EXTRA_FIELD, SHAPE_FINISH), index=0),
+    "missing-field": StepRefusal(shapes=(SHAPE_SAY, SHAPE_MISSING_FIELD, SHAPE_FINISH), index=1),
+}
+
+
+@dataclass(frozen=True)
+class MemberRefusal:
+    """A one-``finish`` script with one more member, which D3 and D7 refuse (AC-2.1): ``value`` under ``name``, or under
+    D7's ``stop_hooks`` (the fake's ``KEY_STOP_HOOKS``) when ``name`` is ``None``; stderr must name the member."""
+
+    value: Any
+    name: Optional[str] = None
+
+
+MEMBER_REFUSALS = {
+    "unknown-member": MemberRefusal(value=UNKNOWN_MEMBER_VALUE, name=UNKNOWN_MEMBER),
+    "text-stop-hooks": MemberRefusal(value=TEXT_STOP_HOOKS),
+}
+
+
+@dataclass(frozen=True)
+class MatcherCase:
+    """AC-1.3: a PreToolUse group's matcher (``None``: the group has none) and the tools of ``MATCHED_TOOLS`` its entry
+    runs for, in call order (D4 "Matching")."""
+
+    matcher: Optional[str]
+    tools: tuple[str, ...]
+
+
+MATCHER_CASES = {
+    "no-matcher": MatcherCase(matcher=None, tools=MATCHED_TOOLS),
+    "star": MatcherCase(matcher="*", tools=MATCHED_TOOLS),
+    "empty": MatcherCase(matcher="", tools=MATCHED_TOOLS),
+    "regex": MatcherCase(matcher=REGEX_MATCHER, tools=(TOOL_NAME,)),
+    "pipe-list": MatcherCase(matcher=PIPE_LIST_MATCHER, tools=(TOOL_NAME, WRITE_TOOL)),
+}
+
+
+@dataclass(frozen=True)
+class MalformedSettings:
+    """D4 "Sources": the leg's ``--settings`` source holding one PreToolUse group of one recorder handler, with ``key``
+    set to ``value`` on the group when ``on_group`` and on the handler otherwise; its refusal names the source and
+    ``key``."""
+
+    key: str
+    value: Any
+    on_group: bool = False
+
+
+MALFORMED_SETTINGS = {
+    "number-matcher": MalformedSettings(key=SETTINGS_MATCHER, value=NUMBER_VALUE, on_group=True),
+    "uncompilable-matcher": MalformedSettings(key=SETTINGS_MATCHER, value=UNCOMPILABLE_MATCHER, on_group=True),
+    "http-handler": MalformedSettings(key=HANDLER_TYPE, value=HTTP_HANDLER_TYPE),
+    "text-args": MalformedSettings(key=HANDLER_ARGS, value=TEXT_ARGS),
+    "number-in-args": MalformedSettings(key=HANDLER_ARGS, value=[NUMBER_VALUE]),
+    "zero-timeout": MalformedSettings(key=HANDLER_TIMEOUT, value=ZERO_TIMEOUT),
+    "boolean-timeout": MalformedSettings(key=HANDLER_TIMEOUT, value=BOOLEAN_TIMEOUT),
 }
 
 
@@ -893,12 +1074,43 @@ def _tool_step(
 
 
 def _scripted_step(*, fake: ModuleType, shape: str) -> dict[str, Any]:
-    """The step a cap script names: a ``say`` of ``SAY_TEXT``, the ``tool`` call or a ``finish`` of ``FINISH_TEXT``."""
+    """The step a script's shape names: a ``say`` of ``SAY_TEXT``, the ``tool`` call, an ``api_error`` of
+    ``EXAMPLE_ERROR``, a ``hang`` or a ``finish`` of ``FINISH_TEXT``."""
     if shape == SHAPE_SAY:
         return _step(fake=fake, action=fake.ACTION_SAY, text=SAY_TEXT)
     if shape == SHAPE_TOOL:
         return _tool_step(fake=fake, name=TOOL_NAME, tool_input=TOOL_INPUT, result=TOOL_RESULT)
+    if shape == SHAPE_API_ERROR:
+        return _api_error_step(fake=fake, category=EXAMPLE_ERROR)
+    if shape == SHAPE_HANG:
+        return {fake.KEY_ACTION: fake.ACTION_HANG}
     return _step(fake=fake, action=fake.ACTION_FINISH, text=FINISH_TEXT)
+
+
+def _refused_step(*, fake: ModuleType, shape: str) -> dict[str, Any]:
+    """A step of a refused script (AC-2.1): one D3's table refuses for its fields (a ``say`` whose text is a number or
+    which holds a ``name`` or no ``text``, a ``tool`` whose input is a list, a two-line ``park`` event or ``ask``
+    question), or a well-formed one of ``_scripted_step``."""
+    if shape == SHAPE_NUMBER_TEXT:
+        return {fake.KEY_ACTION: fake.ACTION_SAY, fake.KEY_TEXT: NUMBER_VALUE}
+    if shape == SHAPE_LIST_INPUT:
+        return {fake.KEY_ACTION: fake.ACTION_TOOL, fake.KEY_NAME: TOOL_NAME, fake.KEY_INPUT: list(TOOL_INPUT.values())}
+    if shape == SHAPE_TWO_LINE_EVENT:
+        return _park_step(fake=fake, event=TWO_LINE_EVENT)
+    if shape == SHAPE_TWO_LINE_QUESTION:
+        return {fake.KEY_ACTION: fake.ACTION_ASK, fake.KEY_QUESTION: TWO_LINE_QUESTION, fake.KEY_TEXT: ASK_TEXT}
+    if shape == SHAPE_EXTRA_FIELD:
+        return {**_step(fake=fake, action=fake.ACTION_SAY, text=SAY_TEXT), fake.KEY_NAME: TOOL_NAME}
+    if shape == SHAPE_MISSING_FIELD:
+        return {fake.KEY_ACTION: fake.ACTION_SAY}
+    return _scripted_step(fake=fake, shape=shape)
+
+
+def _matched_call(*, fake: ModuleType, tool: str) -> dict[str, Any]:
+    """A ``tool`` step calling ``tool`` with ``TOOL_RESULT`` as its result: ``Bash`` with ``TOOL_INPUT``, any other tool
+    with ``MATCHED_FILE`` as its ``file_path``."""
+    tool_input = TOOL_INPUT if tool == TOOL_NAME else {WRITE_FILE_PATH: MATCHED_FILE}
+    return _tool_step(fake=fake, name=tool, tool_input=tool_input, result=TOOL_RESULT)
 
 
 def _leg_argv(
@@ -989,12 +1201,17 @@ def _path_naming(*, path: Path) -> re.Pattern[str]:
     return re.compile(pattern="|".join(re.escape(pattern=spelling) for spelling in spellings))
 
 
+def _step_naming(*, index: int) -> re.Pattern[str]:
+    """A word for the step, then ``index`` as a number of its own (``STEP_PATTERN``), in any case."""
+    return re.compile(pattern=STEP_PATTERN.format(index=index), flags=re.IGNORECASE)
+
+
 def _refusal_problems(*, run: FakeRun, project: Project, naming: re.Pattern[str], subject: str) -> list[str]:
     """A refusal (D1 to D3): exit 2, stderr naming ``subject`` (``naming``), and no hook run, so no record."""
     problems = []
     if run.exit_code != EXIT_USAGE:
         problems.append(f"exit code {run.exit_code}, not {EXIT_USAGE}")
-    if naming.search(run.stderr) is None:
+    if naming.search(string=run.stderr) is None:
         problems.append(f"stderr does not name {subject}")
     if project.record.exists():
         records = project.record.read_text(encoding=TEXT_ENCODING)
@@ -1285,6 +1502,25 @@ def _end_problems(
     return problems
 
 
+def _max_turns_end_problems(*, run: FakeRun, events: Sequence[Mapping[str, Any]]) -> list[str]:
+    """D3 step 4, the max-turns end under ``--max-turns 1``: ``TURN_LIMIT`` assistant events, then exit 1 and a last
+    ``error_max_turns`` result with ``is_error`` true whose ``errors`` name the limit (AC-1.7)."""
+    problems = _end_problems(
+        run=run, events=events, exit_code=EXIT_ERROR, subtype=SUBTYPE_ERROR_MAX_TURNS, is_error=True
+    )
+    assistants = _assistant_count(events=events)
+    if assistants != TURN_LIMIT:
+        problems.append(f"the stream holds {assistants} assistant events, not {TURN_LIMIT}")
+    result = _result_of(events=events)
+    errors = [] if result is None else result.get(RESULT_ERRORS)
+    named = isinstance(errors, list) and any(
+        isinstance(text, str) and LIMIT_NAMING.search(string=text) for text in errors
+    )
+    if not named:
+        problems.append(f"the result's errors {errors!r} do not name the limit {TURN_LIMIT}")
+    return problems
+
+
 def _success_problems(*, run: FakeRun, events: Sequence[Mapping[str, Any]], text: Optional[str] = None) -> list[str]:
     """The success end (D3 step 4, AC-2.2): exit 0 and a last ``success`` result, ``is_error`` false and ``text`` as its
     ``result`` when ``text`` is given."""
@@ -1382,7 +1618,7 @@ def _transcript_problems(*, hooklib: ModuleType, records: Sequence[Mapping[str, 
     transcript = root / STOP_TRANSCRIPT_NAME
     transcript.write_bytes(data=snapshot.encode(encoding=TEXT_ENCODING))
     counter = root / TOOL_COUNTER_NAME
-    counter.with_name(counter.name + OFFSET_SUFFIX).write_text(data=OFFSET_SEED, encoding=TEXT_ENCODING)
+    counter.with_name(name=counter.name + OFFSET_SUFFIX).write_text(data=OFFSET_SEED, encoding=TEXT_ENCODING)
     turn = hooklib.transcript_current_turn(transcript=transcript)
     found = (
         hooklib.transcript_last_assistant_text(transcript=transcript),
@@ -1464,13 +1700,35 @@ def _state_path(*, project: Project) -> Path:
     return run_directory / RUNS_DIRECTORY / SESSION_ID[:RUN_KEY_LENGTH] / RESUME_STATE_NAME
 
 
-def _seeded_state(*, project: Project) -> tuple[Path, str]:
-    """The run's state file, created holding ``SEEDED_STATE_LINES``, and the text it holds."""
+def _seeded_state(*, project: Project, final_line_end: bool = True) -> tuple[Path, str]:
+    """The run's state file, created holding ``SEEDED_STATE_LINES``, its last one ending in a line end only when
+    ``final_line_end``, and the text it holds."""
     path = _state_path(project=project)
     path.parent.mkdir(parents=True)
-    text = "\n".join(SEEDED_STATE_LINES) + "\n"
+    text = "\n".join(SEEDED_STATE_LINES) + ("\n" if final_line_end else "")
     path.write_text(data=text, encoding=TEXT_ENCODING)
     return path, path.read_text(encoding=TEXT_ENCODING)
+
+
+def _state_lines_problems(*, path: Path, lines: Sequence[str]) -> list[str]:
+    """D3: ``path`` holds exactly ``lines``, each on a line of its own, the last ending in a line end."""
+    if not path.is_file():
+        return [f"the state file {path} is gone"]
+    text = path.read_text(encoding=TEXT_ENCODING)
+    if text.splitlines() == list(lines) and text.endswith("\n"):
+        return []
+    return [f"the state file {path} holds {text!r}, not the lines {list(lines)}, each ending in a line end"]
+
+
+def _parking_block(*, shape: str) -> list[str]:
+    """The lines a ``park`` on ``drain`` or the ``ask`` of ``QUESTION`` appends to the run's state file (D3)."""
+    if shape == SHAPE_PARK:
+        return [PHASE_PARKED_LINE, _field_line(name=PARKED_ON_FIELD, value=DRAIN_EVENT)]
+    return [
+        _field_line(name=AWAITING_USER_FIELD, value=QUESTION),
+        PHASE_PARKED_LINE,
+        _field_line(name=PARKED_ON_FIELD, value=ANSWER_EVENT),
+    ]
 
 
 def _field_line(*, name: str, value: str) -> str:
@@ -1494,7 +1752,17 @@ def _appended_problems(*, path: Path, seed: str, block: Sequence[str]) -> list[s
 
 def _names_any_path(*, text: str, paths: Sequence[Path]) -> bool:
     """``text`` names one of ``paths``, as the platform writes it or with forward slashes (``_path_naming``)."""
-    return any(_path_naming(path=path).search(text) is not None for path in paths)
+    return any(_path_naming(path=path).search(string=text) is not None for path in paths)
+
+
+def _write_refusal(*, fake: ModuleType, client: Path, session_id: str) -> Optional[str]:
+    """The message of the ``FakeArgumentError`` ``write_script`` raises for ``session_id`` (D1, D2); ``None`` when it
+    writes the script instead."""
+    try:
+        fake.write_script(client=client, session_id=session_id, script=_finish_script(fake=fake))
+    except fake.FakeArgumentError as error:
+        return str(error)
+    return None
 
 
 @dataclass
@@ -1603,7 +1871,7 @@ def _imports(*, tree: ast.Module, layout: ModuleType) -> list[tuple[int, str]]:
     """The line and the module of every load of ``tree``: L's ``imported_modules`` and ``dynamic_imports``, and a
     relative import as its dots and module."""
     found: list[tuple[int, str]] = []
-    for node in ast.walk(tree):
+    for node in ast.walk(node=tree):
         if isinstance(node, ast.ImportFrom) and node.level:
             found.append((layout.line_of(node=node), MODULE_SEPARATOR * node.level + (node.module or "")))
             continue
@@ -1705,19 +1973,25 @@ def test_parse_arguments_gives_back_the_plan_of_every_leg(
 
 @pytest.mark.parametrize(argnames="refusal", argvalues=list(REFUSALS.values()), ids=list(REFUSALS))
 def test_an_argument_outside_the_leg_set_is_refused_before_any_hook(refusal: Refusal, tmp_path: Path) -> None:
-    """AC-1.1, AC-2.1 (``--script``): a leg's argument list with an argument outside the set added, ``--verbose`` taken
-    out, or a non-canonical session id exits 2, its stderr naming the argument, with no record and no stdout line;
-    the script for the canonical id exists, so the refusal is the argument's (D1)."""
+    """AC-1.1, AC-2.1 (``--script``): a leg's argument list with an argument outside the set added (an abbreviation of
+    ``--verbose`` included), ``--verbose`` taken out, ``-p <prompt>`` moved to its end, a ``--max-turns`` that is no
+    positive integer, or a session id that is not canonical or no UUID exits 2, its stderr naming the argument, with no
+    record and no stdout line; the script for the canonical id exists, so the refusal is the argument's (D1)."""
     with _offline_guard():
         subjects = _subjects()
         project = _project(fake=subjects.fake, root=tmp_path)
         script = _finish_script(fake=subjects.fake)
         _write_script(fake=subjects.fake, client=project.client, session_id=SESSION_ID, script=script)
         argv = _leg_argv(
-            builder=subjects.builder, project=project, session_id=refusal.session_id, resume=refusal.resume
+            builder=subjects.builder,
+            project=project,
+            session_id=refusal.session_id,
+            resume=refusal.resume,
+            max_turns=refusal.max_turns,
         )
         assert refusal.removed is None or refusal.removed in argv, f"the leg's list holds no {refusal.removed}: {argv}"
-        refused = [token for token in argv if token != refusal.removed] + list(refusal.added)
+        kept = [token for token in argv if token != refusal.removed] + list(refusal.added)
+        refused = kept[refusal.rotated :] + kept[: refusal.rotated]
         run = _run_fake(project=project, argv=refused)
         naming = _token_naming(token=refusal.named)
         problems = _refusal_problems(run=run, project=project, naming=naming, subject=f"`{refusal.named}`")
@@ -1934,6 +2208,110 @@ def test_a_stop_entry_that_outlives_its_timeout_does_not_block(tmp_path: Path) -
         )
 
 
+@pytest.mark.parametrize(argnames="case", argvalues=list(MATCHER_CASES.values()), ids=list(MATCHER_CASES))
+def test_a_pre_tool_use_entry_runs_for_the_tools_its_matcher_matches(case: MatcherCase, tmp_path: Path) -> None:
+    """AC-1.3, D4 "Matching": beside the ``Bash`` group, a PreToolUse group with no matcher, ``*``, ``""``, the regular
+    expression ``ash$`` or the ``|``-list ``Bash|Write`` that ``tool_matcher`` writes; for a ``Bash``, a ``Write`` and a
+    ``Read`` call its entry runs for exactly the tools that matcher matches, in call order, and the ``Bash`` entry for
+    ``Bash`` only; the session ends with success."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        handler = _handler(fake=fake, root=tmp_path, label=MATCHER_LABEL, behaviour=DEFAULT_BEHAVIOUR)
+        group: dict[str, Any] = {fake.KEY_HOOKS: [handler]}
+        if case.matcher is not None:
+            group[fake.KEY_MATCHER] = case.matcher
+        _add_group(fake=fake, project=project, event=EVENT_PRE_TOOL_USE, group=group)
+        steps = [_matched_call(fake=fake, tool=tool) for tool in MATCHED_TOOLS]
+        steps.append(_step(fake=fake, action=fake.ACTION_FINISH, text=FINISH_TEXT))
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        records = _records(project=project)
+        problems += _success_problems(run=run, events=events, text=FINISH_TEXT)
+        expected = {EVENT_PRE_TOOL_USE: [TOOL_NAME], MATCHER_LABEL: list(case.tools)}
+        found = {
+            label: [payload.get(PAYLOAD_TOOL_NAME) for payload in _payloads(records=records, label=label)]
+            for label in expected
+        }
+        if found != expected:
+            problems.append(f"the PreToolUse entries ran for the tools {found}, not {expected}")
+        assert not problems, f"a PreToolUse group whose matcher is {case.matcher!r}:\n" + _shown(
+            problems=problems, run=run
+        )
+
+
+@pytest.mark.parametrize(argnames="case", argvalues=list(MALFORMED_SETTINGS.values()), ids=list(MALFORMED_SETTINGS))
+def test_a_malformed_settings_source_is_refused_naming_it_and_its_key(case: MalformedSettings, tmp_path: Path) -> None:
+    """AC-1.3, D4 "Sources": a ``--settings`` source whose PreToolUse group's matcher is no string or no regular
+    expression, or whose handler's ``type`` is not ``command``, whose ``args`` is no list of strings or whose
+    ``timeout`` is no positive number, is ``FakeInputError``: exit 2, its stderr naming the source and the key, with no
+    record and no stdout line, so the sources are read before any hook runs."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        handler = _handler(fake=fake, root=tmp_path, label=MALFORMED_LABEL, behaviour=DEFAULT_BEHAVIOUR)
+        group = _group(fake=fake, event=EVENT_PRE_TOOL_USE, handler=handler)
+        target: dict[str, Any] = group if case.on_group else group[fake.KEY_HOOKS][0]
+        target[case.key] = case.value
+        text = _settings_text(fake=fake, hooks={EVENT_PRE_TOOL_USE: [group]})
+        project.settings_file.write_text(data=text, encoding=TEXT_ENCODING)
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=_finish_script(fake=fake))
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        naming = _token_naming(token=case.key)
+        problems = _refusal_problems(run=run, project=project, naming=naming, subject=f"`{case.key}`")
+        if _path_naming(path=project.settings_file).search(string=run.stderr) is None:
+            problems.append(f"stderr does not name the source {project.settings_file}")
+        if run.stdout:
+            problems.append("the refusal wrote to stdout")
+        assert not problems, f"the --settings source {text}:\n" + _shown(problems=problems, run=run)
+
+
+def test_an_entry_whose_program_resolves_to_nothing_decides_nothing(tmp_path: Path) -> None:
+    """AC-1.3, D4's table: an exec-form entry whose command no ``PATH`` directory holds, registered for SessionStart,
+    PreToolUse and Stop after the recorder, gives a ``hook_response`` with no ``exit_code``, a line on the fake's stderr
+    naming SessionStart, and no decision: the ``Bash`` call gets its ``result`` with ``is_error`` false, each recorder
+    entry runs once, and the session ends with success."""
+    with _offline_guard():
+        assert shutil.which(cmd=UNRESOLVABLE_PROGRAM) is None, f"`{UNRESOLVABLE_PROGRAM}` resolves on PATH"
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        handler = {fake.KEY_TYPE: HANDLER_TYPE_COMMAND, fake.KEY_COMMAND: UNRESOLVABLE_PROGRAM, fake.KEY_ARGS: []}
+        for event in UNRESOLVABLE_EVENTS:
+            _add_group(fake=fake, project=project, event=event, group=_group(fake=fake, event=event, handler=handler))
+        steps = [
+            _tool_step(fake=fake, name=TOOL_NAME, tool_input=TOOL_INPUT, result=TOOL_RESULT),
+            _step(fake=fake, action=fake.ACTION_FINISH, text=FINISH_TEXT),
+        ]
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        problems += _success_problems(run=run, events=events, text=FINISH_TEXT)
+        problems += _count_problems(records=_records(project=project), expected=ONE_RUN_EACH)
+        results = _tool_results(events=events)
+        expected = [(identifier, TOOL_RESULT, False) for identifier in _tool_use_ids(events=events)]
+        if len(expected) != 1 or results != expected:
+            problems.append(f"the tool_result blocks are {results}, not one answering the tool_use: {expected}")
+        for event in UNRESOLVABLE_EVENTS:
+            responses = [
+                (STREAM_EXIT_CODE in response, response.get(STREAM_EXIT_CODE))
+                for response in _hook_events(events=events, kind=KIND_HOOK_RESPONSE, hook_event=event)
+            ]
+            if responses != UNRESOLVABLE_RESPONSES:
+                problems.append(f"{event}'s hook_response exit codes are {responses}, not {UNRESOLVABLE_RESPONSES}")
+        if _token_naming(token=EVENT_SESSION_START).search(string=run.stderr) is None:
+            problems.append(f"the fake's stderr holds no line naming {EVENT_SESSION_START}")
+        assert not problems, f"an entry of the unresolvable `{UNRESOLVABLE_PROGRAM}`:\n" + _shown(
+            problems=problems, run=run
+        )
+
+
 # --- AC-1.4: payloads and the transcript -----------------------------------------------------------------------------
 
 
@@ -2100,18 +2478,8 @@ def test_the_turn_limit_ends_a_session_its_stop_entry_keeps_going_with_an_error(
         )
         run = _run_fake(project=project, argv=argv)
         events, problems = _events(run=run)
-        problems += _end_problems(
-            run=run, events=events, exit_code=EXIT_ERROR, subtype=SUBTYPE_ERROR_MAX_TURNS, is_error=True
-        )
+        problems += _max_turns_end_problems(run=run, events=events)
         problems += _count_problems(records=_records(project=project), expected={EVENT_STOP: 1})
-        assistants = _assistant_count(events=events)
-        if assistants != TURN_LIMIT:
-            problems.append(f"the stream holds {assistants} assistant events, not {TURN_LIMIT}")
-        result = _result_of(events=events)
-        errors = [] if result is None else result.get(RESULT_ERRORS)
-        named = isinstance(errors, list) and any(isinstance(text, str) and LIMIT_NAMING.search(text) for text in errors)
-        if not named:
-            problems.append(f"the result's errors {errors!r} do not name the limit {TURN_LIMIT}")
         assert not problems, f"--max-turns {TURN_LIMIT} with a Stop that blocks:\n" + _shown(problems=problems, run=run)
 
 
@@ -2161,6 +2529,34 @@ def test_stop_blocks_end_at_the_cap_counted_since_the_last_tool_call(
         if fake.CONTINUATION_CAP != HOOKS_REFERENCE_STOP_CAP:
             problems.append(f"CONTINUATION_CAP is {fake.CONTINUATION_CAP}, not {HOOKS_REFERENCE_STOP_CAP}")
         assert not problems, f"the script {list(shapes)} with a Stop that always blocks:\n" + _shown(
+            problems=problems, run=run
+        )
+
+
+@pytest.mark.parametrize(argnames="shapes", argvalues=list(LIMIT_SCRIPTS.values()), ids=list(LIMIT_SCRIPTS))
+def test_the_turn_limit_ends_the_session_at_the_step_that_needs_another_turn(
+    shapes: tuple[str, ...], tmp_path: Path
+) -> None:
+    """AC-1.7, D3 step 2: under ``--max-turns 1``, a ``say`` and then a ``say``, a ``tool`` or an ``api_error``: the
+    second step finds the limit reached before its assistant event, so the session ends with the max-turns end after
+    the first ``say``'s one assistant event, and no PreToolUse, Stop or StopFailure entry runs."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        steps = [_scripted_step(fake=fake, shape=shape) for shape in shapes]
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(
+            builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False, max_turns=TURN_LIMIT
+        )
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        problems += _max_turns_end_problems(run=run, events=events)
+        problems += _count_problems(records=_records(project=project), expected=LIMIT_RUNS)
+        texts = _assistant_texts(events=events)
+        if texts != [SAY_TEXT]:
+            problems.append(f"the assistant texts are {texts}, not [{SAY_TEXT!r}]")
+        assert not problems, f"--max-turns {TURN_LIMIT} for the script {list(shapes)}:\n" + _shown(
             problems=problems, run=run
         )
 
@@ -2255,10 +2651,76 @@ def test_an_unknown_action_is_refused_naming_its_step(tmp_path: Path) -> None:
         _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
         argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
         run = _run_fake(project=project, argv=argv)
-        problems = _refusal_problems(run=run, project=project, naming=STEP_NAMING, subject=f"step {UNKNOWN_STEP_INDEX}")
+        naming = _step_naming(index=UNKNOWN_STEP_INDEX)
+        problems = _refusal_problems(run=run, project=project, naming=naming, subject=f"step {UNKNOWN_STEP_INDEX}")
         assert not problems, f"the fake with the unknown action {UNKNOWN_ACTION!r}:\n" + _shown(
             problems=problems, run=run
         )
+
+
+@pytest.mark.parametrize(argnames="refusal", argvalues=list(STEP_REFUSALS.values()), ids=list(STEP_REFUSALS))
+def test_a_script_outside_d3s_rules_is_refused_naming_the_step(refusal: StepRefusal, tmp_path: Path) -> None:
+    """AC-2.1, D3: a script whose last step is no ending, whose ``hang`` or ``api_error`` is not last, or whose step
+    has a field of the wrong JSON type, a two-line ``event`` or ``question``, a field outside its action's or none of a
+    required one exits 2, its stderr naming the step's index, with no record, no stdout line and the run's seeded state
+    file unchanged: the validation runs at start, before any hook."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        state, seed = _seeded_state(project=project)
+        steps = [_refused_step(fake=fake, shape=shape) for shape in refusal.shapes]
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script={fake.KEY_STEPS: steps})
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        naming = _step_naming(index=refusal.index)
+        problems = _refusal_problems(run=run, project=project, naming=naming, subject=f"step {refusal.index}")
+        if run.stdout:
+            problems.append("the refusal wrote to stdout")
+        if state.read_text(encoding=TEXT_ENCODING) != seed:
+            problems.append(f"the state file {state} no longer holds the seeded text {seed!r}")
+        assert not problems, f"the script {steps!r}:\n" + _shown(problems=problems, run=run)
+
+
+@pytest.mark.parametrize(argnames="refusal", argvalues=list(MEMBER_REFUSALS.values()), ids=list(MEMBER_REFUSALS))
+def test_a_script_member_outside_d3s_rules_is_refused_naming_it(refusal: MemberRefusal, tmp_path: Path) -> None:
+    """AC-2.1, D3, D7: a one-``finish`` script with a member outside ``steps`` and ``stop_hooks``, or whose
+    ``stop_hooks`` is text, not a boolean, exits 2, its stderr naming the member, with no record and no stdout line."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        member = fake.KEY_STOP_HOOKS if refusal.name is None else refusal.name
+        script = {**_finish_script(fake=fake), member: refusal.value}
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=script)
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        naming = _token_naming(token=member)
+        problems = _refusal_problems(run=run, project=project, naming=naming, subject=f"the member `{member}`")
+        if run.stdout:
+            problems.append("the refusal wrote to stdout")
+        assert not problems, f"the script {script!r}:\n" + _shown(problems=problems, run=run)
+
+
+@pytest.mark.parametrize(argnames="session_id", argvalues=list(WRITE_REFUSED_IDS.values()), ids=list(WRITE_REFUSED_IDS))
+def test_write_script_refuses_a_session_id_that_is_no_canonical_uuid(session_id: str, tmp_path: Path) -> None:
+    """AC-2.1, D1, D2: ``write_script`` given a ``session_id`` that is not a canonical UUID, an upper-case spelling or a
+    relative path, raises ``FakeArgumentError`` naming ``session_id`` and writes no file, so no script lands outside
+    ``scripts/``."""
+    with _offline_guard():
+        fake = _subjects().fake
+        client = _installed(fake=fake, directory=tmp_path / CLIENT_DIRECTORY)
+        before = sorted(tmp_path.rglob(pattern=EVERY_PATH))
+        message = _write_refusal(fake=fake, client=client, session_id=session_id)
+        problems = []
+        if message is None:
+            problems.append("write_script wrote the script instead of refusing")
+        elif _token_naming(token=SESSION_ID_PARAMETER).search(string=message) is None:
+            problems.append(f"its refusal {message!r} does not name `{SESSION_ID_PARAMETER}`")
+        after = sorted(tmp_path.rglob(pattern=EVERY_PATH))
+        if after != before:
+            problems.append(f"it wrote {sorted(set(after) - set(before))}")
+        assert not problems, f"write_script(session_id={session_id!r}):\n" + "\n".join(problems)
 
 
 # --- AC-2.2: finish ---------------------------------------------------------------------------------------------------
@@ -2409,6 +2871,27 @@ def test_park_and_ask_refuse_a_run_with_no_state_file_naming_it(shape: str, tmp_
             problems.append("the refusal wrote a `result` event")
         problems += _count_problems(records=_records(project=project), expected={EVENT_STOP: 0})
         assert not problems, f"a {shape} with no state file at {state}:\n" + _shown(problems=problems, run=run)
+
+
+@pytest.mark.parametrize(argnames="shape", argvalues=[SHAPE_PARK, SHAPE_ASK])
+def test_park_and_ask_start_their_lines_after_a_last_line_with_no_line_end(shape: str, tmp_path: Path) -> None:
+    """AC-2.3, AC-2.4, D3: on a seeded state file whose last line has no line end, a ``park`` on ``drain`` and an
+    ``ask`` append their lines each on a line of its own after the seeded lines, which stay whole; the turn then ends
+    as ``finish`` does: one Stop record, then success with the step's text."""
+    with _offline_guard():
+        subjects = _subjects()
+        fake = subjects.fake
+        project = _project(fake=fake, root=tmp_path)
+        state, _seed = _seeded_state(project=project, final_line_end=False)
+        script = {fake.KEY_STEPS: [_parking_step(fake=fake, shape=shape)]}
+        _write_script(fake=fake, client=project.client, session_id=SESSION_ID, script=script)
+        argv = _leg_argv(builder=subjects.builder, project=project, session_id=SESSION_ID, resume=False)
+        run = _run_fake(project=project, argv=argv)
+        events, problems = _events(run=run)
+        problems += _success_problems(run=run, events=events, text=PARK_TEXT if shape == SHAPE_PARK else ASK_TEXT)
+        problems += _count_problems(records=_records(project=project), expected=PARK_RUNS)
+        problems += _state_lines_problems(path=state, lines=[*SEEDED_STATE_LINES, *_parking_block(shape=shape)])
+        assert not problems, f"a {shape} on a state file with no final line end:\n" + _shown(problems=problems, run=run)
 
 
 # --- AC-2.5: hang -----------------------------------------------------------------------------------------------------
