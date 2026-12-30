@@ -1524,7 +1524,7 @@ def test_unparsable_copy_raises_entries_error(case: str) -> None:
     own = OWN[copy.path]
     with pytest.MonkeyPatch.context() as patch:
         engine = engine_of(installer=fx.load_installer(monkeypatch=patch))
-        with pytest.raises(engine.errors.EntriesError, match=re.escape(copy.refusal)):
+        with pytest.raises(expected_exception=engine.errors.EntriesError, match=re.escape(pattern=copy.refusal)):
             engine.structured.union(path=copy.path, copy=copy.data, own=own, target=target)
         outcome = outcome_of(engine=engine, path=copy.path, copy=copy.data, own=own, target=target)
         assert outcome.category == CHANGED
@@ -1541,12 +1541,12 @@ def test_unparsable_target_source_is_a_release_error(case: str) -> None:
     source = UNPARSABLE_COPIES[case]
     copy = KEEP_IN_PLACE_EXAMPLES[source.path].copy
     own = OWN[source.path]
-    refusal = re.escape(f"{TARGET_REFUSAL} {source.path}: {source.refusal}")
+    refusal = re.escape(pattern=f"{TARGET_REFUSAL} {source.path}: {source.refusal}")
     with pytest.MonkeyPatch.context() as patch:
         engine = engine_of(installer=fx.load_installer(monkeypatch=patch))
-        with pytest.raises(engine.errors.ReleaseError, match=refusal):
+        with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
             engine.structured.union(path=source.path, copy=copy, own=own, target=source.data)
-        with pytest.raises(engine.errors.ReleaseError, match=refusal):
+        with pytest.raises(expected_exception=engine.errors.ReleaseError, match=refusal):
             engine.structured.structured_outcomes(
                 copies={source.path: copy}, own={source.path: own}, targets={source.path: source.data}
             )

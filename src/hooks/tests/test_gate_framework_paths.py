@@ -805,7 +805,7 @@ def test_reftable_head_named_not_in_utf_8_is_unreadable(
     that HEAD as a detached one and refuses the write."""
     gate = load_gate(monkeypatch=monkeypatch, names=(NAME_RUN,))
     main, linked = reftable_worktrees
-    with pytest.raises(UnicodeDecodeError):
+    with pytest.raises(expected_exception=UnicodeDecodeError):
         NON_UTF8_ANSWER.stdout.decode(encoding=TEXT_ENCODING)
     recorder = GitRecorder(answer=NON_UTF8_ANSWER)
     monkeypatch.setattr(target=lib, name=NAME_GIT_BYTES, value=recorder)

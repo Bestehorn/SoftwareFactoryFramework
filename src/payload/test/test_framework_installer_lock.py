@@ -1275,20 +1275,27 @@ def refusal_cases() -> Dict[str, RefusalCase]:
     return {case.name: case for case in cases}
 
 
-def lock_refusal(*, lock_module: ModuleType, errors: ModuleType, root: Path) -> Tuple[str, str]:
-    """What `read_lock` of `root` gives: `ACCEPTED`, or the kind of error it raised (`NO_LOCK`, `REFUSED_ERROR`,
-    `INSTALLER_ERROR`, or any other) and its message with every detail."""
+def lock_outcome(*, lock_module: ModuleType, errors: ModuleType, root: Path) -> Tuple[str, str, Tuple[str, ...]]:
+    """What `read_lock` of `root` gives: `ACCEPTED`, an empty message and no problem; or the kind of error it raised
+    (`NO_LOCK`, `REFUSED_ERROR`, `INSTALLER_ERROR`, or any other), its message (an `InstallerError`'s with every
+    detail) and its problem lines (`InstallerError.details`)."""
     try:
         lock_module.read_lock(root=root)
     except errors.NoLockError as error:
-        return NO_LOCK, error.message
+        return NO_LOCK, error.message, tuple(error.details)
     except errors.RefusedError as error:
-        return REFUSED_ERROR, error.message
+        return REFUSED_ERROR, error.message, tuple(error.details)
     except errors.InstallerError as error:
-        return INSTALLER_ERROR, LINE_FEED.join((error.message, *error.details))
+        return INSTALLER_ERROR, LINE_FEED.join((error.message, *error.details)), tuple(error.details)
     except Exception as error:
-        return RAISED.format(name=type(error).__name__, error=error), str(error)
-    return ACCEPTED, ""
+        return RAISED.format(name=type(error).__name__, error=error), str(error), (str(error),)
+    return ACCEPTED, "", ()
+
+
+def lock_refusal(*, lock_module: ModuleType, errors: ModuleType, root: Path) -> Tuple[str, str]:
+    """`lock_outcome`'s kind and message."""
+    kind, message, _ = lock_outcome(lock_module=lock_module, errors=errors, root=root)
+    return kind, message
 
 
 def names_needle(*, text: str, needle: str) -> bool:
@@ -1674,19 +1681,9 @@ def rule_cases() -> Dict[str, RuleCase]:
 
 
 def refusal_problems(*, lock_module: ModuleType, errors: ModuleType, root: Path) -> Tuple[str, Tuple[str, ...]]:
-    """What `read_lock` of `root` gives: `ACCEPTED` and no problem, or the kind of error it raised (`NO_LOCK`,
-    `REFUSED_ERROR`, `INSTALLER_ERROR`, or any other) and its problem lines (`InstallerError.details`)."""
-    try:
-        lock_module.read_lock(root=root)
-    except errors.NoLockError as error:
-        return NO_LOCK, tuple(error.details)
-    except errors.RefusedError as error:
-        return REFUSED_ERROR, tuple(error.details)
-    except errors.InstallerError as error:
-        return INSTALLER_ERROR, tuple(error.details)
-    except Exception as error:
-        return RAISED.format(name=type(error).__name__, error=error), (str(error),)
-    return ACCEPTED, ()
+    """`lock_outcome`'s kind and problem lines."""
+    kind, _, problems = lock_outcome(lock_module=lock_module, errors=errors, root=root)
+    return kind, problems
 
 
 @pytest.mark.parametrize(argnames="case_name", argvalues=RULE_CASE_NAMES)
