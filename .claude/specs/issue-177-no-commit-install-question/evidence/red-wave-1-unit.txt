@@ -1,0 +1,657 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_install_mode.py test/test_framework_install_layout.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [53 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF                    [100%]
+================================== FAILURES ===================================
+_____________________ test_a_record_wins_over_the_marker ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:530: in test_a_record_wins_over_the_marker
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_set_writes_the_record_and_get_returns_it[committed] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:471: in test_set_writes_the_record_and_get_returns_it
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+______________ test_a_record_with_another_member_reads_its_mode _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:542: in test_a_record_with_another_member_reads_its_mode
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_set_writes_the_record_and_get_returns_it[no-commit] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:471: in test_set_writes_the_record_and_get_returns_it
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___________ test_a_malformed_record_exits_1_naming_the_file[empty] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_______ test_set_replaces_a_record_that_exists[committed-to-no-commit] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:488: in test_set_replaces_a_record_that_exists
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_________ test_a_malformed_record_exits_1_naming_the_file[not-utf-8] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_______ test_set_replaces_a_record_that_exists[no-commit-to-committed] ________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:488: in test_set_replaces_a_record_that_exists
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_a_malformed_record_exits_1_naming_the_file[not-json] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_________ test_get_prints_not_installed_without_a_record_or_a_marker __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:508: in test_get_prints_not_installed_without_a_record_or_a_marker
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_a_malformed_record_exits_1_naming_the_file[an-array] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____________ test_get_prints_committed_for_a_marker_and_no_record _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:518: in test_get_prints_committed_for_a_marker_and_no_record
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_a_malformed_record_exits_1_naming_the_file[a-string] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_a_malformed_record_exits_1_naming_the_file[no-mode] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+________ test_a_malformed_record_exits_1_naming_the_file[another-mode] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_______ test_a_malformed_record_exits_1_naming_the_file[a-number-mode] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+________ test_a_malformed_record_exits_1_naming_the_file[a-null-mode] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:561: in test_a_malformed_record_exits_1_naming_the_file
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+________________________ test_get_outside_git_exits_1 _________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:576: in test_get_outside_git_exits_1
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___ test_a_refused_entry_writes_no_entry[leading-space-after-valid-entries] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___________ test_a_refused_entry_writes_no_entry[leading-tab-alone] ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____ test_a_refused_entry_writes_no_entry[leading-tab-after-valid-entries] ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_________ test_a_refused_entry_writes_no_entry[trailing-space-alone] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+______ test_exclude_appends_each_missing_entry_once_and_keeps_every_byte ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:638: in test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+    @hypothesis.given(case=exclude_cases())
+                   ^^^^^^^^^^^^^^^^^
+..\..\..\venv\Lib\site-packages\hypothesis\core.py:1730: in _raise_to_user
+    raise the_error_hypothesis_found
+src\payload\test\test_install_mode.py:656: in test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+    module = load_script(monkeypatch=patch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+E   (note: 4 other explicit examples also failed with this error; use Verbosity.verbose to view)
+E   Failing explicit example: test_exclude_appends_each_missing_entry_once_and_keeps_every_byte(
+E       property_clone=PropertyClone(root=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-994/popen-gw0/exclude-property0/project'),
+E        exclude=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-994/popen-gw0/exclude-property0/project/.git/info/exclude')),
+E       case=ExcludeCase(prior=b'# lines', entries=('/new', '/new')),
+E   )
+__ test_a_refused_entry_writes_no_entry[trailing-space-after-valid-entries] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____________ test_exclude_creates_the_exclude_file_where_absent ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:671: in test_exclude_creates_the_exclude_file_where_absent
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____________ test_a_refused_entry_writes_no_entry[line-feed-alone] ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+______________ test_a_refused_entry_writes_no_entry[empty-alone] ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____ test_a_refused_entry_writes_no_entry[line-feed-after-valid-entries] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_______ test_a_refused_entry_writes_no_entry[empty-after-valid-entries] _______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_a_refused_entry_writes_no_entry[leading-space-alone] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_________ test_a_refused_entry_writes_no_entry[carriage-return-alone] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____________ test_a_refused_entry_writes_no_entry[backslash-alone] ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__ test_a_refused_entry_writes_no_entry[carriage-return-after-valid-entries] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____________ test_a_refused_entry_writes_no_entry[negation-alone] _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____ test_a_refused_entry_writes_no_entry[backslash-after-valid-entries] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____ test_a_refused_entry_writes_no_entry[negation-after-valid-entries] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____________ test_a_refused_entry_writes_no_entry[comment-alone] _____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+______ test_a_refused_entry_writes_no_entry[comment-after-valid-entries] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:695: in test_a_refused_entry_writes_no_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+________ test_a_failed_exclude_leaves_the_written_file_absent[marker] _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:718: in test_a_failed_exclude_leaves_the_written_file_absent
+    module = load_script(monkeypatch=monkeypatch, names=names)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____ test_a_tracked_target_path_is_refused_before_any_write[instructions] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:750: in test_a_tracked_target_path_is_refused_before_any_write
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____ test_a_failed_exclude_leaves_the_written_file_absent[instructions] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:718: in test_a_failed_exclude_leaves_the_written_file_absent
+    module = load_script(monkeypatch=monkeypatch, names=names)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_______ test_a_tracked_target_path_is_refused_before_any_write[marker] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:750: in test_a_tracked_target_path_is_refused_before_any_write
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_________________ test_marker_writes_its_line_after_its_entry _________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:774: in test_marker_writes_its_line_after_its_entry
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____ test_a_malformed_marker_line_writes_nothing[date-trailing-character] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:799: in test_a_malformed_marker_line_writes_nothing
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____ test_a_malformed_marker_line_writes_nothing[sha-trailing-character] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:799: in test_a_malformed_marker_line_writes_nothing
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+_____ test_a_malformed_marker_line_writes_nothing[tag-trailing-character] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:799: in test_a_malformed_marker_line_writes_nothing
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___________ test_a_malformed_marker_line_writes_nothing[two-spaces] ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:799: in test_a_malformed_marker_line_writes_nothing
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+____________ test_instructions_leave_a_tracked_claude_md_as_it_was ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:820: in test_instructions_leave_a_tracked_claude_md_as_it_was
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__________ test_a_malformed_marker_line_writes_nothing[fourth-field] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:799: in test_a_malformed_marker_line_writes_nothing
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+__ test_instructions_import_a_root_agents_md_once[agents-md-imported-first] ___
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:853: in test_instructions_import_a_root_agents_md_once
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___ test_instructions_import_a_root_agents_md_once[no-agents-md-no-import] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:853: in test_instructions_import_a_root_agents_md_once
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+___ test_instructions_import_a_root_agents_md_once[import-already-in-file] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_install_mode.py:853: in test_instructions_import_a_root_agents_md_once
+    module = load_script(monkeypatch=monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\test_install_mode.py:437: in load_script
+    assert SCRIPT.is_file(), MISSING_SCRIPT
+E   AssertionError: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177\src\payload\scripts\install_mode.py is not a file: the mode script install_mode.py is not written yet
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-177/src/payload/scripts/install_mode.py').is_file
+______________________ test_layout_matches_setup_prompts ______________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_framework_install_layout.py:449: in test_layout_matches_setup_prompts
+    assert not problems, f"the shipped {fx.LAYOUT_PATH} does not match the setup prompts:\n" + LINE_FEED.join(problems)
+E   AssertionError: the shipped src/payload/scripts/framework_installer/layout.json does not match the setup prompts:
+E     the shared rows against D6's: the layout lacks RowFacts(source='src/payload/scripts/install_mode.py', target='scripts/install_mode.py', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False)
+E   assert not ["the shared rows against D6's: the layout lacks RowFacts(source='src/payload/scripts/install_mode.py', target='scripts/install_mode.py', tree='shared', group=None, exclude=frozenset(), rewrite=None, executable=False)"]
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_install_mode.py::test_a_record_wins_over_the_marker
+FAILED src/payload/test/test_install_mode.py::test_set_writes_the_record_and_get_returns_it[committed]
+FAILED src/payload/test/test_install_mode.py::test_a_record_with_another_member_reads_its_mode
+FAILED src/payload/test/test_install_mode.py::test_set_writes_the_record_and_get_returns_it[no-commit]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[empty]
+FAILED src/payload/test/test_install_mode.py::test_set_replaces_a_record_that_exists[committed-to-no-commit]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[not-utf-8]
+FAILED src/payload/test/test_install_mode.py::test_set_replaces_a_record_that_exists[no-commit-to-committed]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[not-json]
+FAILED src/payload/test/test_install_mode.py::test_get_prints_not_installed_without_a_record_or_a_marker
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[an-array]
+FAILED src/payload/test/test_install_mode.py::test_get_prints_committed_for_a_marker_and_no_record
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[a-string]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[no-mode]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[another-mode]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[a-number-mode]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_record_exits_1_naming_the_file[a-null-mode]
+FAILED src/payload/test/test_install_mode.py::test_get_outside_git_exits_1 - ...
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[leading-space-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[leading-tab-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[leading-tab-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[trailing-space-alone]
+FAILED src/payload/test/test_install_mode.py::test_exclude_appends_each_missing_entry_once_and_keeps_every_byte
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[trailing-space-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_exclude_creates_the_exclude_file_where_absent
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[line-feed-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[empty-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[line-feed-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[empty-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[leading-space-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[carriage-return-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[backslash-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[carriage-return-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[negation-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[backslash-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[negation-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[comment-alone]
+FAILED src/payload/test/test_install_mode.py::test_a_refused_entry_writes_no_entry[comment-after-valid-entries]
+FAILED src/payload/test/test_install_mode.py::test_a_failed_exclude_leaves_the_written_file_absent[marker]
+FAILED src/payload/test/test_install_mode.py::test_a_tracked_target_path_is_refused_before_any_write[instructions]
+FAILED src/payload/test/test_install_mode.py::test_a_failed_exclude_leaves_the_written_file_absent[instructions]
+FAILED src/payload/test/test_install_mode.py::test_a_tracked_target_path_is_refused_before_any_write[marker]
+FAILED src/payload/test/test_install_mode.py::test_marker_writes_its_line_after_its_entry
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[date-trailing-character]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-trailing-character]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[tag-trailing-character]
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[two-spaces]
+FAILED src/payload/test/test_install_mode.py::test_instructions_leave_a_tracked_claude_md_as_it_was
+FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[fourth-field]
+FAILED src/payload/test/test_install_mode.py::test_instructions_import_a_root_agents_md_once[agents-md-imported-first]
+FAILED src/payload/test/test_install_mode.py::test_instructions_import_a_root_agents_md_once[no-agents-md-no-import]
+FAILED src/payload/test/test_install_mode.py::test_instructions_import_a_root_agents_md_once[import-already-in-file]
+FAILED test/test_framework_install_layout.py::test_layout_matches_setup_prompts
+============================= 53 failed in 10.11s =============================
+exit=1

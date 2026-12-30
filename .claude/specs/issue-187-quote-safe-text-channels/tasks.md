@@ -154,7 +154,7 @@ the map: `test/test_github_wrapper_contract.py`, `test/test_github_graphql_contr
 
 ## Close (the conductor)
 
-- [ ] T24 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
+- [x] T24 VERIFY: `python scripts/run_checks.py --group lint --group types --group security`, every failure fixed in
   one pass; one findings-ledger row per bullet of design § Residuals (argv-only values, F10, F8, no PowerShell 5.1
   job, the filing hook, Kiro), each written with `python scripts/memory_compile.py ledger add --subject S --finding F
   --evidence E --why W` and committed before the push; push once; the CI run on the pushed head green in every job,

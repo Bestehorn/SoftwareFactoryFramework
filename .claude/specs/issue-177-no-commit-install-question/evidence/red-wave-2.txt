@@ -1,0 +1,513 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_install_mode_texts.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-177
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [40 items]
+
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FF.FF                                 [100%]
+================================== FAILURES ===================================
+_________ test_both_questions_go_in_one_message[Rule 7 names Rule 6] __________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:471: in test_both_questions_go_in_one_message
+    assert _sentence_holding(sentences=_units(text=section.found()), phrases=phrases), (
+E   AssertionError: AC-1.2: no sentence of prompts/setup-claude.txt Rule 7 holds all of ('one message', 'Rule 6')
+E   assert False
+E    +  where False = _sentence_holding(sentences=['### Rule 7: Install from the newest release', "Pin the framework as prompts/update.txt step 1 does: its newest relea...at the start, in the five-line shape of continuous-work.md, and go on with the setup while the question is open:', ...], phrases=('one message', 'Rule 6'))
+E    +    where ['### Rule 7: Install from the newest release', "Pin the framework as prompts/update.txt step 1 does: its newest relea...at the start, in the five-line shape of continuous-work.md, and go on with the setup while the question is open:', ...] = _units(text='### Rule 7: Install from the newest release\n\nPin the framework as `prompts/update.txt` step 1 does: its newest rele...n it\nis still unanswered by Part 5.3, which records the answer, the default `ask` stands and the\nreport says so.\n\n')
+E    +      where '### Rule 7: Install from the newest release\n\nPin the framework as `prompts/update.txt` step 1 does: its newest rele...n it\nis still unanswered by Part 5.3, which records the answer, the default `ask` stands and the\nreport says so.\n\n' = found()
+E    +        where found = Section(path='prompts/setup-claude.txt', label='Rule 7', cuts=(Cut(start='### Rule 7:', end=re.compile('^(?:#{1,3} |---[ \\t]*$)', re.MULTILINE), outside_fences=True),)).found
+_________________ test_rule_6_asks_the_install_mode_question __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:415: in test_rule_6_asks_the_install_mode_question
+    assert len(questions) == 1, (
+E   AssertionError: AC-1.1: prompts/setup-claude.txt Rule 6 holds 0 question blocks (a fenced block whose first line asks a question), expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+____________________ test_rule_6_records_the_answer_first _____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:478: in test_rule_6_records_the_answer_first
+    assert _sentence_holding(sentences=sentences, phrases=RECORD_SENTENCE), (
+E   AssertionError: AC-5.1: no sentence of prompts/setup-claude.txt Rule 6 holds all of ('install_mode.py set --mode', 'before any other write')
+E   assert False
+E    +  where False = _sentence_holding(sentences=['### Rule 6: Detect the situation first, then act', 'Before doing anything, run a short discovery and STATE which situation applies:', 'Record this as "Situation" at the top of the final report.'], phrases=('install_mode.py set --mode', 'before any other write'))
+_______________ test_rule_6_writes_nothing_until_it_is_answered _______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:444: in test_rule_6_writes_nothing_until_it_is_answered
+    assert not gaps, _gap_report(criterion=AC_1_1, section=RULE_6_SECTION, gaps=gaps)
+E   AssertionError: AC-1.1: prompts/setup-claude.txt Rule 6 does not state what design #177 states:
+E     no sentence asks the question where get prints 'not-installed'
+E     no sentence holds all of ('write nothing', 'until it is answered')
+E   assert not ["no sentence asks the question where get prints 'not-installed'", "no sentence holds all of ('write nothing', 'until it is answered')"]
+_________________ test_rule_6_takes_the_state_from_the_script _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:503: in test_rule_6_takes_the_state_from_the_script
+    assert not gaps, _gap_report(criterion=AC_5_2, section=RULE_6_SECTION, gaps=gaps)
+E   AssertionError: AC-5.2: prompts/setup-claude.txt Rule 6 does not state what design #177 states:
+E     0 discovery lines open with '- Install state?', expected exactly one
+E     no sentence holds all of ('committed', 'no-commit', 'ask nothing', 'apply that mode')
+E     still says 'partial prior setup'
+E   assert not ["0 discovery lines open with '- Install state?', expected exactly one", "no sentence holds all of ('committed', 'no-commit', 'ask nothing', 'apply that mode')", "still says 'partial prior setup'"]
+________________________ test_rule_6_puts_rule_7_first ________________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:449: in test_rule_6_puts_rule_7_first
+    assert _sentence_holding(sentences=sentences, phrases=RULE_7_FIRST_SENTENCE), (
+E   AssertionError: AC-1.1: no sentence of prompts/setup-claude.txt Rule 6's discovery holds all of ('Rule 7', 'pin', 'export', 'first')
+E   assert False
+E    +  where False = _sentence_holding(sentences=['### Rule 6: Detect the situation first, then act', 'Before doing anything, run a short discovery and STATE which situation applies:', 'Record this as "Situation" at the top of the final report.'], phrases=('Rule 7', 'pin', 'export', 'first'))
+___________________ test_rule_8_is_the_no_commit_mode_only ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:510: in test_rule_8_is_the_no_commit_mode_only
+    body = RULE_8_SECTION.found().partition(LINE_FEED)[2]
+           ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+____________________ test_rule_7_stages_outside_the_target ____________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:456: in test_rule_7_stages_outside_the_target
+    assert _sentence_holding(sentences=sentences, phrases=STAGING_SENTENCE), (
+E   AssertionError: AC-1.1: no sentence of prompts/setup-claude.txt Rule 7 holds all of ('staging directory', 'outside', 'working tree', 'git directory', 'tempfile.mkdtemp', 'gettempdir')
+E   assert False
+E    +  where False = _sentence_holding(sentences=['### Rule 7: Install from the newest release', "Pin the framework as prompts/update.txt step 1 does: its newest relea...at the start, in the five-line shape of continuous-work.md, and go on with the setup while the question is open:', ...], phrases=('staging directory', 'outside', 'working tree', 'git directory', 'tempfile.mkdtemp', 'gettempdir'))
+______________ test_rule_8_defines_the_branches_and_the_entries _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:519: in test_rule_8_defines_the_branches_and_the_entries
+    sentences = _units(text=RULE_8_SECTION.found())
+                            ^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_________ test_both_questions_go_in_one_message[Rule 6 names Rule 7] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:471: in test_both_questions_go_in_one_message
+    assert _sentence_holding(sentences=_units(text=section.found()), phrases=phrases), (
+E   AssertionError: AC-1.2: no sentence of prompts/setup-claude.txt Rule 6 holds all of ('one message', 'Rule 7')
+E   assert False
+E    +  where False = _sentence_holding(sentences=['### Rule 6: Detect the situation first, then act', 'Before doing anything, run a short discovery and STATE which situation applies:', 'Record this as "Situation" at the top of the final report.'], phrases=('one message', 'Rule 7'))
+E    +    where ['### Rule 6: Detect the situation first, then act', 'Before doing anything, run a short discovery and STATE which situation applies:', 'Record this as "Situation" at the top of the final report.'] = _units(text='### Rule 6: Detect the situation first, then act\n\nBefore doing anything, run a short discovery and STATE which situ...S? (affects venv activation path and templates)\n```\n\nRecord this as "Situation" at the top of the final report.\n\n')
+E    +      where '### Rule 6: Detect the situation first, then act\n\nBefore doing anything, run a short discovery and STATE which situ...S? (affects venv activation path and templates)\n```\n\nRecord this as "Situation" at the top of the final report.\n\n' = found()
+E    +        where found = Section(path='prompts/setup-claude.txt', label='Rule 6', cuts=(Cut(start='### Rule 6:', end=re.compile('^(?:#{1,3} |---[ \\t]*$)', re.MULTILINE), outside_fences=True),)).found
+__________________ test_every_row_of_rule_8_takes_one_branch __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:568: in test_every_row_of_rule_8_takes_one_branch
+    gaps = [gap for row in _table_rows(section=RULE_8_SECTION) for gap in _row_gaps(row=row)]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 item 3 the check scripts] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Rule 1 merge into a tracked file] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+___ test_rule_8_has_a_row_for_each_diverging_step[Part 2.3 core.hooksPath] ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+______ test_rule_8_has_a_row_for_each_diverging_step[Part 0.1 .mcp.json] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Parts 3, 12.4, 13.1 .gitignore lines] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+__ test_rule_8_has_a_row_for_each_diverging_step[Parts 0.2, 5.1 permissions] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+____ test_rule_8_has_a_row_for_each_diverging_step[Part 4 pyproject.toml] _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 items 1, 2, 4, 5 the hook files] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_____ test_rule_8_has_a_row_for_each_diverging_step[Part 5.3 the copies] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+______ test_rule_8_has_a_row_for_each_diverging_step[Part 7 the CI jobs] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+__ test_rule_8_has_a_row_for_each_diverging_step[Part 5.3 the update labels] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_____ test_rule_8_has_a_row_for_each_diverging_step[Part 7.1 the steward] _____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_____ test_rule_8_has_a_row_for_each_diverging_step[Part 5.4 the reaper] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+______ test_rule_8_has_a_row_for_each_diverging_step[Part 8.1 CLAUDE.md] ______
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Parts 6.2, 12.2 the hooks block] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Parts 8.2, 8.3, 12.1, 13.1 the .claude/ files] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 10 .vscode/settings.json] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_______ test_rule_8_has_a_row_for_each_diverging_step[Part 9 the docs] ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+______ test_rule_8_has_a_row_for_each_diverging_step[Part 11 the marker] ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 6, 7] _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+_ test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 3, 4, 5, 5a, 5b, 14] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:654: in test_rule_8_has_a_row_for_each_diverging_step
+    rows = [row for row in _table_rows(section=RULE_8_SECTION) if len(row) == TABLE_CELLS]
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:530: in _table_rows
+    unfenced = FENCED_BLOCK_RE.sub(repl=PARAGRAPH_BREAK, string=section.found())
+                                                                ^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:354: in found
+    text = cut.apply(text=text, where=self.where)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_install_mode_texts.py:324: in apply
+    assert count == 1, f"{where}: `{self.start}` occurs {count} times, expected exactly once"
+E   AssertionError: prompts/setup-claude.txt Rule 8: `### Rule 8:` occurs 0 times, expected exactly once
+E   assert 0 == 1
+___________________ test_part_11_item_16_checks_the_status ____________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:674: in test_part_11_item_16_checks_the_status
+    assert len(openings) == 1, (
+E   AssertionError: AC-2.4: 0 lines of prompts/setup-claude.txt Part 11 Verification checklist open item 16., expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+__________________ test_the_situation_names_the_install_mode __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:696: in test_the_situation_names_the_install_mode
+    assert not gaps, _gap_report(criterion=AC_2_4, section=SITUATION_SECTION, gaps=gaps)
+E   AssertionError: AC-2.4: prompts/setup-claude.txt Part 11 Report, Situation does not state what design #177 states:
+E     0 lines open with '- Install mode:', expected exactly one
+E     no line opens with '- Skipped in the no-commit mode:'
+E   assert not ["0 lines open with '- Install mode:', expected exactly one", "no line opens with '- Skipped in the no-commit mode:'"]
+________ test_part_5_3_copies_the_script_beside_the_settings_accessor _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:704: in test_part_5_3_copies_the_script_beside_the_settings_accessor
+    assert _sentence_holding(sentences=sentences, phrases=COPY_SENTENCE), (
+E   AssertionError: UB-1: no sentence of prompts/setup-claude.txt Part 5.3 holds all of ('src/payload/scripts/framework_settings.py', 'scripts/framework_settings.py', 'src/payload/scripts/install_mode.py', 'scripts/install_mode.py')
+E   assert False
+E    +  where False = _sentence_holding(sentences=['### Part 5.3 — Git repository wrapper scripts', 'Identical to the Kiro standard.', 'Copy src/payload/scripts/framewo...t (gitignored) and credentials/gitlab-pat.txt.template (checked in), one line PASTE_YOUR_GITLAB_TOKEN_HERE each.', ...], phrases=('src/payload/scripts/framework_settings.py', 'scripts/framework_settings.py', 'src/payload/scripts/install_mode.py', 'scripts/install_mode.py'))
+________________ test_the_shipped_python_list_names_the_script ________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:725: in test_the_shipped_python_list_names_the_script
+    assert not gaps, f"{UB_1}: {SHIPPED_PYTHON_SECTION.where} does not list the script:\n" + LINE_FEED.join(gaps)
+E   AssertionError: UB-1: prompts/setup-claude.txt Shipped Python does not list the script:
+E     does not name 'scripts/install_mode.py'
+E   assert not ["does not name 'scripts/install_mode.py'"]
+______________ test_the_templates_readme_ships_the_script_always ______________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:730: in test_the_templates_readme_ships_the_script_always
+    assert len(naming) == 1, (
+E   AssertionError: UB-1: 0 rows of templates/README.md Shipped Python table are 'scripts/install_mode.py', expected exactly one
+E   assert 0 == 1
+E    +  where 0 = len([])
+________________________ test_the_map_names_the_script ________________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+test\test_install_mode_texts.py:743: in test_the_map_names_the_script
+    assert naming, f"{UB_1}: no bullet of {MAP_LAYOUT_SECTION.where} names all of {MAP_BULLET_PHRASES}"
+E   AssertionError: UB-1: no bullet of docs/forLLMConsumption.md ## Layout names all of ('src/payload/scripts/install_mode.py', 'framework-install-mode.json', 'Rule 8', 'e2e_install_mode.py')
+E   assert []
+=========================== short test summary info ===========================
+FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+FAILED test/test_install_mode_texts.py::test_rule_6_asks_the_install_mode_question
+FAILED test/test_install_mode_texts.py::test_rule_6_records_the_answer_first
+FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+FAILED test/test_install_mode_texts.py::test_rule_6_takes_the_state_from_the_script
+FAILED test/test_install_mode_texts.py::test_rule_6_puts_rule_7_first - Asser...
+FAILED test/test_install_mode_texts.py::test_rule_8_is_the_no_commit_mode_only
+FAILED test/test_install_mode_texts.py::test_rule_7_stages_outside_the_target
+FAILED test/test_install_mode_texts.py::test_rule_8_defines_the_branches_and_the_entries
+FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 6 names Rule 7]
+FAILED test/test_install_mode_texts.py::test_every_row_of_rule_8_takes_one_branch
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 item 3 the check scripts]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Rule 1 merge into a tracked file]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 2.3 core.hooksPath]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 0.1 .mcp.json]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Parts 3, 12.4, 13.1 .gitignore lines]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Parts 0.2, 5.1 permissions]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 4 pyproject.toml]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 2.2 items 1, 2, 4, 5 the hook files]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 5.3 the copies]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 7 the CI jobs]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 5.3 the update labels]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 7.1 the steward]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 5.4 the reaper]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 8.1 CLAUDE.md]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Parts 6.2, 12.2 the hooks block]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Parts 8.2, 8.3, 12.1, 13.1 the .claude/ files]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 10 .vscode/settings.json]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 9 the docs]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 the marker]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 6, 7]
+FAILED test/test_install_mode_texts.py::test_rule_8_has_a_row_for_each_diverging_step[Part 11 checklist items 3, 4, 5, 5a, 5b, 14]
+FAILED test/test_install_mode_texts.py::test_part_11_item_16_checks_the_status
+FAILED test/test_install_mode_texts.py::test_the_situation_names_the_install_mode
+FAILED test/test_install_mode_texts.py::test_part_5_3_copies_the_script_beside_the_settings_accessor
+FAILED test/test_install_mode_texts.py::test_the_shipped_python_list_names_the_script
+FAILED test/test_install_mode_texts.py::test_the_templates_readme_ships_the_script_always
+FAILED test/test_install_mode_texts.py::test_the_map_names_the_script - Asser...
+======================== 38 failed, 2 passed in 4.45s =========================
+exit=1

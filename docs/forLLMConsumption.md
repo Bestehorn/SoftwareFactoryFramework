@@ -63,6 +63,12 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `verify --offline` as the `framework-verify` check of the `lint` group; the `installer-e2e` job of `ci.yml` runs
   `test/e2e_installer/e2e_installer.py` on Ubuntu and Windows.
   Design: `.claude/specs/issue-168-installer-engine/design.md`.
+- `src/payload/scripts/install_mode.py` — the install mode (issue #177), shipped as `scripts/install_mode.py`: `get`
+  answers `committed`, `no-commit` or `not-installed` from the record `framework-install-mode.json` in the git common
+  directory (one per clone, never committed), `set --mode` writes it; `exclude` (the clone's `info/exclude`),
+  `marker` (`.claude/FRAMEWORK_COMMIT`) and `instructions --from` (`CLAUDE.local.md`) are the no-commit path's local
+  writes. The setup prompt's Rule 6 asks the mode; Rule 8 is the no-commit path. The `installer-e2e` job runs
+  `test/e2e_installer/e2e_install_mode.py`. Design: `.claude/specs/issue-177-no-commit-install-question/design.md`.
 - `src/payload/scripts/github_api/` — the package of the product GitHub wrapper, copied with its entry script
   `github_wrapper.py`: the transport, the registry of operation records (one `families/` module per REST family of
   `docs/api-reference/github/`, plus `graphql_only.py`) and the subcommand modules in `commands/`. Suites:

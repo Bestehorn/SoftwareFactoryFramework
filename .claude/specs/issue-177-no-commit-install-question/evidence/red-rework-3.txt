@@ -1,0 +1,205 @@
+# Rework 3 of issue 177: every earlier mutant and verify-03's moved fences against the folded pin
+
+M2-03  V1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 2 failed, 40 passed in 1.55s =========================
+  exit=1
+  KILLED
+
+M2-28  V1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 2 failed, 40 passed in 1.54s =========================
+  exit=1
+  KILLED
+
+M2-10  V1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_7_stages_outside_the_target
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 2 failed, 40 passed in 1.58s =========================
+  exit=1
+  KILLED
+
+M2-05  V2 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 2 failed, 40 passed in 1.69s =========================
+  exit=1
+  KILLED
+
+M2-29  V2 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 6 names Rule 7]
+  FAILED test/test_install_mode_texts.py::test_both_questions_go_in_one_message[Rule 7 names Rule 6]
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 4 failed, 38 passed in 1.86s =========================
+  exit=1
+  KILLED
+
+M1-20  V3 design D3  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-abbreviated]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-one-digit-short]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-upper-case]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-41-digits]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-63-digits]
+  ======================== 5 failed, 62 passed in 49.13s ========================
+  exit=1
+  KILLED
+
+M1-27  V4 AC-2.2 from a linked worktree  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_exclude_from_a_linked_worktree_writes_the_common_exclude_file
+  ======================== 1 failed, 66 passed in 42.61s ========================
+  exit=1
+  KILLED
+
+NR-01  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.53s =========================
+  exit=1
+  KILLED
+
+NR-02  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.76s =========================
+  exit=1
+  KILLED
+
+NR-03  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.67s =========================
+  exit=1
+  KILLED
+
+NR-04  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.72s =========================
+  exit=1
+  KILLED
+
+NR-05  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rule_6_writes_nothing_until_it_is_answered
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 2 failed, 40 passed in 1.86s =========================
+  exit=1
+  KILLED
+
+NR-06  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.66s =========================
+  exit=1
+  KILLED
+
+NR-07  W3 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 1 failed, 41 passed in 1.61s =========================
+  exit=1
+  KILLED
+
+NR-08  W3 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 1 failed, 41 passed in 1.58s =========================
+  exit=1
+  KILLED
+
+NR-09  W3 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 2.32s =========================
+  exit=1
+  KILLED
+
+NR-10  W3 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.99s =========================
+  exit=1
+  KILLED
+
+NR-11  W2 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 1 failed, 41 passed in 1.91s =========================
+  exit=1
+  KILLED
+
+NR-12  W2 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 1 failed, 41 passed in 1.79s =========================
+  exit=1
+  KILLED
+
+NR-13  W1 AC-1.1  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 1.68s =========================
+  exit=1
+  KILLED
+
+NR-14  W3 AC-1.2  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 1 failed, 41 passed in 1.75s =========================
+  exit=1
+  KILLED
+
+NR-15  W4 design D3  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-256-upper-case]
+  ======================== 1 failed, 66 passed in 40.66s ========================
+  exit=1
+  KILLED
+
+NR-16  W4 design D3  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-41-digits]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-63-digits]
+  ======================== 2 failed, 65 passed in 37.61s ========================
+  exit=1
+  KILLED
+
+NR-17  W4 design D3  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  ERROR    install_mode:install_mode.py:546 marker: refused '2222222222222222222222222222222222222222222222222222222222222222 2026-01-05 v2026.01.05': the line is exactly '<full lowercase commit sha> <YYYY-MM-DD> <release tag>', separated by single spaces; nothing was written
+  FAILED src/payload/test/test_install_mode.py::test_marker_writes_a_sha_256_line_after_its_entry
+  ======================== 1 failed, 66 passed in 45.20s ========================
+  exit=1
+  KILLED
+
+NR-19  W4 design D3  src/payload/scripts/install_mode.py
+  python scripts/run_tests.py --workers 1 src/payload/test/test_install_mode.py test/e2e_installer/e2e_install_mode.py -o addopts=
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-upper-case]
+  FAILED src/payload/test/test_install_mode.py::test_a_malformed_marker_line_writes_nothing[sha-256-upper-case]
+  ======================== 2 failed, 65 passed in 41.14s ========================
+  exit=1
+  KILLED
+
+N-01  X1 Rule 6  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 6]
+  ======================== 1 failed, 41 passed in 2.68s =========================
+  exit=1
+  KILLED
+
+N-02  X1 Rule 7  prompts/setup-claude.txt
+  python scripts/run_tests.py --workers 1 test/test_install_mode_texts.py -o addopts=
+  FAILED test/test_install_mode_texts.py::test_rules_6_and_7_keep_their_reviewed_text[Rule 7]
+  ======================== 1 failed, 41 passed in 2.13s =========================
+  exit=1
+  KILLED
