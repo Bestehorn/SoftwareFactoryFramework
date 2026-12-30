@@ -67,7 +67,11 @@ HEADER_RATE_RESET = "x-ratelimit-reset"
 HEADER_RATE_RESOURCE = "x-ratelimit-resource"
 
 RATE_LIMIT_STATUSES = frozenset({403, 429})
-RATE_LIMIT_MAX_RETRIES = 3
+#: The least seconds a wait until ``x-ratelimit-reset`` lasts before the first, second and third retry
+#: (``conventions.md`` "When limited": back off exponentially if it keeps happening). The reset is a second on the
+#: host's clock: a limit answered at or after it by this machine's clock still held there, and asked for no wait.
+RATE_LIMIT_RESET_FLOOR_SECONDS = (2, 4, 8)
+RATE_LIMIT_MAX_RETRIES = len(RATE_LIMIT_RESET_FLOOR_SECONDS)
 LIMIT_RETRY_AFTER = "the retry-after limit"
 LIMIT_PRIMARY = "the primary rate limit"
 
@@ -157,10 +161,12 @@ class Response:
 
 @dataclass(frozen=True)
 class _RateLimit:
-    """A rate-limited answer the transport can wait out: the seconds to wait and the limit's name for a message."""
+    """A rate-limited answer the transport can wait out: the seconds to wait, the limit's name for a message, and
+    whether the wait runs until ``x-ratelimit-reset``, which ``RATE_LIMIT_RESET_FLOOR_SECONDS`` bounds from below."""
 
     seconds: float
     name: str
+    until_reset: bool = False
 
 
 @dataclass
@@ -339,7 +345,9 @@ def _rate_limit_of(*, error: HTTPError, now: float) -> Optional[_RateLimit]:
             seconds=float(max(0, retry_after)), name=_limit_name(resource=resource, kind=LIMIT_RETRY_AFTER)
         )
     if remaining == 0 and reset is not None:
-        return _RateLimit(seconds=max(0.0, reset - now), name=_limit_name(resource=resource, kind=LIMIT_PRIMARY))
+        return _RateLimit(
+            seconds=max(0.0, reset - now), name=_limit_name(resource=resource, kind=LIMIT_PRIMARY), until_reset=True
+        )
     return None
 
 
@@ -381,21 +389,25 @@ def _is_transient(*, method: str, error: HTTPError) -> bool:
 
 
 def _rate_limit_wait(*, method: str, url: str, error: HTTPError, limit: _RateLimit, retries: _Retries) -> float:
-    """The seconds ``limit`` asks for before the next resend, which is counted in ``retries`` and logged; once
-    ``RATE_LIMIT_MAX_RETRIES`` are spent, raises ``GitHubRateLimitError``."""
+    """The seconds ``limit`` asks for before the next resend, at least this retry's ``RATE_LIMIT_RESET_FLOOR_SECONDS``
+    when it waits until the reset; the resend is counted in ``retries`` and logged. Once ``RATE_LIMIT_MAX_RETRIES`` are
+    spent, raises ``GitHubRateLimitError``."""
     if retries.rate_limit >= RATE_LIMIT_MAX_RETRIES:
         raise _http_failure(method=method, url=url, error=error, limit=limit) from error
+    seconds = limit.seconds
+    if limit.until_reset:
+        seconds = max(seconds, float(RATE_LIMIT_RESET_FLOOR_SECONDS[retries.rate_limit]))
     retries.rate_limit += 1
     logger.warning(
         "GitHub API %s %s hit %s: waiting %s seconds before retry %d of %d",
         method,
         render_url(url=url),
         limit.name,
-        limit.seconds,
+        seconds,
         retries.rate_limit,
         RATE_LIMIT_MAX_RETRIES,
     )
-    return limit.seconds
+    return seconds
 
 
 def _transient_wait(*, method: str, url: str, error: HTTPError, retries: _Retries) -> float:
@@ -703,7 +715,8 @@ class Transport:
         """The one send. ``api_version`` is the ``X-GitHub-Api-Version`` of a REST request, ``None`` for GraphQL;
         ``allowed_origin`` is the root whose origin alone may receive the token (``API_ROOT`` or ``UPLOAD_ORIGIN``).
 
-        A rate limit is waited out at most ``RATE_LIMIT_MAX_RETRIES`` times. A ``GET``, ``HEAD`` or ``PUT``
+        A rate limit is waited out at most ``RATE_LIMIT_MAX_RETRIES`` times, a wait until its reset at least
+        ``RATE_LIMIT_RESET_FLOOR_SECONDS``. A ``GET``, ``HEAD`` or ``PUT``
         (idempotent, RFC 9110 section 9.2.2) answered ``502``, ``503`` or ``504`` (RFC 9110 sections 15.6.3 to 15.6.5)
         is resent unchanged at most ``TRANSIENT_MAX_RETRIES`` times, after ``TRANSIENT_BACKOFF_SECONDS``, and a fourth
         such answer raises ``GitHubAPIError`` naming every request sent, the rate-limited ones included; the two kinds

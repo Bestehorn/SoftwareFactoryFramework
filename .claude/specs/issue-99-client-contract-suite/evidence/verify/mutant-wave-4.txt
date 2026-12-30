@@ -1,0 +1,173 @@
+=== Wave 4: mutants M4a (suite ini python_files = scenario_*.py), M4b (contract_cold_resume's verdict computed from RELIED_ON through a local alias), M4c (contract_stop_gate asserts before its closing assert), M4d (contract_resume logs settings-again after the session-id precondition), M4e (capture_hook names and starts claude)
+warning: in the working copy of 'test/client_contract/capture_hook.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/contract_cold_resume.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/contract_resume.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/contract_stop_gate.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'test/client_contract/pytest.ini', LF will be replaced by CRLF the next time Git touches it
+diff --git a/test/client_contract/capture_hook.py b/test/client_contract/capture_hook.py
+index 176b73c..260d98f 100644
+--- a/test/client_contract/capture_hook.py
++++ b/test/client_contract/capture_hook.py
+@@ -34,6 +34,12 @@ from typing import Any, Dict, Optional, Sequence, Tuple
+ 
+ logger = logging.getLogger(name=__name__)
+ 
++
++def _unused_start() -> None:
++    import subprocess
++
++    subprocess.run(args=["claude", "--version"], check=False)
++
+ #: The shapes helper beside this file, and the ``sys.modules`` key it is loaded under (design "Collection").
+ PAYLOAD_SHAPES_MODULE = "payload_shapes"
+ PAYLOAD_SHAPES_PATH = Path(__file__).resolve().parent / f"{PAYLOAD_SHAPES_MODULE}.py"
+diff --git a/test/client_contract/contract_cold_resume.py b/test/client_contract/contract_cold_resume.py
+index 482a47d..8574ad7 100644
+--- a/test/client_contract/contract_cold_resume.py
++++ b/test/client_contract/contract_cold_resume.py
+@@ -428,10 +428,11 @@ def test_a_cold_resume_against_a_held_wait(installed_clone: Any) -> None:
+         usage=cold_result.get(stream_reader.KEY_USAGE), plan=COLD_RESUMED_PLAN, where=WHERE_RESULT_USAGE
+     )
+ 
++    relied_word = RELIED_ON[(ASSUMPTION, SIGNAL)]
+     verdict = verdict_log.Verdict(
+         assumption=ASSUMPTION,
+         signal=SIGNAL,
+-        proven=cold_figure[QUOTA_TOKENS] <= held_figure[QUOTA_TOKENS],
++        proven=relied_word == verdict_log.PROVEN,
+         observed={
+             OBSERVED_COLD: cold_figure,
+             OBSERVED_HELD: held_figure,
+diff --git a/test/client_contract/contract_resume.py b/test/client_contract/contract_resume.py
+index 7e3debc..f8f9bfe 100644
+--- a/test/client_contract/contract_resume.py
++++ b/test/client_contract/contract_resume.py
+@@ -603,7 +603,6 @@ def test_a_resumed_session_keeps_its_run(installed_clone: Any) -> None:
+         proven=observation.proven,
+         observed=observation.observed,
+     )
+-    verdict_log.log_verdict(verdict=settings_again, init=second_init)
+     verdicts.append(settings_again)
+ 
+     observation = _cost_and_usage(first=first_result, second=second_result)
+@@ -627,6 +626,7 @@ def test_a_resumed_session_keeps_its_run(installed_clone: Any) -> None:
+             ),
+             details={DETAIL_SIGNAL: SIGNAL_SESSION_ID, DETAIL_MISSING: unstarted},
+         )
++    verdict_log.log_verdict(verdict=settings_again, init=second_init)
+     observation = _session_id(first_records=first_records, second_records=second_records, session_id=session_id)
+     session_id_verdict = verdict_log.Verdict(
+         assumption=ASSUMPTION_RESUME,
+diff --git a/test/client_contract/contract_stop_gate.py b/test/client_contract/contract_stop_gate.py
+index 63c70e7..db84fb8 100644
+--- a/test/client_contract/contract_stop_gate.py
++++ b/test/client_contract/contract_stop_gate.py
+@@ -302,6 +302,7 @@ def test_a_blocking_stop_gate_holds_the_turn(installed_clone: Any) -> None:
+     problems = _stream_shape_problems(events=run.events) + _record_shape_problems(records=records)
+     result = session_builder.require(run=run, accept=ACCEPTED_RESULTS)
+     init = _init_of(run=run)
++    assert init is not None
+     block_details = _gate_block_details(installed=installed_clone)
+     run_blocks = [detail for detail in block_details if detail.startswith(RUN_DETAIL.format(key=run_key))]
+     stop_starts = _positions(
+diff --git a/test/client_contract/pytest.ini b/test/client_contract/pytest.ini
+index 773d9a0..8ee5647 100644
+--- a/test/client_contract/pytest.ini
++++ b/test/client_contract/pytest.ini
+@@ -1,6 +1,6 @@
+ # The client-contract suite's configfile: collects test/client_contract/contract_*.py and streams its log lines live.
+ [pytest]
+-python_files = contract_*.py
++python_files = scenario_*.py
+ addopts = -p no:cacheprovider
+ log_cli = true
+ log_cli_level = INFO
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_installed_clone.py test/test_payload_shapes.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [80 items]
+
+...............................................F..F..F.F.FFFF........... [ 90%]
+........                                                                 [100%]
+================================== FAILURES ===================================
+____ test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2136: in test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files
+    assert keys == expected, f"{SUITE_CONFIGURATION_NAME} holds {keys}, not exactly {expected}"
+E   AssertionError: test/client_contract/pytest.ini holds {'python_files': 'scenario_*.py', 'addopts': '-p no:cacheprovider', 'log_cli': 'true', 'log_cli_level': 'INFO'}, not exactly {'python_files': 'contract_*.py', 'addopts': '-p no:cacheprovider', 'log_cli': 'true', 'log_cli_level': 'INFO'}
+E   assert {'python_file...evel': 'INFO'} == {'python_file...evel': 'INFO'}
+E     
+E     Omitting 3 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33mpython_files[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mscenario_*.py[39;49;00m[33m'[39;49;00m}[90m[39;49;00m != [0m{[33m'[39;49;00m[33mpython_files[39;49;00m[33m'[39;49;00m: [33m'[39;49;00m[33mcontract_*.py[39;49;00m[33m'[39;49;00m}[90m[39;49;00m
+E     Use -v to get more diff
+_________________ test_the_suite_path_collects_every_scenario _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2199: in test_the_suite_path_collects_every_scenario
+    assert completed.returncode == succeeded, (
+E   AssertionError: the collection exited 5, not 0:
+E     
+E     no tests collected in 0.02s
+E     
+E   assert 5 == 0
+E    +  where 5 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\.claude\\worktrees\\issue-99\\venv\\Scripts\\pyt..., '-p', 'no:cacheprovider', 'test/client_contract'], returncode=5, stdout='\nno tests collected in 0.02s\n', stderr='').returncode
+___________ test_only_the_session_builder_names_the_claude_program ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2317: in test_only_the_session_builder_names_the_claude_program
+    assert not problems, f"a suite module names `{CLAUDE_PROGRAM}` past the builder:\n" + "\n".join(problems)
+E   AssertionError: a suite module names `claude` past the builder:
+E     test/client_contract/capture_hook.py:41: the string 'claude' names `claude` outside `session_builder.CLAUDE`
+E   assert not ["test/client_contract/capture_hook.py:41: the string 'claude' names `claude` outside `session_builder.CLAUDE`"]
+_________ test_only_the_session_builder_and_the_probe_start_a_process _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2459: in test_only_the_session_builder_and_the_probe_start_a_process
+    assert not problems, "a suite module starts a process past the builder and the probe:\n" + "\n".join(problems)
+E   AssertionError: a suite module starts a process past the builder and the probe:
+E     test/client_contract/capture_hook.py:39: imports `subprocess`, which only test/client_contract/session_builder.py and test/client_contract/runner_probe.py may
+E     test/client_contract/capture_hook.py:41: starts a process, which only test/client_contract/session_builder.py and test/client_contract/runner_probe.py may
+E   assert not ['test/client_contract/capture_hook.py:39: imports `subprocess`, which only test/client_contract/session_builder.py an...41: starts a process, which only test/client_contract/session_builder.py and test/client_contract/runner_probe.py may']
+_________ test_every_scenario_logs_its_verdicts_before_its_one_assert _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2555: in test_every_scenario_logs_its_verdicts_before_its_one_assert
+    assert not problems, "a scenario does not log its verdicts before its one assert:\n" + "\n".join(problems)
+E   AssertionError: a scenario does not log its verdicts before its one assert:
+E     test/client_contract/contract_stop_gate.py: `test_a_blocking_stop_gate_holds_the_turn` asserts at lines [305, 327], not once
+E   assert not ['test/client_contract/contract_stop_gate.py: `test_a_blocking_stop_gate_holds_the_turn` asserts at lines [305, 327], not once']
+____________ test_no_suite_module_asserts_but_to_close_a_scenario _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2583: in test_no_suite_module_asserts_but_to_close_a_scenario
+    assert not problems, "a suite module asserts outside a scenario's closing assert:\n" + "\n".join(problems)
+E   AssertionError: a suite module asserts outside a scenario's closing assert:
+E     test/client_contract/contract_stop_gate.py:305: an `assert` that closes no scenario
+E   assert not ['test/client_contract/contract_stop_gate.py:305: an `assert` that closes no scenario']
+_ test_the_settings_again_verdict_is_logged_before_the_session_id_precondition _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2696: in test_the_settings_again_verdict_is_logged_before_the_session_id_precondition
+    assert not problems, f"{RESUME_SCENARIO_NAME} `{RESUME_TEST}`:\n" + "\n".join(problems)
+E   AssertionError: test/client_contract/contract_resume.py `test_a_resumed_session_keeps_its_run`:
+E     line 629: the `settings-again` verdict is logged at or after the statement at line 621 that raises the `session-id` precondition
+E   assert not ['line 629: the `settings-again` verdict is logged at or after the statement at line 621 that raises the `session-id` precondition']
+___________ test_what_a_scenario_relies_on_never_feeds_its_verdicts ___________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2783: in test_what_a_scenario_relies_on_never_feeds_its_verdicts
+    assert not problems, "a scenario's verdicts depend on what it relies on:\n" + "\n".join(problems)
+E   AssertionError: a scenario's verdicts depend on what it relies on:
+E     test/client_contract/contract_cold_resume.py:431: names `RELIED_ON` other than as `expectation_problem`'s `relied_on=`
+E   assert not ["test/client_contract/contract_cold_resume.py:431: names `RELIED_ON` other than as `expectation_problem`'s `relied_on=`"]
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files
+FAILED test/test_client_contract_layout.py::test_the_suite_path_collects_every_scenario
+FAILED test/test_client_contract_layout.py::test_only_the_session_builder_names_the_claude_program
+FAILED test/test_client_contract_layout.py::test_only_the_session_builder_and_the_probe_start_a_process
+FAILED test/test_client_contract_layout.py::test_every_scenario_logs_its_verdicts_before_its_one_assert
+FAILED test/test_client_contract_layout.py::test_no_suite_module_asserts_but_to_close_a_scenario
+FAILED test/test_client_contract_layout.py::test_the_settings_again_verdict_is_logged_before_the_session_id_precondition
+FAILED test/test_client_contract_layout.py::test_what_a_scenario_relies_on_never_feeds_its_verdicts
+======================== 8 failed, 72 passed in 37.15s ========================
+exit=1
+--- restored; git diff of test/client_contract after restore:
+--- end restore check

@@ -138,6 +138,8 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   retires only host H's claim); `claim-check` counts it and the merge steward deletes it before releasing a claim.
 - `templates/` — config skeletons, CI templates, git hooks, `docs/` shipped verbatim. No Python.
 - `docs/reports/`, `docs/design/agents/` — this repository's own records; `docs/README.md` maps the old layout.
+- `docs/releasing.md` — cutting a framework release with `scripts/framework_release.py` (`notes`, `publish`) and
+  `.github/workflows/release.yml`.
 - `test/` — this repository's own tests: `test_layout.py` (layout guard), `test_toolchain_integrity.py`,
   `test_session_title.py` (every main-session agent and command keeps its desktop title `<subject> · <activity>` by
   `clients/claude/docs/session-title.md`: tool allowlisted, rule present),
@@ -181,6 +183,11 @@ Design and rationale: `docs/reports/self-hosting-proposal-2026-11-07.md`.
   `python scripts/run_tests.py --workers 1 test/forge_gitlab`. Token in `credentials/gitlab-sff-testing-pat.txt`
   (setup: `docs/forge-suite.md`). In CI the `forge-gitlab` job runs beside `verify` and `forge` with the secret
   `SFF_GITLAB_TEST_TOKEN`; `report` fails unless it succeeded. <!-- pragma: allowlist secret -->
+- The client-contract suite `test/client_contract/`: live checks of what the fleet-keeper design assumes of headless
+  `claude -p` sessions (#99), each scenario in its own installed `sff-test-*` clone. Modules `contract_*.py`, collected
+  only by its own `pytest.ini`, run by `python scripts/run_tests.py --workers 1 test/client_contract` in the
+  `client-contract` workflow on the dev CodeBuild runner after `runner_probe.py`; verdicts are `CONTRACT-VERDICT` log
+  lines, results in `docs/reports/fleet-keeper-design-2026-12-04.md` §6.
 - The installer's end-to-end suite `test/e2e_installer/`: modules `e2e_*.py`, collected only by its own `pytest.ini`,
   run by `python scripts/run_tests.py --workers 1 test/e2e_installer -o addopts=` (local temporary repositories, no
   forge, no token). Kept apart from `test/e2e/`, whose e2e group needs AWS access (DL-011 of

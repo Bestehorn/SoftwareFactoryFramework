@@ -1,0 +1,39 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_forge_gitlab_support.py::test_the_seed_fetch_waits_for_a_new_projects_repository src/payload/test/test_framework_installer_git.py::test_a_fixture_repository_starts_no_automatic_maintenance
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [3 items]
+
+.FF                                                                      [100%]
+================================== FAILURES ===================================
+_ test_the_seed_fetch_waits_for_a_new_projects_repository[project-not-found] __
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_forge_gitlab_support.py:2338: in test_the_seed_fetch_waits_for_a_new_projects_repository
+    revisions = forge.fetch_seed(git=seed.git, default_branch=SEED_BRANCH)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\forge_gitlab\ephemeral.py:911: in fetch_seed
+    _fetch_origin(git=git)
+test\forge_gitlab\ephemeral.py:881: in _fetch_origin
+    raise _git_failure(arguments=arguments, invocation=invocation)
+E   forge_ephemeral.ForgeCommandError: `git fetch origin` exited 128 in the clone: remote: The project you were looking for could not be found or you don't have permission to view it.
+E   fatal: repository 'https://gitlab.com/bestehorn-sff-test/sff-test-seed.git/' not found
+__________ test_a_fixture_repository_starts_no_automatic_maintenance __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+src\payload\test\test_framework_installer_git.py:483: in test_a_fixture_repository_starts_no_automatic_maintenance
+    seen = {name: decoy.git(args=["config", "--get", name]).strip() for name in NO_AUTOMATIC_MAINTENANCE_VALUES}
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\payload\test\framework_installer_fixtures.py:669: in git
+    assert completed.returncode == GIT_SUCCESS, f"git {' '.join(args)} failed; {outcome(completed=completed)}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: git config --get maintenance.auto failed; ['git', '-c', 'core.hooksPath=D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1445/popen-gw0/test_a_fixture_repository_star0/no-hooks', '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', '-c', 'tag.forceSignAnnotated=false', '-c', 'core.autocrlf=false', '-c', 'init.defaultBranch=main', 'config', '--get', 'maintenance.auto']: exit 1
+E   --- stdout
+E   
+E   --- stderr
+=========================== short test summary info ===========================
+FAILED test/test_forge_gitlab_support.py::test_the_seed_fetch_waits_for_a_new_projects_repository[project-not-found]
+FAILED src/payload/test/test_framework_installer_git.py::test_a_fixture_repository_starts_no_automatic_maintenance
+========================= 2 failed, 1 passed in 3.53s =========================
+pre-fix run exit code: 1; fixed sources restored byte-identical: True

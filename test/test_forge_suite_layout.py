@@ -374,7 +374,8 @@ class WorkflowReader:
     as ``"false"``. Anything else raises ``WorkflowReadError``.
     """
 
-    def __init__(self, *, text: str) -> None:
+    def __init__(self, *, text: str, name: str = WORKFLOW_NAME) -> None:
+        self._name = name
         self._raw = text.splitlines()
         self._lines = significant_lines(raw_lines=self._raw)
         self._position = 0
@@ -396,7 +397,7 @@ class WorkflowReader:
         return self._lines[self._position]
 
     def _error(self, *, problem: str, line: SourceLine) -> WorkflowReadError:
-        return WorkflowReadError(f"{WORKFLOW_NAME}:{line.number + 1}: {problem}", details={"text": line.text})
+        return WorkflowReadError(f"{self._name}:{line.number + 1}: {problem}", details={"text": line.text})
 
     def _node(self, *, indent: int) -> Any:
         line = self._current()

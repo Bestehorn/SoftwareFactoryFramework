@@ -1,0 +1,81 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 test/test_client_contract_layout.py test/test_installed_clone.py test/test_payload_shapes.py test/test_forge_suite_layout.py test/cdk/test_boundaries.py test/test_toolchain_integrity.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99
+configfile: pyproject.toml
+plugins: hypothesis-6.179.0, platformdirs-4.16.0, cov-7.1.0, xdist-3.9.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [295 items]
+
+...................F....F..F.FF.F....................................... [ 24%]
+........................................................................ [ 48%]
+........................................................................ [ 73%]
+........................................................................ [ 97%]
+.......                                                                  [100%]
+================================== FAILURES ===================================
+____ test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2134: in test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files
+    keys = _suite_configuration(layout=layout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:2114: in _suite_configuration
+    assert SUITE_CONFIGURATION_PATH.is_file(), (
+E   AssertionError: the client-contract suite's configfile test/client_contract/pytest.ini does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/pytest.ini').is_file
+_________________ test_the_suite_path_collects_every_scenario _________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2190: in test_the_suite_path_collects_every_scenario
+    assert SUITE_CONFIGURATION_PATH.is_file(), (
+E   AssertionError: the client-contract suite's configfile test/client_contract/pytest.ini does not exist
+E   assert False
+E    +  where False = is_file()
+E    +    where is_file = WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-99/test/client_contract/pytest.ini').is_file
+___________ test_only_the_session_builder_names_the_claude_program ____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2309: in test_only_the_session_builder_names_the_claude_program
+    modules = _read_modules(paths=_suite_modules())
+                                  ^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:2051: in _suite_modules
+    assert not missing, (
+E   AssertionError: test/client_contract lacks the design Components modules ['capture_hook.py']; it holds ['conftest.py', 'contract_broken_credentials.py', 'contract_cold_resume.py', 'contract_resume.py', 'contract_stop_gate.py', 'payload_shapes.py', 'runner_probe.py', 'session_builder.py', 'settings_writer.py', 'stream_reader.py', 'verdict_log.py']
+E   assert not ['capture_hook.py']
+_________ test_only_the_session_builder_and_the_probe_start_a_process _________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2457: in test_only_the_session_builder_and_the_probe_start_a_process
+    modules = [module for module in _read_modules(paths=_suite_modules()) if module.path != SESSION_BUILDER_PATH]
+                                                        ^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:2051: in _suite_modules
+    assert not missing, (
+E   AssertionError: test/client_contract lacks the design Components modules ['capture_hook.py']; it holds ['conftest.py', 'contract_broken_credentials.py', 'contract_cold_resume.py', 'contract_resume.py', 'contract_stop_gate.py', 'payload_shapes.py', 'runner_probe.py', 'session_builder.py', 'settings_writer.py', 'stream_reader.py', 'verdict_log.py']
+E   assert not ['capture_hook.py']
+______________ test_session_plans_are_made_at_module_level_only _______________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2481: in test_session_plans_are_made_at_module_level_only
+    for module in _read_modules(paths=_suite_modules())
+                                      ^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:2051: in _suite_modules
+    assert not missing, (
+E   AssertionError: test/client_contract lacks the design Components modules ['capture_hook.py']; it holds ['conftest.py', 'contract_broken_credentials.py', 'contract_cold_resume.py', 'contract_resume.py', 'contract_stop_gate.py', 'payload_shapes.py', 'runner_probe.py', 'session_builder.py', 'settings_writer.py', 'stream_reader.py', 'verdict_log.py']
+E   assert not ['capture_hook.py']
+____________ test_no_suite_module_asserts_but_to_close_a_scenario _____________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-99\venv\Scripts\python.exe
+test\test_client_contract_layout.py:2575: in test_no_suite_module_asserts_but_to_close_a_scenario
+    modules = _read_modules(paths=_suite_modules())
+                                  ^^^^^^^^^^^^^^^^
+test\test_client_contract_layout.py:2051: in _suite_modules
+    assert not missing, (
+E   AssertionError: test/client_contract lacks the design Components modules ['capture_hook.py']; it holds ['conftest.py', 'contract_broken_credentials.py', 'contract_cold_resume.py', 'contract_resume.py', 'contract_stop_gate.py', 'payload_shapes.py', 'runner_probe.py', 'session_builder.py', 'settings_writer.py', 'stream_reader.py', 'verdict_log.py']
+E   assert not ['capture_hook.py']
+=========================== short test summary info ===========================
+FAILED test/test_client_contract_layout.py::test_the_suite_configfile_holds_the_forge_keys_but_its_scenario_files
+FAILED test/test_client_contract_layout.py::test_the_suite_path_collects_every_scenario
+FAILED test/test_client_contract_layout.py::test_only_the_session_builder_names_the_claude_program
+FAILED test/test_client_contract_layout.py::test_only_the_session_builder_and_the_probe_start_a_process
+FAILED test/test_client_contract_layout.py::test_session_plans_are_made_at_module_level_only
+FAILED test/test_client_contract_layout.py::test_no_suite_module_asserts_but_to_close_a_scenario
+======================= 6 failed, 289 passed in 56.52s ========================
+exit=1
+--- T1.4 diff check (cdk, ci.yml, test/forge/pytest.ini vs origin/main):
+--- end

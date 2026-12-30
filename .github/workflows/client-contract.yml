@@ -1,0 +1,30 @@
+name: client-contract
+on:
+  pull_request:
+    paths: ['test/client_contract/**', 'test/fleet_support/**', '.github/workflows/client-contract.yml']
+  schedule:
+    - cron: '23 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  client-contract:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: codebuild-sff-github-actions-runner-dev-${{ github.run_id }}-${{ github.run_attempt }}
+    timeout-minutes: 105
+    concurrency: {group: client-contract, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.10'}
+      - name: Install the current Claude Code release
+        shell: bash
+        run: curl -fsSL https://claude.ai/install.sh | bash && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: claude --version
+      - run: python test/client_contract/runner_probe.py
+      - run: pip install pytest pytest-xdist
+      - name: Write the test credential file
+        env:
+          SFF_TEST_TOKEN: ${{ secrets.SFF_TEST_TOKEN }}
+        run: python test/forge/write_credential.py
+      - run: python scripts/run_tests.py --workers 1 test/client_contract

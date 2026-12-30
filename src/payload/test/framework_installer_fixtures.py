@@ -87,6 +87,8 @@ TEXT_ENCODING = "utf-8"
 DECODE_ERRORS = "replace"
 LINE_FEED = "\n"
 COMMAND_FLAG = "-c"
+#: The options with which a fixture's git starts no automatic maintenance or garbage collection, detached or not.
+NO_AUTOMATIC_MAINTENANCE = ("maintenance.auto=false", "gc.auto=0")
 DIRECTORY_FLAG = "-C"
 OPTION_PREFIX = "-"
 GIT_VARIABLE_PREFIX = "GIT_"
@@ -650,7 +652,10 @@ class GitFixture:
         self.hooks = hooks
 
     def identity(self) -> List[str]:
-        """Hooks off, a fixed user, no signing of a commit or a tag, no newline conversion, `main`."""
+        """Hooks off, a fixed user, no signing of a commit or a tag, no newline conversion, `main`, and no automatic
+        maintenance: a `git commit` otherwise starts a detached `git maintenance run --auto` that can still hold
+        `.git/objects/maintenance.lock` while a test snapshots the repository (CI run 52579297226,
+        `test_redirecting_variables_ignored`)."""
         options = (
             f"core.hooksPath={self.hooks.as_posix()}",
             "user.name=test",
@@ -660,6 +665,7 @@ class GitFixture:
             "tag.forceSignAnnotated=false",
             "core.autocrlf=false",
             f"init.defaultBranch={TRUNK}",
+            *NO_AUTOMATIC_MAINTENANCE,
         )
         return [part for option in options for part in (COMMAND_FLAG, option)]
 
