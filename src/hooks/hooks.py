@@ -1337,7 +1337,7 @@ def _selftest_checks(results: List[Tuple[str, bool, str]]) -> None:  # noqa: C90
         results.append(
             ("SessionStart injects the contract", "Continuous work is in force" in start.stdout, start.stdout[:120])
         )
-        logs = list((agent_state / lib.ORCHESTRATOR_DIRNAME / ".hook-decisions").glob("*.log"))
+        logs = list((agent_state / lib.ORCHESTRATOR_DIRNAME / ".hook-decisions").glob(pattern="*.log"))
         results.append(("SessionStart writes a decision-log line", bool(logs), str(logs)))
 
         if "spec-tdd-gate" not in off:

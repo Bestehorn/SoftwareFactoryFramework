@@ -173,6 +173,13 @@ WAITING_VERDICT = "waiting"
 #: The pathlib function the unresolvable-root row replaces, and the message its replacement raises.
 HOME_FUNCTION = "home"
 HOME_UNRESOLVABLE = "no home directory under test"
+#: A session other than SID: the scan control row's record at SID's path names it (`OWNERSHIP_OTHER_SESSION`).
+OTHER_SID = "ffff9999-1111-2222-3333-444455556666"
+#: The home directory `Path.home` answers in the scan rows, under `tmp_path`; the host root is its HOST_ROOT_DIRNAME.
+SCAN_HOME_DIRNAME = "home"
+#: The name `supervisor._archive` gives SID's request once `scan` clears it, and the field that says why.
+CLEARED_REQUEST_NAME = f"{SID[:8]}.cleared.json"
+CLEARED_FIELD = "cleared"
 
 
 @pytest.fixture
@@ -265,7 +272,11 @@ def stop(arena: Path, *, host_root: Path | None = None, **extra: object) -> lib.
     """`gate_issue_loop` on a Stop payload; `host_root` is the host root the context is given (#104 design D1)."""
     payload = {"session_id": SID, "cwd": arena.as_posix(), "hook_event_name": "Stop", **extra}
     ctx = lib.Context(
-        lib.Payload.parse(json.dumps(payload)), environ={}, hooks_dir=HOOKS_DIR, cwd=arena, host_root=host_root
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        environ={},
+        hooks_dir=HOOKS_DIR,
+        cwd=arena,
+        host_root=host_root,
     )
     return gate_issue_loop.run(ctx)
 
@@ -682,7 +693,11 @@ def failure_context(
     if transcript is not None:
         payload["transcript_path"] = str(transcript)
     return lib.Context(
-        lib.Payload.parse(json.dumps(payload)), environ={}, hooks_dir=HOOKS_DIR, cwd=arena, host_root=host_root
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
+        environ={},
+        hooks_dir=HOOKS_DIR,
+        cwd=arena,
+        host_root=host_root,
     )
 
 
@@ -834,30 +849,30 @@ def test_the_resume_request_directory_comes_from_hooklib(
         "(a request under the marker, a request under today's directory, supervisor.requests_dir) "
         f"should be (True, False, {marker}); found {found}"
     )
-    request = json.loads(under_marker.read_text(encoding="utf-8"))
+    request = json.loads(s=under_marker.read_text(encoding="utf-8"))
     assert (request[lib.RESUME_REQUEST_SESSION_ID], request[REQUEST_ISSUE]) == (SID, CLAIMED_ISSUE), request
 
 
 # ------------------------------------------------------------ a parked fleet leg: stop failure, supervisor (#104 D6)
 
 
-def seed_keeper(*, host_root: Path, project: Path, record: bool, beat_at: str) -> None:
+def seed_keeper(*, host_root: Path, project: Path, record: bool, beat_at: str, named_session: str = SID) -> None:
     """The keeper's files under `host_root` (#104 design D1, D2): its heartbeat as KEEPER_ID stamped `beat_at`, and,
-    when `record`, SID's ownership record naming `project` and KEEPER_ID."""
+    when `record`, the ownership record at SID's path naming `named_session`, `project` and KEEPER_ID."""
     heartbeat = lib.fleet_heartbeat_path(host_root=host_root)
     heartbeat.parent.mkdir(parents=True, exist_ok=True)
     beat = {lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID, lib.FLEET_FIELD_BEAT_AT: beat_at}
-    heartbeat.write_text(json.dumps(obj=beat), encoding="utf-8")
+    heartbeat.write_text(data=json.dumps(obj=beat), encoding="utf-8")
     if not record:
         return
     path = lib.fleet_record_path(host_root=host_root, session=SID)
     path.parent.mkdir(parents=True, exist_ok=True)
     owner = {
-        lib.FLEET_FIELD_SESSION_ID: SID,
+        lib.FLEET_FIELD_SESSION_ID: named_session,
         lib.FLEET_FIELD_PROJECT: str(project),
         lib.FLEET_FIELD_KEEPER_ID: KEEPER_ID,
     }
-    path.write_text(json.dumps(obj=owner), encoding="utf-8")
+    path.write_text(data=json.dumps(obj=owner), encoding="utf-8")
 
 
 def leg_project(*, arena: Path) -> Path:
@@ -909,11 +924,12 @@ def test_an_api_error_on_an_owned_parked_leg_queues_no_resume(arena: Path, tmp_p
 
 
 @pytest.mark.parametrize(
-    ("record", "beat_at", "reason"),
-    [
-        pytest.param(False, None, lib.OWNERSHIP_NO_RECORD, id="no-record"),
-        pytest.param(True, STALE_BEAT_AT, lib.OWNERSHIP_STALE, id="stale-heartbeat"),
+    argnames=("record", "beat_at", "reason"),
+    argvalues=[
+        (False, None, lib.OWNERSHIP_NO_RECORD),
+        (True, STALE_BEAT_AT, lib.OWNERSHIP_STALE),
     ],
+    ids=["no-record", "stale-heartbeat"],
 )
 def test_an_api_error_on_a_parked_leg_no_live_keeper_owns_queues_a_resume(
     arena: Path, tmp_path: Path, record: bool, beat_at: str | None, reason: str
@@ -973,6 +989,87 @@ def test_without_the_fleet_arguments_the_supervisor_judges_as_before(arena: Path
         supervisor.judge(request=request, now=now, project_dir=project, host_root=recordless)[JUDGED_VERDICT],
     )
     assert verdicts == (WAITING_VERDICT, WAITING_VERDICT), verdicts
+
+
+def answering_home(*, home: Path) -> Callable[[], Path]:
+    """A stand-in for `Path.home` that answers `home`."""
+
+    def fake_home() -> Path:
+        return home
+
+    return fake_home
+
+
+def seed_scanned_leg(
+    *, arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, named_session: str
+) -> Tuple[Path, Path]:
+    """The fleet arena's resume request queued, then `Path.home` answering a home under `tmp_path` whose host root
+    holds a live heartbeat and the record at SID's path naming `named_session` and the leg's project: the host root
+    `supervisor.scan` derives itself (#104 task 3.10). (the leg's project directory, the host root)."""
+    host = tmp_path / SCAN_HOME_DIRNAME / lib.HOST_ROOT_DIRNAME
+    queue_parked_leg_request(arena=arena, host_root=host)
+    project = leg_project(arena=arena)
+    seed_keeper(host_root=host, project=project, record=True, beat_at=lib.utc_stamp(), named_session=named_session)
+    monkeypatch.setattr(target=Path, name=HOME_FUNCTION, value=staticmethod(answering_home(home=host.parent)))
+    found = lib.host_root_or_none()
+    assert found == host, f"the host root under the replaced home is {host}; host_root_or_none answered {found}"
+    return project, host
+
+
+def scanned_verdicts(*, project: Path, capsys: pytest.CaptureFixture[str]) -> List[object]:
+    """`supervisor.scan` of `project` with JSON output: the verdict of each printed row, in order."""
+    capsys.readouterr()
+    assert supervisor.scan(project=project, as_json=True) == 0
+    rows = json.loads(s=capsys.readouterr().out)
+    return [row[JUDGED_VERDICT] for row in rows]
+
+
+def cleared_reason(*, arena: Path) -> object:
+    """The `cleared` field of SID's archived resume request; None when `scan` archived none."""
+    archived = request_of(arena=arena).with_name(CLEARED_REQUEST_NAME)
+    if not archived.is_file():
+        return None
+    return json.loads(s=archived.read_text(encoding="utf-8"))[CLEARED_FIELD]
+
+
+def test_the_supervisor_scan_finishes_and_archives_a_parked_leg_its_live_keeper_owns(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-1.6: `supervisor.scan`, the production caller of `judge`, judges a parked leg's resume request with the
+    project it scans and the host root under the home directory, so a leg whose live keeper's record names its session
+    and its project is `finished` and its request archived. A scan that calls `judge` without them judges the leg
+    unreleased: `waiting`, the request still queued."""
+    project, host = seed_scanned_leg(arena=arena, tmp_path=tmp_path, monkeypatch=monkeypatch, named_session=SID)
+    ownership = ownership_of(host_root=host, project=project)
+    assert ownership == lib.FleetOwnership(owned=True, reason=lib.OWNERSHIP_OWNED), ownership
+    found = (
+        scanned_verdicts(project=project, capsys=capsys),
+        request_of(arena=arena).exists(),
+        cleared_reason(arena=arena),
+    )
+    assert found == ([FINISHED_VERDICT], False, FINISHED_VERDICT), (
+        "(the scanned verdicts, the request still queued, why the archived request was cleared) should be "
+        f"([{FINISHED_VERDICT!r}], False, {FINISHED_VERDICT!r}) for the owned leg; found {found}"
+    )
+
+
+def test_the_supervisor_scan_keeps_a_parked_leg_whose_record_names_another_session(
+    arena: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """AC-2.3: the same scan beside the same live keeper, the record at SID's path naming another session: the leg is
+    not released, so its fresh request with no model reply and no attempt is `waiting` and stays queued, unarchived."""
+    project, host = seed_scanned_leg(arena=arena, tmp_path=tmp_path, monkeypatch=monkeypatch, named_session=OTHER_SID)
+    ownership = ownership_of(host_root=host, project=project)
+    assert ownership == lib.FleetOwnership(owned=False, reason=lib.OWNERSHIP_OTHER_SESSION), ownership
+    found = (
+        scanned_verdicts(project=project, capsys=capsys),
+        request_of(arena=arena).exists(),
+        cleared_reason(arena=arena),
+    )
+    assert found == ([WAITING_VERDICT], True, None), (
+        "(the scanned verdicts, the request still queued, why the archived request was cleared) should be "
+        f"([{WAITING_VERDICT!r}], True, None) for a record naming another session; found {found}"
+    )
 
 
 # ------------------------------------------------------------------------------------------------ wait_for

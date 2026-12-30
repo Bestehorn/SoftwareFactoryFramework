@@ -540,7 +540,7 @@ def _lines_named(lines: Iterable[str], name: str) -> List[str]:
 
 def _register_session(arena: Arena) -> None:
     """session-register on a SessionStart payload of SID in the arena."""
-    payload = json.dumps({PAYLOAD_SESSION_ID: SID, PAYLOAD_SOURCE: "startup", PAYLOAD_CWD: arena.root.as_posix()})
+    payload = json.dumps(obj={PAYLOAD_SESSION_ID: SID, PAYLOAD_SOURCE: "startup", PAYLOAD_CWD: arena.root.as_posix()})
     ctx = lib.Context(payload=lib.Payload.parse(text=payload), environ={}, hooks_dir=HOOKS_DIR, cwd=arena.root)
     assert gate_session_register.run(ctx=ctx).exit_code == 0
 
@@ -555,7 +555,7 @@ def _assert_seeded_identity(arena: Arena, run_id: str) -> None:
     assert _lines_named(lines=resume, name=SEEDED_STATE_DIR) == [f"{SEEDED_STATE_DIR}: {RUNS_LITERAL}/{run_id}"]
     workflow = (run_dir / lib.STATE_FILENAME).read_text(encoding="utf-8").splitlines()
     assert _lines_named(lines=workflow, name=SEEDED_RUN_ID) == [f"{SEEDED_RUN_ID}: {run_id}"]
-    entry = json.loads(arena.registry.read_text(encoding="utf-8"))[SID]
+    entry = json.loads(s=arena.registry.read_text(encoding="utf-8"))[SID]
     assert entry[ENTRY_RUN_ID] == run_id
     # The trailing slash `gate_session_register._upsert_registry` writes today is kept.
     assert entry[ENTRY_STATE_DIR] == f"{RUNS_LITERAL}/{run_id}/"
@@ -595,8 +595,8 @@ def test_the_fleet_paths_follow_the_layout(tmp_path: Path) -> None:
     assert lib.fleet_stop_path(host_root=host_root, session=SID) == fleet / FLEET_STOP_LITERAL / SID
 
 
-@pytest.mark.parametrize("function_name", SESSION_KEYED_PATHS)
-@pytest.mark.parametrize("session", INVALID_SESSION_IDS)
+@pytest.mark.parametrize(argnames="function_name", argvalues=SESSION_KEYED_PATHS)
+@pytest.mark.parametrize(argnames="session", argvalues=INVALID_SESSION_IDS)
 def test_a_session_keyed_path_refuses_an_invalid_session_id(tmp_path: Path, function_name: str, session: str) -> None:
     """AC-3.2: an empty session id, or one `SESSION_ID_RE` refuses in full, raises FleetSessionIdError, a FleetError."""
     path_of = getattr(lib, function_name)
@@ -619,7 +619,7 @@ def test_the_host_root_is_sff_under_the_home_directory(tmp_path: Path, monkeypat
     assert ctx.host_root == expected, "the context's host root is computed once"
 
 
-@pytest.mark.parametrize("error_type", [RuntimeError, KeyError], ids=["RuntimeError", "KeyError"])
+@pytest.mark.parametrize(argnames="error_type", argvalues=[RuntimeError, KeyError], ids=["RuntimeError", "KeyError"])
 def test_an_unresolvable_home_leaves_no_host_root(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error_type: Type[Exception]
 ) -> None:
@@ -634,6 +634,20 @@ def test_an_unresolvable_home_leaves_no_host_root(
     assert _bare_context(project=tmp_path).host_root is None
     injected = tmp_path / HOST_ROOT_UNDER_TEST
     assert _bare_context(project=tmp_path, host_root=injected).host_root == injected
+
+
+@pytest.mark.parametrize(argnames="relative_home", argvalues=["", ".", "home"], ids=["empty", "dot", "bare-name"])
+def test_a_relative_home_leaves_no_host_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, relative_home: str
+) -> None:
+    """AC-3.1: an empty home variable makes `Path.home` answer a relative path; `default_host_root()` then raises
+    HostRootUnavailableError and `host_root_or_none()` is None, so no fleet file is read relative to the hook's
+    working directory (#104 VERIFY security C1)."""
+    _replace_home(monkeypatch=monkeypatch, home=_home_at(home=Path(relative_home)))
+    with pytest.raises(expected_exception=lib.HostRootUnavailableError):
+        lib.default_host_root()
+    assert lib.host_root_or_none() is None
+    assert _bare_context(project=tmp_path).host_root is None
 
 
 def test_an_injected_host_root_replaces_the_home_directory(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -652,7 +666,7 @@ def test_the_runs_rung_follows_the_run_id_function(arena: Arena, marked: str) ->
 
 def test_the_broken_fallback_follows_the_run_id_function(arena: Arena, marked: str) -> None:
     """AC-3.4: a registered session without a `state_dir` and without state is BROKEN at `runs/<session_run_id>`."""
-    arena.write_registry(text=json.dumps({SID: {ENTRY_SESSION_ID: SID, ENTRY_RUN_ID: RUN8}}))
+    arena.write_registry(text=json.dumps(obj={SID: {ENTRY_SESSION_ID: SID, ENTRY_RUN_ID: RUN8}}))
     assert lib.resolve_run_dir(base=arena.state_root, session=SID) == (lib.BROKEN, arena.runs / marked)
 
 
@@ -665,7 +679,7 @@ def test_the_counter_file_follows_the_run_id_function(arena: Arena, marked: str)
 def test_a_registered_run_without_a_state_dir_follows_the_run_id_function(arena: Arena, marked: str) -> None:
     """AC-3.4: `live_unparked_runs` finds another session's run without a `state_dir` under
     `runs/<session_run_id>/` and, with no `run_id` in its entry, reports it as `session_run_id`'s answer."""
-    arena.write_registry(text=json.dumps({OTHER_SID: {ENTRY_SESSION_ID: OTHER_SID}}))
+    arena.write_registry(text=json.dumps(obj={OTHER_SID: {ENTRY_SESSION_ID: OTHER_SID}}))
     arena.write_state(run_name=marked, text=UNFINISHED_STATE)
     assert lib.live_unparked_runs(project_dir=arena.root, session=SID) == (marked,)
 
@@ -724,10 +738,10 @@ def _bound_is_run_id_length(node: ast.Subscript) -> bool:
 
 def _run_id_slices(scope: ast.AST, excluded: Iterable[ast.AST]) -> List[str]:
     """Each slice in `scope` whose upper bound is the run id's length, outside the `excluded` subtrees."""
-    skipped = {id(node) for root in excluded for node in ast.walk(root)}
+    skipped = {id(node) for root in excluded for node in ast.walk(node=root)}
     return [
-        f"line {node.lineno}: {ast.unparse(node)}"
-        for node in ast.walk(scope)
+        f"line {node.lineno}: {ast.unparse(ast_obj=node)}"
+        for node in ast.walk(node=scope)
         if isinstance(node, ast.Subscript) and _bound_is_run_id_length(node=node) and id(node) not in skipped
     ]
 
@@ -735,7 +749,7 @@ def _run_id_slices(scope: ast.AST, excluded: Iterable[ast.AST]) -> List[str]:
 def _docstring_ids(tree: ast.AST) -> Set[int]:
     """The docstring constants of `tree`, as `test_framework_follow.claude_literals` finds them, the module's too."""
     docstrings: Set[int] = set()
-    for node in ast.walk(tree):
+    for node in ast.walk(node=tree):
         if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.body:
             first = node.body[0]
             if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant):
@@ -748,7 +762,7 @@ def _pinned_literals(tree: ast.Module, scope: ast.AST) -> List[str]:
     docstrings = _docstring_ids(tree=tree)
     return [
         f"line {node.lineno}: {node.value!r}"
-        for node in ast.walk(scope)
+        for node in ast.walk(node=scope)
         if isinstance(node, ast.Constant)
         and isinstance(node.value, str)
         and node.value in PINNED_LITERALS
@@ -756,7 +770,7 @@ def _pinned_literals(tree: ast.Module, scope: ast.AST) -> List[str]:
     ]
 
 
-@pytest.mark.parametrize("filename, definition, excluded", SLICE_SITES)
+@pytest.mark.parametrize(argnames="filename, definition, excluded", argvalues=SLICE_SITES)
 def test_no_site_slices_a_session_id_itself(
     filename: str, definition: Optional[str], excluded: Tuple[str, ...]
 ) -> None:
@@ -769,7 +783,7 @@ def test_no_site_slices_a_session_id_itself(
     assert found == [], f"{filename} {definition or ''} slices a session id itself: {found}"
 
 
-@pytest.mark.parametrize("filename, definition", LITERAL_SITES)
+@pytest.mark.parametrize(argnames="filename, definition", argvalues=LITERAL_SITES)
 def test_no_agent_state_literal_in_the_self_tests_or_the_supervisor(filename: str, definition: Optional[str]) -> None:
     """AC-3.5 (source pin): no string constant equal to "agent-state" or ".resume-requests" in the two self-tests or
     supervisor.py; they take both directories from hooklib."""
@@ -779,7 +793,7 @@ def test_no_agent_state_literal_in_the_self_tests_or_the_supervisor(filename: st
     assert found == [], f"{filename} {definition or ''} spells an agent-state directory itself: {found}"
 
 
-@pytest.mark.parametrize("filename, definition", KEPT_SLICE_SITES)
+@pytest.mark.parametrize(argnames="filename, definition", argvalues=KEPT_SLICE_SITES)
 def test_the_sites_kept_out_still_slice_the_session_id(filename: str, definition: str) -> None:
     """UB-10: `hooks._degraded_stop` and the run the issue-loop brake's text names go on slicing the session id."""
     tree = _module_tree(filename=filename)
@@ -802,7 +816,7 @@ def test_the_host_root_reads_no_environment_variable() -> None:
         "Context.host_root": properties,
     }
     for label, roots in scopes.items():
-        nodes = [node for root in roots for node in ast.walk(root)]
+        nodes = [node for root in roots for node in ast.walk(node=root)]
         names = {node.id for node in nodes if isinstance(node, ast.Name)}
         attributes = {node.attr for node in nodes if isinstance(node, ast.Attribute)}
         used = sorted((names | attributes) & ENVIRONMENT_NAMES)
@@ -1012,8 +1026,8 @@ def test_mode_is_fleet_reads_every_spelling_of_the_fleet_mode() -> None:
 
 
 @pytest.mark.parametrize(
-    "mode",
-    [pytest.param(None, id="None")]
+    argnames="mode",
+    argvalues=[pytest.param(None, id="None")]
     + [pytest.param(MODE_SINGLE_ISSUE + suffix, id=MODE_SINGLE_ISSUE + suffix) for suffix in NEAR_MISS_SUFFIXES],
 )
 def test_mode_is_fleet_refuses_a_value_that_only_starts_with_single_issue(mode: Optional[str]) -> None:
@@ -1023,8 +1037,8 @@ def test_mode_is_fleet_refuses_a_value_that_only_starts_with_single_issue(mode: 
 
 
 @pytest.mark.parametrize(
-    "value",
-    [
+    argnames="value",
+    argvalues=[
         pytest.param("ci 12", id="ci"),
         pytest.param("CI 12", id="ci-upper"),
         pytest.param("ci   12", id="ci-wide"),
@@ -1051,8 +1065,8 @@ def test_parked_on_is_valid_accepts_the_six_forms(value: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "value",
-    [
+    argnames="value",
+    argvalues=[
         pytest.param(None, id="None"),
         pytest.param("", id="empty"),
         pytest.param("none", id="none"),
@@ -1073,8 +1087,8 @@ def test_parked_on_is_valid_refuses_a_placeholder(value: Optional[str]) -> None:
 
 
 @pytest.mark.parametrize(
-    "phase, expected",
-    [
+    argnames="phase, expected",
+    argvalues=[
         pytest.param("PARKED", True, id="PARKED"),
         pytest.param(" parked ", True, id="padded-lower"),
         pytest.param("Parked", True, id="Parked"),
@@ -1359,7 +1373,7 @@ OWNERSHIP_CASES = [
 ]
 
 
-@pytest.mark.parametrize("edits, reason", OWNERSHIP_CASES)
+@pytest.mark.parametrize(argnames="edits, reason", argvalues=OWNERSHIP_CASES)
 def test_fleet_ownership_answers_the_first_check_that_fails(
     tmp_path: Path, edits: Sequence[Callable[[FleetHost], None]], reason: str
 ) -> None:
@@ -1449,8 +1463,8 @@ def test_fleet_ownership_reads_the_clock_when_no_now_is_given(tmp_path: Path) ->
 
 
 @pytest.mark.parametrize(
-    "beat_at",
-    [pytest.param(ANCIENT_BEAT_AT, id="ancient"), pytest.param(FUTURE_BEAT_AT, id="future")],
+    argnames="beat_at",
+    argvalues=[pytest.param(ANCIENT_BEAT_AT, id="ancient"), pytest.param(FUTURE_BEAT_AT, id="future")],
 )
 def test_a_beat_far_from_the_clock_is_stale_when_no_now_is_given(tmp_path: Path, beat_at: str) -> None:
     """Design D2 check 9 against the default `now`: a beat far before or far after the clock is stale."""
@@ -1508,7 +1522,7 @@ def test_owned_parked_leg_holds_for_a_parked_fleet_leg_its_keeper_owns(tmp_path:
     assert _owned_parked_leg(fleet=fleet, phase=PHASE_PARKED, mode=MODE_FLEET_LITERAL, parked_on=PARKED_ON_CI) is False
 
 
-@pytest.mark.parametrize("phase, mode, parked_on", LEG_FIELD_FAILURES)
+@pytest.mark.parametrize(argnames="phase, mode, parked_on", argvalues=LEG_FIELD_FAILURES)
 def test_owned_parked_leg_fails_when_one_field_test_fails(
     tmp_path: Path, phase: str, mode: str, parked_on: str
 ) -> None:
@@ -1531,7 +1545,7 @@ def test_owned_parked_leg_asks_the_ownership_check_once_the_field_tests_hold(
     ]
 
 
-@pytest.mark.parametrize("phase, mode, parked_on", LEG_FIELD_FAILURES)
+@pytest.mark.parametrize(argnames="phase, mode, parked_on", argvalues=LEG_FIELD_FAILURES)
 def test_a_failing_field_test_never_asks_the_ownership_check(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str, mode: str, parked_on: str
 ) -> None:
@@ -1709,13 +1723,13 @@ RELEASE_PAIRS = [
 ]
 
 
-@pytest.mark.parametrize("fields, kind", SINGLE_KINDS)
+@pytest.mark.parametrize(argnames="fields, kind", argvalues=SINGLE_KINDS)
 def test_release_kind_names_the_one_release_that_holds(tmp_path: Path, fields: RunFields, kind: Optional[str]) -> None:
     """Design D4: a run holding one release is answered with its RELEASE_* constant, a run holding none with None."""
     assert _kind_with_fleet(fields=fields, fleet=FleetHost(root=tmp_path)) == kind
 
 
-@pytest.mark.parametrize("both, earlier, without_earlier, later", RELEASE_PAIRS)
+@pytest.mark.parametrize(argnames="both, earlier, without_earlier, later", argvalues=RELEASE_PAIRS)
 def test_release_kind_answers_the_earlier_of_two_kinds_that_hold(
     tmp_path: Path, both: RunFields, earlier: str, without_earlier: RunFields, later: str
 ) -> None:

@@ -136,7 +136,7 @@ def context(
     if path is not None:
         payload["transcript_path"] = str(path)
     return lib.Context(
-        lib.Payload.parse(json.dumps(payload)),
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
         environ=environ or {},
         hooks_dir=HOOKS_DIR,
         cwd=arena,
@@ -1140,7 +1140,7 @@ def test_the_record_less_twin_of_an_owned_parked_leg_is_left_to_the_brake(tmp_pa
     assert left_to_the_brake(leg=leg), "the gate logs the run as not released"
 
 
-@pytest.mark.parametrize("damage", NOT_OWNED_CAUSES)
+@pytest.mark.parametrize(argnames="damage", argvalues=NOT_OWNED_CAUSES)
 def test_a_parked_leg_no_live_keeper_owns_is_left_to_the_brake(tmp_path: Path, damage: Damage) -> None:
     """AC-2.1: a run recording `Phase: PARKED` that is not an owned parked fleet leg — not the fleet mode, a
     placeholder PARKED_ON, a forged, stale or missing record — is not released: its prose ending exits 0, logged as
@@ -1166,8 +1166,8 @@ def test_an_unresolvable_host_root_leaves_the_parked_leg_to_the_brake(
 
 
 @pytest.mark.parametrize(
-    "text",
-    [
+    argnames="text",
+    argvalues=[
         pytest.param(PARKED_VERDICT, id="the-verdict"),
         pytest.param(WAITING_SENTENCE + PARKED_VERDICT, id="a-waiting-sentence-then-the-verdict"),
     ],
@@ -1183,7 +1183,7 @@ def test_an_owned_parked_leg_ends_its_turn_through_the_dispatcher(tmp_path: Path
     assert owned.exit_code == 0, owned.stderr
 
 
-@pytest.mark.parametrize("damage", DISPATCHER_DEFECTS)
+@pytest.mark.parametrize(argnames="damage", argvalues=DISPATCHER_DEFECTS)
 def test_a_defect_of_the_fleet_arena_is_refused_through_the_dispatcher(tmp_path: Path, damage: Damage) -> None:
     """AC-5.1 to AC-5.6, UB-8: each listed defect of an otherwise owned parked leg that claimed an issue exits 2 with
     the brake's refusal, and the same arena without the defect exits 0, so the refusal is the defect's."""
@@ -1223,8 +1223,8 @@ def test_the_fleet_arena_reaches_the_ownership_check_with_its_host_root(
 
 
 @pytest.mark.parametrize(
-    ("mode_line", "phase_line", "parked_on_line"),
-    [
+    argnames=("mode_line", "phase_line", "parked_on_line"),
+    argvalues=[
         pytest.param("MODE: SINGLE_ISSUE\n", PARKED_LINE, "PARKED_ON: ci 1\n", id="not-the-fleet-mode"),
         pytest.param(FLEET_MODE_LINE, "Phase: FIX\n", "PARKED_ON: ci 1\n", id="not-parked"),
         pytest.param(FLEET_MODE_LINE, PARKED_LINE, "PARKED_ON: none\n", id="parked-on-a-placeholder"),

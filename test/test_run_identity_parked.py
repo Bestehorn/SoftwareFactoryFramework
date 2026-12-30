@@ -289,7 +289,7 @@ class TableRow:
 @functools.lru_cache(maxsize=1)
 def table_rows() -> Tuple[TableRow, ...]:
     """The rows of section 5's table, its header and separator left out."""
-    lines = section_5().split(LINE_FEED)
+    lines = section_5().split(sep=LINE_FEED)
     first = next((index for index, line in enumerate(lines) if line.startswith(TABLE_MARK)), None)
     assert first is not None, f"section 5 of {CONTRACT_NAME} holds no table"
     block = [line.strip() for line in itertools.takewhile(lambda line: line.startswith(TABLE_MARK), lines[first:])]
@@ -297,7 +297,7 @@ def table_rows() -> Tuple[TableRow, ...]:
     assert TABLE_SEPARATOR_RE.match(string=block[1]), f"section 5's table has no separator line: {block[1]!r}"
     rows = []
     for line in block[2:]:
-        cells = [cell.strip() for cell in line.strip(TABLE_MARK).split(TABLE_MARK)]
+        cells = [cell.strip() for cell in line.strip(TABLE_MARK).split(sep=TABLE_MARK)]
         assert len(cells) == ROW_CELLS, f"section 5's table row {line!r} has {len(cells)} cells, not {ROW_CELLS}"
         rows.append(TableRow(field=cells[0], releases=cells[1], otherwise=cells[2]))
     return tuple(rows)

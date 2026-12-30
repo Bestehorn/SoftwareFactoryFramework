@@ -802,13 +802,17 @@ class FleetOwnership(NamedTuple):
 def default_host_root() -> Path:
     """`Path.home() / HOST_ROOT_DIRNAME`; HostRootUnavailableError when the home directory cannot be resolved.
     `Path.home` raises RuntimeError, or KeyError on POSIX, when it cannot resolve the home directory
-    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source."""
+    (docs.python.org/3.9/library/pathlib.html, `Path.home`). The OS home-directory lookup is the only source. An
+    empty home answers a relative path, which would put the host root under the hook's working directory, so a
+    home that is not absolute resolves nothing either."""
     try:
         home = Path.home()
     except (RuntimeError, KeyError) as error:
         raise HostRootUnavailableError(
             message=f"the home directory cannot be resolved, so there is no host root: {type(error).__name__}"
         ) from error
+    if not home.is_absolute():
+        raise HostRootUnavailableError(message=f"the home directory {str(home)!r} is not absolute: no host root")
     return home / HOST_ROOT_DIRNAME
 
 
@@ -828,7 +832,7 @@ def _fleet_dir(*, host_root: Path) -> Path:
 def _fleet_session_key(*, session: str) -> str:
     """`session` when it can key a fleet path: non-empty and matched IN FULL by `SESSION_ID_RE`, so no separator,
     traversal or trailing newline reaches a path; FleetSessionIdError otherwise."""
-    if not session or SESSION_ID_RE.fullmatch(session) is None:
+    if not session or SESSION_ID_RE.fullmatch(string=session) is None:
         raise FleetSessionIdError(message=f"not a session id, so it keys no fleet path: {session!r}")
     return session
 

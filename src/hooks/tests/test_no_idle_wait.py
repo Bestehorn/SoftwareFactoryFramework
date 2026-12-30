@@ -39,6 +39,17 @@ PARKED_LEG_STATE = (
     "Phase: PARKED\n"
     "PARKED_ON: ci 123\n"
 )
+#: PARKED_LEG_STATE's fleet MODE line and its PARKED_ON line, each of which an AC-2.1 field cause replaces.
+FLEET_MODE_LINE = "MODE: SINGLE_ISSUE_FLEET\n"
+PARKED_ON_LINE = "PARKED_ON: ci 123\n"
+#: AC-2.1's field causes, keyed by row id: a line of PARKED_LEG_STATE and the line that replaces it, a MODE that is
+#: not the fleet mode or a PARKED_ON that is a placeholder. The record and the heartbeat stay valid.
+FIELD_CAUSES: dict[str, tuple[str, str]] = {
+    "single-issue-mode": (FLEET_MODE_LINE, "MODE: SINGLE_ISSUE\n"),
+    "single-issue-574-mode": (FLEET_MODE_LINE, "MODE: SINGLE_ISSUE_574\n"),
+    "parked-on-none": (PARKED_ON_LINE, "PARKED_ON: none\n"),
+    "parked-on-ci-placeholder": (PARKED_ON_LINE, "PARKED_ON: ci <run>\n"),
+}
 
 
 def record(kind: str, text: str, *, model: str = "claude", tool_use: bool = False) -> str:
@@ -60,7 +71,7 @@ def context(
     if transcript is not None:
         payload["transcript_path"] = str(transcript)
     return lib.Context(
-        lib.Payload.parse(json.dumps(payload)),
+        payload=lib.Payload.parse(text=json.dumps(obj=payload)),
         environ=environ or {},
         hooks_dir=HOOKS_DIR,
         cwd=arena,
@@ -221,29 +232,30 @@ def _home_unresolvable() -> Path:
 
 
 class FleetLeg:
-    """The fleet arena of design § Testing Strategy in `arena`: a registered run whose `resume_state.md` parks it as a
-    fleet leg on `ci 123`, and under `host_root` a live heartbeat of KEEPER_ID and SID's ownership record for the
-    project directory `Context.project_dir` reads (the payload's cwd, `environ` being empty). Seeded through the
-    hooklib path functions and field constants; each edit changes one thing the record or the heartbeat names."""
+    """The fleet arena of design § Testing Strategy in `arena`: a registered run whose `resume_state.md` is `state`
+    (by default PARKED_LEG_STATE, which parks it as a fleet leg on `ci 123`), and under `host_root` a live heartbeat
+    of KEEPER_ID and SID's ownership record for the project directory `Context.project_dir` reads (the payload's cwd,
+    `environ` being empty). Seeded through the hooklib path functions and field constants; each edit changes one
+    thing the record or the heartbeat names."""
 
-    def __init__(self, arena: Path, host_root: Path) -> None:
+    def __init__(self, arena: Path, host_root: Path, state: str = PARKED_LEG_STATE) -> None:
         self.arena = arena
         self.host_root = host_root
         self.record = lib.fleet_record_path(host_root=host_root, session=SID)
         self.heartbeat = lib.fleet_heartbeat_path(host_root=host_root)
-        self.register_run()
+        self.register_run(state=state)
         self.write_record()
         self.write_heartbeat()
 
-    def register_run(self) -> None:
-        """SID's registry entry and its run's `resume_state.md`, so the run resolves as OWNED."""
+    def register_run(self, state: str = PARKED_LEG_STATE) -> None:
+        """SID's registry entry and its run's `resume_state.md`, the template `state` filled with SID and its run id,
+        so the run resolves as OWNED."""
         run_id = lib.session_run_id(session=SID)
         state_dir = f"{lib.RUNS_DIRNAME}/{run_id}"
         orch = lib.agent_state_dir(directory=self.arena) / lib.ORCHESTRATOR_DIRNAME
         entry = {SID: {REGISTRY_SESSION_ID: SID, lib.REGISTRY_RUN_ID: run_id, lib.REGISTRY_STATE_DIR: state_dir}}
         _write_file(path=orch / lib.REGISTRY_FILENAME, text=json.dumps(obj=entry))
-        state = PARKED_LEG_STATE.format(session=SID, run_id=run_id)
-        _write_file(path=orch / state_dir / lib.RESUME_FILENAME, text=state)
+        _write_file(path=orch / state_dir / lib.RESUME_FILENAME, text=state.format(session=SID, run_id=run_id))
 
     def record_fields(self, session: str = SID) -> dict[str, str]:
         return {
@@ -336,7 +348,7 @@ def test_a_parked_fleet_leg_its_live_keeper_owns_may_end_its_turn_on_a_wait(aren
     assert twin.exit_code == 2, "the record-less twin is refused as today"
 
 
-@pytest.mark.parametrize(("edit", "reason"), NOT_OWNED_CAUSES)
+@pytest.mark.parametrize(argnames=("edit", "reason"), argvalues=NOT_OWNED_CAUSES)
 def test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait(
     arena: Path, tmp_path: Path, edit: Callable[[FleetLeg], None], reason: str
 ) -> None:
@@ -348,6 +360,24 @@ def test_a_parked_leg_its_live_keeper_does_not_own_is_refused_its_wait(
     ctx = context(arena=arena, transcript=transcript, host_root=leg.host_root)
     assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, reason
     assert _ownership(ctx=ctx).reason == reason
+
+
+@pytest.mark.parametrize(
+    argnames=("fleet_line", "replacement"), argvalues=list(FIELD_CAUSES.values()), ids=list(FIELD_CAUSES)
+)
+def test_a_parked_run_outside_the_fleet_rule_is_refused_its_wait(
+    arena: Path, tmp_path: Path, fleet_line: str, replacement: str
+) -> None:
+    """AC-2.1: the owned leg's arena with its MODE not the fleet mode, or its PARKED_ON a placeholder, keeps a valid
+    record and a live heartbeat, so `fleet_ownership` answers owned and only the field test can refuse the waiting
+    text; it is refused as today. The owned leg's row is this row's exit-0 control."""
+    state = PARKED_LEG_STATE.replace(fleet_line, replacement)
+    assert state != PARKED_LEG_STATE, "the row replaces one line of the parked leg's state"
+    leg = FleetLeg(arena=arena, host_root=tmp_path / HOST_ROOT_DIRNAME, state=state)
+    transcript = write_transcript(tmp_path / "t.jsonl", record(kind="assistant", text=WAITING))
+    ctx = context(arena=arena, transcript=transcript, host_root=leg.host_root)
+    assert _ownership(ctx=ctx).reason == lib.OWNERSHIP_OWNED, "the record and the heartbeat still own the leg"
+    assert gate_no_idle_wait.run(ctx=ctx).exit_code == 2, replacement
 
 
 def test_a_parked_leg_with_no_resolvable_host_root_is_refused_its_wait(

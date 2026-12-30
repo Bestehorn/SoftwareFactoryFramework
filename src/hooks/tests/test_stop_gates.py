@@ -19,7 +19,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 import pytest
 
@@ -109,7 +109,7 @@ class Arena:
         host_root: Optional[Path] = None,
     ) -> lib.Context:
         return lib.Context(
-            lib.Payload.parse(self.payload() if payload is None else payload),
+            payload=lib.Payload.parse(text=self.payload() if payload is None else payload),
             environ={} if environ is None else environ,
             hooks_dir=HOOKS_DIR,
             cwd=self.root,
@@ -367,6 +367,11 @@ PHASE_PARKED = "PARKED"
 PHASE_QUEUED = "QUEUED"
 PHASE_IMPLEMENT = "IMPLEMENT"
 PARKED_ON_CI = "ci 123"
+#: AC-2.1's field causes: two MODE values that are not the fleet mode, and two PARKED_ON values that are placeholders.
+SINGLE_ISSUE_MODE_VALUE = "SINGLE_ISSUE"
+SINGLE_ISSUE_574_MODE_VALUE = "SINGLE_ISSUE_574"
+PARKED_ON_NONE = "none"
+PARKED_ON_CI_PLACEHOLDER = "ci <run>"
 SPEC_VALUE = ".claude/specs/demo"
 KEEPER_ID = "keeper-7f3a"
 OTHER_KEEPER_ID = "keeper-0c41"
@@ -411,10 +416,10 @@ def _home_unresolvable() -> Path:
 
 class FleetArena(Arena):
     """Arena's project tree, plus the fleet arena of design § Testing Strategy: a registered run whose
-    resume_state.md records `Status: IN_PROGRESS`, `AWAITING_USER: none`, `CURRENT_ISSUE: 104`,
-    `MODE: SINGLE_ISSUE_FLEET`, the Phase given (PARKED by default) and `PARKED_ON: ci 123`, its contract
-    acknowledgement, and under `host_root` a live heartbeat of KEEPER_ID and SID's ownership record for the project
-    directory as `Context.project_dir` reads it. The fleet files are seeded through the hooklib path functions."""
+    resume_state.md records `Status: IN_PROGRESS`, `AWAITING_USER: none`, `CURRENT_ISSUE: 104`, and the MODE, Phase
+    and PARKED_ON given (`SINGLE_ISSUE_FLEET`, PARKED and `ci 123` by default), its contract acknowledgement, and
+    under `host_root` a live heartbeat of KEEPER_ID and SID's ownership record for the project directory as
+    `Context.project_dir` reads it. The fleet files are seeded through the hooklib path functions."""
 
     def __init__(self, root: Path, host_root: Path) -> None:
         super().__init__(root=root)
@@ -426,8 +431,8 @@ class FleetArena(Arena):
         self.record = lib.fleet_record_path(host_root=host_root, session=SID)
         self.heartbeat = lib.fleet_heartbeat_path(host_root=host_root)
 
-    def seed_leg(self, phase: str = PHASE_PARKED) -> None:
-        """The registered fleet run at `phase`, its contract acknowledged."""
+    def seed_leg(self, phase: str = PHASE_PARKED, mode: str = FLEET_MODE_VALUE, parked_on: str = PARKED_ON_CI) -> None:
+        """The registered run at `phase`, in `mode`, parked on `parked_on`, its contract acknowledged."""
         self.register(state_dir=f"runs/{RUN8}/")
         _write_file(
             path=self.orch / "runs" / RUN8 / lib.RESUME_FILENAME,
@@ -438,9 +443,9 @@ class FleetArena(Arena):
                 "Status: IN_PROGRESS\n"
                 "AWAITING_USER: none\n"
                 f"CURRENT_ISSUE: {FLEET_ISSUE}\n"
-                f"MODE: {FLEET_MODE_VALUE}\n"
+                f"MODE: {mode}\n"
                 f"Phase: {phase}\n"
-                f"PARKED_ON: {PARKED_ON_CI}\n"
+                f"PARKED_ON: {parked_on}\n"
             ),
         )
         self.ack(run=RUN8)
@@ -531,6 +536,14 @@ NOT_OWNED_CAUSES: Dict[str, Callable[[FleetArena], None]] = {
     ),
     lib.OWNERSHIP_NO_RECORD: lambda fleet: fleet.move_record_to(session=OTHER_SID),
 }
+#: AC-2.1's field causes, keyed by row id: the leg's MODE and PARKED_ON, one of them replaced by a MODE that is not the
+#: fleet mode or a PARKED_ON that is a placeholder. The host root stays valid, so `fleet_ownership` answers owned.
+FIELD_CAUSES: Dict[str, Tuple[str, str]] = {
+    "single-issue-mode": (SINGLE_ISSUE_MODE_VALUE, PARKED_ON_CI),
+    "single-issue-574-mode": (SINGLE_ISSUE_574_MODE_VALUE, PARKED_ON_CI),
+    "parked-on-none": (FLEET_MODE_VALUE, PARKED_ON_NONE),
+    "parked-on-ci-placeholder": (FLEET_MODE_VALUE, PARKED_ON_CI_PLACEHOLDER),
+}
 
 
 @pytest.fixture
@@ -575,6 +588,18 @@ def test_loop_fleet_not_owned_parked_leg_blocks(fleet: FleetArena, cause: str) -
     """AC-2.1: a parked fleet leg no live keeper owns, one cause per row -> BLOCK with the brake's refusal"""
     fleet.seed_leg()
     _seed_not_owned(fleet=fleet, cause=cause)
+    decision = fleet.loop_on_host()
+    assert decision.exit_code == 2
+    assert BRAKE_REFUSAL in decision.stderr, decision.stderr
+
+
+@pytest.mark.parametrize(argnames=("mode", "parked_on"), argvalues=list(FIELD_CAUSES.values()), ids=list(FIELD_CAUSES))
+def test_loop_fleet_parked_leg_outside_the_fleet_rule_blocks(fleet: FleetArena, mode: str, parked_on: str) -> None:
+    """AC-2.1: a parked leg whose MODE is not the fleet mode or whose PARKED_ON is a placeholder, one cause per row,
+    under a valid record and a live keeper -> BLOCK with the brake's refusal (the owned leg's row is the control)"""
+    fleet.seed_leg(mode=mode, parked_on=parked_on)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's record is valid"
     decision = fleet.loop_on_host()
     assert decision.exit_code == 2
     assert BRAKE_REFUSAL in decision.stderr, decision.stderr
@@ -635,6 +660,20 @@ def test_spec_fleet_not_owned_parked_leg_blocks(fleet: FleetArena, shape: str, c
     fleet.seed_leg()
     fleet.seed_spec(shape=shape)
     _seed_not_owned(fleet=fleet, cause=cause)
+    assert fleet.spec_on_host().exit_code == 2
+
+
+@pytest.mark.parametrize(argnames=("mode", "parked_on"), argvalues=list(FIELD_CAUSES.values()), ids=list(FIELD_CAUSES))
+@pytest.mark.parametrize(argnames="shape", argvalues=SPEC_SHAPES)
+def test_spec_fleet_parked_leg_outside_the_fleet_rule_blocks(
+    fleet: FleetArena, shape: str, mode: str, parked_on: str
+) -> None:
+    """AC-2.1: a parked leg whose MODE is not the fleet mode or whose PARKED_ON is a placeholder, one cause per row,
+    in each shape, under a valid record and a live keeper -> BLOCK (the owned leg's row is the control)"""
+    fleet.seed_leg(mode=mode, parked_on=parked_on)
+    fleet.seed_spec(shape=shape)
+    fleet.seed_host()
+    assert fleet.ownership_reason() == lib.OWNERSHIP_OWNED, "the arena's record is valid"
     assert fleet.spec_on_host().exit_code == 2
 
 
