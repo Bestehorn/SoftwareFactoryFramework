@@ -1,0 +1,411 @@
+run_tests: D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe -m pytest -ra --tb=short --continue-on-collection-errors -n 2 src/payload/test/test_framework_update_check.py src/payload/test/test_framework_update_issue.py src/payload/test/test_github_wrapper_compat.py src/payload/test/test_gitlab_wrapper_compat.py src/payload/test/test_wrapper_delivery.py src/payload/test/test_merge_steward.py src/payload/test/test_run_checks.py src/payload/test/test_memory_compile_root.py
+============================= test session starts =============================
+platform win32 -- Python 3.14.2, pytest-9.2.0, pluggy-1.7.0
+rootdir: D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182
+configfile: pyproject.toml
+plugins: hypothesis-6.170.15, cov-7.1.0, xdist-3.8.0, typeguard-2.13.3
+created: 2/2 workers
+2 workers [1259 items]
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+..FF.................................................................... [ 17%]
+.............................F.F........................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+............................................FFFF........................ [ 57%]
+........................................................................ [ 62%]
+.................................................................FFFF... [ 68%]
+.....................................FFFFFFFF........................... [ 74%]
+........................................................................ [ 80%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+....................................................FF.................. [ 97%]
+.............FFF.FFF.FF............                                      [100%]
+================================== FAILURES ===================================
+_ test_the_check_from_a_configured_target_keeps_its_files_in_the_framework_roots_clone _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_update_check.py:2585: in test_the_check_from_a_configured_target_keeps_its_files_in_the_framework_roots_clone
+    assert landed == [], (
+E   AssertionError: the check kept ['framework-update-stamp', 'framework-update.json', 'framework-update.lock'] in the target's shared git directory D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw0\test_the_check_from_a_configur0\target\.git, not in the framework root's D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw0\test_the_check_from_a_configur0\framework-root\.git (AC-2.3)
+E   assert ['framework-u...-update.lock'] == []
+E     
+E     Left contains 3 more items, first extra item: [0m[33m'[39;49;00m[33mframework-update-stamp[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_________ test_the_check_from_a_target_whose_root_is_missing_exits_1 __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_update_check.py:2626: in test_the_check_from_a_target_whose_root_is_missing_exits_1
+    assert code == EXIT_ERROR, f"the check from a target whose root is missing exited {code!r}: {out}{err}"
+E   AssertionError: the check from a target whose root is missing exited 10: available v2026.01.06; installed v2026.01.05 (listed)
+E     
+E   assert 10 == 1
+___ test_a_step_from_a_configured_target_acts_on_the_framework_roots_clone ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_update_issue.py:5941: in test_a_step_from_a_configured_target_acts_on_the_framework_roots_clone
+    assert len(projects) == 1 and is_directory(given=projects[0], directory=world.project), (
+E   AssertionError: main gave Project the roots [WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_step_from_a_configured_0/target')]; the framework root is D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw0\test_a_step_from_a_configured_0\project and the target D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw0\test_a_step_from_a_configured_0\target (design D9): nothing to file
+E     
+E   assert (1 == 1 and False)
+E    +  where 1 = len([WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_step_from_a_configured_0/target')])
+E    +  and   False = is_directory(given=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_step_from_a_configured_0/target'), directory=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_step_from_a_configured_0/project'))
+E    +    where WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_step_from_a_configured_0/project') = <src.payload.test.test_framework_update_issue.World object at 0x000001F38C523B90>.project
+___________ test_a_step_from_a_target_whose_root_is_missing_exits_1 ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_update_issue.py:5985: in test_a_step_from_a_target_whose_root_is_missing_exits_1
+    assert_silent(outcome=outcome, code=EXIT_ERROR)
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_framework_update_issue.py:1700: in assert_silent
+    assert outcome.code == code, f"exit {outcome.code!r}, expected {code}: {outcome.out}{outcome.err}"
+E   AssertionError: exit 0, expected 1: nothing to file
+E     
+E   assert 0 == 1
+E    +  where 0 = Outcome(code=0, out='nothing to file\n', err='').code
+___ test_a_configured_target_reads_the_credential_under_the_framework_root ____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_github_wrapper_compat.py:859: in test_a_configured_target_reads_the_credential_under_the_framework_root
+    assert exit_code == fx.EXIT_REFUSED, (
+E   AssertionError: exit 0: the target's credentials\github-pat.txt was read, not the framework root's; requests ['https://api.github.com/repos/o/r/issues/1']
+E   assert 0 == 2
+E    +  where 2 = fx.EXIT_REFUSED
+____ test_a_configured_target_sends_the_roots_token_to_the_targets_origin _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_github_wrapper_compat.py:891: in test_a_configured_target_sends_the_roots_token_to_the_targets_origin
+    assert exit_code == fx.EXIT_OK, f"exit {exit_code}: the framework root's token was not read; log {logged!r}"
+E   AssertionError: exit 2: the framework root's token was not read; log 'Missing credentials file: credentials\\github-pat.txt. Create it and paste your GitHub PAT (one line).\n'
+E   assert 2 == 0
+E    +  where 0 = fx.EXIT_OK
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:505 Missing credentials file: credentials\github-pat.txt. Create it and paste your GitHub PAT (one line).
+__________ test_a_target_whose_framework_root_is_missing_is_refused ___________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_github_wrapper_compat.py:914: in test_a_target_whose_framework_root_is_missing_is_refused
+    assert exit_code == fx.EXIT_REFUSED, f"exit {exit_code}: the root record was not read; requests {host.urls()}"
+E   AssertionError: exit 0: the root record was not read; requests ['https://api.github.com/repos/o/r/issues/1']
+E   assert 0 == 2
+E    +  where 2 = fx.EXIT_REFUSED
+_________________ test_main_resolves_the_framework_root_once __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_github_wrapper_compat.py:943: in test_main_resolves_the_framework_root_once
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+E   AssertionError: main called framework_roots 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:505 Missing credentials file: credentials\github-pat.txt. Create it and paste your GitHub PAT (one line).
+____ test_a_configured_target_reads_the_settings_under_the_framework_root _____
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_gitlab_wrapper_compat.py:2989: in test_a_configured_target_reads_the_settings_under_the_framework_root
+    assert sent == [(METHOD_GET, issue_url(project=PROJECT_ID))], (
+E   AssertionError: the requests sent: [('GET', 'https://gitlab.example.com/api/v4/projects/2/issues/7')]; the target's settings name the project 2, the framework root's the project 1
+E   assert [('GET', 'htt.../2/issues/7')] == [('GET', 'htt.../1/issues/7')]
+E     
+E     At index 0 diff: [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/2/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mGET[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mhttps://gitlab.example.com/api/v4/projects/1/issues/7[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+______ test_a_configured_target_sends_the_token_under_the_framework_root ______
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_gitlab_wrapper_compat.py:3018: in test_a_configured_target_sends_the_token_under_the_framework_root
+    assert code == EXIT_OK, (
+E   AssertionError: exit 1: the target's credentials/gitlab-pat.txt was read, not the framework root's; log:
+E     ERROR    gitlab_wrapper:gitlab_wrapper.py:495 credentials/gitlab-pat.txt is missing or holds the placeholder: paste your GitLab token (one line) into it
+E     
+E   assert 1 == 0
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:495 credentials/gitlab-pat.txt is missing or holds the placeholder: paste your GitLab token (one line) into it
+____________ test_a_target_whose_framework_root_is_missing_exits_1 ____________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_gitlab_wrapper_compat.py:3047: in test_a_target_whose_framework_root_is_missing_exits_1
+    assert code == EXIT_API_ERROR, f"exit {code}: the root record was not read; requests {sent}"
+E   AssertionError: exit 0: the root record was not read; requests [('GET', 'https://gitlab.example.com/api/v4/projects/1/issues/7')]
+E   assert 0 == 1
+_________________ test_main_resolves_the_framework_root_once __________________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_gitlab_wrapper_compat.py:3073: in test_main_resolves_the_framework_root_once
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+E   AssertionError: main called framework_roots 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:495 credentials/gitlab-pat.txt is missing or holds the placeholder: paste your GitLab token (one line) into it
+__ test_a_configured_target_runs_the_framework_roots_steward[github_wrapper] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:503: in test_a_configured_target_runs_the_framework_roots_steward
+    assert command[1] in path_texts(path=steward), (
+E   AssertionError: the steward run is 'scripts\\merge_steward.py', the working directory's, not the framework root's D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw0\test_a_configured_target_runs_0\framework-root\scripts\merge_steward.py
+E   assert 'scripts\\merge_steward.py' in {'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_configured_target_runs_0/framework-...\pytest-of-bestem\\pytest-1273\\popen-gw0\\test_a_configured_target_runs_0\\framework-root\\scripts\\merge_steward.py'}
+E    +  where {'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_configured_target_runs_0/framework-...\pytest-of-bestem\\pytest-1273\\popen-gw0\\test_a_configured_target_runs_0\\framework-root\\scripts\\merge_steward.py'} = path_texts(path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_configured_target_runs_0/framework-root/scripts/merge_steward.py'))
+__ test_a_configured_target_runs_the_framework_roots_steward[gitlab_wrapper] __
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:503: in test_a_configured_target_runs_the_framework_roots_steward
+    assert command[1] in path_texts(path=steward), (
+E   AssertionError: the steward run is 'scripts\\merge_steward.py', the working directory's, not the framework root's D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw0\test_a_configured_target_runs_1\framework-root\scripts\merge_steward.py
+E   assert 'scripts\\merge_steward.py' in {'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_configured_target_runs_1/framework-...\pytest-of-bestem\\pytest-1273\\popen-gw0\\test_a_configured_target_runs_1\\framework-root\\scripts\\merge_steward.py'}
+E    +  where {'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_configured_target_runs_1/framework-...\pytest-of-bestem\\pytest-1273\\popen-gw0\\test_a_configured_target_runs_1\\framework-root\\scripts\\merge_steward.py'} = path_texts(path=WindowsPath('D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw0/test_a_configured_target_runs_1/framework-root/scripts/merge_steward.py'))
+_ test_a_configured_target_reads_the_framework_roots_delivery_settings[github_wrapper] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:531: in test_a_configured_target_reads_the_framework_roots_delivery_settings
+    assert code == STEWARD_EXIT, (
+E   AssertionError: exit 2: the target's delivery.host was read, not the framework root's; log 'enqueue-pr: the merge queue lives on gitlab (delivery.host, config/framework.json), not on this github host; enqueue the PR there'
+E   assert 2 == 4
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m github_wrapper:github_wrapper.py:286 enqueue-pr: the merge queue lives on gitlab (delivery.host, config/framework.json), not on this github host; enqueue the PR there
+_ test_a_configured_target_reads_the_framework_roots_delivery_settings[gitlab_wrapper] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:531: in test_a_configured_target_reads_the_framework_roots_delivery_settings
+    assert code == STEWARD_EXIT, (
+E   AssertionError: exit 2: the target's delivery.host was read, not the framework root's; log 'enqueue-pr: the merge queue lives on github (delivery.host, config/framework.json), not on this gitlab host; enqueue the PR there'
+E   assert 2 == 4
+------------------------------ Captured log call ------------------------------
+[31m[1mERROR   [0m gitlab_wrapper:gitlab_wrapper.py:445 enqueue-pr: the merge queue lives on github (delivery.host, config/framework.json), not on this gitlab host; enqueue the PR there
+_ test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb[github_wrapper] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:557: in test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb
+    assert code == ROOT_REFUSED_EXIT[host], (
+E   AssertionError: exit 4: the root record was not read; the steward ran with ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts\\merge_steward.py', '--token-stdin', 'enqueue', '77']
+E   assert 4 == 2
+_ test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb[gitlab_wrapper] _
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:557: in test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb
+    assert code == ROOT_REFUSED_EXIT[host], (
+E   AssertionError: exit 4: the root record was not read; the steward ran with ['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts\\merge_steward.py', '--token-stdin', 'enqueue', '77']
+E   assert 4 == 1
+_________ test_main_resolves_the_framework_root_once[github_wrapper] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:581: in test_main_resolves_the_framework_root_once
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+E   AssertionError: main called framework_roots 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_________ test_main_resolves_the_framework_root_once[gitlab_wrapper] __________
+[gw0] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_wrapper_delivery.py:581: in test_main_resolves_the_framework_root_once
+    assert len(roots_calls) == 1, f"main called framework_roots {len(roots_calls)} times: {roots_calls}"
+E   AssertionError: main called framework_roots 0 times: []
+E   assert 0 == 1
+E    +  where 0 = len([])
+_ test_a_configured_target_reads_the_framework_roots_config_and_runs_git_in_the_target _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_merge_steward.py:4142: in test_a_configured_target_reads_the_framework_roots_config_and_runs_git_in_the_target
+    assert read == [root_settings.resolve()], (
+E   AssertionError: with no --config the steward read [WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-182/src/payload/config/framework.json')], not the framework root's D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw1\test_a_configured_target_reads0\framework-root\config\framework.json
+E   assert [WindowsPath(...mework.json')] == [WindowsPath(...mework.json')]
+E     
+E     At index 0 diff: [0mWindowsPath([33m'[39;49;00m[33mD:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-182/src/payload/config/framework.json[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0mWindowsPath([33m'[39;49;00m[33mD:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_a_configured_target_reads0/framework-root/config/framework.json[39;49;00m[33m'[39;49;00m)[90m[39;49;00m
+E     Use -v to get more diff
+_ test_a_configured_target_whose_framework_root_is_missing_exits_2_naming_the_record_and_the_root _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_merge_steward.py:4175: in test_a_configured_target_whose_framework_root_is_missing_exits_2_naming_the_record_and_the_root
+    assert run.code == ms.EXIT_USAGE, f"dequeue from a target whose root is missing exited {run.code}: {run.stderr}"
+E   AssertionError: dequeue from a target whose root is missing exited 0: 
+E   assert 0 == 2
+E    +  where 0 = StewardRun(code=0, stderr='', settings_paths=[WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktree...2}), git_directory=WindowsPath('D:/Code Workspace/CodingProjectSetupPrompt/.claude/worktrees/issue-182/src/payload'))]).code
+E    +  and   2 = ms.EXIT_USAGE
+________ test_configured_list_names_the_framework_files_under_the_root ________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_run_checks.py:1056: in test_configured_list_names_the_framework_files_under_the_root
+    assert listed == expected, (
+E   AssertionError: --list from a checkout whose root record names D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root does not name the framework's files under that root and the checkout's own paths relative; (listed, expected) by check: {'bandit': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root/reports/bandit.txt')), 'e2e': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', 'test/e2e', '-o', 'addopts='), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root/scripts/run_tests.py', 'test/e2e', '-o', 'addopts=')), 'framework-verify': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root/scripts/framework_install.py', 'verify', '--offline')), 'hook-suite': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '.claude/hooks/tests', '-q', '-o', 'addopts=', '-p', 'no:cacheprovider'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root/.claude/hooks/tests', '-q', '-o', 'addopts=', '-p', 'no:cacheprovider')), 'pytest': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', '--workers', 'auto', '--coverage', '--junit', 'reports/junit.xml'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root/scripts/run_tests.py', '--workers', 'auto', '--coverage', '--junit', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_list_names_the0/framework-root/reports/junit.xml'))}
+E   assert {'ruff-check'...mports'), ...} == {'ruff-check'...mports'), ...}
+E     
+E     Omitting 4 identical items, use -vv to show
+E     Differing items:
+E     [0m{[33m'[39;49;00m[33me2e[39;49;00m[33m'[39;49;00m: ([33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33mpython.exe[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mscripts/run_tests.py[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mtest/e2e[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m-o[39;49;00m[33m'...
+E     
+E     ...Full output truncated, use '-vv' to show
+_ test_configured_run_starts_every_check_on_the_framework_files_under_the_root _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_run_checks.py:1090: in test_configured_run_starts_every_check_on_the_framework_files_under_the_root
+    assert recorder.calls == list(expected.values()), (
+E   AssertionError: a run of --group lint --group types --group security --group tests --group e2e from a checkout whose root record names D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root started 9 command(s), not the framework's files under that root and the checkout's own paths relative; (started, expected) by check: {'bandit': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'reports/bandit.txt'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'bandit', '-c', 'pyproject.toml', '-r', 'src', 'scripts', '-x', 'src/_version.py', '-f', 'txt', '-o', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root/reports/bandit.txt')), 'e2e': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', 'test/e2e', '-o', 'addopts='), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root/scripts/run_tests.py', 'test/e2e', '-o', 'addopts=')), 'framework-verify': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/framework_install.py', 'verify', '--offline'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root/scripts/framework_install.py', 'verify', '--offline')), 'hook-suite': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', '.claude/hooks/tests', '-q', '-o', 'addopts=', '-p', 'no:cacheprovider'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-m', 'pytest', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root/.claude/hooks/tests', '-q', '-o', 'addopts=', '-p', 'no:cacheprovider')), 'pytest': (('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'scripts/run_tests.py', '--workers', 'auto', '--coverage', '--junit', 'reports/junit.xml'), ('D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root/scripts/run_tests.py', '--workers', 'auto', '--coverage', '--junit', 'D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_configured_run_starts_eve0/framework-root/reports/junit.xml'))}
+E     --- RUN  lint/ruff-check: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py  # pragma: allowlist secret
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     --- RUN  e2e/e2e: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py test/e2e -o addopts=
+E     --- PASS e2e/e2e (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     run_checks: wrote reports\checks-e2e.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 9 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E       [PASS] e2e/e2e  exit 0
+E     
+E   assert [('D:\\Code W...d', ...), ...] == [('D:\\Code W...d', ...), ...]
+E     
+E     At index 2 diff: [0m([33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;49;00m[33mCode Workspace[39;49;00m[33m\\[39;49;00m[33mCodingProjectSetupPrompt[39;49;00m[33m\\[39;49;00m[33mvenv[39;49;00m[33m\\[39;49;00m[33mScripts[39;49;00m[33m\\[39;49;00m[33mpython.exe[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mscripts/framework_install.py[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33mverify[39;49;00m[33m'[39;49;00m, [33m'[39;49;00m[33m--offline[39;49;00m[33m'[39;49;00m)[90m[39;49;00m != [0m([33m'[39;49;00m[33mD:[39;49;00m[33m\\[39;4...
+E     
+E     ...Full output truncated, use '-vv' to show
+___ test_a_root_record_naming_a_missing_directory_refuses_before_any_check ____
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_run_checks.py:1122: in test_a_root_record_naming_a_missing_directory_refuses_before_any_check
+    assert code == ROOT_REFUSAL_EXIT, (
+E   AssertionError: a run from a checkout whose root record names the missing D:/Users/bestem/AppData/Local/Temp/pytest-of-bestem/pytest-1273/popen-gw1/test_a_root_record_naming_a_mi0/missing-root exited 0, not 2, after starting 8 command(s):
+E     --- RUN  lint/ruff-check: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff check src test scripts
+E     --- PASS lint/ruff-check (0.0s, exit 0)
+E     --- RUN  lint/ruff-format: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m ruff format --check src test scripts
+E     --- PASS lint/ruff-format (0.0s, exit 0)
+E     --- RUN  lint/framework-verify: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/framework_install.py verify --offline
+E     --- PASS lint/framework-verify (0.0s, exit 0)
+E     --- RUN  types/mypy: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m mypy src --ignore-missing-imports
+E     --- PASS types/mypy (0.0s, exit 0)
+E     --- RUN  security/bandit: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m bandit -c pyproject.toml -r src scripts -x src/_version.py -f txt -o reports/bandit.txt
+E     --- PASS security/bandit (0.0s, exit 0)
+E     --- RUN  security/detect-secrets: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m detect_secrets.pre_commit_hook --baseline .secrets.baseline README.md pyproject.toml src/payload/scripts/run_checks.py  # pragma: allowlist secret
+E     --- PASS security/detect-secrets (0.0s, exit 0)
+E     --- RUN  tests/pytest: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' scripts/run_tests.py --workers auto --coverage --junit reports/junit.xml
+E     --- PASS tests/pytest (0.0s, exit 0)
+E     --- RUN  tests/hook-suite: 'D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe' -m pytest .claude/hooks/tests -q -o addopts= -p no:cacheprovider
+E     --- PASS tests/hook-suite (0.0s, exit 0)
+E     run_checks: wrote reports\checks-lint.json
+E     run_checks: wrote reports\checks-types.json
+E     run_checks: wrote reports\checks-security.json
+E     run_checks: wrote reports\checks-tests.json
+E     
+E     ========================================================================
+E     CHECK SUMMARY - 8 passed, 0 failed, 0 skipped
+E     ========================================================================
+E       [PASS] lint/ruff-check  exit 0
+E       [PASS] lint/ruff-format  exit 0
+E       [PASS] lint/framework-verify  exit 0
+E       [PASS] types/mypy  exit 0
+E       [PASS] security/bandit  exit 0
+E       [PASS] security/detect-secrets  exit 0
+E       [PASS] tests/pytest  exit 0
+E       [PASS] tests/hook-suite  exit 0
+E     
+E   assert 0 == 2
+_ test_ledger_add_from_a_configured_checkout_writes_the_framework_roots_ledger _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:362: in test_ledger_add_from_a_configured_checkout_writes_the_framework_roots_ledger
+    assert written == [], (
+E   AssertionError: ledger add from A wrote ['docs/findings-ledger.md'] in A; the row belongs in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw1\test_ledger_add_from_a_configu0\B\docs\findings-ledger.md
+E     exit 0
+E     --- stdout
+E     | 2026-12-29 | framework root | a row written from the target checkout | src/payload/test/test_memory_compile_root.py | a fixture row | open |
+E     docs/findings-ledger.md: before 253 B, after 253 B, cap 60,000 B, rows moved: 0
+E     
+E     --- stderr
+E     
+E   assert ['docs/findings-ledger.md'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdocs/findings-ledger.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_lesson_add_from_a_configured_checkout_writes_the_framework_roots_lessons _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:379: in test_lesson_add_from_a_configured_checkout_writes_the_framework_roots_lessons
+    assert written == [], (
+E   AssertionError: lesson add from A wrote ['docs/lessons-learned.md'] in A; the entry belongs in D:\Users\bestem\AppData\Local\Temp\pytest-of-bestem\pytest-1273\popen-gw1\test_lesson_add_from_a_configu0\B\docs\lessons-learned.md
+E     exit 0
+E     --- stdout
+E     ## 2026-12-29 — A lesson written from the target checkout lands in the frame
+E     - Date: 2026-12-29
+E     - Lesson: A lesson written from the target checkout lands in the framework root
+E     - Enforced-by: src/payload/test/test_memory_compile_root.py
+E     - Scope: memory_compile
+E     docs/lessons-learned.md: before 281 B, after 281 B, cap 40,000 B, entries moved: 0
+E     
+E     --- stderr
+E     
+E   assert ['docs/lessons-learned.md'] == []
+E     
+E     Left contains one more item: [0m[33m'[39;49;00m[33mdocs/lessons-learned.md[39;49;00m[33m'[39;49;00m[90m[39;49;00m
+E     Use -v to get more diff
+_ test_report_from_a_configured_checkout_measures_the_checkouts_claude_md_and_the_roots_map _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:404: in test_report_from_a_configured_checkout_measures_the_checkouts_claude_md_and_the_roots_map
+    assert figure == ROOT_MAP_BYTES, (
+E   AssertionError: report measured 3456 B of the map, not B's 4567 B (A's is 3456 B)
+E     File                                            Bytes        Cap  Status
+E     CLAUDE.md + unscoped rules                      1,234    100,000  OK
+E     paths:-scoped rules                                 0     45,000  OK
+E     docs/forLLMConsumption.md                       3,456     40,000  OK
+E     docs/lessons-learned.md                             0     40,000  OK
+E     docs/findings-ledger.md                             0     60,000  OK
+E     
+E     Largest always-loaded files:
+E          1,234  CLAUDE.md
+E     
+E   assert 3456 == 4567
+_ test_ledger_add_from_a_checkout_whose_root_is_missing_exits_2_naming_the_record_and_the_directory _
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+src\payload\test\test_memory_compile_root.py:452: in test_ledger_add_from_a_checkout_whose_root_is_missing_exits_2_naming_the_record_and_the_directory
+    assert done.returncode == EXIT_REFUSED, f"a record naming a missing root: {describe(done=done)}"
+E   AssertionError: a record naming a missing root: exit 0
+E     --- stdout
+E     | 2026-12-29 | framework root | a row written from the target checkout | src/payload/test/test_memory_compile_root.py | a fixture row | open |
+E     docs/findings-ledger.md: before 253 B, after 253 B, cap 60,000 B, rows moved: 0
+E     
+E     --- stderr
+E     
+E   assert 0 == 2
+E    +  where 0 = CompletedProcess(args=['D:\\Code Workspace\\CodingProjectSetupPrompt\\venv\\Scripts\\python.exe', '-B', 'D:\\Users\\be... a fixture row | open |\ndocs/findings-ledger.md: before 253 B, after 253 B, cap 60,000 B, rows moved: 0\n', stderr='').returncode
+_________________ test_main_resolves_the_framework_root_once __________________
+[gw1] win32 -- Python 3.14.2 D:\Code Workspace\CodingProjectSetupPrompt\venv\Scripts\python.exe
+D:\Code Workspace\CodingProjectSetupPrompt\.claude\worktrees\issue-182\src\payload\test\test_memory_compile_root.py:476: in test_main_resolves_the_framework_root_once
+    assert len(calls) == 1, (
+E   AssertionError: main called framework_roots 0 times: []
+E     --- stdout
+E     | 2026-12-29 | framework root | a row written from the target checkout | src/payload/test/test_memory_compile_root.py | a fixture row | open |
+E     docs/findings-ledger.md: before 253 B, after 253 B, cap 60,000 B, rows moved: 0
+E     
+E     --- stderr
+E     
+E   assert 0 == 1
+E    +  where 0 = len([])
+=========================== short test summary info ===========================
+FAILED src/payload/test/test_framework_update_check.py::test_the_check_from_a_configured_target_keeps_its_files_in_the_framework_roots_clone
+FAILED src/payload/test/test_framework_update_check.py::test_the_check_from_a_target_whose_root_is_missing_exits_1
+FAILED src/payload/test/test_framework_update_issue.py::test_a_step_from_a_configured_target_acts_on_the_framework_roots_clone
+FAILED src/payload/test/test_framework_update_issue.py::test_a_step_from_a_target_whose_root_is_missing_exits_1
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_configured_target_reads_the_credential_under_the_framework_root
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_configured_target_sends_the_roots_token_to_the_targets_origin
+FAILED src/payload/test/test_github_wrapper_compat.py::test_a_target_whose_framework_root_is_missing_is_refused
+FAILED src/payload/test/test_github_wrapper_compat.py::test_main_resolves_the_framework_root_once
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_configured_target_reads_the_settings_under_the_framework_root
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_configured_target_sends_the_token_under_the_framework_root
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_a_target_whose_framework_root_is_missing_exits_1
+FAILED src/payload/test/test_gitlab_wrapper_compat.py::test_main_resolves_the_framework_root_once
+FAILED src/payload/test/test_wrapper_delivery.py::test_a_configured_target_runs_the_framework_roots_steward[github_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_a_configured_target_runs_the_framework_roots_steward[gitlab_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_a_configured_target_reads_the_framework_roots_delivery_settings[github_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_a_configured_target_reads_the_framework_roots_delivery_settings[gitlab_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb[github_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_a_target_whose_framework_root_is_missing_refuses_the_delivery_verb[gitlab_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_main_resolves_the_framework_root_once[github_wrapper]
+FAILED src/payload/test/test_wrapper_delivery.py::test_main_resolves_the_framework_root_once[gitlab_wrapper]
+FAILED src/payload/test/test_merge_steward.py::test_a_configured_target_reads_the_framework_roots_config_and_runs_git_in_the_target
+FAILED src/payload/test/test_merge_steward.py::test_a_configured_target_whose_framework_root_is_missing_exits_2_naming_the_record_and_the_root
+FAILED src/payload/test/test_run_checks.py::test_configured_list_names_the_framework_files_under_the_root
+FAILED src/payload/test/test_run_checks.py::test_configured_run_starts_every_check_on_the_framework_files_under_the_root
+FAILED src/payload/test/test_run_checks.py::test_a_root_record_naming_a_missing_directory_refuses_before_any_check
+FAILED src/payload/test/test_memory_compile_root.py::test_ledger_add_from_a_configured_checkout_writes_the_framework_roots_ledger
+FAILED src/payload/test/test_memory_compile_root.py::test_lesson_add_from_a_configured_checkout_writes_the_framework_roots_lessons
+FAILED src/payload/test/test_memory_compile_root.py::test_report_from_a_configured_checkout_measures_the_checkouts_claude_md_and_the_roots_map
+FAILED src/payload/test/test_memory_compile_root.py::test_ledger_add_from_a_checkout_whose_root_is_missing_exits_2_naming_the_record_and_the_directory
+FAILED src/payload/test/test_memory_compile_root.py::test_main_resolves_the_framework_root_once
+================ 30 failed, 1229 passed in 3393.69s (0:56:33) =================

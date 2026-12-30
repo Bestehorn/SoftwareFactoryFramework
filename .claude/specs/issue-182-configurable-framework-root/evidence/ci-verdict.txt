@@ -1,0 +1,20 @@
+# tasks: T25
+# CI run 52627178852 on PR 207 head 3cc3379 (rework 3), read through scripts/github_wrapper.py
+get-run 52627178852: "status": "completed", "conclusion": "success", head_sha 3cc3379c0ec9f7c5140dc2b1c1bfc421a01bb026  # pragma: allowlist secret
+get-jobs 52627178852: 9 jobs, every one completed success (forge, verify lint/types/security/tests, installer-e2e ubuntu-latest and windows-latest, forge-gitlab, report)
+verify (tests): testpaths: src/hooks/tests, src/payload/test, test (so test/test_framework_root_agreement.py is collected)
+verify (tests): src/hooks/tests/test_framework_root.py                                        609      5    99%   203, 639, 794, 809-810
+verify (tests): src/payload/test/test_memory_compile_root.py                                  355      3    99%   215, 420-421
+verify (tests): ======================= 8826 passed in 216.60s (0:03:36) =======================
+verify (tests): tests/hook-suite: 1273 passed in 16.52s
+verify (tests): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped
+verify (types): CHECK SUMMARY - 1 passed, 0 failed, 0 skipped
+verify (security), verify (lint): CHECK SUMMARY - 2 passed, 0 failed, 0 skipped (each)
+report: CHECK SUMMARY - 7 passed, 0 failed, 0 skipped
+forge: ======================== 57 passed in 576.13s (0:09:36) ========================
+forge-gitlab: ======================== 50 passed in 294.22s (0:04:54) ========================
+installer-e2e (windows-latest): test\e2e_installer\e2e_framework_root.py ....                            [ 33%]
+installer-e2e (windows-latest): ============================= 12 passed in 30.55s =============================
+installer-e2e (ubuntu-latest): test/e2e_installer/e2e_framework_root.py ....                            [ 33%]
+installer-e2e (ubuntu-latest): ============================== 12 passed in 7.10s ==============================
+get-logs 52627178852 searched for 'skipped|xfail': every CHECK SUMMARY "0 skipped"; the other hits are bandit's "#nosec" counters and two forge INFO lines naming a skipped release (test data, not a pytest skip)

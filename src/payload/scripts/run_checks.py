@@ -46,18 +46,34 @@ THE e2e GROUP IS NOT PART OF THE DEFAULT RUN
     "every group". Without a `test/e2e/` directory the group PASSES with a note saying so: a
     project that declares no end-to-end checks is a fact, not a failure.
 
+THE FRAMEWORK ROOT (issue #182)
+    `main` resolves the framework root once, through `framework_settings.framework_roots`, before
+    any check is listed or started. From a checkout whose git common directory holds a root record
+    naming a usable root, the framework's own files are named by their absolute `/` paths under that
+    root: `scripts/run_tests.py`, the hook tests, the installer lock and engine, and `reports/` (the
+    junit and bandit reports, and the per-group JSON unless --reports-dir is given). The paths it
+    checks, the tracked files, `pyproject.toml`, `.secrets.baseline` and every command's working
+    directory stay the checkout's. Without a record every path is today's, relative to the working
+    directory. A record naming no usable root ends the run before any check starts, with a message
+    on standard error naming the record.
+
 EXIT CODES
     0 = every check that ran passed.   1 = at least one failed (see the summary block).
+    2 = a usage error, or a root record that names no usable framework root (no check ran).
 
-MIGRATION NOTE: CHECKS below is the project's check inventory. Add project-specific checks
-(a schema validator, a CDK synth, a docs build) as new entries — never as an extra command
-appended to a CI step, or the fail-fast problem comes straight back.
+MIGRATION NOTE: `inventory` below builds the project's check inventory; CHECKS is that inventory
+for a checkout with no root record. Add project-specific checks (a schema validator, a CDK synth,
+a docs build) as new entries of `inventory` — never as an extra command appended to a CI step, or
+the fail-fast problem comes straight back. A factory that names a framework file takes the root as
+its `framework` keyword.
 """
 
 from __future__ import annotations
 
 import argparse
+import functools
 import json
+import logging
 import os
 import shlex
 import shutil
@@ -67,6 +83,20 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+if str(Path(__file__).resolve().parent) not in sys.path:
+    # Run as `python scripts/run_checks.py`, the interpreter already put this directory first; loaded by path
+    # (`importlib.util.spec_from_file_location`), it did not. Either way the settings accessor beside the script
+    # imports, as framework_update_check.py imports it.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import framework_settings
+
+LOGGER_NAME = "run_checks"
+logger = logging.getLogger(LOGGER_NAME)
+
+#: How `main` exits when the working directory's root record names no usable framework root (issue #182, design D7).
+EXIT_ROOT_REFUSED = 2
 
 PY = sys.executable
 
@@ -95,7 +125,31 @@ def detect_secrets_argv() -> Argv:
     return (PY, *DETECT_SECRETS_ARGS, *tracked_files())
 
 
-def tests_argv() -> Argv:
+#: The framework root of a working directory whose clone holds no root record: the working directory itself, named by
+#: relative paths, so every argv element and message is today's text (issue #182, design D8). With a usable root
+#: record, the framework's files below are that root's, named by their absolute `/` paths (design D7).
+UNCONFIGURED_ROOT = Path()
+#: The framework's files run_checks names, relative to the framework root.
+RUN_TESTS_SCRIPT = Path("scripts") / "run_tests.py"
+REPORTS_DIR = Path("reports")
+JUNIT_REPORT = REPORTS_DIR / "junit.xml"
+
+
+def run_tests_argv(*, framework: Path, workers: str) -> Argv:
+    """The project suite through the framework root's run_tests.py with `workers`, coverage on, and the junit report in
+    the framework root's reports/."""
+    return (
+        PY,
+        (framework / RUN_TESTS_SCRIPT).as_posix(),
+        "--workers",
+        workers,
+        "--coverage",
+        "--junit",
+        (framework / JUNIT_REPORT).as_posix(),
+    )
+
+
+def tests_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
     """One worker per vCPU on a CI runner; bounded local workers everywhere else.
 
     GitHub Actions and GitLab CI both export CI=true. Any local run — /run-ci or a
@@ -103,15 +157,12 @@ def tests_argv() -> Argv:
     the unbounded count is what made the host unusable when several worktrees ran
     suites concurrently (ci-owns-the-test-suite).
     """
-    return (
-        PY,
-        "scripts/run_tests.py",
-        "--workers",
-        "auto" if os.environ.get("CI") else "local",
-        "--coverage",
-        "--junit",
-        "reports/junit.xml",
-    )
+    return run_tests_argv(framework=framework, workers="auto" if os.environ.get("CI") else "local")
+
+
+def pytest_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
+    """The `tests/pytest` entry of the inventory: the suite with `--workers auto`, under the framework root."""
+    return run_tests_argv(framework=framework, workers="auto")
 
 
 E2E_DIR = Path("test") / "e2e"
@@ -121,9 +172,10 @@ E2E_ABSENT_MESSAGE = (
 )
 
 
-def e2e_argv() -> Argv:
+def e2e_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
     """The end-to-end check: the tests under test/e2e/, through run_tests.py like every suite.
 
+    The tests are the working directory's; run_tests.py is the framework root `framework`'s.
     `-o addopts=` drops pyproject's pytest addopts (coverage gate, unit-test paths), which do
     not apply to an end-to-end run. When the project declares no test/e2e/ the group must
     still PASS — a project without end-to-end checks is a fact, not a failure, and a SKIP here
@@ -131,16 +183,18 @@ def e2e_argv() -> Argv:
     nothing ran and exits 0.
     """
     if E2E_DIR.is_dir():
-        return (PY, "scripts/run_tests.py", "test/e2e", "-o", "addopts=")
+        return (PY, (framework / RUN_TESTS_SCRIPT).as_posix(), "test/e2e", "-o", "addopts=")
     return (PY, "-c", f"print({E2E_ABSENT_MESSAGE!r})")
 
 
+#: The vendored hooks' test directory, relative to the framework root.
 HOOK_TESTS_DIR = Path(".claude") / "hooks" / "tests"
-HOOK_SUITE_ABSENT_MESSAGE = "hook-suite: no vendored hook suite (.claude/hooks/tests absent) — nothing to run"
+HOOK_SUITE_ABSENT_TEMPLATE = "hook-suite: no vendored hook suite ({hook_tests} absent) — nothing to run"
 
 
-def hook_suite_argv() -> Argv:
-    """The vendored hooks' own test suite: CI must run it with the project's tests.
+def hook_suite_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
+    """The vendored hooks' own test suite, the one under the framework root `framework`: CI must run it with the
+    project's tests.
 
     `.claude/hooks/` is excluded from the project's ruff hooks and lives outside `test/`,
     so without this entry nothing in the pipeline would exercise it. `-o addopts=` drops
@@ -149,56 +203,59 @@ def hook_suite_argv() -> Argv:
     .claude/hooks/. A project without vendored hooks PASSES with a note, like e2e without
     test/e2e/.
     """
-    if HOOK_TESTS_DIR.is_dir():
+    hook_tests = framework / HOOK_TESTS_DIR
+    if hook_tests.is_dir():
         return (
             PY,
             "-m",
             "pytest",
-            ".claude/hooks/tests",
+            hook_tests.as_posix(),
             "-q",
             "-o",
             "addopts=",
             "-p",
             "no:cacheprovider",
         )
-    return (PY, "-c", f"print({HOOK_SUITE_ABSENT_MESSAGE!r})")
+    message = HOOK_SUITE_ABSENT_TEMPLATE.format(hook_tests=hook_tests.as_posix())
+    return (PY, "-c", f"print({message!r})")
 
 
-#: The lock the installer engine writes, and the engine's entry script, relative to the project root.
+#: The lock the installer engine writes, and the engine's entry script, relative to the framework root.
 FRAMEWORK_LOCK = Path("config") / "framework-lock.json"
 FRAMEWORK_ENGINE = Path("scripts") / "framework_install.py"
 FRAMEWORK_VERIFY_ARGS: tuple[str, ...] = ("verify", "--offline")
 #: How framework-verify exits when the project has the lock but not the engine that reads it.
 FRAMEWORK_ENGINE_ABSENT_EXIT = 1
 # Both messages are ASCII: the child prints them on whatever encoding the console has, and a character it could not
-# encode would turn the passing note into a failed check.
-FRAMEWORK_LOCK_ABSENT_MESSAGE = (
-    f"framework-verify: no framework lock ({FRAMEWORK_LOCK.as_posix()} absent) - "
-    "no engine-installed framework files to verify"
+# encode would turn the passing note into a failed check. The paths they name stay ASCII: relative ones are the
+# constants above, and a usable framework root is printable ASCII (issue #182, design D1).
+FRAMEWORK_LOCK_ABSENT_TEMPLATE = (
+    "framework-verify: no framework lock ({lock} absent) - no engine-installed framework files to verify"
 )
-FRAMEWORK_ENGINE_ABSENT_MESSAGE = (
-    f"framework-verify: {FRAMEWORK_LOCK.as_posix()} exists but {FRAMEWORK_ENGINE.as_posix()} is absent - "
-    "the engine that verifies the locked framework files is missing"
+FRAMEWORK_ENGINE_ABSENT_TEMPLATE = (
+    "framework-verify: {lock} exists but {engine} is absent - the engine that verifies the locked framework files is "
+    "missing"
 )
 
 
-def framework_verify_argv() -> Argv:
-    """The installer engine's offline verify of the framework files its lock records (design D13).
+def framework_verify_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
+    """The installer engine's offline verify of the framework files its lock records (design D13); the lock and the
+    engine are the framework root `framework`'s.
 
     A project without the lock PASSES with a note, like e2e without test/e2e/: it has nothing the engine installed,
     and the engine is not started. A project with the lock but without the engine FAILS with the reason, because
     `runnable` would SKIP a missing `.py` and a skipped check would let drift through unseen. Otherwise the engine
     runs, and its exit status is the check's.
     """
-    if not FRAMEWORK_LOCK.is_file():
-        return (PY, "-c", f"print({FRAMEWORK_LOCK_ABSENT_MESSAGE!r})")
-    if not FRAMEWORK_ENGINE.is_file():
-        return (
-            PY,
-            "-c",
-            f"import sys; print({FRAMEWORK_ENGINE_ABSENT_MESSAGE!r}); sys.exit({FRAMEWORK_ENGINE_ABSENT_EXIT})",
-        )
-    return (PY, FRAMEWORK_ENGINE.as_posix(), *FRAMEWORK_VERIFY_ARGS)
+    lock = framework / FRAMEWORK_LOCK
+    engine = framework / FRAMEWORK_ENGINE
+    if not lock.is_file():
+        message = FRAMEWORK_LOCK_ABSENT_TEMPLATE.format(lock=lock.as_posix())
+        return (PY, "-c", f"print({message!r})")
+    if not engine.is_file():
+        message = FRAMEWORK_ENGINE_ABSENT_TEMPLATE.format(lock=lock.as_posix(), engine=engine.as_posix())
+        return (PY, "-c", f"import sys; print({message!r}); sys.exit({FRAMEWORK_ENGINE_ABSENT_EXIT})")
+    return (PY, engine.as_posix(), *FRAMEWORK_VERIFY_ARGS)
 
 
 # The paths the lint and security checks cover, kept to those the project HAS: a missing path (no `cdk/` in a
@@ -220,15 +277,17 @@ def ruff_format_argv() -> Argv:
     return (PY, "-m", "ruff", "format", "--check", *existing(LINT_PATHS))
 
 
-BANDIT_REPORT = Path("reports") / "bandit.txt"
+#: bandit's report, relative to the framework root.
+BANDIT_REPORT = REPORTS_DIR / "bandit.txt"
 
 
-def bandit_argv() -> Argv:
+def bandit_argv(*, framework: Path = UNCONFIGURED_ROOT) -> Argv:
     """bandit with the project's `[tool.bandit]` config — the `-c pyproject.toml` the pre-commit bandit hook
     passes too, so CI and the commit hook judge alike. Without it bandit ignored the configured skips and
     excluded directories, and flagged every `assert` of a test directory under `src/`. The `txt` report goes to
-    BANDIT_REPORT, a file bandit opens as UTF-8, and run_check relays it: written to a cp1252 stdout, a report
-    character cp1252 cannot encode crashed bandit's formatter and the check failed with no finding shown."""
+    BANDIT_REPORT under the framework root `framework`, a file bandit opens as UTF-8, and run_check relays it:
+    written to a cp1252 stdout, a report character cp1252 cannot encode crashed bandit's formatter and the check
+    failed with no finding shown. The paths it scans and pyproject.toml are the working directory's."""
     config = ("-c", "pyproject.toml") if Path("pyproject.toml").is_file() else ()
     return (
         PY,
@@ -242,12 +301,13 @@ def bandit_argv() -> Argv:
         "-f",
         "txt",
         "-o",
-        BANDIT_REPORT.as_posix(),
+        (framework / BANDIT_REPORT).as_posix(),
     )
 
 
-# Checks whose tool writes its report to a file rather than to the inherited stdout, by check name. run_check
-# prepares the file before the command and relays its text to its own stdout afterwards (see bandit_argv).
+# Checks whose tool writes its report to a file rather than to the inherited stdout, by check name, each relative to
+# the framework root. run_check prepares the file before the command and relays its text to its own stdout afterwards
+# (see bandit_argv).
 RELAYED_REPORTS: dict[str, Path] = {"bandit": BANDIT_REPORT}
 
 # Checks whose argv ends in a file list, by check name: how many leading arguments every command repeats before its
@@ -261,29 +321,24 @@ FILE_LIST_FIXED_ARGS: dict[str, int] = {"detect-secrets": 1 + len(DETECT_SECRETS
 # `hook-suite` runs the vendored hooks' own suite (hook_suite_argv); CI must run it.
 # `framework-verify` runs the installer engine's `verify --offline` (framework_verify_argv); it reads files only.
 # `e2e` is the post-merge end-to-end job; see e2e_argv and the module docstring.
-CHECKS: tuple[tuple[str, str, Argv | Callable[[], Argv]], ...] = (
-    ("lint", "ruff-check", ruff_check_argv),
-    ("lint", "ruff-format", ruff_format_argv),
-    ("lint", "framework-verify", framework_verify_argv),
-    ("types", "mypy", (PY, "-m", "mypy", "src", "--ignore-missing-imports")),
-    ("security", "bandit", bandit_argv),
-    ("security", "detect-secrets", detect_secrets_argv),
-    (
-        "tests",
-        "pytest",
-        (
-            PY,
-            "scripts/run_tests.py",
-            "--workers",
-            "auto",
-            "--coverage",
-            "--junit",
-            "reports/junit.xml",
-        ),
-    ),
-    ("tests", "hook-suite", hook_suite_argv),
-    ("e2e", "e2e", e2e_argv),
-)
+def inventory(*, framework: Path) -> tuple[tuple[str, str, Argv | Callable[[], Argv]], ...]:
+    """The check inventory with every framework file under the framework root `framework` (issue #182, design D7):
+    each factory that names one is bound to that root; the paths checked stay the working directory's."""
+    return (
+        ("lint", "ruff-check", ruff_check_argv),
+        ("lint", "ruff-format", ruff_format_argv),
+        ("lint", "framework-verify", functools.partial(framework_verify_argv, framework=framework)),
+        ("types", "mypy", (PY, "-m", "mypy", "src", "--ignore-missing-imports")),
+        ("security", "bandit", functools.partial(bandit_argv, framework=framework)),
+        ("security", "detect-secrets", detect_secrets_argv),
+        ("tests", "pytest", functools.partial(pytest_argv, framework=framework)),
+        ("tests", "hook-suite", functools.partial(hook_suite_argv, framework=framework)),
+        ("e2e", "e2e", functools.partial(e2e_argv, framework=framework)),
+    )
+
+
+#: The inventory of a working directory whose clone holds no root record: every path as today, relative.
+CHECKS: tuple[tuple[str, str, Argv | Callable[[], Argv]], ...] = inventory(framework=UNCONFIGURED_ROOT)
 
 # The default run (no --group) is the PRE-merge pipeline: exactly these groups, in this order.
 GROUP_ORDER: tuple[str, ...] = ("lint", "types", "security", "tests")
@@ -447,11 +502,12 @@ def invoke(check: str, argv: Argv) -> int:
         return 127
 
 
-def run_check(group: str, name: str, spec: Argv | Callable[[], Argv]) -> Result:
+def run_check(group: str, name: str, spec: Argv | Callable[[], Argv], *, framework: Path = UNCONFIGURED_ROOT) -> Result:
     """Run one check to completion. Never raises — a crashed tool is a failed check.
 
     A check that runs as several commands (invocations) runs every one, after a failing one too, and its exit code
-    is the first non-zero exit code of its commands."""
+    is the first non-zero exit code of its commands. A relayed report (RELAYED_REPORTS) is the one under the
+    framework root `framework`, the root the check's factory names it under."""
     resolved = resolve(spec=spec)
     argv, reason = runnable(argv=resolved)
     shown = readable(argv)
@@ -466,7 +522,8 @@ def run_check(group: str, name: str, spec: Argv | Callable[[], Argv]) -> Result:
             skipped_reason=reason,
         )
 
-    report = RELAYED_REPORTS.get(name)
+    relayed = RELAYED_REPORTS.get(name)
+    report = None if relayed is None else framework / relayed
     if report is not None:
         report.parent.mkdir(parents=True, exist_ok=True)
         if report.exists():
@@ -489,14 +546,26 @@ def run_check(group: str, name: str, spec: Argv | Callable[[], Argv]) -> Result:
     return Result(group=group, name=name, command=shown, returncode=code, seconds=elapsed)
 
 
-def run_groups(groups: list[str]) -> list[Result]:
-    """Run every check in every requested group. NO early exit — that is the whole point."""
+def run_groups(
+    groups: list[str], *, checks: tuple[tuple[str, str, Argv | Callable[[], Argv]], ...], framework: Path
+) -> list[Result]:
+    """Run every check of `checks` in every requested group, its framework files under the framework root
+    `framework`. NO early exit — that is the whole point."""
     results: list[Result] = []
     for group in groups:
-        for g, name, spec in CHECKS:
+        for g, name, spec in checks:
             if g == group:
-                results.append(run_check(g, name, spec))
+                results.append(run_check(group=g, name=name, spec=spec, framework=framework))
     return results
+
+
+def list_checks(*, checks: tuple[tuple[str, str, Argv | Callable[[], Argv]], ...]) -> None:
+    """--list: every group, and under it each check of `checks` with its command."""
+    for group in ALL_GROUPS:
+        print(group if group in GROUP_ORDER else f"{group}   (on request only)")
+        for g, name, spec in checks:
+            if g == group:
+                print(f"  {name}: {listed(spec=spec)}")
 
 
 def emit_summary(results: list[Result]) -> int:
@@ -574,6 +643,9 @@ def summarize_from(reports_dir: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """List, run or summarize the checks. The framework root is resolved once, after the arguments parse and before
+    any check is listed or started (issue #182, design D3 and D7): a root record that names no usable root is refused
+    with its message on standard error and EXIT_ROOT_REFUSED, and nothing runs or is written."""
     parser = argparse.ArgumentParser(
         description="Run every project check, report every failure, fail once at the end.",
     )
@@ -588,8 +660,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--reports-dir",
         type=Path,
-        default=Path("reports"),
-        help="where per-group JSON reports are written (default: reports/)",
+        default=None,
+        help="where per-group JSON reports are written (default: reports/ of the framework root, the working "
+        "directory unless its root record names another)",
     )
     parser.add_argument(
         "--summary-from",
@@ -601,23 +674,28 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--list", action="store_true", help="list groups and commands, then exit")
     args = parser.parse_args(argv)
+    try:
+        roots = framework_settings.framework_roots(start=Path.cwd(), default=UNCONFIGURED_ROOT)
+    except framework_settings.FrameworkRootError as error:
+        for detail in error.details:
+            logger.error("run_checks: %s", detail)
+        return EXIT_ROOT_REFUSED
+    checks = CHECKS if roots.record is None else inventory(framework=roots.framework)
 
     if args.list:
-        for group in ALL_GROUPS:
-            print(group if group in GROUP_ORDER else f"{group}   (on request only)")
-            for g, name, spec in CHECKS:
-                if g == group:
-                    print(f"  {name}: {listed(spec)}")
+        list_checks(checks=checks)
         return 0
 
     if args.summary_from is not None:
-        return summarize_from(args.summary_from)
+        return summarize_from(reports_dir=args.summary_from)
 
     groups = args.group or list(GROUP_ORDER)
-    results = run_groups(groups)
-    write_reports(results, args.reports_dir)
-    return emit_summary(results)
+    results = run_groups(groups=groups, checks=checks, framework=roots.framework)
+    reports_dir = roots.framework / REPORTS_DIR if args.reports_dir is None else args.reports_dir
+    write_reports(results=results, reports_dir=reports_dir)
+    return emit_summary(results=results)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     sys.exit(main())

@@ -9,6 +9,10 @@ SessionStart stdout is injected as context; exit 2 would show stderr to the user
 prints a small block, and writes nothing but its decision-log line. It also carries the two live-session
 migration channels: the framework revision notice and the trunk-freshness check; and, from the record the framework
 update check leaves in the shared git directory, one information line (issue #90).
+
+The framework's side — the release marker, the contract, the update check's record and the live runs — is read
+under `Context.framework_root`; the trunk refs, the follow command and `git status --porcelain` are the project
+directory's (issue #182, design D5 and D9).
 """
 
 from __future__ import annotations
@@ -58,6 +62,7 @@ def framework_report(ctx: lib.Context) -> FrameworkReport:
         local_version=ctx.contract_version,
         host=ctx.host,
         cache_dir=ctx.state_base / lib.ORCHESTRATOR_DIRNAME,
+        marker_dir=ctx.framework_root,
     )
     if stale is None:
         return FrameworkReport(text="", log="")
@@ -71,14 +76,16 @@ def framework_report(ctx: lib.Context) -> FrameworkReport:
     lines = [head]
     log = LOG_TRUNK.format(key=lib.framework_ack_key(stale=stale))
     if lib.is_main_checkout(project_dir=ctx.project_dir):
-        verdict = lib.framework_follow_verdict(project_dir=ctx.project_dir, stale=stale, session=ctx.session_id)
+        verdict = lib.framework_follow_verdict(
+            project_dir=ctx.project_dir, stale=stale, session=ctx.session_id, framework_root=ctx.framework_root
+        )
         lines.extend(
             lib.framework_follow_lines(
                 project_dir=ctx.project_dir,
                 stale=stale,
                 verdict=verdict,
                 host=ctx.host,
-                wrapper=lib.wrapper_text(project_dir=ctx.project_dir),
+                wrapper=lib.wrapper_text(project_dir=ctx.project_dir, framework_root=ctx.framework_root),
             )
         )
         log = LOG_VERDICT.format(verdict=verdict.verdict) + log
@@ -87,9 +94,11 @@ def framework_report(ctx: lib.Context) -> FrameworkReport:
 
 def update_record(project_dir: Path) -> Optional[Dict[str, object]]:
     """The framework update check's result file in the shared git directory of `project_dir`, as a JSON object
-    (design D7 steps 1 and 2); None when `.git` names no git directory or the file holds no object. File reads only:
-    no process starts. Raises OSError for a file it cannot read, ValueError (a file that is not JSON, a missing one
-    included) and RecursionError (one nested beyond the parser's depth) for one it cannot parse."""
+    (design D7 steps 1 and 2); None when `.git` names no git directory or the file holds no object. `update_report`
+    passes the framework root, whose clone the update check writes the record in (issue #182, design D5 and D9).
+    File reads only: no process starts. Raises OSError for a file it cannot read, ValueError (a file that is not
+    JSON, a missing one included) and RecursionError (one nested beyond the parser's depth) for one it cannot
+    parse."""
     common = lib._git_common_dir_noexec(project_dir=project_dir)  # noqa: SLF001 — library helper
     if common is None:
         return None
@@ -140,13 +149,14 @@ def update_line(record: Dict[str, object], local: str) -> str:
 def update_report(ctx: lib.Context) -> str:
     """The framework update check's information line for this session, UPDATE_INFORMATION and an LF; "" when the
     record is no news for this checkout or anything cannot be read or parsed (issue #90, design D7, AC-5.1 to AC-5.4).
-    It reads the result file in the shared git directory and the session's marker,
-    `<ctx.host.config_dir>/FRAMEWORK_COMMIT`, as files: it starts no process, loads no settings and never raises."""
+    It reads the result file in the shared git directory and the marker, `<ctx.host.config_dir>/FRAMEWORK_COMMIT`, of
+    the framework root (issue #182, design D5) as files: it starts no process, loads no settings and never raises."""
     try:
-        record = update_record(project_dir=ctx.project_dir)
+        root = ctx.framework_root
+        record = update_record(project_dir=root)
         if record is None:
             return ""
-        local = lib.marker_tag(line=lib.local_marker(project_dir=ctx.project_dir, host=ctx.host))
+        local = lib.marker_tag(line=lib.local_marker(project_dir=root, host=ctx.host))
     except (OSError, ValueError, RecursionError):
         return ""
     line = update_line(record=record, local=local)
