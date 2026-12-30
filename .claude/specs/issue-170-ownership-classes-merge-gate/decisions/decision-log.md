@@ -306,3 +306,11 @@
 **Alternatives considered:** re-run the full panel — the delta touches only test files and three texts those lanes found nothing in.
 **Evidence:** review/standards-reviewer/verify-02.md; evidence/verify/REPORT-verifier-02.md; evidence/verify/gap-tests-mutated.txt.
 **Artifacts touched:** review/review-latest.md, evidence/REPORT.md
+
+## DL-039 — 2026-12-30T14:18:09Z — issue-work-orchestrator — phase:PR
+
+**Decision:** Integrate by MERGING issue 171's pushed tip (226b795, which contains origin/main cc6d09e) into this unpushed branch, then merging origin/main again once PR 208 lands. A rebase was not used.
+**Driver:** `git merge-tree` against 226b795 conflicts in ten installer, lock, test and map files, and 8 of this branch's 15 commits touch them. A rebase would replay the same conflicts commit by commit; one merge resolves them in one place, where the semantic review can see both lock extensions together (171's `held_releases`, this issue's classes).
+**Alternatives considered:** rebase onto origin/main after 171 lands — the same ten conflicts, spread across 8 replayed commits; wait for 171's CI before starting — idle wall time.
+**Evidence:** `git merge-tree --write-tree --name-only issue-171-rollback-hold-in-lock issue-170-ownership-classes-merge-gate` (10 CONFLICT lines); `git log origin/main..HEAD` (15 commits, 8 touching the conflicting paths).
+**Artifacts touched:** none yet (the merge is delegated to code-merge-reviewer)
